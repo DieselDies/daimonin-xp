@@ -28,6 +28,21 @@ http://www.gnu.org/copyleft/lesser.txt.
 
 using namespace Ogre;
 
+enum _dialog_stage
+{
+	DIALOG_STAGE_LOGIN_GET_NAME,
+	DIALOG_STAGE_LOGIN_GET_PASSWD,
+	DIALOG_STAGE_LOGIN_GET_PASSWD_AGAIN,
+	DIALOG_STAGE_SUM
+};
+
+enum _dialog_warning
+{
+	DIALOG_WARNING_NONE,
+	DIALOG_WARNING_LOGIN_WRONG_NAME,
+	DIALOG_WARNING_SUM
+};
+
 class Dialog
 {
   public:
@@ -36,8 +51,14 @@ class Dialog
     static Dialog &getSingelton();
     bool Init();
 	void visible(bool vis);
+	bool isVisible() { return mVisible; }
+	void UpdateLogin(unsigned int stage);
+	void setWarning(int warning);
 
     Overlay *mLoginOverlay;
+	OverlayElement *mPlayerName, *mPlayerPasswd, *mPlayerRePasswd;
+	OverlayElement *mPanelPlayerName, *mPanelPlayerPasswd, *mPanelPlayerRePasswd;
+
   private:
 
     Dialog(const Dialog&); // disable copy-constructor.
