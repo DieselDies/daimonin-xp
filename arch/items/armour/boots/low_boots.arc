@@ -13,7 +13,6 @@ is_vul_elemental 1
 is_vul_magic 1
 is_vul_sphere 1
 last_heal 1
-ac 1
 material_real 193
 material 8
 type 99
