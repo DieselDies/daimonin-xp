@@ -1,5 +1,5 @@
 Object sword2h
-name 2h-sword
+name two-handed sword
 layer 3
 weapon_speed 0.02
 attack_slash 100

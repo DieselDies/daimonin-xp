@@ -4,6 +4,7 @@ type 33
 layer 3
 face buckler.101
 ac 1
+wc 1
 protect_impact 5
 protect_cleave 5
 protect_pierce 5

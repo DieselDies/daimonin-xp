@@ -1,5 +1,5 @@
 Object club
-name club
+name small club
 face club.101
 layer 3
 weapon_speed 0.0225
