@@ -32,7 +32,7 @@ enum
     SEL_TEXT
 }; /* selection types */ 
 
-static _options  options; 
+_options options;
 
 struct _option opt[] =
 {
