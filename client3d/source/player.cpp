@@ -25,7 +25,6 @@ http://www.gnu.org/copyleft/lesser.txt.
 #include "player.h"
 #include "option.h"
 #include "logfile.h"
-#include "logfile.h"
 #include "textwindow.h"
 
 const char *StateNames[STATE_SUM]=
@@ -40,56 +39,68 @@ const char *StateNames[STATE_SUM]=
 	"Hit1",		"Hit2",		"Hit3"
 };
 
+//=================================================================================================
+// 
+//=================================================================================================
 bool Player::Init(SceneManager *mSceneMgr)
 {
-	LogFile::getSingelton().Headline("Init Player");
-	LogFile::getSingelton().Info("Parse description file...");
-	if (!(Option::getSingelton().openDescFile("./media/models/player.desc")))
+	LogFile::getSingleton().Headline("Init Player");
+	LogFile::getSingleton().Info("Parse description file %s\n", FILE_PLAYER_DESC);
+	if (!(Option::getSingleton().openDescFile(FILE_PLAYER_DESC)))
 	{
-		LogFile::getSingelton().Success(false);
-		LogFile::getSingelton().Error("CRITICAL: Player description file was not found!\n");
+		LogFile::getSingleton().Success(false);
+		LogFile::getSingleton().Error("CRITICAL: Player description file was not found!\n");
 		return (false);
 	}
-	LogFile::getSingelton().Success(true);
+	LogFile::getSingleton().Success(true);
 
 	string strTemp;
-	Option::getSingelton().getDescStr("MeshName", strTemp);
+	Option::getSingleton().getDescStr("MeshName", strTemp);
 	mEntity = mSceneMgr->createEntity("player", strTemp.c_str());
 
-	Option::getSingelton().getDescStr("SeaLevel", strTemp);
+	Option::getSingleton().getDescStr("StartX", strTemp);
+	Real posX = atof(strTemp.c_str());
+	Option::getSingleton().getDescStr("StartY", strTemp);
 	Real posY = atof(strTemp.c_str());
-	mNode   = mSceneMgr->getRootSceneNode()->createChildSceneNode(Vector3(0, posY, 0));
-	mFacing = Degree(0);
+	Option::getSingleton().getDescStr("StartZ", strTemp);
+	Real posZ = atof(strTemp.c_str());
+	mNode   = mSceneMgr->getRootSceneNode()->createChildSceneNode(Vector3(posX, posY, posZ));
+
+	Option::getSingleton().getDescStr("Facing", strTemp);
+	mFacing = Degree(atof(strTemp.c_str()));
 
 	mAnimGroup =0;
 	mAnimType =-1;
 
-	Option::getSingelton().getDescStr("Facing", strTemp);
+	Option::getSingleton().getDescStr("FOffset", strTemp);
 	Real faceing = atof(strTemp.c_str());
 	mFacingOffset = faceing * RAD;
     mNode->attachObject(mEntity);
 
-	Option::getSingelton().getDescStr("MeshSize", strTemp);
+	Option::getSingleton().getDescStr("MeshSize", strTemp);
 	Real size = atof(strTemp.c_str());
 	mNode->setScale(size, size, size);
     mNode->yaw(mFacing);
 
 	for (int state = 0; state < STATE_SUM; ++state)
 	{
-		Option::getSingelton().getDescStr(StateNames[state], strTemp);
+		Option::getSingleton().getDescStr(StateNames[state], strTemp);
 		if (strTemp.size())
 		{
 			mAnimStates[state] = mEntity->getAnimationState(strTemp.c_str());
 		}
 		else
 		{
-			Option::getSingelton().getDescStr(StateNames[STATE_IDLE1], strTemp);
+			Option::getSingleton().getDescStr(StateNames[STATE_IDLE1], strTemp);
 			mAnimStates[state] = mEntity->getAnimationState(strTemp.c_str());
 		}
 	}
 	return true;
 }
 
+//=================================================================================================
+// 
+//=================================================================================================
 void Player::toggleAnimaGroup()
 {
 	if (++mAnimGroup >2) { mAnimGroup =0; }
@@ -98,6 +109,9 @@ void Player::toggleAnimaGroup()
 	TextWin->Print(buf, TXT_WHITE);
 }
 
+//=================================================================================================
+// 
+//=================================================================================================
 void Player::updateAnim(const FrameEvent& event)
 {
 	if (mAnimType >= STATE_ATTACK1)

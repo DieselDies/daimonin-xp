@@ -27,14 +27,10 @@ http://www.gnu.org/copyleft/lesser.txt.
 #include <Ogre.h>
 #include <OgreConfigFile.h>
 #include <OgreSceneManager.h>
-#include "sound.h"
-#include "logfile.h"
-
-#include "logfile.h"
 
 using namespace Ogre;
 
-enum PlayerState
+enum AnimState
 {
     STATE_IDLE1,	STATE_IDLE2,	STATE_IDLE3,
     STATE_WALK1,	STATE_WALK2,	STATE_WALK3,
@@ -70,7 +66,7 @@ class Player
     Player(const Player&); // disable copy-constructor.
 		  
   public:
-    static Player &getSingelton() { static Player singelton; return singelton; }
+    static Player &getSingleton() { static Player Singleton; return Singleton; }
 	 Player() {;}
 	~Player() {;}
 
