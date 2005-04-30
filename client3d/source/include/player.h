@@ -26,6 +26,8 @@ http://www.gnu.org/copyleft/lesser.txt.
 
 #include <Ogre.h>
 #include <OgreSceneManager.h>
+#include "animate.h"
+#include "object_npc.h"
 
 using namespace Ogre;
 
@@ -33,18 +35,6 @@ using namespace Ogre;
 // Defines.
 ////////////////////////////////////////////////////////////
 
-enum AnimState
-{
-    STATE_IDLE1,	STATE_IDLE2,	STATE_IDLE3,
-    STATE_WALK1,	STATE_WALK2,	STATE_WALK3,
-    STATE_RUN1,		STATE_RUN2,		STATE_RUN3,
-    STATE_ATTACK1,	STATE_ATTACK2,	STATE_ATTACK3,
-    STATE_BLOCK1,	STATE_BLOCK2,	STATE_BLOCK3,
-    STATE_SLUMP1,	STATE_SLUMP2,	STATE_SLUMP3,
-    STATE_DEATH1,	STATE_DEATH2,	STATE_DEATH3,
-    STATE_HIT1,		STATE_HIT2,		STATE_HIT3,
-	STATE_SUM
-};
 /*
 enum Weapon
 {
@@ -60,57 +50,30 @@ enum Shield
 	SHIELD_SUM
 };
 */
-const Real PLAYER_ANIM_SPEED = 0.5f;
-const Real PLAYER_TURN_SPEED = 2.0f;
-const Real PLAYER_WALK_SPEED = 2.0f;
-const Real RAD = 3.14159265/180.0;
-const int WEAPON_HAND = 0, SHIELD_HAND = 1;
 
 ////////////////////////////////////////////////////////////
 // Singleton class.
 ////////////////////////////////////////////////////////////
-class Player
+class Player : public NPC
 {
   private:
     ////////////////////////////////////////////////////////////
 	// Variables.
     ////////////////////////////////////////////////////////////
-	int mAnimType;
-	int mAnimGroup;
-	Real mWalking, mTurning;
-    Real _anim_speed;
-	Real mFacingOffset;
-	Radian mFacing;
-    SceneNode  *mNode;
-    SceneManager *mSceneMgr;
-    Entity     *mEntityPlayer, *mEntityWeapon, *mEntityShield;
-    Vector3 mTranslateVector;
-	AnimationState *mAnimState;    
-	AnimationState *mAnimStates[STATE_SUM];
-	std::string mStrTemp;
 
     ////////////////////////////////////////////////////////////
 	// Functions.
     ////////////////////////////////////////////////////////////
-    Player(const Player&); // disable copy-constructor.
 
   public:
     ////////////////////////////////////////////////////////////
 	// Functions.
     ////////////////////////////////////////////////////////////
-    static Player &getSingleton() { static Player Singleton; return Singleton; }
-	 Player() {;}
-	~Player() {;}
-
-	SceneNode *getNode() { return mNode; }
-	bool Init(SceneManager *mSceneMgr);
-	void walking(Real walk)  { mWalking = walk; }
-	void turning(Real turn)  { mTurning = turn; }
-	void toggleAnimGroup();
-	void toggleWeapon(int Hand, int Weapon);
-	const Vector3& getPos() { return mTranslateVector; }
-    void updateAnim(const FrameEvent& event);
-	void toggleAnimation(int animationNr);
+	 Player(SceneManager *SceneMgr, SceneNode  *Node, const char *filename);
+    ~Player() {;}
+	void update(const FrameEvent& event);
 };
+
+extern Player *player;
 
 #endif
