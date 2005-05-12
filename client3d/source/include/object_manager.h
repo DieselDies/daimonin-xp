@@ -40,7 +40,7 @@ enum { OBJ_WALK, OBJ_TURN, OBJ_TEXTURE, OBJ_ANIMATION, OBJ_SUM };
 ////////////////////////////////////////////////////////////
 // Class.
 ////////////////////////////////////////////////////////////
-class ObjectManger
+class ObjectManager
 {
   private:
     ////////////////////////////////////////////////////////////
@@ -56,15 +56,15 @@ class ObjectManger
     ////////////////////////////////////////////////////////////
 	// Functions.
     ////////////////////////////////////////////////////////////
-    ObjectManger(const ObjectManger&); // disable copy-constructor.
+    ObjectManager(const ObjectManager&); // disable copy-constructor.
 	    
   public:
     ////////////////////////////////////////////////////////////
 	// Functions.
     ////////////////////////////////////////////////////////////
-     ObjectManger() {;}
-	~ObjectManger();
-    static ObjectManger &getSingleton() { static ObjectManger Singleton; return Singleton; }
+     ObjectManager() {;}
+	~ObjectManager();
+    static ObjectManager &getSingleton() { static ObjectManager Singleton; return Singleton; }
 	bool init(SceneManager *SceneMgr, SceneNode  *Node);
     bool addObject(unsigned int type, const char *desc_filename, Vector3 pos);
     void delObject(int number);
