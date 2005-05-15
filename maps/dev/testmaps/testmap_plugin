@@ -1,5 +1,5 @@
 arch map
-name Testmap - Effects
+name Testmap - Plugin Events
 msg
 Creator: Daimonin Map Editor
 Date:    6/4/2003
@@ -309,9 +309,9 @@ x 1
 y 15
 arch event_obj
 name Lua
-sub_type 6
 race /dev/testmaps/Event_Talk_Say.lua
 slaying SAY
+sub_type 6
 end
 arch event_obj
 name Lua
