@@ -21,21 +21,7 @@
 # ALL is case sensitive!
 #####################################################################################
 
-MeshName : "Human_M_Fighter.mesh"
-
-# The pos of the model in the world.
-StartX   : "0"
-StartY   : "0"
-StartZ   : "0"
-
-# The facing direction in degrees.
-Facing   : "90"
-
-# The facing offset direction in degrees.
-# If your model walks sideways you can fix this here.
-FOffset  : "270"
-
-
+MeshName : "Human_F_Fighter.mesh"
 
 #####################################################################################
 # Materials     (MUST be defined as followed)
@@ -108,7 +94,7 @@ Sound_Run3    : ""
 
 Anim_Attack1  : "Attack1"
 Anim_Attack2  : "Attack2"
-Anim_Attack3  : "Attack3"
+Anim_Attack3  : ""
 Sound_Attack1 : "Player_Attack1.wav"
 Sound_Attack2 : "Player_Attack1.wav"
 Sound_Attack3 : "Player_Attack1.wav"
@@ -140,6 +126,13 @@ Anim_Hit3     : ""
 Sound_Hit1    : "Player_Hit1.wav"
 Sound_Hit2    : "Player_Hit2.wav"
 Sound_Hit3    : "Player_Hit3.wav"
+
+Anim_Cast1   : ""
+Anim_Cast2   : ""
+Anim_Cast3   : ""
+Sound_Cast1  : ""
+Sound_Cast2  : ""
+Sound_Cast3  : ""
 
 #####################################################################################
 # Equipment bones
@@ -178,12 +171,12 @@ Bone_Body      : "Spline1"
 M_Name_Weapon: "Sword_Short_01.mesh"
 StartX_Weapon: "4.0"
 StartY_Weapon: "0.0"
-StartZ_Weapon: "11.0"
+StartZ_Weapon: "10.0"
 
 M_Name_Weapon: "Mace_Small_01.mesh"
 StartX_Weapon: "4.0"
 StartY_Weapon: "0.0"
-StartZ_Weapon: "11.0"
+StartZ_Weapon: "10.0"
 
 #####################################################################################
 # Armor
@@ -194,13 +187,12 @@ StartZ_Weapon: "11.0"
 
 M_Name_Shield: "Shield_Round_01.mesh"
 StartX_Shield: "3.0"
-StartY_Shield: "5.0"
+StartY_Shield: "2.0"
 StartZ_Shield: "-1.0"
-
 
 M_Name_Shield: "Shield_Round_02.mesh"
 StartX_Shield: "3.0"
-StartY_Shield: "5.0"
+StartY_Shield: "2.0"
 StartZ_Shield: "-1.0"
 
 M_Name_Armor : "Armor_body.mesh"
