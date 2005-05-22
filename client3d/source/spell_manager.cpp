@@ -24,13 +24,13 @@ http://www.gnu.org/copyleft/lesser.txt.
 #include "define.h"
 #include "spell_manager.h"
 #include "object_manager.h"
+#include "particle_manager.h"
 #include "option.h"
 #include "logfile.h"
 
 //=================================================================================================
 // Init all static Elemnts.
 //=================================================================================================
-
 
 //=================================================================================================
 // Init the model from the description file.
@@ -47,31 +47,10 @@ bool SpellManager::init(SceneManager *SceneMgr, SceneNode *Node)
 //=================================================================================================
 bool SpellManager::addObject(unsigned int npc, unsigned int spell)
 {
-    LogFile::getSingleton().Error("You cast a fireball! %d\n", npc);
-    static Vector3 pos = ObjectManager::getSingleton().getPos(2);
-LogFile::getSingleton().Error("x: %f , y: %f , z: %f\n", pos.x, pos.y, pos.z);
-static ParticleSystem* pSys1;
-static SceneNode *node;
-static int ii = 0;
-if (!ii)
-{
-    pSys1 = ParticleSystemManager::getSingleton().createSystem("Fireball", "Particle/GreenyNimbus");
-    node = mNode->createChildSceneNode(pos, Quaternion(1.0,0.0,0.0,0.0));
-    node->attachObject(pSys1);
-    ii=1;
-    pSys1->getEmitter(pSys1->getNumEmitters()-1)->setDirection(Vector3(0,0,0));
-}
-else
-{
-    node->detachObject(pSys1);    
-    pos+= Vector3(5,5,0);
-    node->setPosition(pos); 
-    node->attachObject(pSys1);    
-//    pSys1->getEmitter(pSys1->getNumEmitters()-1)->setPosition(pos); 
-//    pSys1->getEmitter(pSys1->getNumEmitters()-1)->setEnabled(true);   
-}
-
-
+    // Player cast Fireball.
+    const SceneNode *node = ObjectManager::getSingleton().getNpcNode(0);
+    //ParticleManager::getSingleton().addNodeObject(node, "Particle/GreenyNimbus");
+    ParticleManager::getSingleton().addNodeObject(node, "Particle/FireBall");
     return true;
 }
 
@@ -106,6 +85,9 @@ void SpellManager::delObject(int number)
 {
 }
 
+//=================================================================================================
+// 
+//=================================================================================================
 SpellManager::~SpellManager()
 {
     for (unsigned int i = 0; i < mvObject_range.size(); ++i)
