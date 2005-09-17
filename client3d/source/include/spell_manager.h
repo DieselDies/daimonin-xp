@@ -62,7 +62,7 @@ public:
   {
     static SpellManager Singleton; return Singleton;
   }
-  bool init(SceneManager *SceneMgr, SceneNode  *Node);
+  bool init(SceneManager *SceneMgr);
   bool addObject( unsigned int npc, unsigned int spell);
   void delObject(int number);
   void update(int type, const FrameEvent& evt);
