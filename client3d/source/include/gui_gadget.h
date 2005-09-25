@@ -22,49 +22,29 @@ http://www.gnu.org/licenses/licenses.html
 #define GUI_GADGET_H
 
 #include <string>
+#include <tinyxml.h>
+#include <Ogre.h>
+
+using namespace Ogre;
 
 class GuiGadget
 {
 public:
-  enum
-  {
-    TYPE_GFX, TYPE_BUTTON, TYPE_BUTTON_CHECK, TYPE_BUTTON_RADIO, TYPE_SLIDER, TYPE_SUM
-  };
-  struct sPos
-  {
-    int x, y;
-  };
   ////////////////////////////////////////////////////////////
   /// Functions.
   ////////////////////////////////////////////////////////////
-  GuiGadget(const char *XMLdescFile, int pos);
+  GuiGadget(TiXmlElement *xmlElem);
   ~GuiGadget()
   {}
-  void getPos(int &x1, int &y1, int &x2, int &y2);
   bool mouseOver(int x, int y)
   {
-    if (x >= mX1 && x <= mX2 && y >= mY1 && y <= mY2) return true;
+    if (x >= mX && x <= mX + mWidth && y >= mY && y <= mY + mHeight) return true;
     return false;
   }
-  bool isAttached()
+  void setSize(int w, int h)
   {
-    return mAttached;
-  }
-  int getType()
-  {
-    return mType;
-  }
-  const std::string &getName()
-  {
-    return mName;
-  }
-  int getTilsetPos()
-  {
-    return mTilsetPos;
-  }
-  void setTilsetPos(int pos)
-  {
-    mTilsetPos =pos;
+    mWidth = w;
+    mHeight= h;
   }
   bool setState(int state)
   {
@@ -72,23 +52,41 @@ public:
     mState = state;
     return true;
   }
+  const char *getName()
+  {
+    return mStrName.c_str();
+  }
   int getState()
   {
     return mState;
   }
+  void setStateImagePos(std::string state, int x, int y);
+  void draw(PixelBox &mSrcPixelBox, Texture *texture);
 
 private:
   ////////////////////////////////////////////////////////////
   /// Variables.
   ////////////////////////////////////////////////////////////
-  int  mTilsetPos; // pos in the tileset vector.
-  int  mX1, mX2, mY1, mY2;
+  enum
+  {
+    TYPE_GFX, TYPE_BUTTON, TYPE_BUTTON_CHECK, TYPE_BUTTON_RADIO, TYPE_SLIDER, TYPE_SUM
+  };
+  enum
+  {
+    STATE_STANDARD, STATE_PUSHED, STATE_M_OVER, STATE_PASSIVE, STATE_SUM
+  };
+  struct _pos
+  {
+    int x, y;
+  };
+  struct _pos gfxSrcPos[STATE_SUM];
+
+  int  mX, mY, mWidth, mHeight;
   int  mType;
-  std::string mName;
-  int  mOldState;
-  int  mState;
-  bool mDrawOnlyOnce;
-  bool mAttached;
+  std::string mStrName, mStrLabel, mBehavior;
+  unsigned char mLabelColor[3];
+  int mLabelXPos, mLabelYPos;
+  int  mOldState, mState;
 
   ////////////////////////////////////////////////////////////
   /// Functions.
@@ -96,4 +94,3 @@ private:
 };
 
 #endif
-
