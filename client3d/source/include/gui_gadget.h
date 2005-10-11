@@ -76,6 +76,7 @@ private:
   };
   struct _pos gfxSrcPos[STATE_SUM];
 
+  bool mMirrorH, mMirrorV;
   int  mX, mY, mWidth, mHeight;
   int  mType;
   std::string mStrName, mStrLabel, mBehavior;
