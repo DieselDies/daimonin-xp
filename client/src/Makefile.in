@@ -84,7 +84,7 @@ MKDIR = @MKDIR@
 CC = @CC@
 RM = @RM@
 
-daimonin: $(OBJS) $(LOCAL_LIBRARIES)
+client: $(OBJS) $(LOCAL_LIBRARIES)
 	$(RM) -f $@
 	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LOCAL_LIBRARIES) $(LIBS)
 
@@ -92,7 +92,7 @@ depend:
 	$(DEPEND) $(DEPENDFLAGS) -- $(CFLAGS) $(INCLUDES) -- $(SRCS)
 
 clean::
-	$(RM) -f daimonin $(OBJS) Makefile.bak
+	$(RM) -f client $(OBJS) Makefile.bak
 
 distclean:: clean
 	$(RM) -f Makefile ./include/define.h
@@ -100,4 +100,4 @@ distclean:: clean
 .c.o:
 	$(CC) $(CFLAGS) $(INCLUDES) -c $*.c
 
-all: daimonin
+all: client
