@@ -27,7 +27,9 @@ http://www.gnu.org/licenses/licenses.html
 
 using namespace Ogre;
 
-class GuiListbox
+static const int  SIZE_STRING_BUFFER = 128;     // MUST be 2^X.
+
+class GuiListbox // : public GuiElement
 {
 public:
   ////////////////////////////////////////////////////////////
@@ -67,9 +69,6 @@ public:
     mIndex = index;
   }
 private:
-  static const Real CLOSING_SPEED      =  10.0f;  // default: 10.0f
-  static const int  MAX_TEXT_LINES     =  20;
-  static const int  SIZE_STRING_BUFFER = 128;     // MUST be 2^X.
 
   ////////////////////////////////////////////////////////////
   /// Variables.
@@ -80,8 +79,9 @@ private:
   };
   enum
   {
-    STATE_STANDARD, STATE_PUSHED, STATE_M_OVER, STATE_PASSIVE, STATE_SUM
+    STATE_PASSIVE, STATE_STANDARD, STATE_PUSHED, STATE_M_OVER, STATE_SUM
   };
+
   struct _pos
   {
     int x, y;

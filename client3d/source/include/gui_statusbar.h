@@ -27,7 +27,7 @@ http://www.gnu.org/licenses/licenses.html
 
 using namespace Ogre;
 
-class GuiStatusbar
+class GuiStatusbar // : public GuiElement
 {
 public:
   ////////////////////////////////////////////////////////////
