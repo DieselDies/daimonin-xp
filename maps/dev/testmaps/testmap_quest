@@ -143,7 +143,23 @@ arch floor_ostone1
 x 1
 y 4
 end
+arch sign
+name one drop quests
+msg
+one drop "quests".
+These quests don't need any script of trigger/npc.
+endmsg
+x 1
+y 4
+end
 arch floor_ostone1
+x 1
+y 5
+end
+arch ladder_down3
+slaying quests/testmap_quest_onedrop
+hp 1
+sp 1
 x 1
 y 5
 end
@@ -361,7 +377,7 @@ x 4
 y 1
 end
 arch ladder_down3
-slaying quests/testmap_quest_onedrop
+slaying quests/testmap_quest_normal
 hp 1
 sp 1
 x 4
@@ -442,10 +458,9 @@ x 5
 y 1
 end
 arch sign
-name one drop quests
+name normal quests
 msg
-one drop "quests".
-These quests don't need any script of trigger/npc.
+normal quests (state based & triggered)
 endmsg
 x 5
 y 1
