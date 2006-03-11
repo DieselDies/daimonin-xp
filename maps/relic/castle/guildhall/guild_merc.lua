@@ -1,266 +1,199 @@
+-- Merc Guild Script
 require("topic_list")
+require("quest_check")
+require("interface_builder")
 
 local activator = event.activator
-local me = event.me
+local me        = event.me
+local msg       = string.lower(event.message)
+
+local q_name_1  = "The Mercenary Guild Quest"
+local q_step_1  = 0
+local q_level_1  = 1
+local q_skill_1  = game.ITEM_SKILL_NO
+local q_iname1 = "Cashin's leather cap"
+
+local q_obj_1  = nil
+local q_stat_1 = game.QSTAT_DONE
+
 local guild_tag = "Mercenary"
 local guild_rank = ""
-local quest_arch_name = "quest_object"
-local quest_item_name = "Cashin's leather cap"
-local quest_id = "merc guild-1"
-local guild_force = activator:GetGuildForce()
-local trigger = nil
-local quest_item = nil
-local pinfo = nil
-local quest_body = [[<m t="Return Cashim's Helm" b="Return Cashim's helm and he will let join you
-the mecenery guild.
+local guild_stat = game.GUILD_NO
+local guild_force = nil
 
-An ant from the old cellar has stolen the helm.
-
-Enter the sewer hole next Cashim and search the cellar for the ant." >
-<r t="Return Cashim's Helm" b="- bring Cashim his helm back" copper="20">
-<i m="G" f="guild_merc" t="Mercenary guild membership" b="Mercenary guild membership">]]
-
--- status of guild/quest: 1= we are member, 2= no guild&quest, 3= old member, 4=we can join, 5=quest given but unsolved
-function gstatus()
-if guild_force.slaying == guild_tag then
-return 1
+local function setGuild()
+guild_force = activator:GetGuild(guild_tag)
+if guild_force == nil then
+q_obj_1   = activator:GetQuest(q_name_1)
+q_stat_1  = Q_Status(activator, q_obj_1, q_step_1, q_level_1, q_skill_1)
 else
--- check we are old member
-pinfo = activator:GetPlayerInfo("GUILD_INFO")
-while pinfo ~= nil do
--- we are old member. adjust ranks
-if pinfo.slaying == guild_tag then
-guild_rank = pinfo.title
-if guild_rank == nil then
-guild_rank = ""
+guild_stat = guild_force.sub_type_1
 end
-return 3
 end
-pinfo = activator:GetNextPlayerInfo(pinfo)
-end
--- we check first our quest_object is there and has been triggered
-trigger = activator:CheckQuest(quest_id)
-if trigger == nil then
-return 2
--- for some reason we have the quest done but no guild info?!
+
+setGuild()
+local ib = InterfaceBuilder()
+ib:SetHeader(me, me.name)
+
+local function topicDefault()
+if q_stat_1 < game.QSTAT_DONE then
+if q_stat_1 == game.QSTAT_NO then
+ib:SetTitle("Welcome to the Mercenary Guild")
+ib:AddToMessage("Hello!\nWelcome to the Mercenary Guild of Thraal!\n\nYou need a job?\nYou really would be welcome in our ranks. Our ^troops^ are an important part of the imperial defence.\n\nYou want join our guild?")
+ib:AddLink("Start the Mercenry Guild Quest", "startq1")
 else
-quest_item = activator:CheckInventory(1,quest_arch_name, quest_item_name)
-if trigger.last_eat == -1 then
-return 4
-elseif trigger.magic == 0 or  quest_item == nil then
-return 5
+ib:SetTitle("You Solved the Quest?")
+ib:AddToMessage("You has done the task?\n\nShow me the helm and you can join our guild.")
+ib:AddLink("Show Cashin the Helm", "checkq1")
 end
-return 4
-end
-end
-end
-
-function status_msg(sta)
-if sta == 1 then
-s_msg = [[Good to see you back, Mercenary!
-
-If you look for a job or a mission,
-talk to ^Jahrlen^ and his stuff.
-
-They often had tasks and quests for us mercs.]]
-elseif sta == 3 then
-s_msg = [[Good to see you back!
-
-You want rejoin us?
-We would be honored to have you back in our ^guild^ ranks.]]
-elseif sta == 2 then
-s_msg =[[You are new here around, right?
-
-If you look for a job and a guild...
-Then you are right here!
-
-I can tell you some about our ^guild^ if you like.]]
-elseif sta == 4 then
-s_msg = [[Good to see you back!
-
-You have my helm?
-Then let me see.
-
-We would be honored to have you in our ^guild^ ranks.]]
-elseif sta == 5 then
-s_msg = [[Good to see you back!
-
-You have my helm?
-Remember: The ant in the cellar has it!
-Enter the sewer hole here next to me and
-search for it.
-
-We would be honored to have you in our ^guild^ ranks.]]
-end
-return s_msg
-end
-
-function topicDefault()
-local status = gstatus()
-if status == 1 or status == 5 then
-m_join =" "
 else
-m_join = [[<l t="Join the mercenary guild" c="/talk join">]]
-end
-
-activator:Interface(1, [[<h f="ranger.151">
-<m t="Hello ]] .. activator.name .. [[!" b="We are the Mercenary Guild of Thraal.
-Welcome to our guild halls!
-
-]].. status_msg(status) ..[[">
-
-]] .. m_join)
-end
-
-function become_member(sta)
-if sta == 4 then
-activator:Interface(1, [[<h f="ranger.151"><m t="The Mercenary Guild"
-b="You got my helm! Great!
-
-Well, you can keep it.
-It will protect you in your coming fights.
-
-Now, do you want join the mercenary guild?" >
-<r t="Join the Mercenary Guild" b="Your guild change to Mercenary" copper="20">
-<i m="G" f="guild_merc" t="Mercenary guild membership" b="Mercenary guild membership">
-<i m="G" f="helm_leather.101" t="Cashim's leather helm" b="Cashim's old helmet">
-<a c="/talk member"><d c="/talk hi">]])
-elseif sta == 3 then
-activator:Interface(1, [[<h f="ranger.151"><m t="The Mercenary Guild"
-b="You are an old member of ours!
-
-You can rejoin at any time.
-You will get your old guild ranks back too." >
-<r t="Rejoin the Mercenary Guild" b="Your guild change back to Mercenary">
-<i m="G" f="guild_merc" t="Mercenary guild membership" b="Mercenary guild membership">
-<a c="/talk member"><d c="/talk hi">]])
+if guild_stat == game.GUILD_OLD then
+ib:AddLink("Rejoin the Mercenary Guild", "askjoing1")
+ib:SetTitle("Welcome Back")
 else
-activator:Interface(-1, NULL)
+ib:SetTitle("Hello Guildmember")
 end
+ib:AddToMessage("Good to see you back. How are you?\n\nNice that you have joined our ^troops^.")
+end
+activator:Interface(1, ib:Build())
+end
+
+-- quest body (added to player quest obj for quest list)
+local function quest_icons1()
+ib:AddIcon("Mercenary Guild Membership", "guild_merc", "") 
+end
+local function quest_body1()
+ib:SetMessage("Before you can join the guild I have a small task for you.\n\nWe have a problem with giant ants in the last time.\nSee this hole to the old guild cellar on my side!\n\nOne of those silly ants has stolen my old helmet!\nEnter the hole and kill the ants there!\nNo fear, they are weak.\n\nBring me the helm back and you can join the guild.")
+ib:SetReward("Reward", "You can join the mercenary guild when you recover the helm for Cashin.", 0, 0, 0, 0)
+end
+
+-- start: accept or decline the quest
+local function topStartQ1()
+if q_stat_1 ~= game.QSTAT_NO then
+topicDefault()
+else
+ib:SetTitle(q_name_1)
+quest_body1()
+quest_icons1()
+ib:SetAccept(nil, "acceptq1") 
+ib:SetDecline(nil, "hi") 
+activator:Interface(1, ib:Build())
+end
+end
+
+-- accepted: start the quest
+local function topAcceptQ1()
+if q_stat_1 == game.QSTAT_NO then
+quest_body1()
+quest_icons1()
+q_obj_1 = activator:AddQuest(q_name_1, game.QUEST_ITEM, q_step_1, q_step_1, q_level_1, q_skill_1, ib:Build())
+if q_obj_1 ~= null then
+q_obj_1:AddQuestItem(1, "quest_object", "helm_leather.101", q_iname1)
+q_stat_1 = Q_Status(activator, q_obj_1, q_step_1, q_level_1, q_skill_1)
+activator:Sound(0, 0, 2, 0)
+activator:Write("You take the quest '".. q_name_1 .."'.", game.COLOR_NAVY)
+end
+ib = InterfaceBuilder()
+ib:SetHeader(me, me.name)
+end
+topicDefault()
+end
+
+-- try to finish: check the quest
+local function topCheckQ1()
+if q_stat_1 == game.QSTAT_NO then
+topicDefault()
+else
+ib:SetTitle("Join the Mercenary Guild")
+if q_stat_1 ~= game.QSTAT_SOLVED then
+ib:AddToMessage("Where is my helm???\n\nCome back if you have found it!\n")
+Q_List(q_obj_1, ib)
+ib:SetButton("Back", "hi") 
+else
+ib:AddToMessage("Very well done! You found the helm.\n\nYou can keep the helm.\nIt will protect you well.\n")
+ib:SetReward("Reward", "Join the Mercenary Guild and take the Helm.", 0, 0, 0, 0)
+ib:AddIcon(q_iname1, "helm_leather.101", "") 
+quest_icons1()
+Q_List(q_obj_1, ib)
+ib:SetAccept(nil, "finishq1") 
+ib:SetDecline(nil, "hi") 
+end
+activator:Interface(1, ib:Build())
+end
+end
+
+-- done: finish quest and give reward
+local function topFinishQ1()
+if q_stat_1 ~= game.QSTAT_SOLVED then
+topicDefault()
+else
+q_obj_1:RemoveQuestItem()
+q_obj_1:SetQuestStatus(-1)
+q_stat_1 = game.QSTAT_DONE
+activator:Sound(0, 0, 2, 0)
+local q_i1 = activator:CreateObjectInside("helm_leather", 1,1) 
+q_i1.name = q_iname1
+activator:Write("You got ".. q_iname1..".", game.COLOR_WHITE) 
+activator:JoinGuild(guild_tag, game.SKILLGROUP_PHYSIQUE, game.SKILLGROUP_AGILITY, game.SKILLGROUP_WISDOM, 100, 100, 100)
+setGuild()
+ib:SetTitle("Welcome Mercenary!")
+ib:SetMessage("Very well done!\n\nYou are now a member of the Mercenary Guild!")
+ib:SetButton("Ok", "hi") 
+activator:Interface(1, ib:Build())
+end
+end
+
+local function topAskjoinG1()
+if guild_stat ~= game.GUILD_OLD then
+topicDefault()
+end
+ib:SetTitle("Rejoin our Guild?")
+ib:SetMessage("You really want rejoin our guild?\n\nWe would be proud to have you back in our ranks!")
+ib:SetAccept(nil, "rejoing1") 
+ib:SetDecline(nil, "hi") 
+activator:Interface(1, ib:Build())
+end
+
+local function topRejoinG1()
+if guild_stat ~= game.GUILD_OLD then
+topicDefault()
+end
+activator:Sound(0, 0, 2, 0)
+activator:JoinGuild(guild_tag)
+setGuild()
+ib:SetTitle("Welcome Back!")
+ib:SetMessage("Welcome back to our guild!")
+ib:SetButton("Ok", "hi") 
+activator:Interface(1, ib:Build())
+end
+
+local function topTroops()
+ib:SetTitle("The Mercenary Troops")
+ib:SetMessage("We, as part of the the Thraal army corps, are invading the abandomed areas after the defeat of Moroch.\n\nWell, the chronomancers ensured us after they created the portal that we are still in the galactic main sphere.\n\nBut it seems to me that these lands have many wormholes to other places...\n\nPerhaps the long time under Morochs influence has weakened the borders between the planes. You should ask ^Jahrlen^ about it.")
+ib:SetButton("Ok", "hi") 
+activator:Interface(1, ib:Build())
+end
+
+local function topJahrlen()
+ib:SetTitle("Jahrlen the Chronomancer")
+ib:SetMessage("Jahrlen is our guild mage.\n\nWell, normally we don't have a guild mage.\nBut we are at war here and he was assigned to us.\n\nIn fact, he is a high level chronomancer and we are honored he helps us.\n\nHe is in our guild rooms. Talk to him when you meet him! He often has tasks and quests for newbies.")
+ib:SetButton("Ok", "hi") 
+activator:Interface(1, ib:Build())
 end
 
 tl = TopicList()
+tl:AddGreeting(nil, topicDefault)
 tl:SetDefault(topicDefault)
-
-tl:AddTopics("join", function()
-local status = gstatus()
-local j_msg =""
-if status == 2 then
-activator:Interface(1, [[<h f="ranger.151">]]..quest_body..[[<a c="/talk take"><d c="/talk hi">]])
-elseif status == 3 then
-become_member(status)
-elseif status == 4 then
-become_member(status)
-elseif status == 5 then
-activator:Interface(1, [[<h f="ranger.151"><m t="Join the Mercenary Guild"
-b="Where is my helm?
-
-Remember what i told you.
-
-An ant from the old cellar has stolen the helm.
-
-Bring me the helm and you are in.
-Just enter the sewer hole next to me." >]])
-else
-topicDefault()
+if q_stat_1 < game.QSTAT_DONE then
+tl:AddTopics("startq1", topStartQ1) 
+tl:AddTopics("acceptq1", topAcceptQ1) 
+tl:AddTopics("checkq1", topCheckQ1)
+tl:AddTopics("finishq1", topFinishQ1)
+end 
+if guild_stat == game.GUILD_OLD then
+tl:AddTopics("askjoing1", topAskjoinG1)
+tl:AddTopics("rejoing1", topRejoinG1)
 end
-end
-)
-
-tl:AddTopics("take", function()
-activator:Sound(0, 0, 2, 0)
-activator:AddQuest(quest_id, 0, 0, quest_body)
-activator:Write("You take the quest 'Return Cashim's Helm'.", game.COLOR_NAVY)
-activator:Interface(-1, "")
-end
-)
-
-tl:AddTopics("member", function()
-local status = gstatus()
-if status == 4 then
--- setup a own PLAYER_INFO (name GUILD_INFO)
-guild_info = activator:CreatePlayerInfo("GUILD_INFO")
-guild_info.title = guild_rank -- thats our title in this guild
-guild_info.slaying = guild_tag -- thats the guild_info tag of this guild
-activator:SetGuildForce(guild_rank)  -- Our active guild, give us our profession title
-guild_force.slaying = guild_tag -- thats the real tag to the guild_info
-if quest_item ~= nil then
-quest_item:DecreaseNrOf()
-local rew = activator:CreateObjectInside("helm_leather", 1,1)
-rew.name = quest_item_name
-activator:Write("You got Cashim's leather helm.", game.COLOR_WHITE)
-end
-activator:AddMoney(20,0,0,0)
-trigger:SetQuestStatus(-1)
-activator:Write("You got 20 copper.", game.COLOR_WHITE)
-activator:Write("Your guild change to Mercenary of Thraal.", game.COLOR_NAVY)
-activator:Sound(0, 0, 0, 0)
-elseif status == 3 then
-activator:SetGuildForce(guild_rank)  -- Our active guild, give us our profession title
-guild_force.slaying = guild_tag -- thats the real tag to the guild_info
-activator:Write("You rejoined the Mercenary of Thraal.", game.COLOR_WHITE)
-activator:Write("Your guild change to Mercenary of Thraal.", game.COLOR_NAVY)
-activator:Sound(0, 0, 0, 0)
-end
-topicDefault()
-end
-)
-
-tl:AddTopics("guild", function()
-activator:Interface(1, [[<h f="ranger.151"><m t="The Mercenary Guild" b=
-"Explain about the guild. more text.
-keyword: ^Jahrlen^ and ^troops^"><a t="Next" c="/talk hi">]])
-end
-)
-
-tl:AddTopics("jahrlen", function()
-activator:Interface(1, [[<h f="ranger.151"><m t="Jahrlen, the Chronomancer" b=
-"Jahrlen is our guild mage.
-
-Well, normally we don't have a guild mage.
-But we are at war here and he was assigned to us.
-
-In fact, he is a high level chronomancer
-and we are honored he helps us.
-
-He is in our guild rooms down the stairs there!
-Talk to him when you meet him.
-
-He often has tasks and quests for us mercenaries."><a t="Next" c="/talk hi">]])
-end
-)
-
-tl:AddTopics("troops", function()
-activator:Interface(1, [[<h f="ranger.151"><m t="The Thraal Army" b=
-"We, as part of the the Thraal army corps, are invading
-these abandomed areas after the defeat of Moroch.
-
-Well, the chronomancers ensured us after they created
-the portal that we are still in the galactic main sphere.
-
-But it seems to me that these lands have many wormholes
-to other places...
-
-Perhaps the long time under Morochs influence has weakened
-the borders between the planes.
-
-You should ask ^Jahrlen^ about it."><a t="Next" c="/talk hi">]])
-end
-)
-
-tl:AddTopics("leave", function()
-if guild_force.slaying ~= guild_tag then
-me:SayTo(activator, "\nYou are not a member here...")
-else
-me:SayTo(activator, [[
-Ok, you are out!
-You can rejoin any time.]])
-
-guild_force = activator:SetGuildForce("") -- "" forces the routine to insert a NULL in the obj...
-guild_force.slaying = ""
-end
-topicDefault()
-end
-)
-
+tl:AddTopics("troops", topTroops)
+tl:AddTopics("jahrlen", topJahrlen)
 tl:CheckMessage(event)
