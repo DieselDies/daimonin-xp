@@ -1,131 +1,132 @@
+-- template for a "item quest" script
 require("topic_list")
+require("quest_check")
+require("interface_builder")
 
-activator = event.activator
-me = event.me
-quest_arch_name = "letter"
-quest_item_name = "Frah'aks letter"
+local pl        = event.activator
+local me        = event.me
+local msg       = string.lower(event.message)
 
-function topicDefault()
-activator:Write(me.name .. " listens to you without answer.", game.COLOR_WHITE)
-end
+local q_name_1  = "Dev Item Test Quest"
+local q_step_1  = 0
+local q_level_1  = 1
+local q_skill_1  = game.ITEM_SKILL_NO
 
-function topicGreeting()
-qitem = activator:CheckQuestObject(quest_arch_name, quest_item_name)
-item = activator:CheckInventory(1, quest_arch_name, quest_item_name)
-skill = game:GetSkillNr("find traps")
-if qitem == nil and item ~= nil then
-me:Communicate("/grin " .. activator.name)
-me:SayTo(activator, [[
+local q_obj_1   = pl:GetQuest(q_name_1)
+local q_stat_1  = Q_Status(pl, q_obj_1, q_step_1, q_level_1, q_skill_1)
 
-Ashahk! Yo bring me note!
-Kobold chief bad time now, ha?
-Now me will teach you!
-Say ^teach me find traps^ now!]])
+local ib = InterfaceBuilder()
+ib:SetHeader(me, me.name)
 
+local function topicDefault()
+if q_stat_1 < game.QSTAT_DONE then
+ib:AddMsg("[DEVMSG] The quest status is: ".. q_stat_1 .."\n\n")
+if q_stat_1 == game.QSTAT_NO then
+ib:SetTitle("Item Test Quest")
+ib:AddMsg("[INTRO] A quest which needs an item delivered. The item is inside the quest object inside the player which is given the player when this quest is accepted. There is a QUEST_TRIGGER inside a object (chest or mob) which will move a visible copy to the players inventory.")
+ib:AddLink("Start Item Test Quest", "startq1")
 else
-if qitem ~= nil then
-me:SayTo(activator, [[
-
-Ashahk! Yo want me teaching yo more ^find traps^?
-Will teach for money.]])
-
-else
-me:SayTo(activator, [[
-
-Yo shut up.
-Yo grack zhal hihzuk alshzu...
-Me mighty ogre chief.
-Me ^warrior^ will destroy yo. They come.
-Guard and ^Kobolds^ will die then.]])
-
-end
-end
-end
-
-function topicTeachMeFindTraps()
-skill = game:GetSkillNr("find traps")
-if skill == -1 then
-me:SayTo(activator, "Unknown skill - find traps.")
-else
-sobj = activator:GetSkill(game.TYPE_SKILL, skill)
-if sobj == None then
-qitem = activator:CheckQuestObject(quest_arch_name, quest_item_name)
-item = activator:CheckInventory(1, quest_arch_name, quest_item_name)
-if qitem == nil and item ~= nil then
-activator:AddQuestObject(quest_arch_name, quest_item_name)
-activator:Write(me.name .. " takes " .. item.name .. " from your inventory.", game.COLOR_WHITE)
-item:Remove()
-if skill ~= -1 and activator:FindSkill(skill) == nil then
-me:SayTo(activator, "Here we go!")
-me.map:Message(me.x, me.y, game.MAP_INFO_NORMAL, "Frah'ak teaches some ancient skill.", game.COLOR_YELLOW)
-activator:AcquireSkill(skill, game.LEARN)
-else
-me:SayTo(activator, "You already know skill find traps?!")
+ib:SetTitle("Item Test Quest solved?")
+ib:AddMsg("[pending] You has done the quest?")
+ib:AddLink("Finish Item Test Quest", "checkq1")
 end
 else
-me:SayTo(activator, "\nNah, bring Frah'ak note from ^kobolds^ first!")
+pl:Write(me.name .." has nothing to say.", game.COLOR_NAVY)
+pl:Interface(-1, "") 
+return
 end
+pl:Interface(1, ib:Build())
+end
+
+-- quest body (added to player quest obj for quest list)
+local function quest_icons1()
+ib:AddIcon("quest-reward-name", "shield.101", "i am the stats/description line") 
+end
+local function quest_body1()
+ib:SetMsg("[WHY] Get the item this test quest needs.")
+ib:SetDesc("[WHAT] Bring me a °Item Test Helm°.\nKill the ant or open the chest.", 1, 2, 0, 0)
+end
+
+-- start: accept or decline the quest
+local function topStartQ1()
+if q_stat_1 ~= game.QSTAT_NO then
+topicDefault()
 else
-slevel = sobj.level + 1
-eobj = activator:GetSkill(game.TYPE_EXPERIENCE, game.EXP_AGILITY)
-if eobj == nil or eobj.level < slevel then
-me:SayTo(activator, "Ho, yo agility too low to teach!!")
-else
-amount = slevel * slevel * (50 + slevel) * 3
-if activator:PayAmount(amount) == 1 then
-activator:Write("You pay Frah'ak " .. activator:ShowCost(amount) .. ".", 0)
-me:SayTo(activator, "Here we go!")
-me.map:Message(me.x, me.y, game.MAP_INFO_NORMAL, "Frah'ak teaches some ancient skill.", game.COLOR_YELLOW)
-activator:SetSkill(game.TYPE_SKILL, skill, slevel, 0)
-else
-me:SayTo(activator, "Ho, yo not enough money to pay Frah'ak!!")
-end
-end
-end
+ib:SetTitle(q_name_1)
+quest_body1()
+quest_icons1()
+ib:SetAccept(nil, "acceptq1") 
+ib:SetDecline(nil, "hi") 
+pl:Interface(1, ib:Build())
 end
 end
 
-function topicFindTraps()
-skill = game:GetSkillNr("find traps")
-if skill == -1 then
-me:SayTo(activator, "Unknown skill - find traps.")
-else
-sobj = activator:GetSkill(game.TYPE_SKILL, skill)
-if sobj == nil then
-qitem = activator:CheckQuestObject(quest_arch_name, quest_item_name)
-item = activator:CheckInventory(1, quest_arch_name, quest_item_name)
-if qitem == nil and item ~= nil then
-me:SayTo(activator, "\nFrah'ak tell yo truth!\n Say ^teach me find traps^ now!")
-else
-me:SayTo(activator, "\nNah, bring Frah'ak note from ^kobolds^ first!")
+-- accepted: start the quest
+local function topAcceptQ1()
+if q_stat_1 == game.QSTAT_NO then
+quest_body1()
+quest_icons1()
+q_obj_1 = pl:AddQuest(q_name_1, game.QUEST_ITEM, q_step_1, q_step_1, q_level_1, q_skill_1, ib:Build())
+if q_obj_1 ~= null then
+q_obj_1:AddQuestItem(1, "quest_object", "helm_leather.101", "Item Test Helm")
+q_stat_1 = Q_Status(pl, q_obj_1, q_step_1, q_level_1, q_skill_1)
+pl:Sound(0, 0, 2, 0)
+pl:Write("You take the quest '"..q_name_1.."'.", game.COLOR_NAVY)
 end
+ib = InterfaceBuilder()
+ib:SetHeader(me, me.name)
+end
+topicDefault()
+end
+
+-- try to finish: check the quest
+local function topCheckQ1()
+if q_stat_1 == game.QSTAT_NO then
+topicDefault()
 else
-slevel = sobj.level + 1
-eobj = activator:GetSkill(game.TYPE_EXPERIENCE, game.EXP_AGILITY)
-if  eobj ~= nil and eobj.level >= slevel then
-me:SayTo(activator, "Find traps lvl " .. slevel .. " will cost you\n" .. activator:ShowCost(slevel * slevel * (50 + slevel) * 3) .. ".")
-me:SayTo(activator, "Say to me ^teach me find traps^ for teaching!!", 1)
+ib:SetTitle("FINAL CHECK: Item Test Quest")
+ib:SetMsg("[DEVMSG] The quest status is: ".. q_stat_1 .."\n\n")
+if q_stat_1 ~= game.QSTAT_SOLVED then
+ib:AddMsg("[not-done-text] Come back if you have it!\n")
+Q_List(q_obj_1, ib)
+ib:SetButton("Back", "hi") 
 else
-me:SayTo(activator, "Ho, yo agility to low to teach!!")
+ib:AddMsg("[final-text] Very well done! You found the helm.\n")
+ib:SetDesc("here it is...", 1, 2, 0, 0)
+quest_icons1()
+Q_List(q_obj_1, ib)
+ib:SetAccept(nil, "finishq1") 
+ib:SetDecline(nil, "hi") 
+end
+pl:Interface(1, ib:Build())
 end
 end
+
+-- done: finish quest and give reward
+local function topFinishQ1()
+if q_stat_1 ~= game.QSTAT_SOLVED then
+topicDefault()
+else
+q_obj_1:RemoveQuestItem()
+q_obj_1:SetQuestStatus(-1)
+q_stat_1 = game.QSTAT_DONE
+pl:Sound(0, 0, 2, 0)
+pl:CreateObjectInsideEx("shield", 1,1)
+pl:AddMoneyEx(1,2,0,0)
+ib:SetTitle("QUEST END: Item Test Quest")
+ib:SetMsg("Very well done! Here is your reward!")
+ib:SetButton("Ok", "hi") 
+pl:Interface(1, ib:Build())
 end
 end
 
 tl = TopicList()
+tl:AddGreeting(nil, topicDefault)
 tl:SetDefault(topicDefault)
-tl:AddGreeting(nil, topicGreeting)
-tl:AddTopics("warrior", "Me big chief. Me ogre destroy you.\nStomp on. Dragon kakka.")
-tl:AddTopics("kobolds", [[
-
-Kobolds traitors!
-Give gold for note, kobolds don't bring note to ogres.
-Me tell you: Kill kobold chief!
-Me will teach you ^find traps^ skill!
-Show me note i will teach you.
-Kobolds in hole next room. Secret entry in wall.]])
-
-tl:AddTopics("teach me find traps", topicTeachMeFindTraps)
-tl:AddTopics("find traps", topicFindTraps)
-
+if q_stat_1 < game.QSTAT_DONE then
+tl:AddTopics("startq1", topStartQ1) 
+tl:AddTopics("acceptq1", topAcceptQ1) 
+tl:AddTopics("checkq1", topCheckQ1) 
+tl:AddTopics("finishq1", topFinishQ1) 
+end
 tl:CheckMessage(event)
