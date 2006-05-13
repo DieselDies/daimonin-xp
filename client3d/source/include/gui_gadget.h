@@ -21,6 +21,8 @@ http://www.gnu.org/licenses/licenses.html
 #ifndef GUI_GADGET_H
 #define GUI_GADGET_H
 
+class GuiGadget;
+
 #include <tinyxml.h>
 #include <Ogre.h>
 #include "gui_element.h"
@@ -34,13 +36,20 @@ public:
   /// ////////////////////////////////////////////////////////////////////
   /// Functions.
   /// ////////////////////////////////////////////////////////////////////
-  GuiGadget(TiXmlElement *xmlElement, int w, int h, int maxX, int maxY):GuiElement(xmlElement, w, h, maxX, maxY)
-  {
-  }
-  ~GuiGadget()
-  {
-  }
-  void draw(PixelBox &mSrcPixelBox, Texture *texture);
+  GuiGadget(TiXmlElement *xmlElement, int w, int h, int maxX, int maxY);
+  virtual ~GuiGadget();
+
+  virtual bool setState(int state);
+  virtual void draw(PixelBox &mSrcPixelBox, Texture *texture);
+	virtual void addTextline(const char *value);
+	virtual void setText(const char *value);
+	virtual const char *getText();
+	virtual bool mouseOver(int x, int y);
+
+	int getAction();
+	int index;
+protected:
+	int mAction;
 };
 
 #endif
