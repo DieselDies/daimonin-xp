@@ -58,13 +58,13 @@ h6
 
 h1 :link, h2 :link, h3 :link, h4 :link, h5 :link, h6 :link, h1 :visited, h2 :visited, h3 :visited, h4 :visited, h5 :visited, h6 :visited
 {
-    color:white;
+    color:#fff;
 }
 
 p
 {
-    background:white;
-    color:black;
+    background:#fff;
+    color:#000;
     font-size:100%;
     text-align:justify;
 }
@@ -77,7 +77,7 @@ table
 
 td
 {
-    background:white;
+    background:#fff;
     border:none;
 }
 
@@ -97,7 +97,7 @@ div.advice, div.note
     border:thin solid #00008b; /* darkslateblue */
     margin-left:1em;
     margin-top:2px;
-    padding:2px;
+    padding:2px 1em 2px 1em;
 }
 
 div.advice img, div.note img
@@ -116,7 +116,7 @@ div.advice p, div.note p
 
 div.dialog
 {
-    border:thin solid white;
+    border:thin solid #fff;
     margin-bottom:1em;
 }
 
@@ -138,7 +138,7 @@ div.document h1
 {
     background:#6a5acd; /* slateblue */
     border-top:thick solid #00008b; /* darkslateblue */
-    color:white;
+    color:#fff;
     padding:2px;
     text-align:center;
 }
@@ -157,7 +157,7 @@ div.section h2, div.section h3, div.section h4, div.section h5, div.section h6
 {
     background:#6a5acd; /* slateblue */
     border-top:thick solid #00008b; /* darkslateblue */
-    color:white;
+    color:#fff;
     padding:2px;
 }
 
@@ -176,7 +176,7 @@ div.toc
 div.toc h2
 {
     background:#6a5acd; /* slateblue */
-    color:white;
+    color:#fff;
     padding:2px;
 }
 

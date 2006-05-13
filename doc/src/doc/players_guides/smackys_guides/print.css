@@ -1,0 +1,165 @@
+/* General */
+
+body
+{
+    margin-left:3em;
+    margin-right:1em;
+}
+
+a
+{
+    text-decoration:none;
+}
+
+h1, h2, h3, h4, h5, h6
+{
+    text-align:left;
+}
+
+h1
+{
+    font-size:200%;
+}
+
+h2
+{
+    font-size:185%;
+}
+
+h3
+{
+    font-size:170%;
+}
+
+h4
+{
+    font-size:155%;
+}
+
+h5
+{
+    font-size:140%;
+}
+
+h6
+{
+    font-size:125%;
+}
+
+h1 :link, h2 :link, h3 :link, h4 :link, h5 :link, h6 :link, h1 :visited, h2 :visited, h3 :visited, h4 :visited, h5 :visited, h6 :visited
+{
+    color:#fff;
+}
+
+p
+{
+    background:#fff;
+    color:#000;
+    font-size:100%;
+    text-align:justify;
+}
+
+table
+{
+    border:thin solid #00008b; /* darkslateblue */
+    margin-left:1em;
+}
+
+td
+{
+    background:#fff;
+    border:none;
+}
+
+th
+{
+    background:#b0c4ed; /* lightsteelblue */
+    border:none;
+    text-align:center;
+}
+
+
+/* advice and note */
+
+div.advice, div.note
+{
+    background:#b0c4ed; /* lightsteelblue */
+    border:thin solid #00008b; /* darkslateblue */
+    margin-left:1em;
+    margin-top:2px;
+    padding:2px 1em 2px 1em;
+}
+
+div.advice img, div.note img
+{
+    float:left;
+    margin-right:1em;
+}
+
+div.advice p, div.note p
+{
+    background:#b0c4ed; /* lightsteelblue */
+}
+
+
+/* dialog */
+
+div.dialog
+{
+    border:thin solid #fff;
+    margin-bottom:1em;
+}
+
+div.dialog img
+{
+    float:left;
+    margin-right:1em;
+}
+
+div.dialog p
+{
+    clear:both;
+}
+
+
+/* document */
+
+div.document h1
+{
+    background:#6a5acd; /* slateblue */
+    border-top:thick solid #00008b; /* darkslateblue */
+    color:#fff;
+    padding:2px;
+    text-align:center;
+}
+
+
+/* section */
+
+div.section
+{
+    border-bottom:thin solid #00008b; /* darkslateblue */
+    margin-left:1em;
+    padding-bottom:2px;
+}
+
+div.section h2, div.section h3, div.section h4, div.section h5, div.section h6
+{
+    background:#6a5acd; /* slateblue */
+    border-top:thick solid #00008b; /* darkslateblue */
+    color:#fff;
+    padding:2px;
+}
+
+
+/* toc */
+
+div.toc
+{
+    display:none;
+}
+
+p.toc
+{
+    display:none;
+}
