@@ -35,8 +35,6 @@ using namespace Ogre;
 /// Defines.
 /// ////////////////////////////////////////////////////////////////////
 
-static const Real RAD = 3.14159265/180.0;
-
 ///================================================================================================
 /// Class.
 ///================================================================================================
@@ -57,7 +55,7 @@ public:
         return mAnimGroupEntries[animGroup];
     }
     void update(const FrameEvent& event);
-    void toggleAnimation(int animGroup, int animNr, bool loop = false, bool force = false);
+    void toggleAnimation(int animGroup, int animNr, bool loop = false, bool force = false, bool random = false);
     Real getAnimSpeed()
     {
         return mAnimSpeed;
@@ -79,7 +77,7 @@ public:
         ANIM_GROUP_DEATH,
         ANIM_GROUP_CAST,
         ANIM_GROUP_CAST_FUN,
-        SUM_ANIM_GROUP
+        ANIM_GROUP_SUM
     };
 
 private:
@@ -92,8 +90,8 @@ private:
     Real mAnimSpeed;
     AnimationState *mActState;
     std::vector<AnimationState*>mAnimState;
-    unsigned char mAnimGroupEntries[SUM_ANIM_GROUP];
-    static const char *StateNames[SUM_ANIM_GROUP];
+    unsigned char mAnimGroupEntries[ANIM_GROUP_SUM];
+    static const char *StateNames[ANIM_GROUP_SUM];
     /// ////////////////////////////////////////////////////////////////////
     /// Functions.
     /// ////////////////////////////////////////////////////////////////////

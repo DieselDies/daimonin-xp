@@ -24,21 +24,14 @@ Place - Suite 330, Boston, MA 02111-1307, USA, or go to
 http://www.gnu.org/licenses/licenses.html
 -----------------------------------------------------------------------------*/
 
-#include "OgreParticleSystem.h"
 #include "object_static.h"
-#include "particle.h"
 #include "sound.h"
-#include "option.h"
-#include "logger.h"
-#include "spell_manager.h"
 #include "events.h"
-#include "tile_manager.h"
-#include "gui_manager.h"
+#include "logger.h"
 
 ///================================================================================================
 /// Init all static Elemnts.
 ///================================================================================================
-unsigned int  ObjectStatic::mInstanceNr = 0;
 SceneManager *ObjectStatic::mSceneMgr =0;
 
 ///================================================================================================
@@ -47,49 +40,49 @@ SceneManager *ObjectStatic::mSceneMgr =0;
 void ObjectStatic::freeRecources()
 {
     if (mAnim) delete mAnim;
-    mTexture.setNull();
 }
 
 ///================================================================================================
-/// .
+/// Destructor.
 ///================================================================================================
-void ObjectStatic::move(Vector3 &pos)
-{
-    mNode->setPosition(mNode->getPosition() + pos);
-}
-
+ObjectStatic::~ObjectStatic()
+{}
 
 ///================================================================================================
-/// Init the model from the description file.
+/// Init the object.
 ///================================================================================================
-ObjectStatic::ObjectStatic(const char *mesh_filename, int posX, int posZ, float Facing)
+ObjectStatic::ObjectStatic(sObject &obj)
 {
-    if (!mSceneMgr) mSceneMgr = Event->GetSceneManager();
-    mFacing = Degree(Facing);
-    thisStatic = mInstanceNr++;
-    /// ////////////////////////////////////////////////////////////////////
-    /// Build the mesh name.
-    /// ////////////////////////////////////////////////////////////////////
-    Logger::log().info()  << "Adding object: " << mesh_filename << ".";
-    mEntity =mSceneMgr->createEntity("ObjectStatic_" + StringConverter::toString(thisStatic, 3, '0'), mesh_filename);
+    if (!mSceneMgr)
+    {
+        mSceneMgr = Event->GetSceneManager();
+        Logger::log().headline("Init Actor Models");
+    }
+    mIndex    = obj.index;
+    mActPos.x = obj.posX;
+    mActPos.z = obj.posY;
+    mNickName = obj.nickName;
+    mFacing   = Degree(obj.facing);
+    Logger::log().info()  << "Adding object: " << obj.meshName << ".";
+    mEntity =mSceneMgr->createEntity("Obj_"+StringConverter::toString(obj.type, 2, '0')+"_" + StringConverter::toString(mIndex, 5, '0'), obj.meshName);
     mEntity->setQueryFlags(QUERY_ENVIRONMENT_MASK);
-    mPosX = posX;
-    mPosZ = posZ;
-    const AxisAlignedBox &AABB = mEntity->getBoundingBox();
     Vector3 pos;
+    const AxisAlignedBox &AABB = mEntity->getBoundingBox();
     mBoundingBox.x = TILE_SIZE_X/2 - (AABB.getMaximum().x + AABB.getMinimum().x)/2;
     mBoundingBox.z = TILE_SIZE_Z/2 - (AABB.getMaximum().z + AABB.getMinimum().z)/2;
     mBoundingBox.y = AABB.getMinimum().y;
-    pos.x = mPosX * TILE_SIZE_X + mBoundingBox.x;
-    pos.z = mPosZ * TILE_SIZE_Z + mBoundingBox.z;
-    pos.y = (Real) (TileManager::getSingleton().getAvgMapHeight(mPosX, mPosZ)) - mBoundingBox.y;
+    pos.x = mActPos.x * TILE_SIZE_X + mBoundingBox.x;
+    pos.z = mActPos.z * TILE_SIZE_Z + mBoundingBox.z;
+    pos.y = (Real) (TileManager::getSingleton().getAvgMapHeight(mActPos.x, mActPos.z)) - mBoundingBox.y;
     mNode = mSceneMgr->getRootSceneNode()->createChildSceneNode(pos);
     mNode->attachObject(mEntity);
+    mNode->yaw(mFacing);
+    /// Create the animations.
     mAnim = new ObjectAnimate(mEntity);
 }
 
 ///================================================================================================
-/// Update npc.
+/// Update object.
 ///================================================================================================
 void ObjectStatic::update(const FrameEvent& event)
 {
@@ -97,19 +90,9 @@ void ObjectStatic::update(const FrameEvent& event)
 }
 
 ///================================================================================================
-/// Turn the mob until it faces the given tile.
+/// Move the object to the given position.
 ///================================================================================================
-void ObjectStatic::faceToTile(int, int)
-{}
-
-///================================================================================================
-/// Move the mob to the given tile.
-///================================================================================================
-void ObjectStatic::moveToTile(int, int)
-{}
-
-///================================================================================================
-/// Select a new texture.
-///================================================================================================
-void ObjectStatic::setTexture(int, int, int)
-{}
+void ObjectStatic::move(Vector3 &pos)
+{
+    mNode->setPosition(mNode->getPosition() + pos);
+}

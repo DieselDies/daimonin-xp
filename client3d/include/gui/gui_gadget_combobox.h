@@ -29,7 +29,6 @@ http://www.gnu.org/licenses/licenses.html
 
 class GuiGadgetCombobox;
 
-#include <string>
 #include <tinyxml.h>
 #include <Ogre.h>
 #include "gui_imageset.h"
@@ -80,7 +79,7 @@ private:
     bool mUseWhitespaces;
     bool mDispDropdown;
 	bool mDDButton;
-    std::vector<std::string> mvOption;
+    std::vector<String> mvOption;
     std::vector<int> mvValue;
 };
 
