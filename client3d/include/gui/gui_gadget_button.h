@@ -46,7 +46,7 @@ public:
     /// ////////////////////////////////////////////////////////////////////
     bool mouseEvent(int MouseAction, int x, int y);
 
-    GuiGadgetButton(TiXmlElement *xmlElement, void *parent);
+    GuiGadgetButton(TiXmlElement *xmlElement, void *parent, bool drawOnInit = true);
     void setFunction(Callback *c)
     {
         mCallFunc = c;
