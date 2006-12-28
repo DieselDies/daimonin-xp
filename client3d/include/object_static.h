@@ -69,7 +69,7 @@ public:
     virtual bool update(const FrameEvent& event);
     void movePosition(int dx, int dz);
     void move(Vector3 &pos);
-    const Vector3 &getPos()
+    const Vector3 &getPosition()
     {
         return mNode->getPosition();
     }
@@ -110,6 +110,10 @@ public:
     unsigned int getIndex()
     {
         return mIndex;
+    }
+    Real getHeight()
+    {
+        return mBoundingBox.y;
     }
 protected:
     // ////////////////////////////////////////////////////////////////////
