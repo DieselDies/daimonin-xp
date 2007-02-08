@@ -1,5 +1,5 @@
 Object giant_fire
-name fire giant
+name Fire Giant
 race giant
 face giant_fire.150
 randomitems loot;wealth_normal&D65;loot_base&D17;loot_misc&d27
@@ -30,10 +30,10 @@ sp -1
 maxsp 20
 hp -1
 maxhp 74
-ac 13
-wc 6
-thac0 18
-thacm 1
+ac 28
+wc 15
+thac0 85
+thacm 5
 dam 64
 weapon_speed 3.5
 attack_cleave 50
