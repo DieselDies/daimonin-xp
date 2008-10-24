@@ -41,12 +41,7 @@ attack_pierce 100
 speed -0.048
 level 1
 weight 91500
-anim
-facings 25
-dummy.111
-dummy.111
-dummy.111
-orc_fighter.311
+animation orc_fighter
 orc_fighter.311
 orc_fighter.313
 orc_fighter.321
