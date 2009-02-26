@@ -38,7 +38,6 @@ class GuiElementScrollbar : public GuiElement
 {
 
 public:
-    typedef void (Callback) (class GuiListbox *parentElement, int index, int value);
     enum
     {
         // Horizontal Elements.
@@ -55,12 +54,13 @@ public:
     // ////////////////////////////////////////////////////////////////////
     GuiElementScrollbar(TiXmlElement *xmlElement, void *parent, void *parentElement);
     ~GuiElementScrollbar();
-    int sendMsg(int element, void *parm1 =0, void *parm2 =0, void *parm3 =0);
+    //int sendMsg(int element, void *parm1 =0, void *parm2 =0, void *parm3 =0);
     int getScrollOffset();
     void resize(int newWidth, int newHeight);
     void updateSliderSize(int actPos, int scrollOffset, int maxVisPos, int maxPos = -1);
-    int mouseEvent(int MouseAction, int x, int y, int z);
+    int mouseEvent(int MouseAction, int x, int y, int mouseWheel);
     void draw();
+
 private:
     // ////////////////////////////////////////////////////////////////////
     // Variables / Constants.
@@ -68,9 +68,9 @@ private:
     int mSliderPos, mSliderSize, mMaxSliderSize;
     int mStartX, mStopX, mStartY, mStopY;
     int mLastScrollAmount;
-    float mPixelScrollToLineScroll;
     bool mHorizontal, mDragging;
     bool mMouseOver, mMouseButDown;
+    float mPixelScrollToLineScroll; /**< When slider scrolls 1 pixel, the parent element must scroll x lines. **/
     Ogre::uint32 *mGfxBuffer;
     Ogre::uint32 mColorBackground, mColorBorderline, mColorBarPassive, mColorBarM_Over, mColorBarActive;
     class GuiElementButton *mButScrollUp, *mButScrollDown;

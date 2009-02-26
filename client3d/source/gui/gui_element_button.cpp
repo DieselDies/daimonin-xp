@@ -49,6 +49,11 @@ int GuiElementButton::sendMsg(int message, void *parm1, void *parm2, void *parm3
 //================================================================================================
 GuiElementButton::GuiElementButton(TiXmlElement *xmlElement, void *parent, bool drawOnInit):GuiElement(xmlElement, parent)
 {
+    const char *tmp;
+    if ((xmlElement = xmlElement->FirstChildElement("Tooltip")))
+    {
+        if ((tmp = xmlElement->Attribute("text"))) mStrTooltip = tmp;
+    }
     mMouseOver = false;
     mMouseButDown = false;
     if (drawOnInit) draw();
@@ -93,8 +98,7 @@ int GuiElementButton::mouseEvent(int MouseAction, int x, int y, int z)
         {
             mMouseOver = true;
             if (setState(GuiImageset::STATE_ELEMENT_M_OVER)) draw();
-            //GuiManager::getSingleton().setTooltip(mStrTooltip.c_str());
-            GuiManager::getSingleton().setTooltip("Testing!");
+            GuiManager::getSingleton().setTooltip(mStrTooltip.c_str());
             return GuiManager::EVENT_CHECK_DONE;
         }
         if (MouseAction == GuiManager::BUTTON_PRESSED && !mMouseButDown)
@@ -119,19 +123,20 @@ int GuiElementButton::mouseEvent(int MouseAction, int x, int y, int z)
 //================================================================================================
 void GuiElementButton::draw()
 {
-    GuiElement::draw();
+    GuiElement::draw(false);
     // Draw label.
-    if (!mIsVisible || !mStrLabel.size()) return;
+    uint32 *dst = GuiManager::getSingleton().getBuildBuffer();
     int offX = 0, offY = 0;
-    if (mState == GuiImageset::STATE_ELEMENT_PUSHED)
+    if (mIsVisible && mStrLabel.size())
     {
-        ++offX;
-        ++offY;
+        if (mState == GuiImageset::STATE_ELEMENT_PUSHED)
+        {
+            ++offX;
+            ++offY;
+        }
+        GuiTextout::getSingleton().printText(mWidth-mLabelPosX-2*offX, mHeight-mLabelPosY-2*offY, dst+mLabelPosX+offX + (mLabelPosY+offY)*mWidth, mWidth,
+                                             mParent->getLayerBG() + mPosX+mLabelPosX+offX + (mPosY+mLabelPosY+offY)*mParent->getWidth(), mParent->getWidth(),
+                                             mStrLabel.c_str(), mLabelFontNr, 0x00ffffff);
     }
-    Texture *texture = mParent->getTexture();
-    PixelBox pb = texture->getBuffer()->lock(Box(mPosX+mLabelPosX+offX, mPosY+mLabelPosY+offY, mWidth+mPosX-offX, mHeight+mPosY-offY), HardwareBuffer::HBL_NO_OVERWRITE);
-    GuiTextout::getSingleton().printText(mWidth-mLabelPosX-2*offX, mHeight-mLabelPosY-2*offY, (uint32*)pb.data, pb.rowPitch,
-                                         mParent->getLayerBG() + mPosX+mLabelPosX+offX + (mPosY+mLabelPosY+offY)*mParent->getWidth(), mParent->getWidth(),
-                                         mStrLabel.c_str(), mLabelFontNr, 0x00ffffff);
-    texture->getBuffer()->unlock();
+    mParent->getTexture()->getBuffer()->blitFromMemory(PixelBox(mWidth, mHeight, 1, PF_A8R8G8B8, dst), Box(mPosX, mPosY, mPosX+mWidth, mPosY+mHeight));
 }
