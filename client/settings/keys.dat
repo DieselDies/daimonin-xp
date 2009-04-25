@@ -8,6 +8,8 @@
 263 1 "[7]" "?M_WEST"
 264 1 "[8]" "?M_NORTHWEST"
 261 1 "[5]" "?M_STAY"
+091 1 "[" "/left"
+093 1 "]" "/right"
 
 +"Textwindows"
 280 1 "page up" "?M_PAGEUP"
@@ -16,6 +18,12 @@
 127 1 "delete" "?M_PAGEDOWN_TOP"
 271 1 "enter" "?M_CONSOLE"
 013 1 "return" "?M_CONSOLE"
+047 0 "/" "?M_MCON/"
+046 0 "." "?M_MCON/reply "
+044 0 "," "?M_MCON/tell "
+039 0 "'" "?M_MCON/shout "
+035 0 "#" "?M_MCON/gsay "
+045 0 "-" "?M_MCON-"
 
 +"Inventory"
 097 0 "a" "?M_APPLY"
@@ -48,3 +56,4 @@
 +"Debug"
 
 +"Misc"
+092 1 "\" "/save"
