@@ -26,17 +26,22 @@ this program; If not, see <http://www.gnu.org/licenses/>.
 
 #include <tinyxml.h>
 
-/**
- ** This class provides 2d animations within a gui window.
- *****************************************************************************/
+///////////////////////////////////////////////////////////////////////
+/// \brief This class provides 2d animations within a GuiWindow.
+/// \details
+///////////////////////////////////////////////////////////////////////
 class GuiAnimation
 {
 public:
     // ////////////////////////////////////////////////////////////////////
+    // Variables / Constants.
+    // ////////////////////////////////////////////////////////////////////
+
+    // ////////////////////////////////////////////////////////////////////
     // Functions.
     // ////////////////////////////////////////////////////////////////////
-    GuiAnimation(TiXmlElement *xmlElem, const void *parent);
-    ~GuiAnimation();
+    GuiAnimation(TiXmlElement *xmlElem, const void *parent); ///< Default constructor.
+    ~GuiAnimation(); ///< Default destructor.
 
 private:
     // ////////////////////////////////////////////////////////////////////
@@ -46,8 +51,8 @@ private:
     // ////////////////////////////////////////////////////////////////////
     // Functions.
     // ////////////////////////////////////////////////////////////////////
-    GuiAnimation(const GuiAnimation&);            /**< disable copy-constructor. **/
-    GuiAnimation &operator=(const GuiAnimation&); /**< disable assignment operator. **/
+    GuiAnimation(const GuiAnimation&);            ///< Disable copy-constructor.
+    GuiAnimation &operator=(const GuiAnimation&); ///< Disable assignment operator.
 };
 
 #endif
