@@ -1578,6 +1578,14 @@ object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         what->nrof != nrof)
     {
         what = get_split_ob(what, nrof);
+
+        /* If the client is mistaken in how many of the item the player has,
+         * the server will return NULL in get_split_ob. */
+        if (what == NULL)
+        {
+            ndi(NDI_UNIQUE, 0, who, "You do not have that many.\n");
+            return NULL;
+        }
     }
     else if (!QUERY_FLAG(what, FLAG_REMOVED))
     {
