@@ -470,18 +470,31 @@ void pray_at_altar(object_t *pl, object_t *altar)
  */
 void become_follower(object_t *op, object_t *new_god)
 {
-    object_t     *skillgroup = op->chosen_skill->skillgroup; /* obj. containing god data */
+    object_t     *skillgroup;
     object_t     *old_god = NULL;                      /* old god */
     int         i;
 
     if (!op || !new_god)
         return;
 
+    if (!change_skill(op, SK_DIVINE_PRAYERS))
+    {
+        return;
+    }
+
+    skillgroup = op->chosen_skill->skillgroup;
+
+    if (skillgroup == NULL)
+    {
+        return;
+    }
+
     CONTR(op)->socket.ext_title_flag = 1;
     /* get old god */
     if (skillgroup->title)
+    {
         old_god = find_god(skillgroup->title);
-
+    }
     if (op->race && new_god->slaying && strstr(op->race, new_god->slaying))
     {
         ndi(NDI_UNIQUE | NDI_NAVY, 0, op, "Fool! %s detests your kind!", new_god->name);
