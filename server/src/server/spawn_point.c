@@ -375,7 +375,7 @@ void spawn_point(object_t *op)
      * script-interrupted spawns, and are in fact removed (because such spawns
      * can be infinite). */
     tag = mob->count;
-    if (trigger_object_plugin_event(EVENT_APPLY, op, mob, loot, NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR))
+    if (trigger_object_plugin_event(EVENT_APPLY, op, mob, loot, NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
     {
         if (OBJECT_VALID(mob, tag))
         {

@@ -932,7 +932,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
     who = (who->head) ? who->head : who;
 
     /* Event trigger and quick exit */
-    if (trigger_object_plugin_event(EVENT_TRIGGER, exit_ob, who, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+    if (trigger_object_plugin_event(EVENT_TRIGGER, exit_ob, who, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
     {
         return MOVE_RETURN_INSERTION_FAILED;
     }

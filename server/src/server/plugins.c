@@ -233,33 +233,43 @@ int trigger_object_plugin_event(
         object_t *const me, object_t *const activator, object_t *const other,
         const char *msg,
         int *parm1, int *parm2, int *parm3,
-        int flags)
+        int flags, char *file)
 {
     CFParm  CFP;
-    object_t *event_obj;
+    object_t *event_obj = NULL;
     int plugin;
 
-    if(me == NULL || !(me->event_flags & EVENT_FLAG(event_type)))
-        return 0;
-
-    if((event_obj = get_event_object(me, event_type)) == NULL)
+    // If we are trying to run a script directly from server code, an event object is not needed.
+    if (!file)
     {
-        LOG(llevBug, "BUG: object with event flag and no event object: %s\n", STRING_OBJ_NAME(me));
-        me->event_flags &= ~(1 << event_type);
-        return 0;
+        if(me == NULL || !(me->event_flags & EVENT_FLAG(event_type)))
+        {
+            return 0;
+        }
+
+        if((event_obj = get_event_object(me, event_type)) == NULL)
+        {
+            LOG(llevBug, "BUG: object with event flag and no event object: %s\n", STRING_OBJ_NAME(me));
+            me->event_flags &= ~(1 << event_type);
+            return 0;
+        }
     }
+
 
     /* Avoid double triggers and infinite loops */
     /* Currently only enabled for SAY and TRIGGER events, as
      * those are the ones we have experienced problems with */
     if(event_type == EVENT_SAY || event_type == EVENT_TRIGGER)
     {
-        if(event_obj->damage_round_tag == pticks && !flags & EVENT_MULTIPLE_TRIGGERS)
+        if (event_obj)
         {
-            LOG(llevDebug, "trigger_object_plugin_event(): event object (type %d) for %s called twice the same round\n", event_type, STRING_OBJ_NAME(me));
-            return 0;
+            if(event_obj->damage_round_tag == pticks && !flags & EVENT_MULTIPLE_TRIGGERS)
+            {
+                LOG(llevDebug, "trigger_object_plugin_event(): event object (type %d) for %s called twice the same round\n", event_type, STRING_OBJ_NAME(me));
+                return 0;
+            }
+            event_obj->damage_round_tag = pticks;
         }
-        event_obj->damage_round_tag = pticks;
     }
 
     CFP.Value[0] = &event_type;
@@ -271,11 +281,24 @@ int trigger_object_plugin_event(
     CFP.Value[6] = parm2;
     CFP.Value[7] = parm3;
     CFP.Value[8] = &flags;
-    CFP.Value[9] = (char *) event_obj->race;
-    CFP.Value[10] = (char *) event_obj->slaying;
+    CFP.Value[10] = (event_obj != NULL) ? (char *) event_obj->slaying : NULL;
     CFP.Value[11] = NULL;
 
-    if (event_obj->name && (plugin = findPlugin(event_obj->name)) >= 0)
+    if (file == NULL)
+    {
+        CFP.Value[9] = (char *) event_obj->race;
+    }
+    else
+    {
+        CFP.Value[9] = file;
+    }
+
+    if (event_obj && !event_obj->name)
+    {
+        LOG(llevBug, "BUG: event object without name!");
+    }
+
+    if ((plugin = findPlugin((event_obj) ? event_obj->name : "Lua")) >= 0)
     {
         int returnvalue;
 
@@ -291,7 +314,8 @@ int trigger_object_plugin_event(
     }
     else
     {
-        LOG(llevBug, "BUG: event object with unknown plugin: %s, plugin %s\n", STRING_OBJ_NAME(me), STRING_OBJ_NAME(event_obj));
+        LOG(llevBug, "BUG: event object with unknown plugin: %s, plugin %s\n", STRING_OBJ_NAME(me),
+            (event_obj) ? STRING_OBJ_NAME(event_obj) : "Lua");
         me->event_flags &= ~(1 << event_type);
     }
 

@@ -1258,6 +1258,11 @@ void cs_cmd_talk(char *data, int len, NewSocket *ns)
             break;
 
         case GUI_NPC_MODE_NPC:
+            if (strncmp(data, "/help", 5) == 0)
+            {
+                command_help(pl->ob, (data + 6));
+                return;
+            }
             talk_to_npc(pl, data);
 
             break;

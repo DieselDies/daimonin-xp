@@ -38,7 +38,7 @@ static int talk_to_object(object_t *op, object_t *npc, char *txt)
     return (trigger_object_plugin_event(EVENT_SAY,
                                         npc, op, NULL, txt,
                                         NULL, NULL, NULL,
-                                        SCRIPT_FIX_ACTIVATOR));
+                                        SCRIPT_FIX_ACTIVATOR, NULL));
 }
 
 /* This function is not to understimate when player talk alot
@@ -95,7 +95,7 @@ void communicate(object_t *op, char *txt)
     {
         /* If script returns 1, the say is not passed on.
          * This simulates the player whispering to something in his inv. */
-        if (trigger_object_plugin_event(EVENT_SAY, npc, op, NULL, txt, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR))
+        if (trigger_object_plugin_event(EVENT_SAY, npc, op, NULL, txt, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
         {
             return;
         }
@@ -156,19 +156,19 @@ void communicate(object_t *op, char *txt)
 /* Handle a player attempting to /talk.
  *
  * The way it all works is:
- * 
+ *
  * When a player gives a /talk command first the server checks if he has a
  * marked inv item to talk to. If not, it checks his target. If he doesn't have
  * one or it's a player or invalid, we do a normal target cycle but ignoring
  * players (so both enemies and friends are fine),
- * 
+ *
  * If we still can't find a target, a message is given (There's no-one around
  * to talk to!).
- * 
+ *
  * If we found, or already had, a target, try to talk to it. Here we query its
  * sensing range (which is halved if the mob is asleep). If it's not in range
  * (or is out of LOS) we say so.
- * 
+ *
  * If it is in range, we run the attached talk script, if any, as normal. After
  * this is run we wake up the mob. This means the script can check me.f_sleep
  * and respond accordingly if the player woke up the mob. ;) */
@@ -191,7 +191,7 @@ void talk_to_npc(player_t *pl, char *topic)
        (t_obj->event_flags & EVENT_FLAG_TALK))
     {
         trigger_object_plugin_event(EVENT_TALK, t_obj, pl->ob, NULL, topic,
-                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR);
+                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL);
 
         return;
     }
@@ -232,7 +232,7 @@ void talk_to_npc(player_t *pl, char *topic)
                     {
                         trigger_object_plugin_event(EVENT_TALK, t_obj, pl->ob,
                                                     NULL, topic, NULL, NULL,
-                                                    NULL, SCRIPT_FIX_ACTIVATOR);
+                                                    NULL, SCRIPT_FIX_ACTIVATOR, NULL);
                     }
                     else
                     {

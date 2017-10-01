@@ -117,7 +117,7 @@ float fire_bow(object_t *op, int dir)
     }
 
     /* used action time */
-    LOG(llevDebug, "AC-TICKS: bow %s ->%2.2f arrow %s ->%2.2f for skill %s ->%2.2f.\n", 
+    LOG(llevDebug, "AC-TICKS: bow %s ->%2.2f arrow %s ->%2.2f for skill %s ->%2.2f.\n",
         STRING_OBJ_NAME(bow),(float) (bow->last_grace) * RANGED_DELAY_TIME,STRING_OBJ_NAME(arrow),(float) (arrow->last_grace) * RANGED_DELAY_TIME,
         STRING_OBJ_NAME(op->chosen_skill),(float) (op->chosen_skill->last_grace) * RANGED_DELAY_TIME);
     ticks = (float) (arrow->last_grace + bow->last_grace + op->chosen_skill->last_grace) * RANGED_DELAY_TIME;
@@ -205,20 +205,20 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->stats.dam = (sint16) ((float) arrow->stats.dam * LEVEL_DAMAGE(owner->chosen_skill->level));
         /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) + equipment bonus */
         arrow->stats.dam = (int)(((float)arrow->stats.dam
-                        * (stat_bonus[owner->stats.Str]/2.0f 
+                        * (stat_bonus[owner->stats.Str]/2.0f
                            + stat_bonus[owner->stats.Dex]/2.0f)) /10.0f)+CONTR(owner)->dam_bonus;
     }
     else /* its a mob or other "living" threaded object_t */
     {
-        arrow->level = owner->level; 
+        arrow->level = owner->level;
         /* for mobs we simply get the mob level for the dmg adjustment AND, to cover the stats increase
          * of players, we use the level+10 (to avoid negative values) as stat bonus! */
-        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) * 
+        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
                                                 stat_bonus[arrow->level+10])/10.0f);
     }
 
     /* and finally the item condition! (mob & players) */
-    arrow->stats.dam = (sint16)((float) arrow->stats.dam * ((float)arrow->item_condition/100.0f)); 
+    arrow->stats.dam = (sint16)((float) arrow->stats.dam * ((float)arrow->item_condition/100.0f));
 
     if (arrow->stats.dam < 0)
         arrow->stats.dam = 0;
@@ -495,7 +495,7 @@ void move_missile(object_t *op)
     }
 }
 
-/* add/clear settings and flags to transform a flying missile to 
+/* add/clear settings and flags to transform a flying missile to
  * a normal item again. Only called from stop_missile() now, which
  * is the only function to handle neutralizing missiles after
  * fired.
@@ -508,10 +508,10 @@ static inline object_t * fix_stopped_missile(object_t *op)
         return op;
 
     trigger_object_plugin_event(EVENT_STOP,
-        op, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL);
+        op, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL);
 
     /* restore original values */
-    op->last_sp = op->stats.sp; 
+    op->last_sp = op->stats.sp;
     op->stats.wc = op->stats.maxhp;
     op->stats.dam = op->stats.hp;
 
@@ -528,9 +528,9 @@ static inline object_t * fix_stopped_missile(object_t *op)
     CLEAR_FLAG(op, FLAG_FLY_ON);
     CLEAR_MULTI_FLAG(op, FLAG_FLYING);
     CLEAR_FLAG(op, FLAG_IS_MISSILE);
-    
+
     /* food is a self destruct marker - that long the item will need to be destruct! */
-    if (!QUERY_FLAG(op, FLAG_NO_DROP) && 
+    if (!QUERY_FLAG(op, FLAG_NO_DROP) &&
         ((!(tmp = get_owner(op)) || tmp->type != PLAYER) && op->stats.food && op->type == ARROW))
     {
         SET_FLAG(op, FLAG_IS_USED_UP);
@@ -587,7 +587,7 @@ void stop_missile(object_t *op)
         move_check_off(payload, NULL, MOVE_FLAG_VANISHED);
 
         trigger_object_plugin_event(EVENT_STOP,
-            payload, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL);
+            payload, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL);
 
         /* please note that the throw system >=B4 has no support for throw potions because
          * we apply now the throw items (which will invoke the potions...)
@@ -774,7 +774,7 @@ void stop_missile(object_t *op)
 //        throw_ob->stats.dam = (sint16) ((float) toss_item->stats.dam * LEVEL_DAMAGE(thrower->chosen_skill->level));
 //
 //        /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) */
-//        throw_ob->stats.dam = (int)(((float)throw_ob->stats.dam * 
+//        throw_ob->stats.dam = (int)(((float)throw_ob->stats.dam *
 //            (stat_bonus[thrower->stats.Str]/2.0f + stat_bonus[thrower->stats.Dex]/2.0f)) /10.0f);
 //
 //        /* thats the damage bonus from equipment like rings */
@@ -810,7 +810,7 @@ void stop_missile(object_t *op)
 //
 //    /* Gecko: Had to make sure the thrown object inherited event objects */
 //    if(trigger_object_plugin_event(EVENT_THROW, toss_item, thrower, NULL,
-//        NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR))
+//        NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
 //        return ticks; /* TODO: needs testing */
 //
 //    throw_ob->speed = 1.0f;

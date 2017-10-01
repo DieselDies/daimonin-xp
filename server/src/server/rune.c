@@ -270,7 +270,7 @@ void spring_trap(object_t *trap, object_t *victim)
     /* Event trigger and quick exit */
     if(trigger_object_plugin_event(EVENT_TRIGGER,
                 trap, victim, NULL,
-                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
         return;
 
     if (victim && victim->type == PLAYER && trap->msg)

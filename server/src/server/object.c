@@ -1833,7 +1833,7 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
      *
      * Note that because we just returned unpaid items this means that even if
      * the script did save victim's life he still lost his shopping. Tough. */
-    if (trigger_object_plugin_event(EVENT_DEATH, victim, killer, killer_owner, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL))
+    if (trigger_object_plugin_event(EVENT_DEATH, victim, killer, killer_owner, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL))
     {
         if (OBJECT_VALID(victim, tag))
         {

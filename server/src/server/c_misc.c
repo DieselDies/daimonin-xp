@@ -1153,7 +1153,9 @@ static void show_commands(player_t *pl)
 int command_help(object_t *op, char *params)
 {
     player_t *pl;
-    int     len;
+    int       len = 0;
+    char      readbuf[SMALL_BUF];
+    char      scriptbuf[SMALL_BUF + 6]; // add +6 for "/help "
 
     if (!op ||
         !(pl = CONTR(op)))
@@ -1162,14 +1164,47 @@ int command_help(object_t *op, char *params)
     /* Main help page */
     if (!params)
     {
-        char buf[MEDIUM_BUF];
+        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, "/help",
+                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
 
-        sprintf(buf, "%s/index", HELPDIR);
-        show_help(buf, pl);
+        //char buf[MEDIUM_BUF];
+
+        //sprintf(buf, "%s/index", HELPDIR);
+        //show_help(buf, pl);
 
         return 0;
     }
 
+    // Basic but thorough sanitization. Stop reading input if the user types anything but A-Za-z0-9 or space.
+    while (isalnum(params[len]) || params[len] == ' ' || params[len] == '/')
+    {
+        readbuf[len] = params[len];
+        len++;
+
+        // Avoid buffer overflow
+        if (len == MEDIUM_BUF)
+        {
+            break;
+        }
+
+    }
+    readbuf[len] = '\0';
+
+    if (readbuf)
+    {
+        sprintf(scriptbuf, "/help %s", readbuf);
+        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, scriptbuf,
+                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
+        return 0;
+    }
+    else
+    {
+        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, "/help",
+                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
+        return 0;
+    }
+
+#if 0
     /* Individual /command */
     if (params[0] == '/')
     {
@@ -1219,6 +1254,7 @@ int command_help(object_t *op, char *params)
                          params);
 
     return 0;
+    #endif
 }
 
 int command_privacy(object_t *op, char *params)

@@ -187,7 +187,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     if (GetAttackMode(&target, &hitter, &env_attack))
         goto error;
 
-    if(trigger_object_plugin_event(EVENT_ATTACK, target, hitter, hit_obj, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL))
+    if(trigger_object_plugin_event(EVENT_ATTACK, target, hitter, hit_obj, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL))
         goto error;
 
     if(!hit_obj)
@@ -756,7 +756,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
             continue;
         }
 
-        if (!trigger_object_plugin_event(EVENT_ATTACK, this, hitter, hitter, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL))
+        if (!trigger_object_plugin_event(EVENT_ATTACK, this, hitter, hitter, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL))
         {
             /* If hitter is no longer valid, that's an end to the function. */
             if (!OBJECT_VALID(hitter, hitter_tag))
@@ -1434,7 +1434,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
     owner_tag = op->owner_count;
 
     if(!trigger_object_plugin_event(EVENT_ATTACK,
-                victim, owner, op, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL))
+                victim, owner, op, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL))
     {
         /*LOG(llevNoLog, "hit: %s (%d %d)\n", hitter->name, op->stats.dam, op->stats.wc);*/
         hit_something = attack_ob(victim, owner, op);
@@ -1448,7 +1448,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
     if (hit_something)
     {
         trigger_object_plugin_event(EVENT_STOP,
-                op, victim, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL);
+                op, victim, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL);
 
         stop_missile(op);
         return NULL;

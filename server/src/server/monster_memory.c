@@ -200,7 +200,7 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
 
     /* We do a last attempt at LOS test here, for mob to mob detection,
      * but only if the two are enemies */
-    if(!nomap && other->type != PLAYER && 
+    if(!nomap && other->type != PLAYER &&
             (friendship < 0 || attraction < 0) &&
             (!is_object || check_los))
     {
@@ -216,8 +216,8 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
     /* Trigger a script event, possibly overriding the registration */
     if(trigger_object_plugin_event(EVENT_TRIGGER,
                 npc, other, NULL,
-                NULL, &friendship, &attraction, NULL, 
-                SCRIPT_FIX_NOTHING | EVENT_MULTIPLE_TRIGGERS))
+                NULL, &friendship, &attraction, NULL,
+                SCRIPT_FIX_NOTHING | EVENT_MULTIPLE_TRIGGERS, NULL))
         return NULL;
 
     /* Initialize the known_obj at last */

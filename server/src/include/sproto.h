@@ -309,7 +309,7 @@ void                        send_link_spawn_signal(object_t *spawn, object_t *ta
 object_t                     *get_event_object(object_t *op, int event_nr);
 int                         trigger_object_plugin_event(int event_type,
                 object_t *const me, object_t *const activator, object_t *const other,
-                const char *msg, int *parm1, int *parm2, int *parm3, int flags);
+                const char *msg, int *parm1, int *parm2, int *parm3, int flags, char *file);
 int                         find_plugin_command(const char *cmd, object_t *op, CommArray_s *ret);
 void                        displayPluginsList(object_t *op);
 int                         findPlugin(const char *id);

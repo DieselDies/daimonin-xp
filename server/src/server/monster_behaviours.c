@@ -1568,7 +1568,7 @@ void ai_move_towards_waypoint(object_t *op, struct mob_behaviour_param *params, 
                     if(MOB_PATHDATA(op)->goal_delay_counter == 0)
                         trigger_object_plugin_event(EVENT_TRIGGER,
                                 wp, op, NULL,
-                                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING);
+                                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL);
 
                     /* Should we wait a little while? */
                     if (MOB_PATHDATA(op)->goal_delay_counter < wp->stats.wc)

@@ -764,7 +764,7 @@ void move_teleporter(object_t *op)
         /* teleport to different map */
         if (EXIT_PATH(op))
         {
-            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
             {
                 continue;
             }
@@ -788,7 +788,7 @@ void move_teleporter(object_t *op)
                 return;
             }
 
-            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
             {
                 continue;
             }
@@ -798,7 +798,7 @@ void move_teleporter(object_t *op)
         else
         {
             /* Random teleporter */
-            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+            if (trigger_object_plugin_event(EVENT_TRIGGER, op, this, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
             {
                 continue;
             }
@@ -1530,7 +1530,7 @@ int process_object(object_t *op)
     /* The redundant flag test avoids a function call in the common case */
     if (op->event_flags & EVENT_FLAG_TIME)
         if(trigger_object_plugin_event(EVENT_TIME, op, NULL, NULL,
-                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING))
+                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
             return 0;
 
     switch (op->type)

@@ -1231,7 +1231,7 @@ static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 n
     /* what can have a PICKUP script on it which, if it returns true, aborts
      * the actual pick up. */
     if (trigger_object_plugin_event(EVENT_PICKUP, what, who, where, NULL,
-            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL))
+            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
     {
         return NULL;
     }
@@ -1240,7 +1240,7 @@ static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 n
      * aborts the actual pick up. */
     if (where &&
         trigger_object_plugin_event(EVENT_PICKUP, where, who, what, NULL,
-            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL))
+            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
     {
         return NULL;
     }
@@ -1560,7 +1560,7 @@ object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
     /* what can have a DROP script on it which, if it returns true, aborts the
      * actual drop. */
     if (trigger_object_plugin_event(EVENT_DROP, what, who, NULL, NULL,
-            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL))
+            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
     {
         return NULL;
     }
