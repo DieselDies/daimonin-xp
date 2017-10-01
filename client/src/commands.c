@@ -819,7 +819,9 @@ void DrawInfoCmd2(char *data, int len)
 
         /* save last incomming tell player for client sided /reply */
         if (flags & NDI_TELL)
-            strcpy(cpl.player_reply, data);
+        {
+            strncpy(cpl.player_reply, data + 1, strlen(data) - 2);
+        }
 
         /*LOG(-1,"IGNORE?: player >%s<\n", data);*/
         if (flags & NDI_EMOTE)

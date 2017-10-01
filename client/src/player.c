@@ -455,7 +455,7 @@ void        widget_menubuttons_event(int x, int y, int MEvent)
         else if (dy >= 51 && dy <= 74) /* quest list */
             send_game_command("/qlist");
         else if (dy >= 76 && dy <= 99) /* online help */
-            process_macro_keys(KEYFUNC_HELP, 0);
+            send_game_command("/help");
     }
 }
 

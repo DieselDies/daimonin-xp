@@ -72,18 +72,6 @@ static void free_resources(void)
     curl_global_cleanup();
 }
 
-
-static void updater_error(const char *msg)
-{
-    printf("\nUpdater Error: %s\n", msg);
-    printf("\nPRESS RETURN");
-    getchar();
-    free_resources();
-    if (version_handle)
-        fclose(version_handle);
-    exit(-1);
-}
-
 static void start_client_and_close(char *p_path)
 {
     curl_global_cleanup();
@@ -96,6 +84,17 @@ static void start_client_and_close(char *p_path)
     if (version_handle)
         fclose(version_handle);
     exit(0);
+}
+
+static void updater_error(const char *msg)
+{
+    printf("\nUpdater Error: %s\n", msg);
+    printf("\nPRESS RETURN");
+    getchar();
+    free_resources();
+    if (version_handle)
+        fclose(version_handle);
+    start_client_and_close(prg_path);
 }
 
 /* after we applied successful a patch, we
