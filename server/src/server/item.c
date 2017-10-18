@@ -817,8 +817,10 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
         }
     }
 
-    if (QUERY_FLAG(what, FLAG_NO_DROP) &&
-        !where->env && where->map)
+    if (where &&
+        !where->env &&
+        where->map &&
+        QUERY_FLAG(what, FLAG_NO_DROP))
     {
         ndi(NDI_UNIQUE, 0, who, "You cannot put a no-drop item into this container.",
                         query_name(what, who, ARTICLE_DEFINITE, 0));
