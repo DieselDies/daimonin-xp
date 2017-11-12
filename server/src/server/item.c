@@ -1437,6 +1437,14 @@ static object_t *CanPickUp(object_t *who, object_t *what, object_t *where, uint3
         }
     }
 
+    /* If what is applied and can't be unapplied (eg, it's cursed) then it
+     * can't be picked up. */
+    if (QUERY_FLAG(what, FLAG_APPLIED) &&
+        apply_equipment(who, what, AP_UNAPPLY | AP_IGNORE_EGO))
+    {
+        return NULL;
+    }
+
     return what;
 }
 
@@ -1731,9 +1739,7 @@ static object_t *CanDiscard(object_t *who, object_t *what)
      * can't be discarded. */
     if (QUERY_FLAG(what, FLAG_APPLIED))
     {
-        int cantunapply = apply_equipment(who, what, AP_UNAPPLY);
-
-        if (cantunapply)
+        if (apply_equipment(who, what, AP_UNAPPLY | AP_IGNORE_EGO))
         {
             return NULL;
         }

@@ -889,8 +889,9 @@ enum apply_flag
     AP_UNAPPLY                                                  = 2,
     AP_BASIC_FLAGS                                              = 15,
     /* Optional flags, for bitwise or with a basic flag */
-    AP_IGNORE_CURSE                                             = 16,
-    AP_QUIET                                                    = 32
+    AP_IGNORE_EGO                                               = 16,
+    AP_IGNORE_CURSE                                             = 32,
+    AP_QUIET                                                    = 64
 };
 
 /* Cut off point of when an object is put on the active list or not */

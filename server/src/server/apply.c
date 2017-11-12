@@ -1791,6 +1791,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
  *
  * Optional flags:
  *   AP_IGNORE_CURSE: unapply cursed items
+ *   AP_IGNORE_EGO: don't check ego mode
  *
  * Usage example:  apply_equipment (who, what, AP_UNAPPLY | AP_IGNORE_CURSE)
  *
@@ -1799,8 +1800,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
 int apply_equipment(object_t *who, object_t *what, int aflags)
 {
     player_t *pl = NULL;
-    int     ego_mode,
-            basic_flag  = (aflags & AP_BASIC_FLAGS);
+    int     basic_flag  = (aflags & AP_BASIC_FLAGS);
     int     tmp_flag    = 0;
     object_t *tmp,
            *next;
@@ -1824,27 +1824,39 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         return 1;
     }
 
-    /* lets check we have an ego item */
-    if((ego_mode = check_ego_item(what, who)))
+    /* TODO: AP_IGNORE_EGO is temporary. CanPickUp() and CanDiscard() both call
+     * apply_equipment() to unapply what if needed and possible (ie, not
+     * cursed) but in both cases this ego check is not appropriate so we ignore
+     * it. Essentially we need to move all instances of this similar code to an
+     * own function and tidy up this function.
+     *
+     * -- Smacky 20171112 */
+    if (!(aflags & AP_IGNORE_EGO))
     {
-        if (pl)
+        int ego_mode = check_ego_item(what, who);
+
+        if (ego_mode)
         {
-            if (ego_mode == EGO_ITEM_BOUND_UNBOUND)
+            if (pl)
             {
-                if (!(aflags & AP_QUIET))
+                if (ego_mode == EGO_ITEM_BOUND_UNBOUND)
                 {
-                    ndi(NDI_UNIQUE, 0, what, "This is an ego item!\nType \"/egobind\" for more info about applying it!");
+                    if (!(aflags & AP_QUIET))
+                    {
+                        ndi(NDI_UNIQUE, 0, what, "This is an ego item!\nType \"/egobind\" for more info about applying it!");
+                    }
+                }
+                else if (ego_mode == EGO_ITEM_BOUND_PLAYER)
+                {
+                    if (!(aflags & AP_QUIET))
+                    {
+                        ndi(NDI_UNIQUE, 0, what, "This is not your ego item!");
+                    }
                 }
             }
-            else if (ego_mode == EGO_ITEM_BOUND_PLAYER)
-            {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, what, "This is not your ego item!");
-                }
-            }
+
+            return 1;
         }
-        return 1;
     }
 
     buf[0] = '\0';      /* Needs to be initialized */
