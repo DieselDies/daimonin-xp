@@ -602,7 +602,7 @@ static int check_ip_ban(NewSocket *sock, char *ip)
                     {
                         ptmp = pl;
                     }
-        
+
                     /* now the tricky part: if we have to many
                      * connects from that IP, we KICK the login
                      * with the highest idle time */
@@ -645,7 +645,7 @@ void doeric_server(int update, struct timeval *timeout)
     FD_ZERO(&tmp_read);
     FD_ZERO(&tmp_write);
     FD_ZERO(&tmp_exceptions);
- 
+
     for (i = 0; i < socket_info.allocated_sockets; i++)
     {
         if (init_sockets[i].status == Ns_Dead)
@@ -684,7 +684,8 @@ void doeric_server(int update, struct timeval *timeout)
             remove_ns_dead_player(pl);
             continue;
         }
-
+// disabled max inactivity timer -- _people_ 20181006
+#if 0
         if (pl->socket.inactive_when < ROUND_TAG)
         {
             if (pl->socket.status != Ns_Zombie)
@@ -714,6 +715,8 @@ void doeric_server(int update, struct timeval *timeout)
                 continue;
             }
         }
+
+#endif
 
         FD_SET((uint32) pl->socket.fd, &tmp_read);
         FD_SET((uint32) pl->socket.fd, &tmp_exceptions);
