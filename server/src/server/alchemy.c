@@ -323,11 +323,14 @@ void door_close(object_t *what)
         SET_ANIMATION(what, (NUM_ANIMATIONS(what) / NUM_FACINGS(what)) * what->direction + what->state);
     }
 
-    insert_ob_in_map(what, what->map, what, 0);
-
-    /* Give sound confirmation as appropriate. */
-    if (what->sub_type1 == ST1_DOOR_NORMAL)
+    if (what->map)
     {
-        play_sound_map(MSP_KNOWN(what), SOUND_DOOR_CLOSE, SOUND_NORMAL);
+        insert_ob_in_map(what, what->map, what, 0);
+
+        /* Give sound confirmation as appropriate. */
+        if (what->sub_type1 == ST1_DOOR_NORMAL)
+        {
+            play_sound_map(MSP_KNOWN(what), SOUND_DOOR_CLOSE, SOUND_NORMAL);
+        }
     }
 }
