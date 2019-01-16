@@ -283,6 +283,7 @@ int trigger_object_plugin_event(
     CFP.Value[8] = &flags;
     CFP.Value[10] = (event_obj != NULL) ? (char *) event_obj->slaying : NULL;
     CFP.Value[11] = NULL;
+    CFP.Value[12] = event_obj->magic;
 
     if (file == NULL)
     {

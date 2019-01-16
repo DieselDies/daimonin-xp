@@ -162,7 +162,6 @@ int command_cast_spell(object_t *op, char *params)
         float   ticks = (float)(spells[spnum].time) * RANGED_DELAY_TIME;
         sint16 *stat = ((spells[spnum].flags & SPELL_DESC_WIS)) ? &op->stats.grace : &op->stats.sp;
 
-        LOG(llevDebug, "AC-spells(%d): %2.2f\n", spnum, ticks);
         set_action_time(op, ticks);
         *stat = MAX(0, *stat - value);
     }

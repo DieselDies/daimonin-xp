@@ -288,7 +288,7 @@ void validate_skills(player_t *pl)
     for (i = 0; i < NROFSKILLS; i++)
     {
         object_t *this = pl->skill_ptr[i];
- 
+
         if (this)
         {
             if (this->env != op)
@@ -302,7 +302,7 @@ void validate_skills(player_t *pl)
             else
             {
                 object_t *best = pl->highest_skill[this->magic];
- 
+
                 if ((this->skillgroup = pl->skillgroup_ptr[this->magic]) &&
                     (!best ||
                      this->stats.exp > best->stats.exp))
@@ -425,7 +425,6 @@ int do_skill(object_t *op, int dir, char *string)
     if (op->type == PLAYER)
     {
         ticks = (float) (skills[skill]->clone.stats.food) * RANGED_DELAY_TIME;
-        LOG(llevDebug, "AC-skills(%d): %2.2f\n", skill, ticks);
         set_action_time(op, ticks);
     }
 

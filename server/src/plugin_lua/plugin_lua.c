@@ -689,17 +689,21 @@ MODULEAPI int HandleEvent(CFParm *PParm)
     int                 ret, res;
 
 #if PLUGIN_LLEV > 0
-    LOG(llevInfo, "LUA - event:%d file:>%s< o1:>%s< o2:>%s< o3:>%s< text:>%s< i1:%d i2:%d i3:%d i4:%d\n",
-        *(int*)PParm->Value[0],
-        (char *)PParm->Value[9],
-        STRING_OBJ_NAME((object_t *) PParm->Value[1]),
-        STRING_OBJ_NAME((object_t *) PParm->Value[2]),
-        STRING_OBJ_NAME((object_t *) PParm->Value[3]),
-        STRING_SAFE(      (char *) PParm->Value[4]),
-        PParm->Value[5] ? *(int *) PParm->Value[5] : 0,
-        PParm->Value[6] ? *(int *) PParm->Value[6] : 0,
-        PParm->Value[7] ? *(int *) PParm->Value[7] : 0,
-        PParm->Value[8] ? *(int *) PParm->Value[8] : 0);
+    if (PParm->Value[12])
+    {
+        LOG(llevInfo, "LUA - event:%d file:>%s< o1:>%s< o2:>%s< o3:>%s< text:>%s< i1:%d i2:%d i3:%d i4:%d\n",
+            *(int*)PParm->Value[0],
+            (char *)PParm->Value[9],
+            STRING_OBJ_NAME((object_t *) PParm->Value[1]),
+            STRING_OBJ_NAME((object_t *) PParm->Value[2]),
+            STRING_OBJ_NAME((object_t *) PParm->Value[3]),
+            STRING_SAFE(      (char *) PParm->Value[4]),
+            PParm->Value[5] ? *(int *) PParm->Value[5] : 0,
+            PParm->Value[6] ? *(int *) PParm->Value[6] : 0,
+            PParm->Value[7] ? *(int *) PParm->Value[7] : 0,
+            PParm->Value[8] ? *(int *) PParm->Value[8] : 0);
+    }
+
 #endif
 
     if(PParm->Value[9] == NULL)
