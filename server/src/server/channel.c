@@ -297,6 +297,9 @@ int command_channel(object_t *ob, char *params)
             describe_item(targetob),
             cost_string_from_value(targetob->value * targetob->nrof, COSTSTRING_SHORT));
 
+        // Limit string to 210 characters
+        buf[210] = '\0';
+
         if (check_channel_mute(pl_channel))
         {
             sendChannelMessage(CONTR(ob),pl_channel->channel, buf);
