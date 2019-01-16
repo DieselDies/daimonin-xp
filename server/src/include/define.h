@@ -413,6 +413,9 @@
 #define ST1_FORCE_DEATHSICK 10
 #define ST1_FORCE_POTION    11
 
+#define ST1_TRAP_HALLOWED_GROUND 1
+#define ST1_TRAP_NO_SHOW 128
+
 /* END SUB TYPE 1 DEFINE */
 
 /* i change the spellpathes to 16 bit. Thats enough and will

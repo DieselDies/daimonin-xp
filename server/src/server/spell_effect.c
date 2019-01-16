@@ -377,6 +377,87 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
     return success;
 }
 
+int cast_hallowed_ground(object_t *op, int level, int spell_type)
+{
+    object_t *trap;
+    archetype_t *arch;
+    char msg[SMALL_BUF];
+    char *god;
+    int i;
+    int nr;
+
+    god = determine_god(op);
+    sprintf(msg, "You have tread upon hallowed ground! %s smites you for your heresy!", god ? god : "A God");
+
+    // Radius of 5x5, 4x4, or 3x3 depending on level
+    if (level > 100)
+    {
+        nr = 25;
+    }
+    else if (level > 75)
+    {
+        nr = 16;
+    }
+    else
+    {
+        nr = 9;
+    }
+
+    for (i = 0; i < nr; i++)
+    {
+        trap = get_archetype("trap_hallowed_ground");
+
+        if (!trap)
+        {
+            ndi(NDI_UNIQUE, 0, op, "%s does not seem to be listening.", god ? god : "A God");
+            return 0;
+        }
+
+        SHSTR_FREE_AND_ADD_STRING(trap->msg, msg);
+        trap->layer = MSP_SLAYER_SYSTEM;
+        trap->x = op->x + OVERLAY_X(i);
+        trap->y = op->y + OVERLAY_Y(i);
+        trap->sub_type1 = ST1_TRAP_HALLOWED_GROUND;
+        trap->owner = op;
+        trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * (float)level * 1.25f);
+        insert_ob_in_map(trap, op->map, NULL, 0);
+
+        insert_spell_effect("meffect_purple", trap->map, trap->x, trap->y);
+    }
+
+    return 1;
+}
+
+/* Determine if HG should be activated on op. This may be better off moving to rune.c
+ * and made a generic function when sub_type1 is something like TRAP_NOT_GROUP
+ */
+int spring_hallowed_ground(object_t *op, object_t *trap)
+{
+    player_t *pl;
+    object_t *group;
+
+    if (!op || !trap || !(pl = CONTR(op)))
+    {
+        return 0;
+    }
+
+    if (op == trap->owner)
+    {
+        return 1;
+    }
+
+    // Fellow party-members are allowed to tread here
+    for (group = pl->group_leader; group; group = CONTR(group)->group_next)
+    {
+        if (trap->owner == group)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type)
 {
     object_t *tmp = target,

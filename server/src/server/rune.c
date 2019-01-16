@@ -254,11 +254,18 @@ void spring_trap(object_t *trap, object_t *victim)
         return;
     }
 
+    if (trap->sub_type1 == ST1_TRAP_HALLOWED_GROUND && spring_hallowed_ground(victim, trap))
+    {
+        return;
+    }
+
     /* get the spell number from the name in the slaying field, and set
      * that as the spell to be cast.
     */
     if (trap->slaying && (spell_in_rune = look_up_spell_by_name(NULL, trap->slaying)) != -1)
+    {
         trap->stats.sp = spell_in_rune;
+    }
 
     /* Only living objects can trigger runes that don't cast spells, as
     * doing direct damage to a non-living object doesn't work anyway.
@@ -282,7 +289,7 @@ void spring_trap(object_t *trap, object_t *victim)
     for (env = trap; env->env != NULL; env = env->env)
         ;
 
-    if(trap->sub_type1 != 128)
+    if(trap->sub_type1 != ST1_TRAP_NO_SHOW)
         trap_show(trap, env);
 #if 0
     trap->type = MISC_OBJECT;  /* make the trap impotent */
@@ -299,8 +306,11 @@ void spring_trap(object_t *trap, object_t *victim)
     {
         rune_attack(trap, victim);
         set_traped_flag(env);
+
         if (!OBJECT_VALID(trap, trap_tag))
+        {
             return;
+        }
     }
     else
     {
@@ -310,7 +320,10 @@ void spring_trap(object_t *trap, object_t *victim)
         set_traped_flag(env);
         trap->x = victim->x;trap->y = victim->y;
         if (!insert_ob_in_map(trap, victim->map, trap, 0))
+        {
             return;
+        }
+
         cast_spell(trap, trap, trap->direction, trap->stats.sp - 1, 1, spellNormal, NULL);
     }
 
@@ -323,7 +336,7 @@ void spring_trap(object_t *trap, object_t *victim)
         CLEAR_FLAG(trap, FLAG_FLY_ON);
         CLEAR_FLAG(trap, FLAG_WALK_ON);
         SHSTR_FREE(trap->msg);
-        trap->stats.food = 20;  /* make it stick around until its spells are gone */
+        trap->stats.food = (trap->stats.food) ? trap->stats.food : 20;  /* make it stick around until its spells are gone */
         SET_FLAG(trap, FLAG_IS_USED_UP);
         trap->speed = trap->speed_left = 1.0f;
         update_ob_speed(trap);
@@ -413,8 +426,10 @@ int trap_show(object_t *trap, object_t *where)
 {
     object_t *env;
 
-    if (where == NULL)
+    if (where == NULL || trap == NULL)
+    {
         return 0;
+    }
 
     /* Because we don't want unhide traps by using "see invisible" (because
      * traps are not invisibile - they are hidden) and the normal "see hidden"
@@ -434,8 +449,14 @@ int trap_show(object_t *trap, object_t *where)
     remove_ob(trap); /* we must remove and reinsert it.. */
     CLEAR_FLAG(trap, FLAG_SYS_OBJECT);
     CLEAR_MULTI_FLAG(trap, FLAG_IS_INVISIBLE);
-    trap->layer = MSP_SLAYER_ITEMB;
     trap->stats.Cha = 1; // make it visible
+
+    trap->layer = MSP_SLAYER_ITEMB;
+
+    if (trap->arch != NULL && trap->arch->clone.layer != 0)
+    {
+        trap->layer = trap->arch->clone.layer;
+    }
 
     if (env && env->type != PLAYER && env->type != MONSTER && env->type != TYPE_DOOR && !QUERY_FLAG(env, FLAG_NO_PASS))
     {

@@ -271,6 +271,14 @@ spell spells[NROFREALSPELLS]          =
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
     PATH_LIFE, "meffect_purple",SPELL_ACTIVE
     },
+    {"hallowed ground",             SPELL_TYPE_PRIEST, 2,
+    5, 16, 3, 6,3, 1.0,
+    0,       0,     0,      0,
+    0, 0, 0, 0, SOUND_MAGIC_STAT,
+    SPELL_USE_CAST | SPELL_USE_SCROLL,
+    SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
+    PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
+    },
 
 };
 
@@ -769,6 +777,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
             success = fire_bolt(op,caster,dir,type,!ability);
         break;
 
+        case SP_HALLOWED_GROUND:
+            success = cast_hallowed_ground(op, casting_level(caster, type), type);
+            break;
         default:
           LOG(llevBug, "BUG: cast_spell() has invalid spell nr. %d\n", type);
     } /* end of switch */

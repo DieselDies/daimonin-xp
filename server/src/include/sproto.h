@@ -400,6 +400,8 @@ int                         probe(object_t *op);
 int                         cast_invisible(object_t *op, object_t *caster, int spell_type);
 int                         perceive_self(object_t *op);
 int                         cast_heal(object_t *op, int level, object_t *target, int spell_type);
+int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
+int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
 int                         remove_curse(object_t *op, object_t *target, int type, SpellTypeFrom src);
 int                         cast_identify(object_t *op, int level, object_t *single_ob, int mode);
