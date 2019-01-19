@@ -1038,12 +1038,21 @@ static int load_picture_from_pack(int num)
 
     if (fread(pbuf, bmaptype_table[num].len, 1, stream) <= 0)
     {
-        LOG(LOG_ERROR, "Could not read data from facepack file '%s'!\n",
+        LOG(LOG_ERROR, "ERROR client.c: Could not read data from facepack file '%s'!\n",
             FILE_DAIMONIN_P0);
     }
     else
     {
         SDL_RWops  *rwop = SDL_RWFromMem(pbuf, bmaptype_table[num].len);
+
+	if (rwop==NULL)
+        {
+            LOG(LOG_ERROR, "ERROR client.c: Can't load picture %d ('%s.png') from facepack file '%s'! - %s\n", num, bmaptype_table[num].name, FILE_DAIMONIN_P0, SDL_GetError());
+
+	    fclose(stream);
+	    FREE(pbuf);
+            return 1;
+        }
 
         FaceList[num].sprite = sprite_tryload_file(NULL, 0, rwop);
 
@@ -1051,6 +1060,13 @@ static int load_picture_from_pack(int num)
         {
             face_flag_extension(num, FaceList[num].name);
         }
+	else
+	{
+            LOG(LOG_ERROR, "ERROR client.c: Can't load picture %d ('%s.png') from facepack file '%s'!\n", num, bmaptype_table[num].name, FILE_DAIMONIN_P0);
+    	    fclose(stream);
+            FREE(pbuf);
+	    return 1;
+	}
     }
 
     fclose(stream);

@@ -115,7 +115,11 @@ _Sprite * sprite_tryload_file(char *fname, uint32 flag, SDL_RWops *rwop)
     }
     else
     {
-        bitmap = IMG_LoadPNG_RW(rwop);
+        if((bitmap = IMG_LoadPNG_RW(rwop)) == NULL)
+	{
+            LOG(LOG_ERROR, "ERROR sprite.c: Can't load sprite from memory! - %s\n", IMG_GetError());
+            return NULL;
+    	}
     }
 
     MALLOC(sprite, sizeof(_Sprite));
