@@ -23,6 +23,21 @@ function topicDefault()
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
+local function getItemsToRepair()
+    local items = {}
+    local item = nil
+
+    for i = 0, game.EQUIP_MAX - 1 do
+        item = pl:GetEquipment(i)
+
+        if item ~= nil and item.item_quality > 0 and item.item_condition < item.item_quality then
+            table.insert(items, item)
+        end
+    end
+
+    return items
+end
+
 function topicRepair()
     local flag = false
     ib:SetTitle("Repair my Equipment")
@@ -41,24 +56,27 @@ function topicRepair()
         ib:AddLink(linkstring, "itemfix ".. -1)
         flag = true
     end
-    for i=0,game.EQUIP_MAX-1 do
-        tmp = pl:GetEquipment(i)
-        if tmp ~= nil and tmp.item_quality > 0 and tmp.item_condition < tmp.item_quality then
-            local linkstring = tmp:GetName()
 
-            if string.len(linkstring) >= 48 then
-                linkstring = string.sub(linkstring, 1, 41) .. "..."
-            end
+    local items = getItemsToRepair()
 
-            linkstring = linkstring .. " (".. tmp.item_condition .. "/" ..
-                         tmp.item_quality .. "): " ..
-                         pl:ShowCost(repairCost(tmp), game.COSTSTRING_SHORT)
-            ib:AddLink(linkstring, "itemfix ".. i)
-            flag = true
+    for i = 1, table.getn(items) do
+        local linkstring = items[i]:GetName()
+
+        if string.len(linkstring) >= 48 then
+            linkstring = string.sub(linkstring, 1, 41) .. "..."
         end
+
+        linkstring = linkstring .. " (".. items[i].item_condition .. "/" ..
+                     items[i].item_quality .. "): " ..
+                     pl:ShowCost(repairCost(items[i]), game.COSTSTRING_SHORT)
+        ib:AddLink(linkstring, "itemfix ".. i)
+        flag = true
     end
+
     if flag == false then
         ib:AddMsg("\n\n~Your equipment doesn't need any repair~")
+    else
+        ib:AddLink("Repair all my equipment", "itemfix all")
     end
     ib:SetButton("Back", "hi") 
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
@@ -66,12 +84,34 @@ end
 
 function topicItemFix(what)
     local num = tonumber(what)
+    local items = {}
+
     if what=="-1" then 
         tmp = pl:FindMarkedObject()
+    elseif what == "all" then
+        items = getItemsToRepair()
     elseif num ~= nil then
         tmp = pl:GetEquipment(num)
     end
-    if tmp == nil then
+
+    if table.getn(items) > 0 then
+        ib:SetTitle("Repairing")
+
+        local cost = 0
+        for i = 1, table.getn(items) do
+            cost = cost + repairCost(items[i])
+        end
+
+        ib:SetMsg("\n\nRepairing all of your equipment will cost you " .. pl:ShowCost(cost, game.COSTSTRING_SHORT) .. ".\n\n")
+        ib:AddMsg("You have " ..
+                      pl:ShowCost(pl:GetMoney(), game.COSTSTRING_SHORT) .. ".\n\n")
+        ib:AddMsg("Should I repair your equipment now?")
+
+        ib:SetAccept("Repair", "fix all")
+        ib:SetDecline(nil, "repair")
+
+        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
+    elseif tmp == nil then
         topicRepair()
     else
         ib:SetTitle("Repairing")
@@ -81,7 +121,7 @@ function topicItemFix(what)
                       ".\n\n")
             ib:AddMsg("You have " ..
                       pl:ShowCost(pl:GetMoney(), game.COSTSTRING_SHORT) .. ".\n\n")
-            ib:AddMsg("Should i repair it now?")
+            ib:AddMsg("Should I repair it now?")
 
             local icontitle = tmp:GetName()
 
@@ -102,18 +142,54 @@ end
 
 function topicFix(what)
     local num = tonumber(what)
-    if what=="-1" then 
+    local items = {}
+
+    if what == "-1" then 
         tmp = pl:FindMarkedObject()
+    elseif what == "all" then
+        items = getItemsToRepair()
     else
         if num == nil then
             topicRepair()
             return
         end
+
         tmp = pl:GetEquipment(num)
     end
+
     ib:SetTitle("Pay and Repair")
-    if tmp == nil then
+
+    if what == "all" and table.getn(items) > 0 then
+        local cost = 0
+        for i = 1, table.getn(items) do
+            cost = cost + repairCost(items[i])
+        end
+
+        if pl:PayAmount(cost) == 1 then
+            for i = 1, table.getn(items) do
+                items[i]:Repair()
+                ib:SetMsg("\n\n~** ".. me.name .." takes your money and your items **~\n")
+                ib:AddMsg("~** after some time he returns **~\n\n")
+
+                ib:AddMsg("Here is your repaired equipment! It took quite the beating; perhaps you should take better care of it!")
+                ib:AddMsg("\n\nIs there anything else I can help you with?")
+            end
+        else
+            ib:SetMsg("\n\nYou don't have enough money! Maybe I could ^repair^ only a few of your items for a little less?")
+        end
+
+        ib:SetButton("Back", "hello") 
+        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
+    elseif what == "all" then
+        ib:SetMsg("\n\nYou don't have any items in need of repair.")
+
+        ib:SetButton("Back", "hello") 
+        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
+    elseif tmp == nil then
         ib:SetMsg("Hm, where is the item??")
+
+        ib:SetButton("Back", "repair") 
+        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     else
         if tmp.item_quality > 0 and tmp.item_condition < tmp.item_quality then
             local qua = tmp.item_quality
@@ -140,9 +216,11 @@ function topicFix(what)
         end
 
         ib:AddIcon(icontitle, tmp:GetFace(), 'Condition: ~'.. tmp.item_condition .. '~    Quality: ~' .. tmp.item_quality .. '~')
+
+        ib:SetButton("Back", "repair") 
+        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     end
-    ib:SetButton("Back", "repair") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
+
 end
 
 function topicIdentify()
