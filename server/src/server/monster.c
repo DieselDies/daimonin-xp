@@ -624,7 +624,7 @@ object_t *get_next_waypoint(object_t *op, object_t *wp)
 * Reasons it can't move: STAND_STILL set, paralyzed, stuck, rooted,
 * mesmerized....
 */
-inline int ai_obj_can_move(object_t *obj)
+static int ai_obj_can_move(object_t *obj)
 {
     if(obj->map == NULL || obj->env != NULL)
         return 0;
