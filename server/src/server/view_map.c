@@ -249,7 +249,7 @@ void draw_client_map2(player_t *pl)
 #ifdef DEBUG_CORE_MAP
     int tile_count  = 0;
 #endif
- 
+
     map2_count++;      /* we need this to decide quickly we have updated a object before here */
 
     if ((pl->gmaster_mode & GMASTER_MODE_SA))
@@ -685,12 +685,12 @@ void draw_client_map2(player_t *pl)
                     {
                         if (clayer_under == who)
                         {
-                            dmg_flag |= 0x4;
+                            dmg_flag |= DMG_FLAG_SELF;
                             dmg_self = clayer_under->last_damage;
                         }
                         else
                         {
-                            dmg_flag |= 0x1;
+                            dmg_flag |= DMG_FLAG_UNDER;
                             dmg_under = clayer_under->last_damage;
                         }
                     }
@@ -760,12 +760,12 @@ void draw_client_map2(player_t *pl)
                     {
                         if (clayer_over == who)
                         {
-                            dmg_flag |= 0x4;
+                            dmg_flag |= DMG_FLAG_SELF;
                             dmg_self = clayer_over->last_damage;
                         }
                         else
                         {
-                            dmg_flag |= 0x1;
+                            dmg_flag |= DMG_FLAG_OVER;
                             dmg_over = clayer_over->last_damage;
                         }
                     }
@@ -841,7 +841,7 @@ i                * development it is easiest to leave the 'ghost target' bug in
                  * what may who cares if we test or not? And then the second
                  * part means we turn on FFLAG_PROBE but only if it already is
                  * on... */
-                if (view_msp->ff_probe[MSP_CLAYER_UNDER] != probe_under && 
+                if (view_msp->ff_probe[MSP_CLAYER_UNDER] != probe_under &&
                     (flag_under & FFLAG_PROBE)) /* ugly, but we must test it twice to submit implicit changes right */
                 {
                     flag_under |= FFLAG_PROBE;
@@ -896,7 +896,7 @@ i                * development it is easiest to leave the 'ghost target' bug in
                  * what may who cares if we test or not? And then the second
                  * part means we turn on FFLAG_PROBE but only if it already is
                  * on... */
-                if (view_msp->ff_probe[MSP_CLAYER_OVER] != probe_over && 
+                if (view_msp->ff_probe[MSP_CLAYER_OVER] != probe_over &&
                     (flag_over & FFLAG_PROBE)) /* ugly, but we must test it twice to submit implicit changes right */
                 {
                     flag_over |= FFLAG_PROBE;
