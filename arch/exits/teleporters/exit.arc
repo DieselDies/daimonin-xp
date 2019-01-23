@@ -12,7 +12,7 @@ sub_type 1
 no_pick 1
 animation exit
 is_animated 1
-anim_speed 5
+anim_speed 1
 walk_on 1
 fly_on 1
 end
@@ -31,7 +31,7 @@ sub_type 1
 no_pick 1
 animation exit_green
 is_animated 1
-anim_speed 5
+anim_speed 1
 walk_on 1
 fly_on 1
 end

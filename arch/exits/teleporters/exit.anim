@@ -2,12 +2,16 @@
 anim exit
 exit.101
 exit.102
+exit.103
+exit.104
 mina
 
 # exit
 anim exit_green
 exit_green.101
 exit_green.102
+exit_green.103
+exit_green.104
 mina
 
 # exit_wavy
