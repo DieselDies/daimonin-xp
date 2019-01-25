@@ -69,9 +69,9 @@ face candlelight4.100
 no_pick 1
 animation candlelight4.101
 is_animated 1
-anim_speed 8
+anim_speed 3
 material 34
-speed 0.02
+speed 1
 last_sp 2
 glow_radius 2
 weight 850

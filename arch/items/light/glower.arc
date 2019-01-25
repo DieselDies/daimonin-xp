@@ -8,11 +8,12 @@ last_sp 4
 weight 125000
 material 256
 food 1
-speed -0.02
+speed 1
 no_pick 1
 no_fix_player 1
 is_animated 1
 animation glower.101
+anim_speed 1
 identified 1
 known_magical 1
 known_cursed 1

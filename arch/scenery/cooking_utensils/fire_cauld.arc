@@ -7,7 +7,7 @@ animation fire_cauld
 direction 1
 is_turnable 1
 is_animated 1
-anim_speed 4
+anim_speed 2
 no_pick 1
 speed 1
 end
