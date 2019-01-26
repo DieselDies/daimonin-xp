@@ -9,7 +9,7 @@ sp -1
 no_pick 1
 animation portal_big
 is_animated 1
-anim_speed 1
+anim_speed 3
 speed 1
 walk_on 1
 fly_on 1
