@@ -84,8 +84,8 @@ _guilds = {
             path_attuned = 0,
         },
 
-        flags = Byte(8, {F_NO_MAGIC, F_NO_PRAYER}),
-        weapon_max_level = 100,
+        flags = Byte(8, {0}), --Byte(8, {F_NO_MAGIC, F_NO_PRAYER}),
+        weapon_max_level = 110,
     },
     [2] = {
         name = "Wizard",
@@ -128,8 +128,8 @@ _guilds = {
             },
             path_attuned = 4,
         },
-        flags = Byte(8, {F_NO_2H, F_NO_POLEARM, F_NO_PRAYER, F_NO_ARCHERY}),
-        spell_max_difficulty = 2,
+        flags = Byte(8, {0}), --Byte(8, {F_NO_2H, F_NO_POLEARM, F_NO_PRAYER, F_NO_ARCHERY}),
+        spell_max_difficulty = 110,
     },
     [3] = {
         name = "Priest",
@@ -172,9 +172,9 @@ _guilds = {
             },
             path_attuned = 3,
         },
-        flags = Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
-        weapon_max_level = 10,
-        spell_max_difficulty = 2, -- TODO: Add a prayer max difficulty.
+        flags = Byte(8, {0}), --Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
+        weapon_max_level = 110,
+        spell_max_difficulty = 110, -- TODO: Add a prayer max difficulty.
     },
 }
 
@@ -390,8 +390,8 @@ if _guilds[guildnr].stats.maxsp ~= nil then    guild_force.max_spellpoints      
 if _guilds[guildnr].stats.sp ~= nil then    guild_force.spellpoints           = 0 end
 if _guilds[guildnr].stats.maxgrace ~= nil then    guild_force.max_grace     = 0 end
 if _guilds[guildnr].stats.grace ~= nil then    guild_force.grace        = 0 end
-guild_force.value        = 0
-guild_force.level        = 0
+guild_force.value        = 110
+guild_force.level        = 110
 guild_force.weight_limit = 0
 if _guilds[guildnr].stats.resists.impact ~= nil then    guild_force.resist_impact= 0 end
 if _guilds[guildnr].stats.resists.cleave ~= nil then    guild_force.resist_cleave= 0 end
