@@ -1,0 +1,32 @@
+Object legs_hallo
+item_level 45
+item_skill 4
+name Halloween pants
+dam 10
+ac 4
+wc 2
+maxhp 50
+item_quality 90
+item_condition 90
+resist_impact 15
+resist_slash 15
+resist_cleave 15
+resist_pierce 15
+resist_cold -25
+attack_slow 5
+is_named 1
+is_magical 1
+layer 3
+face legs_hallo.101
+type 143
+last_heal 48
+material_real 65
+animation legs_hallo
+is_animated 1
+anim_speed 1
+speed 1
+material 2
+value 90
+weight 1250
+nrof 1
+end

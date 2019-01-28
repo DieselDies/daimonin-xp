@@ -1,0 +1,32 @@
+Object joeshmo-cloak_kings
+ac 6
+item_level 75
+str 3
+con 3
+can_reflect_castable 1
+material 128
+material_real 462
+item_quality 89
+item_condition 89
+resist_impact 10
+resist_slash 10
+resist_cleave 10
+resist_pierce 10
+resist_corruption 0
+resist_drain 10
+resist_depletion 0
+resist_confusion 15
+resist_fear 0
+resist_slow 0
+resist_paralyze 15
+resist_snare 0
+is_named 1
+is_magical 1
+name Kings cloak
+type 87
+face joeshmo-cloak_kings.101
+layer 3
+weight 550
+value 40
+nrof 1
+end

@@ -1,0 +1,36 @@
+anim bank_items
+facings 9
+dummy.111
+bank_items.111
+bank_items.111
+bank_items.111
+bank_items.171
+bank_items.171
+bank_items.171
+bank_items.171
+bank_items.111
+mina
+anim bank_itemsb
+facings 9
+dummy.111
+bank_itemsb.111
+bank_itemsb.111
+bank_itemsb.111
+bank_itemsb.171
+bank_itemsb.171
+bank_itemsb.171
+bank_itemsb.171
+bank_itemsb.111
+mina
+anim bank_itemsc
+facings 9
+dummy.111
+bank_itemsc.111
+bank_itemsc.111
+bank_itemsc.111
+bank_itemsc.171
+bank_itemsc.171
+bank_itemsc.171
+bank_itemsc.171
+bank_itemsc.111
+mina

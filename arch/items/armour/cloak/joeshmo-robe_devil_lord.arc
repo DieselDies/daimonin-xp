@@ -1,0 +1,37 @@
+Object joeshmo-robe_devil_lord
+ac 6
+item_level 60
+item_skill 5
+con 4
+pow 4
+cha 2
+can_see_in_dark 1
+stealth 1
+material_real 462
+item_quality 90
+item_condition 90
+resist_impact 8
+resist_slash 8
+resist_cleave 8
+resist_pierce 8
+resist_corruption 8
+resist_lifesteal 10
+resist_drain 15
+resist_depletion 8
+resist_confusion 15
+resist_fear 8
+resist_slow 8
+resist_paralyze 15
+resist_snare 8
+is_named 1
+is_magical 1
+name devil lords robe
+type 87
+face joeshmo-robe_devil_lord.101
+layer 3
+weight 350
+value 40
+last_heal -4
+material 128
+nrof 1
+end
