@@ -16,7 +16,7 @@ Object pool_magicb
 name mystical pool
 x 1
 mpart_id 2
-layer 3
+layer 5
 mpart_nr 1
 animation pool_magic
 is_animated 1
