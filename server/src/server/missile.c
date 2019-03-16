@@ -178,13 +178,10 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
     if(bow)
     {
         /* our main values for archery are comming from the bow in B4 - we just add them to the arrow values */
-        arrow->stats.wc += bow->stats.wc + bow->magic;
-        arrow->stats.dam += bow->stats.dam + bow->magic;
+        arrow->stats.wc += bow->stats.wc + bow->magic + arrow->magic;
+        arrow->stats.dam += bow->stats.dam + bow->magic + arrow->magic;
         arrow->last_sp += bow->last_sp; /* no magic adjustment here */
     }
-
-    arrow->stats.wc += arrow->magic;
-    arrow->stats.dam += arrow->magic;
 
     /* for players we add in the skill values */
     if(owner->type == PLAYER)
@@ -209,7 +206,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) + equipment bonus */
         arrow->stats.dam = (int)(((float)arrow->stats.dam
                         * (stat_bonus[owner->stats.Str]/2.0f
-                           + stat_bonus[owner->stats.Dex]/2.0f)) /10.0f);
+                           + stat_bonus[owner->stats.Dex]/2.0f)) /10.0f)+CONTR(owner)->dam_bonus;
     }
     else /* its a mob or other "living" threaded object_t */
     {
@@ -222,11 +219,6 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
 
     /* and finally the item condition! (mob & players) */
     arrow->stats.dam = (sint16)((float) arrow->stats.dam * ((float)arrow->item_condition/100.0f));
-
-    if (owner->type == PLAYER)
-    {
-        arrow->stats.dam += CONTR(owner)->dam_bonus;
-    }
 
     if (arrow->stats.dam < 0)
         arrow->stats.dam = 0;
