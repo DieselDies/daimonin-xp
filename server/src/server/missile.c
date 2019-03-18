@@ -183,6 +183,9 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->last_sp += bow->last_sp; /* no magic adjustment here */
     }
 
+    // first calculate the effects of item condition
+    arrow->stats.dam = (sint16)((float) arrow->stats.dam * ((float)arrow->item_condition/100.0f));
+
     /* for players we add in the skill values */
     if(owner->type == PLAYER)
     {
@@ -216,9 +219,6 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
                                                 stat_bonus[arrow->level+10])/10.0f);
     }
-
-    /* and finally the item condition! (mob & players) */
-    arrow->stats.dam = (sint16)((float) arrow->stats.dam * ((float)arrow->item_condition/100.0f));
 
     if (arrow->stats.dam < 0)
         arrow->stats.dam = 0;
