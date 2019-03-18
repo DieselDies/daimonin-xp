@@ -418,8 +418,8 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->x = op->x + OVERLAY_X(i);
         trap->y = op->y + OVERLAY_Y(i);
         trap->sub_type1 = ST1_TRAP_HALLOWED_GROUND;
-        trap->owner = op;
-        trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * (float)level * 1.25f);
+        SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
+        trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * LEVEL_DAMAGE(level));
         insert_ob_in_map(trap, op->map, NULL, 0);
 
         insert_spell_effect("meffect_purple", trap->map, trap->x, trap->y);
@@ -441,7 +441,7 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
         return 0;
     }
 
-    if (op == trap->owner)
+    if (!strcmp(op->name, trap->race))
     {
         return 1;
     }
@@ -449,7 +449,7 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     // Fellow party-members are allowed to tread here
     for (group = pl->group_leader; group; group = CONTR(group)->group_next)
     {
-        if (trap->owner == group)
+        if (!strcmp(group->name, trap->race))
         {
             return 1;
         }

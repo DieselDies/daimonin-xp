@@ -271,12 +271,11 @@ spell spells[NROFREALSPELLS]          =
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
     PATH_LIFE, "meffect_purple",SPELL_ACTIVE
     },
-    {"hallowed ground",             SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    {"hallowed ground",             SPELL_TYPE_PRIEST, 50,
+    5, 35, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
-    SPELL_USE_CAST | SPELL_USE_SCROLL,
-    SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
+    SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
     PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
     },
 
