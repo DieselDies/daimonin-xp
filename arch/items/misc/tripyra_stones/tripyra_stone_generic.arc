@@ -10,7 +10,7 @@ can_stack 1
 material_real 0
 item_quality 100
 item_condition 100
-value 500000
+value 50000
 anim_speed 2
 speed 1
 is_animated 1
