@@ -235,6 +235,9 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 {
     int     heal = 0,
             success = 0;
+    object_t *sparkly;
+    object_t *sparkly_at;
+
     /*object_t *tmp;*/
 
     /*LOG(llevNoLog,"dir: %d (%s -> %s)\n", dir, op?op->name:"<no op>",tmp?tmp->name:"<no tmp>");*/
@@ -371,6 +374,14 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
         op->speed_left = -ABS(op->speed) * 3;
     }
 
+    sparkly = sparkly_create(archetype_global._meffect, target, -1, spells[spell_type].sound, SOUND_SPELL);
+
+    if (sparkly)
+    {
+        sparkly_at = get_archetype(spells[spell_type].archname);
+        sparkly->animation_id = sparkly_at->animation_id;
+    }
+
     if (insert_spell_effect(spells[spell_type].archname, target->map, target->x, target->y))
         LOG(llevDebug, "insert_spell_effect() failed: spell:%d, obj:%s target:%s\n", spell_type, STRING_OBJ_NAME(op),
             STRING_OBJ_NAME(target));
@@ -451,8 +462,6 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     {
         return 1;
     }
-
-    if (object_val)
 
     // Fellow party-members are allowed to tread here
     for (group = pl->group_leader; group; group = CONTR(group)->group_next)
