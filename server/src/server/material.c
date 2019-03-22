@@ -498,7 +498,7 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"linen ",          90,81,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"rat hair ",       85,82,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"dog hair ",       80,83,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"cat hair ",       75,84,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},    
+    {"cat hair ",       75,84,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"mugwump hair ",   70,85,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"wildcat hair ",   65,86,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"wolf hair ",      60,87,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
@@ -1009,7 +1009,7 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
         }
         else
         {
-            ndi(NDI_UNIQUE, 0, op, "%s %s is damaged!",
+            ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
                 query_name(item, op, ARTICLE_DEFINITE, 0),
                 (item->nrof > 1) ? "are" : "is");
 #ifndef USE_OLD_UPDATE
