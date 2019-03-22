@@ -381,6 +381,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 {
     object_t *trap;
     archetype_t *arch;
+    object_t *sparkly;
     char msg[SMALL_BUF];
     char *god;
     int i;
@@ -422,7 +423,12 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * LEVEL_DAMAGE(level));
         insert_ob_in_map(trap, op->map, NULL, 0);
 
-        insert_spell_effect("meffect_purple", trap->map, trap->x, trap->y);
+        sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_AVATAR, SOUND_SPELL);
+
+        if (sparkly)
+        {
+            sparkly->animation_id = find_animation("meffect_green");
+        }
     }
 
     return 1;
@@ -436,7 +442,7 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     player_t *pl;
     object_t *group;
 
-    if (!op || !trap || !(pl = CONTR(op)))
+    if (!op || !trap || op->type != PLAYER || !(pl = CONTR(op)))
     {
         return 0;
     }
@@ -445,6 +451,8 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     {
         return 1;
     }
+
+    if (object_val)
 
     // Fellow party-members are allowed to tread here
     for (group = pl->group_leader; group; group = CONTR(group)->group_next)
