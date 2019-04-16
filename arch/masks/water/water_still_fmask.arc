@@ -6,7 +6,7 @@ layer 4
 animation water_still_mask1
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -18,7 +18,7 @@ layer 4
 animation water_still_mask2
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -30,7 +30,7 @@ layer 4
 animation water_still_mask3
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -42,7 +42,7 @@ layer 4
 animation water_still_mask4
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -54,7 +54,7 @@ layer 4
 animation water_still_mask5
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -66,7 +66,7 @@ layer 4
 animation water_still_mask6
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -78,7 +78,7 @@ layer 4
 animation water_still_mask7
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -90,7 +90,7 @@ layer 4
 animation water_still_mask8
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -102,7 +102,7 @@ layer 4
 animation water_still_mask9
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -114,7 +114,7 @@ layer 4
 animation water_still_mask10
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -126,7 +126,7 @@ layer 4
 animation water_still_mask11
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -138,7 +138,7 @@ layer 4
 animation water_still_mask12
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -150,7 +150,7 @@ layer 4
 animation water_still_mask13
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end
@@ -162,7 +162,7 @@ layer 4
 animation water_still_mask14
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 28
 no_pick 1
 end

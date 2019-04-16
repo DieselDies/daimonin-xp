@@ -4,7 +4,7 @@ face lake_deep.101
 animation water_still_deep
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 no_teleport 1
 layer 3
 type 79

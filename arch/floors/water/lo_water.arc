@@ -6,7 +6,7 @@ layer 3
 animation water_lo1
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
@@ -19,7 +19,7 @@ layer 3
 animation water_lo2
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
@@ -32,7 +32,7 @@ layer 3
 animation water_lo3
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
@@ -45,7 +45,7 @@ layer 3
 animation water_lo4
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
@@ -58,7 +58,7 @@ layer 3
 animation water_lo5
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
@@ -71,7 +71,7 @@ layer 3
 animation water_lo6
 speed 1
 is_animated 1
-anim_speed 6
+anim_speed 4
 type 79
 no_pick 1
 no_pass 1
