@@ -9,4 +9,5 @@ no_teleport 1
 layer 3
 type 79
 no_pick 1
+no_pass 1
 end
