@@ -2,9 +2,12 @@ Object lo_floor_water1
 name floor
 face lo_floor_water1.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo1
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
@@ -12,9 +15,12 @@ Object lo_floor_water2
 name floor
 face lo_floor_water2.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo2
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
@@ -22,9 +28,12 @@ Object lo_floor_water3
 name floor
 face lo_floor_water3.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo3
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
@@ -32,9 +41,12 @@ Object lo_floor_water4
 name floor
 face lo_floor_water4.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo4
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
@@ -42,9 +54,12 @@ Object lo_floor_water5
 name floor
 face lo_floor_water5.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo5
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
@@ -52,9 +67,12 @@ Object lo_floor_water6
 name floor
 face lo_floor_water6.101
 no_teleport 1
-layer 1
-terrain_type 1
-type 71
+layer 3
+animation water_lo6
+speed 1
+is_animated 1
+anim_speed 6
+type 79
 no_pick 1
 no_pass 1
 end
