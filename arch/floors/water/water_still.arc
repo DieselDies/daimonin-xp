@@ -5,7 +5,7 @@ animation water_still
 speed 1
 no_pass 1
 is_animated 1
-anim_speed 4
+anim_speed 3
 no_teleport 1
 layer 3
 type 79
