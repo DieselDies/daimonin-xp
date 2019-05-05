@@ -2,11 +2,11 @@ Object water_still_deep_fmask.101
 name water_still_deep
 face lake_deep_fmask.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -14,11 +14,11 @@ Object water_still_deep_fmask1.101
 name water_still_deep
 face lake_deep_fmask1.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask1
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -26,11 +26,11 @@ Object water_still_deep_fmask2.101
 name water_still_deep
 face lake_deep_fmask2.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask2
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -38,11 +38,11 @@ Object water_still_deep_fmask3.101
 name water_still_deep
 face lake_deep_fmask3.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask3
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -50,11 +50,11 @@ Object water_still_deep_fmask4.101
 name water_still_deep
 face lake_deep_fmask4.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask4
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -62,11 +62,11 @@ Object water_still_deep_fmask5.101
 name water_still_deep
 face lake_deep_fmask5.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask5
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -74,11 +74,11 @@ Object water_still_deep_fmask6.101
 name water_still_deep
 face lake_deep_fmask6.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask6
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -86,11 +86,11 @@ Object water_still_deep_fmask7.101
 name water_still_deep
 face lake_deep_fmask7.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask7
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -98,11 +98,11 @@ Object water_still_deep_fmask8.101
 name water_still_deep
 face lake_deep_fmask8.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask8
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -110,11 +110,11 @@ Object water_still_deep_fmask9.101
 name water_still_deep
 face lake_deep_fmask9.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask9
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -122,11 +122,11 @@ Object water_still_deep_fmask10.101
 name water_still_deep
 face lake_deep_fmask10.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask10
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -134,11 +134,11 @@ Object water_still_deep_fmask11.101
 name water_still_deep
 face lake_deep_fmask11.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask11
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -146,11 +146,11 @@ Object water_still_deep_fmask12.101
 name water_still_deep
 face lake_deep_fmask12.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask12
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -158,11 +158,11 @@ Object water_still_deep_fmask13.101
 name water_still_deep
 face lake_deep_fmask13.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask13
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
@@ -170,11 +170,11 @@ Object water_still_deep_fmask14.101
 name water_still_deep
 face lake_deep_fmask14.101
 no_teleport 1
-layer 4
+layer 2
 animation water_still_deepest_mask14
 speed 1
-is_animated 1
-anim_speed 4
+is_animated 0
+anim_speed 3
 type 28
 no_pick 1
 end
