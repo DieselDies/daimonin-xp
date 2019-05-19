@@ -11,7 +11,7 @@ glow_radius 1
 face fire.101
 animation firebreath
 is_animated 1
-anim_speed 4
+anim_speed 1
 speed 1.0
 dam 75
 thac0 0
