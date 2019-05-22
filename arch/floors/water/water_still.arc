@@ -6,7 +6,7 @@ speed 1
 no_pass 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 no_teleport 1
 layer 1
 type 71
