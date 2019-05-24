@@ -39,6 +39,16 @@ no_teleport 1
 no_pick 1
 end
 
+Object floor_sandy_d2
+name floor
+face floor_sandy_d2.101
+layer 1
+terrain_type 1
+type 71
+no_teleport 1
+no_pick 1
+end
+
 # light
 Object floor_sand_l1
 name floor
