@@ -9,7 +9,7 @@ no_pass 1
 end
 Object wall_doorway_stone_right2.d
 name stone wall
-face wall_doorway_stone_right2.d.131
+face wall_doorway_stone_right2.d.111
 blocksview 1
 layer 5
 type 77
