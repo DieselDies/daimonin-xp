@@ -50,3 +50,28 @@ layer 5
 type 77
 no_pick 1
 end
+Object doorway_stone_wide_lefta
+name stone wall
+face doorway_stone_wide_lefta.111
+blocksview 1
+layer 5
+type 77
+no_pick 1
+no_pass 1
+end
+Object doorway_stone_wide_righta
+name stone wall
+face doorway_stone_wide_righta.111
+blocksview 1
+layer 5
+type 77
+no_pick 1
+no_pass 1
+end
+Object doorway_stone_wide_middlea
+name stone wall
+face doorway_stone_wide_middlea.111
+layer 5
+type 77
+no_pick 1
+end
