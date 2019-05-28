@@ -52,3 +52,39 @@ no_pick 1
 no_pass 1
 allowsview 1
 end
+Object grate2_3e
+name metal grate
+face grate2_end.131
+layer 5
+type 77
+no_pick 1
+no_pass 1
+allowsview 1
+end
+Object grate2_4
+name metal grate
+face grate2.141
+type 77
+layer 5
+no_pick 1
+no_pass 1
+allowsview 1
+end
+Object grate2_8
+name metal grate
+face grate2.181
+type 77
+layer 5
+no_pick 1
+no_pass 1
+allowsview 1
+end
+Object grate2_1e
+name metal grate
+face grate2_end.111
+layer 5
+type 77
+no_pick 1
+no_pass 1
+allowsview 1
+end
