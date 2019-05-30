@@ -7,14 +7,11 @@ type 79
 layer 7
 animation fog
 is_animated 1
-anim_speed 4
+anim_speed 6
 flying 1
 no_pick 1
-is_used_up 1
 invulnerable 1
 material 1
-changing 1
-speed -0.003
-speed_left -1.0
+speed 1
 blocksview 1
 end
