@@ -12,6 +12,7 @@ item_race 255
 item_level 255
 corpse 1
 alive 1
+monster 1
 is_male 1
 is_neutral 1
 terrain_flag 1
@@ -43,6 +44,6 @@ item_quality 2
 weight 325000
 animation salamand
 is_animated 1
-anim_speed 4
+anim_speed 2
 no_pick 1
 end
