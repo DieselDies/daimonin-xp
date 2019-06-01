@@ -174,3 +174,67 @@ no_pick 1
 weight 100
 type 79
 end
+Object plant23
+name plant
+layer 4
+face plant23.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant24
+name plant
+layer 4
+face plant24.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant25
+name plant
+layer 4
+face plant25.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant26
+name plant
+layer 4
+face plant26.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant27
+name plant
+layer 4
+face plant27.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant28
+name plant
+layer 4
+face plant28.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant29
+name plant
+layer 4
+face plant29.101
+no_pick 1
+weight 100
+type 79
+end
+Object plant30
+name plant
+layer 4
+face plant30.101
+no_pick 1
+weight 100
+type 79
+end
