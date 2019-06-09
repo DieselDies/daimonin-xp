@@ -179,12 +179,12 @@ critter_jelly_red.101
 critter_jelly_red.101
 mina
 #
-anim critter_orc_sorcer
-critter_orc_sorcer.101
-critter_orc_sorcer.101
-critter_orc_sorcer.102
-critter_orc_sorcer.101
-critter_orc_sorcer.101
+anim critter_orc_sorcerer
+critter_orc_sorcerer.101
+critter_orc_sorcerer.101
+critter_orc_sorcerer.102
+critter_orc_sorcerer.101
+critter_orc_sorcerer.101
 mina
 #
 anim critter_orc_warlord
