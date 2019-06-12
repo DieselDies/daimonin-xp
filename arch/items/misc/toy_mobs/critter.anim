@@ -31,12 +31,12 @@ critter_dog.102
 critter_dog.101
 mina
 #
-anim critter_dragon
-critter_dragon.101
-critter_dragon.101
-critter_dragon.102
-critter_dragon.103
-critter_dragon.101
+anim critter_dragon_red
+critter_dragon_red.101
+critter_dragon_red.101
+critter_dragon_red.102
+critter_dragon_red.103
+critter_dragon_red.101
 mina
 #
 anim critter_fire
