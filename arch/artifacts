@@ -810,10 +810,6 @@ title of medium size
 face gem_big_clear.101
 item_quality 100
 item_condition 100
-is_animated 1
-speed 1
-anim_speed 1
-animation gem_big_clear
 value 1100
 type 60
 material_real 130
@@ -878,10 +874,6 @@ title of medium size
 item_quality 100
 item_condition 100
 face gem_big_green.101
-is_animated 1
-speed 1
-anim_speed 1
-animation gem_big_green
 value 950
 type 60
 material_real 137
@@ -914,10 +906,6 @@ title of medium size
 item_quality 100
 item_condition 100
 face gem_big_blue.101
-is_animated 1
-speed 1
-anim_speed 1
-animation gem_big_blue
 value 1500
 type 60
 material_real 138
@@ -951,10 +939,6 @@ title of medium size
 item_quality 100
 item_condition 100
 face gem_big_purple.101
-is_animated 1
-speed 1
-anim_speed 1
-animation gem_big_purple
 value 1750
 type 60
 material_real 140
