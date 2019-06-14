@@ -3,10 +3,6 @@ name floor
 face lo_floor_water1.101
 no_teleport 1
 layer 1
-animation water_lo1
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
@@ -17,10 +13,6 @@ name floor
 face lo_floor_water2.101
 no_teleport 1
 layer 1
-animation water_lo2
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
@@ -31,10 +23,6 @@ name floor
 face lo_floor_water3.101
 no_teleport 1
 layer 1
-animation water_lo3
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
@@ -45,10 +33,6 @@ name floor
 face lo_floor_water4.101
 no_teleport 1
 layer 1
-animation water_lo4
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
@@ -59,10 +43,6 @@ name floor
 face lo_floor_water5.101
 no_teleport 1
 layer 1
-animation water_lo5
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
@@ -73,10 +53,6 @@ name floor
 face lo_floor_water6.101
 no_teleport 1
 layer 1
-animation water_lo6
-speed 1
-is_animated 0
-anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
