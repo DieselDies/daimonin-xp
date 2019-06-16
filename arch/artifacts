@@ -9724,8 +9724,53 @@ editor 2:items/weapon/missile
 Object
 title of poison
 value 400
+nrof 20
+is_magical 1
 attack_poison 8
 type 13
+end
+#
+Allowed all
+chance 85
+difficulty 20
+artifact arrow_paralyze_imbued
+def_arch arrow
+editor 2:items/weapon/missile
+Object
+title of paralysis
+value 400
+nrof 20
+is_magical 1
+attack_paralyze 75
+type 13
+end
+#
+Allowed all
+chance 85
+difficulty 20
+artifact bolt_paralyze_imbued
+def_arch bolt
+editor 2:items/weapon/missile
+Object
+title of paralysis
+value 400
+nrof 20
+is_magical 1
+attack_paralyze 75
+end
+#
+Allowed all
+chance 85
+difficulty 20
+artifact stone_paralyze_imbued
+def_arch sstone
+editor 2:items/weapon/missile
+Object
+title of paralysis
+value 400
+nrof 20
+is_magical 1
+attack_paralyze 75
 end
 #
 Allowed all
@@ -9742,7 +9787,6 @@ is_magical 1
 slaying none
 dam_add 10
 end
-#
 #
 Allowed all
 chance 7
