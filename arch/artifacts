@@ -9722,7 +9722,7 @@ artifact missile_poison_imbued
 def_arch arrow
 editor 2:items/weapon/missile
 Object
-title of poison
+title of venom
 value 400
 nrof 20
 is_magical 1
