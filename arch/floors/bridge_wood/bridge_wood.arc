@@ -2,7 +2,7 @@ Object bridge_wood_EW.101
 name wood bridge
 face bridge_wood_EW.101
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -11,7 +11,7 @@ Object bridge_wood_EW.111
 name wood bridge
 face bridge_wood_EW.111
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -20,7 +20,7 @@ Object bridge_wood_EW.121
 name wood bridge
 face bridge_wood_EW.121
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -28,7 +28,7 @@ Object bridge_wood_EW.131
 name wood bridge
 face bridge_wood_EW.131
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -36,7 +36,7 @@ Object bridge_wood_EW.141
 name wood bridge
 face bridge_wood_EW.141
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -44,7 +44,7 @@ Object bridge_wood_EW.151
 name wood bridge
 face bridge_wood_EW.151
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -52,7 +52,7 @@ Object bridge_wood_EW.161
 name wood bridge
 face bridge_wood_EW.161
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -60,7 +60,7 @@ Object bridge_wood_EW.171
 name wood bridge
 face bridge_wood_EW.171
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -68,7 +68,7 @@ Object bridge_wood_EW.181
 name wood bridge
 face bridge_wood_EW.181
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -76,7 +76,7 @@ Object bridge_wood_NS.101
 name wood bridge
 face bridge_wood_NS.101
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -85,7 +85,7 @@ Object bridge_wood_NS.171
 name wood bridge
 face bridge_wood_NS.171
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -94,7 +94,7 @@ Object bridge_wood_NS.111
 name wood bridge
 face bridge_wood_NS.111
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -102,7 +102,7 @@ Object bridge_wood_NS.121
 name wood bridge
 face bridge_wood_NS.121
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -110,7 +110,7 @@ Object bridge_wood_NS.131
 name wood bridge
 face bridge_wood_NS.131
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -118,7 +118,7 @@ Object bridge_wood_NS.141
 name wood bridge
 face bridge_wood_NS.141
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -126,7 +126,7 @@ Object bridge_wood_NS.151
 name wood bridge
 face bridge_wood_NS.151
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -134,7 +134,7 @@ Object bridge_wood_NS.161
 name wood bridge
 face bridge_wood_NS.161
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -142,7 +142,7 @@ Object bridge_wood_NS.181
 name wood bridge
 face bridge_wood_NS.181
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -150,7 +150,7 @@ Object bridge_wood_corner.121
 name wood bridge
 face bridge_wood_corner.121
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -159,7 +159,7 @@ Object bridge_wood_corner.141
 name wood bridge
 face bridge_wood_corner.141
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -168,7 +168,7 @@ Object bridge_wood_corner.161
 name wood bridge
 face bridge_wood_corner.161
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -177,7 +177,7 @@ Object bridge_wood_corner.181
 name wood bridge
 face bridge_wood_corner.181
 no_teleport 1
-layer 2
+layer 1
 terrain_type 1
 type 71
 no_pick 1
@@ -186,7 +186,7 @@ Object bridge_wood_01
 name wood bridge
 face bridge_wood_01.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -194,7 +194,7 @@ Object bridge_wood_02
 name wood bridge
 face bridge_wood_02.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -202,7 +202,7 @@ Object bridge_wood_03
 name wood bridge
 face bridge_wood_03.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -210,7 +210,7 @@ Object bridge_wood_04
 name wood bridge
 face bridge_wood_04.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -218,7 +218,7 @@ Object bridge_wood_05
 name wood bridge
 face bridge_wood_05.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -226,7 +226,7 @@ Object bridge_wood_06
 name wood bridge
 face bridge_wood_06.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -234,7 +234,7 @@ Object bridge_wood_07
 name wood bridge
 face bridge_wood_07.101
 no_teleport 1
-layer 3
+layer 1
 type 28
 no_pick 1
 end
@@ -242,7 +242,7 @@ Object bridge_wood_no_rail
 name wood bridge
 face bridge_wood_no_rail.101
 no_teleport 1
-layer 3
+layer 2
 type 28
 no_pick 1
 end
@@ -250,7 +250,7 @@ Object bridge_wood_no_rail1
 name wood bridge
 face bridge_wood_no_rail1.101
 no_teleport 1
-layer 3
+layer 2
 type 28
 no_pick 1
 end
@@ -258,7 +258,7 @@ Object bridge_wood_no_rail2
 name wood bridge
 face bridge_wood_no_rail2.101
 no_teleport 1
-layer 3
+layer 2
 type 28
 no_pick 1
 end
@@ -266,7 +266,7 @@ Object bridge_wood_no_rail3
 name wood bridge
 face bridge_wood_no_rail3.101
 no_teleport 1
-layer 3
+layer 2
 type 28
 no_pick 1
 end
@@ -274,7 +274,7 @@ Object bridge_wood_no_rail_corner
 name wood bridge
 face bridge_wood_no_rail_corner.101
 no_teleport 1
-layer 3
+layer 2
 type 28
 no_pick 1
 end
