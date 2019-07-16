@@ -4,7 +4,7 @@ face shrine_power.101
 is_animated 1
 animation shrine_power
 speed 1
-anim speed 6
+anim_speed 6
 mpart_id 2
 no_pick 1
 type 79
