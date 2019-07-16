@@ -4,7 +4,7 @@ face transformer.101
 is_animated 1
 animation transformer
 speed 1
-anim speed 1
+anim_speed 1
 mpart_id 2
 no_pick 1
 no_pass 1
