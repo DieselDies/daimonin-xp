@@ -1,0 +1,43 @@
+Object star_slippery
+name slippery Cloud
+title of Mystique
+face cloud_c.101
+animation snowman_evil2
+anim_speed 1
+is_turnable 0
+terrain_flag 63
+weight 20000
+glow_radius 1
+dam 0
+wc 0
+material 256
+material_real 0
+item_quality 5
+item_condition 5
+proof_phy 1
+proof_ele 1
+proof_mag 1
+resist_impact -10
+resist_slash -10
+resist_cleave -10
+resist_pierce -10
+resist_cold -10
+resist_fire -10
+resist_electricity -10
+resist_confusion 100
+attack_slash 0
+attack_paralyze 100
+is_named 1
+is_magical 1
+cursed 1
+race rock
+layer 3
+last_grace 10
+last_sp 7
+can_stack 1
+nrof 1
+type 13
+sub_type 129
+is_thrown 1
+value 2
+end
