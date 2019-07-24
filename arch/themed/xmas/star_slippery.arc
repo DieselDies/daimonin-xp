@@ -27,9 +27,11 @@ resist_electricity -10
 resist_confusion 100
 attack_slash 0
 attack_paralyze 100
+known_magical 1
+known_cursed 1
 is_named 1
 is_magical 1
-cursed 1
+cursed_perm 1
 race rock
 layer 3
 last_grace 10
