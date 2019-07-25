@@ -1,4 +1,13 @@
 Object helmet_killrin_priest
+wc -5
+resist_impact 30
+resist_slash 30
+resist_cleave 30
+resist_pierce 30
+resist_cold 5
+resist_fire 5
+resist_electricity 5
+resist_confusion 5
 name Killrin Helmet
 title of the Priest
 face helmet_killrin_priest.101
@@ -14,10 +23,6 @@ material 256
 material_real 0
 item_quality 90
 item_condition 90
-resist_impact 20
-resist_slash 20
-resist_cleave 20
-resist_pierce 20
 resist_poison 10
 resist_death 10
 resist_chaos -5

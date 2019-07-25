@@ -1,4 +1,13 @@
 Object boots_killrin_priest
+wc -5
+resist_impact 20
+resist_slash 20
+resist_cleave 20
+resist_pierce 20
+resist_cold 5
+resist_fire 5
+resist_electricity 5
+resist_confusion 5
 name Killrin Boots
 title of the Priest
 face boots_killrin_priest.101
@@ -16,10 +25,6 @@ path_denied 4
 material_real 0
 item_quality 90
 item_condition 90
-resist_impact 14
-resist_slash 14
-resist_cleave 14
-resist_pierce 14
 resist_poison 10
 resist_lifesteal 10
 resist_death 10
