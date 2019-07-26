@@ -2,7 +2,8 @@ Object armour_killrin_priest
 name Killrin Armour
 title of the Priest
 face armour_killrin_priest.101
-wc -20
+attack_godpower 50
+wc -50
 resist_impact 80
 resist_slash 80
 resist_cleave 80
@@ -14,7 +15,7 @@ resist_confusion 25
 weight 10500
 value 46000
 last_sp 0
-ac 16
+ac 50
 item_level 90
 item_skill 6
 wis 10

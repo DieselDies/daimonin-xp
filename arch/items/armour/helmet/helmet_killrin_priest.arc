@@ -1,5 +1,6 @@
 Object helmet_killrin_priest
-wc -5
+wc -50
+attack_godpower 25
 resist_impact 30
 resist_slash 30
 resist_cleave 30
@@ -7,7 +8,7 @@ resist_pierce 30
 resist_cold 5
 resist_fire 5
 resist_electricity 5
-resist_confusion 5
+resist_confusion 10
 name Killrin Helmet
 title of the Priest
 face helmet_killrin_priest.101
