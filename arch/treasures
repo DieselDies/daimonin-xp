@@ -1574,6 +1574,11 @@ treasureone weapon_pierce_1h
     chance 14
     material_quality 75
     material_range 15
+  more
+  arch pierce_priest
+    chance 10
+    material_quality 75
+    material_range 15	
 end
 #
 treasureone weapon_pierce_2h
@@ -1703,6 +1708,11 @@ treasureone weapon_start
     material_quality 75
     material_range 15
   more
+  arch impact_priest
+    chance 10
+    material_quality 75
+    material_range 15	
+  more
   arch athame
     difficulty 2
     chance 14
@@ -1781,6 +1791,11 @@ treasureone weapon_start
     material_quality 75
     material_range 15
   more
+  arch slash_priest
+    chance 10
+    material_quality 75
+    material_range 15	
+  more
   arch wakizashi
     difficulty 2
     chance 20
@@ -1825,6 +1840,11 @@ treasureone weapon_start
     chance 10
     material_quality 75
     material_range 15
+  more
+  arch cleave_priest
+    chance 10
+    material_quality 75
+    material_range 15	
 end
 #
 treasureone armour_misc
