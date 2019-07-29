@@ -2,15 +2,16 @@ Object armour_killrin_priest
 name Killrin Armour
 title of the Priest
 face armour_killrin_priest.101
-attack_godpower 50
+attack_death 50
+dam 50
 wc -50
 resist_impact 80
 resist_slash 80
 resist_cleave 80
 resist_pierce 80
-resist_cold 9
-resist_fire 9
-resist_electricity 9
+resist_cold 15
+resist_fire 15
+resist_electricity 15
 resist_confusion 25
 weight 10500
 value 46000
@@ -23,7 +24,7 @@ cha 5
 grace 5
 maxgrace 50
 maxhp 100
-attack_godpower 10
+resist_sonic 20
 can_reflect_missile 1
 path_denied 4
 material 256
@@ -41,6 +42,6 @@ layer 3
 last_heal 105
 nrof 1
 msg
-Story: The Killrin Priests were said to have the power of life woven into thier robes. Killrins magic and ways once riegned over the Demon Plane, now only stories are remembered. The exceptionally light cloth was woven by town priests in the light of a full moon, giving them the ability to resist certain attacks. All other information has either been lost or destroyed.
+Story: The Killrin Priests were said to have the power of life and death woven into thier robes. Killrins magic and ways once riegned over the Demon Plane, now only stories are remembered. The exceptionally light cloth was woven by town priests in the light of a full moon, giving them the ability to resist certain attacks. All other information has either been lost or destroyed.
 endmsg
 end

@@ -9,7 +9,6 @@ item_skill 6
 item_quality 85
 item_condition 85
 attack_cleave 1
-unpaid 1
 layer 3
 face cleave_priest.101
 weapon_speed 2.25

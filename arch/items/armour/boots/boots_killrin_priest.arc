@@ -1,20 +1,22 @@
 Object boots_killrin_priest
 wc -50
-attack_light 15
+dam 10
+attack_light 25
 resist_impact 20
 resist_slash 20
 resist_cleave 20
 resist_pierce 20
-resist_cold 5
-resist_fire 5
-resist_electricity 5
+resist_cold 15
+resist_fire 15
+resist_electricity 15
 resist_confusion 15
+resist_sonic 20
 name Killrin Boots
 title of the Priest
 face boots_killrin_priest.101
 weight 300
 value 25000
-ac 5
+ac 10
 item_level 90
 item_skill 6
 cha 2
