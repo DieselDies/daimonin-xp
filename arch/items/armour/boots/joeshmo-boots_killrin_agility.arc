@@ -9,7 +9,8 @@ ac 5
 item_level 90
 item_skill 1
 dex 3
-dam 3
+dam 30
+path_denied 2
 stealth 1
 material 0
 material_real -1

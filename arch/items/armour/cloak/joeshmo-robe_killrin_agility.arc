@@ -6,6 +6,7 @@ value 40000
 magic 3
 item_level 110
 item_skill 1
+path_denied 2
 dex 5
 dam 5
 hp 10
