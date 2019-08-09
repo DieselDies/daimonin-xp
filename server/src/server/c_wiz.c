@@ -693,7 +693,7 @@ static int CheckAttributeValue(char *var, char *val, CreateMode_t mode)
         if (sscanf(val, "%d", &i) == 1)
         {
             i = MAX(0, MIN(i, 200));
-            sprintf(val, "%d`", i);
+            sprintf(val, "%d", i);
 
             if (mode == CREATE) return 1;
             if (mode == SPAWN) return 1;
