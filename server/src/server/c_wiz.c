@@ -686,7 +686,21 @@ static int CheckAttributeValue(char *var, char *val, CreateMode_t mode)
         }
     }
 
-    if (!strstr(var, "attack_") || !strstr(var, "resist_"))
+    if (!strncmp(var, "attack_", 7))
+    {
+        // We won't bother checking for valid attack/resist types,
+        // as this is done by set_variable() later anyway
+        if (sscanf(val, "%d", &i) == 1)
+        {
+            i = MAX(0, MIN(i, 200));
+            sprintf(val, "%d`", i);
+
+            if (mode == CREATE) return 1;
+            if (mode == SPAWN) return 1;
+        }
+    }
+
+    if (!strncmp(var, "resist_", 7))
     {
         // We won't bother checking for valid attack/resist types,
         // as this is done by set_variable() later anyway
