@@ -3492,8 +3492,25 @@ void buff_fix_stats(object_t *item)
         item->stats.Pow += inv->stats.Pow * n;
         item->stats.sp += inv->stats.sp * n;
         item->stats.Str += inv->stats.Str * n;
-        item->stats.thac0 += inv->stats.thac0 * n;
-        item->stats.thacm += inv->stats.thacm * n;
+
+        if (inv->stats.thac0 != 0)
+        {
+            sint8 tmpthac0 = inv->stats.thac0;
+
+            item->stats.thac0 = (tmpthac0 <= -126 || tmpthac0 >= 126)
+                ? tmpthac0
+                : MAX(-125, MIN((sint16)(tmpthac0 * n), 125));
+        }
+
+        if (inv->stats.thacm != 0)
+        {
+            sint8 tmpthacm = inv->stats.thacm;
+
+            item->stats.thacm = (tmpthacm <= -126 || tmpthacm >= 126)
+                ? tmpthacm
+                : MAX(-125, MIN((sint16)(tmpthacm * n), 125));
+        }
+
         item->stats.wc += inv->stats.wc * n;
         item->stats.Wis += inv->stats.Wis * n;
 

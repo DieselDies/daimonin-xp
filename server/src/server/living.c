@@ -860,6 +860,46 @@ void fix_player_weight(object_t *op)
     set_speed_encumbrance(op, CONTR(op));
 }
 
+/* ADJTHAC() outputs the latest thac0/m score according to its inputs.
+ *
+ * V is the current thac* score (ie, after previous ADJTHAC() calls) and is
+ * is sint16, and N is the number to adjust this by (ie, the thac* of an
+ * equipped piece of gear) and is sint8. The output (which will be V next
+ * call and is therefore also sint16) depends on the values of these inputs
+ * and a few simple rules of logic.
+ *
+ * A player's/monster's personal thac* is capped at -25 to 125. So thacm below
+ * 1 means a guaranteed not fumble and thacm above 99 means a guaranteed
+ * fumble. Similarly, thac0 below 1 means a guaranteed direct hit and thac0
+ * above 100 means a guaranteed not direct hit. Values between those lows and
+ * highs mean a roughly percentage chance of fumble or not direct hit
+ * respectively. All this means equipment can adjust a player's thac* one way
+ * while other equipment can adjust it the other.
+ *
+ * Also, a single piece of equipment can force it to one or other extreme.
+ * This is done by giving the equipment thac* <= -126 or >= 126 (these ranges
+ * of values are just to cover all possible signed 8 bit numbers but I
+ * recommend arches/maps consistently use -127 or 127 for clarity). When
+ * forced in this way, this effectively overrides the normal +/- of other
+ * equipment. 
+ *
+ * Additionally, while a -127 value can be overwritten by a subsequent 127, a
+ * 127 cannot be changed by a -127. This means that an item of always fumble
+ * [thacm 127] or never direct hit [thac0 127] always negates everything else
+ * (remember too that fumble is tested before direct hit so takes precedence).
+ * So Damned FumblyJoe's Beany of Ineptitude [thacm 127] is a very bad thing
+ * to put on your head. */
+/* For a blow-by-blow account of the development of this, see:
+ * https://www.daimonin.org/12119/thac-update/ */
+#define ADJTHAC(_V_, _N_) \
+    (((_N_) == 0 || (_V_) == 32767) \
+     ? (_V_) \
+     : (((_N_) <= -126 || (_N_) >= 126) \
+        ? SGN((_N_)) * 32767 \
+        : (((_V_) == -32767) \
+           ? (_V_) \
+           : MAX(-32766, MIN((_V_) + (_N_), 32766)))))
+
 /*
  * Updates all abilities given by applied objects in the inventory
  * of the given object.  Note: This function works for both monsters
@@ -882,7 +922,11 @@ void fix_player(object_t *op)
     int                 snare_penalty = 0,slow_penalty = 0, ring_count = 0, skill_level_drain=0, skill_level_max = 1;
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light, ac;
-    int                 thac0=0, thacm=0, temp_fumble=0;
+    sint8               tmpthac0;
+    sint8               tmpthacm;
+    sint16              adjthac0;
+    sint16              adjthacm;
+    int                 temp_fumble=0;
     int                 resists_boni[NROFATTACKS], resists_mali[NROFATTACKS];
     int                 potion_resist_boni[NROFATTACKS], potion_resist_mali[NROFATTACKS], potion_attack[NROFATTACKS];
     object_t           *tmp, *tmp_ptr, *skill_weapon = NULL, *applied_skill = NULL;
@@ -981,9 +1025,15 @@ void fix_player(object_t *op)
     pl->base_skill_group_exp[1] = 15;
     pl->base_skill_group_exp[2] = 10;
 
-
     /* for players, we adjust with the values */
     op->weight_limit = op->arch->clone.weight_limit;
+
+    /* Start with the racial base for thac*. Note that this starts the ball
+     * rolling and follows exactly the rules for ADJTHAC(). So, for example, a
+     * race with thac0 0 will always direct hit, unless he has crappy
+     * equipment (or a few other external factors). */
+    adjthac0 = op->arch->clone.stats.thac0;
+    adjthacm = op->arch->clone.stats.thacm;
 
     /* natural wc/ac/dam settings */
     op->stats.wc = op->arch->clone.stats.wc;
@@ -1000,9 +1050,6 @@ void fix_player(object_t *op)
 
     old_glow = op->glow_radius;
     light = op->arch->clone.glow_radius;
-
-    op->stats.thac0 = op->arch->clone.stats.thac0;
-    op->stats.thacm = op->arch->clone.stats.thacm;
 
     op->speed = op->arch->clone.speed;
     op->weapon_speed = op->arch->clone.weapon_speed;
@@ -1132,6 +1179,10 @@ void fix_player(object_t *op)
             op->stats.Wis += tmp->stats.Wis;
             op->stats.Pow += tmp->stats.Pow;
             op->stats.Cha += tmp->stats.Cha;
+            tmpthac0 = tmp->stats.thac0;
+            tmpthacm = tmp->stats.thacm;
+            adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+            adjthacm = ADJTHAC(adjthacm, tmpthacm);
             op->stats.ac += tmp->stats.ac;
             op->stats.dam += tmp->stats.dam;
             op->stats.wc += tmp->stats.wc;
@@ -1143,8 +1194,6 @@ void fix_player(object_t *op)
             pl->gen_grace += tmp->stats.grace;
             op->weapon_speed -= tmp->weapon_speed;
             pl->weapon_sp -= (int)(tmp->weapon_speed * pticks_second);
-            op->stats.thac0 -= tmp->stats.thac0;
-            op->stats.thacm += tmp->stats.thacm;
             pl->base_skill_group[0] = tmp->last_eat;
             pl->base_skill_group[1] = tmp->last_sp;
             pl->base_skill_group[2] = tmp->last_heal;
@@ -1322,9 +1371,10 @@ void fix_player(object_t *op)
 
                       ac += tmp->stats.ac;
                       temp_fumble += tmp->last_heal;
-                      thac0 += tmp->stats.thac0;
-                      thacm += tmp->stats.thacm;
-
+                      tmpthac0 = tmp->stats.thac0;
+                      tmpthacm = tmp->stats.thacm;
+                      adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                      adjthacm = ADJTHAC(adjthacm, tmpthacm);
                       for (i = 0; i < STAT_NROF; i++)
                       {
                           set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
@@ -1420,8 +1470,10 @@ void fix_player(object_t *op)
                      come up with this fact.
                   */
 
-                  thac0 += tmp->stats.thac0;
-                  thacm += tmp->stats.thacm;
+                  tmpthac0 = tmp->stats.thac0;
+                  tmpthacm = tmp->stats.thacm;
+                  adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                  adjthacm = ADJTHAC(adjthacm, tmpthacm);
 
                   for (i = 0; i < STAT_NROF; i++)
                       set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
@@ -1493,8 +1545,11 @@ void fix_player(object_t *op)
                         /* collect highest boni & malus - only highest one count,
                                    * no adding potion effects of same resist!
                                    */
-                        thac0 += tmp->stats.thac0;
-                        thacm += tmp->stats.thacm;
+                        tmpthac0 = tmp->stats.thac0;
+                        tmpthacm = tmp->stats.thacm;
+                        adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                        adjthacm = ADJTHAC(adjthacm, tmpthacm);
+
                         for (i = 0; i < NROFATTACKS; i++)
                         {
                             /* collect highest/lowest resistance */
@@ -1541,9 +1596,12 @@ void fix_player(object_t *op)
 
                 fix_player_jump_resi:
 
-                  thac0 += tmp->stats.thac0;
-                  thacm += tmp->stats.thacm;
-                    /* calculate resistance and attacks */
+                  tmpthac0 = tmp->stats.thac0;
+                  tmpthacm = tmp->stats.thacm;
+                  adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                  adjthacm = ADJTHAC(adjthacm, tmpthacm);
+
+                  /* calculate resistance and attacks */
                   for (i = 0; i < NROFATTACKS; i++)
                   {
                       /* we add resists boni/mali */
@@ -1624,11 +1682,6 @@ void fix_player(object_t *op)
 
             if (QUERY_FLAG(tmp, FLAG_FLYING))
                 SET_MULTI_FLAG(op, FLAG_FLYING);
-
-
-            op->stats.thac0-=thac0;
-            op->stats.thacm+=thacm;
-
         } /* if applied */
 
         /* Update the client if anything has changed about tmp. */
@@ -1756,8 +1809,12 @@ void fix_player(object_t *op)
 
     /* Weapons: the best bare hand skill and/or the applied weapon.
     * If we have no weapon selected, use the bare hand skill for attacking and wc/dam .
-    * if we have a weapon, use the weapon and forget the bare hand skill.
-    */
+    * if we have a weapon, use the weapon and forget the bare hand skill. */
+    /* TODO: Not sure burying this in fix_player() is such a good idea.
+     * Rather, do these tweaks as part of choose_skill()? (Though that brings
+     * its own problems.)
+     *
+     * -- Smacky 20190802 */
     if (pl->set_skill_weapon == NO_SKILL_READY) /* ok, no weapon - we must use our hands */
     {
         f = 1.0f;
@@ -1789,8 +1846,17 @@ void fix_player(object_t *op)
                     op->attack[i] = 120;
             }
 
-            thac0 += skill_weapon->stats.thac0;
-            thacm += skill_weapon->stats.thacm;
+            /* FIXME? ATM all hit/miss and overall damage boni for hth skills
+             * totally based on just having the skill at all. This compensates
+             * for lack of weapon. But should we further tweak per skill level
+             * as weapon skills do? Also, currently no hth skills have thac*
+             * anyway...
+             *
+             * -- Smacky 20190802 */
+            tmpthac0 = skill_weapon->stats.thac0;
+            tmpthacm = skill_weapon->stats.thacm;
+            adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+            adjthacm = ADJTHAC(adjthacm, tmpthacm);
             op->stats.wc += skill_weapon->stats.wc; /* skill = weapon - we must add the wc now */
             ac += skill_weapon->stats.ac;
             op->stats.dam += skill_weapon->stats.dam; /* and the damage */
@@ -1816,22 +1882,27 @@ void fix_player(object_t *op)
         }
         else
         {
-
-                        if(pl->skill_ptr[pl->set_skill_weapon]->level <= 10)
-                          {
-                             thacm += (10 - pl->skill_ptr[pl->set_skill_weapon]->level);
-                             thac0 += abs((pl->skill_ptr[pl->set_skill_weapon]->level - 10));
-                             op->stats.wc += 1;
-                          }
-
-                        else if(pl->skill_ptr[pl->set_skill_weapon]->level < 30 && op->stats.wc <= 20)
-                                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-                        else if(pl->skill_ptr[pl->set_skill_weapon]->level < 50 && op->stats.wc <= 25)
-                                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-                        else if(pl->skill_ptr[pl->set_skill_weapon]->level <= 80 && op->stats.wc <= 30)
-                                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-                        else if(pl->skill_ptr[pl->set_skill_weapon]->level > 80 && op->stats.wc <= 35)
-                                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
+            if(pl->skill_ptr[pl->set_skill_weapon]->level <= 10)
+            {
+                /* FIXME? 1 point more likely to dh and 1 point less likely to
+                 * fumble per skill level under 10. Is this too nice to VLLPs?
+                 * Perhaps no dh bonus?
+                 *
+                 * -- Smacky 20190802 */
+                tmpthac0 = pl->skill_ptr[pl->set_skill_weapon]->level - 10;
+                tmpthacm = 10 - pl->skill_ptr[pl->set_skill_weapon]->level;
+                adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                adjthacm = ADJTHAC(adjthacm, tmpthacm);
+                op->stats.wc += 1;
+            }
+            else if(pl->skill_ptr[pl->set_skill_weapon]->level < 30 && op->stats.wc <= 20)
+                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
+            else if(pl->skill_ptr[pl->set_skill_weapon]->level < 50 && op->stats.wc <= 25)
+                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
+            else if(pl->skill_ptr[pl->set_skill_weapon]->level <= 80 && op->stats.wc <= 30)
+                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
+            else if(pl->skill_ptr[pl->set_skill_weapon]->level > 80 && op->stats.wc <= 35)
+                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
             op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(pl->skill_ptr[pl->set_skill_weapon]->level));
         }
     }
@@ -2035,6 +2106,16 @@ void fix_player(object_t *op)
     */
     pl->spell_fumble = temp_fumble + pl->encumbrance - op->stats.Int;
 
+    /* adjthac* are correct values now according to race, guild, equipment,
+     * melee skill, etc. But they are in the sint16 range whereas we now need
+     * sint8. So convert and copy the values to the player object. */
+    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767) 
+        ? SGN(adjthac0) * 127
+        : MAX(-25, MIN(adjthac0, 125));
+    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767) 
+        ? SGN(adjthacm) * 127
+        : MAX(-25, MIN(adjthacm, 125));
+
     /* wc and ac are level independent in the thac system - but Dex effects both now */
     f = stat_bonus[op->stats.Dex];
     op->stats.ac = (int) ((float)(op->stats.ac + ac) * f);
@@ -2182,6 +2263,10 @@ void fix_player(object_t *op)
  */
 void fix_monster(object_t *op)
 {
+    sint8     tmpthac0;
+    sint8     tmpthacm;
+    sint16    adjthac0;
+    sint16    adjthacm;
     int wc_mali=0, ac_mali=0, snare_penalty=0, slow_penalty=0;
     object_t *base, *tmp, *next, *spawn_info=NULL, *bow=NULL, *wc_tmp;
     float   tmp_add;
@@ -2315,17 +2400,38 @@ void fix_monster(object_t *op)
     if (op->stats.grace > op->stats.maxgrace)
         op->stats.grace = op->stats.maxgrace;
 
+    /* Here we do a simplified version of the ADJTHAC process above. Why
+     * simplified? Because monsters don't use equipment or have guilds. But
+     * they should be equally susceptible to castables and other forces (but
+     * this is not handled well for players either -- and this won't be
+     * addressed for a while). */
+    adjthac0 = base->stats.thac0;
+    adjthacm = base->stats.thacm;
+
+    /* This is similar to the weapon skill tweak for players but here we
+     * increase thac0 for the lowest levels (so less likely to dh). This is
+     * because VLLMs are likely to be fighting VLLPs. */
+    if (op->level < 10)
+    {
+        tmpthac0 = 10 - op->level;
+        tmpthacm = 10 - op->level;
+        adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+        adjthacm = ADJTHAC(adjthacm, tmpthacm);
+    }
+
+    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767) 
+        ? SGN(adjthac0) * 127
+        : MAX(-25, MIN(adjthac0, 125));
+    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767) 
+        ? SGN(adjthacm) * 127
+        : MAX(-25, MIN(adjthacm, 125));
+
     /* + level/10 to catch up the equipment improvements of the players. */
     op->stats.ac = base->stats.ac + (op->level / 10) - ac_mali;
     op->stats.wc = base->stats.wc + (op->level / 10) - wc_mali;
     wc_tmp = &op->arch->clone;
     if(op->stats.wc == (wc_tmp->stats.wc + ((int)op->level / 10)))
           op->stats.wc = MobACWC[op->level];
-    if(op->level < 10)
-      {
-         op->stats.thac0 += (abs(op->level - 10));
-         op->stats.thacm += (10 - op->level);
-      }
     if(op->stats.ac == (wc_tmp->stats.ac + ((int)op->level / 10)))
          op->stats.ac = MobACWC[op->level];
 

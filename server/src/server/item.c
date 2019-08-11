@@ -135,6 +135,22 @@ static void describe_terrain(const object_t *const op, char *const retbuf)
         strcat(retbuf, "(fire breathing)");
 }
 
+/* ITEMDESCRIBE() prints an appropriate parenthetical description of an
+ * item's bonus/malus to BUF according to the other inputs. The output is the
+ * return of sprintf, that is an int where negstive means error. More
+ * importantly BUF now points to the parenthetical description.
+ *
+ * This macro is written to be compatible with current code and to be easily
+ * adapted and expanded to the better code I will release somewhen. */
+#define ITEMDESCRIBE(_BUF_, _ATT_, _HIV_, _HID_, _LOV_, _LOD_, _SGN_, _DES_) \
+    (((_HIV_) > (_LOV_) && \
+      (_ATT_) >= (_HIV_)) \
+     ? sprintf((_BUF_), "(%s %s)", (_HID_), (_DES_)) \
+     : (((_LOV_) < (_HIV_) && \
+         (_ATT_) <= (_LOV_)) \
+        ? sprintf((_BUF_), "(%s %s)", (_LOD_), (_DES_)) \
+        : sprintf((_BUF_), "(%s%+d)", (_DES_), (sint32)((_ATT_) * (_SGN_)))))
+
 /*
  * Returns a pointer to a static buffer which contains a
  * description of the given object.
@@ -387,21 +403,35 @@ char * describe_item(const object_t *const op)
                       strcat(retbuf, buf);
                   }
 
+                  /* An item's thacm from -125 to 125 contributes to a
+                   * player's overall thacm (fumble-+thacm). But this is
+                   * overridden by an item with thacm <= -126 (never fumble).
+                   * This is further overridden by an item with thacm >= 126
+                   * (always fumble). */
+                  if (op->stats.thacm)
+                  {
+                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                      strcat(retbuf, buf);
+                  }
+
+                  /* An item's thac0 from -125 to 125 contributes to a
+                   * player's overall thac0 but in the opposite direction to
+                   * its sign (direct hit-+(-thac0)). But this is overridden
+                   * by an item with thac0 <= -126 (always direct hit). This
+                   * is further overridden by an item with thac0 >= 126 (never
+                   * direct hit). */
+                  if (op->stats.thac0)
+                  {
+                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
+                      strcat(retbuf, buf);
+                  }
+
                   if (op->stats.wc)
                   {
                       sprintf(buf, "(wc%+d)", op->stats.wc);
                       strcat(retbuf, buf);
                   }
-                  if (op->stats.thac0)
-                  {
-                      sprintf(buf, "(hit chancet%+d)", op->stats.thac0);
-                      strcat(retbuf, buf);
-                  }
-                  if (op->stats.thacm)
-                  {
-                      sprintf(buf, "(fumble%+d)", op->stats.thacm);
-                      strcat(retbuf, buf);
-                  }
+
                   if (op->stats.ac)
                   {
                       sprintf(buf, "(ac%+d)", op->stats.ac);
@@ -446,14 +476,27 @@ char * describe_item(const object_t *const op)
             case DRINK:
               if (id_true)
               {
-                  if (op->stats.thac0)
-                  {
-                      sprintf(strchr(retbuf, '\0'), "(hit%+d)", op->stats.thac0);
-                  }
-
+                  /* An item's thacm from -125 to 125 contributes to a
+                   * player's overall thacm (fumble-+thacm). But this is
+                   * overridden by an item with thacm <= -126 (never fumble).
+                   * This is further overridden by an item with thacm >= 126
+                   * (always fumble). */
                   if (op->stats.thacm)
                   {
-                      sprintf(strchr(retbuf, '\0'), "(miss%+d)", op->stats.thacm);
+                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                      strcat(retbuf, buf);
+                  }
+
+                  /* An item's thac0 from -125 to 125 contributes to a
+                   * player's overall thac0 but in the opposite direction to
+                   * its sign (direct hit-+(-thac0)). But this is overridden
+                   * by an item with thac0 <= -126 (always direct hit). This
+                   * is further overridden by an item with thac0 >= 126 (never
+                   * direct hit). */
+                  if (op->stats.thac0)
+                  {
+                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
+                      strcat(retbuf, buf);
                   }
 
                   if (op->last_eat <= 0)
@@ -471,14 +514,26 @@ char * describe_item(const object_t *const op)
             case POTION:
               if (id_true)
               {
-                  if (op->stats.thac0)
-                  {
-                      sprintf(buf, "(hit%+d)", op->stats.thac0);
-                      strcat(retbuf, buf);
-                  }
+                  /* An item's thacm from -125 to 125 contributes to a
+                   * player's overall thacm (fumble-+thacm). But this is
+                   * overridden by an item with thacm <= -126 (never fumble).
+                   * This is further overridden by an item with thacm >= 126
+                   * (always fumble). */
                   if (op->stats.thacm)
                   {
-                      sprintf(buf, "(miss%+d)", op->stats.thacm);
+                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                      strcat(retbuf, buf);
+                  }
+
+                  /* An item's thac0 from -125 to 125 contributes to a
+                   * player's overall thac0 but in the opposite direction to
+                   * its sign (direct hit-+(-thac0)). But this is overridden
+                   * by an item with thac0 <= -126 (always direct hit). This
+                   * is further overridden by an item with thac0 >= 126 (never
+                   * direct hit). */
+                  if (op->stats.thac0)
+                  {
+                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
                       strcat(retbuf, buf);
                   }
                   if (op->last_sp)
