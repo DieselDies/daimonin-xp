@@ -4,6 +4,9 @@ title of Agility
 face joeshmo-shield_killrin_agility.101
 value 51000
 magic 3
+wc -10
+quest_item 1
+one_drop 1
 ac 4
 item_level 90
 item_skill 1

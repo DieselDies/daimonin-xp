@@ -5,6 +5,9 @@ face joeshmo-helmet_killrin_agility.101
 weight 600
 value 22000
 ac 5
+wc -10
+quest_item 1
+one_drop 1
 item_level 90
 item_skill 1
 dex 5

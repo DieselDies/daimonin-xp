@@ -5,12 +5,15 @@ face joeshmo-boots_killrin_agility.101
 value 25000
 last_heal 48
 magic 3
+wc -10
 ac 5
 item_level 90
 item_skill 1
 dex 3
 dam 30
-path_denied 2
+path_denied 6
+quest_item 1
+one_drop 1
 stealth 1
 material 0
 material_real -1

@@ -4,9 +4,12 @@ title of Agility
 face joeshmo-robe_killrin_agility.101
 value 40000
 magic 3
+wc -10
 item_level 110
 item_skill 1
-path_denied 2
+path_denied 6
+quest_item 1
+one_drop 1
 dex 5
 dam 5
 hp 10

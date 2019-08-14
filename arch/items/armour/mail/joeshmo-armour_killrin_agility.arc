@@ -4,6 +4,10 @@ title of Agility
 face joeshmo-armour_killrin_agility.101
 last_heal 50
 last_sp 0
+wc -20
+path_denied 6
+quest_item 1
+one_drop 1
 magic 5
 ac 10
 hp 0
