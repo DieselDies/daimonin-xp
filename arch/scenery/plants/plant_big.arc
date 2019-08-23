@@ -1,6 +1,10 @@
 Object plant_big1
 name plant
 face plant_big1.101
+animation plant_big1
+is_animated 1
+anim_speed 2
+speed 1
 material 32
 type 79
 mpart_id 1

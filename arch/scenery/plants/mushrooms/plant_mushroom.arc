@@ -1,5 +1,9 @@
 Object plant_mushroom1
 name mushroom
+animation plant_mushroom1
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant_mushroom1.101
 no_pick 1
@@ -8,6 +12,10 @@ type 79
 end
 Object plant_mushroom2
 name mushroom
+animation plant_mushroom2
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant_mushroom2.101
 no_pick 1
@@ -16,6 +24,10 @@ type 79
 end
 Object plant_mushroom3
 name mushroom
+animation plant_mushroom3
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant_mushroom3.101
 no_pick 1
@@ -24,6 +36,10 @@ type 79
 end
 Object plant_mushroom4
 name mushroom
+animation plant_mushroom4
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant_mushroom4.101
 no_pick 1
@@ -32,6 +48,10 @@ type 79
 end
 Object plant_mushroom5
 name mushroom
+animation plant_mushroom5
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant_mushroom5.101
 no_pick 1

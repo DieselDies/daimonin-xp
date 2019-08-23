@@ -8,6 +8,10 @@ type 79
 end
 Object plant2
 name plant
+animation plant2
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant2.101
 no_pick 1
@@ -16,6 +20,10 @@ type 79
 end
 Object plant3
 name plant
+animation plant3
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant3.101
 no_pick 1
@@ -24,6 +32,10 @@ type 79
 end
 Object plant4
 name plant
+animation plant4
+is_animated 1
+anim_speed 4
+speed 1
 layer 4
 face plant4.101
 no_pick 1
