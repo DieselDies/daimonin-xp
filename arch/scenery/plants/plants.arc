@@ -44,6 +44,10 @@ type 79
 end
 Object plant5
 name plant
+animation plant5
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant5.101
 no_pick 1
@@ -60,6 +64,10 @@ type 79
 end
 Object plant7
 name plant
+animation plant7
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant7.101
 no_pick 1
@@ -68,6 +76,10 @@ type 79
 end
 Object plant8
 name plant
+animation plant8
+is_animated 1
+anim_speed 1
+speed 1
 layer 4
 face plant8.101
 no_pick 1
@@ -76,6 +88,10 @@ type 79
 end
 Object plant9
 name plant
+animation plant9
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant9.101
 no_pick 1
@@ -84,6 +100,10 @@ type 79
 end
 Object plant10
 name plant
+animation plant10
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant10.101
 no_pick 1
@@ -92,6 +112,10 @@ type 79
 end
 Object plant11
 name plant
+animation plant11
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant11.101
 no_pick 1
@@ -108,6 +132,10 @@ type 79
 end
 Object plant13
 name plant
+animation plant13
+is_animated 1
+anim_speed 4
+speed 1
 layer 4
 face plant13.101
 no_pick 1
@@ -116,6 +144,10 @@ type 79
 end
 Object plant14
 name plant
+animation plant14
+is_animated 1
+anim_speed 2
+speed 1
 layer 4
 face plant14.101
 no_pick 1
@@ -124,6 +156,10 @@ type 79
 end
 Object plant15
 name plant
+animation plant15
+is_animated 1
+anim_speed 4
+speed 1
 layer 4
 face plant15.101
 no_pick 1
