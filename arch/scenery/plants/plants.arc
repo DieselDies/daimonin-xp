@@ -78,7 +78,7 @@ Object plant8
 name plant
 animation plant8
 is_animated 1
-anim_speed 1
+anim_speed 3
 speed 1
 layer 4
 face plant8.101
