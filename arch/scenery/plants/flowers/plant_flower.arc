@@ -1,5 +1,9 @@
 Object plant_flower1
 name flower
+animation plant_flower1
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant_flower1.101
 no_pick 1
@@ -8,6 +12,10 @@ type 79
 end
 Object plant_flower2
 name flower
+animation plant_flower2
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant_flower2.101
 no_pick 1
@@ -40,6 +48,10 @@ type 79
 end
 Object plant_flower5
 name flower
+animation plant_flower5
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant_flower5.101
 no_pick 1
@@ -48,6 +60,10 @@ type 79
 end
 Object plant_flower6
 name flower
+animation plant_flower6
+is_animated 1
+anim_speed 4
+speed 1
 layer 4
 face plant_flower6.101
 no_pick 1
@@ -56,6 +72,10 @@ type 79
 end
 Object plant_flower7
 name flower
+animation plant_flower7
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face plant_flower7.101
 no_pick 1
@@ -132,6 +152,10 @@ type 79
 end
 Object red_flower
 name flower
+animation red_flower
+is_animated 1
+anim_speed 3
+speed 1
 layer 4
 face red_flower.101
 no_pick 1
