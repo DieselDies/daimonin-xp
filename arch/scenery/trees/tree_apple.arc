@@ -1,5 +1,9 @@
 Object tree_apple
 name apple tree
+animation tree_apple
+is_animated 1
+anim_speed 4
+speed 1
 layer 5
 face tree_apple.101
 no_pick 1

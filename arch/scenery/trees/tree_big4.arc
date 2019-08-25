@@ -1,6 +1,10 @@
 Object tree_big4
 layer 5
 name tree
+animation tree_big4
+is_animated 1
+anim_speed 2
+speed 1
 face tree_big4.101
 type 79
 no_pick 1

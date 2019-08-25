@@ -1,6 +1,10 @@
 Object lo_tree1
 layer 5
 name tree
+animation lo_tree1
+is_animated 1
+anim_speed 2
+speed 1
 type 79
 face lo_tree1.101
 no_pick 1

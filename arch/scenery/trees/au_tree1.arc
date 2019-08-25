@@ -1,5 +1,9 @@
 Object au_tree1
 name tree
+animation au_tree1
+is_animated 1
+anim_speed 2
+speed 1
 layer 5
 face au_tree1.101
 no_pick 1
