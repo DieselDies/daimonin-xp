@@ -1882,28 +1882,21 @@ void fix_player(object_t *op)
         }
         else
         {
-            if(pl->skill_ptr[pl->set_skill_weapon]->level <= 10)
+            sint8 slevel = pl->skill_ptr[pl->set_skill_weapon]->level;
+
+            if (slevel <= 10)
             {
-                /* FIXME? 1 point more likely to dh and 1 point less likely to
-                 * fumble per skill level under 10. Is this too nice to VLLPs?
-                 * Perhaps no dh bonus?
-                 *
-                 * -- Smacky 20190802 */
-                tmpthac0 = pl->skill_ptr[pl->set_skill_weapon]->level - 10;
-                tmpthacm = 10 - pl->skill_ptr[pl->set_skill_weapon]->level;
-                adjthac0 = ADJTHAC(adjthac0, tmpthac0);
-                adjthacm = ADJTHAC(adjthacm, tmpthacm);
                 op->stats.wc += 1;
             }
-            else if(pl->skill_ptr[pl->set_skill_weapon]->level < 30 && op->stats.wc <= 20)
-                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-            else if(pl->skill_ptr[pl->set_skill_weapon]->level < 50 && op->stats.wc <= 25)
-                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-            else if(pl->skill_ptr[pl->set_skill_weapon]->level <= 80 && op->stats.wc <= 30)
-                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-            else if(pl->skill_ptr[pl->set_skill_weapon]->level > 80 && op->stats.wc <= 35)
-                op->stats.wc += (int)((pl->skill_ptr[pl->set_skill_weapon]->level / 10) + 1);
-            op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(pl->skill_ptr[pl->set_skill_weapon]->level));
+            else if ((slevel < 30 && op->stats.wc <= 20) ||
+                (slevel < 50 && op->stats.wc <= 25) ||
+                (slevel <= 80 && op->stats.wc <= 30) ||
+                (slevel > 80 && op->stats.wc <= 35))
+            {
+                op->stats.wc += (int)((slevel / 10) + 1);
+            }
+
+            op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(slevel));
         }
     }
 
@@ -2408,9 +2401,9 @@ void fix_monster(object_t *op)
     adjthac0 = base->stats.thac0;
     adjthacm = base->stats.thacm;
 
-    /* This is similar to the weapon skill tweak for players but here we
-     * increase thac0 for the lowest levels (so less likely to dh). This is
-     * because VLLMs are likely to be fighting VLLPs. */
+    /* Here we increase thac for the lowest levels (so more likely to fumble
+     * and less likely to dh). This is because VLLMs are likely to be fighting
+     * VLLPs. */
     if (op->level < 10)
     {
         tmpthac0 = 10 - op->level;
