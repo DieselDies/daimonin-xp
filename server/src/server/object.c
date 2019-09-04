@@ -2657,7 +2657,7 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
         return NULL;
     }
 
-    if (orig_ob->env == NULL && orig_ob->map->in_memory != MAP_MEMORY_ACTIVE)
+    if (orig_ob->env == NULL && orig_ob->map && orig_ob->map->in_memory != MAP_MEMORY_ACTIVE)
     {
         LOG(llevDebug, "get_split_ob(): Tried to split object whose map is not in memory.\n");
         return NULL;
@@ -3438,7 +3438,7 @@ void buff_fix_stats(object_t *item)
 {
     int i = 0;
     uint32 n = 0;
-    object_t *inv, *next, *original;
+    object_t *inv, *next;
     uint8 buffs = 0; // Only tracks if the object still has *any* buffs
 
     if (!item)
