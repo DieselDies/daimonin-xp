@@ -1581,7 +1581,7 @@ static map_t *LoadTemporaryMap(map_t *m)
         LOG(llevInfo, "Clean... ");
 #endif
         clean_tmp_map(m);
-     
+
 #ifdef DEBUG_MAP
         /* In case other objects press some buttons down. We handle here all
          * kinds of "triggers" which are triggered permanent by objects like
@@ -1598,7 +1598,7 @@ static map_t *LoadTemporaryMap(map_t *m)
     {
         fclose(fp);
     }
-     
+
     return m;
 }
 
@@ -2675,6 +2675,12 @@ static void SaveObjects(map_t *m, FILE *fp)
                      *prev,
                      *head;
 
+            if (!msp)
+            {
+                LOG(llevBug, "BUG: SaveObjects(): Invalid MSP: %s, %d, %d\n", m->path, x, y);
+                continue;
+            }
+
             /* save first the floor and mask from the node */
             if(msp->floor_face)
             {
@@ -3370,7 +3376,7 @@ void map_check_in_memory(map_t *m)
                     {
 #ifdef MAP_SWAP_OBJECT
 # ifdef DEBUG_MAP
-                        LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Swapping map >%s< (%u) before its time (%u of %u).\n", 
+                        LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Swapping map >%s< (%u) before its time (%u of %u).\n",
                             __FILE__, STRING_MAP_PATH(this), this->in_memory, objs,
                             threshold);
 # endif
@@ -4151,7 +4157,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             */
             if (!what ||
                 (inflags & MSP_FLAG_PVP))
-              
+
             {
                 return (inflags & outflags);
             }
@@ -4404,7 +4410,7 @@ sint8 overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uin
          * move on to the next msp. Remember that terrain is tested within
          * msp_blocked() (actually within blocked() which is called by
          * msp_blocked()) hence the special handling of OVERLAY_IGNORE_TERRAIN
-         * above. */ 
+         * above. */
         if (!(flags & OVERLAY_FORCE) &&
             what &&
             msp_blocked(what, m2, x2, y2))
