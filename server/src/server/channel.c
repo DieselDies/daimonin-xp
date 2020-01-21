@@ -55,7 +55,7 @@ int command_channel(object_t *ob, char *params)
     strncpy(channelname,params,channelnamelen);
     channelname[channelnamelen]=0;
     mode=params[channelnamelen];
-    params=params+channelnamelen+1;   /* wir verbiegen den Zeigen, für den Rest */
+    params=params+channelnamelen+1;   /* wir verbiegen den Zeigen, fï¿½r den Rest */
 
     if (strlen(params)>210)
     {
@@ -293,7 +293,7 @@ int command_channel(object_t *ob, char *params)
         }
 
         sprintf(buf, "%s %s (examine worth: %s)",
-            query_name(targetob, ob, targetob->nrof, 1),
+            query_name(targetob, ob, targetob->nrof, 0),
             describe_item(targetob),
             cost_string_from_value(targetob->value * targetob->nrof, COSTSTRING_SHORT));
 
