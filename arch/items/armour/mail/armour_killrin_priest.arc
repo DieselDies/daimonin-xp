@@ -2,9 +2,10 @@ Object armour_killrin_priest
 name Killrin Armour
 title of the Priest
 face armour_killrin_priest.101
-attack_death 50
-dam 50
+attack_death 20
+dam 30
 wc -50
+str 5
 resist_impact 80
 resist_slash 80
 resist_cleave 80
