@@ -525,8 +525,12 @@ void become_follower(object_t *op, object_t *new_god)
     /* make sure that certain immunities do NOT get passed
      * to the follower! */
     for (i = 0; i < NROFATTACKS; i++)
+    {
         if (skillgroup->resist[i] > 30 && (i == ATNR_FIRE || i == ATNR_COLD || i == ATNR_ELECTRICITY || i == ATNR_POISON))
+        {
             skillgroup->resist[i] = 30;
+        }
+    }
 
     ndi(NDI_UNIQUE, 0, op, "You are bathed in %s's aura.", new_god->name);
     SET_FLAG(skillgroup, FLAG_APPLIED);
