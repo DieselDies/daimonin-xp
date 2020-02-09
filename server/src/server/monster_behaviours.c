@@ -1792,6 +1792,7 @@ void ai_plugin_move(object_t *op, struct mob_behaviour_param *params, move_respo
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
+    sint8   eom = 1;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
@@ -1807,7 +1808,7 @@ void ai_plugin_move(object_t *op, struct mob_behaviour_param *params, move_respo
     CFP.Value[9] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_BEHAVIOUR);
     CFP.Value[10] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_OPTIONS);
     CFP.Value[11] = (void *) response;
-    CFP.Value[12] = 1;
+    CFP.Value[12] = &eom;
     PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_PLUGIN))].eventfunc (&CFP);
 #endif
 }
@@ -2336,6 +2337,7 @@ void ai_plugin_process(object_t *op, struct mob_behaviour_param *params)
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
+    sint8   eom = 1;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
@@ -2351,7 +2353,7 @@ void ai_plugin_process(object_t *op, struct mob_behaviour_param *params)
     CFP.Value[9] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR);   /* file */
     CFP.Value[10] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
     CFP.Value[11] = NULL;
-    CFP.Value[12] = 1;
+    CFP.Value[12] = &eom;
     PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN))].eventfunc (&CFP);
 #endif
 }
@@ -2760,6 +2762,7 @@ int ai_plugin_action(object_t *op, struct mob_behaviour_param *params)
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
+    sint8   eom = 1;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
@@ -2775,7 +2778,7 @@ int ai_plugin_action(object_t *op, struct mob_behaviour_param *params)
     CFP.Value[9] = (char *) AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR);   /* file */
     CFP.Value[10] = (char *) AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
     CFP.Value[11] = NULL;
-    CFP.Value[12] = 1;
+    CFP.Value[12] = &eom;
     ret = PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN))].eventfunc (&CFP);
 #endif
 
