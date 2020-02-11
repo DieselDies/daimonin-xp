@@ -394,7 +394,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
     archetype_t *arch;
     object_t *sparkly;
     char msg[SMALL_BUF];
-    char *god;
+    const char *god;
     int i;
     int nr;
 
