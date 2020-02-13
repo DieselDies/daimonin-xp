@@ -2807,7 +2807,9 @@ static int GameObject_AddQuest(lua_State *L)
     myob->state = step_end;
     myob->item_skill = skill_lev;
     myob->item_level = lev;
-    myob->last_eat = myob->stats.food = 0; //MAX(0, repeats);
+    repeats = MAX(1, repeats)   1;
+    myob->last_eat = repeats;
+    myob->stats.food = repeats - 1;
 
     hooks->add_quest_trigger(WHO, myob);
 
