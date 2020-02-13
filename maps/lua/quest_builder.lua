@@ -97,7 +97,7 @@ function QuestBuilder:AddQuest(quest, mode, level, skill, required, finalstep, r
     end
 
     if repeats == nil then
-        repeats = 0
+        repeats = 1
     end
 
     self.total = self.total + 1

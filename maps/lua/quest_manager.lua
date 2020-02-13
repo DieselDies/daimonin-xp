@@ -50,7 +50,7 @@ setmetatable(QuestManager, {
             skill = game.ITEM_SKILL_NO
         end
         if repeats == nil then
-            repeats = 0
+            repeats = 1
         end
 
         ---------
@@ -99,7 +99,7 @@ function QuestManager:GetStatus()
                     local obj = qm.player:GetQuest(v)
 
                     if obj == nil or
-                       obj.food == 0 then
+                       obj.food == -1 then
                         return game.QSTAT_DISALLOW
                     end
                 end
