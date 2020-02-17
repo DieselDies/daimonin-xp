@@ -290,6 +290,8 @@ end
 -- interface which do not belong are simply ignored.
 -------------------
 function InterfaceBuilder:Unbuild(interface)
+    assert(type(interface) == "string", "Arg #1 must be string!")
+
     local _, tag
 
     ---------
