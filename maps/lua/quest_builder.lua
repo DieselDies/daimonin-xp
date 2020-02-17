@@ -210,6 +210,9 @@ end
 function QuestBuilder:GetName(nr)
     assert(type(nr) == "number", "Arg #1 must be number!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -223,6 +226,9 @@ end
 function QuestBuilder:GetMode(nr)
     assert(type(nr) == "number", "Arg #1 must be number!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -236,6 +242,9 @@ end
 function QuestBuilder:GetStatus(nr)
     assert(type(nr) == "number", "Arg #1 must be number!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -255,6 +264,9 @@ function QuestBuilder:RegisterQuest(nr, npc, ib)
         b == "utility" and
         c == "ib", "Arg #3 must be addon utility ib!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -305,6 +317,9 @@ function QuestBuilder:IsRegistered(nr, ib)
     assert((a == "addon" and b == "utility" and c == "ib") or
         ib == nil, "Arg #2 must be addon utility ib or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -331,6 +346,9 @@ function QuestBuilder:AddItemList(nr, ib)
     assert((a == "addon" and b == "utility" and c == "ib") or
         ib == nil, "Arg #2 must be addon utility ib or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -356,6 +374,9 @@ function QuestBuilder:AddQuestTarget(nr, chance, nrof, arch, name, race, title, 
     assert(type(level) == "number" or
            level == nil, "Arg #8 must be number or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -383,6 +404,9 @@ function QuestBuilder:AddQuestItem(nr, nrof, arch, face, name, title)
     assert(type(title) == "string" or
            title == nil, "Arg #6 must be string or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
@@ -401,6 +425,9 @@ function QuestBuilder:Finish(nr, reward)
     assert(type(reward) == "string" or
            reward == nil, "Arg #2 must be string or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
+    if nr == 0 then
+        return nil
+    end
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
