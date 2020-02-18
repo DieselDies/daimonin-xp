@@ -6,6 +6,109 @@
 --
 -- Also note that this script is _only_ loaded at server startup.
 -------------------------------------------------------------------------------
+---------------------------------------
+-- Lua 5.1 renames a few standard library functions. Let's do that here for
+-- forward compatibility. If we ever do upgrade the plugin to 5.1+ this must
+-- be removed.
+---------------------------------------
+string.gmatch = string.gfind
+package = {}; package.loadlib = loadlib; loadlib = nil
+math.fmod = math.mod
+
+-------------------------------------------------------------------------------
+-- Disable insecure (IO) functions. If you _really_ need to use any of these,
+-- please contact the Daimonin development team.
+-------------------------------------------------------------------------------
+---------------------------------------
+-- Security wrappers.
+---------------------------------------
+local orig_io_open = io.open
+io.exists = function(filename)
+    file = orig_io_open(filename, "r")
+    if file ~= nil then
+        io.close(file)
+        return true
+    end
+    return false
+end
+
+function wrap_loadfile()
+    local orig_loadfile = loadfile
+    return function(filename)
+        -- Don't allow null chars in filename
+        assert(not string.find(filename, "%z"), "Filename contains null char")
+
+        -- only allow loading of datastore lua files:
+        assert(string.find(filename, "\.dsl$"), "Can only load datastore files")
+
+        -- Call the original loadfile
+        return orig_loadfile(filename)
+    end
+end
+
+function wrap_io_open()
+    local orig_io_open = io.open
+    return function(filename, mode)
+        -- Don't allow null chars in filename
+        assert(not string.find(filename, "%z"), "Filename contains null char")
+
+        -- only allow loading of datastore lua files:
+        assert(string.find(filename, "\.dsl$"), "Can only open datastore files")
+
+        -- Call the original loadfile
+        return orig_io_open(filename, mode)
+    end
+end
+
+function wrap_os_remove()
+    local orig_os_remove = os.remove
+    return function(filename)
+        -- Don't allow null chars in filename
+        assert(not string.find(filename, "%z"), "Filename contains null char")
+
+        -- only allow deletion of datastore lua files:
+        assert(string.find(filename, "\.dsl$"), "Can only delete datastore files")
+
+        -- Call the original loadfile
+        return orig_os_remove(filename)
+    end
+end
+
+---------------------------------------
+-- Potentially dangerous functions in the base lib.
+---------------------------------------
+dofile = nil
+package.loadlib = nil
+loadfile = wrap_loadfile()
+-- require = nil -- require is wrapped by the plugin code
+-- Potentially dangerous functions in the IO lib:
+io.open = wrap_io_open()
+io.lines = nil
+io.input = nil
+io.output = nil
+-- Many functions in the OS library are dangerous:
+os.execute = nil
+os.remove = wrap_os_remove()
+os.rename = nil
+os.exit = nil
+os.setlocale = nil
+-- The debug library can be used to get around the wrappers
+debug = {["traceback"] = debug.traceback}
+
+-- Not convinced this is actually useful. I mean, why would anyone want to?
+--
+-- Smacky 20190223
+-- -------------------------------------------------------------------------------
+-- -- Stubs useful for testing lua scripts outside of Daimonin.
+-- -------------------------------------------------------------------------------
+-- if game == nil then
+--     local orig_print = print
+--     game = {}
+--     function game:Log(lev, ...)
+--         orig_print(unpack(arg))
+--     end
+-- end
+
 -------------------
 -- Extend type() to recognize addon tables.
 --
@@ -45,31 +148,93 @@ function wrap_type()
 end
 type = wrap_type()
 
--- Functions that need to be declared before we load the security system:
-local orig_io_open = io.open
-io.exists = function(filename)
-    file = orig_io_open(filename, "r")
-    if file ~= nil then
-        io.close(file)
-        return true
+---------------------------------------
+-- Magic errorhandler, sends script errors to MWs/MMs/SAs (either globally via
+-- the MW channel or individually to any such gmasters directly involved in the
+-- script's running, depending on the availabilitt of the channel or method).
+---------------------------------------
+function _error(prefix)
+    -------------------
+    -- Prefix. The error prefix tends to contain '`' chars which are
+    -- interpreted by Dai as 'toggle underline'. We don't want this so change
+    -- them to '''.
+    -------------------
+    prefix = string.gsub(prefix, "`", "'")
+    local message = prefix .. "\n"
+
+    -------------------
+    -- Affix all the event data. Also this is a convenient time to ascertain
+    -- our reporter. It does not matter who or what it is, any GameObject will
+    -- do.
+    -------------------
+    local ev = {
+        [1] = { k = "me" },
+        [2] = { k = "activator" },
+        [3] = { k = "other" },
+        [4] = { k = "message" },
+        [5] = { k = "options" } } 
+    local reporter = nil
+    for _, v in ipairs(ev) do 
+        local val = event[v.k]
+        local typ = type(val)
+        if typ == "GameObject" or typ == "Map" then
+            if game:IsValid(val) == false then
+                 val = nil
+                 typ = "nil"
+            elseif typ == "GameObject" then
+                reporter = val
+            end
+        end
+        v.v = val
+        v.t = typ
+        message = message .. v.k .. "="
+        if v.t == "string" then
+            message = message .. "~\"" .. tostring(v.v) .. "\"~\n"
+        elseif v.v ~= nil then
+            message = message .. "~" .. tostring(v.v) .. "~\n"
+        else
+            message = message .. "nil\n"
+        end
     end
-    return false
+
+    -------------------
+    -- Finally suffix with a traceback.
+    -------------------
+    message = message .. debug.traceback()
+
+    -------------------
+    -- Where reporter is nil or messaging the MW channel fails, just return the
+    -- entire message. The server logs this in the tech logs.
+    -------------------
+    if reporter == nil or
+        not reporter:ChannelMsg("MW", message, game.CHANNEL_MODE_SYSTEM) then
+        return message
+    -------------------
+    -- Otherwise return the prefix (which is the basic error) and a quick note
+    -- as the detail is already logged in the chat logs. The server logs this
+    -- in the tech logs.
+    -------------------
+    else
+        return prefix .. "\n(See chat logs for details.)"
+    end
 end
 
-require("plugin/security")
-require("plugin/emulate")
-require("data_store")
+-- Shutdown hook called when server unloads the plugin
+function _shutdown()
+    _data_store.save(true)
+end
 
---
--- Tables of gender-specific nouns and pronouns.
--- Use eg, "blah " .. gender_possessive[obj:GetGender()] .. " item." for "blah his item."
--- Note that the possessive is in the sense of, eg, "that is her item" rather than "that item is hers". I think this form will prove the more useful.
---
-
-gender_noun       = { [game.NEUTER] = "neuter", [game.MALE] = "male", [game.FEMALE] = "female", [game.HERMAPHRODITE] = "hermaphrodite" }
-gender_objective  = { [game.NEUTER] = "it",     [game.MALE] = "he",   [game.FEMALE] = "she",    [game.HERMAPHRODITE] = "they" }
-gender_subjective = { [game.NEUTER] = "it",     [game.MALE] = "him",  [game.FEMALE] = "her",    [game.HERMAPHRODITE] = "them" }
-gender_possessive = { [game.NEUTER] = "its",    [game.MALE] = "his",  [game.FEMALE] = "her",    [game.HERMAPHRODITE] = "their" }
+-- Redirect print() to game:Log()
+function print(...)
+    local text = ""
+    if arg.n >= 1 then
+        text = tostring(arg[1])
+        for i=2,arg.n do
+            text = text .. "\t" .. tostring(arg[i])
+        end
+    end
+    game:Log(game.LOG_INFO, text)
+end
 
 
 --
@@ -195,92 +360,41 @@ function absolute_path(prefix, suffix)
     return prefix .. suffix
 end
 
----------------------------------------
--- Magic errorhandler, sends script errors to MWs/MMs/SAs (either globally via
--- the MW channel or individually to any such gmasters directly involved in the
--- script's running, depending on the availabilitt of the channel or method).
----------------------------------------
-function _error(prefix)
-    -------------------
-    -- Prefix. The error prefix tends to contain '`' chars which are
-    -- interpreted by Dai as 'toggle underline'. We don't want this so change
-    -- them to '''.
-    -------------------
-    prefix = string.gsub(prefix, "`", "'")
-    local message = prefix .. "\n"
+-------------------
+-- Tables of gender-specific nouns and pronouns.
+--
+-- Use eg, "blah " .. gender_possessive[obj:GetGender()] .. " item." for "blah
+-- his item."
+--
+-- Note that the possessive is in the sense of, eg, "that is her item" rather
+-- than "that item is hers". I think this form will prove the more useful.
+-------------------
+gender_noun = {
+    [game.NEUTER] = "neuter",
+    [game.MALE] = "male",
+    [game.FEMALE] = "female",
+    [game.HERMAPHRODITE] = "hermaphrodite" }
+gender_objective = {
+    [game.NEUTER] = "it",    
+    [game.MALE] = "he",  
+    [game.FEMALE] = "she",
+    [game.HERMAPHRODITE] = "they" }
+gender_subjective = {
+    [game.NEUTER] = "it",    
+    [game.MALE] = "him", 
+    [game.FEMALE] = "her",
+    [game.HERMAPHRODITE] = "them" }
+gender_possessive = {
+    [game.NEUTER] = "its",   
+    [game.MALE] = "his", 
+    [game.FEMALE] = "her",
+    [game.HERMAPHRODITE] = "their" }
 
-    -------------------
-    -- Affix all the event data. Also this is a convenient time to ascertain
-    -- our reporter. It does not matter who or what it is, any GameObject will
-    -- do.
-    -------------------
-    local ev = {
-        [1] = { k = "me" },
-        [2] = { k = "activator" },
-        [3] = { k = "other" },
-        [4] = { k = "message" },
-        [5] = { k = "options" } } 
-    local reporter = nil
-    for _, v in ipairs(ev) do 
-        local val = event[v.k]
-        local typ = type(val)
-        if typ == "GameObject" or typ == "Map" then
-            if game:IsValid(val) == false then
-                 val = nil
-                 typ = "nil"
-            elseif typ == "GameObject" then
-                reporter = val
-            end
-        end
-        v.v = val
-        v.t = typ
-        message = message .. v.k .. "="
-        if v.t == "string" then
-            message = message .. "~\"" .. tostring(v.v) .. "\"~\n"
-        elseif v.v ~= nil then
-            message = message .. "~" .. tostring(v.v) .. "~\n"
-        else
-            message = message .. "nil\n"
-        end
-    end
-
-    -------------------
-    -- Finally suffix with a traceback.
-    -------------------
-    message = message .. debug.traceback()
-
-    -------------------
-    -- Where reporter is nil or messaging the MW channel fails, just return the
-    -- entire message. The server logs this in the tech logs.
-    -------------------
-    if reporter == nil or not reporter:ChannelMsg("MW", message, game.CHANNEL_MODE_SYSTEM) then
-        return message
-    -------------------
-    -- Otherwise return the prefix (which is the basic error) and a quick note
-    -- as the detail is already logged in the chat logs. The server logs this
-    -- in the tech logs.
-    -------------------
-    else
-        return prefix .. "\n(See chat logs for details.)"
-    end
-end
-
--- Shutdown hook called when server unloads the plugin
-function _shutdown()
-    _data_store.save(true)
-end
-
--- Redirect print() to game:Log()
-function print(...)
-    local text = ""
-    if arg.n >= 1 then
-        text = tostring(arg[1])
-        for i=2,arg.n do
-            text = text .. "\t" .. tostring(arg[i])
-        end
-    end
-    game:Log(game.LOG_INFO, text)
-end
+-------------------
+-- Means data_store is globally known to all scripts; does not need to be
+-- explicitly required.
+-------------------
+require("data_store")
 
 -------------------
 -- If ../maps/lua/locality/init.lua exists, require it. This file is only
