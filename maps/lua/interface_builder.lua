@@ -1169,6 +1169,23 @@ end
 -- Special.
 ---------------------------------------
 -------------------
+-- ib:Reset() resets the named blocks of ib.
+--
+-- The argument, blocklist is a string listing one or more blocks you want to
+-- reset. Useful blocks are:
+--     head lhsbutton rhsbutton message description icons links textfield
+-------------------
+function InterfaceBuilder:Reset(blocklist)
+    assert(type(blocklist) == "string", "Arg #1 must be string!")
+
+    for s in string.gmatch(blocklist, "%w+") do
+        if self[s] ~= nil then
+            self[s] = nil
+        end
+    end
+end
+
+-------------------
 -- ib:AddListItem() is unfinished.
 -------------------
 function InterfaceBuilder:AddListItem(player, title, command, face, body, quantity)
