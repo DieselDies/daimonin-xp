@@ -540,7 +540,7 @@ function InterfaceBuilder:ShowSENTInce(mode, ev, data)
         if type(self.message) ~= "table" or
            self.message.title == nil then
             --local msg = string.lower(table.concat(string.split(ev.message)))
-            self:SetTitle("Topic: " .. ev.message, " ")
+            self:SetTitle("Topic: " .. ev.message)
         end
 
         ---------
