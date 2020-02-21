@@ -86,27 +86,29 @@ function TopicList:CheckMessage(ev, quiet)
     end
 
     ---------
-    -- Normalise and lowercase the text typed by the player.
-    ---------
-    --local msg = string.lower(table.concat(string.split(ev.message), " "))
-
-    ---------
     -- Compare message to all known topics, executing associated action(s) if a
     -- match is found.
     ---------
-    for i, topic in ipairs(self.topics) do
-        for j, trigger in ipairs(topic.triggers) do
-            local captures = {
-                string.find(ev.message, "^%s*".. trigger .."%s*$")
-            }
-            if captures[1] ~= nil then
-                ---------
-                -- Get rid of indices.
-                ---------
-                table.remove(captures, 1)
-                table.remove(captures, 1)
-
-                return ev, doactions(topic.actions, captures)
+    local msg
+    for _, topic in ipairs(self.topics) do
+        if type(topic.subject) == "string" then
+            if msg == nil then
+                msg = string.lower(ev.message)
+            end
+            for _, trigger in ipairs(topic.triggers) do
+                if string.find(msg, "^%s*"..trigger.."%s*$") ~= nil then
+                    return ev, doactions(topic.actions, { topic.subject })
+                end
+            end
+        else
+            for _, trigger in ipairs(topic.triggers) do
+                local captures = {
+                    string.find(ev.message, "^%s*"..trigger.."%s*$") }
+                if captures[1] ~= nil then
+                    table.remove(captures, 1)
+                    table.remove(captures, 1)
+                    return ev, doactions(topic.actions, captures)
+                end
             end
         end
     end
