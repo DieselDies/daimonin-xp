@@ -277,6 +277,17 @@ function string.split(s, sep)
 end
 
 ---------
+-- string.camelcase outputs a camelcase conversion of s with all
+-- non-alphanumeric characters removed.
+---------
+function string.camelcase(s)
+    local out = string.lower(s)
+    out = string.gsub(out, "'s", "s")
+    out = string.gsub("_"..out, "(%W+)(%l?)", function(x, l) return string.upper(l) end)
+    return out
+end
+
+---------
 -- string.match is a useful addition the the Lua 5.1 library so emulate it.
 ---------
 if not string.match then
