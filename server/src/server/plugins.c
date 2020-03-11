@@ -72,7 +72,6 @@ struct plugin_hooklist  hooklist    =
     find_archetype,
     find_artifact,
     find_next_object,
-    find_skill,
     FindFace,
     fix_player,
     free_mempool,

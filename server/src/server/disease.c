@@ -346,7 +346,7 @@ int infect_object(object_t *victim, object_t *disease, int force)
             /* hm, we should for hit use the weapon? or the skill attached to this
                * specific disease? hmmm
                */
-            new_disease->chosen_skill = find_skill(player, SK_DIVINE_PRAYERS);
+            new_disease->chosen_skill = CONTR(player)->skill_ptr[SK_DIVINE_PRAYERS];
 
             if (new_disease->chosen_skill)
             {

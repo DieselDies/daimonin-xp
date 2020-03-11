@@ -2624,21 +2624,31 @@ static int GameObject_AcquireSpell(lua_State *L)
 /* Name   : GameObject_FindSkill                                             */
 /* Lua    : object:FindSkill(skill)                                          */
 /* Info   : skill ptr if the skill is known by object, NULL is it isn't      */
+/* Note   : Deprecated, use object:GetSkill().                               */
 /*****************************************************************************/
 static int GameObject_FindSkill(lua_State *L)
 {
-    int         skill;
-    object_t     *myob;
     lua_object *self;
+    int         nr;
 
-    get_lua_args(L, "Oi", &self, &skill);
+    get_lua_args(L, "Oi", &self, &nr);
 
-    myob = hooks->find_skill(WHO, skill);
-
-    if (!myob)
+    if (WHO->type != PLAYER)
+    {
+        luaL_error(L, "object:FindSkill(): Can only be called on a player!");
         return 0;
+    }
 
-    return push_object(L, &GameObject, myob);
+    if (nr < 0 ||
+        nr >= NROFSKILLS)
+    {
+        luaL_error(L, "object:FindSkill(): Skill nr out of range (is: %d, must be: 0-%d)!",
+            nr, NROFSKILLS);
+        return 0;
+    }
+
+    push_object(L, &GameObject, CONTR(WHO)->skill_ptr[nr]);
+    return 1;
 }
 
 /*****************************************************************************/
@@ -2807,7 +2817,7 @@ static int GameObject_AddQuest(lua_State *L)
     myob->state = step_end;
     myob->item_skill = skill_lev;
     myob->item_level = lev;
-    repeats = MAX(1, repeats)   1;
+    repeats = MAX(1, repeats) - 1;
     myob->last_eat = repeats;
     myob->stats.food = repeats - 1;
 

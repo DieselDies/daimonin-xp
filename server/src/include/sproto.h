@@ -375,7 +375,6 @@ int                         remove_trap(object_t *op, int dir, int level);
 void                        init_skills(void);
 void                        link_player_skills(player_t *pl);
 void                        validate_skills(player_t *pl);
-object_t                     *find_skill(object_t *op, int skillnr);
 int                         do_skill(object_t *op, int dir, char *string);
 int                         get_weighted_skill_stat_sum(object_t *who, int sk);
 void                        dump_skills(void);

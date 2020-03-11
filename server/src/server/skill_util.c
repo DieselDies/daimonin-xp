@@ -342,21 +342,6 @@ void validate_skills(player_t *pl)
 #endif
 }
 
-/* find_skill()
- * looks for the skill and returns a pointer to it if found
- */
-object_t * find_skill(object_t *op, int skillnr)
-{
-    /* we do some sanity checks - this is called from scripts for example */
-    if(op->type != PLAYER || !CONTR(op))
-    {
-        LOG(llevDebug, "BUG: find_skill() called for non player/no CONTR() object %s (%d)\n", STRING_OBJ_NAME(op), skillnr);
-        return NULL;
-    }
-
-    return CONTR(op)->skill_ptr[skillnr];
-}
-
 /* do_skill() - Main skills use function-similar in scope to cast_spell().
  * We handle all requests for skill use outside of some combat here.
  * We require a separate routine outside of fire() so as to allow monsters
@@ -384,10 +369,10 @@ int do_skill(object_t *op, int dir, char *string)
 
     switch (skill)
     {
-        case SK_MELEE_BASIC_IMPACT:
-        case SK_MELEE_BASIC_SLASH:
-        case SK_MELEE_BASIC_CLEAVE:
-        case SK_MELEE_BASIC_PIERCE:
+        case SK_MELEE_IMPACT:
+        case SK_MELEE_SLASH:
+        case SK_MELEE_CLEAVE:
+        case SK_MELEE_PIERCE:
           (void)attack_melee_weapon(op, dir, NULL);
           break;
         case SK_FIND_TRAPS:
@@ -569,13 +554,13 @@ int check_skill_to_apply(object_t *who, object_t *item)
           }
 
           if (tmp == WEAP_1H_IMPACT)
-              skill = SK_MELEE_BASIC_IMPACT;
+              skill = SK_MELEE_IMPACT;
           else if (tmp == WEAP_1H_SLASH)
-              skill = SK_MELEE_BASIC_SLASH;
+              skill = SK_MELEE_SLASH;
           else if (tmp == WEAP_1H_CLEAVE)
-              skill = SK_MELEE_BASIC_CLEAVE;
+              skill = SK_MELEE_CLEAVE;
           else if (tmp == WEAP_1H_PIERCE)
-              skill = SK_MELEE_BASIC_PIERCE;
+              skill = SK_MELEE_PIERCE;
           break;
         case ARROW:
             if(item->sub_type1 > 127)
@@ -674,10 +659,9 @@ int learn_skill(object_t *pl, int skillnr)
     if (!skill)
         return 2;
 
-    if(find_skill(pl,skillnr))
+    if (p->skill_ptr[skillnr])
     {
-        if(p && (p->state & ST_PLAYING))
-            ndi(NDI_UNIQUE, 0, pl, "You already know the skill '%s'!", skill->name);
+        ndi(NDI_UNIQUE, 0, pl, "You already know the skill '%s'!", skill->name);
         return 0;
     }
 
@@ -712,14 +696,11 @@ int unlearn_skill(object_t *op, int skillnr)
 		return 0;
 	}
 
-	if (!find_skill(op, skillnr))
-	{
-		if (pl && (pl->state & ST_PLAYING))
-		{
-			ndi(NDI_UNIQUE, 0, op, "You don't know the skill '%s'!", skill->name);
-		}
-		return 0;
-	}
+    if (!pl->skill_ptr[skillnr])
+    {
+        ndi(NDI_UNIQUE, 0, op, "You don't know that skill!");
+        return 0;
+    }
 
 	(void)add_exp(op, -skill->stats.exp, skillnr, 0);
 	pl->skill_ptr[skill->stats.sp] = NULL;

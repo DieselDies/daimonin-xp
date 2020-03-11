@@ -275,7 +275,6 @@ struct plugin_hooklist
     archetype_t *(*find_archetype)(const char *);
     artifact_t *(*find_artifact)(const char *);
     object_t *(*find_next_object)(object_t *, uint8, uint8, object_t *);
-    object_t *(*find_skill)(object_t *, int);
     int (*FindFace)(const char *, int);
 #ifdef DEBUG_FIX_PLAYER
     void (*fix_player)(object_t *, char *);

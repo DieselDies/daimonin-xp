@@ -277,6 +277,7 @@ int command_shout(object_t *op, char *params)
     CFP.Value[0] = (void *) (&evtid);
     CFP.Value[1] = (void *) (op);
     CFP.Value[2] = (void *) (params);
+    CFP.Value[12] = NULL;
     GlobalEvent(&CFP);
 #endif
 

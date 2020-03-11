@@ -739,6 +739,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
         evtid = EVENT_BORN;
         CFP.Value[0] = (void *) (&evtid);
         CFP.Value[1] = (void *) (op);
+        CFP.Value[12] = NULL;
         GlobalEvent(&CFP);
     }
 
@@ -747,6 +748,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     CFP.Value[0] = (void *) (&evtid);
     CFP.Value[1] = (void *) (pl);
     CFP.Value[2] = (void *) (pl->socket.ip_host);
+    CFP.Value[12] = NULL;
     GlobalEvent(&CFP);
 #endif
 
@@ -867,7 +869,7 @@ addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int 
     player_t          *pl = NULL;
     object_t          *op = NULL;
     archetype_t       *p_arch;
-    int             skillnr[]       = {SK_MELEE_BASIC_SLASH, SK_MELEE_BASIC_IMPACT, SK_MELEE_BASIC_CLEAVE, SK_MELEE_BASIC_PIERCE};
+    int             skillnr[]       = {SK_MELEE_SLASH, SK_MELEE_IMPACT, SK_MELEE_CLEAVE, SK_MELEE_PIERCE};
 /*    char            *skillitem[]     = {"shortsword", "mstar_small", "axe_small", "dagger_large"}; */ /* unused */
 
     /* do some sanity checks. *ns, *pl and the name are checked by caller */

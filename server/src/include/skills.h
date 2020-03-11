@@ -93,10 +93,10 @@ typedef enum
 #define SK_FIND_TRAPS          2
 #define SK_LITERACY            3
 #define SK_MAGIC_DEVICES       4
-#define SK_MELEE_BASIC_CLEAVE  5
-#define SK_MELEE_BASIC_IMPACT  6
-#define SK_MELEE_BASIC_PIERCE  7
-#define SK_MELEE_BASIC_SLASH   8
+#define SK_MELEE_CLEAVE  5
+#define SK_MELEE_IMPACT  6
+#define SK_MELEE_PIERCE  7
+#define SK_MELEE_SLASH   8
 #define SK_MELEE_MASTERY_2H    9
 #define SK_MELEE_MASTERY_POLE 10
 #define SK_PUNCHING           11

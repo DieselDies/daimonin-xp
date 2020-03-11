@@ -380,6 +380,26 @@ static struct constant_decl preset_game_constants[] =
     {"SPELL_TYPE_WIZARD",  SPELL_TYPE_WIZARD},
     {"SPELL_TYPE_PRIEST",  SPELL_TYPE_PRIEST},
 
+    /* skills (skill.h) */
+    {"SKILL_ALCHEMY",            SK_ALCHEMY},
+    {"SKILL_DIVINE_PRAYERS",     SK_DIVINE_PRAYERS},
+    {"SKILL_FIND_TRAPS",         SK_FIND_TRAPS},
+    {"SKILL_LITERACY",           SK_LITERACY},
+    {"SKILL_MAGIC_DEVICES",      SK_MAGIC_DEVICES},
+    {"SKILL_MELEE_CLEAVE",       SK_MELEE_CLEAVE},
+    {"SKILL_MELEE_IMPACT",       SK_MELEE_IMPACT},
+    {"SKILL_MELEE_PIERCE",       SK_MELEE_PIERCE},
+    {"SKILL_MELEE_SLASH",        SK_MELEE_SLASH},
+    {"SKILL_MELEE_MASTERY_2H",   SK_MELEE_MASTERY_2H},
+    {"SKILL_MELEE_MASTERY_POLE", SK_MELEE_MASTERY_POLE},
+    {"SKILL_PUNCHING",           SK_PUNCHING},
+    {"SKILL_RANGE_BOW",          SK_RANGE_BOW},
+    {"SKILL_RANGE_SLING",        SK_RANGE_SLING},
+    {"SKILL_RANGE_XBOW",         SK_RANGE_XBOW},
+    {"SKILL_REMOVE_TRAP",        SK_REMOVE_TRAP},
+    {"SKILL_THROWING",           SK_THROWING},
+    {"SKILL_WIZARDRY_SPELLS",    SK_WIZARDRY_SPELLS},
+
     /* skill leveling modes (skill.h) */
     {"INDIRECT_NO", -INDIRECT},
     {"NONLEVELING", NONLEVELING},

@@ -585,6 +585,7 @@ void leave(player_t *pl, int draw_exit)
         CFP.Value[6] = CFP.Value[7] = CFP.Value[8] =
             CFP.Value[9] = CFP.Value[10] = NULL;
         CFP.Value[11] = (void *) (pl);
+        CFP.Value[12] = NULL;
         GlobalEvent(&CFP);
 #endif
 

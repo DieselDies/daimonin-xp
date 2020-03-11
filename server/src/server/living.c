@@ -1344,19 +1344,19 @@ void fix_player(object_t *op)
 
                       if ((i = tmp->sub_type1 % 4) == WEAP_1H_IMPACT)
                       {
-                          pl->set_skill_weapon = SK_MELEE_BASIC_IMPACT;
+                          pl->set_skill_weapon = SK_MELEE_IMPACT;
                       }
                       else if (i == WEAP_1H_SLASH)
                       {
-                          pl->set_skill_weapon = SK_MELEE_BASIC_SLASH;
+                          pl->set_skill_weapon = SK_MELEE_SLASH;
                       }
                       else if (i == WEAP_1H_CLEAVE)
                       {
-                          pl->set_skill_weapon = SK_MELEE_BASIC_CLEAVE;
+                          pl->set_skill_weapon = SK_MELEE_CLEAVE;
                       }
                       else
                       {
-                          pl->set_skill_weapon = SK_MELEE_BASIC_PIERCE;
+                          pl->set_skill_weapon = SK_MELEE_PIERCE;
                       }
 
                       /* wc and damage of a melee weapon only count for melee! */
