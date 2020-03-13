@@ -306,6 +306,43 @@ if not string.match then
     end
 end
 
+---------
+-- math.within([int, ]e[, min[, max]])
+--
+-- int is optional boolean (defaults to true). e is number. min is optional
+-- number or nil. max is optional number or nil.
+--
+-- If min is number and e <= min, return min. Otherwise if max number and e >=
+-- max, return max. Otherwise return e.
+--
+-- But also, if int is true (or unspecified) any fractional part of the return
+-- is removed.
+---------
+function math.within(int, e, min, max)
+    if type(int) == "number" then
+        max = min
+        min = e
+        e = int
+        int = true
+    end
+    local n = e
+    if type(min) == "number" and
+        e <= min then
+        n = min
+    elseif type(max) == "number" and
+        e >= max then
+        n = max
+    end
+    if int then
+        if n < 0 then
+            n = math.ceil(n)
+        else
+            n = math.floor(n)
+        end
+    end
+    return n
+end
+
 --
 -- Very useful and elegant iterator functions for for loops
 -- for obj in obj_inventory(object) loops through the inventory of object
