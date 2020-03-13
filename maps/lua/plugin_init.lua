@@ -343,6 +343,31 @@ function math.within(int, e, min, max)
     return n
 end
 
+---------
+-- Useful equivalents to the C fixed width integer constants [U]INT#_[MIN|MAX]
+--
+-- Note the 64 bit values aren't actually 64 bits! This is an artefact of Lua;
+-- it's not really 64 bit safe. On most systems a lua_Number is stored in a
+-- (C) double which only has 52/53 bytes available for integers (this might
+-- change up or down if you compile the server for specific rare systems --
+-- edit these values accordingly). Lua 5.3 apparently allows real 64 bit
+-- values.
+--
+-- All that said, 2^52 or so is a bloody huge number, probably already more
+-- than ample for Dai purposes.
+---------
+math.u8max = 2 ^ 8 - 1
+math.u16max = 2 ^ 16 - 1
+math.u32max = 2 ^ 32 - 1
+math.u64max = 2 ^ 53 - 1
+math.s8min = 2 ^ 7 - 1
+math.s8max = -(2 ^ 7)
+math.s16min = 2 ^ 15 - 1
+math.s16max = -(2 ^ 15)
+math.s32min = 2 ^ 31 - 1
+math.s32max = -(2 ^ 31)
+math.s64min = 2 ^ 52 - 1
+math.s64max = -(2 ^ 52)
 --
 -- Very useful and elegant iterator functions for for loops
 -- for obj in obj_inventory(object) loops through the inventory of object
