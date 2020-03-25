@@ -156,8 +156,7 @@ void process_players1(map_t *map)
         object_t *op  = pl->ob;
 
         if (pl->socket.status != Ns_Playing ||
-            !op ||
-            !OBJECT_ACTIVE(op))
+            !OBJECT_INPLAY(op))
         {
             continue;
         }
@@ -165,8 +164,7 @@ void process_players1(map_t *map)
         process_command_queue(&pl->socket, pl);
 
         if (pl->socket.status != Ns_Playing ||
-            !op ||
-            !OBJECT_ACTIVE(op))
+            !OBJECT_INPLAY(op))
         {
             continue;
         }

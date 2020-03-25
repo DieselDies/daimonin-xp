@@ -704,7 +704,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 
     dirty_jump:
     /* a last sanity check: are caster and target *really* valid? */
-    if ((caster && !OBJECT_ACTIVE(caster)) || (target && !OBJECT_ACTIVE(target)))
+    if (!OBJECT_INPLAY(caster) || !OBJECT_INPLAY(target))
         return 0;
 
     if (op == caster) // means cast spell/prayer not wand, etc.
@@ -1702,7 +1702,7 @@ int find_target_for_spell(object_t *op, object_t *item, object_t **target, int d
         tmp = CONTR(op)->target_ob;
 
         /* lets check our target - we have one? friend or enemy? */
-        if (!tmp || !OBJECT_ACTIVE(tmp) || tmp == CONTR(op)->ob || CONTR(op)->target_tag != tmp->count)
+        if (!OBJECT_INPLAY(tmp) || tmp == CONTR(op)->ob || CONTR(op)->target_tag != tmp->count)
         {
             /* no valid target, or we target self! */
             if (flags & SPELL_DESC_SELF) /* can we cast this on self? */
@@ -1752,7 +1752,7 @@ int find_target_for_spell(object_t *op, object_t *item, object_t **target, int d
          */
 
         /* sanity check for a legal target */
-        if (op->enemy && OBJECT_ACTIVE(op->enemy) && op->enemy->count == op->enemy_count)
+        if (OBJECT_VALID(op->enemy, op->enemy_count))
         {
             *target = op->enemy;
             return 1;

@@ -384,7 +384,7 @@ void spawn_point(object_t *op)
             make_mob_homeless(mob);
         }
 
-        if (OBJECT_ACTIVE(loot)) /* make sure loot is removed */
+        if (OBJECT_INPLAY(loot)) /* make sure loot is removed */
             mark_object_removed(loot);
 
         return;

@@ -295,17 +295,44 @@ struct object_t
 #define UP_OBJ_SLICE    6   /* object layer was changed, rebuild layer systen - used from invisible for example */
 #define UP_OBJ_ALL      7   /* force full update */
 
-/* Macro for the often used object validity test (verify an pointer/count pair) */
-#define OBJECT_VALID(_ob_, _count_) ((_ob_) && (_ob_)->count == ((tag_t)_count_) && !QUERY_FLAG((_ob_), FLAG_REMOVED) && !OBJECT_FREE(_ob_))
+/* OBJECT_FREE() tests if the input is in the free list. O must be a pointer
+ * to object_t. Importantly this is not compared to NULL so it is the caller's
+ * responsibility to test for a NULL pointer first. The output is 1 if the
+ * input is on the free list, or 0 if not. */
+/* FIXME: today I'm not entirely sure why we don't compare to NULL here. It
+ * just shifts the burden to all other code.
+ *
+ * -- Smacky 20190608 */
+#define OBJECT_FREE(_O_) \
+    ((_O_)->count == 0 && \
+     CHUNK_FREE((_O_)))
 
-/* Less strict version of above */
-#define OBJECT_VALID_OR_REMOVED(_ob_, _count_) ((_ob_) && (_ob_)->count == ((tag_t)_count_) && !OBJECT_FREE(_ob_))
+/* OBJECT_INPLAY() tests if the input is inplay (not a NULL pointer, not in
+ * the free list, and not removed). O must be a pointer to object_t. The
+ * output is 1 if the input is inplay, or 0 if not. */
+/* FIXME: I'm not entirely happy with removed test. Object's are briefly
+ * removed all the time (for example, necessarily before every insertion). Do
+ * we really consider such objects not inplay?
+ *
+ * -- Smacky 20190608 */
+#define OBJECT_INPLAY(_O_) \
+    ((_O_) != NULL && \
+     !OBJECT_FREE((_O_)) && \
+     !QUERY_FLAG((_O_), FLAG_REMOVED))
 
-/* Test the object is not removed nor freed - but no count test */
-#define OBJECT_ACTIVE(_ob_) (!QUERY_FLAG((_ob_),FLAG_REMOVED) && !OBJECT_FREE(_ob_))
+/* OBJECT_VALID() tests if the input is valid (inplay and T matches O->count).
+ * O must be a pointer to object_t. T must be an integer. The output is 1 if
+ * the input is valid, or 0 if not. */
+#define OBJECT_VALID(_O_, _T_) \
+    (OBJECT_INPLAY((_O_)) && \
+     (_O_)->count == (uint32)(_T_))
 
-/* Test if an object is in the free-list */
-#define OBJECT_FREE(_ob_) ((_ob_)->count==0 && CHUNK_FREE(_ob_))
+/* OBJECT_VALID_OR_REMOVED() is similar to OBJECT_VALID() but without a
+ * removed test. */
+#define OBJECT_VALID_OR_REMOVED(_O_, _T_) \
+    ((_O_) != NULL && \
+     !OBJECT_FREE((_O_)) && \
+     (_O_)->count == (uint32)(_T_))
 
 /* These are flags passed to insert_ob_in_map() and insert_ob_in_ob(). */
 #define INS_NO_MERGE       (1 << 0)

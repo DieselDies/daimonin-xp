@@ -104,7 +104,7 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
          * probably isn't important - it will get sorted out when the map is
          * re-loaded.  As such, just exit this function if that is the case.
          */
-        if (!OBJECT_ACTIVE(tmp))
+        if (!OBJECT_INPLAY(tmp))
         {
             LOG(llevDebug, "DEBUG: signal_connection(): button link with invalid object! (%x - %p). Button '%s' => object '%s'\n",
                 QUERY_FLAG(tmp, FLAG_REMOVED), tmp,
