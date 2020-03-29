@@ -963,9 +963,10 @@ void check_fired_arch(object_t *op)
 
 void move_fired_arch(object_t *op)
 {
-    map_t *m = op->map;
-    sint16     x = op->x + OVERLAY_X(op->direction),
-               y = op->y + OVERLAY_Y(op->direction);
+    sint8   dir = op->direction;
+    map_t  *m = op->map;
+    sint16  x = op->x + OVERLAY_X(dir);
+    sint16  y = op->y + OVERLAY_Y(dir);
     msp_t  *msp = MSP_GET2(m, x, y);
     tag_t      op_tag  = op->count;
 
@@ -984,7 +985,7 @@ void move_fired_arch(object_t *op)
     /* the spell has reached a wall and/or the end of its moving points */
     if (msp &&
         (!op->last_sp-- ||
-         (!op->direction ||
+         (!dir ||
           MSP_IS_RESTRICTED(msp))))
     {
         if (op->other_arch)
@@ -1028,8 +1029,8 @@ void move_fired_arch(object_t *op)
             }
         }
 
-        op->direction = absdir(op->direction + 4);
-        update_turn_face(op);
+        dir = absdir(dir + 4);
+        OBJECT_TURN(op, dir);
     }
     else
     {

@@ -845,9 +845,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
                           NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
                   goto leave;
 
-              if ((victim->direction = victim->direction + trap->direction) > 8)
-                  victim->direction = (victim->direction % 8) + 1;
-              update_turn_face(victim);
+              OBJECT_TURN(victim, RANDOM_ROLL(1, 8));
           }
           goto leave;
 
@@ -866,8 +864,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
                       goto leave;
               }
 
-              victim->direction = trap->direction;
-              update_turn_face(victim);
+              OBJECT_TURN(victim, trap->direction);
           }
           goto leave;
 

@@ -1046,24 +1046,6 @@ object_t * get_object()
 }
 
 /*
- * If an object with the IS_TURNABLE() flag needs to be turned due
- * to the closest player being on the other side, this function can
- * be called to update the face variable, _and_ how it looks on the map.
- */
-
-void update_turn_face(object_t *op)
-{
-    if (!QUERY_FLAG(op, FLAG_IS_TURNABLE) || op->arch == NULL)
-        return;
-    SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
-#ifndef USE_OLD_UPDATE
-    OBJECT_UPDATE_UPD(op, UPD_ANIM);
-#else
-    update_object(op, UP_OBJ_FACE);
-#endif
-}
-
-/*
  * Updates the speed of an object.  If the speed changes from 0 to another
  * value, or vice versa, then add/remove the object from the active list.
  * This function needs to be called whenever the speed of an object changes.

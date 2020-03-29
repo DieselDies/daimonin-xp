@@ -370,6 +370,29 @@ struct object_t
     SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_MAGICAL, (QUERY_FLAG((_O_), FLAG_IS_MAGICAL))); \
     SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_CURSED, (QUERY_FLAG((_O_), FLAG_CURSED) || QUERY_FLAG((_O_), FLAG_DAMNED)));
 
+/* OBJECT_TURN() causes O, an object_t *, to update its ->facing and
+ * ->direction to D, an appropriate integer (it is the caller's responsibility
+ * to run this through absdir() if needed first). */
+#ifndef USE_OLD_UPDATE
+#define OBJECT_TURN(_O_, _D_) \
+    (_O_)->facing = (_O_)->direction = (sint8)(_D_); \
+    if (QUERY_FLAG((_O_), FLAG_IS_TURNABLE) && \
+        GET_ANIM_ID((_O_))) \
+    { \
+        SET_ANIMATION((_O_), (NUM_ANIMATIONS((_O_)) / NUM_FACINGS((_O_))) * (_D_)); \
+        OBJECT_UPDATE_UPD((_O_), UPD_ANIM); \
+    }
+#else
+#define OBJECT_TURN(_O_, _D_) \
+    (_O_)->facing = (_O_)->direction = (sint8)(_D_); \
+    if (QUERY_FLAG((_O_), FLAG_IS_TURNABLE) && \
+        GET_ANIM_ID((_O_))) \
+    { \
+        SET_ANIMATION((_O_), (NUM_ANIMATIONS((_O_)) / NUM_FACINGS((_O_))) * (_D_)); \
+        update_object((_O_), UP_OBJ_FACE); \
+    }
+#endif
+
 #ifndef USE_OLD_UPDATE
 /* The OBJECT_UPDATE_*() macros are intended to make the process of updating
  * the server and/or relevant clients as simple, foolproof, and fast as
@@ -473,7 +496,6 @@ extern void      initialize_object(object_t *op);
 extern void      copy_object(object_t *src, object_t *dest);
 extern void      copy_object_data(object_t *op2, object_t *op);
 extern object_t *get_object(void);
-extern void      update_turn_face(object_t *op);
 extern void      activelist_insert(object_t *op);
 extern void      activelist_remove(object_t *op);
 extern void      update_ob_speed(object_t *op);

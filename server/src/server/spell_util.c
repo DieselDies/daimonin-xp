@@ -1278,17 +1278,16 @@ void forklightning(object_t *op, object_t *tmp)
         tmp->stats.Dex -= 10;  /* less forks from main bolt too */
         new_bolt->stats.Con += 25 * new_dir; /* adjust the left bias */
         new_bolt->speed_left = -0.1f;
-        new_bolt->direction = t_dir;
         new_bolt->stats.hp++;
-        new_bolt->x = x;
-        new_bolt->y = y;
         new_bolt->stats.dam /= 2;  /* reduce daughter bolt damage */
         new_bolt->stats.dam++;
         tmp->stats.dam /= 2;  /* reduce father bolt damage */
         tmp->stats.dam++;
+        OBJECT_TURN(new_bolt, t_dir);
+        new_bolt->x = x;
+        new_bolt->y = y;
         if (!insert_ob_in_map(new_bolt, m, op, 0))
             return;
-        update_turn_face(new_bolt);
     }
 }
 
@@ -1347,15 +1346,16 @@ void move_bolt(object_t *op)
 
     if (!op->stats.sp)
     {
-        map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(op->direction),
-                   y = op->y + OVERLAY_Y(op->direction);
+        sint8   dir = op->direction;
+        map_t  *m = op->map;
+        sint16  x = op->x + OVERLAY_X(dir);
+        sint16  y = op->y + OVERLAY_Y(dir);
         msp_t  *msp = MSP_GET2(m, x, y);
 
         op->stats.sp = 1;
 
         if (!msp ||
-            !op->direction ||
+            !dir ||
             (msp->flags & MSP_FLAG_NO_SPELLS))
         {
             return;
@@ -1375,9 +1375,9 @@ void move_bolt(object_t *op)
 
             op->stats.sp = 0;
 
-            if ((op->direction & 1))
+            if ((dir & 1))
             {
-                op->direction = absdir(op->direction + 4);
+                dir = absdir(dir + 4);
             }
             else
             {
@@ -1385,24 +1385,24 @@ void move_bolt(object_t *op)
                          *msp_r;
 
                 m = op->map;
-                x = op->x + OVERLAY_X(absdir(op->direction - 1));
-                y = op->y + OVERLAY_Y(absdir(op->direction - 1));
+                x = op->x + OVERLAY_X(absdir(dir - 1));
+                y = op->y + OVERLAY_Y(absdir(dir - 1));
                 msp_l = MSP_GET2(m, x, y);
                 m = op->map;
-                x = op->x + OVERLAY_X(absdir(op->direction + 1));
-                y = op->y + OVERLAY_Y(absdir(op->direction + 1));
+                x = op->x + OVERLAY_X(absdir(dir + 1));
+                y = op->y + OVERLAY_Y(absdir(dir + 1));
                 msp_r = MSP_GET2(m, x, y);
 
                 if (MSP_IS_RESTRICTED(msp_l) &&
                     MSP_IS_RESTRICTED(msp_r))
-                    op->direction = absdir(op->direction + 4);
+                    dir = absdir(dir + 4);
                 else if (MSP_IS_RESTRICTED(msp_l))
-                    op->direction = absdir(op->direction + 2);
+                    dir = absdir(dir + 2);
                 else if (MSP_IS_RESTRICTED(msp_r))
-                    op->direction = absdir(op->direction - 2);
+                    dir = absdir(dir - 2);
             }
 
-            update_turn_face(op); /* A bolt *must* be IS_TURNABLE */
+            OBJECT_TURN(op, dir); /* A bolt *must* be IS_TURNABLE */
             return;
         }
         /* disabling this line allows back bouncing! */
