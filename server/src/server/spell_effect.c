@@ -970,18 +970,6 @@ void move_fired_arch(object_t *op)
     msp_t  *msp = MSP_GET2(m, x, y);
     tag_t      op_tag  = op->count;
 
-    /* peterm:  added to make comet leave a trail of burnouts
-    it's an unadulterated hack, but the effect is cool.    */
-    if (op->stats.sp == SP_METEOR)
-    {
-        replace_insert_ob_in_map("fire_trail", op);
-
-        if (!OBJECT_VALID(op, op_tag))
-        {
-            return;
-        }
-    }
-
     /* the spell has reached a wall and/or the end of its moving points */
     if (msp &&
         (!op->last_sp-- ||
