@@ -2477,8 +2477,9 @@ void fix_monster(object_t *op)
     /* post adjust */
     if ((tmp_add = LEVEL_DAMAGE(op->level / 3) - 0.75f) < 0)
         tmp_add = 0;
-    op->stats.dam = (sint16) (((float) op->stats.dam * ((LEVEL_DAMAGE((op->level < 0) ? 0 : op->level) + tmp_add)
-                     * (0.925f + 0.05 * (op->level / 10)))) / 10.0f);
+    op->stats.dam = (sint16)(((float)op->stats.dam *
+        ((LEVEL_DAMAGE(op->level) + tmp_add) *
+        (0.925f + 0.05f * ((float)op->level * 0.1f)))) * 0.1f);
 
     /* this will add an special decrease in power to mobs from level 1 to 5 */
     if(op->level <= 5)

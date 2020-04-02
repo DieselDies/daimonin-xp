@@ -659,10 +659,10 @@ typedef struct view_msp_t        view_msp_t;
 #define ARTIFACT_TRIES 2
 #define CHANCE_FIX (-1)
 
-/* progressive level damage increase */
-
-#define LEVEL_DAMAGE_MULTIPLIER (0.25f)
-#define LEVEL_DAMAGE(__l_) ((((float)(__l_)) * LEVEL_DAMAGE_MULTIPLIER) + 1.0f)
+/* LEVEL_DAMAGE() outputs a float based on the input (which is intended to be
+ * a level, so ideally an integer 1-110). */
+#define LEVEL_DAMAGE(_N_) \
+    (((_N_) > 0) ? ((((float)(_N_)) * 0.25f) + 1.0f) : 1.25f)
 
 /* to access strings from objects, maps, arches or other system objects,
  * for printf() or others use only this macros to avoid NULL pointer exceptions.
