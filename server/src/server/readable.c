@@ -993,7 +993,7 @@ void change_book(object_t *book, int msgtype)
           }
         case SPELLBOOK:
           /* depends on mage/clerical */
-          if (book->sub_type1 == ST1_SPELLBOOK_CLERIC)
+          if (book->subtype == SUBTYPE_SPELLBOOK_CLERIC)
           {
               int   level;
               level = spells[book->stats.sp].level / 2;

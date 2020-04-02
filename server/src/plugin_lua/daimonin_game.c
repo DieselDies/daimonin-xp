@@ -180,10 +180,10 @@ static struct constant_decl preset_game_constants[] =
     {"OVERLAY_SPECIAL",         OVERLAY_SPECIAL},
 
     /* quest trigger sub types (define.h) */
-    {"QUEST_NORMAL",   ST1_QUEST_TRIGGER_NORMAL},
-    {"QUEST_KILL",     ST1_QUEST_TRIGGER_KILL},
-    {"QUEST_KILLITEM", ST1_QUEST_TRIGGER_KILL_ITEM},
-    {"QUEST_ITEM",     ST1_QUEST_TRIGGER_ITEM},
+    {"QUEST_NORMAL",   SUBTYPE_QUEST_TRIGGER_NORMAL},
+    {"QUEST_KILL",     SUBTYPE_QUEST_TRIGGER_KILL},
+    {"QUEST_KILLITEM", SUBTYPE_QUEST_TRIGGER_KILL_ITEM},
+    {"QUEST_ITEM",     SUBTYPE_QUEST_TRIGGER_ITEM},
 
     /* quest steps (quest.h) */
     {"QSTAT_UNKNOWN",  QSTAT_UNKNOWN},
@@ -195,8 +195,8 @@ static struct constant_decl preset_game_constants[] =
 
     /* guild force sub types (define.h) */
     {"GUILD_NO",  0},
-    {"GUILD_IN",  ST1_GUILD_IN},
-    {"GUILD_OLD", ST1_GUILD_OLD},
+    {"GUILD_IN",  SUBTYPE_GUILD_IN},
+    {"GUILD_OLD", SUBTYPE_GUILD_OLD},
 
 
     /* Argh, the object types. Make sure to keep up-to date if any are added/removed (define.h) */

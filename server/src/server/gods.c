@@ -313,11 +313,11 @@ const char *determine_god(object_t *op)
         FOREACH_OBJECT_IN_OBJECT(this, op, next)
         {
             /* Gecko: we should actually only need to check either
-             * this->stats.Wis or this->sub_type1, but to avoid future
+             * this->stats.Wis or this->subtype, but to avoid future
              * mistakes we check both here. */
             if (this->type == TYPE_SKILLGROUP &&
                 this->stats.Wis &&
-                this->sub_type1 == 5) // TODO: meaningful constant?
+                this->subtype == 5) // TODO: meaningful constant?
             {
                 if (this->title)
                 {

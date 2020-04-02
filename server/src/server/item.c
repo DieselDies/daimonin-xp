@@ -359,7 +359,7 @@ char * describe_item(const object_t *const op)
 
                       /* Show DPS */
                       /* These are "direct" damage dealers where we have a swing speed & dmg */
-                      if(op->type == WEAPON || (op->type == ARROW && op->sub_type1 > 127) || op->type == BOW ||
+                      if(op->type == WEAPON || (op->type == ARROW && op->subtype > 127) || op->type == BOW ||
                           op->type == PLAYER || op->type == MONSTER)
                       {
                           float dps = (float)op->stats.dam;
@@ -396,7 +396,7 @@ char * describe_item(const object_t *const op)
                       else if( op->type == AMULET || op->type == RING ||
                           op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
                           op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
-                          op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->sub_type1 < 127))
+                          op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->subtype < 127))
                           sprintf(buf, "(dam%+.1f)", ((float)op->stats.dam)/10.0f);
                       else
                           sprintf(buf, "(dam%+d)", op->stats.dam);
@@ -1229,7 +1229,7 @@ static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 n
             return NULL;
         }
         /* where may be a container which cannot hold what. */
-        else if ((where->sub_type1 & 1) != ST1_CONTAINER_CORPSE &&
+        else if ((where->subtype & 1) != SUBTYPE_CONTAINER_CORPSE &&
                  where->race &&
                  where->race != what->race)
         {

@@ -110,7 +110,7 @@ float fire_bow(object_t *op, int dir)
 
     /* get an arrow from stack */
     arrow = get_split_ob(pl->equipment[PLAYER_EQUIP_AMUN], 1);
-    if(!arrow || arrow->sub_type1 != bow->sub_type1)
+    if(!arrow || arrow->subtype != bow->subtype)
     {
         ndi(NDI_UNIQUE, 0, op, "You have no %s left.", bow->race);
         return 0;
@@ -536,7 +536,7 @@ static inline object_t * fix_stopped_missile(object_t *op)
         SET_FLAG(op, FLAG_IS_USED_UP);
         SET_FLAG(op, FLAG_NO_PICK);
         op->type = MISC_OBJECT; /* important to neutralize the arrow! */
-        op->sub_type1 = ARROW;  /* so we still can identify the arrow! */
+        op->subtype = ARROW;  /* so we still can identify the arrow! */
         op->speed = 0.1f;
         op->speed_left = 0.0f;
     }

@@ -435,7 +435,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
 
     if (sack->slaying) /* it's locked or personalized*/
     {
-        if (sack->sub_type1 == ST1_CONTAINER_NORMAL)
+        if (sack->subtype == SUBTYPE_CONTAINER_NORMAL)
         {
             object_t *key = door_find_key(op, sack);
 
@@ -453,14 +453,14 @@ static void ApplyContainer(object_t *op, object_t *sack)
         else
         {
             /* only give player with right name access */
-            if (sack->sub_type1 == ST1_CONTAINER_CORPSE_group &&
+            if (sack->subtype == SUBTYPE_CONTAINER_CORPSE_group &&
                     (!(CONTR(op)->group_status & GROUP_STATUS_GROUP) ||
                         CONTR(CONTR(op)->group_leader)->group_id != sack->stats.maxhp))
             {
                 ndi(NDI_UNIQUE, 0, op, "Its not your groups bounty.");
                 return;
             }
-            else if (sack->sub_type1 == ST1_CONTAINER_CORPSE_player && sack->slaying != op->name)
+            else if (sack->subtype == SUBTYPE_CONTAINER_CORPSE_player && sack->slaying != op->name)
             {
                 ndi(NDI_UNIQUE, 0, op, "Its not your bounty.");
                 return;
@@ -1954,7 +1954,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                         sprintf(buf, "You unready %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
                     }
                 }
-                if(what->type != ARROW || what->sub_type1 > 127)
+                if(what->type != ARROW || what->subtype > 127)
                 {
                     if (!pl)
                     {
@@ -2002,12 +2002,12 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
      * of that type applied - if so, unapply it.
      * This is a VERY important part -it ensures
      */
-    if (what->type == WAND || what->type == ROD || what->type == HORN || what->type == BOW || (what->type == ARROW && what->sub_type1 >127))
+    if (what->type == WAND || what->type == ROD || what->type == HORN || what->type == BOW || (what->type == ARROW && what->subtype >127))
         tmp_flag = 1;
 
     FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
     {
-        if ((tmp->type == what->type || (tmp_flag && (tmp->type == WAND || tmp->type == ROD || tmp->type == HORN || tmp->type == BOW || (tmp->type == ARROW && tmp->sub_type1 >127))))
+        if ((tmp->type == what->type || (tmp_flag && (tmp->type == WAND || tmp->type == ROD || tmp->type == HORN || tmp->type == BOW || (tmp->type == ARROW && tmp->subtype >127))))
                 && QUERY_FLAG(tmp, FLAG_APPLIED) && tmp != what)
         {
             if (tmp->type == RING && !i)
@@ -2068,8 +2068,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             /* if we have applied a shield, don't allow apply of polearm or 2hand weapon */
             if (pl &&
                 pl->equipment[PLAYER_EQUIP_SHIELD] &&
-                (what->sub_type1 >= WEAP_POLE_IMPACT ||
-                 what->sub_type1 >= WEAP_2H_IMPACT))
+                (what->subtype >= WEAP_POLE_IMPACT ||
+                 what->subtype >= WEAP_2H_IMPACT))
             {
                 if (!(aflags & AP_QUIET))
                 {
@@ -2096,8 +2096,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             }
             if (pl &&
                 pl->equipment[PLAYER_EQUIP_WEAPON1] &&
-                (pl->equipment[PLAYER_EQUIP_WEAPON1]->sub_type1 >= WEAP_POLE_IMPACT ||
-                 pl->equipment[PLAYER_EQUIP_WEAPON1]->sub_type1 >= WEAP_2H_IMPACT))
+                (pl->equipment[PLAYER_EQUIP_WEAPON1]->subtype >= WEAP_POLE_IMPACT ||
+                 pl->equipment[PLAYER_EQUIP_WEAPON1]->subtype >= WEAP_2H_IMPACT))
             {
                 if (!(aflags & AP_QUIET))
                 {
@@ -2188,13 +2188,13 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             * as throw item we handle it like a bow/wand/etc...
             * as normal arrow special - we test first we have applied the right distance weapon for it
             */
-            if(what->sub_type1 < 127) /* its amunition */
+            if(what->subtype < 127) /* its amunition */
             {
                 /* we want apply amun. Lets only allow to apply amun fitting the applied bow! */
                 if (pl &&
                     (!pl->equipment[PLAYER_EQUIP_BOW] ||
                      pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
-                     pl->equipment[PLAYER_EQUIP_BOW]->sub_type1 != what->sub_type1))
+                     pl->equipment[PLAYER_EQUIP_BOW]->subtype != what->subtype))
                 {
                     if (!(aflags & AP_QUIET))
                     {
@@ -2494,7 +2494,7 @@ void turn_off_light(object_t *op)
 
     CLEAR_FLAG(op, FLAG_APPLIED);
     CLEAR_FLAG(op, FLAG_CHANGING);
-    if (op->other_arch && op->other_arch->clone.sub_type1 & 1)
+    if (op->other_arch && op->other_arch->clone.subtype & 1)
     {
         op->animation_id = op->other_arch->clone.animation_id;
         SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);

@@ -254,7 +254,7 @@ void spring_trap(object_t *trap, object_t *victim)
         return;
     }
 
-    if (trap->sub_type1 == ST1_TRAP_HALLOWED_GROUND && spring_hallowed_ground(victim, trap))
+    if (trap->subtype == SUBTYPE_TRAP_HALLOWED_GROUND && spring_hallowed_ground(victim, trap))
     {
         return;
     }
@@ -289,7 +289,7 @@ void spring_trap(object_t *trap, object_t *victim)
     for (env = trap; env->env != NULL; env = env->env)
         ;
 
-    if(trap->sub_type1 != ST1_TRAP_NO_SHOW)
+    if(trap->subtype != SUBTYPE_TRAP_NO_SHOW)
         trap_show(trap, env);
 #if 0
     trap->type = MISC_OBJECT;  /* make the trap impotent */

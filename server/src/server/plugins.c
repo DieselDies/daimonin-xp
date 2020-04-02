@@ -221,7 +221,7 @@ object_t *get_event_object(object_t *op, int event_nr)
 
     FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
     {
-        if (tmp->type == TYPE_EVENT_OBJECT && tmp->sub_type1 == event_nr)
+        if (tmp->type == TYPE_EVENT_OBJECT && tmp->subtype == event_nr)
             return tmp;
     }
     return tmp;

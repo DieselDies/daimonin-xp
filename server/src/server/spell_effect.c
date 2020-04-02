@@ -284,52 +284,52 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
           break;
 
         case SP_REMOVE_DEPLETION:
-          success = (cure_what_ails_you(target, ST1_FORCE_DEPLETE)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_DEPLETE)) ? 1 : 0;
 
           break;
 
         case SP_RESTORATION:
-          success = (cure_what_ails_you(target, ST1_FORCE_DRAIN)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_DRAIN)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_SLOW:
-          success = (cure_what_ails_you(target, ST1_FORCE_SLOWED)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_SLOWED)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_FEAR:
-          success = (cure_what_ails_you(target, ST1_FORCE_FEAR)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_FEAR)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_SNARE:
-          success = (cure_what_ails_you(target, ST1_FORCE_SNARE)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_SNARE)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_PARALYZE:
-          success = (cure_what_ails_you(target, ST1_FORCE_PARALYZE)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_PARALYZE)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_CONFUSED:
-          success = (cure_what_ails_you(target, ST1_FORCE_CONFUSED)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_CONFUSED)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_BLIND:
-          success = (cure_what_ails_you(target, ST1_FORCE_BLIND)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_BLIND)) ? 1 : 0;
 
           break;
 
         case SP_CURE_POISON:
-          success = (cure_what_ails_you(target, ST1_FORCE_POISON)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_POISON)) ? 1 : 0;
 
           break;
 
         case SP_REMOVE_DEATHSICK:
-          success = (cure_what_ails_you(target, ST1_FORCE_DEATHSICK)) ? 1 : 0;
+          success = (cure_what_ails_you(target, SUBTYPE_FORCE_DEATHSICK)) ? 1 : 0;
 
           break;
 
@@ -429,7 +429,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->layer = MSP_SLAYER_SYSTEM;
         trap->x = op->x + OVERLAY_X(i);
         trap->y = op->y + OVERLAY_Y(i);
-        trap->sub_type1 = ST1_TRAP_HALLOWED_GROUND;
+        trap->subtype = SUBTYPE_TRAP_HALLOWED_GROUND;
         SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
         trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * LEVEL_DAMAGE(level));
         insert_ob_in_map(trap, op->map, NULL, 0);
@@ -446,7 +446,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 }
 
 /* Determine if HG should be activated on op. This may be better off moving to rune.c
- * and made a generic function when sub_type1 is something like TRAP_NOT_GROUP
+ * and made a generic function when subtype is something like TRAP_NOT_GROUP
  */
 int spring_hallowed_ground(object_t *op, object_t *trap)
 {
@@ -877,7 +877,7 @@ object_t *cure_what_ails_you(object_t *op, uint8 st1)
     for (; tmp; tmp = tmp->below)
     {
         if (tmp->type == FORCE &&
-            tmp->sub_type1 == st1)
+            tmp->subtype == st1)
         {
             remove_force(tmp);
 

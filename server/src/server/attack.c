@@ -853,7 +853,7 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
 
         /* handle special object attacks */
         if (hitter->type == FORCE &&
-            hitter->sub_type1 == ST1_FORCE_POISON) /* we have a poison force object (thats the poison we had inserted) */
+            hitter->subtype == SUBTYPE_FORCE_POISON) /* we have a poison force object (thats the poison we had inserted) */
         {
             attacknum = ATNR_POISON; /* map to poison... */
             if (op->resist[attacknum] == 100)

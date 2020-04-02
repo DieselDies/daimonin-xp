@@ -247,7 +247,7 @@ struct object_t
     sint8           max_buffs;          // How many buffs can this item support?
 
     uint8           type;               /* PLAYER, BULLET, etc.  See define.h - must be < ARCH_MAX_TYPES */
-    uint8           sub_type1;          /* sub type definition - this will be send to client too */
+    uint8           subtype;          /* sub type definition - this will be send to client too */
     uint8           item_quality;       /* quality of a item in range from 0-100 */
     uint8           item_condition;     /* condition of repair of an item - from 0 to 100% item_quality */
 

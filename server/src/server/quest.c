@@ -221,7 +221,7 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
                 sprintf(strchr(buf, '\0'), "Quest completed!");
             }
 
-            update_quest(quest, ST1_QUEST_UPDATE_ARBITRARY, NULL, NULL, buf);
+            update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL, NULL, buf);
         }
     }
 }
@@ -262,7 +262,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quest_one_drop = arch_to_object(archetype_global._quest_container);
         pl->quest_one_drop_count = pl->quest_one_drop->count;
-        pl->quest_one_drop->sub_type1 = ST1_QUEST_ONE_DROP;
+        pl->quest_one_drop->subtype = SUBTYPE_QUEST_ONE_DROP;
         SHSTR_FREE_AND_ADD_STRING(pl->quest_one_drop->name, "QC: onedrops");
         insert_ob_in_ob(pl->quest_one_drop, op);
     }
@@ -272,7 +272,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_done = arch_to_object(archetype_global._quest_container);
         pl->quests_done_count = pl->quests_done->count;
-        pl->quests_done->sub_type1 = ST1_QUESTS_TYPE_DONE;
+        pl->quests_done->subtype = SUBTYPE_QUESTS_TYPE_DONE;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_done->name, "QC: list done");
         insert_ob_in_ob(pl->quests_done, op);
     }
@@ -281,7 +281,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_type_kill = arch_to_object(archetype_global._quest_container);
         pl->quests_type_kill_count = pl->quests_type_kill->count;
-        pl->quests_type_kill->sub_type1 = ST1_QUESTS_TYPE_KILL;
+        pl->quests_type_kill->subtype = SUBTYPE_QUESTS_TYPE_KILL;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_type_kill->name, "QC: kill");
         insert_ob_in_ob(pl->quests_type_kill, op);
     }
@@ -290,7 +290,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_type_normal = arch_to_object(archetype_global._quest_container);
         pl->quests_type_normal_count = pl->quests_type_normal->count;
-        pl->quests_type_normal->sub_type1 = ST1_QUESTS_TYPE_NORMAL;
+        pl->quests_type_normal->subtype = SUBTYPE_QUESTS_TYPE_NORMAL;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_type_normal->name, "QC: normal");
         insert_ob_in_ob(pl->quests_type_normal, op);
     }
@@ -321,23 +321,23 @@ void add_quest_trigger(object_t *who, object_t *trigger)
 
     add_quest_containers(who);
 
-    switch (trigger->sub_type1)
+    switch (trigger->subtype)
     {
-        case ST1_QUEST_TRIGGER_NORMAL:
-        case ST1_QUEST_TRIGGER_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_NORMAL:
+        case SUBTYPE_QUEST_TRIGGER_ITEM:
             insert_ob_in_ob(trigger, pl->quests_type_normal);
 
             break;
 
-        case ST1_QUEST_TRIGGER_KILL:
-        case ST1_QUEST_TRIGGER_KILL_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_KILL:
+        case SUBTYPE_QUEST_TRIGGER_KILL_ITEM:
             insert_ob_in_ob(trigger, pl->quests_type_kill);
 
             break;
 
         default:
             LOG(llevBug, "BUG:: %s/add_quest_trigger(): Wrong quest subtype: %d!\n",
-                __FILE__, trigger->sub_type1);
+                __FILE__, trigger->subtype);
     }
 }
 
@@ -360,18 +360,18 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
 
     remove_ob(trigger);
 
-    trigger->sub_type1 = q_type;
+    trigger->subtype = q_type;
     trigger->stats.food = CLAMP(q_status, -1, trigger->last_eat);
 
     if(trigger->stats.food == -1)
     {
         object_t *target = NULL;
 
-        if (q_type == ST1_QUEST_TRIGGER_ITEM)
+        if (q_type == SUBTYPE_QUEST_TRIGGER_ITEM)
         {
             target = trigger;
         }
-        else if (q_type == ST1_QUEST_TRIGGER_KILL_ITEM)
+        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
         {
             target = trigger->inv;
         }
@@ -400,11 +400,11 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
     {
         object_t *target = NULL;
 
-        if (q_type == ST1_QUEST_TRIGGER_ITEM)
+        if (q_type == SUBTYPE_QUEST_TRIGGER_ITEM)
         {
             target = trigger;
         }
-        else if (q_type == ST1_QUEST_TRIGGER_KILL_ITEM)
+        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
         {
             target = trigger->inv;
         }
@@ -501,11 +501,11 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
     /* (3) So now we know it is known and not yet done. */
     /* (3a) Depending on it's subtype, check if it is still active (ie, the
      * player still has tasks to complete). */
-    switch (trigger->sub_type1)
+    switch (trigger->subtype)
     {
         /* (3ai) Normal quests have 1 or more steps (the current number is in
          * ->magic, the total is in ->state). */
-        case ST1_QUEST_TRIGGER_NORMAL:
+        case SUBTYPE_QUEST_TRIGGER_NORMAL:
         if (trigger->magic < trigger->state)
         {
             return QSTAT_ACTIVE;
@@ -516,7 +516,7 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
         /* (3aii) Kill quests require the player to kill 1 or more defined
          * targets (the current number is in ->level, the total is in
          * ->last_sp). */
-        case ST1_QUEST_TRIGGER_KILL:
+        case SUBTYPE_QUEST_TRIGGER_KILL:
         FOREACH_OBJECT_IN_OBJECT(this, trigger, next)
         {
             if (this->type != TYPE_QUEST_UPDATE &&
@@ -532,11 +532,11 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
          * and killitem quests require this too but the player is rewarded with
          * 1 such item per kill. In both cases count the number of items in his
          * inv compared to the required number. */
-        case ST1_QUEST_TRIGGER_KILL_ITEM:
-        case ST1_QUEST_TRIGGER_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_KILL_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_ITEM:
         FOREACH_OBJECT_IN_OBJECT(this, trigger, next)
         {
-            object_t *item = (trigger->sub_type1 == ST1_QUEST_TRIGGER_KILL_ITEM) ?
+            object_t *item = (trigger->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM) ?
                 this->inv : this;
 
             if (this->type != TYPE_QUEST_UPDATE &&
@@ -586,7 +586,7 @@ int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, c
      * killitems (in future perhaps others). Arbitrary updates are anything
      * else (including those added by script). Arbitraries always produce a new
      * update. Non-arbitraries overwrite the previous update. */
-    if (subtype != ST1_QUEST_UPDATE_ARBITRARY)
+    if (subtype != SUBTYPE_QUEST_UPDATE_ARBITRARY)
     {
         object_t *next;
 
@@ -594,7 +594,7 @@ int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, c
         FOREACH_OBJECT_IN_OBJECT(ob, trigger, next)
         {
             if (ob->type == TYPE_QUEST_UPDATE &&
-                ob->sub_type1 == subtype &&
+                ob->subtype == subtype &&
                 ob->race == info->race &&
                 ob->name == info->name &&
                 ob->title == info->title &&
@@ -610,7 +610,7 @@ int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, c
 
     /* Create an empty quest_update of the specified subtype. */
     ob = arch_to_object(archetype_global._quest_update);
-    ob->sub_type1 = subtype;
+    ob->subtype = subtype;
 
     /* Set the info attributes if info != NULL. Note that ->name should never
      * be NULL for any object. The server will cope (from 0.10.6 to 0.10.6-d it
@@ -718,7 +718,7 @@ void check_kill_quest_event(object_t *pl, object_t *op)
                     continue; /* good kill, bad luck, no item */
 
                 /* ok, we have a hit... now lets check what we have - kill or kill item */
-                if(tmp->sub_type1 == ST1_QUEST_TRIGGER_KILL_ITEM)
+                if(tmp->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
                 {
                     uint32 nrof;
 
@@ -756,14 +756,14 @@ void check_kill_quest_event(object_t *pl, object_t *op)
                         STRING_OBJ_NAME(tmp),
                         query_name(tmp_info->inv, NULL, ARTICLE_NONE, 0), nrof,
                         (tmp_info->inv->nrof) ? tmp_info->inv->nrof : 1);
-                    update_quest(tmp, ST1_QUEST_UPDATE_KILLITEM, tmp_info, NULL, buf);
+                    update_quest(tmp, SUBTYPE_QUEST_UPDATE_KILLITEM, tmp_info, NULL, buf);
                 }
                 else if(tmp_info->level < tmp_info->last_sp) /* pure kill quest - alot easier */
                 {
                     sprintf(buf, "Quest %s\n%s: %d/%d",
                             STRING_OBJ_NAME(tmp), query_name(op, NULL, ARTICLE_NONE, 0),
                             ++tmp_info->level, tmp_info->last_sp);
-                    update_quest(tmp, ST1_QUEST_UPDATE_KILL, tmp_info, NULL, buf);
+                    update_quest(tmp, SUBTYPE_QUEST_UPDATE_KILL, tmp_info, NULL, buf);
                 }
             }
         }
@@ -782,8 +782,8 @@ void check_cont_quest_event(object_t *pl, object_t *sack)
     /* lets browse the inventory of the container for quest_trigger object_t */
     FOREACH_OBJECT_IN_OBJECT(tmp, sack, next)
     {
-        if(tmp->type ==TYPE_QUEST_TRIGGER && (tmp->sub_type1 == ST1_QUEST_TRIGGER_NORMAL ||
-                    tmp->sub_type1 == ST1_QUEST_TRIGGER_ITEM))
+        if(tmp->type ==TYPE_QUEST_TRIGGER && (tmp->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
+                    tmp->subtype == SUBTYPE_QUEST_TRIGGER_ITEM))
             insert_quest_item(tmp, pl);
     }
 }
@@ -1024,7 +1024,7 @@ void quest_list_command(object_t *pl, char *cmd)
                     (quest->name) ? quest->name : "Quest details");
 
             /* now create the status block lines */
-            if(quest->sub_type1 == ST1_QUEST_TRIGGER_ITEM)
+            if(quest->subtype == SUBTYPE_QUEST_TRIGGER_ITEM)
             {
                 uint32  c;
 
@@ -1051,7 +1051,7 @@ void quest_list_command(object_t *pl, char *cmd)
                     }
                 }
             }
-            else if(quest->sub_type1 == ST1_QUEST_TRIGGER_KILL)
+            else if(quest->subtype == SUBTYPE_QUEST_TRIGGER_KILL)
             {
                 sprintf(strchr(buf, '\0'), "b=\"|Quest status:| %s\n",
                         (quest_get_active_status(CONTR(pl), quest) == QSTAT_SOLVED) ?
@@ -1076,7 +1076,7 @@ void quest_list_command(object_t *pl, char *cmd)
                     }
                 }
             }
-            else if(quest->sub_type1 == ST1_QUEST_TRIGGER_KILL_ITEM)
+            else if(quest->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
             {
                 uint32  c;
 

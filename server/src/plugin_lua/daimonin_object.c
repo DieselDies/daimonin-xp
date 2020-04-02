@@ -201,7 +201,8 @@ struct attribute_decl GameObject_attributes[] =
     {"facing",                FIELDTYPE_SINT8,     offsetof(object_t, facing),                    0,                  0},
     {"quick_pos",             FIELDTYPE_UINT8,     offsetof(object_t, quick_pos),                 0,                  0},
     {"type",                  FIELDTYPE_UINT8,     offsetof(object_t, type),                      FIELDFLAG_READONLY, 0},
-    {"sub_type_1",            FIELDTYPE_UINT8,     offsetof(object_t, sub_type1),                 0,                  0},
+    {"sub_type_1",            FIELDTYPE_UINT8,     offsetof(object_t, subtype),                   0,                  0}, // deprecated, use subtype
+    {"subtype",               FIELDTYPE_UINT8,     offsetof(object_t, subtype),                   0,                  0},
     {"item_quality",          FIELDTYPE_UINT8,     offsetof(object_t, item_quality),              0,                  0},
     {"item_condition",        FIELDTYPE_UINT8,     offsetof(object_t, item_condition),            0,                  0},
     {"item_race",             FIELDTYPE_UINT8,     offsetof(object_t, item_race),                 0,                  0},
@@ -1389,7 +1390,7 @@ static int GameObject_SetSkill(lua_State *L)
         }
         else if (type == TYPE_SKILLGROUP)
         {
-            nr = WHAT->sub_type1;
+            nr = WHAT->subtype;
         }
     }
 
@@ -2812,7 +2813,7 @@ static int GameObject_AddQuest(lua_State *L)
         SHSTR_FREE_AND_ADD_STRING(myob->msg, msg);
     }
 
-    myob->sub_type1 = (uint8)mode;
+    myob->subtype = (uint8)mode;
     myob->last_heal = (sint16)step_start;
     myob->state = step_end;
     myob->item_skill = skill_lev;
@@ -3200,7 +3201,7 @@ static int GameObject_SetQuestStatus(lua_State *L)
     myob = self->data.object;
 
     if(q_type == -1)
-        q_type = myob->sub_type1;
+        q_type = myob->subtype;
 
     hooks->set_quest_status(myob, q_status, q_type);
 
@@ -4731,7 +4732,7 @@ static int GameObject_UpdateQuest(lua_State *L)
     /* Update quest, returning true or false to indicate success. */
     else
     {
-        int b = hooks->update_quest(quest, ST1_QUEST_UPDATE_ARBITRARY, NULL,
+        int b = hooks->update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL,
                                     text, NULL);
 
         lua_pushboolean(L, b);

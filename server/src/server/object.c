@@ -278,7 +278,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
     if (ob1->type != ob2->type
      || ob1 == ob2
      || ob1->arch != ob2->arch
-     || ob1->sub_type1 != ob2->sub_type1
+     || ob1->subtype != ob2->subtype
      || ob1->material != ob2->material
      || ob1->material_real != ob2->material_real
      || ob1->magic != ob2->magic
@@ -2061,15 +2061,15 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
      * -- Smacky 20100608 */
     cast_heal(victim, 110, victim, SP_CURE_POISON);
     cure_disease(victim, NULL);  /* remove any disease */
-    (void)cure_what_ails_you(victim, ST1_FORCE_DEPLETE);
-    (void)cure_what_ails_you(victim, ST1_FORCE_DRAIN);
-    (void)cure_what_ails_you(victim, ST1_FORCE_SLOWED);
-    (void)cure_what_ails_you(victim, ST1_FORCE_FEAR);
-    (void)cure_what_ails_you(victim, ST1_FORCE_SNARE);
-    (void)cure_what_ails_you(victim, ST1_FORCE_PARALYZE);
-    (void)cure_what_ails_you(victim, ST1_FORCE_CONFUSED);
-    (void)cure_what_ails_you(victim, ST1_FORCE_BLIND);
-    (void)cure_what_ails_you(victim, ST1_FORCE_POISON);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DEPLETE);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DRAIN);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_SLOWED);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_FEAR);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_SNARE);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_PARALYZE);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_CONFUSED);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_BLIND);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_POISON);
     victim->stats.hp = -1; // maxed by fix_player()
     victim->stats.sp = -1; // maxed by fix_player()
     victim->stats.grace = -1; // maxed by fix_player()
@@ -2228,11 +2228,11 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                     if ((pl->group_status & GROUP_STATUS_GROUP))
                     {
                         corpse->stats.maxhp = CONTR(pl->group_leader)->group_id;
-                        corpse->sub_type1 = ST1_CONTAINER_CORPSE_group;
+                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_group;
                     }
                     else
                     {
-                        corpse->sub_type1 = ST1_CONTAINER_CORPSE_player;
+                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_player;
                     }
                 }
             }
@@ -2842,15 +2842,15 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
 
     /* For event objects set the new env's event flags. */
     if (op->type == TYPE_EVENT_OBJECT &&
-        op->sub_type1)
+        op->subtype)
     {
-        where->event_flags |= (1U << (op->sub_type1 - 1));
+        where->event_flags |= (1U << (op->subtype - 1));
     }
     /* For normal or item quest triggers being inserted into a container set
      * the container's event flag. */
     else if (op->type == TYPE_QUEST_TRIGGER &&
-             (op->sub_type1 == ST1_QUEST_TRIGGER_NORMAL ||
-              op->sub_type1 == ST1_QUEST_TRIGGER_ITEM) &&
+             (op->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
+              op->subtype == SUBTYPE_QUEST_TRIGGER_ITEM) &&
              where->type == CONTAINER)
     {
         where->event_flags |= EVENT_FLAG_SPECIAL_QUEST;
@@ -3790,7 +3790,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         }
     }
 
-    if (what->sub_type1 == ARROW &&
+    if (what->subtype == ARROW &&
         what->type == MISC_OBJECT) /* special neutralized arrow! */
     {
         sprintf(strchr(cp, '\0'), "broken ");
@@ -3892,7 +3892,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
 
             if ((what->type == ARROW ||
                  (what->type == MISC_OBJECT &&
-                  what->sub_type1 == ARROW)) && // special neutralized arrow
+                  what->subtype == ARROW)) && // special neutralized arrow
                 what->slaying)
             {
                 sprintf(strchr(cp, '\0'), " %s", what->slaying);
@@ -3902,9 +3902,9 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
 
     if (what->type == CONTAINER)
     {
-        if (what->sub_type1 >= ST1_CONTAINER_NORMAL_group)
+        if (what->subtype >= SUBTYPE_CONTAINER_NORMAL_group)
         {
-            if (what->sub_type1 == ST1_CONTAINER_CORPSE_group)
+            if (what->subtype == SUBTYPE_CONTAINER_CORPSE_group)
             {
                 if (!who)
                 {
@@ -3922,9 +3922,9 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
                 }
             }
         }
-        else if (what->sub_type1 >= ST1_CONTAINER_NORMAL_player)
+        else if (what->subtype >= SUBTYPE_CONTAINER_NORMAL_player)
         {
-            if (what->sub_type1 == ST1_CONTAINER_CORPSE_player)
+            if (what->subtype == SUBTYPE_CONTAINER_CORPSE_player)
             {
                 if (what->slaying)
                 {

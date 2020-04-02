@@ -57,7 +57,7 @@
  * FLAG_IS_TURNABLE, FLAG_ANIMATE) = standard use, should definitely be at
  * least one of these
  * ->direction = standard use
- * ->sub_type1 = determines if/which sound is played when changing state */
+ * ->subtype = determines if/which sound is played when changing state */
 /* TODO: I don't think pass_thru/pass_ethereal is/was ever handled properly/at
  * all. */
 /* TODO: Door traps are a one-shot deal which doesn't always make sense in a
@@ -240,7 +240,7 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
     insert_ob_in_map(what, what->map, what, 0);
 
     /* Give sound confirmation as appropriate. */
-    if (what->sub_type1 == ST1_DOOR_NORMAL)
+    if (what->subtype == SUBTYPE_DOOR_NORMAL)
     {
         play_sound_map(MSP_KNOWN(what), SOUND_OPEN_DOOR, SOUND_NORMAL);
     }
@@ -328,7 +328,7 @@ void door_close(object_t *what)
         insert_ob_in_map(what, what->map, what, 0);
 
         /* Give sound confirmation as appropriate. */
-        if (what->sub_type1 == ST1_DOOR_NORMAL)
+        if (what->subtype == SUBTYPE_DOOR_NORMAL)
         {
             play_sound_map(MSP_KNOWN(what), SOUND_DOOR_CLOSE, SOUND_NORMAL);
         }

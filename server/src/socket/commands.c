@@ -1350,14 +1350,14 @@ void cs_cmd_fire(char *params, int len, NewSocket *ns)
                 (ammo = pl->equipment[PLAYER_EQUIP_AMUN]) &&
                 weapon->type == BOW &&
                 ammo->type == ARROW &&
-                ((weapon->sub_type1 == RANGE_WEAP_BOW &&
-                  ammo->sub_type1 == ST1_MISSILE_BOW &&
+                ((weapon->subtype == RANGE_WEAP_BOW &&
+                  ammo->subtype == SUBTYPE_MISSILE_BOW &&
                   change_skill(op, SK_RANGE_BOW)) ||
-                 (weapon->sub_type1 == RANGE_WEAP_XBOWS &&
-                  ammo->sub_type1 == ST1_MISSILE_CBOW &&
+                 (weapon->subtype == RANGE_WEAP_XBOWS &&
+                  ammo->subtype == SUBTYPE_MISSILE_CBOW &&
                   change_skill(op, SK_RANGE_XBOW)) ||
-                 (weapon->sub_type1 == RANGE_WEAP_SLINGS &&
-                  ammo->sub_type1 == ST1_MISSILE_SSTONE &&
+                 (weapon->subtype == RANGE_WEAP_SLINGS &&
+                  ammo->subtype == SUBTYPE_MISSILE_SSTONE &&
                   change_skill(op, SK_RANGE_SLING))))
             {
                 if (check_skill_action_time(op, op->chosen_skill))
@@ -1394,7 +1394,7 @@ void cs_cmd_fire(char *params, int len, NewSocket *ns)
         case ALTACT_MODE_THROWING:
             if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
                 weapon->type == ARROW &&
-                (weapon->sub_type1 & ST1_MISSILE_THROW) &&
+                (weapon->subtype & SUBTYPE_MISSILE_THROW) &&
                 change_skill(op, SK_THROWING))
             {
                 if (check_skill_action_time(op, op->chosen_skill))

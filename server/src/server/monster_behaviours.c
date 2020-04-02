@@ -2437,7 +2437,7 @@ int ai_bow_attack_enemy(object_t *op, struct mob_behaviour_param *params)
             QUERY_FLAG(bow, FLAG_APPLIED))
         {
             /* Select suitable arrows */
-            arrow = (bow->sub_type1 == 128) ? bow->inv : find_arrow(op, bow->race);
+            arrow = (bow->subtype == 128) ? bow->inv : find_arrow(op, bow->race);
 
             /* Out of arrows, unapply bow (ignore curse). */
             if (!arrow)

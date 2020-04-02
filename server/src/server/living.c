@@ -1169,7 +1169,7 @@ void fix_player(object_t *op)
              || tmp->type == TYPE_LIGHT_REFILL
              || tmp->type == MONSTER)
             continue;
-        else if(tmp->type == TYPE_GUILD_FORCE && tmp->sub_type1 == ST1_GUILD_IN)
+        else if(tmp->type == TYPE_GUILD_FORCE && tmp->subtype == SUBTYPE_GUILD_IN)
         {
             pl->guild_force = tmp;
             op->stats.Str += tmp->stats.Str;
@@ -1215,22 +1215,22 @@ void fix_player(object_t *op)
         {
             /* one drop container */
             /* TODO: this should be replaced with a switch statement */
-            if(tmp->sub_type1 == ST1_QUEST_ONE_DROP)
+            if(tmp->subtype == SUBTYPE_QUEST_ONE_DROP)
             {
                 pl->quest_one_drop = tmp;
                 pl->quest_one_drop_count = tmp->count;
             }
-            else if(tmp->sub_type1 == ST1_QUESTS_TYPE_DONE)
+            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_DONE)
             {
                 pl->quests_done = tmp;
                 pl->quests_done_count = tmp->count;
             }
-            else if(tmp->sub_type1 == ST1_QUESTS_TYPE_NORMAL)
+            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_NORMAL)
             {
                 pl->quests_type_normal = tmp;
                 pl->quests_type_normal_count = tmp->count;
             }
-            else if(tmp->sub_type1 == ST1_QUESTS_TYPE_KILL)
+            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_KILL)
             {
                 pl->quests_type_kill = tmp;
                 pl->quests_type_kill_count = tmp->count;
@@ -1238,7 +1238,7 @@ void fix_player(object_t *op)
             else /* this really should not happens... */
             {
                 LOG(llevBug,"BUG: fix_player(): found illegal quest container (st: %d) in player %s\n",
-                    tmp->sub_type1, STRING_OBJ_NAME(op));
+                    tmp->subtype, STRING_OBJ_NAME(op));
                 remove_ob(tmp);
             }
             continue;
@@ -1289,7 +1289,7 @@ void fix_player(object_t *op)
 
                 /* throw/arrow dam & wc are dynmically calculated in the do_throw() function */
                 case ARROW:
-                    if(tmp->sub_type1 < 127) /* its amun, not a throw weapon */
+                    if(tmp->subtype < 127) /* its amun, not a throw weapon */
                     {
                         if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN))
                             continue;
@@ -1305,9 +1305,9 @@ void fix_player(object_t *op)
                     if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
 
-                    if (tmp->sub_type1 == RANGE_WEAP_BOW)
+                    if (tmp->subtype == RANGE_WEAP_BOW)
                         pl->set_skill_archery = SK_RANGE_BOW;
-                    else if (tmp->sub_type1 == RANGE_WEAP_XBOWS)
+                    else if (tmp->subtype == RANGE_WEAP_XBOWS)
                         pl->set_skill_archery = SK_RANGE_XBOW;
                     else
                         pl->set_skill_archery = SK_RANGE_SLING;
@@ -1342,7 +1342,7 @@ void fix_player(object_t *op)
                       pl->selected_weapon = tmp; /* thats our weapon */
                       pl->encumbrance += (sint16) (3 * tmp->weight / 1000);
 
-                      if ((i = tmp->sub_type1 % 4) == WEAP_1H_IMPACT)
+                      if ((i = tmp->subtype % 4) == WEAP_1H_IMPACT)
                       {
                           pl->set_skill_weapon = SK_MELEE_IMPACT;
                       }
@@ -1509,35 +1509,35 @@ void fix_player(object_t *op)
                   goto fix_player_jump_resi;
 
                 case FORCE:
-                    if(tmp->sub_type1 == ST1_FORCE_SNARE)
+                    if(tmp->subtype == SUBTYPE_FORCE_SNARE)
                     {
                         if(tmp->last_heal >= 100)
                             SET_FLAG(op, FLAG_ROOTED);
                         snare_penalty += tmp->last_heal;
                     }
-                    else if(tmp->sub_type1 == ST1_FORCE_PARALYZE)
+                    else if(tmp->subtype == SUBTYPE_FORCE_PARALYZE)
                         SET_FLAG(op, FLAG_PARALYZED);
-                    else if(tmp->sub_type1 == ST1_FORCE_CONFUSED)
+                    else if(tmp->subtype == SUBTYPE_FORCE_CONFUSED)
                         SET_FLAG(op, FLAG_CONFUSED);
-                    else if(tmp->sub_type1 == ST1_FORCE_BLIND)
+                    else if(tmp->subtype == SUBTYPE_FORCE_BLIND)
                         SET_FLAG(op, FLAG_BLIND);
-                    else if(tmp->sub_type1 == ST1_FORCE_FEAR)
+                    else if(tmp->subtype == SUBTYPE_FORCE_FEAR)
                         SET_FLAG(op, FLAG_FEARED);
-                    else if(tmp->sub_type1 == ST1_FORCE_SLOWED) /* slowness */
+                    else if(tmp->subtype == SUBTYPE_FORCE_SLOWED) /* slowness */
                     {
                         slow_penalty += tmp->last_heal;
                         SET_FLAG(op, FLAG_SLOWED);
                     }
-                    else if(tmp->sub_type1 == ST1_FORCE_DRAIN) /* level drain */
+                    else if(tmp->subtype == SUBTYPE_FORCE_DRAIN) /* level drain */
                     {
                             skill_level_drain += tmp->level;
                     }
-                    else if(tmp->sub_type1 == ST1_FORCE_POISON) /* applied poison  */
+                    else if(tmp->subtype == SUBTYPE_FORCE_POISON) /* applied poison  */
                     {
                         for (i = 0; i < STAT_NROF; i++)
                             set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
                     }
-                    else if(tmp->sub_type1 == ST1_FORCE_POTION) /* applied potion  */
+                    else if(tmp->subtype == SUBTYPE_FORCE_POTION) /* applied potion  */
                     {
                         /* no protection from potion effect -resist only! */
                         for (i = 0; i < STAT_NROF; i++)
@@ -1621,7 +1621,7 @@ void fix_player(object_t *op)
                       if (tmp->type != DISEASE &&
                           tmp->type != SYMPTOM &&
                           (tmp->type != FORCE ||
-                           tmp->sub_type1 != ST1_FORCE_POISON))
+                           tmp->subtype != SUBTYPE_FORCE_POISON))
                       {
                           if (tmp->attack[i] > 0)
                           {
@@ -1703,7 +1703,7 @@ void fix_player(object_t *op)
     if(pl->equipment[PLAYER_EQUIP_AMUN])
     {
         if(!pl->equipment[PLAYER_EQUIP_BOW] || pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
-            pl->equipment[PLAYER_EQUIP_AMUN]->sub_type1 != pl->equipment[PLAYER_EQUIP_BOW]->sub_type1)
+            pl->equipment[PLAYER_EQUIP_AMUN]->subtype != pl->equipment[PLAYER_EQUIP_BOW]->subtype)
         {
             /* wrong amunition - unapply it on the fly */
             CLEAR_FLAG(pl->equipment[PLAYER_EQUIP_AMUN], FLAG_APPLIED);
@@ -1733,9 +1733,9 @@ void fix_player(object_t *op)
             }
             else /* its a bow.. calc the arrow in */
             {
-                if (tmp->sub_type1 == RANGE_WEAP_BOW)
+                if (tmp->subtype == RANGE_WEAP_BOW)
                     skill_ptr = pl->skill_ptr[SK_RANGE_BOW];
-                else if (tmp->sub_type1 == RANGE_WEAP_XBOWS)
+                else if (tmp->subtype == RANGE_WEAP_XBOWS)
                     skill_ptr = pl->skill_ptr[SK_RANGE_XBOW];
                 else
                     skill_ptr = pl->skill_ptr[SK_RANGE_SLING];
@@ -2296,40 +2296,40 @@ void fix_monster(object_t *op)
         /* handle forces */
         if(tmp->type == FORCE)
         {
-            if(tmp->sub_type1 == ST1_FORCE_FEAR)
+            if(tmp->subtype == SUBTYPE_FORCE_FEAR)
             {
                 SET_FLAG(op, FLAG_FEARED);
             }
-            else if(tmp->sub_type1 == ST1_FORCE_SNARE)
+            else if(tmp->subtype == SUBTYPE_FORCE_SNARE)
             {
                 snare_penalty += tmp->last_heal;
 
                 if(snare_penalty >= 100)
                     SET_FLAG(op, FLAG_ROOTED);
             }
-            else if(tmp->sub_type1 == ST1_FORCE_SLOWED)
+            else if(tmp->subtype == SUBTYPE_FORCE_SLOWED)
             {
                 slow_penalty += tmp->last_heal;
                 SET_FLAG(op, FLAG_SLOWED);
             }
-            else if(tmp->sub_type1 == ST1_FORCE_PARALYZE)
+            else if(tmp->subtype == SUBTYPE_FORCE_PARALYZE)
             {
                 SET_FLAG(op, FLAG_PARALYZED);
             }
-            else if(tmp->sub_type1 == ST1_FORCE_DRAIN) /* level drain */
+            else if(tmp->subtype == SUBTYPE_FORCE_DRAIN) /* level drain */
             {
                 op->level -= tmp->level;
                 if(op->level < 1)
                     op->level = 1;
             }
-            else if(tmp->sub_type1 == ST1_FORCE_DEPLETE) /* depletion */
+            else if(tmp->subtype == SUBTYPE_FORCE_DEPLETE) /* depletion */
             {
                 /* nothing special here - depletion is at first an anti player feature */
                 wc_mali = tmp->stats.Str+tmp->stats.Con+tmp->stats.Int;
                 ac_mali = tmp->stats.Dex+tmp->stats.Wis+tmp->stats.Pow;
             }
         }
-        else if (tmp->type == BOW && !bow  && tmp->sub_type1 == 128)
+        else if (tmp->type == BOW && !bow  && tmp->subtype == 128)
         {
             bow = tmp;
             SET_FLAG(op, FLAG_READY_BOW);

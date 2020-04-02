@@ -1917,14 +1917,14 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
 
             case POTION:
               {
-                  if (!op->sub_type1) /* balm */
+                  if (!op->subtype) /* balm */
                   {
                       if ((op->stats.sp = get_random_spell(difficulty, SPELL_USE_BALM)) == SP_NO_SPELL)
                           break;
                       SET_FLAG(op, FLAG_IS_MAGICAL);
                       op->value = (int) (150.0f * spells[op->stats.sp].value_mul);
                   }
-                  else if (op->sub_type1 > 128) /* dust */
+                  else if (op->subtype > 128) /* dust */
                   {
                       if ((op->stats.sp = get_random_spell(difficulty, SPELL_USE_DUST)) == SP_NO_SPELL)
                           break;

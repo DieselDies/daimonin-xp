@@ -261,12 +261,12 @@
 /* START SUB TYPE 1 DEFINE */
 /* SPECIAL FLAGS */
 /* because we use now a complexer, client controled fire & throw system,
- * we must mark different types/sub_types items for throwing like potions,
+ * we must mark different types/subtypes items for throwing like potions,
  * dust, weapons, special ammun, etc.
  */
 
-#define ST1_MISSILE_THROW 128
-/* These are very special sub_types - used by different types.
+#define SUBTYPE_MISSILE_THROW 128
+/* These are very special subtypes - used by different types.
  * The reason is, that different items can be missiles - amuns & throw items.
  * First, we have the amun types - arrows for bows, or bolds for xbows.
  * They need a firing weapon and get fired indirekt. Daimonin don't allow
@@ -281,7 +281,7 @@
  * Dust - like dust of blinding... etc.
  * Dusts are also from ' type POTION' but use a different base arch.
  * These special items will handled different - we allow the player to throws
- * ANY dust or potion. But only when the potion/dust is from sub_type _missile_xx
+ * ANY dust or potion. But only when the potion/dust is from subtype _missile_xx
  * we include the skill id and only these items will do a range effect.
  * Every potion/dust will have a level (like a spell or rod). If this level is
  * 40% higher as our throw skill (and more as 5 level higher), then throwing
@@ -292,15 +292,15 @@
  * any exp when this will happen. MNT-11-2002
  * have not included this 40% throw thing - perhaps later. MT-2003
  */
-#define ST1_MISSILE_BOW     1 /* ammunition for bows = arrows */
-#define ST1_MISSILE_CBOW    2 /* bolts */
-#define ST1_MISSILE_SSTONE  3 /* sling stones */
+#define SUBTYPE_MISSILE_BOW     1 /* ammunition for bows = arrows */
+#define SUBTYPE_MISSILE_CBOW    2 /* bolts */
+#define SUBTYPE_MISSILE_SSTONE  3 /* sling stones */
 /* these are our special throw weapons - they are called AMMUNITION too */
-#define ST1_MISSILE_IMPACT  (ST1_MISSILE_THROW | 0)  /* impact */
-#define ST1_MISSILE_SLASH   (ST1_MISSILE_THROW | 1)  /* slash */
-#define ST1_MISSILE_PIERCE  (ST1_MISSILE_THROW | 2)  /* pierce */
-#define ST1_MISSILE_CLEAVE  (ST1_MISSILE_THROW | 3)  /* cleave */
-#define ST1_MISSILE_BOULDER (ST1_MISSILE_THROW | 4)  /* special case - impact damage too */
+#define SUBTYPE_MISSILE_IMPACT  (SUBTYPE_MISSILE_THROW | 0)  /* impact */
+#define SUBTYPE_MISSILE_SLASH   (SUBTYPE_MISSILE_THROW | 1)  /* slash */
+#define SUBTYPE_MISSILE_PIERCE  (SUBTYPE_MISSILE_THROW | 2)  /* pierce */
+#define SUBTYPE_MISSILE_CLEAVE  (SUBTYPE_MISSILE_THROW | 3)  /* cleave */
+#define SUBTYPE_MISSILE_BOULDER (SUBTYPE_MISSILE_THROW | 4)  /* special case - impact damage too */
 /* boulders get picked by giants and thrown by them */
 
 /* some fancy macros to determintate the kidn of hand weapon */
@@ -334,87 +334,87 @@
 #define RANGE_WEAP_FIREARMS 4  /* firearms - not implemented */
 
 /* some skills are auto-used, some should not be able to use with fire xxx (use_skill) */
-#define ST1_SKILL_NORMAL    0   /* normal skill but not direct usable with use_skill() */
-#define ST1_SKILL_USE       1   /* skill can be used with fire and use_skill() */
-#define ST1_SKILL_INDIRECT  2   /* skill is used indirect by server */
+#define SUBTYPE_SKILL_NORMAL    0   /* normal skill but not direct usable with use_skill() */
+#define SUBTYPE_SKILL_USE       1   /* skill can be used with fire and use_skill() */
+#define SUBTYPE_SKILL_INDIRECT  2   /* skill is used indirect by server */
 
 /* spellbooks can be different types: mages, cleric and so on.
  * to remove identification from arch name, i use ST1 for it MT
  */
-#define ST1_SPELLBOOK_CLERIC 1
-#define ST1_SPELLBOOK_MAGE   2
+#define SUBTYPE_SPELLBOOK_CLERIC 1
+#define SUBTYPE_SPELLBOOK_MAGE   2
 
 /* container can be different items: normal containers, mob corpse or player corpse.
- * all containers sub_type >=64 are "personlized" - in the slaying field of this containers
+ * all containers subtype >=64 are "personlized" - in the slaying field of this containers
  * is not the key but the name of the player which can as only person access the container.
- * is the container sub_type >= 128 then its a group container - the group name will open/close it.
- * if the container sub_type >=192 then the clan name will open it.
+ * is the container subtype >= 128 then its a group container - the group name will open/close it.
+ * if the container subtype >=192 then the clan name will open it.
  */
 
-#define ST1_CONTAINER_NORMAL                0
-#define ST1_CONTAINER_CORPSE                1
-#define ST1_CONTAINER_DEAD_PL               2
+#define SUBTYPE_CONTAINER_NORMAL                0
+#define SUBTYPE_CONTAINER_CORPSE                1
+#define SUBTYPE_CONTAINER_DEAD_PL               2
 
-#define ST1_CONTAINER_NORMAL_player         64
-#define ST1_CONTAINER_CORPSE_player         65
+#define SUBTYPE_CONTAINER_NORMAL_player         64
+#define SUBTYPE_CONTAINER_CORPSE_player         65
 
-#define ST1_CONTAINER_NORMAL_group          128
-#define ST1_CONTAINER_CORPSE_group          129
+#define SUBTYPE_CONTAINER_NORMAL_group          128
+#define SUBTYPE_CONTAINER_CORPSE_group          129
 
-#define ST1_CONTAINER_NORMAL_clan           192
-#define ST1_CONTAINER_CORPSE_clan           193
+#define SUBTYPE_CONTAINER_NORMAL_clan           192
+#define SUBTYPE_CONTAINER_CORPSE_clan           193
 
 /* sub type for EXIT objects - if set, a teleport sound is played */
-#define ST1_EXIT_SOUND_NO                   0
-#define ST1_EXIT_SOUND                      1
+#define SUBTYPE_EXIT_SOUND_NO                   0
+#define SUBTYPE_EXIT_SOUND                      1
 
 /* sub types for doors */
-#define ST1_DOOR_NORMAL 0
-#define ST1_DOOR_CURTAIN 1 /* make different sound */
+#define SUBTYPE_DOOR_NORMAL 0
+#define SUBTYPE_DOOR_CURTAIN 1 /* make different sound */
 
 /* subtypes for TYPE_QUEST_CONTAINER objects */
-#define ST1_QUEST_ONE_DROP        0
-#define ST1_QUESTS_TYPE_DONE    1
-#define ST1_QUESTS_TYPE_NORMAL    2
-#define ST1_QUESTS_TYPE_KILL    3
+#define SUBTYPE_QUEST_ONE_DROP        0
+#define SUBTYPE_QUESTS_TYPE_DONE    1
+#define SUBTYPE_QUESTS_TYPE_NORMAL    2
+#define SUBTYPE_QUESTS_TYPE_KILL    3
 
 /* subtypes for QUEST_TRIGGER */
-#define ST1_QUEST_TRIGGER_NORMAL      0
-#define ST1_QUEST_TRIGGER_KILL        1
-#define ST1_QUEST_TRIGGER_KILL_ITEM   2
-#define ST1_QUEST_TRIGGER_ITEM        3
+#define SUBTYPE_QUEST_TRIGGER_NORMAL      0
+#define SUBTYPE_QUEST_TRIGGER_KILL        1
+#define SUBTYPE_QUEST_TRIGGER_KILL_ITEM   2
+#define SUBTYPE_QUEST_TRIGGER_ITEM        3
 
 /* subtypes for TYPE_QUEST_UPDATE */
-#define ST1_QUEST_UPDATE_ARBITRARY 0
-#define ST1_QUEST_UPDATE_KILLITEM  1
-#define ST1_QUEST_UPDATE_KILL      2
+#define SUBTYPE_QUEST_UPDATE_ARBITRARY 0
+#define SUBTYPE_QUEST_UPDATE_KILLITEM  1
+#define SUBTYPE_QUEST_UPDATE_KILL      2
 
 /* for guild force */
-#define ST1_GUILD_IN        1
-#define ST1_GUILD_OLD       2
+#define SUBTYPE_GUILD_IN        1
+#define SUBTYPE_GUILD_OLD       2
 
 /* subtypes for TYPE_CONN_SENSOR */
-#define ST1_CONN_SENSOR_NAND        0 /* NAND / NOT */
-#define ST1_CONN_SENSOR_AND         1 /* AND */
-#define ST1_CONN_SENSOR_OR          2 /* OR */
-#define ST1_CONN_SENSOR_XOR         3 /* XOR */
+#define SUBTYPE_CONN_SENSOR_NAND        0 /* NAND / NOT */
+#define SUBTYPE_CONN_SENSOR_AND         1 /* AND */
+#define SUBTYPE_CONN_SENSOR_OR          2 /* OR */
+#define SUBTYPE_CONN_SENSOR_XOR         3 /* XOR */
 
 /* sub tpye defines for fast force identification */
-#define ST1_FORCE_NORMAL    0
-#define ST1_FORCE_DEPLETE   1
-#define ST1_FORCE_DRAIN     2
-#define ST1_FORCE_SLOWED    3
-#define ST1_FORCE_FEAR      4
-#define ST1_FORCE_SNARE     5
-#define ST1_FORCE_PARALYZE  6
-#define ST1_FORCE_CONFUSED  7
-#define ST1_FORCE_BLIND     8
-#define ST1_FORCE_POISON    9
-#define ST1_FORCE_DEATHSICK 10
-#define ST1_FORCE_POTION    11
+#define SUBTYPE_FORCE_NORMAL    0
+#define SUBTYPE_FORCE_DEPLETE   1
+#define SUBTYPE_FORCE_DRAIN     2
+#define SUBTYPE_FORCE_SLOWED    3
+#define SUBTYPE_FORCE_FEAR      4
+#define SUBTYPE_FORCE_SNARE     5
+#define SUBTYPE_FORCE_PARALYZE  6
+#define SUBTYPE_FORCE_CONFUSED  7
+#define SUBTYPE_FORCE_BLIND     8
+#define SUBTYPE_FORCE_POISON    9
+#define SUBTYPE_FORCE_DEATHSICK 10
+#define SUBTYPE_FORCE_POTION    11
 
-#define ST1_TRAP_HALLOWED_GROUND 1
-#define ST1_TRAP_NO_SHOW 128
+#define SUBTYPE_TRAP_HALLOWED_GROUND 1
+#define SUBTYPE_TRAP_NO_SHOW 128
 
 /* END SUB TYPE 1 DEFINE */
 

@@ -54,7 +54,7 @@ void init_skills(void)
     {
         if (at->clone.type == TYPE_SKILLGROUP)
         {
-            i = at->clone.sub_type1;
+            i = at->clone.subtype;
 
             if (i < 0 ||
                 i >= NROFSKILLGROUPS)
@@ -522,7 +522,7 @@ int check_skill_to_apply(object_t *who, object_t *item)
 
           }
 
-          tmp = item->sub_type1;
+          tmp = item->subtype;
 
           if (tmp >= WEAP_POLE_IMPACT) /* we have a polearm! */
           {
@@ -535,7 +535,7 @@ int check_skill_to_apply(object_t *who, object_t *item)
                   return 0;
               }
 
-              tmp = item->sub_type1 - WEAP_POLE_IMPACT; /* lets select the right weapon type */
+              tmp = item->subtype - WEAP_POLE_IMPACT; /* lets select the right weapon type */
               add_skill = SK_MELEE_MASTERY_POLE;
           }
           else if (tmp >= WEAP_2H_IMPACT) /* no, we have a 2h! */
@@ -549,7 +549,7 @@ int check_skill_to_apply(object_t *who, object_t *item)
                  return 0;
               }
 
-              tmp = item->sub_type1 - WEAP_2H_IMPACT; /* lets select the right weapon type */
+              tmp = item->subtype - WEAP_2H_IMPACT; /* lets select the right weapon type */
               add_skill = SK_MELEE_MASTERY_2H;
           }
 
@@ -563,7 +563,7 @@ int check_skill_to_apply(object_t *who, object_t *item)
               skill = SK_MELEE_PIERCE;
           break;
         case ARROW:
-            if(item->sub_type1 > 127)
+            if(item->subtype > 127)
             {
                 skill = SK_THROWING;
                 break;
@@ -580,7 +580,7 @@ int check_skill_to_apply(object_t *who, object_t *item)
           }
           else
           {
-            tmp = item->sub_type1;
+            tmp = item->subtype;
             if (tmp == RANGE_WEAP_BOW)
                 skill = SK_RANGE_BOW;
             else if (tmp == RANGE_WEAP_XBOWS)
@@ -769,7 +769,7 @@ int use_skill(object_t *op, char *string)
         return 0;
     }
 
-    if (op->chosen_skill->sub_type1 != ST1_SKILL_USE)
+    if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE)
     {
         ndi(NDI_UNIQUE, 0, op, "You can't use ~%s~ in this way!",
             op->chosen_skill->name);

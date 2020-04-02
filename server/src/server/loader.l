@@ -621,7 +621,8 @@ op->oz= op->z;
 
 
 ^editor_folder{S}	{ }
-^sub_type{S}		op->sub_type1 = IVAL;
+^sub_type{S}		op->subtype = IVAL; // deprecated, use subtype
+^subtype{S}		op->subtype = IVAL;
 ^terrain_flag{S}	op->terrain_flag = IVAL;
 ^terrain_type{S}	op->terrain_type = IVAL;
 ^block_movement{S}	op->block_movement = IVAL;
@@ -1252,8 +1253,8 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     sprintf(buf2,"material_real %d\n",op->material_real);
     strcat(buf,buf2);
   }
-  if(op->sub_type1!=op2->sub_type1) {
-    sprintf(buf2,"sub_type %d\n",op->sub_type1);
+  if(op->subtype!=op2->subtype) {
+    sprintf(buf2,"sub_type %d\n",op->subtype);
     strcat(buf,buf2);
   }
   if(op->terrain_flag!=op2->terrain_flag) {

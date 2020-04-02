@@ -864,14 +864,14 @@ static void dump_races()
     {
         LOG(llevInfo, "\nRACE %s (%s - %d member): ", list->name, list->corpse->name, list->nrof);
         for (tmp = list->member; tmp; tmp = tmp->next)
-            LOG(llevInfo, "%s(%d), ", tmp->objlink.ob->arch->name, tmp->objlink.ob->sub_type1);
+            LOG(llevInfo, "%s(%d), ", tmp->objlink.ob->arch->name, tmp->objlink.ob->subtype);
     }
 }
 
 /* init_races() - reworked this function - 2003/MT
  * Because we have now a type MONSTER, we can collect the monster arches
- * from the arch list. We use sub_type1 as selector - every monster of
- * race X will be added to race list. Instead of level will be the sub_type1
+ * from the arch list. We use subtype as selector - every monster of
+ * race X will be added to race list. Instead of level will be the subtype
  * insert in list - the sub_type is used from the functions who need the
  * race list (like summon spells).
  */
@@ -900,7 +900,7 @@ void init_races()
         {
             add_ai_to_racelist(at->clone.race, at);
         }
-        else if (at->clone.type == CONTAINER && at->clone.sub_type1 == ST1_CONTAINER_CORPSE)
+        else if (at->clone.type == CONTAINER && at->clone.subtype == SUBTYPE_CONTAINER_CORPSE)
         {
             add_corpse_to_racelist(at->clone.race, at);
         }

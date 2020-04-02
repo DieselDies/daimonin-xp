@@ -1147,7 +1147,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
     }
 
     /* lets play a sound where we have left the map */
-    if (exit_ob->sub_type1 == ST1_EXIT_SOUND &&
+    if (exit_ob->subtype == SUBTYPE_EXIT_SOUND &&
         exit_map)
     {
         play_sound_map(MSP_RAW(exit_map, exit_ob->x, exit_ob->y), SOUND_TELEPORT, SOUND_NORMAL);

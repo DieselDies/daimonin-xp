@@ -69,9 +69,9 @@ void remove_force(object_t *op)
         IS_LIVE(env) &&
         env->map)
     {
-        switch (op->sub_type1)
+        switch (op->subtype)
         {
-            case ST1_FORCE_DEPLETE:
+            case SUBTYPE_FORCE_DEPLETE:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s recovers depleted stats.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -82,7 +82,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_DRAIN:
+            case SUBTYPE_FORCE_DRAIN:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s recovers drained levels.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -93,7 +93,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_SLOWED:
+            case SUBTYPE_FORCE_SLOWED:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly moves faster.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -104,7 +104,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_FEAR:
+            case SUBTYPE_FORCE_FEAR:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly looks braver.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -115,7 +115,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_SNARE:
+            case SUBTYPE_FORCE_SNARE:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly walks faster.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -126,7 +126,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_PARALYZE:
+            case SUBTYPE_FORCE_PARALYZE:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly moves again.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -137,7 +137,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_CONFUSED:
+            case SUBTYPE_FORCE_CONFUSED:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly regain his senses.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -148,7 +148,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_BLIND:
+            case SUBTYPE_FORCE_BLIND:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly can see again.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -159,7 +159,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_POISON:
+            case SUBTYPE_FORCE_POISON:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s's body seems cleansed.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -170,7 +170,7 @@ void remove_force(object_t *op)
 
                 break;
 
-            case ST1_FORCE_DEATHSICK:
+            case SUBTYPE_FORCE_DEATHSICK:
                 ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s seems to no longer suffer from death sickness.",
                     QUERY_SHORT_NAME(env, NULL));
 
@@ -619,12 +619,12 @@ void change_object(object_t *op)
                 CLEAR_FLAG(op, FLAG_CHANGING);
 
                 /* thats special lights like lamp which can be refilled */
-                if (op->other_arch == NULL || (op->other_arch && !(op->other_arch->clone.sub_type1 & 2)))
+                if (op->other_arch == NULL || (op->other_arch && !(op->other_arch->clone.subtype & 2)))
                 {
                     sint32 flags;
 
                     op->stats.food = 0;
-                    if (op->other_arch && op->other_arch->clone.sub_type1 & 1)
+                    if (op->other_arch && op->other_arch->clone.subtype & 1)
                     {
                         op->animation_id = op->other_arch->clone.animation_id;
                         SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
@@ -1322,23 +1322,23 @@ void move_conn_sensor(object_t *op)
 
 
     /* Perform the logic filtering */
-    switch(op->sub_type1)
+    switch(op->subtype)
     {
-        case ST1_CONN_SENSOR_NAND: /* Require _no_ active inputs */
+        case SUBTYPE_CONN_SENSOR_NAND: /* Require _no_ active inputs */
             newvalue = (numactive == 0);
             break;
-        case ST1_CONN_SENSOR_AND:  /* Require _all_ active inputs */
+        case SUBTYPE_CONN_SENSOR_AND:  /* Require _all_ active inputs */
             newvalue = (numactive == numinputs);
             break;
-        case ST1_CONN_SENSOR_OR:   /* Require _any_ active inputs */
+        case SUBTYPE_CONN_SENSOR_OR:   /* Require _any_ active inputs */
             newvalue = (numactive > 0);
             break;
-        case ST1_CONN_SENSOR_XOR:  /* Require _exactly one_ active input */
+        case SUBTYPE_CONN_SENSOR_XOR:  /* Require _exactly one_ active input */
             newvalue = (numactive == 1);
             break;
     }
 
-    /* LOG(llevDebug, "move_conn_sensor: count %d, type=%d, numactive=%d, numinputs=%d, value=%d -> %d, inited=%d\n", op->count, op->sub_type1, numactive, numinputs, op->weight_limit, newvalue, QUERY_FLAG(op, FLAG_INITIALIZED)); */
+    /* LOG(llevDebug, "move_conn_sensor: count %d, type=%d, numactive=%d, numinputs=%d, value=%d -> %d, inited=%d\n", op->count, op->subtype, numactive, numinputs, op->weight_limit, newvalue, QUERY_FLAG(op, FLAG_INITIALIZED)); */
 
     /* Trigger only on state change (or at first init) */
     if(op->weight_limit != newvalue || !QUERY_FLAG(op, FLAG_INITIALIZED))
@@ -1474,7 +1474,7 @@ int process_object(object_t *op)
             return 0;
         }
         else if (op->type == CONTAINER &&
-                 (op->sub_type1 & 1) == ST1_CONTAINER_CORPSE)
+                 (op->subtype & 1) == SUBTYPE_CONTAINER_CORPSE)
         {
             if (op->attacked_by) /* this means someone access the corpse */
             {
@@ -1542,7 +1542,7 @@ int process_object(object_t *op)
         case FORCE:
           if (!QUERY_FLAG(op, FLAG_IS_USED_UP))
               remove_force(op);
-          else if (op->sub_type1 == ST1_FORCE_POISON)
+          else if (op->subtype == SUBTYPE_FORCE_POISON)
               poison_more(op);
           return 1;
         case TYPE_SPARKLY:

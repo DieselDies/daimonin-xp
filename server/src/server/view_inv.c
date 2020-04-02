@@ -595,7 +595,7 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
              * regardless of where. However, 0.10.z clients assume the values
              * are not sent for below items so to do so requires a Y update. */
             *((uint8 *)cp++) = op->type;
-            *((uint8 *)cp++) = op->sub_type1;
+            *((uint8 *)cp++) = op->subtype;
 
             if (QUERY_FLAG(op, FLAG_IDENTIFIED))
             {

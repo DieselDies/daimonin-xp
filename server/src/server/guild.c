@@ -76,7 +76,7 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
 
     if((guild = guild_get(pl, name))) /* we have an old guild, was in a guild or want/must we rejoin ? */
     {
-        if(guild->sub_type1 == ST1_GUILD_OLD) /* rejoin */
+        if(guild->subtype == SUBTYPE_GUILD_OLD) /* rejoin */
         {
             copy_object(guild, pl->guild_force);
             guild = pl->guild_force;
@@ -93,7 +93,7 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
         guild = pl->guild_force;
     }
 
-    if(guild->sub_type1 != ST1_GUILD_OLD)
+    if(guild->subtype != SUBTYPE_GUILD_OLD)
     {
         if(name)
         {
@@ -113,7 +113,7 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
         guild->state = s3_value;
     }
 
-    guild->sub_type1 = ST1_GUILD_IN;
+    guild->subtype = SUBTYPE_GUILD_IN;
     pl->socket.ext_title_flag = 1;
     FIX_PLAYER(pl->ob, "guild join");
     return guild;
@@ -154,12 +154,12 @@ void guild_leave(player_t *pl)
 
     /* we have now an old or new created guild force inside the main info */
     copy_object(walk,old);
-    old->sub_type1 = ST1_GUILD_OLD;
+    old->subtype = SUBTYPE_GUILD_OLD;
 
     /* neutralize the guild and update the infos */
     /* FIXME: We should just read the guild_force arch defaults here. */
     SHSTR_FREE(walk->slaying); /* no name, no guild */
-    walk->sub_type1 = ST1_GUILD_IN; /* we are "in guild of nothing" - slaying is NULL and the tag */
+    walk->subtype = SUBTYPE_GUILD_IN; /* we are "in guild of nothing" - slaying is NULL and the tag */
     /* As this is a default, only give 50% of the exp that you would actually
      * get if you'd really trained those skills -- see aggro.c. Guild members
      * get a better exchange rate (encourages guild membership).

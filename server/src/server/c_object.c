@@ -328,7 +328,7 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
     FOREACH_OBJECT_IN_OBJECT(walk, mon, next)
     {
         if (walk->type == FORCE &&
-            walk->sub_type1 == ST1_FORCE_POISON)
+            walk->subtype == SUBTYPE_FORCE_POISON)
         {
             sprintf(strchr(buf, '\0'), "%s looks very ill.\n", att);
         }
@@ -498,7 +498,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
         case SPELLBOOK:
           if (QUERY_FLAG(tmp, FLAG_IDENTIFIED) && tmp->stats.sp >= 0 && tmp->stats.sp <= NROFREALSPELLS)
           {
-              if (tmp->sub_type1 == ST1_SPELLBOOK_CLERIC)
+              if (tmp->subtype == SUBTYPE_SPELLBOOK_CLERIC)
                   sprintf(buf, "%s is a %d level prayer.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
               else
                   sprintf(buf, "%s is a %d level spell.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
