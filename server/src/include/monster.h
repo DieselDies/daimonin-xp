@@ -81,6 +81,24 @@ struct mob_pathfinding_t
 /** Total number of flags in the mob_known_obj struct */
 #define NROF_AI_KNOWN_OBJ_FLAGS 2
 
+#if 0
+/* IN DEVELOPMENT, DO NOT USE */
+#define MONSTER_KNOWS_OF_ENEMY(_WHO_, _RV_, _CANSEE_) \
+    ((!OBJECT_VALID((_WHO_)->enemy, (_WHO_)->enemy_count) && \
+      !((_RV_) = NULL) && \
+      !((_WHO_)->enemy = NULL) && \
+      !(MOB_DATA((_WHO_))->enemy = NULL)) \
+     ? NULL \
+     : ((!(_RV_) = get_known_obj_rv((_WHO_), MOB_DATA((_WHO_))->enemy, MAX_KNOWN_OBJ_RV_AGE) && \
+         !((_WHO_)->enemy = NULL) && \
+         !(MOB_DATA((_WHO_))->enemy = NULL)) \
+        ? NULL \
+        : (((_CANSEE_) == 1 && \
+            !mob_can_see_obj((_WHO_), (_WHO_)->enemy, MOB_DATA((_WHO_))->enemy)) \
+           ? NULL \
+           : (_WHO_)->enemy)))
+#endif
+
 /** Keeps track of other objects known to a mob
  * (enemies, friends and nearby objects). Works as a mob's short-time
  * memory about other objects.
