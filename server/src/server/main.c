@@ -262,7 +262,7 @@ void process_players2(map_t *map)
                 if (is_melee_range(who, pl->target_ob))
                 {
                     /* tell our enemy we swing at him now */
-                    update_npc_knowledge(pl->target_ob, who, FRIENDSHIP_TRY_ATTACK, 0);
+                    update_npc_knowledge(pl->target_ob, who, NULL, FRIENDSHIP_TRY_ATTACK, 0);
                     pl->rest_mode = 0;
                     skill_attack(pl->target_ob, who, 0, NULL);
                 }

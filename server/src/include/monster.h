@@ -291,9 +291,9 @@ extern void                print_monsters(void);
 /* monster_memory.c */
 extern void                cleanup_mob_knowns(object_t *op, struct mob_known_obj **first, hashtable_t *ht);
 extern void                clear_mob_knowns(object_t *op, struct mob_known_obj **first, hashtable_t *ht);
-extern struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, int delta_friendship, int delta_attraction);
+extern struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, rv_t *rv, int delta_friendship, int delta_attraction);
 extern void                update_npc_known_obj(struct mob_known_obj *known, int delta_friendship, int delta_attraction);
-extern struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int friendship, int attraction, int check_los);
+extern struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, rv_t *rv, int friendship, int attraction, int check_los);
 extern rv_t               *get_known_obj_rv(object_t *op, struct mob_known_obj *known_obj, int maxage);
 /* monster_behaviourset.c */
 extern struct mob_behaviourset *parse_behaviourconfig(const char *conf_text, object_t *op);

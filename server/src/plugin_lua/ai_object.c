@@ -295,7 +295,7 @@ static int AI_Register(lua_State *L)
 
     get_lua_args(L, "AO|ii", &self, &obj, &friendship, &attraction);
 
-    hooks->update_npc_knowledge(self->data.object, obj->data.object,
+    hooks->update_npc_knowledge(self->data.object, obj->data.object, NULL,
             friendship, attraction);
 
     return 0;

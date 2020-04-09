@@ -112,16 +112,17 @@ void update_npc_known_obj(struct mob_known_obj *known, int delta_friendship, int
  * Only call this if you are sure other isn't already known by npc.
  * @param npc the NPC (or mob) that is to know more info.
  * @param other the other object/mob/npc
+ * @param rv pre-determined rangevector (may be NULL)
  * @param friendship initial friendship value or 0 to calculate
  * @param attraction initial attraction value or 0 to calculate
  * @param check_los set to enable line-of-sight test in some cases
  * @return a mob_known_obj struct for other, or NULL if there was a problem.
  */
-struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int friendship, int attraction, int check_los)
+struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, rv_t *rv, int friendship, int attraction, int check_los)
 {
     struct mob_known_obj *known;
     int i;
-    rv_t rv;
+    rv_t vector;
     int nomap = 0;
     int is_object = 0;
 
@@ -154,41 +155,26 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
     }
     else
     {
-        /* FIXME: Actually, the recursive search (essentially loads maps into
-         * memory until it finds what its looking for) is extremely wasteful.
-         * So when other can't be found in memory, just return NULL, don't log
-         * a bug.
-         *
-         * -- Smacky 20160917 */
-#if 0
-//        /* We do a recursive search here because this logs a lot of unnecessary
-//         * bugs on maps without tileset_id set. This will avoid those bugs.
-//         * However, recursive searching is (comparatively) slow, but the good
-//         * news is that on public servers tileset_id is always set meaning the
-//         * slow manual recursive search is never done (and this bug will only
-//         * be logged for a genuine bug). So this only causes a recursive search
-//         * on local servers where speed is not so important and we still want
-//         * to avoid spurious bugs.
-//         * -- Smacky 20101116 */
-//        if (!RV_GET_OBJ_TO_OBJ(npc, other, &rv, RV_FLAG_EUCLIDIAN_D | RV_FLAG_RECURSIVE_SEARCH) ||
-//            !rv.part)
-//        {
-//            LOG(llevBug, "BUG: register_npc_known_obj(): '%s' can't get rv to '%s'\n", STRING_OBJ_NAME(npc), STRING_OBJ_NAME(other));
-//            return NULL;
-//        }
-#else
-        if (!RV_GET_OBJ_TO_OBJ(npc, other, &rv, RV_FLAG_EUCLIDIAN_D) ||
-            !rv.part)
+        if (!rv)
+        {
+            RV_GET_OBJ_TO_OBJ(npc, other, &vector, RV_FLAG_EUCLIDIAN_D);
+        }
+        else
+        {
+            (void)memcpy((rv_t *)&vector, (rv_t *)rv, sizeof(rv_t));
+        }
+
+        if (!&vector ||
+            !vector.part)
         {
             return NULL;
         }
-#endif
 
         /* We check LOS here, only if we are registering a new object_t */
         /* Also, we only check against players, and not if we have
          * been hit or helped by them, or if they own us */
         if(other->type == PLAYER && check_los && npc->owner != other)
-            if(!obj_in_line_of_sight(npc, other, &rv))
+            if(!obj_in_line_of_sight(npc, other, &vector))
               return NULL;
     }
 
@@ -204,7 +190,7 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
             (friendship < 0 || attraction < 0) &&
             (!is_object || check_los))
     {
-        if(!obj_in_line_of_sight(npc, other, &rv))
+        if(!obj_in_line_of_sight(npc, other, &vector))
         {
 #ifdef DEBUG_AI_NPC_KNOWN
             LOG(llevDebug,"register_npc_known_obj(): '%s' can't see '%s'. friendship: %d, attraction: %d\n",  STRING_OBJ_NAME(npc), STRING_OBJ_NAME(other), friendship, attraction);
@@ -243,7 +229,7 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
     else
     {
         known->rv_time = ROUND_TAG;   /* Cache the rv we calculated above. */
-        known->rv = rv;
+        known->rv = vector;
     }
 
     /* Initial friendship and attitude */
@@ -278,10 +264,11 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, int
  * This is the external interface to the mob memory system, to be used in attack code etc.
  * @param npc the NPC (or mob) that is to know more info.
  * @param other the other object/mob/npc
+ * @param rv pre-determined rangevector (may be NULL)
  * @param delta_friendship friendship change towards other (for example if other is helping or attacking npc)
  * @param delta_attraction attraction change towards other
  */
-struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, int delta_friendship, int delta_attraction)
+struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, rv_t *rv, int delta_friendship, int delta_attraction)
 {
     int is_object = 0; /* We differ between objects and mobs */
     struct mob_known_obj *known = NULL; /* Did we already know this other */
@@ -356,7 +343,7 @@ struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, int d
 
     /* Previously unknown other */
     if(known == NULL)
-        known = register_npc_known_obj(npc, other, 0, 0, 0);
+        known = register_npc_known_obj(npc, other, rv, 0, 0, 0);
 
     /* Update values */
     if(known)

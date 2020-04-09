@@ -388,8 +388,7 @@ struct plugin_hooklist
     void (*turn_off_light)(object_t *);
     void (*turn_on_light)(object_t *);
     /* U */
-    struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, int,
-                                                  int);
+    struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, rv_t *, int, int);
     int (*update_quest)(object_t *, uint8, object_t *, char *, char *);
 #ifndef USE_OLD_UPDATE
 #else

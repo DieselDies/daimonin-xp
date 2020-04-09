@@ -137,7 +137,7 @@ void npc_call_for_help(object_t *op) {
           if(rv && rv->distance < 4) {
               /* TODO: also check reverse friendship */
               /* TODO: -friendship here dependant on +friendship towards tmp */
-              register_npc_known_obj(friend->ob, op->enemy, FRIENDSHIP_ATTACK, 0);
+              register_npc_known_obj(friend->obj, op->enemy, NULL, FRIENDSHIP_ATTACK, 0);
           }
       }
 
@@ -1881,7 +1881,7 @@ void ai_look_for_objects(object_t *op, struct mob_behaviour_param *params)
                 {
                     int attraction = get_npc_object_attraction(op, tmp);
                     if(attraction) {
-                        register_npc_known_obj(op, tmp, 0, attraction, 1);
+                        register_npc_known_obj(op, tmp, NULL, 0, attraction, 1);
 #if defined DEBUG_AI
                         LOG(llevDebug, "attraction of '%s' -> '%s': %d\n",
                                 STRING_OBJ_NAME(op), STRING_OBJ_NAME(tmp), attraction);
@@ -1979,7 +1979,7 @@ void ai_look_for_enemy_missiles(object_t *op, struct mob_behaviour_param *params
                             if (RV_GET_OBJ_TO_OBJ(op, obj, &rv, RV_FLAG_DIAGONAL_D) &&
                                 (int)rv.distance <= sense_range)
                             {
-                                known = register_npc_known_obj(op, obj, 0, -10, 1);
+                                known = register_npc_known_obj(op, obj, &rv, 0, -10, 1);
                                 /* TODO: configurable attraction value */
                             }
                         } else
@@ -2066,7 +2066,7 @@ void ai_look_for_other_mobs(object_t *op, struct mob_behaviour_param *params)
                 if(tmp)
                     update_npc_known_obj(tmp, 0, 0);
                 else
-                    register_npc_known_obj(op, obj, 0, 0, 1);
+                    register_npc_known_obj(op, obj, NULL, 0, 0, 1);
                 /* TODO: get rid of double rv calculation
                  * (both can_see_obj() and register_npc_known_obj)
                  */
@@ -2109,7 +2109,7 @@ void ai_friendship(object_t *op, struct mob_behaviour_param *params)
 
     /* Learn about owner's enemy if we didn't know of it */
     if(owner_enemy && !op->enemy && !known_owner_enemy)
-        register_npc_known_obj(op, owner_enemy, 0, 0, 0);
+        register_npc_known_obj(op, owner_enemy, NULL, 0, 0, 0);
 }
 
 /** Update attraction/fear level of each known mob */

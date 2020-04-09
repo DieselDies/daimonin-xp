@@ -186,12 +186,6 @@ int cast_invisible(object_t *op, object_t *caster, int spell_type)
 #else
     update_object(op, UP_OBJ_FACE);
 #endif
-
-    /* Gecko: removed entirely. This is instead handled in mob AI core */
-    /* Gecko: fixed to only go through active objects. Nasty loop anyway... */
-    /* for (tmp = active_objects->active_next; tmp != NULL; tmp = tmp->active_next)
-        if (tmp->enemy == op)
-            register_npc_enemy(tmp, NULL);*/
     return 1;
 }
 

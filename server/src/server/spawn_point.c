@@ -655,7 +655,7 @@ void send_link_spawn_signal(object_t *spawn, object_t *target, int signal)
                  *   linked pool we throw in the fight
                  * and much more...
                  */
-                enemy = update_npc_knowledge(obj->enemy, target, FRIENDSHIP_ATTACK, 0);
+                enemy = update_npc_knowledge(obj->enemy, target, NULL, FRIENDSHIP_ATTACK, 0);
 
                 /* in this mode, we don't force the register */
                 if (enemy && !obj->enemy->enemy)
