@@ -384,8 +384,8 @@ function obj_inventory(obj)
 end
 
 function map_objects(map, x, y)
-    local iterator = function(_, last) return last.above end
-    return iterator, nil, { above = map:GetFirstObjectOnSquare(x,y) }
+    local iterator = function(_, first) return first.below end
+    return iterator, nil, { below = map:GetFirstObjectOnSquare(x,y) }
 end
 
 function multipart(obj)
