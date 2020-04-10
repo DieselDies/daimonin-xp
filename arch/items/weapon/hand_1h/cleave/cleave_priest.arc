@@ -12,6 +12,7 @@ attack_cleave 1
 layer 3
 face cleave_priest.101
 weapon_speed 2.25
+is_magical 1
 type 15
 sub_type 3
 material 2

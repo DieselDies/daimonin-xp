@@ -12,6 +12,7 @@ attack_slash 1
 layer 3
 face slash_priest.101
 weapon_speed 2.05
+is_magical 1
 type 15
 sub_type 1
 material 2
