@@ -26,6 +26,12 @@
 #ifndef __OBJECT_H
 #define __OBJECT_H
 
+/* OBJECT_HEAD() is a convenience macro which outputs the 'head' of its input,
+ * an object_t *. This is either the actual ->head where O is a body part of a
+ * multipart or O itself where O is a singlepart / the head of a multipart. */
+#define OBJECT_HEAD(_O_) \
+    (((_O_)->head) ? (_O_)->head : (_O_))
+
 /* Calculates the weight of _WHAT_ including any contents.
  *
  * _WHAT_ may be a container of holding (containers do not stack) or any other
