@@ -325,22 +325,21 @@ function math.within(int, e, min, max)
         e = int
         int = true
     end
-    local n = e
     if type(min) == "number" and
         e <= min then
-        n = min
+        e = min
     elseif type(max) == "number" and
         e >= max then
-        n = max
+        e = max
     end
     if int then
-        if n < 0 then
-            n = math.ceil(n)
+        if e < 0 then
+            e = math.ceil(e)
         else
-            n = math.floor(n)
+            e = math.floor(e)
         end
     end
-    return n
+    return e
 end
 
 ---------
