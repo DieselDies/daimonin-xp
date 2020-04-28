@@ -825,25 +825,25 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * FOREACH_PART_OF_OBJECT() will go through each part of a multipart object
  * (working its way towards the tail).
  *
- * All macros take 3 arguments. The 1st, _OC_, and 3rd, _ON_, are object_t *. 
- * These values will be overwritten each loop, with _OC_ pointing to the
- * child object under consideration or NULL and _ON_ pointing to the next one
+ * All macros take 3 arguments. The 1st, OC, and 3rd, ON, are object_t *. 
+ * These values will be overwritten each loop, with OC pointing to the
+ * child object under consideration or NULL and ON pointing to the next one
  * or NULL. Note that it is fine to remove_ob() the child object each iteration
  * (but do not destroy the heirarchy further than the current child or the loop
  * will fail).
  *
- * The 2nd argument of FOREACH_OBJECT_IN_OBJECT(), _OP_, is also object_t *.
+ * The 2nd argument of FOREACH_OBJECT_IN_OBJECT(), OP, is also object_t *.
  * This is the parent object whose inventory we are looping through. Note that
- * the macro is not recursive; if _OC_ has an inventory we do not loop through
+ * the macro is not recursive; if OC has an inventory we do not loop through
  * it (such behaviour is very easy to write in specific situations though).
  *
- * The 2nd argument of FOREACH_OBJECT_IN_MSP(), _MSP_, is msp_t *. This is
- * the map square whose contents we are looping through. Note that _OC_/_ON_
- * point to actual objects in _MSP_ and do not determine if they are singlepart
+ * The 2nd argument of FOREACH_OBJECT_IN_MSP(), MSP, is msp_t *. This is
+ * the map square whose contents we are looping through. Note that OC/ON
+ * point to actual objects in MSP and do not determine if they are singlepart
  * or part of a multipart. This is very easy to write in specific situations
  * though.
  *
- * The 2nd argument of FOREACH_PART_OF_OBJECT(), _OP_, is an object_t *. This
+ * The 2nd argument of FOREACH_PART_OF_OBJECT(), OP, is an object_t *. This
  * is the part (usually the head) from which we start browsing.
  *
  * So you will often find code like this (where what is a preset object_t *):
