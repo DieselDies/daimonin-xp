@@ -822,6 +822,10 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * square, you're only interested in if there is a specific one or not and it
  * is better to use MSP_GET_SYS_OBJECT().
  *
+ * FOREACH_OBJECT_BELOW() goes through the *rest* of the objects from a
+ * certain point. This can be used both within an IN_OBJECT and an IN_MSP
+ * loop.
+ *
  * FOREACH_PART_OF_OBJECT() will go through each part of a multipart object
  * (working its way towards the tail).
  *
@@ -842,6 +846,9 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * point to actual objects in MSP and do not determine if they are singlepart
  * or part of a multipart. This is very easy to write in specific situations
  * though.
+ *
+ * The 2nd argument of FOREACH_OBJECT_BELOW(), OP, is object_t *. This is
+ * the object after which we want to continue browsing.
  *
  * The 2nd argument of FOREACH_PART_OF_OBJECT(), OP, is an object_t *. This
  * is the part (usually the head) from which we start browsing.
@@ -866,6 +873,19 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  *     ...
  * }
  *
+ * Or this (where we are within one of the above loops):
+ *
+ * ...
+ * {
+ *     object_t *that;
+ *     object_t *nextthat;
+ *
+ *     FOREACH_OBJECT_BELOW(that, this, nextthat)
+ *     {
+ *         ...
+ *     }
+ * }
+ *
  * Or this (where what is a preset object_t *):
  *
  * object_t *this,
@@ -884,6 +904,10 @@ extern sint16 brightness[MAX_DARKNESS + 1];
     for ((_OC_) = (_MSP_)->last, (_ON_) = (_OC_) ? (_OC_)->below : NULL; \
         (_OC_); \
         (_OC_) = (_ON_), (_ON_) = (_OC_) ? (_OC_)->below : NULL)
+#define FOREACH_OBJECT_BELOW(_OC_, _OP_, _ON_) \
+    for ((_OC_) = (_OP_)->below, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+        (_OC_); \
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_PART_OF_OBJECT(_OC_, _OP_, _ON_) \
     for ((_OC_) = (_OP_), (_ON_) = (_OC_) ? (_OC_)->more : NULL; \
         (_OC_); \
