@@ -2073,7 +2073,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   break;
               SET_FLAG(op, FLAG_IS_MAGICAL); /* marks at magical */
               if (op->stats.maxhp)
-                  op->stats.maxhp += RANDOM() % op->stats.maxhp;
+                  op->stats.maxhp = spells[op->stats.sp].sp + RANDOM() % op->stats.maxhp;
               op->stats.hp = op->stats.maxhp;
 
               temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
@@ -2094,7 +2094,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   break;
               SET_FLAG(op, FLAG_IS_MAGICAL); /* marks at magical */
               if (op->stats.maxhp)
-                  op->stats.maxhp += RANDOM() % op->stats.maxhp;
+                  op->stats.maxhp = spells[op->stats.sp].sp + RANDOM() % op->stats.maxhp;
               op->stats.hp = op->stats.maxhp;
               temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
               if (temp < 1)
