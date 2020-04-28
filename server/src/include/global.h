@@ -829,6 +829,10 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * FOREACH_PART_OF_OBJECT() will go through each part of a multipart object
  * (working its way towards the tail).
  *
+ * FOREACH_MEMBER_OF_GROUP() will go through each member of a player's group,
+ * starting with the leader (if the player is solo it will detect this and
+ * just do a single iteration).
+ *
  * All macros take 3 arguments. The 1st, OC, and 3rd, ON, are object_t *. 
  * These values will be overwritten each loop, with OC pointing to the
  * child object under consideration or NULL and ON pointing to the next one
@@ -852,6 +856,12 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  *
  * The 2nd argument of FOREACH_PART_OF_OBJECT(), OP, is an object_t *. This
  * is the part (usually the head) from which we start browsing.
+ *
+ * The 3nd argument of FOREACH_MEMBER_OF_GROUP(), PL, is a player_t *. This is
+ * the player who starts the whole loop. Note that this means that if the
+ * player is in a group, OC is initiated to ->group_leader, which may or may
+ * not be the same as ->ob (and if the player is not in a group, OC is
+ * initiated to ->ob).
  *
  * So you will often find code like this (where what is a preset object_t *):
  *
@@ -895,6 +905,16 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * {
  *     ...
  * }
+ *
+ * Or this (where pl is a preset player_t *):
+ *
+ * object_t *this;
+ * object_t *next;
+ *
+ * FOREACH_MEMBER_OF_GROUP(this, pl, next)
+ * {
+ *     ...
+ * }
  * */
 #define FOREACH_OBJECT_IN_OBJECT(_OC_, _OP_, _ON_) \
     for ((_OC_) = (_OP_)->inv, (_ON_) = (_OC_) ? (_OC_)->below : NULL; \
@@ -912,6 +932,11 @@ extern sint16 brightness[MAX_DARKNESS + 1];
     for ((_OC_) = (_OP_), (_ON_) = (_OC_) ? (_OC_)->more : NULL; \
         (_OC_); \
         (_OC_) = (_ON_), (_ON_) = (_OC_) ? (_OC_)->more : NULL)
+#define FOREACH_MEMBER_OF_GROUP(_OC_, _PL_, _ON_) \
+    for ((_OC_) = (((_PL_)->group_status & GROUP_STATUS_GROUP)) ? (_PL_)->group_leader : (_PL_)->ob, \
+        (_ON_) = CONTR((_OC_))->group_next; \
+        (_OC_); \
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ?  CONTR((_OC_))->group_next : NULL)
 
 /* Generic function for simple timeval arithmetic (addition & subtraction) */
 static inline void add_time(struct timeval *dst, struct timeval *a, struct timeval *b)
