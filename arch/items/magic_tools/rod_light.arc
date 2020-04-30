@@ -12,8 +12,8 @@ type 3
 value 30
 weight 925
 material 70
-hp 6
-maxhp 6
+hp 5
+maxhp 5
 level 1
 nrof 1
 end
