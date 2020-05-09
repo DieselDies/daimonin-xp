@@ -85,9 +85,6 @@
 #define D_LOCK(_O_) (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=1;
 #define D_UNLOCK(_O_)   (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=0;
 
-#define ARMOUR_SPEED(_O_)   (_O_)->last_sp
-#define ARMOUR_SPELLS(_O_)  (_O_)->last_heal
-
 /* i sorted the members of this struct in 4 byte (32 bit) groups. This will help compiler
  * and cpu to make aligned access of the members, and can (and will) make things smaller
  * and faster - but this depends on compiler & system too.

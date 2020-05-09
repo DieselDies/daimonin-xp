@@ -1330,7 +1330,7 @@ void set_abs_magic(object_t *op, int magic)
         op->value += (op->value * magic);
 
         if (op->type == ARMOUR)
-            ARMOUR_SPEED(op) = (ARMOUR_SPEED(&op->arch->clone) * (100 + magic * 10)) / 100;
+            op->last_sp = (op->arch->clone.last_sp * (100 + magic * 10)) / 100;
 
         if (magic < 0 && !(RANDOM() % 3)) /* You can't just check the weight always */
             magic = (-magic);
@@ -1339,7 +1339,7 @@ void set_abs_magic(object_t *op, int magic)
     else
     {
         if (op->type == ARMOUR)
-            ARMOUR_SPEED(op) = (ARMOUR_SPEED(op) * (100 + magic * 10)) / 100;
+            op->last_sp = (op->last_sp * (100 + magic * 10)) / 100;
         if (magic < 0 && !(RANDOM() % 3)) /* You can't just check the weight always */
             magic = (-magic);
         op->weight = (op->weight * (100 - magic * 10)) / 100;

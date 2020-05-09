@@ -319,17 +319,17 @@ char * describe_item(const object_t *const op)
             case CLOAK:
               if (id_true)
               {
-                  if (ARMOUR_SPEED(op))
+                  if (op->last_sp)
                   {
-                      sprintf(buf, "(encumbrance%+.1f%%)", ARMOUR_SPEED(op) / 10.0);
+                      sprintf(buf, "(encumbrance%+.1f%%)", op->last_sp / 10.0);
                       strcat(retbuf, buf);
                   }
                   /* Do this in all cases - otherwise it gets confusing - does that
                              * item have no penality, or is it not fully identified for example.
                              */
-                  if (ARMOUR_SPELLS(op))
+                  if (op->last_heal)
                   {
-                      sprintf(buf, "(casting penalty%+.1f%%)", ARMOUR_SPELLS(op)/10.0);
+                      sprintf(buf, "(casting penalty%+.1f%%)", op->last_heal/10.0);
                       strcat(retbuf, buf);
                   }
               }

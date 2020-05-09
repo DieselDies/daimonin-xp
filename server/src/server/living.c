@@ -1449,7 +1449,7 @@ void fix_player(object_t *op)
 
                   fix_player_jump1:
                   /* thats now used for ALL armours except rings and amulets */
-                  pl->speed_enc_base += ARMOUR_SPEED(tmp);
+                  pl->speed_enc_base += tmp->last_sp;
 
                   fix_player_no_armour: /* jump in for non armour like rings, ... */
                   /* i must control this - at last food has for used_up forces
@@ -1568,7 +1568,7 @@ void fix_player(object_t *op)
                     }
                     else
                     {
-                        pl->speed_enc_base += ARMOUR_SPEED(tmp);
+                        pl->speed_enc_base += tmp->last_sp;
 
                         for (i = 0; i < STAT_NROF; i++)
                             set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
