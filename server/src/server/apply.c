@@ -1792,15 +1792,13 @@ int apply_object(object_t *who, object_t *what, int aflag)
  *
  * Usage example:  apply_equipment (who, what, AP_UNAPPLY | AP_IGNORE_CURSE)
  *
- * apply_equipment() doesn't check for unpaid items. */
-/* TODO: Desperately needs a rewrite (make it player-only and use
- * pl->equipment[] shortcuts).
- *
- * -- Smacky 20200509 */
+ * apply_equipment() doesn't check for unpaid items.
+ */
 int apply_equipment(object_t *who, object_t *what, int aflags)
 {
     player_t *pl = NULL;
     int     basic_flag  = (aflags & AP_BASIC_FLAGS);
+    int     tmp_flag    = 0;
     object_t *tmp,
            *next;
     char    buf[HUGE_BUF];
@@ -1998,29 +1996,24 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     }
     if (basic_flag == AP_UNAPPLY)
         return 0;
-
-    /* Check that who does not already have the same type as what applied and
-     * if so, unapply first (i is to allow for 2 rings). */
     i = 0;
+
+    /* This goes through and checks to see if the player already has something
+     * of that type applied - if so, unapply it.
+     * This is a VERY important part -it ensures
+     */
+    if (what->type == WAND || what->type == ROD || what->type == HORN || what->type == BOW || (what->type == ARROW && what->subtype >127))
+        tmp_flag = 1;
 
     FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
     {
-        if (tmp != what &&
-            QUERY_FLAG(tmp, FLAG_APPLIED) &&
-            tmp->type == what->type &&
-            (tmp->type != ARROW ||
-             (tmp->subtype > 127 &&
-              what->subtype > 127)))
+        if ((tmp->type == what->type || (tmp_flag && (tmp->type == WAND || tmp->type == ROD || tmp->type == HORN || tmp->type == BOW || (tmp->type == ARROW && tmp->subtype >127))))
+                && QUERY_FLAG(tmp, FLAG_APPLIED) && tmp != what)
         {
-            if (tmp->type == RING &&
-                i == 0)
-            {
+            if (tmp->type == RING && !i)
                 i = 1;
-            }
-            else if (apply_equipment(who, tmp, AP_UNAPPLY))
-            {
+            else if (apply_equipment(who, tmp, 0))
                 return 1;
-            }
         }
     }
 
