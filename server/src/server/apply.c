@@ -1792,17 +1792,20 @@ int apply_object(object_t *who, object_t *what, int aflag)
  *
  * Usage example:  apply_equipment (who, what, AP_UNAPPLY | AP_IGNORE_CURSE)
  *
- * apply_equipment() doesn't check for unpaid items.
- */
+ * apply_equipment() doesn't check for unpaid items. */
+/* TODO: Desperately needs a rewrite (make it player-only and use
+ * pl->equipment[] shortcuts).
+ *
+ * -- Smacky 20200509 */
 int apply_equipment(object_t *who, object_t *what, int aflags)
 {
     player_t *pl = NULL;
     int     basic_flag  = (aflags & AP_BASIC_FLAGS);
-    int     tmp_flag    = 0;
+    int     sameslot;
+    int     rings;
     object_t *tmp,
            *next;
     char    buf[HUGE_BUF];
-    int     i;
 
     if (!who)
     {
@@ -1996,24 +1999,51 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     }
     if (basic_flag == AP_UNAPPLY)
         return 0;
-    i = 0;
 
-    /* This goes through and checks to see if the player already has something
-     * of that type applied - if so, unapply it.
-     * This is a VERY important part -it ensures
-     */
-    if (what->type == WAND || what->type == ROD || what->type == HORN || what->type == BOW || (what->type == ARROW && what->subtype >127))
-        tmp_flag = 1;
+    /* Check that who does not already have the same type as what applied and
+     * if so, unapply first. */
+    /* All these types use the same equipment slot. */
+    /* TODO: ARROW > 127 is a thrown weapon. Would it not be simpler to  have
+     * type AMMO and type THROWING_WEAPON?
+     *
+     * -- Smacky 20200511 */
+    if (what->type == HORN ||
+        what->type == ROD ||
+        what->type == WAND ||
+        what->type == BOW ||
+        (what->type == ARROW &&
+         what->subtype > 127))
+    {
+        sameslot = 1;
+    }
+
+    /* Allow multiple rings. Currently we allow 2 but perhaps more in future.
+     * But this is a game balance issue and technically there'd be more to do
+     * than just increasing the number here. */
+    rings = 0;
 
     FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
     {
-        if ((tmp->type == what->type || (tmp_flag && (tmp->type == WAND || tmp->type == ROD || tmp->type == HORN || tmp->type == BOW || (tmp->type == ARROW && tmp->subtype >127))))
-                && QUERY_FLAG(tmp, FLAG_APPLIED) && tmp != what)
+        if (tmp != what &&
+            QUERY_FLAG(tmp, FLAG_APPLIED) &&
+            (tmp->type == what->type ||
+             (sameslot &&
+              (tmp->type == HORN ||
+               tmp->type == ROD ||
+               tmp->type == WAND ||
+               tmp->type == BOW ||
+               (tmp->type == ARROW &&
+                tmp->subtype > 127)))))
         {
-            if (tmp->type == RING && !i)
-                i = 1;
-            else if (apply_equipment(who, tmp, 0))
+            if (tmp->type == RING &&
+                rings < 2)
+            {
+                rings++;
+            }
+            else if (apply_equipment(who, tmp, AP_UNAPPLY))
+            {
                 return 1;
+            }
         }
     }
 
