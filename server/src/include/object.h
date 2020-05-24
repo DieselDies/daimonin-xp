@@ -150,7 +150,7 @@ struct object_t
      * All fields beow this point are automatically copied by memcpy.  If
      * adding something that needs a refcount updated, make sure you modify
      * copy_object to do so.  Everything below here also gets cleared
-     * by clear_object()
+     * by free_object_data()
     */
     shstr_t     *name;           /* The name of the object, obviously... */
     shstr_t     *title;          /* Of foo, etc */
