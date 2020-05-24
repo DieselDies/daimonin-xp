@@ -824,7 +824,7 @@ void copy_owner(object_t *op, object_t *clone)
 void initialize_object(object_t *op)
 {
     memset(op, 0, sizeof(object_t));
-    op->name = op->title = op->race = op->slaying = op->msg = NULL;
+
     /* Set some values that should not be 0 by default */
     op->anim_enemy_dir = -1;      /* control the facings 25 animations */
     op->anim_moving_dir = -1;     /* the same for movement */
