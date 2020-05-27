@@ -107,6 +107,7 @@ static int  GameObject_Interface(lua_State *L);
 static int  GameObject_JoinGuild(lua_State *L);
 static int  GameObject_Kill(lua_State *L);
 static int  GameObject_LeaveGuild(lua_State *L);
+static int  GameObject_MakeEgo(lua_State *L);
 static int  GameObject_MakePet(lua_State *L);
 static int  GameObject_Move(lua_State *L);
 static int  GameObject_NrofQuestItem(lua_State *L);

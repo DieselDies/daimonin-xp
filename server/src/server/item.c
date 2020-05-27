@@ -1426,20 +1426,11 @@ static object_t *CanPickUp(object_t *who, object_t *what, object_t *where, uint3
     if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MM | GMASTER_MODE_SA)))
 #endif
     {
-        int     ego_mode;
         object_t *from;
 
         /* If what is somebody else's ego item then who can't pick it up. */
-        if ((ego_mode = check_ego_item(who, what)) &&
-            ego_mode == EGO_ITEM_BOUND_PLAYER)
+        if (egoitem_check(who, what, 1) != 0)
         {
-            if (who->type == PLAYER)
-            {
-                ndi (NDI_UNIQUE, 0, who, "%s %s not your ego item!",
-                    query_name(what, who, ARTICLE_DEFINITE, 0),
-                    (what->nrof > 1) ? "are" : "is");
-            }
-
             return NULL;
         }
 
@@ -1495,7 +1486,7 @@ static object_t *CanPickUp(object_t *who, object_t *what, object_t *where, uint3
     /* If what is applied and can't be unapplied (eg, it's cursed) then it
      * can't be picked up. */
     if (QUERY_FLAG(what, FLAG_APPLIED) &&
-        apply_equipment(who, what, AP_UNAPPLY | AP_IGNORE_EGO))
+        apply_equipment(who, what, AP_UNAPPLY))
     {
         return NULL;
     }
@@ -1794,7 +1785,7 @@ static object_t *CanDiscard(object_t *who, object_t *what)
      * can't be discarded. */
     if (QUERY_FLAG(what, FLAG_APPLIED))
     {
-        if (apply_equipment(who, what, AP_UNAPPLY | AP_IGNORE_EGO))
+        if (apply_equipment(who, what, AP_UNAPPLY))
         {
             return NULL;
         }

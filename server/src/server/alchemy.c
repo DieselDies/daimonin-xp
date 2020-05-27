@@ -137,6 +137,13 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
         return 0;
     }
 
+    /* Prevents the wrong ego OPENING the door, not going through an already
+     * open one. */
+    if (egoitem_check(who, what, 1) != 0)
+    {
+        return 0;
+    }
+
     /* If the door is locked, does who have the right key? Note that if who is
      * NULL this check is skipped. */
     if (who &&

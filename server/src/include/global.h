@@ -725,12 +725,6 @@ typedef struct view_msp_t        view_msp_t;
 #define T_STYLE_UNSET         (-999)
 #define ART_CHANCE_UNSET        (-1)
 
-/* ego items */
-#define EGO_ITEM_BOUND_OK         0
-#define EGO_ITEM_BOUND_UNBOUND    1
-#define EGO_ITEM_BOUND_PLAYER     2
-#define EGO_ITEM_BOUND_CLAN       3
-
 /* mob defines */
 #define MIN_MON_RADIUS            2  /* minimum monster detection radius */
 #define MAX_AGGRO_RANGE           9 /* if target of mob is out of this range (or stats.Wis if higher)*/
@@ -1033,6 +1027,20 @@ static inline void add_time(struct timeval *dst, struct timeval *a, struct timev
 
 #include "book.h"
 
+#ifndef __EGOITEM_H
+#define __EGOITEM_H
+
+#define EGOITEM_MODE_UNBOUND -1
+#define EGOITEM_MODE_PLAYER   1
+#define EGOITEM_MODE_GUILD    2
+#define EGOITEM_MODE_CLAN     3
+
+sint8 egoitem_check(object_t *who, object_t *what, sint32 action);
+void  egoitem_old_to_new(object_t *what);
+int   command_egobind(object_t *op, char *params);
+
+#endif /* ifndef __EGOITEM_H */
+
 /* increase when you add more as 12 player races to client_settings */
 #define MAX_PLAYER_ARCH     (12*4)
 
@@ -1209,6 +1217,7 @@ EXTERN struct timeval           last_time;        /* Used for main loop timing *
 EXTERN struct shstr_constants
 {
     shstr_t *undead;
+    shstr_t *any;
     shstr_t *none;
     shstr_t *NONE;
     shstr_t *quarterstaff;

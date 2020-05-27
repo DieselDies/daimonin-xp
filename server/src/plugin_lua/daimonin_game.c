@@ -521,6 +521,12 @@ static struct constant_decl preset_game_constants[] =
     {"CHANNEL_MODE_NORMAL", 0},
     {"CHANNEL_MODE_EMOTE",  1},
     {"CHANNEL_MODE_SYSTEM", 2},
+
+    /* Egoitem modes (egoitem.h) */
+    {"EGOITEM_MODE_UNBOUND", EGOITEM_MODE_UNBOUND},
+    {"EGOITEM_MODE_PLAYER",  EGOITEM_MODE_PLAYER},
+    {"EGOITEM_MODE_GUILD",   EGOITEM_MODE_GUILD},
+    {"EGOITEM_MODE_CLAN",    EGOITEM_MODE_CLAN},
 };
 
 lua_class Game =

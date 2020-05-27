@@ -71,51 +71,6 @@ int command_rskill(object_t *pl, char *params)
 }
 
 
-int command_egobind ( object_t *pl, char *params)
-{
-    object_t *mark;
-
-    if(pl->type != PLAYER || !CONTR(pl))
-        return 0;
-
-    if (!(mark = find_marked_object(pl)))
-    {
-        ndi(NDI_UNIQUE, 0,pl, "First MARK an ego item, then type: /egobind ");
-        return 0;
-    }
-
-    /* kein egoitem or previous bound */
-    if(!QUERY_FLAG(mark, FLAG_IS_EGOITEM) || QUERY_FLAG(mark, FLAG_IS_EGOBOUND))
-    {
-        ndi(NDI_UNIQUE, 0,pl, "Your marked item %s is not an unbound ego item!",
-            QUERY_SHORT_NAME(mark, NULL));
-        return 0;
-    }
-
-    if(!params)
-    {
-        ndi(NDI_UNIQUE, 0,pl, "To bind %s type: /egobind %d",
-            QUERY_SHORT_NAME(mark, pl), mark->count);
-        return 0;
-    }
-
-    /* be sure we REALLY bind the marked and previous announced item! */
-    if(mark->count != (uint32) strtoul(params, NULL, 10))
-    {
-        ndi(NDI_UNIQUE, 0,pl, "The numbers don't match!\nTo bind %s type: /egobind %d",
-            QUERY_SHORT_NAME(mark, pl), mark->count);
-        return 0;
-    }
-
-    ndi(NDI_UNIQUE, 0,pl, "You have bound %s!",
-        QUERY_SHORT_NAME(mark, pl));
-    create_ego_item(mark, pl->name, EGO_ITEM_BOUND_PLAYER);
-    esrv_update_item(UPD_NAME, mark);
-    play_sound_player_only (CONTR(pl), SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
-
-    return 0;
-}
-
 /* Gecko: added a recursive part to search so that we also search in containers */
 static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32 *marked_count)
 {
@@ -395,7 +350,6 @@ char *examine(object_t *op, object_t *tmp, int flag)
     {
         strcat(buf_out, describe_item(tmp));
 
-        /* if one of this is set, we have a ego item */
         if (QUERY_FLAG(tmp, FLAG_IS_GOOD))
             strcat(buf_out, "It is good aligned\n.");
         else if (QUERY_FLAG(tmp, FLAG_IS_EVIL))

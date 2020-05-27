@@ -155,7 +155,6 @@ void                        generate_ext_title(player_t *pl);
 /* c_object.c */
 int                         command_uskill(object_t *pl, char *params);
 int                         command_rskill(object_t *pl, char *params);
-int                         command_egobind ( object_t *pl, char *params);
 object_t                     *find_marked_object(object_t *op);
 char                       *examine_monster(object_t *op, object_t *tmp, char *buf, int flag);
 char                       *examine(object_t *op, object_t *tmp, int flag);
@@ -237,10 +236,7 @@ int                         check_physically_infect(object_t *victim, object_t *
 object_t                     *find_disease(object_t *victim);
 int                         cure_disease(object_t *sufferer, object_t *caster);
 int                         reduce_symptoms(object_t *sufferer, int reduction);
-/* egoitem.c */
-int                         check_ego_item(object_t *pl, object_t *ob);
-char                       *get_ego_item_name(object_t *ob);
-void                        create_ego_item(object_t *ob, const char *name, int mode);
+/* egitem.c */
 /* gmaster.c */
 void                        remove_gmaster_list(player_t *pl);
 int                         check_gmaster_file_entry(char *name, char *host, char *mode);

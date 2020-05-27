@@ -997,14 +997,16 @@ static void Copy(object_t *from, object_t *to)
         unlink_treasurelists(to->randomitems, 0);
     }
 
+    SHSTR_FREE(to->egoname);
     SHSTR_FREE(to->name);
     SHSTR_FREE(to->title);
     SHSTR_FREE(to->race);
     SHSTR_FREE(to->slaying);
     SHSTR_FREE(to->msg);
-    (void)memcpy((void *)((char *)to + offsetof(object_t, name)),
-        (void *)((char *)from + offsetof(object_t, name)),
-        sizeof(object_t) - offsetof(object_t, name));
+    (void)memcpy((void *)((char *)to + offsetof(object_t, egoname)),
+        (void *)((char *)from + offsetof(object_t, egoname)),
+        sizeof(object_t) - offsetof(object_t, egoname));
+    SHSTR_IF_EXISTS_ADD_REF(to->egoname);
     SHSTR_IF_EXISTS_ADD_REF(to->name);
     SHSTR_IF_EXISTS_ADD_REF(to->title);
     SHSTR_IF_EXISTS_ADD_REF(to->race);
@@ -1370,6 +1372,7 @@ void free_object_data(object_t *ob, int free_static_data)
         }
     }
 
+    SHSTR_FREE(ob->egoname);
     SHSTR_FREE(ob->name);
     SHSTR_FREE(ob->title);
     SHSTR_FREE(ob->race);
@@ -3755,37 +3758,52 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
      * (which should be ample; I think the most currently used is 3). */
     *(cp = buf[(n = (n + 1) % 5)]) = '\0';
 
-    if (article != ARTICLE_NONE)
+    /* A bound egoitem will override any or no article with its
+     * emphasised egoname. */
+    if (what->egomode > 0 &&
+        what->type != PLAYER &&
+        what->type != MONSTER)
     {
-        /* Named objects override the article but we still check for quantity. */
-        if (!QUERY_FLAG(what, FLAG_IS_NAMED))
+        if (what->egomode == EGOITEM_MODE_PLAYER)
         {
-            /* Possessive. */
-            if (article == ARTICLE_POSSESSIVE ||
-                who &&
-                (what->env == who &&
-                 QUERY_FLAG(what, FLAG_APPLIED) ||
-                 get_owner(what) == who))
-            {
-                sprintf(cp, "your ");
-            }
-            /* Indefinite. */
-            else if (article == ARTICLE_INDEFINITE)
-            {
-                sprintf(cp, "a ");
-            }
-            /* Definite. */
-            else // if (article == ARTICLE_DEFINITE)
-            {
-                sprintf(cp, "the ");
-            }
+            sprintf(cp, "|%s's| ", STRING_SAFE(what->egoname));
         }
+        else
+        {
+            sprintf(cp, "~%s%s's~ ",
+                (what->egoname == shstr_cons.any) ? "any" : STRING_SAFE(what->egoname),
+                (what->egomode == EGOITEM_MODE_GUILD) ? " Guild" : " Clan");
+        }
+    }
+    else if (article != ARTICLE_NONE &&
+        !QUERY_FLAG(what, FLAG_IS_NAMED))
+    {
+        /* Possessive. */
+        if (article == ARTICLE_POSSESSIVE ||
+            who &&
+            (what->env == who &&
+             QUERY_FLAG(what, FLAG_APPLIED) ||
+             get_owner(what) == who))
+        {
+            sprintf(cp, "your ");
+        }
+        /* Indefinite. */
+        else if (article == ARTICLE_INDEFINITE)
+        {
+            sprintf(cp, "a ");
+        }
+        /* Definite. */
+        else // if (article == ARTICLE_DEFINITE)
+        {
+            sprintf(cp, "the ");
+        }
+    }
 
-        /* Quantity if > 1 (ie, don't call with article = 1 if what->nrof > 1). */
-        if (what->nrof > 1)
-        {
-            sprintf(strchr(cp, '\0'), "%u ", what->nrof);
-        }
+    /* Quantity if > 1 (ie, don't call with article = 1 if what->nrof > 1). */
+    if (article != ARTICLE_NONE &&
+        what->nrof > 1)
+    {
+        sprintf(strchr(cp, '\0'), "%u ", what->nrof);
     }
 
     if (what->subtype == ARROW &&

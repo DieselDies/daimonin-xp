@@ -279,6 +279,12 @@ WS	[ \t]*{NL}?
 			else
                         {
                              SHSTR_FREE_AND_ADD_STRING(op->name, yv);
+
+							if (op->egomode > 0 &&
+								!op->egoname)
+							{
+								egoitem_old_to_new(op);
+							}
                         }
 		    }
 ^race{S}	    {
@@ -404,10 +410,37 @@ op->oz= op->z;
 ^magic{S}					op->magic = IVAL;
 ^state{S}					op->state = IVAL;
 ^layer{S}					op->layer = IVAL;
-^ego{S}						SET_OR_CLEAR_FLAG(op, FLAG_IS_EGOITEM, IVAL);
-^egobound{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_EGOBOUND, IVAL);
-^egoclan{S}					SET_OR_CLEAR_FLAG(op, FLAG_IS_EGOCLAN, IVAL);
-^egolock{S}					SET_OR_CLEAR_FLAG(op, FLAG_IS_EGOITEM, IVAL);
+^ego{S}					{
+						if (op->egomode == 0 &&
+							IVAL != 0)
+						{
+							op->egomode = EGOITEM_MODE_UNBOUND;
+						}
+					} /* deprecated, use egomode */
+^egobound{S}				{
+						if (op->egomode <= 0 &&
+							IVAL != 0)
+						{
+							op->egomode = EGOITEM_MODE_PLAYER;
+
+							if (op->name &&
+								!op->egoname)
+							{
+								egoitem_old_to_new(op);
+							}
+						}
+					} /* deprecated, use egomode */
+^egoclan{S}				{
+						if (IVAL != 0)
+						{
+							op->egomode = EGOITEM_MODE_CLAN;
+						}
+					} /* deprecated, use egomode */
+^egomode{S}				op->egomode = IVAL;
+^egoname{S}	    			{
+                    				SHSTR_FREE_AND_ADD_STRING(op->egoname, yval());
+                    			}
+^egolock{S}				SET_OR_CLEAR_FLAG(op, FLAG_EGOLOCK, IVAL);
 ^no_inv{S}					SET_OR_CLEAR_FLAG(op, FLAG_NO_INVENTORY, IVAL);
 ^door_closed{S}				SET_OR_CLEAR_FLAG(op, FLAG_DOOR_CLOSED, IVAL);
 ^cursed_perm{S}				SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
@@ -988,7 +1021,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  78 */ "known_cursed",
     /*  79 */ "can_open_door",
     /*  80 */ "is_thrown",
-    /*  81 */ NULL, // free
+    /*  81 */ "egolock",
     /*  82 */ NULL, // free
     /*  83 */ "is_male",
     /*  84 */ "is_female",
@@ -1043,10 +1076,6 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 133 */ "auto_apply",
     /* 134 */ "no_save",
     /* 135 */ "pass_ethereal",
-    /* 136 */ "ego",
-    /* 137 */ "egobound",
-    /* 138 */ "egoclan",
-    /* 139 */ "egolock",
 };
 
 void save_double(char *buf,char *name,double v)
@@ -1139,6 +1168,8 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
 
   buf[0]='\0';
   buf_end = buf;
+  if(op->egoname && op->egoname!=op2->egoname)
+    buf_end = append_simple(append_line(append_simple(buf_end, "egoname "), op->egoname), "\n");
   if(op->name && op->name!=op2->name)
     buf_end = append_simple(append_line(append_simple(buf_end, "name "), op->name), "\n");
   if(op->title && op->name!=op2->title)
@@ -1348,6 +1379,8 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     }
   }
 
+  if(op->egomode!=op2->egomode)
+    save_long(buf, "egomode", op->egomode);
   if(op->layer!=op2->layer)
     save_long(buf, "layer", op->layer);
   if(op->path_attuned!=op2->path_attuned)

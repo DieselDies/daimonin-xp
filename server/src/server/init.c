@@ -104,6 +104,7 @@ static void init_defaults()
 static void init_strings()
 {
     shstr_cons.undead = shstr_add_string("undead");
+    shstr_cons.any = shstr_add_string("*");
     shstr_cons.none = shstr_add_string("none"); /* Used in god code */
     shstr_cons.NONE = shstr_add_string("NONE"); /* Used in alchemy code */
     shstr_cons.quarterstaff = shstr_add_string("quarterstaff");

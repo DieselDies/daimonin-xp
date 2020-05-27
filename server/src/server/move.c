@@ -1069,9 +1069,10 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
 
             /* For a unique, the destination path is in server/data/players/.
              * The reference is normally op's name (that means whoever applied
-             * the exit goes to their own apt) but for egobound exits is the
-             * name of the player to whom it is bound. In this way a
-             * (portable) entrance to let friends into your apt is possible. */
+             * the exit goes to their own apt) but for EGOITEM_MODE_PLAYER
+             * exits is the name of the player to whom it is bound. In this
+             * way a (portable) entrance to let friends into your apt is
+             * possible. */
             /* TODO: But ATM the manual apply ego check prevents players
              * applying other's ego items s anyway. This restriction is kept
              * for now as several issues need to be addressed before we allow
@@ -1080,13 +1081,9 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
              * -- Smacky 20140925 */
             if ((mstatus & MAP_STATUS_UNIQUE))
             {
-                /* If the exit is egoboung, the reference is the name of the
-                 * player to whom it is bound. The more elaborate ego test
-                 * (check_ego_item()) has already been done before this
-                 * function so here it's just a flag query. */
-                if (QUERY_FLAG(exit_ob, FLAG_IS_EGOBOUND))
+                if (exit_ob->egomode == EGOITEM_MODE_PLAYER)
                 {
-                    SHSTR_FREE_AND_ADD_STRING(reference, get_ego_item_name(exit_ob));
+                    SHSTR_FREE_AND_ADD_REF(reference, exit_ob->egoname);
                 }
                 /* So the reference is the player's name. */
                 else

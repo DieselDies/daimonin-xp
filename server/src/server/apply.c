@@ -780,6 +780,16 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
         }
     }
 
+    /* If victim is entity and trap is bound to an ego shared by victim, do
+     * nothing. */
+    if ((victim->type == PLAYER ||
+         victim->type == MONSTER) &&
+        trap->egomode > 0 &&
+        egoitem_check(victim, trap, 1) == 0)
+    {
+        return;
+    }
+
     /* move_apply() is the most likely candidate for causing unwanted and
      * possibly unlimited recursion. */
     /* The following was changed because it was causing perfeclty correct
@@ -1448,34 +1458,25 @@ int apply_object(object_t *who, object_t *what, int aflag)
 
     if (pl)
     {
-        int ego_mode;
-
-        if (QUERY_FLAG(what, FLAG_UNPAID) &&
-            !QUERY_FLAG(what, FLAG_APPLIED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "You should pay for it first.");
-            return 4;
-        }
-        else if ((ego_mode = check_ego_item(who, what)))
-        {
-            if (ego_mode == EGO_ITEM_BOUND_UNBOUND)
-            {
-                ndi(NDI_UNIQUE, 0, who, "This is an ego item!\nType \"/egobind\" for more info about applying it!");
-            }
-            else if (ego_mode == EGO_ITEM_BOUND_PLAYER)
-            {
-                ndi (NDI_UNIQUE, 0, who, "This is not your ego item!");
-            }
-
-            return 1;
-        }
-        else if (what->item_level)
+        if (what->item_level)
         {
             int tmp_lev = (what->item_skill) ? pl->skillgroup_ptr[what->item_skill-1]->level : who->level;
 
             if (what->item_level > tmp_lev)
             {
                 ndi(NDI_UNIQUE, 0, who, "The item level is too high for you to apply!");
+                return 4;
+            }
+        }
+        else if (!QUERY_FLAG(what, FLAG_APPLIED))
+        {
+            if (QUERY_FLAG(what, FLAG_UNPAID))
+            {
+                ndi(NDI_UNIQUE, 0, who, "You should pay for it first.");
+                return 4;
+            }
+            else if (egoitem_check(who, what, -1) != 0)
+            {
                 return 4;
             }
         }
@@ -1493,7 +1494,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             what->type == SAVEBED ||
             QUERY_FLAG(what, FLAG_PLAYER_ONLY) ||
             QUERY_FLAG(what, FLAG_UNPAID) ||
-            check_ego_item(who, what) == EGO_ITEM_BOUND_PLAYER ||
+            egoitem_check(who, what, -1) > 0 ||
             what->item_level > who->level)
         {
             return 0;
@@ -1731,7 +1732,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
 
         case POWER_CRYSTAL:
         /* TODO: plugin events */
-        ApplyPowerCrystal(who, what);  /*  see egoitem.c */
+        ApplyPowerCrystal(who, what);
         r = 1;
         break;
 
@@ -1788,7 +1789,6 @@ int apply_object(object_t *who, object_t *what, int aflag)
  *
  * Optional flags:
  *   AP_IGNORE_CURSE: unapply cursed items
- *   AP_IGNORE_EGO: don't check ego mode
  *
  * Usage example:  apply_equipment (who, what, AP_UNAPPLY | AP_IGNORE_CURSE)
  *
@@ -1822,41 +1822,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     if (what->env != who)
     {
         return 1;
-    }
-
-    /* TODO: AP_IGNORE_EGO is temporary. CanPickUp() and CanDiscard() both call
-     * apply_equipment() to unapply what if needed and possible (ie, not
-     * cursed) but in both cases this ego check is not appropriate so we ignore
-     * it. Essentially we need to move all instances of this similar code to an
-     * own function and tidy up this function.
-     *
-     * -- Smacky 20171112 */
-    if (!(aflags & AP_IGNORE_EGO))
-    {
-        int ego_mode = check_ego_item(what, who);
-
-        if (ego_mode)
-        {
-            if (pl)
-            {
-                if (ego_mode == EGO_ITEM_BOUND_UNBOUND)
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        ndi(NDI_UNIQUE, 0, what, "This is an ego item!\nType \"/egobind\" for more info about applying it!");
-                    }
-                }
-                else if (ego_mode == EGO_ITEM_BOUND_PLAYER)
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        ndi(NDI_UNIQUE, 0, what, "This is not your ego item!");
-                    }
-                }
-            }
-
-            return 1;
-        }
     }
 
     buf[0] = '\0';      /* Needs to be initialized */
@@ -1999,6 +1964,11 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     }
     if (basic_flag == AP_UNAPPLY)
         return 0;
+
+    if (egoitem_check(who, what, -1) != 0)
+    {
+        return 1;
+    }
 
     /* Check that who does not already have the same type as what applied and
      * if so, unapply first. */

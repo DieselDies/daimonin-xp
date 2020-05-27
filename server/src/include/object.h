@@ -152,6 +152,7 @@ struct object_t
      * copy_object to do so.  Everything below here also gets cleared
      * by free_object_data()
     */
+    shstr_t     *egoname; // the name of the ego to whom we are bound
     shstr_t     *name;           /* The name of the object, obviously... */
     shstr_t     *title;          /* Of foo, etc */
     shstr_t     *race;           /* human, goblin, dragon, etc */
@@ -230,6 +231,8 @@ struct object_t
 
     uint16          animation_id;       /* An index into the animation array */
     uint16          inv_animation_id;   /* An index into the animation array for the client inv */
+
+    sint8    egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan
 
     sint8           glow_radius;        /* object is a light source */
     /* some stuff for someone coming softscrolling / smooth animations */

@@ -691,7 +691,7 @@
 #define FLAG_CAN_OPEN_DOOR  79 /* object (mob, player,..) can open a door */
 
 #define FLAG_IS_THROWN      80 /* Object is designed to be thrown. */
-/* flag 81 is free */
+#define FLAG_EGOLOCK        81 // not (un/re)bindable unless ->egomode < 0
 /* flag 82 is free */
 #define FLAG_IS_MALE        83 /* gender flags. it effects only player & mobs */
 #define FLAG_IS_FEMALE      84 /* is not female nor male, it is a neuter */
@@ -786,12 +786,7 @@
 #define FLAG_NO_SAVE            134     /* don't save this object - remove it before we save */
 #define FLAG_PASS_ETHEREAL      135     /* can_pass light for ethereal */
 
-#define FLAG_IS_EGOITEM         136     /* item MUST be bound before applyable */
-#define FLAG_IS_EGOBOUND        137     /* item is bound to player or clan */
-#define FLAG_IS_EGOCLAN         138     /* item is bound to clan (if not set, always to player (not implemented) */
-#define FLAG_IS_EGOLOCK         139     /* the bound is permanent - can't be remove (not implemented) */
-
-#define NUM_FLAGS    139                    // should always be equal to the last defined flag
+#define NUM_FLAGS    135                    // should always be equal to the last defined flag
 #define NUM_FLAGS_32 ((NUM_FLAGS / 32) + 1) // the number of uint32 we need to store all flags
 
 /* Values can go up to 127 before the size of the flags array in the
@@ -892,7 +887,6 @@ enum apply_flag
     AP_UNAPPLY                                                  = 2,
     AP_BASIC_FLAGS                                              = 15,
     /* Optional flags, for bitwise or with a basic flag */
-    AP_IGNORE_EGO                                               = 16,
     AP_IGNORE_CURSE                                             = 32,
     AP_QUIET                                                    = 64
 };

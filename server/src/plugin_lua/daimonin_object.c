@@ -106,6 +106,7 @@ static struct method_decl GameObject_methods[] =
     {"JoinGuild",              (lua_CFunction) GameObject_JoinGuild},
     {"Kill",                   (lua_CFunction) GameObject_Kill},
     {"LeaveGuild",             (lua_CFunction) GameObject_LeaveGuild},
+    {"MakeEgo",                (lua_CFunction) GameObject_MakeEgo},
     {"MakePet",                (lua_CFunction) GameObject_MakePet},
     {"Move",                   (lua_CFunction) GameObject_Move},
     {"NrofQuestItem",          (lua_CFunction) GameObject_NrofQuestItem},
@@ -157,6 +158,8 @@ struct attribute_decl GameObject_attributes[] =
     {"head",                  FIELDTYPE_OBJECT,    offsetof(object_t, head),                      FIELDFLAG_READONLY, 0},
     {"map",                   FIELDTYPE_MAP,       offsetof(object_t, map),                       FIELDFLAG_READONLY, 0},
     {"count",                 FIELDTYPE_UINT32,    offsetof(object_t, count),                     FIELDFLAG_READONLY, 0},
+    {"egomode",               FIELDTYPE_SINT8,     offsetof(object_t, egomode),                   FIELDFLAG_READONLY, 0},
+    {"egoname",               FIELDTYPE_SHSTR,     offsetof(object_t, egoname),                   FIELDFLAG_READONLY, 0},
     {"name",                  FIELDTYPE_SHSTR,     offsetof(object_t, name),                      FIELDFLAG_PLAYER_READONLY, 0},
     {"title",                 FIELDTYPE_SHSTR,     offsetof(object_t, title),                     0,                  0},
     {"race",                  FIELDTYPE_SHSTR,     offsetof(object_t, race),                      0,                  0},
@@ -407,7 +410,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  78 */ "f_known_cursed",
     /*  79 */ "f_can_open_door",
     /*  80 */ "f_is_thrown",
-    /*  81 */ NULL, // free
+    /*  81 */ "?f_egolock",
     /*  82 */ NULL, // free
     /*  83 */ "f_is_male",
     /*  84 */ "f_is_female",
@@ -462,10 +465,6 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /* 133 */ "f_auto_apply",
     /* 134 */ "?f_no_save",
     /* 135 */ "f_pass_ethereal",
-    /* 136 */ "f_ego",
-    /* 137 */ "f_egobound",
-    /* 138 */ "f_egoclan",
-    /* 139 */ "f_egolock",
 
     FLAGLIST_END_MARKER
 };
@@ -4240,6 +4239,99 @@ static int GameObject_SetInvFace(lua_State *L)
     hooks->update_object(WHO, UPD_FACE);
 #endif
     return 0;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_MakeEgo                                               */
+/*                                                                           */
+/* Lua    : object:MakeEgo(mode[, name[, lock]])                             */
+/*                                                                           */
+/* Info   : Sets an object's ->egomode, ->egoname, and egolock flag according*/
+/*          to the arguments (or as appropriate where daft values are used). */
+/*                                                                           */
+/* Args   : mode should be one of the game.EGOITEM_MODE_* constants or 0.    */
+/*                                                                           */
+/*          name should be an appropriate string when mode > 0 or nil (or    */
+/*          unspecified) otherwise (but see monster note). "*" can be used,  */
+/*          which matches any ego, but not if mode is EGOITEM_MODE_PLAYER.   */
+/*                                                                           */
+/*          lock should be boolean (or unspecified).                         */
+/*                                                                           */
+/* Return : Boolean.                                                         */
+/*                                                                           */
+/* Error  : object is a player.                                              */
+/*                                                                           */
+/*          object is not a monster or mode is EGOITEM_MODE_PLAYER and name  */
+/*          is "*".                                                          */
+/*                                                                           */
+/* Note   : This method allows scripts to unbind/rebind previously bound     */
+/*          egoitems or make a previously unbindable object bindable/bound.  */
+/*          This may have non-obvious consequences, so use with caution.     */
+/*                                                                           */
+/*          However, if the object has the egolock flag set, it cannot be    */
+/*          (un/re)bound unless ->egomode is already < 0.                    */
+/*                                                                           */
+/*          Also, although this method can set an object's egolock flag,     */
+/*          there is no way for the flag to be cleared.                      */
+/*****************************************************************************/
+static int GameObject_MakeEgo(lua_State *L)
+{
+    lua_object *self;
+    int         mode;
+    char       *name = NULL;
+    int         lock = 0;
+
+    get_lua_args(L, "Oi|sb", &self, &mode, &name, &lock);
+
+    if (WHO->type == PLAYER)
+    {
+        return luaL_error(L, "object:MakeEgo() must not be called on a player!");
+    }
+
+    if (QUERY_FLAG(WHO, FLAG_EGOLOCK) &&
+        WHO->egomode >= 0)
+    {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    if (mode <= 0 ||
+        !name)
+    {
+        WHO->egomode = (mode != 0) ? EGOITEM_MODE_UNBOUND : 0;
+
+        if (strcmp(name, shstr_cons.any) == 0 && // name is not shstr yet
+            WHO->type == MONSTER)
+        {
+            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
+        }
+        else
+        {
+            SHSTR_FREE(WHO->egoname);
+        }
+    }
+    else
+    {
+        if (strcmp(name, shstr_cons.any) == 0 && // name is not shstr yet
+            (WHO->type != MONSTER ||
+             mode == EGOITEM_MODE_PLAYER))
+        {
+            return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when object is not a monster or arg #1 is EGOITEM_MODE_PLAYER (1)!");
+        }
+        else
+        {
+            WHO->egomode = MIN(EGOITEM_MODE_CLAN, mode);
+            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
+        }
+    }
+
+    if (lock != 0)
+    {
+        SET_FLAG(WHO, FLAG_EGOLOCK);
+    }
+
+    lua_pushboolean(L, 1);
+    return 1;
 }
 
 /*****************************************************************************/
