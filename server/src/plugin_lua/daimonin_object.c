@@ -2662,7 +2662,6 @@ static int GameObject_AcquireSkill(lua_State *L)
 {
     int         skill, mode;
     lua_object *self;
-    CFParm      CFP;
 
     get_lua_args(L, "Oii", &self, &skill, &mode);
 
@@ -4300,7 +4299,7 @@ static int GameObject_MakeEgo(lua_State *L)
     {
         WHO->egomode = (mode != 0) ? EGOITEM_MODE_UNBOUND : 0;
 
-        if (strcmp(name, shstr_cons.any) == 0 && // name is not shstr yet
+        if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
             WHO->type == MONSTER)
         {
             SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
@@ -4312,7 +4311,7 @@ static int GameObject_MakeEgo(lua_State *L)
     }
     else
     {
-        if (strcmp(name, shstr_cons.any) == 0 && // name is not shstr yet
+        if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
             (WHO->type != MONSTER ||
              mode == EGOITEM_MODE_PLAYER))
         {
