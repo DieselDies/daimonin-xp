@@ -10,7 +10,7 @@ item_skill 4
 last_heal 40
 wc 38
 type 15
-sub_type 4
+subtype 4
 material 16
 material_real 258
 weight 1750
@@ -29,7 +29,7 @@ item_skill 4
 last_heal 40
 wc 35
 type 15
-sub_type 4
+subtype 4
 material 16
 material_real 258
 weight 1750
@@ -48,7 +48,7 @@ last_heal 40
 dam 176
 wc 34
 type 15
-sub_type 4
+subtype 4
 material 16
 material_real 258
 weight 1750
@@ -67,7 +67,7 @@ last_heal 40
 dam 178
 wc 38
 type 15
-sub_type 4
+subtype 4
 material 18
 material_real 65
 weight 1750
@@ -86,7 +86,7 @@ last_heal 40
 dam 183
 wc 37
 type 15
-sub_type 4
+subtype 4
 material 18
 material_real 65
 weight 1750
@@ -105,7 +105,7 @@ item_skill 4
 last_heal 40
 wc 35
 type 15
-sub_type 4
+subtype 4
 material 18
 material_real 65
 weight 1750
@@ -124,7 +124,7 @@ item_skill 4
 last_heal 40
 wc 37
 type 15
-sub_type 4
+subtype 4
 material 18
 material_real 65
 weight 1750
@@ -143,7 +143,7 @@ item_skill 4
 last_heal 40
 wc 36
 type 15
-sub_type 4
+subtype 4
 material 16
 material_real 258
 weight 1750

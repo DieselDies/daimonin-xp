@@ -10,7 +10,7 @@ last_heal 20
 dam 64
 wc 18
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075

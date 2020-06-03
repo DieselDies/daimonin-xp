@@ -116,11 +116,11 @@
     values defined for that artifact in the artifacts file. The item is altered
     AFTER all other attributes, even those following behind the artifact mask, are loaded.
   </attribute>
-  <attribute arch="sub_type" editor="sub type" type="int">
+  <attribute arch="subtype" editor="sub type" type="int">
     This important value is used to define "sub types" for objects of the same object
     type. Examples are weapons, which are all from type WEAPON but can be different sub types
     like slash type, cleave type, 1hand, polearms and so on. This value goes to the client
-    too. WARNING: not all objects have a sub_type and changing it without care can corrupt
+    too. WARNING: not all objects have a subtype and changing it without care can corrupt
     server AND/OR the clients. Normally this is not a subject to change outside arch definition.
   </attribute>
   <attribute arch="layer" editor="layer" type="int">
@@ -4418,7 +4418,7 @@
   <ignore>
     <attribute arch="material" />
     <attribute arch="material_real" />
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
   </ignore>
   <description><![CDATA[
     Projectiles like arrows/crossbow bolts are used as ammunition
@@ -4436,7 +4436,7 @@
     they really fulfill a useful purpose. In fact, even bows
     and crossbows are rarely ever used. ]]>
   </use>
-  <attribute arch="sub_type" editor="ammunition type" type="list_projectile_st">
+  <attribute arch="subtype" editor="ammunition type" type="list_projectile_st">
     The &lt;ammunition type&gt; defines which kind of shooting weapon
     is able to fire these projectiles. Note that the
     &lt;ammunition class&gt; has to match as well.
@@ -4743,7 +4743,7 @@
   <ignore>
     <attribute arch="material" />
     <attribute arch="material_real" />
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
   </ignore>
   <description><![CDATA[
     Schooting weapons like bows/crossbows are used to shoot projectiles
@@ -4763,7 +4763,7 @@
     is crap for example! A name like "Longbow of great Wisdom" doesn't help
     - still crap. ]]>
   </use>
-  <attribute arch="sub_type" editor="weapon type" type="list_shootweapon_st">
+  <attribute arch="subtype" editor="weapon type" type="list_shootweapon_st">
     The &lt;weapon type&gt; characterizes the type of shooting weapon this is.
     Each of these weapon types requires an according skill to be used.
   </attribute>
@@ -5373,7 +5373,7 @@
   <ignore>
     <attribute arch="material" />
     <attribute arch="material_real" />
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
   </ignore>
   <description><![CDATA[
     Wielding a weapon, the object's stats will directly be inherited to the
@@ -5385,7 +5385,7 @@
     Keep play balance in mind! Such items mustn't be reachable without hard
     fighting AND questing. ]]>
   </use>
-  <attribute arch="sub_type" editor="weapon type" type="list_weapon_st">
+  <attribute arch="subtype" editor="weapon type" type="list_weapon_st">
     The &lt;weapon type&gt; characterizes the type of weapon.
     Each of these weapon types requires an according skill to be used.
     You should always set this correctly when creating new weapons for
@@ -5504,7 +5504,7 @@
 <type number="118" name="Event Object">
   <import_type name="default_flags" />
   <ignore>
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
     <attribute arch="damned" />
     <ignore_list name="non_pickable" />
  </ignore>
@@ -5514,7 +5514,7 @@
     and when a action or situation match the event object settings,
     the event is triggered.]]>
   </description>
-  <attribute arch="sub_type" editor="event ID" type="list_event">
+  <attribute arch="subtype" editor="event ID" type="list_event">
     Set the event where this event object should trigger.
   </attribute>
   <attribute arch="name" editor="plugin name" type="string">
@@ -5533,7 +5533,7 @@
 <type number="129" name="Quest Trigger">
   <import_type name="default_flags" />
   <ignore>
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
     <attribute arch="one_drop" />
   </ignore>
   <description><![CDATA[ The Quest trigger is used to synchronize and
@@ -5541,7 +5541,7 @@ drive quests. If the player/trigger has a quest trigger with same
 settings, the item is triggered. Inside a mob inventory the quest
 trigger works as a container for the real quest objects.]]>
   </description>
-  <attribute arch="sub_type" editor="quest trigger" type="list_q_trigger">
+  <attribute arch="subtype" editor="quest trigger" type="list_q_trigger">
     Type of the quest trigger event. Default normal setting works is for
     'normal' quests which are controlled by scripts.
     Kill events are quests like 'kill 10 goblins and come back'.
@@ -5615,7 +5615,7 @@ that food.]]>
 <type number="119" name="Waypoint Object">
   <ignore>
     <attribute arch="ac" />
-    <attribute arch="sub_type" />
+    <attribute arch="subtype" />
     <attribute arch="damned" />
     <attribute arch="cursed" />
     <ignore_list name="non_pickable" />
@@ -5841,7 +5841,7 @@ that food.]]>
   <attribute arch="connected" editor="connections" type="string">
     Comma-separated list of input connections.
   </attribute>
-  <attribute arch="sub_type" editor="activation rule" type="list_conn_sensor"><![CDATA[
+  <attribute arch="subtype" editor="activation rule" type="list_conn_sensor"><![CDATA[
 
     NAND - the output value is set only if no input values are set (aka NOT).
     AND - the output value is set only if all input values are set.

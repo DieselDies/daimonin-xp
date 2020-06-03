@@ -14,7 +14,7 @@ type 43
 # last_grace = action timer adjustment
 last_grace 0
 wc 0
-sub_type 0
+subtype 0
 item_quality 100
 item_condition 100
 nrof 1

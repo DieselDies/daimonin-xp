@@ -189,7 +189,7 @@ level 5
 friendly 0
 arch quest_trigger
 name Merchant's Trouble
-sub_type 3
+subtype 3
 last_heal 1
 end
 end

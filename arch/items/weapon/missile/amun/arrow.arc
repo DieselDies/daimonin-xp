@@ -6,7 +6,7 @@ face arrow.101
 last_sp 5
 attack_pierce 100
 type 13
-sub_type 1
+subtype 1
 can_stack 1
 animation arrow
 anim_speed 1
@@ -27,7 +27,7 @@ last_sp 5
 attack_pierce 100
 attack_cold 10
 type 13
-sub_type 1
+subtype 1
 can_stack 1
 animation arrow_wintersevent
 anim_speed 1

@@ -10,7 +10,7 @@ item_skill 4
 dam 42
 wc 16
 type 15
-sub_type 1
+subtype 1
 material 2
 material_real 65
 weight 1300

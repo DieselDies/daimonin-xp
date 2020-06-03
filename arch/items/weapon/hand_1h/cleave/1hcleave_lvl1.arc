@@ -7,7 +7,7 @@ weapon_speed 2.25
 dam 27
 wc 10
 type 15
-sub_type 3
+subtype 3
 material 18
 material_real 65
 weight 1750
@@ -23,7 +23,7 @@ weapon_speed 2.3
 dam 30
 wc 11
 type 15
-sub_type 3
+subtype 3
 material 18
 material_real 65
 weight 1750
@@ -39,7 +39,7 @@ weapon_speed 2.1
 dam 25
 wc 11
 type 15
-sub_type 3
+subtype 3
 material 8
 material_real 193
 weight 1750

@@ -15,7 +15,7 @@ local guild_force = nil
 local function setGuild()
     guild_force = pl:GetGuild(guild_tag)
     if guild_force ~= nil then
-        guild_stat = guild_force.sub_type_1
+        guild_stat = guild_force.subtype
     end
 end
 

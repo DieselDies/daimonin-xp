@@ -14,7 +14,7 @@ face impact_priest.101
 weapon_speed 2.2
 is_magical 1
 type 15
-sub_type 0
+subtype 0
 material 2
 material_real 65
 weight 1900

@@ -7,7 +7,7 @@ dam 34
 wc 45
 last_sp 4
 last_grace 8
-sub_type 1
+subtype 1
 item_level 7
 item_skill 1
 material 16

@@ -11,7 +11,7 @@ allows casting wizardry based spells using mana.
 This skill is auto-used when casting the spell.
 endmsg
 type 43
-sub_type 0
+subtype 0
 face skill.101
 inv_face sk_032.101
 sys_object 1

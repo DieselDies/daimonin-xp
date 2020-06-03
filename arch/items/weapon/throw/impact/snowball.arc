@@ -10,7 +10,7 @@ wc 55
 last_grace 8
 last_sp 7
 type 13
-sub_type 132
+subtype 132
 nrof 1
 animation snow_ball
 anim_speed 5

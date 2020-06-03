@@ -8,7 +8,7 @@ type 5
 last_grace 13
 can_stack 1
 last_sp 7
-sub_type 129
+subtype 129
 material 4
 is_dust 1
 weight 15

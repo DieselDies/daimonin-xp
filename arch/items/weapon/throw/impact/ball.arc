@@ -12,7 +12,7 @@ last_grace 13
 wc 99
 last_sp 7
 type 13
-sub_type 132
+subtype 132
 animation ball
 anim_speed 5
 is_turnable 1

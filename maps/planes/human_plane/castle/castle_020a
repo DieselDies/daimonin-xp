@@ -1949,7 +1949,7 @@ direction 7
 x 14
 y 9
 arch event_obj
-sub_type 10
+subtype 10
 race guildhall/lothar.lua
 end
 end
@@ -1987,7 +1987,7 @@ direction 7
 x 14
 y 12
 arch event_obj
-sub_type 10
+subtype 10
 race guildhall/lothar.lua
 end
 end
@@ -2509,7 +2509,7 @@ title the Gatekeeper
 level 10
 direction 7
 arch event_obj
-sub_type 13
+subtype 13
 race guildhall/lothar.lua
 end
 end
@@ -3061,7 +3061,7 @@ face weapon_smith.141
 animation weapon_smith
 level 12
 arch event_obj
-sub_type 13
+subtype 13
 name lua
 race guildhall/gofannon.lua
 end
@@ -3443,7 +3443,7 @@ race guildhall jail cell 3 door
 wc 4
 grace 1
 arch event_obj
-sub_type 10
+subtype 10
 race guildhall/sahrel_taunt.lua
 end
 end
@@ -3490,7 +3490,7 @@ spell_attack_enemy
 endmsg
 end
 arch event_obj
-sub_type 13
+subtype 13
 race /dmbuster/jailer_talk.lua
 end
 end

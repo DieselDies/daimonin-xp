@@ -21,7 +21,7 @@ known_magical 1
 known_cursed 1
 wc 30
 type 43
-sub_type 0
+subtype 0
 sys_object 1
 last_sp 2
 no_drop 1

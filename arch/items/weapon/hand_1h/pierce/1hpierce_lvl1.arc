@@ -7,7 +7,7 @@ attack_pierce 100
 dam 27
 wc 10
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 520
@@ -23,7 +23,7 @@ attack_pierce 100
 dam 26
 wc 10
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 520
@@ -39,7 +39,7 @@ attack_pierce 100
 dam 25
 wc 10
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 520

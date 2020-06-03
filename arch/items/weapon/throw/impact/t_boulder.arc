@@ -10,7 +10,7 @@ can_stack 1
 wc 45
 last_grace 14
 type 13
-sub_type 132
+subtype 132
 nrof 1
 weight 20000
 value 1

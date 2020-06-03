@@ -12,7 +12,7 @@ Crossbows use bolts as ammunition.
 This skill is auto-used when a crossbow is used.
 endmsg
 type 43
-sub_type 0
+subtype 0
 face skill.101
 inv_face sk_008.101
 # last_grace = action timer adjustment

@@ -198,7 +198,7 @@ x 1
 y 5
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race FindNextObject.lua
 end
 end
@@ -227,7 +227,7 @@ arch trigger_lever
 x 1
 y 8
 arch event_obj
-sub_type 1
+subtype 1
 race PersonalLightTest.lua
 end
 end

@@ -10,7 +10,7 @@ last_heal 20
 dam 60
 wc 16
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075
@@ -29,7 +29,7 @@ last_heal 20
 dam 64
 wc 18
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075
@@ -48,7 +48,7 @@ last_heal 20
 dam 59
 wc 16
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075
@@ -67,7 +67,7 @@ last_heal 20
 dam 61
 wc 17
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075

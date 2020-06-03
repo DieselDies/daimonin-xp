@@ -11,7 +11,7 @@ allows you to read and write the common language.
 This skill is auto-used when you read or write something.
 endmsg
 type 43
-sub_type 2
+subtype 2
 face skill.101
 inv_face sk_013.101
 magic 2

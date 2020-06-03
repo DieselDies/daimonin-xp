@@ -8,7 +8,7 @@ sp -1
 no_teleport 1
 layer 5
 type 66
-sub_type 1
+subtype 1
 no_pick 1
 animation exit
 is_animated 1
@@ -27,7 +27,7 @@ sp -1
 no_teleport 1
 layer 5
 type 66
-sub_type 1
+subtype 1
 no_pick 1
 animation exit_green
 is_animated 1
@@ -46,7 +46,7 @@ sp -1
 no_teleport 1
 layer 5
 type 66
-sub_type 1
+subtype 1
 no_pick 1
 animation exit_wavy
 is_animated 1
@@ -65,7 +65,7 @@ sp -1
 no_teleport 1
 layer 5
 type 66
-sub_type 1
+subtype 1
 no_pick 1
 animation exit_wavy1
 is_animated 1

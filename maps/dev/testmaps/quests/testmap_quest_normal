@@ -526,7 +526,7 @@ y 1
 arch event_obj
 name Lua
 race /dev/testmaps/quests/quest_normal.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1

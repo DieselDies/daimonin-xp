@@ -228,7 +228,7 @@ local function _getstatus(guild, player)
     local status = game.GUILD_NO
 
     if force then
-        status = force.sub_type_1
+        status = force.subtype
     end
 
     return status, force
@@ -666,13 +666,13 @@ function module_guildsJoin(guild, player)
         end
         local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
         if weapon then
-            if weapon.sub_type_1 >= 4 and
-                weapon.sub_type_1 <= 7 then
+            if weapon.subtype >= 4 and
+                weapon.subtype <= 7 then
                 if flags:Check(F_NO_2H) then
                     player:Apply(weapon, game.UNAPPLY_ALWAYS)
                 end
-            elseif weapon.sub_type_1 >= 8 and
-                weapon.sub_type_1 <= 12 then
+            elseif weapon.subtype >= 8 and
+                weapon.subtype <= 12 then
                 if flags:Check(F_NO_POLEARM) then
                     player:Apply(weapon, game.UNAPPLY_ALWAYS)
                 end

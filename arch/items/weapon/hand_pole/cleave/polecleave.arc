@@ -11,7 +11,7 @@ dam 165
 wc 22
 ac 9
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4600
@@ -31,7 +31,7 @@ dam 180
 wc 21
 ac 9
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4600
@@ -51,7 +51,7 @@ dam 175
 wc 22
 ac 8
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4600
@@ -71,7 +71,7 @@ item_skill 4
 wc 22
 ac 7
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4600
@@ -91,7 +91,7 @@ dam 160
 wc 23
 ac 7
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4750
@@ -111,7 +111,7 @@ dam 190
 wc 22
 ac 7
 type 15
-sub_type 11
+subtype 11
 material 18
 material_real 65
 weight 4600

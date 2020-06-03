@@ -1,6 +1,6 @@
 Object tele_rock
 type 66
-sub_type 1
+subtype 1
 layer 5
 name mysterious rock
 face tele_rock.101

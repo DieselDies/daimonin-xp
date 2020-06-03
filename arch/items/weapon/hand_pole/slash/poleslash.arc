@@ -7,7 +7,7 @@ type 15
 item_level 17
 item_skill 4
 last_heal 35
-sub_type 9
+subtype 9
 face fauchard.101
 material 18
 material_real 65
@@ -24,7 +24,7 @@ layer 3
 weapon_speed 5.5
 attack_slash 100
 type 15
-sub_type 9
+subtype 9
 item_level 17
 item_skill 4
 last_heal 35
@@ -47,7 +47,7 @@ item_skill 4
 last_heal 35
 attack_slash 100
 type 15
-sub_type 9
+subtype 9
 face naginata.101
 material 18
 material_real 65
@@ -67,7 +67,7 @@ item_skill 4
 last_heal 35
 attack_slash 100
 type 15
-sub_type 9
+subtype 9
 face zuidao.101
 material 18
 material_real 65
@@ -87,7 +87,7 @@ item_skill 4
 last_heal 35
 attack_slash 100
 type 15
-sub_type 9
+subtype 9
 face zuipudao.101
 material 18
 material_real 65

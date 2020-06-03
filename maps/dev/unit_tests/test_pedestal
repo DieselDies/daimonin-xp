@@ -186,7 +186,7 @@ end
 arch event_obj
 name Lua
 race test_pedestal_move.lua
-sub_type 10
+subtype 10
 end
 end
 arch creator

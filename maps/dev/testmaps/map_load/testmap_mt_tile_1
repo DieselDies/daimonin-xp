@@ -146,7 +146,7 @@ arch monk
 name Map:Load Tester
 type 83
 arch event_obj
-sub_type 13
+subtype 13
 race map_load.lua
 end
 end

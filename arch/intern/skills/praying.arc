@@ -12,7 +12,7 @@ The kind and numbers of prayers depend on the players deity.
 This skill is auto-used when casting the spell.
 endmsg
 type 43
-sub_type 2
+subtype 2
 item_quality 100
 item_condition 100
 nrof 1

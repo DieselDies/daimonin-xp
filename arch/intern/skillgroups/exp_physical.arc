@@ -1,7 +1,7 @@
 Object experience_physical
 name physique
 type 44
-sub_type 3
+subtype 3
 sys_object 1
 item_quality 100
 item_condition 100

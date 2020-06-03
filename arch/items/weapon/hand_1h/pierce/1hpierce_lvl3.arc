@@ -9,7 +9,7 @@ item_skill 4
 dam 32
 wc 13
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 520
@@ -27,7 +27,7 @@ item_skill 4
 dam 31
 wc 14
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075
@@ -45,7 +45,7 @@ item_skill 4
 dam 32
 wc 13
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075
@@ -63,7 +63,7 @@ item_skill 4
 dam 30
 wc 14
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 1075

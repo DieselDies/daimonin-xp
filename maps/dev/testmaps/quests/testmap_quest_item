@@ -532,7 +532,7 @@ y 1
 arch event_obj
 name Lua
 race /dev/testmaps/quests/quest_item.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1
@@ -568,7 +568,7 @@ stand_still 1
 no_attack 1
 arch quest_trigger
 name Dev Item Test Quest
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -594,7 +594,7 @@ It can be used to give advises or something.
 To show how it works, only this trigger has a
 msg, but not the one in the mob.
 endmsg
-sub_type 3
+subtype 3
 last_heal 1
 end
 arch quest_trigger
@@ -606,7 +606,7 @@ It can be used to give advises or something.
 To show how it works, only this trigger has a
 msg, but not the one in the mob.
 endmsg
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -631,7 +631,7 @@ It can be used to give advises or something.
 To show how it works, only this trigger has a
 msg, but not the one in the mob.
 endmsg
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -656,7 +656,7 @@ It can be used to give advises or something.
 To show how it works, only this trigger has a
 msg, but not the one in the mob.
 endmsg
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -848,7 +848,7 @@ y 1
 arch event_obj
 name Lua
 race /dev/testmaps/quests/quest_item_multi.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1
@@ -1079,7 +1079,7 @@ x 12
 y 1
 arch quest_trigger
 name Dev Item Select Test Quest
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -1166,7 +1166,7 @@ x 13
 y 1
 arch event_obj
 race /dev/testmaps/quests/quest_item_select.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1

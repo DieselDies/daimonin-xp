@@ -1,6 +1,6 @@
 Object magic_mouth
 type 98
-sub_type 1
+subtype 1
 layer 0
 sys_object 1
 name magic mouth

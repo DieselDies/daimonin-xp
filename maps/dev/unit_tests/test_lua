@@ -20,7 +20,7 @@ name waypoint
 end
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_lua_waypoint.lua
 end
 end
@@ -35,7 +35,7 @@ arch beacon
 name yield_sign
 end
 arch event_obj
-sub_type 1
+subtype 1
 race test_lua_yield.lua
 end
 end
@@ -58,7 +58,7 @@ x 8
 y 1
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race test_lua_strings.lua
 end
 arch beacon

@@ -349,7 +349,7 @@ level 91
 direction 2
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race jahrlen.lua
 end
 end
@@ -530,7 +530,7 @@ is_female 1
 direction 3
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race chereth.lua
 end
 end
@@ -622,7 +622,7 @@ level 5
 wis 3
 arch quest_trigger
 name Rusty Rod Retrieval
-sub_type 3
+subtype 3
 last_heal 1
 end
 end

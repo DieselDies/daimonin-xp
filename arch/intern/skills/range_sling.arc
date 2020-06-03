@@ -17,7 +17,7 @@ inv_face sk_009.101
 # last_grace = action timer adjustment
 last_grace 0
 wc 0
-sub_type 0
+subtype 0
 sys_object 1
 no_drop 1
 item_quality 100

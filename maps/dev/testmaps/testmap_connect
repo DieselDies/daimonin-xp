@@ -2107,9 +2107,9 @@ x 17
 y 14
 end
 arch connection_sensor
-sub_type 0
+subtype 0
 connected 300,301,302
-sub_type 0
+subtype 0
 last_grace 302
 x 17
 y 14
@@ -2336,9 +2336,9 @@ x 19
 y 14
 end
 arch connection_sensor
-sub_type 2
+subtype 2
 connected 320,321,322
-sub_type 2
+subtype 2
 last_grace 322
 x 19
 y 14
@@ -2449,9 +2449,9 @@ x 20
 y 14
 end
 arch connection_sensor
-sub_type 3
+subtype 3
 connected 330,331,332
-sub_type 3
+subtype 3
 last_grace 332
 x 20
 y 14

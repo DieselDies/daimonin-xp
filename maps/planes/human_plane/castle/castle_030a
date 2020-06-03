@@ -649,11 +649,11 @@ level 8
 surrendered 1
 stand_still 1
 arch event_obj
-sub_type 6
+subtype 6
 race guildhall/frahak_spits.lua
 end
 arch event_obj
-sub_type 13
+subtype 13
 race guildhall/frahak.lua
 end
 end
@@ -1940,7 +1940,7 @@ title of the Mercenary Guild
 level 100
 arch event_obj
 name lua
-sub_type 13
+subtype 13
 race guildhall/cashin.lua
 end
 end
@@ -2609,7 +2609,7 @@ type 83
 level 15
 arch event_obj
 name lua
-sub_type 13
+subtype 13
 race guildhall/fanrir.lua
 end
 end
@@ -3188,7 +3188,7 @@ sp 8
 x 18
 y 8
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3202,7 +3202,7 @@ no_pass 0
 x 18
 y 9
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3239,7 +3239,7 @@ no_pass 0
 x 18
 y 13
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3252,7 +3252,7 @@ no_pass 0
 x 18
 y 14
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3443,7 +3443,7 @@ no_pass 0
 x 19
 y 9
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3626,7 +3626,7 @@ no_pass 0
 x 20
 y 13
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3778,7 +3778,7 @@ no_pass 0
 x 21
 y 13
 arch event_obj
-sub_type 12
+subtype 12
 race guildhall/boxes_examine.lua
 end
 end
@@ -3993,7 +3993,7 @@ bow_attack_enemy
 endmsg
 end
 arch event_obj
-sub_type 13
+subtype 13
 race guildhall/gaffrey.lua
 end
 end

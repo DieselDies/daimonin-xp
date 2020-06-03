@@ -6,7 +6,7 @@ nrof 1
 identified 1
 known_magical 1
 known_cursed 1
-sub_type 1
+subtype 1
 sys_object 1
 last_eat 3
 last_sp 0

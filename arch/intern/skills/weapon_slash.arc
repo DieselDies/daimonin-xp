@@ -12,7 +12,7 @@ Weapons of this type doing 'slash damage'.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43
-sub_type 0
+subtype 0
 face skill.101
 inv_face sk_027.101
 sys_object 1

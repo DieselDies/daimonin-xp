@@ -14,7 +14,7 @@ local guild_stat = game.GUILD_NO
 local guild_force = nil
 guild_force = pl:GetGuild(guild_tag)
 if guild_force ~= nil then
-    guild_stat = guild_force.sub_type_1
+    guild_stat = guild_force.subtype
 end
 
 -- Archery skill checks

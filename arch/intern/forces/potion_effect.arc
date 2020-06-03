@@ -1,7 +1,7 @@
 Object potion_effect
 name potion effect
 type 114
-sub_type 11
+subtype 11
 face force.101
 identified 1
 speed 0.002

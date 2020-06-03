@@ -10,7 +10,7 @@ animation sstone
 anim_speed 10
 is_turnable 1
 type 13
-sub_type 3
+subtype 3
 nrof 1
 weight 12
 value 1
@@ -31,7 +31,7 @@ animation sstone_wintersevent
 anim_speed 10
 is_turnable 1
 type 13
-sub_type 3
+subtype 3
 nrof 1
 weight 12
 value 1

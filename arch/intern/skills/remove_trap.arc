@@ -12,7 +12,7 @@ The success of removal depends on the skill level and the trap level.
 If the level of the trap is to high the trap can backfire.
 endmsg
 type 43
-sub_type 1
+subtype 1
 face skill.101
 inv_face sk_003.101
 item_quality 100

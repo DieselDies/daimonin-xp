@@ -10,7 +10,7 @@ dam 50
 can_stack 1
 wc 35
 type 13
-sub_type 132
+subtype 132
 nrof 1
 weight 120000
 animation snow_ball2

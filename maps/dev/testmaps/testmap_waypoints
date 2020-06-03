@@ -479,7 +479,7 @@ wc 3
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 end
@@ -549,7 +549,7 @@ sp 9
 grace 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race /dev/testmaps/waypoint.lua
 end
 end
@@ -561,7 +561,7 @@ sp 9
 wc 5
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race /dev/testmaps/waypoint.lua
 end
 end
@@ -572,7 +572,7 @@ sp 3
 hp 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race /dev/testmaps/waypoint.lua
 end
 end
@@ -584,7 +584,7 @@ sp 3
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race waypoint_activate.lua
 end
 end
@@ -721,7 +721,7 @@ sp 3
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race waypoint_activate.lua
 end
 end
@@ -1067,7 +1067,7 @@ sp 1
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 end
@@ -1460,7 +1460,7 @@ race testmap_dogbeacon_2
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 arch ai_generic
@@ -1621,7 +1621,7 @@ wc 3
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 end
@@ -1799,7 +1799,7 @@ wc 10
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 arch waypoint
@@ -2840,7 +2840,7 @@ sp 5
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/waypoint_activate.lua
 end
 end

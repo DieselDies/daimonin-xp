@@ -195,7 +195,7 @@ arch empty_ai
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/ai_aimod.lua
 end
 end
@@ -856,12 +856,12 @@ x 7
 y 2
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/ai_ogrescript.lua
 end
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race /dev/testmaps/ai_trigger.lua
 end
 end

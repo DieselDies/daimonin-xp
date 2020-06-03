@@ -39,7 +39,7 @@ last_sp 7
 can_stack 1
 nrof 1
 type 13
-sub_type 129
+subtype 129
 is_thrown 1
 value 2
 end

@@ -2,7 +2,7 @@ Object door_bar1
 name bar
 layer 5
 type 20
-sub_type 1
+subtype 1
 door_closed 1
 sp 5
 pass_thru 1

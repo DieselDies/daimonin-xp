@@ -24,7 +24,7 @@ name large candle
 face large_candle_b.100
 other_arch large_candle_c
 type 74
-sub_type 2
+subtype 2
 layer 3
 no_pick 1
 animation large_candle_b
@@ -46,7 +46,7 @@ name large candle
 face large_candle_c.100
 other_arch large_candle_burnt
 type 74
-sub_type 2
+subtype 2
 layer 3
 no_pick 1
 animation large_candle_c
@@ -67,7 +67,7 @@ Object large_candle_burnt
 name burnt large candle
 face large_candle_burnt.101
 type 74
-sub_type 2
+subtype 2
 layer 3
 no_pick 1
 weight 1000

@@ -11,7 +11,7 @@ allows the use of basic magic items like wands and rods.
 This skill is auto-used when applying the item.
 endmsg
 type 43
-sub_type 0
+subtype 0
 item_quality 100
 item_condition 100
 nrof 1

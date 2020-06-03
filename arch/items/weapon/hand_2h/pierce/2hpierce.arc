@@ -7,7 +7,7 @@ type 15
 item_level 15
 item_skill 4
 last_heal 40
-sub_type 6
+subtype 6
 face dory.101
 material 18
 material_real 65
@@ -26,7 +26,7 @@ type 15
 item_level 15
 item_skill 4
 last_heal 40
-sub_type 6
+subtype 6
 face forc.101
 material 18
 material_real 65
@@ -45,7 +45,7 @@ type 15
 item_level 15
 item_skill 4
 last_heal 40
-sub_type 6
+subtype 6
 face forc_military.101
 material 18
 material_real 65
@@ -64,7 +64,7 @@ type 15
 item_level 15
 item_skill 4
 last_heal 40
-sub_type 6
+subtype 6
 face spear.101
 material 18
 material_real 65
@@ -83,7 +83,7 @@ item_level 15
 item_skill 4
 last_heal 40
 type 15
-sub_type 6
+subtype 6
 face trident.101
 material 2
 material_real 65
@@ -102,7 +102,7 @@ type 15
 item_level 15
 item_skill 4
 last_heal 40
-sub_type 6
+subtype 6
 face xuqiang.101
 material 18
 material_real 65

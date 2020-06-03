@@ -11,7 +11,7 @@ last_grace 10
 last_sp 7
 nrof 1
 type 13
-sub_type 131
+subtype 131
 animation t_axe
 anim_speed 5
 is_turnable 1

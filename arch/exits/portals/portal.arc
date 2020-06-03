@@ -1,6 +1,6 @@
 Object portal_big
 type 66
-sub_type 1
+subtype 1
 layer 5
 name big blue portal
 face portal_big.101
@@ -16,7 +16,7 @@ fly_on 1
 end
 Object portal_azure
 type 66
-sub_type 1
+subtype 1
 layer 5
 name big azure portal
 face portal_azure.101
@@ -32,7 +32,7 @@ fly_on 1
 end
 Object portal_red
 type 66
-sub_type 1
+subtype 1
 layer 5
 name big red portal
 face portal_red.101
@@ -48,7 +48,7 @@ fly_on 1
 end
 Object portal_yellow
 type 66
-sub_type 1
+subtype 1
 layer 5
 name big yellow portal
 face portal_yellow.101

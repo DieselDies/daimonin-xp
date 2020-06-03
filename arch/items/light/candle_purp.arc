@@ -24,7 +24,7 @@ layer 3
 face candle_purp_burnt.101
 can_stack 1
 type 74
-sub_type 2
+subtype 2
 material 144
 weight 425
 nrof 1

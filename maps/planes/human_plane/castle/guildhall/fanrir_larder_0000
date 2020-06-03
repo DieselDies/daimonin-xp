@@ -285,13 +285,13 @@ cha 1000000
 dam 15
 attack_impact 80
 arch event_obj
-sub_type 10
+subtype 10
 race lunch_trap.lua
 end
 end
 arch quest_trigger
 name Find Fanrir's Lunch
-sub_type 3
+subtype 3
 last_heal 1
 one_drop 0
 end

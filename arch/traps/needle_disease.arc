@@ -1,7 +1,7 @@
 Object trap_diseased_needle
 name diseased parts
 type 154
-sub_type 128
+subtype 128
 face needle.101
 randomitems traps_needle_diseases
 hp 1

@@ -121,14 +121,14 @@ function QuestManager:GetStatus()
             ---------
             -- For normal quests check generic quest status.
             ---------
-            if qm.trigger.sub_type_1 == game.QUEST_NORMAL then
+            if qm.trigger.subtype == game.QUEST_NORMAL then
                 if qm.trigger.state ~= qm.trigger.magic then
                     return game.QSTAT_ACTIVE
                 end
             ---------
             -- For kill quests check that all kills are done.
             ---------
-            elseif qm.trigger.sub_type_1 == game.QUEST_KILL then
+            elseif qm.trigger.subtype == game.QUEST_KILL then
                 for obj in obj_inventory(qm.trigger) do
                     if obj.last_sp > obj.level then
                         return game.QSTAT_ACTIVE
@@ -137,7 +137,7 @@ function QuestManager:GetStatus()
             ---------
             -- For killitem quests check that all killitems are collected.
             ---------
-            elseif qm.trigger.sub_type_1 == game.QUEST_KILLITEM then
+            elseif qm.trigger.subtype == game.QUEST_KILLITEM then
                 for obj in obj_inventory(qm.trigger) do
                     if obj.inventory and
                        obj.inventory.quantity > obj:NrofQuestItem() then
@@ -147,7 +147,7 @@ function QuestManager:GetStatus()
             ---------
             -- For item quests check that the quested item is retrieved.
             ---------
-            else -- if qm.trigger.sub_type_1 == game.QUEST_ITEM then
+            else -- if qm.trigger.subtype == game.QUEST_ITEM then
                 for obj in obj_inventory(qm.trigger) do
                     if obj.quantity > obj:NrofQuestItem() then
                         return game.QSTAT_ACTIVE
@@ -324,14 +324,14 @@ function QuestManager:AddItemList(ib)
     ---------
     -- For normal quests just report if it is complete or not.
     ---------
-    if self.trigger.sub_type_1 == game.QUEST_NORMAL then
+    if self.trigger.subtype == game.QUEST_NORMAL then
         if self.trigger.state ~= self.trigger.magic then
             flag = false
         end
     ---------
     -- For kill quests report the kills killed/kills required.
     ---------
-    elseif self.trigger.sub_type_1 == game.QUEST_KILL then
+    elseif self.trigger.subtype == game.QUEST_KILL then
         for obj in obj_inventory(self.trigger) do
             if obj.type ~= game.TYPE_QUEST_UPDATE then
                 if obj.last_sp > obj.level then
@@ -347,7 +347,7 @@ function QuestManager:AddItemList(ib)
     ---------
     -- For killitem quests report the killitems retrieved/killitems required.
     ---------
-    elseif self.trigger.sub_type_1 == game.QUEST_KILLITEM then
+    elseif self.trigger.subtype == game.QUEST_KILLITEM then
         for obj in obj_inventory(self.trigger) do
             local quantity = obj:NrofQuestItem()
 
@@ -368,7 +368,7 @@ function QuestManager:AddItemList(ib)
     ---------
     -- For item quests report the items retrieved/items required.
     ---------
-    else -- if self.trigger.sub_type_1 == game.QUEST_ITEM then
+    else -- if self.trigger.subtype == game.QUEST_ITEM then
         for obj in obj_inventory(self.trigger) do
             local quantity = obj:NrofQuestItem()
 
@@ -456,11 +456,11 @@ end
 function QuestManager:RemoveQuestItems()
     assert(self.trigger, "Quest not registered!")
 
-    if self.trigger.sub_type_1 == game.QUEST_KILLITEM then
+    if self.trigger.subtype == game.QUEST_KILLITEM then
         for obj in obj_inventory(self.trigger) do
             obj:RemoveQuestItem()
         end
-    elseif self.trigger.sub_type_1 == game.QUEST_ITEM then
+    elseif self.trigger.subtype == game.QUEST_ITEM then
         self.trigger:RemoveQuestItem()
     end
 end

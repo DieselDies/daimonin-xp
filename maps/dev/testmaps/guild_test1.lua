@@ -14,7 +14,7 @@ local q_mgr_1   = QuestManager(pl,"guild test quest1")
 local function setGuild()
     guild_force = pl:GetGuild(guild_tag)
     if guild_force ~= nil then
-        guild_stat = guild_force.sub_type_1
+        guild_stat = guild_force.subtype
     end
 end
 

@@ -326,7 +326,7 @@ x 3
 y 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying visible, no connection
 end
@@ -362,7 +362,7 @@ x 3
 y 9
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying sys object, no connection
 end
@@ -948,7 +948,7 @@ x 9
 y 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying visible, connection = 1
 end
@@ -985,7 +985,7 @@ x 9
 y 9
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying sys_object, connection = 2
 end
@@ -1552,7 +1552,7 @@ x 15
 y 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying linked, connection = 3, no target (#1)
 end
@@ -1587,7 +1587,7 @@ x 15
 y 9
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying linked, connection = 4, with target (#1)
 end
@@ -1769,7 +1769,7 @@ x 17
 y 3
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying linked, connection = 3, no target (#2)
 end
@@ -1804,7 +1804,7 @@ x 17
 y 9
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race test_pedestals.lua
 slaying linked, connection = 4, with target (#2)
 end

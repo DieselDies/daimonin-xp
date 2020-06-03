@@ -4,7 +4,7 @@
 <ignore_list name="system_object">
 <attribute arch="value" />
 <attribute arch="nrof" />
-<attribute arch="sub_type" />
+<attribute arch="subtype" />
 <attribute arch="weight" />
 <attribute arch="material" />
 <attribute arch="material_real" />

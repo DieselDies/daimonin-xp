@@ -1,7 +1,7 @@
 Object experience_wis
 name wisdom
 type 44
-sub_type 5
+subtype 5
 item_quality 100
 item_condition 100
 nrof 1

@@ -9,7 +9,7 @@ type 5
 last_grace 13
 can_stack 1
 last_sp 7
-sub_type 128
+subtype 128
 is_thrown 1
 material 512
 weight 200

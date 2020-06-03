@@ -1844,7 +1844,7 @@ x 12
 y 2
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race scripts/portal_demon_plane.lua
 end
 end
@@ -1882,7 +1882,7 @@ title (Priest of the Tabernacle)
 level 50
 arch event_obj
 name lua
-sub_type 13
+subtype 13
 race scripts/church_stonehaven.lua
 end
 end

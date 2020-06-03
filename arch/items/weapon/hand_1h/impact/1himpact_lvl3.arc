@@ -9,7 +9,7 @@ item_skill 4
 dam 37
 wc 12
 type 15
-sub_type 0
+subtype 0
 material 16
 material_real 258
 weight 3000
@@ -27,7 +27,7 @@ item_skill 4
 dam 34
 wc 13
 type 15
-sub_type 0
+subtype 0
 material 16
 material_real 258
 weight 3000
@@ -45,7 +45,7 @@ item_skill 4
 dam 39
 wc 12
 type 15
-sub_type 0
+subtype 0
 material 16
 material_real 258
 weight 3000
@@ -63,7 +63,7 @@ item_skill 4
 dam 35
 wc 14
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -81,7 +81,7 @@ item_skill 4
 dam 35
 wc 13
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -99,7 +99,7 @@ item_skill 4
 dam 34
 wc 13
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -117,7 +117,7 @@ item_skill 4
 dam 37
 wc 14
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -135,7 +135,7 @@ item_skill 4
 dam 38
 wc 14
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -153,7 +153,7 @@ item_skill 4
 dam 38
 wc 14
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 65
 weight 1900
@@ -171,7 +171,7 @@ item_skill 4
 dam 33
 wc 12
 type 15
-sub_type 0
+subtype 0
 material 18
 material_real 258
 weight 1900

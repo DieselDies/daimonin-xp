@@ -1336,7 +1336,7 @@ direction 3
 face weapon_smith.141
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race /scripts/smith.lua
 end
 end
@@ -1823,7 +1823,7 @@ item_race 0
 item_level 5
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race scripts/taleus.lua
 end
 arch waypoint
@@ -3056,7 +3056,7 @@ item_race 9
 item_level 1
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race /scripts/tavern.lua
 end
 end
@@ -4166,7 +4166,7 @@ type 83
 level 6
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race scripts/lost_booze.lua
 end
 end

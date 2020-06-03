@@ -10,7 +10,7 @@ wc 40
 last_sp 7
 can_stack 1
 type 13
-sub_type 132
+subtype 132
 nrof 1
 animation t_rock
 anim_speed 5

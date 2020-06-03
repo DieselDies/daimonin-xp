@@ -11,7 +11,7 @@ allows the use of two-hand weapons.
 This skill is auto-used from other skills.
 endmsg
 type 43
-sub_type 2
+subtype 2
 face skill.101
 inv_face sk_030.101
 sys_object 1

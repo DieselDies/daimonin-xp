@@ -10,7 +10,7 @@ msg
 is a skill.
 endmsg
 type 43
-sub_type 1
+subtype 1
 face skill.101
 item_quality 100
 item_condition 100

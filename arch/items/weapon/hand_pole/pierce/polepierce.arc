@@ -7,7 +7,7 @@ type 15
 item_level 17
 item_skill 4
 last_heal 35
-sub_type 10
+subtype 10
 face bill_guisarme.101
 material 18
 material_real 65
@@ -27,7 +27,7 @@ type 15
 item_level 17
 item_skill 4
 last_heal 35
-sub_type 10
+subtype 10
 face guisarme.101
 material 18
 material_real 65
@@ -47,7 +47,7 @@ type 15
 item_level 17
 item_skill 4
 last_heal 35
-sub_type 10
+subtype 10
 face partisan.101
 material 18
 material_real 65
@@ -67,7 +67,7 @@ item_level 17
 item_skill 4
 last_heal 35
 type 15
-sub_type 10
+subtype 10
 face pike.101
 material 18
 material_real 65
@@ -87,7 +87,7 @@ item_skill 4
 last_heal 35
 attack_pierce 100
 type 15
-sub_type 10
+subtype 10
 face ranseur.101
 material 18
 material_real 65

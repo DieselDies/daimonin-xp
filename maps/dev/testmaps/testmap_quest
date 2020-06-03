@@ -179,7 +179,7 @@ x 1
 y 8
 arch quest_trigger
 name guild test quest1
-sub_type 3
+subtype 3
 last_heal 1
 end
 end
@@ -197,7 +197,7 @@ y 9
 arch event_obj
 name Lua
 race /dev/testmaps/guild_test1.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1
@@ -236,7 +236,7 @@ y 13
 arch event_obj
 name Lua
 race /dev/testmaps/guild_test_special1.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1
@@ -253,7 +253,7 @@ y 14
 arch event_obj
 name Lua
 race /dev/testmaps/guild_test_special2.lua
-sub_type 13
+subtype 13
 end
 end
 arch floor_ostone1

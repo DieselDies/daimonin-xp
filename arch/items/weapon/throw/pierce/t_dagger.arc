@@ -11,7 +11,7 @@ last_grace 10
 last_sp 7
 nrof 1
 type 13
-sub_type 130
+subtype 130
 animation t_dagger
 anim_speed 5
 is_turnable 1

@@ -193,7 +193,7 @@ x 1
 y 5
 arch event_obj
 name Lua
-sub_type 12
+subtype 12
 race /dev/testmaps/Event_Examine.lua
 end
 end
@@ -211,7 +211,7 @@ x 1
 y 6
 arch event_obj
 name Lua
-sub_type 12
+subtype 12
 race /dev/testmaps/Event_Examine.lua
 end
 end
@@ -232,7 +232,7 @@ x 1
 y 8
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/LuaTest.lua
 end
 end
@@ -250,7 +250,7 @@ x 1
 y 10
 arch event_obj
 name Lua
-sub_type 5
+subtype 5
 race /dev/testmaps/Event_Pickup.lua
 slaying override
 end
@@ -264,7 +264,7 @@ x 1
 y 11
 arch event_obj
 name Lua
-sub_type 5
+subtype 5
 race /dev/testmaps/Event_Pickup.lua
 end
 end
@@ -278,7 +278,7 @@ x 1
 y 12
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race /dev/testmaps/Event_Apply.lua
 slaying override
 end
@@ -292,7 +292,7 @@ x 1
 y 13
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race /dev/testmaps/Event_Apply.lua
 end
 end
@@ -309,13 +309,13 @@ x 1
 y 15
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/Event_Talk_Say.lua
 slaying SAY
 end
 arch event_obj
 name Lua
-sub_type 13
+subtype 13
 race /dev/testmaps/Event_Talk_Say.lua
 slaying TALK
 end
@@ -339,7 +339,7 @@ x 1
 y 18
 arch event_obj
 name lua
-sub_type 10
+subtype 10
 race /dev/testmaps/Event_Trigger.lua
 end
 end
@@ -473,7 +473,7 @@ x 2
 y 17
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race /dev/testmaps/Trigger_Connection.lua
 end
 end
@@ -487,7 +487,7 @@ x 2
 y 18
 arch event_obj
 name lua
-sub_type 1
+subtype 1
 race /dev/testmaps/Event_Apply.lua
 end
 arch beacon
@@ -614,7 +614,7 @@ x 3
 y 20
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race PedestalScript.lua
 end
 end
@@ -768,7 +768,7 @@ no_attack 1
 unaggressive 0
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/LuaTest.lua
 end
 end
@@ -794,7 +794,7 @@ stand_still 1
 direction 7
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/DrowScript.lua
 end
 end
@@ -870,7 +870,7 @@ x 5
 y 20
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race PedestalScript.lua
 end
 end
@@ -1094,7 +1094,7 @@ x 7
 y 20
 arch event_obj
 name Lua
-sub_type 10
+subtype 10
 race ExitScript.lua
 end
 end
@@ -1145,7 +1145,7 @@ stand_still 1
 direction 7
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race /dev/testmaps/lost_soul.lua
 end
 arch beacon
@@ -1567,7 +1567,7 @@ name Pull me to test GameObject_eq
 x 12
 y 2
 arch event_obj
-sub_type 1
+subtype 1
 race GameObject_eq.lua
 end
 end
@@ -1580,7 +1580,7 @@ name Pull me to test Map_eq
 x 12
 y 3
 arch event_obj
-sub_type 1
+subtype 1
 race Map_eq.lua
 end
 end
@@ -2126,7 +2126,7 @@ end
 end
 arch event_obj
 name Lua
-sub_type 1
+subtype 1
 race separate_jellies.lua
 end
 end

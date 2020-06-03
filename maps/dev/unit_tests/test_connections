@@ -23,25 +23,25 @@ y 5
 end
 arch connection_sensor
 name Connection sensor (NAND)
-sub_type 0
+subtype 0
 connected 10,20
-sub_type 0
+subtype 0
 last_grace 20
 y 7
 end
 arch connection_sensor
 name Connection sensor (OR)
-sub_type 2
+subtype 2
 connected 10,40
-sub_type 2
+subtype 2
 last_grace 40
 y 9
 end
 arch connection_sensor
 name Connection sensor (XOR)
-sub_type 3
+subtype 3
 connected 10,50
-sub_type 3
+subtype 3
 last_grace 50
 y 11
 end

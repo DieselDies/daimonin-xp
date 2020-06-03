@@ -12,7 +12,7 @@ Weapons of this type doing 'pierce damage'.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43
-sub_type 0
+subtype 0
 sys_object 1
 face skill.101
 inv_face sk_029.101

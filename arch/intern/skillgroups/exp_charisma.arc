@@ -1,7 +1,7 @@
 Object experience_charisma
 name personality
 type 44
-sub_type 1
+subtype 1
 sys_object 1
 item_quality 100
 item_condition 100

@@ -367,7 +367,7 @@ With its dying gasp, the Ant Scout Leader belches Cashin's helm from between its
 
 You retrieve the item and wipe off the ant-goo.
 endmsg
-sub_type 3
+subtype 3
 end
 end
 end

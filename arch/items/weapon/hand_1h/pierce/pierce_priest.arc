@@ -14,7 +14,7 @@ face pierce_priest.101
 weapon_speed 1.9
 is_magical 1
 type 15
-sub_type 2
+subtype 2
 material 2
 material_real 65
 weight 520

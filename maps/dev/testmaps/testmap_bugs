@@ -274,7 +274,7 @@ name Cube's Loot
 end
 arch event_obj
 name Lua
-sub_type 6
+subtype 6
 race GelantinousCubeScript.lua
 end
 end

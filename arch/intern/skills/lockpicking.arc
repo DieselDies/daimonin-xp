@@ -11,7 +11,7 @@ is a skill.
 endmsg
 type 43
 face skill.101
-sub_type 1
+subtype 1
 item_quality 100
 item_condition 100
 nrof 1

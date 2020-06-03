@@ -1,7 +1,7 @@
 Object experience_power
 name magic
 type 44
-sub_type 4
+subtype 4
 face exp.101
 item_quality 100
 item_condition 100

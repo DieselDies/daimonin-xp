@@ -5,7 +5,7 @@ player_only 1
 hp -1
 sp -1
 type 66
-sub_type 1
+subtype 1
 animation star_davidt
 is_animated 1
 anim_speed 4
