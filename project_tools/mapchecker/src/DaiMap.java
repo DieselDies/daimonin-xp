@@ -233,7 +233,7 @@ public class DaiMap
                 dstX = Integer.parseInt(line.substring(3));
             else if (line.startsWith("sp "))
                 dstY = Integer.parseInt(line.substring(3));
-            else if (line.startsWith("sub_type "))
+            else if (line.startsWith("subtype "))
                 subType = Integer.parseInt(line.substring(9));
             else if (line.startsWith("slaying ") && (curArchType != ArchType.EVENT))
             {
