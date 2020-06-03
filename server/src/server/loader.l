@@ -1285,7 +1285,7 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     strcat(buf,buf2);
   }
   if(op->subtype!=op2->subtype) {
-    sprintf(buf2,"sub_type %d\n",op->subtype);
+    sprintf(buf2,"subtype %d\n",op->subtype);
     strcat(buf,buf2);
   }
   if(op->terrain_flag!=op2->terrain_flag) {
