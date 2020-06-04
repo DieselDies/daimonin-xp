@@ -703,9 +703,17 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 
 
     dirty_jump:
+    /* FIXME: Really it's way too late to worry now...
+     *
+     * -- Smacky 20200604 */
     /* a last sanity check: are caster and target *really* valid? */
-    if (!OBJECT_INPLAY(caster) || !OBJECT_INPLAY(target))
+    if ((caster &&
+         !OBJECT_INPLAY(caster)) ||
+        (target &&
+         !OBJECT_INPLAY(target)))
+    {
         return 0;
+    }
 
     if (op == caster) // means cast spell/prayer not wand, etc.
     {
