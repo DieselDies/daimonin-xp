@@ -1995,22 +1995,22 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
     {
         if (tmp != what &&
-            QUERY_FLAG(tmp, FLAG_APPLIED) &&
-            (tmp->type == what->type ||
-             (sameslot &&
-              (tmp->type == HORN ||
-               tmp->type == ROD ||
-               tmp->type == WAND ||
-               tmp->type == BOW ||
-               (tmp->type == ARROW &&
-                tmp->subtype > 127)))))
+            QUERY_FLAG(tmp, FLAG_APPLIED))
         {
             if (tmp->type == RING &&
                 rings < 2)
             {
                 rings++;
             }
-            else if (apply_equipment(who, tmp, AP_UNAPPLY))
+            else if (((sameslot == 1 &&
+                  (tmp->type == HORN ||
+                   tmp->type == ROD ||
+                   tmp->type == WAND ||
+                   tmp->type == BOW ||
+                   (tmp->type == ARROW &&
+                    what->subtype > 127))) ||
+                  tmp->type == what->type) &&
+                apply_equipment(who, tmp, AP_UNAPPLY) != 0)
             {
                 return 1;
             }
