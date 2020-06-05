@@ -73,7 +73,6 @@ extern char            *describe_item(const object_t *const op);
 extern int              need_identify(const object_t *const op);
 extern void             identify(object_t *op);
 extern void             set_traped_flag(object_t *op);
-extern int              check_magical_container(const object_t *op, const object_t *env);
 /* links.c */
 /* living.c */
 /* loader.c */

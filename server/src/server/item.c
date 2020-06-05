@@ -783,29 +783,6 @@ void set_traped_flag(object_t *op)
 #endif
 }
 
-/* We don't want allow to put a magical container inside another
- * magical container. This function returns 0 when op can be
- * put in env of 1 when both are magical.
- */
-int check_magical_container(const object_t *op, const object_t *env)
-{
-    /* is op a magical container? */
-    if(!op || op->type != CONTAINER || op->weapon_speed == 1.0f)
-    {
-        return 0;
-    }
-
-    for(;env;env = env->env)
-    {
-        if (env->type == CONTAINER && env->weapon_speed != 1.0f)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
 /* pick_up() is called when who attempts to pick up nrof * what. If where is
  * non-NULL it is a container into which what will be put (pick up to
  * container) otherwise what is moved into who's inv (pick up to inventory).
