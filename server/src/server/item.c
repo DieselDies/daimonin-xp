@@ -1195,28 +1195,33 @@ static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 n
         weight = (sint32)(WEIGHT_OVERALL(what));
         what->nrof = tmp_nrof;
 
-        /* Containers can't be put in other containers. */
-        if (what->type == CONTAINER)
+        /* Apart from corpses, certain types of object can not be put in
+         * containers. */
+        if ((where->subtype & 1) != SUBTYPE_CONTAINER_CORPSE)
         {
-            if (pl)
+            /* Containers can't be put in other containers. As per #00099 from
+             * Shroud, corpses are an exception to this. */
+            if (what->type == CONTAINER)
             {
-                ndi(NDI_UNIQUE, 0, who, "Containers can't be put in other containers!");
-            }
+                if (pl)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "Containers can't be put in other containers!");
+                }
 
-            return NULL;
-        }
-        /* where may be a container which cannot hold what. */
-        else if ((where->subtype & 1) != SUBTYPE_CONTAINER_CORPSE &&
-                 where->race &&
-                 where->race != what->race)
-        {
-            if (pl)
+                return NULL;
+            }
+            /* where may be a container which cannot hold what. */
+            else if (where->race &&
+                     where->race != what->race)
             {
-                ndi(NDI_UNIQUE, 0, who, "Only %s can be put into %s!",
-                    where->race, query_name(where, who, ARTICLE_DEFINITE, 0));
-            }
+                if (pl)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "Only ~%s~ can be put into %s!",
+                        where->race, query_name(where, who, ARTICLE_DEFINITE, 0));
+                }
 
-            return NULL;
+                return NULL;
+            }
         }
 
         /* Check that where has enough space for what. */
