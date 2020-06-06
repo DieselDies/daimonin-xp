@@ -356,7 +356,6 @@ uint8                       shop_pay_amount(sint64 amount, object_t *op);
 uint8                       shop_checkout(object_t *op, object_t *this);
 void                        shop_return_unpaid(object_t *who, msp_t *msp);
 int                         get_money_from_string(char *text, struct moneyblock_t *money);
-int                         query_money_type(object_t *op, int value);
 int                         enumerate_coins(sint64 value, struct moneyblock_t *money);
 object_t                     *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
 /* skills.c */

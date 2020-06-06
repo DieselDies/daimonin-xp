@@ -359,7 +359,6 @@ struct plugin_hooklist
     /* Q */
     sint64 (*query_cost)(object_t *, object_t *, int);
     sint64 (*query_money)(object_t *, moneyblock_t *);
-    int (*query_money_type)(object_t *, int);
     char *(*query_name)(object_t *, object_t *, uint32, uint8);
     int (*quest_count_pending)(const object_t *);
     object_t *(*quest_find_name)(const object_t *, const char *);

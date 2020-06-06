@@ -143,7 +143,6 @@ struct plugin_hooklist  hooklist    =
     /* Q */
     query_cost,
     query_money,
-    query_money_type,
     query_name,
     quest_count_pending,
     quest_find_name,

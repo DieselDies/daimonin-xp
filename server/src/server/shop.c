@@ -523,25 +523,6 @@ int get_money_from_string(char *string, struct moneyblock_t *money)
     return money->mode;
 }
 
-int query_money_type(object_t *op, int value)
-{
-    object_t *tmp,
-           *next;
-    sint64  total = 0;
-
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-    {
-        if (tmp->type == MONEY && tmp->value == value)
-            total += tmp->nrof;
-        else if (tmp->type == CONTAINER && !tmp->slaying)
-            total += query_money_type(tmp, value);
-
-        if(total >= (sint64) value)
-            break;
-    }
-    return (int) total;
-}
-
 /* A simple function to calculate the optimum number of coins of each
  * denomination for a given value. */
 int enumerate_coins(sint64 value, struct moneyblock_t *money)
