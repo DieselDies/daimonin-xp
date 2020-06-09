@@ -1040,6 +1040,12 @@ static object_t *CanReach(object_t *who, object_t *what)
 {
     object_t *this;
 
+    /* A what that has yet to be inserted anywhere is always reachable. */
+    if (!QUERY_FLAG(what, FLAG_INSERTED))
+    {
+        return what;
+    }
+
     /* Walk up what's environments until the one before the map. In a textbook
      * scenario if what is (in a container) in who's inv then this should be
      * who (players and monters must not have envs).
