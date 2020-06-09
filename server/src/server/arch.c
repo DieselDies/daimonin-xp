@@ -32,60 +32,6 @@ static hashtable_t *arch_table;
 
 _archetype_global archetype_global;
 
-/**
- * GROS -  This function retrieves an archetype given the name that appears
- * during the game (for example, "writing pen" instead of "stylus").
- * It does not use the hashtable system, but browse the whole archlist each time.
- * I suggest not to use it unless you really need it because of performance issue.
- * It is currently used by scripting extensions (create-object).
- * Params:
- * - name: the name we're searching for (ex: "writing pen");
- * Return value:
- * - the archetype_t found or null if nothing was found.
- */
-archetype_t * find_archetype_by_object_name(const char *name)
-{
-    archetype_t  *at;
-
-    if (name == NULL)
-        return (archetype_t *) NULL;
-
-    for (at = first_archetype; at != NULL; at = at->next)
-    {
-        if (!strcmp(at->clone.name, name))
-            return at;
-    };
-    return NULL;
-}
-
-/**
- * GROS - this returns a new object given the name that appears during the game
- * (for example, "writing pen" instead of "stylus").
- * Params:
- * - name: The name we're searching for (ex: "writing pen");
- * Return value:
- * - a corresponding object if found; a singularity object if not found.
- */
-object_t * get_archetype_by_object_name(const char *name)
-{
-    archetype_t  *at;
-    char        tmpname[MEDIUM_BUF];
-    int         i;
-
-    strncpy(tmpname, name, MEDIUM_BUF - 1);
-    tmpname[MEDIUM_BUF - 1] = 0;
-    for (i = strlen(tmpname); i > 0; i--)
-    {
-        tmpname[i] = 0;
-        at = find_archetype_by_object_name(tmpname);
-        if (at != NULL)
-        {
-            return arch_to_object(at);
-        }
-    }
-    return create_singularity(name);
-}
-
 /* The preprocessor can't paste to . which is why all the member names begin
  * with _ */
 #define SET_GLOBAL_ARCHETYPE(_A_) \
@@ -151,38 +97,6 @@ void init_archetypes()
 }
 
 #undef SET_GLOBAL_ARCHETYPE
-
-/*
- * Stores debug-information about how efficient the hashtable
- * used for archetypes has been in the static errmsg array.
- */
-
-void arch_info(object_t *op)
-{
-    ndi(NDI_WHITE, 0, op, "%d searches and %d strcmp()'s", arch_search, arch_cmp);
-}
-
-/*
- * Initialise the hashtable used by the archetypes.
- */
-
-void clear_archetable()
-{
-    arch_table = string_hashtable_new(8192);
-}
-
-/*
- * An alternative way to init the hashtable which is slower, but _works_...
- */
-
-void init_archetable()
-{
-    archetype_t  *at;
-    LOG(llevDebug, " setting up archetable...");
-    for (at = first_archetype; at != NULL; at = (at->more == NULL) ? at->next : at->more)
-        add_arch(at);
-    LOG(llevDebug, "done\n");
-}
 
 /*
  * Dumps an archetype to debug-level output.
@@ -422,13 +336,6 @@ void second_arch_pass(FILE *fp_start)
     }
 }
 
-/*
- * First initialises the archetype_type hash-table (init_archetable()).
- * Reads and parses the archetype file (with the first and second-pass
- * functions).
- * Then initialises treasures by calling load_treasures().
- */
-
 void load_archetypes()
 {
     FILE           *fp;
@@ -436,6 +343,7 @@ void load_archetypes()
 #if TIME_ARCH_LOAD
     struct timeval  tv1, tv2;
 #endif
+    archetype_t  *at;
 
     sprintf(filename, "%s/%s", settings.datadir, settings.archetypes);
     LOG(llevDebug, "Reading archetypes from %s...\n", STRING_SAFE(filename));
@@ -444,7 +352,8 @@ void load_archetypes()
         LOG(llevError, "ERROR: Can't open archetype file.\n");
         return;
     }
-    clear_archetable();
+
+    arch_table = string_hashtable_new(8192);
     LOG(llevDebug, " arch-pass 1...\n");
 #if TIME_ARCH_LOAD
     GETTIMEOFDAY(&tv1);
@@ -464,12 +373,15 @@ void load_archetypes()
     }
 #endif
 
-    LOG(llevDebug, " done.\n");
-    init_archetable();
+    LOG(llevDebug, " setting up archetable...");
+
+    for (at = first_archetype; at; at = (!at->more) ? at->next : at->more)
+    {
+        add_arch(at);
+    }
 
     /* do a close and reopen instead of a rewind - necessary in case the
-     * file has been compressed.
-     */
+     * file has been compressed. */
     fclose(fp);
     fp = fopen(filename, "r");
 
@@ -483,14 +395,13 @@ void load_archetypes()
     add_artifact_archetype_type();
     LOG(llevDebug, " loading treasure...\n");
     load_treasures();
-    LOG(llevDebug, " done\n arch-pass 2...\n");
+    LOG(llevDebug, " arch-pass 2...\n");
     second_arch_pass(fp);
     /* now reparse the artifacts file too! */
-    LOG(llevDebug, " done\n artifact-pass 2...\n");
+    LOG(llevDebug, " artifact-pass 2...\n");
     load_artifacts(ARTIFACTS_SECOND_PASS);
-    LOG(llevDebug, " done.\n");
     fclose(fp);
-    LOG(llevDebug, "Reading archetypes done.\n");
+    LOG(llevDebug, "OK!\n");
 }
 
 /*
@@ -584,40 +495,3 @@ void add_arch(archetype_t *at)
         LOG(llevError, "ERROR: add_arch(): double use of arch name %s\n", STRING_ARCH_NAME(at));
     }
 }
-
-/*
- * Returns the first archetype using the given type.
- * Used in treasure-generation.
- */
-
-archetype_t * type_to_archetype(int type)
-{
-    archetype_t  *at;
-
-    for (at = first_archetype; at != NULL; at = (at->more == NULL) ? at->next : at->more)
-        if (at->clone.type == type)
-            return at;
-    return NULL;
-}
-
-/*
- * Returns a new object copied from the first archetype matching
- * the given type.
- * Used in treasure-generation.
- */
-
-object_t * clone_arch(int type)
-{
-    archetype_t  *at;
-    object_t     *op  = get_object();
-
-    if ((at = type_to_archetype(type)) == NULL)
-    {
-        LOG(llevBug, "BUG: Can't clone archetype %d\n", type);
-        return NULL;
-    }
-    copy_object(&at->clone, op);
-    return op;
-}
-
-/*** end of arch.c ***/

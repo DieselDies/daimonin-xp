@@ -99,12 +99,7 @@ _archetype_global;
 
 extern _archetype_global archetype_global;
 
-extern archetype_t *find_archetype_by_object_name(const char *name);
-extern object_t    *get_archetype_by_object_name(const char *name);
 extern void         init_archetypes(void);
-extern void         arch_info(object_t *op);
-extern void         clear_archetable(void);
-extern void         init_archetable(void);
 extern void         dump_arch(archetype_t *at);
 extern void         dump_all_archetypes(void);
 extern void         free_all_archs(void);
@@ -117,7 +112,5 @@ extern object_t    *create_singularity(const char *name);
 extern object_t    *get_archetype(const char *name);
 extern archetype_t *find_archetype(const char *name);
 extern void         add_arch(archetype_t *at);
-extern archetype_t *type_to_archetype(int type);
-extern object_t    *clone_arch(int type);
 
 #endif /* ifndef __ARCH_H */
