@@ -31,7 +31,7 @@
 #include "global.h"
 
 #define FILTER(_PL_, _O_) \
-    (!QUERY_FLAG((_O_), FLAG_NO_SEND) &&              /* some objects are only map effects */ \
+    (!QUERY_FLAG((_O_), FLAG_NO_SEND) &&               /* some objects are only map effects */ \
      ((_O_) != (_PL_)->ob &&                           /* never see self but otherwise */ \
       (((_PL_)->gmaster_mode & GMASTER_MODE_SA) ||       /* SAs see all but others */ \
        (!QUERY_FLAG((_O_), FLAG_SYS_OBJECT) &&           /* can't see sys objects */ \
@@ -249,11 +249,14 @@ static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
 
     for (this = first; this; this = this->below)
     {
-        if (!FILTER(pl, this))
+        /* Removed objects must always be filtered out of clientside invs. */
+        if (QUERY_FLAG(this, FLAG_REMOVED) ||
+      `     !FILTER(pl, this))
         {
             continue;
         }
-        else if (this->env ||
+
+        if (this->env ||
                  ++start >= ns->look_position) // skip already sent items
         {
             sendme = 1;
@@ -467,59 +470,72 @@ static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd c
                                         uint16 flags, player_t *pl, object_t *op)
 {
     /* Only send the cmd to a valid client and when filter is passed. */
-    if (pl &&
-        !(pl->state & (ST_DEAD | ST_ZOMBIE)) &&
-        pl->socket.status == Ns_Playing)
+    if (!pl ||
+        (pl->state & (ST_DEAD | ST_ZOMBIE)) ||
+        pl->socket.status != Ns_Playing)
     {
-        /* This really defeats the whole purpose of a broadcast sockbuf (cos it
-         * is rebuilt every time) but as it is only used rarely (when an inv or
-         * below item gains or loses visibiliity), it's not a big deal. */
-        if (!cmd)
-        {
-            SOCKBUF_COMPOSE_FREE(sb);
-
-            if (FILTER(pl, op))
-            {
-                cmd = (op->map) ? SERVER_CMD_ITEMX : SERVER_CMD_ITEMY;
-            }
-            else
-            {
-                cmd = SERVER_CMD_DELITEM;
-            }
-        }
-        else if (!FILTER(pl, op))
-        {
-            return sb;
-        }
-
-        /* If we've not yet made a sockbuf, make one now. */
-        if (!sb)
-        {
-            char  data[MEDIUM_BUF],
-                 *cp = data;
-
-            /* The first few bytes depend on the cmd. */
-            if (cmd == SERVER_CMD_ITEMX ||
-                cmd == SERVER_CMD_ITEMY)
-            {
-                *((uint32 *)cp) = -4;
-                cp += 4;
-                *((uint32 *)cp) = (op->env) ? op->env->count : 0;
-                cp += 4;
-            }
-            else if (cmd == SERVER_CMD_UPITEM)
-            {
-                *((uint16 *)cp) = flags;
-                cp += 2;
-            }
-
-            cp = PrepareData(cmd, flags, pl, op, cp);
-            sb = SOCKBUF_COMPOSE(cmd, data, cp - data, 0);
-        }
-
-        SOCKBUF_ADD_TO_SOCKET(&pl->socket, sb);
+        return sb;
     }
 
+    /* This really defeats the whole purpose of a broadcast sockbuf (cos it
+     * is rebuilt every time) but as it is only used rarely (when an inv or
+     * below item gains or loses visibiliity), it's not a big deal. */
+    if (cmd == 0)
+    {
+        SOCKBUF_COMPOSE_FREE(sb);
+
+        /* Removed objects must always be filtered out of clientside invs. */
+        if (QUERY_FLAG(op, FLAG_REMOVED) ||
+            !FILTER(pl, op))
+        {
+            cmd = SERVER_CMD_DELITEM;
+        }
+        else if (op->map)
+        {
+            cmd = SERVER_CMD_ITEMX;
+        }
+        else
+        {
+            cmd = SERVER_CMD_ITEMY;
+        }
+    }
+    /* Removed objects must always be filtered out of clientside invs. */
+    else if (cmd == SERVER_CMD_DELITEM ||
+        QUERY_FLAG(op, FLAG_REMOVED))
+    {
+        cmd = SERVER_CMD_DELITEM;
+    }
+    else if (!FILTER(pl, op))
+    {
+        return sb;
+    }
+
+    /* If we've not yet made a sockbuf, make one now. */
+    if (!sb)
+    {
+        char  data[MEDIUM_BUF],
+             *cp = data;
+
+        /* The first few bytes depend on the cmd. */
+        if (cmd == SERVER_CMD_ITEMX ||
+            cmd == SERVER_CMD_ITEMY)
+        {
+            *((uint32 *)cp) = -4;
+            cp += 4;
+            *((uint32 *)cp) = (op->env) ? op->env->count : 0;
+            cp += 4;
+        }
+        else if (cmd == SERVER_CMD_UPITEM)
+        {
+            *((uint16 *)cp) = flags;
+            cp += 2;
+        }
+
+        cp = PrepareData(cmd, flags, pl, op, cp);
+        sb = SOCKBUF_COMPOSE(cmd, data, cp - data, 0);
+    }
+
+    SOCKBUF_ADD_TO_SOCKET(&pl->socket, sb);
     return sb;
 }
 
