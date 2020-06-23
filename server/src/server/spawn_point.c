@@ -27,7 +27,6 @@
 
 static void Autogen(object_t *monster, sint16 diff);
 static void RemoveStuff(object_t *where);
-static void InsertLoot(object_t *op, object_t *mob, object_t *tmp);
 static objectlink_t *get_linked_spawn(object_t *spawn);
 
 /* TODO: Would it be better to stick the autogen stuff in the
@@ -159,56 +158,6 @@ void adjust_monster(object_t *monster)
     }
 }
 
-/* we have a mob - now insert a copy of all items the spawn point mob has.
- * take care about RANDOM DROP objects.
- * usually these items are put from the map maker inside the spawn mob inv.
- * remember that these are additional items to the treasures list ones.
- */
-static void InsertLoot(object_t *op, object_t *mob, object_t *tmp)
-{
-    object_t *tmp2,
-           *next,
-           *next2,
-           *item;
-
-    for (; tmp; tmp = next)
-    {
-        next = tmp->below;
-
-        if (tmp->type == TYPE_RANDOM_DROP)
-        {
-            if (!tmp->weight_limit || !(RANDOM() % (tmp->weight_limit + 1))) /* skip this container - drop the ->inv */
-            {
-                FOREACH_OBJECT_IN_OBJECT(tmp2, tmp, next2)
-                {
-                    if (tmp2->type == TYPE_RANDOM_DROP)
-                        LOG(llevDebug,
-                            "DEBUG:: Spawn:: RANDOM_DROP (102) not allowed inside RANDOM_DROP.mob:>%s< map:%s (%d,%d)\n",
-                            STRING_OBJ_NAME(mob), op->map
-                          ? op->map->path
-                          : "BUG: S-Point without map!", op->x, op->y);
-                    else
-                    {
-                        item = get_object();
-                        copy_object(tmp2, item);
-                        insert_ob_in_ob(item, mob);      /* and put it in the mob */
-                        if(tmp2->inv)
-                            InsertLoot(op, item, tmp2->inv);
-                    }
-                }
-            }
-        }
-        else /* remember this can be sys_objects too! */
-        {
-            item = get_object();
-            copy_object(tmp, item);
-            insert_ob_in_ob(item, mob);      /* and put it in the mob */
-            if(tmp->inv)
-                InsertLoot(op, item, tmp->inv);
-        }
-    }
-}
-
 
 /* central spawn point function.
  * Control, generate or remove the generated object.
@@ -221,10 +170,9 @@ void spawn_point(object_t *op)
     sint16    b;
     int       rmt,
               tag;
-    object_t *tmp,
+    object_t *this,
              *mob,
-             *next,
-             *loot;
+             *next;
 
     if (!op->map)
     {
@@ -296,26 +244,26 @@ void spawn_point(object_t *op)
     rmt = 0;
     mob = NULL;
 
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
+    FOREACH_OBJECT_IN_OBJECT(this, op, next)
     {
         /* ignore events (scripts) and beacons */
-        if (tmp->type == TYPE_EVENT_OBJECT ||
-            tmp->type == TYPE_BEACON)
+        if (this->type == TYPE_EVENT_OBJECT ||
+            this->type == TYPE_BEACON)
             continue;
 
-        if (tmp->type != SPAWN_POINT_MOB)
+        if (this->type != SPAWN_POINT_MOB)
         {
             LOG(llevMapbug, "MAPBUG:: Spawn point[%s %d %d] with wrong type object (%s type: %d) in inventory!\n",
-                STRING_MAP_PATH(op->map), op->x, op->y, STRING_OBJ_NAME(tmp),
-                tmp->type);
-           remove_ob(tmp);
+                STRING_MAP_PATH(op->map), op->x, op->y, STRING_OBJ_NAME(this),
+                this->type);
+           remove_ob(this);
         }
-        else if ((int) tmp->enemy_count <= op->stats.sp && (int) tmp->enemy_count >= rmt)
+        else if ((int) this->enemy_count <= op->stats.sp && (int) this->enemy_count >= rmt)
         {
             /* we have a possible hit - control special settings now */
-            if (tmp->last_eat) /* darkness */
+            if (this->last_eat) /* darkness */
             {
-                b = brightness[ABS(tmp->last_eat)] * ((tmp->last_eat < 0) ? -1 : 1);
+                b = brightness[ABS(this->last_eat)] * ((this->last_eat < 0) ? -1 : 1);
 
                 if (!MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b))
                 {
@@ -323,10 +271,10 @@ void spawn_point(object_t *op)
                 }
             }
 
-            rmt = (int) tmp->enemy_count;
-            mob = tmp;
+            rmt = (int) this->enemy_count;
+            mob = this;
         }
-        /*      LOG(llevInfo,"inv -> %s (%d :: %d - %f)\n", tmp->name, op->stats.sp, tmp->enemy_count, tmp->speed_left);*/
+        /*      LOG(llevInfo,"inv -> %s (%d :: %d - %f)\n", this->name, op->stats.sp, this->enemy_count, this->speed_left);*/
     }
     /* we try only ONE time a respawn of a pre setting - so careful! */
     rmt = op->stats.sp;
@@ -334,13 +282,6 @@ void spawn_point(object_t *op)
     if (!mob) /* well, this time we spawn nothing */
         return;
 
-    /* loot is a temporary object purely for script convenience. Its only
-     * purpose is to temporarily store the mob's default inventory (that is,
-     * the items it is specifically given in a map file, *not* randomitems. */
-    loot = arch_to_object(archetype_global._loot_container);
-    SHSTR_FREE_AND_ADD_STRING(loot->name, mob->name);
-    /* Use InsertLoot() to extract the loot into the loot singularity. */
-    InsertLoot(op, loot, mob->inv);
     /* This determines in which msp the spawned mob is inserted.
      *
      * 0.10.5/6 allowed the mapper to modify the insertion point via spawn
@@ -355,15 +296,40 @@ void spawn_point(object_t *op)
     if (!(mob = clone_object(mob, MONSTER, MODE_INVENTORY)) ||
         (i = overlay_find_free_by_flags(msp, mob, oflags)) == -1)
     {
-        mark_object_removed(loot);
         return; /* that happens when we have no free spot....*/
     }
 
-    FOREACH_PART_OF_OBJECT(tmp, mob, next)
+    /* Browse mob->inv for random drops. If they do randomly drop, move their
+     * ->inv to mob. Either way, then remove the rd object. */
+    /* TODO: The old code logged a mapbug if DIRECTLY nested rds are found.
+     * Right call, wrong place. This should be logged (and possibly fixed)
+     * during map load. */
+    FOREACH_OBJECT_IN_OBJECT(this, mob, next)
     {
-        tmp->map = op->map;
-        tmp->x = msp->x + tmp->arch->clone.x + OVERLAY_X(i);
-        tmp->y = msp->y + tmp->arch->clone.y + OVERLAY_Y(i);
+        if (this->type == TYPE_RANDOM_DROP)
+        {
+            object_t *rd = this;
+
+            if (RANDOM_ROLL(0, rd->weight_limit) == 0)
+            {
+                FOREACH_OBJECT_IN_OBJECT(this, rd, next)
+                {
+                    remove_ob(this);
+                    insert_ob_in_ob(this, mob);
+                }
+
+                next = rd->below;
+            }
+
+            remove_ob(rd);
+        }
+    }
+
+    FOREACH_PART_OF_OBJECT(this, mob, next)
+    {
+        this->map = op->map;
+        this->x = msp->x + this->arch->clone.x + OVERLAY_X(i);
+        this->y = msp->y + this->arch->clone.y + OVERLAY_Y(i);
     }
 
     Autogen(mob, op->map->difficulty);
@@ -375,17 +341,13 @@ void spawn_point(object_t *op)
      * script-interrupted spawns, and are in fact removed (because such spawns
      * can be infinite). */
     tag = mob->count;
-    if (trigger_object_plugin_event(EVENT_APPLY, op, mob, loot, NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
+    if (trigger_object_plugin_event(EVENT_APPLY, op, mob, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
     {
         if (OBJECT_VALID(mob, tag))
         {
             mob->last_eat = 0;
-            InsertLoot(op, mob, loot->inv);
             make_mob_homeless(mob);
         }
-
-        if (OBJECT_INPLAY(loot)) /* make sure loot is removed */
-            mark_object_removed(loot);
 
         return;
     }
@@ -398,9 +360,6 @@ void spawn_point(object_t *op)
         mob->last_eat = 0;
     }
 
-    InsertLoot(op, mob, loot->inv);
-    mark_object_removed(loot);
-
     op->last_sp = rmt; /* this is the last rand() for what we have spawned! */
 
     op->enemy = mob; /* chain the mob to our spawn point */
@@ -408,10 +367,10 @@ void spawn_point(object_t *op)
 
     /* perhaps we have later more unique mob setting - then we can store it here too.
      */
-    tmp = arch_to_object(op->other_arch); /* create spawn info */
-    tmp->owner = op; /* chain spawn point to our mob */
-    tmp->owner_count = op->count;
-    insert_ob_in_ob(tmp, mob);      /* and put it in the mob */
+    this = arch_to_object(op->other_arch); /* create spawn info */
+    this->owner = op; /* chain spawn point to our mob */
+    this->owner_count = op->count;
+    insert_ob_in_ob(this, mob);      /* and put it in the mob */
 
     SET_MULTI_FLAG(mob, FLAG_SPAWN_MOB); /* FINISH: now mark our mob as a spawn */
     fix_monster(mob); /* fix all the values and add in possible abilities or forces ... */
