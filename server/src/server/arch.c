@@ -283,7 +283,6 @@ void first_arch_pass(FILE *fp)
         op->arch = at;
     }
     delete_loader_buffer(mybuffer);
-    mark_object_removed(op); /* make sure our temp object is gc:ed */
     free(at);
 }
 
