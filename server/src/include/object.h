@@ -484,7 +484,6 @@ struct object_t
       QUERY_FLAG((_O_), FLAG_REFL_MISSILE)) ? 1 : 0)
 #endif
 
-extern void      mark_object_removed(object_t *ob);
 extern object_t *merge_ob(object_t *op, object_t *tmp);
 extern sint32    sum_weight(object_t *op);
 extern object_t *is_player_inv(object_t *op);

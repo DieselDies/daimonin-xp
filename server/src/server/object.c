@@ -29,6 +29,7 @@
 #include <sys/uio.h>
 #endif /* win32 */
 
+static void ObjectMarkForRemoval(object_t *what);
 static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode);
 static void RemoveFromEnv(object_t *op);
 static void RemoveFromMap(object_t *op);
@@ -174,27 +175,37 @@ void activelist_remove(object_t *op)
     activelist_remove_inline(op);
 }
 
-/* Put an object in the list of removal candidates.
- * If the object has still FLAG_REMOVED set at the end of the
- * server timestep it will be freed
- */
-void mark_object_removed(object_t *ob)
+/* ObjectMarkForRemoval() puts what in the list of removal candidates
+ * (indicated for humans by FLAG_REMOVED).
+ *
+ * When you decide an object ought to be removed, this function MUST be called
+ * (in fact nearly alwys implicitly via remove_ob()). If you subsequently
+ * change your mind, you should explicitly insert_ob_in_ob/map(), NOT just
+ * toggle the removed flag. If what still has FLAG_REMOVED set at the end of
+ * the tick it will be freed (so too late for reinsertion). */
+static void ObjectMarkForRemoval(object_t *what)
 {
-    struct mempool_chunk   *mem = MEM_POOLDATA(ob);
+    struct mempool_chunk *mem;
 
-    if (OBJECT_FREE(ob))
-        LOG(llevBug, "BUG: mark_object_removed() called for free object\n");
+    /* Sanity. */
+    if (!what ||
+        OBJECT_FREE(what))
+    {
+        LOG(llevBug, "BUG:: ObjectMarkForRemoval(): Sanity!\n");
+        return;
+    }
 
-    SET_FLAG(ob, FLAG_REMOVED);
+    SET_FLAG(what, FLAG_REMOVED);
+    mem = MEM_POOLDATA(what);
 
     /* Don't mark objects twice */
-    if (mem->next != NULL)
-        return;
-
-    /* We abuse the mempool freelist here. Need to zero mem->next out
-     * before calling return_poolchunk() on the object_t */
-    mem->next = removed_objects;
-    removed_objects = mem;
+    if (!mem->next)
+    {
+        /* We abuse the mempool freelist here. Need to zero mem->next out
+         * before calling return_poolchunk() on the object_t */
+        mem->next = removed_objects;
+        removed_objects = mem;
+    }
 }
 
 /* Go through all objects in the removed list and free the forgotten ones */
@@ -1041,7 +1052,7 @@ static void Copy(object_t *from, object_t *to)
 object_t * get_object()
 {
     object_t *new_obj = (object_t *) get_poolchunk(pool_object);
-    mark_object_removed(new_obj);
+    ObjectMarkForRemoval(new_obj);
     return new_obj;
 }
 
@@ -1396,7 +1407,7 @@ static void destroy_ob_inv(object_t *op)
         /* For some reason sometimes a dmg info in an aggro history will be
          * freed with return_poolchunk() in object_gc() above but not entirely
          * removed by the time we get here (ie, during map swap). We therefore
-         * sometimes try to mark_object_removed() a freed object, which is a
+         * sometimes try to ObjectMarkForRemoval() a freed object, which is a
          * bug. Although IDK why this happens, so it needs investigating, this
          * *only* happens in this one case so I assume it is a timing glitch.
          * In any case, it seems pointless to let it happen so here we skip
@@ -1419,7 +1430,7 @@ static void destroy_ob_inv(object_t *op)
         if (tmp->inv)
             destroy_ob_inv(tmp);
 
-        mark_object_removed(tmp); /* Enqueue for gc */
+        ObjectMarkForRemoval(tmp); /* Enqueue for gc */
     }
 }
 
@@ -1514,7 +1525,7 @@ void remove_ob(object_t *op)
         remove_ob(op->more); // check off is handled outside here
     }
 
-    mark_object_removed(op);
+    ObjectMarkForRemoval(op);
 
     if (op->env)
     {
