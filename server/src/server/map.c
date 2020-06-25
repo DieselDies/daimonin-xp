@@ -1576,7 +1576,7 @@ static map_t *LoadTemporaryMap(map_t *m)
 #ifdef DEBUG_MAP
         LOG(llevInfo, "Objects... ");
 #endif
-        LoadObjects(m, fp, 0);
+        LoadObjects(m, fp, MAP_STATUS_MULTI);
 #ifdef DEBUG_MAP
         LOG(llevInfo, "Clean... ");
 #endif
