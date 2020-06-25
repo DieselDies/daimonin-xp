@@ -246,36 +246,29 @@ void spawn_point(object_t *op)
 
     FOREACH_OBJECT_IN_OBJECT(this, op, next)
     {
-        /* ignore events (scripts) and beacons */
-        if (this->type == TYPE_EVENT_OBJECT ||
-            this->type == TYPE_BEACON)
-            continue;
-
         if (this->type != SPAWN_POINT_MOB)
         {
-            LOG(llevMapbug, "MAPBUG:: Spawn point[%s %d %d] with wrong type object (%s type: %d) in inventory!\n",
-                STRING_MAP_PATH(op->map), op->x, op->y, STRING_OBJ_NAME(this),
-                this->type);
-           remove_ob(this);
+            continue;
         }
-        else if ((int) this->enemy_count <= op->stats.sp && (int) this->enemy_count >= rmt)
-        {
-            /* we have a possible hit - control special settings now */
-            if (this->last_eat) /* darkness */
-            {
-                b = brightness[ABS(this->last_eat)] * ((this->last_eat < 0) ? -1 : 1);
 
-                if (!MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b))
-                {
+        if ((int)this->enemy_count <= op->stats.sp &&
+            (int)this->enemy_count >= rmt)
+        {
+            if (this->last_eat != 0) /* darkness */
+            {
+                b = brightness[ABS(this->last_eat)] * SGN(this->last_eat);
+
+                if (MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b) == 0)
+		{
                     continue;
                 }
             }
 
-            rmt = (int) this->enemy_count;
+            rmt = (int)this->enemy_count;
             mob = this;
         }
-        /*      LOG(llevInfo,"inv -> %s (%d :: %d - %f)\n", this->name, op->stats.sp, this->enemy_count, this->speed_left);*/
     }
+
     /* we try only ONE time a respawn of a pre setting - so careful! */
     rmt = op->stats.sp;
     op->stats.sp = -1;
