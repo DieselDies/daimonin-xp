@@ -133,7 +133,8 @@ WS    [ \t]*{NL}?
               * next commands to speed & speed_left - so its redundant and very likely a bug
               * to adjust here speed.
               */
-            if (op->arch) {
+            if (op->arch)
+            {
                 artifact_t *tmp_art;
                 object_t *tmp = NULL;
                 float old_sleft,old_speed;
@@ -188,62 +189,62 @@ WS    [ \t]*{NL}?
 
                 if(!QUERY_FLAG(op, FLAG_NO_INVENTORY) )
                 {
-                insert_ob_in_ob(tmp,op);
-                amask_art = tmp_art;
+                    insert_ob_in_ob(tmp,op);
+                    amask_art = tmp_art;
 
-                if (!(mapflags & MAP_STATUS_STYLE))
-                {
-                    /* first adjust speed */
-                    /* ok - ONLY change something when we
-                     * a.) don't have fix set speed_left in the loading
-                     * b.) we have negative speed
-                     */
-                    if(old_sleft==tmp->speed_left && tmp->speed<0.0f)
+                    if (!(mapflags & MAP_STATUS_STYLE))
                     {
-                        /* if we have now a negative speed - use default arch
-                         * speed left for new random set
+                        /* first adjust speed */
+                        /* ok - ONLY change something when we
+                         * a.) don't have fix set speed_left in the loading
+                         * b.) we have negative speed
                          */
-                        if(tmp->speed<0.0f)
-                            tmp->speed_left=tmp->arch->clone.speed_left+(float)(RANDOM()%90)/100.0f;
+                        if(old_sleft==tmp->speed_left && tmp->speed<0.0f)
+                        {
+                            /* if we have now a negative speed - use default arch
+                             * speed left for new random set
+                             */
+                            if(tmp->speed<0.0f)
+                                tmp->speed_left=tmp->arch->clone.speed_left+(float)(RANDOM()%90)/100.0f;
+                        }
+                        if(tmp->speed)
+                            update_ob_speed(tmp); /* kick it now on active list*/
+
+                        /* we must do this after the insert_ob_in_ob().
+                         * now we look we have a treasure or something else.
+                         * If so, we transform it now to real items.
+                         * also we adjust here auto_apply.
+                         * This was moved from fix_auto_apply.
+                         * This here only handles inventory items, the "base"
+                         * items are handled in map.c/LoadObjects() .
+                         */
+                        if(QUERY_FLAG(tmp,FLAG_AUTO_APPLY)) /* remember: auto_apply will remove FLAG_AUTO_APPLY */
+                            auto_apply(tmp);
+                        /* here we can have a interesting problem when we have kind of
+                         * creators (like spawn points) which use the inv object as a clone
+                         * kind object. Then we don't want substitute the treasure here or the
+                         * generator will clone objects with same treasures over and over.
+                         */
+                         /* i excluded here only objects inside spawn_points. Add here more
+                          * what you need to exclude at object/map loading time.
+                          */
+                        else if(tmp->randomitems && (mapflags & MAP_STATUS_ORIGINAL) &&(op->type != SPAWN_POINT ))
+                            create_treasure_list(tmp->randomitems, tmp, 0, get_enviroment_level(tmp),ART_CHANCE_UNSET,0);
+
+                        if(object_initializers[tmp->type] != NULL)
+                            object_initializers[tmp->type](tmp);
                     }
-                    if(tmp->speed)
-                        update_ob_speed(tmp); /* kick it now on active list*/
-
-                /* we must do this after the insert_ob_in_ob().
-                 * now we look we have a treasure or something else.
-                 * If so, we transform it now to real items.
-                 * also we adjust here auto_apply.
-                 * This was moved from fix_auto_apply.
-                 * This here only handles inventory items, the "base"
-                 * items are handled in map.c/LoadObjects() .
-                 */
-                    if(QUERY_FLAG(tmp,FLAG_AUTO_APPLY)) /* remember: auto_apply will remove FLAG_AUTO_APPLY */
-                        auto_apply(tmp);
-                    /* here we can have a interesting problem when we have kind of
-                     * creators (like spawn points) which use the inv object as a clone
-                     * kind object. Then we don't want substitute the treasure here or the
-                     * generator will clone objects with same treasures over and over.
-                     */
-                     /* i excluded here only objects inside spawn_points. Add here more
-                      * what you need to exclude at object/map loading time.
-                      */
-                    else if(tmp->randomitems && (mapflags & MAP_STATUS_ORIGINAL) &&(op->type != SPAWN_POINT ))
-                        create_treasure_list(tmp->randomitems, tmp, 0, get_enviroment_level(tmp),ART_CHANCE_UNSET,0);
-
-                    if(object_initializers[tmp->type] != NULL)
-                        object_initializers[tmp->type](tmp);
-                }
                 }
             }
             /* This is the actual archetype definition then */
             else
             {
-                    op->arch=find_archetype(yval());
-                    if (op->arch)
-                        copy_object_data(&op->arch->clone,op);
-                    else
-                        singularity = create_singularity(yval());
-                    /* note: speed will handled in load_object() for this */
+                op->arch=find_archetype(yval());
+                if (op->arch)
+                    copy_object_data(&op->arch->clone,op);
+                else
+                    singularity = create_singularity(yval());
+                /* note: speed will handled in load_object() for this */
             }
             }
 
@@ -852,25 +853,25 @@ int load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapfla
         copy_object_data(singularity,op); /* yep, this is right - op is a reference from outside */
     }
 
-  /* we set here the material real values.
-   * we do: If item_quality == 0 AND material defines a base
-   * material, then use material_real to set quality & condition.
-   * So, we don't set it for floor or walls or some else objects
-   * were we don't need it.
-   */
-  if(op->material && !op->item_quality && op->material_real >= 0)
-  {
-      op->item_quality = material_real[op->material_real].quality;
-      op->item_condition = op->item_quality;
-  }
+    /* we set here the material real values.
+     * we do: If item_quality == 0 AND material defines a base
+     * material, then use material_real to set quality & condition.
+     * So, we don't set it for floor or walls or some else objects
+     * were we don't need it.
+     */
+    if(op->material && !op->item_quality && op->material_real >= 0)
+    {
+        op->item_quality = material_real[op->material_real].quality;
+        op->item_condition = op->item_quality;
+    }
 
     /* ok... now we have our old speed values and our new ones.
      */
     if (!(mapflags & MAP_STATUS_STYLE))
     {
-      /* if set, our old speed values comes from a valid source (arches?) outside. */
-      if(object_load_flag)
-      {
+        /* if set, our old speed values comes from a valid source (arches?) outside. */
+        if(object_load_flag)
+        {
             /* ok - ONLY change something when we
              * a.) don't have fix set speed_left in the loading
              * b.) we have negative speed
@@ -883,28 +884,26 @@ int load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapfla
                 if(op->speed<0.0f)
                     op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
             }
-      }
-      else /* arch load... perhaps a map */
-      {
-        /* only do this when we have not loaded a fix speed_left and speed is <0 */
-        if(op->speed<0.0f && op->speed_left==op->arch->clone.speed_left)
-            op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
-      }
+        }
+        else /* arch load... perhaps a map */
+        {
+            /* only do this when we have not loaded a fix speed_left and speed is <0 */
+            if(op->speed<0.0f && op->speed_left==op->arch->clone.speed_left)
+                op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
+        }
 
-      if(amask_art)
-        give_artifact_abilities(op, amask_art);
+        if(amask_art)
+            give_artifact_abilities(op, amask_art);
 
-      update_ob_speed(op); /* now we have build a new object - and its not arch loading
-                            * nor artifact list or style map. (MAP_STYLE is used to exlude them)
-                            */
+        update_ob_speed(op);
 
-      if(object_initializers[op->type] != NULL)
-          object_initializers[op->type](op);
-    }
+        if(object_initializers[op->type] != NULL)
+            object_initializers[op->type](op);
 
-    if (op->buffed && op->inv)
-    {
-        buff_fix_stats(op);
+        if (op->buffed && op->inv)
+        {
+            buff_fix_stats(op);
+        }
     }
 
     /*LOG(llevDebug," load completed, object=%s %s (%d - %d)\n",op->name,op->title, op->item_quality, op->item_condition);*/
