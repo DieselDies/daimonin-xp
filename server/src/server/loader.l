@@ -223,13 +223,25 @@ WS    [ \t]*{NL}?
                         /* here we can have a interesting problem when we have kind of
                          * creators (like spawn points) which use the inv object as a clone
                          * kind object. Then we don't want substitute the treasure here or the
-                         * generator will clone objects with same treasures over and over.
-                         */
-                         /* i excluded here only objects inside spawn_points. Add here more
-                          * what you need to exclude at object/map loading time.
-                          */
-                        else if(tmp->randomitems && (mapflags & MAP_STATUS_ORIGINAL) &&(op->type != SPAWN_POINT ))
+                         * generator will clone objects with same treasures over and over. */
+                        /* i excluded here only objects inside spawn_points. Add here more
+                         * what you need to exclude at object/map loading time. */
+                        /* I've changed this to prevent treasure generstion for
+                         * all objects inside sys objects. This seems to me more
+                         * futureproof than excluding specific types.
+                         *
+                         * But also, perhaps ANY treasure generation until tmp is
+                         * directly on a map (or if op is an opened container) is
+                         * to be avoided? IOW, remove this clause, do it as and
+                         * when in specific code.
+                         *
+                         * -- Smacky 20200627 */
+                        else if (tmp->randomitems &&
+                            (mapflags & MAP_STATUS_ORIGINAL) &&
+                            !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+                        {
                             create_treasure_list(tmp->randomitems, tmp, 0, get_enviroment_level(tmp),ART_CHANCE_UNSET,0);
+                        }
 
                         if(object_initializers[tmp->type] != NULL)
                             object_initializers[tmp->type](tmp);
