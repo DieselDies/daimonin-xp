@@ -2665,14 +2665,14 @@ static int GameObject_AcquireSkill(lua_State *L)
 
     get_lua_args(L, "Oii", &self, &skill, &mode);
 
-	if (mode == 0)
-	{
-		hooks->learn_skill(WHO, skill);
-	}
-	else
-	{
-		hooks->unlearn_skill(WHO, skill);
-	}
+    if (mode == 0)
+    {
+        hooks->learn_skill(WHO, skill);
+    }
+    else
+    {
+        hooks->unlearn_skill(WHO, skill);
+    }
 
     return 0;
 }
@@ -4961,7 +4961,7 @@ static int GameObject_AddBuff(lua_State *L)
     lua_object     *self = NULL;
     char           *buff = NULL;
     char            buff_str[LARGE_BUF];
-	char		   *name = NULL;
+    char           *name = NULL;
     object_t         *obj  = NULL;
 
     get_lua_args(L, "Oss", &self, &name, &buff);

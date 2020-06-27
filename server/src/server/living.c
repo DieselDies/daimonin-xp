@@ -932,7 +932,7 @@ void fix_player(object_t *op)
     object_t           *tmp, *tmp_ptr, *skill_weapon = NULL, *applied_skill = NULL;
     player_t           *pl;
     float               f;
-	msp_t			   *msp;
+    msp_t               *msp;
     uint32              opflags[NUM_FLAGS_32];
 
     /*LOG(llevDebug,"FIX_PLAYER called (%s} %s\n", STRING_OBJ_NAME(op), QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)?"IGNORED":"");*/
@@ -945,7 +945,7 @@ void fix_player(object_t *op)
         return;
     }
 
-	msp = MSP_KNOWN(op);
+    msp = MSP_KNOWN(op);
 
     /* ok, in crossfire, fix_player is called for objects not for players
      * we redirect mobs to fix_monster() and let only player pass

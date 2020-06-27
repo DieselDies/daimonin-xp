@@ -100,7 +100,7 @@ void display_motd(object_t *op)
 void free_player(player_t *pl)
 {
     /* first, we removing the player from map or whatever */
-	LOG(llevDebug, "FREE_PLAYER(%s): state:%d g_status:%x\n", STRING_OBJ_NAME(pl->ob), pl->state, pl->group_status);
+    LOG(llevDebug, "FREE_PLAYER(%s): state:%d g_status:%x\n", STRING_OBJ_NAME(pl->ob), pl->state, pl->group_status);
     if (pl->ob)
     {
         SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
@@ -142,7 +142,7 @@ void free_player(player_t *pl)
     {
         pl->state &= ~ST_PLAYING;
         pl->state |= ST_DEAD;
-		LOG(llevDebug, "FREE_PLAYER(%s) --> ST_DEAD\n", STRING_OBJ_NAME(pl->ob));
+        LOG(llevDebug, "FREE_PLAYER(%s) --> ST_DEAD\n", STRING_OBJ_NAME(pl->ob));
         SHSTR_FREE_AND_ADD_STRING(pl->ob->name, "noname"); /* we neutralize the name - we don't want find this player anymore */
         insert_ob_in_ob(pl->ob, &void_container); /* Avoid gc of the player object_t */
         return;

@@ -18,7 +18,7 @@
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-	The author can be reached via e-mail to info@daimonin.org
+    The author can be reached via e-mail to info@daimonin.org
 */
 #include <global.h>
 
@@ -249,7 +249,7 @@ account_status account_load(Account *ac, char *name, char *pass)
  */
 void account_create_msg(NewSocket *ns, int msg)
 {
-    sockbuf_struct	*sbptr;
+    sockbuf_struct    *sbptr;
 
     SOCKBUF_REQUEST_BUFFER(ns, SOCKET_SIZE_SMALL);
     sbptr = ACTIVE_SOCKBUF(ns);
@@ -263,7 +263,7 @@ void account_send_client(NewSocket *ns, int stats)
 {
     int i;
     Account *ac = &ns->pl_account;
-    sockbuf_struct	*sbptr;
+    sockbuf_struct    *sbptr;
 
     SOCKBUF_REQUEST_BUFFER(ns, SOCKET_SIZE_SMALL);
     sbptr = ACTIVE_SOCKBUF(ns);

@@ -18,7 +18,7 @@
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-	The author can be reached via e-mail to info@daimonin.org
+    The author can be reached via e-mail to info@daimonin.org
 */
 
 #include <global.h>
@@ -37,7 +37,7 @@ static void LoadSrvFile(char *fname, int id, int cmd)
     unsigned long numread;
     struct stat statbuf;
 
-	LOG(llevDebug, "Loading %s (id:%d)...", fname, id);
+    LOG(llevDebug, "Loading %s (id:%d)...", fname, id);
     if ((fp = fopen(fname, "rb")) == NULL)
         LOG(llevError, "\nERROR: Can not open file %s\n", fname);
     fstat(fileno(fp), &statbuf);
@@ -62,18 +62,18 @@ static void LoadSrvFile(char *fname, int id, int cmd)
     if ((int) numread < flen)
     {
         /* copy the compressed file in the right buffer */
-		*comp_tmp = (char) (cmd|DATA_PACKED_CMD);
-		*((uint32 *)(comp_tmp+1))=(uint32)(flen); //we send as uint32 the uncompressed filesize
-		SrvClientFiles[id].sockbuf = SOCKBUF_COMPOSE(SERVER_CMD_DATA, (char *)comp_tmp, numread+5, SOCKBUF_FLAG_STATIC);
-		SrvClientFiles[id].len = numread+5;
+        *comp_tmp = (char) (cmd|DATA_PACKED_CMD);
+        *((uint32 *)(comp_tmp+1))=(uint32)(flen); //we send as uint32 the uncompressed filesize
+        SrvClientFiles[id].sockbuf = SOCKBUF_COMPOSE(SERVER_CMD_DATA, (char *)comp_tmp, numread+5, SOCKBUF_FLAG_STATIC);
+        SrvClientFiles[id].len = numread+5;
     }
     else
     {
-		/* compress has no positive effect here */
-		*file_tmp = (char) cmd;
-		SrvClientFiles[id].sockbuf = SOCKBUF_COMPOSE(SERVER_CMD_DATA, (char *)file_tmp, flen+1, SOCKBUF_FLAG_STATIC);
-		SrvClientFiles[id].len = -1;
-		numread = flen+1;
+        /* compress has no positive effect here */
+        *file_tmp = (char) cmd;
+        SrvClientFiles[id].sockbuf = SOCKBUF_COMPOSE(SERVER_CMD_DATA, (char *)file_tmp, flen+1, SOCKBUF_FLAG_STATIC);
+        SrvClientFiles[id].len = -1;
+        numread = flen+1;
     }
     free(file_tmp);
     free(comp_tmp);

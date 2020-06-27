@@ -259,7 +259,7 @@ void spawn_point(object_t *op)
                 b = brightness[ABS(this->last_eat)] * SGN(this->last_eat);
 
                 if (MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b) == 0)
-		{
+        {
                     continue;
                 }
             }

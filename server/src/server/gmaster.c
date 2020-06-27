@@ -176,7 +176,7 @@ int check_gmaster_file_entry(char *name, char *host, char *mode)
     if (mode_id == GMASTER_MODE_NO)
     {
         LOG(llevInfo, "INFO:: %s/check_gmaster_file_entry(): Invalid mode tag: %d\n",
-	    __FILE__, mode_id);
+        __FILE__, mode_id);
     }
     else if (!name ||
              (((len = strlen(name)) == 1 &&

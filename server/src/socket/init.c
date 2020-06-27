@@ -18,7 +18,7 @@
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-	The author can be reached via e-mail to info@daimonin.org
+    The author can be reached via e-mail to info@daimonin.org
 */
 
 #include <global.h>
@@ -272,41 +272,41 @@ void init_ericserver(void)
 
 NewSocket *socket_get_available(void)
 {
-	int newsocknum = 0;
+    int newsocknum = 0;
 
-	/* If this is the case, all sockets currently in used */
-	if (socket_info.allocated_sockets <= socket_info.nconns + 1)
-	{
-		init_sockets = realloc(init_sockets, sizeof(NewSocket) * (socket_info.nconns + 2));
-		LOG(llevDebug, "(new sockets: %d (old# %d)) ", (socket_info.nconns - socket_info.allocated_sockets) + 2,
-			socket_info.allocated_sockets);
-		if (!init_sockets)
-			LOG(llevError, "\nERROR: doeric_server(): out of memory\n");
+    /* If this is the case, all sockets currently in used */
+    if (socket_info.allocated_sockets <= socket_info.nconns + 1)
+    {
+        init_sockets = realloc(init_sockets, sizeof(NewSocket) * (socket_info.nconns + 2));
+        LOG(llevDebug, "(new sockets: %d (old# %d)) ", (socket_info.nconns - socket_info.allocated_sockets) + 2,
+            socket_info.allocated_sockets);
+        if (!init_sockets)
+            LOG(llevError, "\nERROR: doeric_server(): out of memory\n");
 
-		do
-		{
-			newsocknum = socket_info.allocated_sockets;
-			socket_info.allocated_sockets++;
-			memset(&init_sockets[newsocknum],0, sizeof(NewSocket));
-			init_sockets[newsocknum].status = Ns_Avail;
-		}
-		while (socket_info.allocated_sockets <= socket_info.nconns + 1);
-	}
-	else
-	{
-		int j;
+        do
+        {
+            newsocknum = socket_info.allocated_sockets;
+            socket_info.allocated_sockets++;
+            memset(&init_sockets[newsocknum],0, sizeof(NewSocket));
+            init_sockets[newsocknum].status = Ns_Avail;
+        }
+        while (socket_info.allocated_sockets <= socket_info.nconns + 1);
+    }
+    else
+    {
+        int j;
 
-		for (j = 1; j < socket_info.allocated_sockets; j++)
-		{
-			if (init_sockets[j].status == Ns_Avail)
-			{
-				newsocknum = j;
-				break;
-			}
-		}
-	}
+        for (j = 1; j < socket_info.allocated_sockets; j++)
+        {
+            if (init_sockets[j].status == Ns_Avail)
+            {
+                newsocknum = j;
+                break;
+            }
+        }
+    }
 
-	return &init_sockets[newsocknum];
+    return &init_sockets[newsocknum];
 }
 
 /* Free's all the memory that ericserver allocates. */

@@ -114,10 +114,10 @@
 
 typedef struct _srv_client_files
 {
-	sockbuf_struct *sockbuf;    /* static sockbuf with file data */
-	int             len;        /* if -1, the file is not compressed */
-	int             len_ucomp;  /* original uncompressed file length */
-	unsigned int    crc;        /* crc adler32 */
+    sockbuf_struct *sockbuf;    /* static sockbuf with file data */
+    int             len;        /* if -1, the file is not compressed */
+    int             len_ucomp;  /* original uncompressed file length */
+    unsigned int    crc;        /* crc adler32 */
 } _srv_client_files;
 
 /* helper functions to grap paramter from binary commands.
@@ -126,9 +126,9 @@ typedef struct _srv_client_files
  * They also will fail in if(..) GetShort_Buffer().
  * There must be explicit set {}!
  */
-#define GetChar_Buffer(_data_)			*((uint8*) (_data_));(_data_)++ 
-#define GetShort_Buffer(_data_)			*((uint16*) (_data_));(_data_)+=2
-#define GetInt_Buffer(_data_)			*((uint32*) (_data_));(_data_)+=4
+#define GetChar_Buffer(_data_)            *((uint8*) (_data_));(_data_)++ 
+#define GetShort_Buffer(_data_)            *((uint16*) (_data_));(_data_)+=2
+#define GetInt_Buffer(_data_)            *((uint32*) (_data_));(_data_)+=4
 
 /* thats a bit hard coded but well... */
 #define AddIf_SOCKBUF_PTR _sockbufptr
@@ -136,58 +136,58 @@ typedef struct _srv_client_files
 /* Sends the stats to the client - only sends them if they have changed */
 
 #define AddIfInt(Old,New,Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddInt(AddIf_SOCKBUF_PTR, (New)); \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddInt(AddIf_SOCKBUF_PTR, (New)); \
+    }
 
 #define AddIfShort(Old,New,Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddShort(AddIf_SOCKBUF_PTR, (New)); \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddShort(AddIf_SOCKBUF_PTR, (New)); \
+    }
 
 #define AddIfChar(Old,New,Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (New)); \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (New)); \
+    }
 
 #define AddIfIntFlag(Old,New, Flag,Value, Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddInt(AddIf_SOCKBUF_PTR, (New)); \
-	Flag |= Value; \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddInt(AddIf_SOCKBUF_PTR, (New)); \
+    Flag |= Value; \
+    }
 
 #define AddIfShortFlag(Old,New, Flag,Value,Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddShort(AddIf_SOCKBUF_PTR, (New)); \
-	Flag |= Value; \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddShort(AddIf_SOCKBUF_PTR, (New)); \
+    Flag |= Value; \
+    }
 
 #define AddIfCharFlag(Old,New, Flag,Value, Type) if (Old != New) {\
-	Old = New; \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (New)); \
-	Flag |= Value; \
-	}
+    Old = New; \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (New)); \
+    Flag |= Value; \
+    }
 
 #define AddIfFloat(Old,New,Type) if ((Old) != (New)) {\
-	(Old) = (New); \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddInt(AddIf_SOCKBUF_PTR,((New)*FLOAT_MULTI));\
-	}
+    (Old) = (New); \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddInt(AddIf_SOCKBUF_PTR,((New)*FLOAT_MULTI));\
+    }
 
 #define AddIfString(Old,New,Type) if (Old == NULL || strcmp(Old,New)) {\
-	int _len;\
-	if (Old) free(Old);\
-	Old = strdup_local(New);\
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
-	SockBuf_AddChar(AddIf_SOCKBUF_PTR, (_len = strlen(New))); \
-	SockBuf_AddString(AddIf_SOCKBUF_PTR, (New), len); \
-	}
+    int _len;\
+    if (Old) free(Old);\
+    Old = strdup_local(New);\
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (Type)); \
+    SockBuf_AddChar(AddIf_SOCKBUF_PTR, (_len = strlen(New))); \
+    SockBuf_AddString(AddIf_SOCKBUF_PTR, (New), len); \
+    }
 
 
 #endif /* ifndef __NEWCLIENT_H */

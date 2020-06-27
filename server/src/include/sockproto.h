@@ -75,7 +75,7 @@ void            ndi_map(const int flags, msp_t *msp, const int dist, const objec
 void            InitConnection(NewSocket *ns, char *str_ip);
 void            init_ericserver(void);
 void            free_all_newserver(void);
-NewSocket		*socket_get_available(void);
+NewSocket        *socket_get_available(void);
 void            close_newsocket(NewSocket *ns);
 void            free_newsocket(NewSocket *ns);
 /* item.c */
@@ -92,15 +92,15 @@ object_t         *esrv_get_ob_from_count(object_t *who, tag_t count);
 void            remove_ns_dead_player(player_t *pl);
 void            doeric_server(int update, struct timeval *timeout);
 /* lowlevel.c */
-void			write_socket_buffer(NewSocket *ns);
-int				read_socket_buffer(NewSocket *ns);
+void            write_socket_buffer(NewSocket *ns);
+int                read_socket_buffer(NewSocket *ns);
 /* metaserver.c */
 void            metaserver_init(void);
 void            metaserver_update(void);
 /* read.c */
 void            command_buffer_queue_clear(NewSocket *ns);
-void			command_buffer_clear(NewSocket *ns);
-void			command_buffer_enqueue(NewSocket *ns, command_struct *cmdptr);
+void            command_buffer_clear(NewSocket *ns);
+void            command_buffer_enqueue(NewSocket *ns, command_struct *cmdptr);
 void            initialize_command_buffer16(command_struct *cmdbuf);
 void            initialize_command_buffer32(command_struct *cmdbuf);
 void            initialize_command_buffer64(command_struct *cmdbuf);
@@ -125,21 +125,21 @@ int             lookup_sound(int type_id, const char* soundname);
 void            play_sound_player_only(player_t *pl, int soundnum, int soundtype, int x, int y);
 void            play_sound_map(msp_t *msp, int sound_num, int sound_type);
 /* write.c */
-char			*socket_buffer_request(NewSocket *ns, int data_len);
-sockbuf_struct	*socket_buffer_adjust(sockbuf_struct *sbuf, int len);
-void			socket_buffer_request_finish(NewSocket *ns, int cmd, int len);
-void			socket_buffer_request_reset(NewSocket *ns);
-sockbuf_struct	*socket_buffer_get(int len);
-sockbuf_struct	*compose_socklist_buffer(int cmd, char *data, int data_len, int flags);
-void			socket_buffer_enqueue(NewSocket *ns, sockbuf_struct *sockbufptr);
-void			socket_buffer_dequeue(NewSocket *ns);
-void			socket_buffer_queue_clear(NewSocket *ns);
-void			initialize_socket_buffer_small(sockbuf_struct *sockbuf);
-void			initialize_socket_buffer_medium(sockbuf_struct *sockbuf);
-void			initialize_socket_buffer_huge(sockbuf_struct *sockbuf);
-void			initialize_socket_buffer_dynamic(sockbuf_struct *sockbuf);
-void			initialize_socket_buffer_broadcast(sockbuf_struct *sockbuf);
-void			free_socket_buffer_dynamic(sockbuf_struct* sb);
-void			free_socket_buffer_broadcast(sockbuf_struct* sb);
+char            *socket_buffer_request(NewSocket *ns, int data_len);
+sockbuf_struct    *socket_buffer_adjust(sockbuf_struct *sbuf, int len);
+void            socket_buffer_request_finish(NewSocket *ns, int cmd, int len);
+void            socket_buffer_request_reset(NewSocket *ns);
+sockbuf_struct    *socket_buffer_get(int len);
+sockbuf_struct    *compose_socklist_buffer(int cmd, char *data, int data_len, int flags);
+void            socket_buffer_enqueue(NewSocket *ns, sockbuf_struct *sockbufptr);
+void            socket_buffer_dequeue(NewSocket *ns);
+void            socket_buffer_queue_clear(NewSocket *ns);
+void            initialize_socket_buffer_small(sockbuf_struct *sockbuf);
+void            initialize_socket_buffer_medium(sockbuf_struct *sockbuf);
+void            initialize_socket_buffer_huge(sockbuf_struct *sockbuf);
+void            initialize_socket_buffer_dynamic(sockbuf_struct *sockbuf);
+void            initialize_socket_buffer_broadcast(sockbuf_struct *sockbuf);
+void            free_socket_buffer_dynamic(sockbuf_struct* sb);
+void            free_socket_buffer_broadcast(sockbuf_struct* sb);
 
 #endif /* ifndef __SOCKPROTO_H */

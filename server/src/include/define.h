@@ -668,7 +668,7 @@
 #define FLAG_READY_BOW      60 /* mob or player has a bow readied */
 #define FLAG_XRAYS          61 /* X-ray vision */
 #define FLAG_NO_APPLY       62 /* Avoids step_on/fly_on to this object_t */
-#define FLAG_CAN_STACK		63 /* a clean flag to mark stackable items */
+#define FLAG_CAN_STACK        63 /* a clean flag to mark stackable items */
 
 /* Start of values in flags[2] */
 #define FLAG_LIFESAVE       64 /* Saves a players' life once, then destr. */
@@ -782,7 +782,7 @@
 /* flag 131 is free */
 
 #define FLAG_IS_ASSASSINATION   132     /* If a attacking force and slaying is set, this is 3 times damage */
-#define FLAG_AUTO_APPLY			133		/* Will be applied when created */
+#define FLAG_AUTO_APPLY            133        /* Will be applied when created */
 #define FLAG_NO_SAVE            134     /* don't save this object - remove it before we save */
 #define FLAG_PASS_ETHEREAL      135     /* can_pass light for ethereal */
 

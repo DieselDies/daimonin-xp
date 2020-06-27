@@ -829,8 +829,8 @@ int nret;
     return nret;
 }
 
-/*	fill aDirWeight[9] with possible directions
-	returns the max random number + 1
+/*    fill aDirWeight[9] with possible directions
+    returns the max random number + 1
 */
 int ai_move_randomly_behaviour(int aDirWeight[9], object_t *op, struct mob_behaviour_param *params){
 int nStandStill = 246; /* todo: get this value from params */

@@ -112,8 +112,8 @@ extern void             return_poolchunk_array_real(void *data, uint32 arraysize
 extern void            *get_poolchunk_array_real(struct mempool *pool, uint32 arraysize_exp);
 extern void             dump_mempool_statistics(object_t *op, int *sum_used, int *sum_alloc);
 /* missile.c */
-extern float			do_throw(object_t *op, int dir);
-extern float			fire_bow(object_t *op, int dir);
+extern float            do_throw(object_t *op, int dir);
+extern float            fire_bow(object_t *op, int dir);
 extern object_t          *find_arrow(object_t *op, const char *type);
 extern object_t          *create_missile(object_t * const owner, const object_t * const bow, object_t *const missile, const int dir);
 extern void             move_missile(object_t *op);

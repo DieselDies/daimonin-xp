@@ -535,7 +535,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
             // Read the remaining attribute / value pairs
             do
             {
-	        cp = get_token(cp, str, 0);
+            cp = get_token(cp, str, 0);
 
                 if (str[0] == '\0')
                     break;

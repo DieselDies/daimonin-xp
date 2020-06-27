@@ -944,7 +944,7 @@ addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int 
 */
 void player_addme_failed(NewSocket *ns, int error_msg)
 {
-    sockbuf_struct	*sbptr;
+    sockbuf_struct    *sbptr;
 
     SOCKBUF_REQUEST_BUFFER(ns, SOCKET_SIZE_SMALL);
     sbptr = ACTIVE_SOCKBUF(ns);

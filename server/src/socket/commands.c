@@ -88,7 +88,7 @@ CommArray_s Commands[] =
     {"leave",         command_party_leave,    4.0f, 1, NULL}, /* leave a group*/
     {"remove",        command_party_remove,   4.0f, 1, NULL}, /* remove a specified player from a group*/
     {"pvp",           command_pvp_stats,      0.0f, 0, NULL}, /* lists pvp stats of specified player */
-	{"level",         command_level,          0.0f, 0, NULL}, /* states specified player's level*/
+    {"level",         command_level,          0.0f, 0, NULL}, /* states specified player's level*/
 #ifdef USE_CHANNELS
     {"channel",       command_channel,        1.0f, 0, NULL}, /* channel system */
 #endif
@@ -166,7 +166,7 @@ CommArray_s EmoteCommands[] =
 CommArray_s CommandsVOL[] =
 {
     {"mutelevel", command_mutelevel, 0.0f, 1, CHANNEL_NAME_VOL},
-	{"ban",       command_ban,       0.0f, 1, CHANNEL_NAME_VOL},
+    {"ban",       command_ban,       0.0f, 1, CHANNEL_NAME_VOL},
     {"kick",      command_kick,      0.0f, 1, CHANNEL_NAME_VOL},
     {"mute",      command_mute,      0.0f, 1, CHANNEL_NAME_VOL},
     {"ip",        command_ip,        0.0f, 1, NULL},

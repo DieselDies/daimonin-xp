@@ -18,7 +18,7 @@
     along with this program; if not, write to the Free Software
     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-	The author can be reached via e-mail to info@daimonin.org
+    The author can be reached via e-mail to info@daimonin.org
 */
 #include <global.h>
 
@@ -26,68 +26,68 @@
 void command_buffer_enqueue(NewSocket *ns, command_struct *cmdptr)
 {
 #ifdef DEBUG_PROCESS_QUEUE
-	LOG(llevNoLog,"ENQUEUE CMD: cmdptr:%p\n", cmdptr);
+    LOG(llevNoLog,"ENQUEUE CMD: cmdptr:%p\n", cmdptr);
 #endif
 
-	if(ns->cmd_start)
-	{
-		ns->cmd_end->next = cmdptr;
-		cmdptr->last = ns->cmd_end;
-		cmdptr->next = NULL;
-		ns->cmd_end = cmdptr;
-	}
-	else
-	{
-		ns->cmd_end = ns->cmd_start = cmdptr;
-		cmdptr->next = cmdptr->last = NULL;
-	}
+    if(ns->cmd_start)
+    {
+        ns->cmd_end->next = cmdptr;
+        cmdptr->last = ns->cmd_end;
+        cmdptr->next = NULL;
+        ns->cmd_end = cmdptr;
+    }
+    else
+    {
+        ns->cmd_end = ns->cmd_start = cmdptr;
+        cmdptr->next = cmdptr->last = NULL;
+    }
 }
 
 /* release a single command buffer to the mempool */
 void command_buffer_clear(NewSocket *ns)
 {
-	command_struct *cmdtmp;
+    command_struct *cmdtmp;
 
-	cmdtmp = ns->cmd_start;
-	ns->cmd_start = ns->cmd_start->next;
-	if(!ns->cmd_start)
-		ns->cmd_end = NULL;
-	return_poolchunk(cmdtmp, cmdtmp->pool);
+    cmdtmp = ns->cmd_start;
+    ns->cmd_start = ns->cmd_start->next;
+    if(!ns->cmd_start)
+        ns->cmd_end = NULL;
+    return_poolchunk(cmdtmp, cmdtmp->pool);
 }
 
 /* clear a command buffer queue and release all command buffers to the mempool */
 void command_buffer_queue_clear(NewSocket *ns)
 {
-	while (ns->cmd_start)
-		command_buffer_clear(ns);
+    while (ns->cmd_start)
+        command_buffer_clear(ns);
 }
 
 /* allocate the initial command buffers from the mempool */
 void initialize_command_buffer16(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(16);
+    cmdbuf->buf = (char*)malloc(16);
 }
 void initialize_command_buffer32(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(32);
+    cmdbuf->buf = (char*)malloc(32);
 }
 void initialize_command_buffer64(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(64);
+    cmdbuf->buf = (char*)malloc(64);
 }
 void initialize_command_buffer128(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(128);
+    cmdbuf->buf = (char*)malloc(128);
 }
 void initialize_command_buffer256(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(256);
+    cmdbuf->buf = (char*)malloc(256);
 }
 void initialize_command_buffer1024(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(1024);
+    cmdbuf->buf = (char*)malloc(1024);
 }
 void initialize_command_buffer4096(command_struct *cmdbuf)
 {
-	cmdbuf->buf = (char*)malloc(4096);
+    cmdbuf->buf = (char*)malloc(4096);
 }

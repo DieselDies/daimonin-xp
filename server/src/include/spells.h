@@ -72,20 +72,20 @@ typedef struct spell_struct
     int     type;                /* Type of spell: wizard, priest, ... */
     int     level;           /* Level required to cast this spell */
     int     sp;              /* Spellpoint-cost to cast it */
-    int		time;            /* How many ticks it takes to cast the spell */
+    int        time;            /* How many ticks it takes to cast the spell */
     int     scrolls;         /* thats from 1 to <scrolls> nrof we will generate for potions/scrolls... */
     int     charges;         /* If it can be used in wands, max # of charges */
     int     range;         /* if target spell, this is max range to target */
     float   value_mul;      /* used when we have a item of tihs spell kind.
                              * a magic potion has vaule x. We do: (x * value_mul)*level
                              */
-	int     bdam;		/*  base damage  */
-    int     bdur;		/*  base duration  */
-    int     ldam;		/*  damage adjustment for level  */
-    int     ldur;		/*  duration adjustment for level  */
-	int     spl;		/*  we add spl points to sp */
-	int     spl_level;	/*  every spl_level until */
-	int     spl_max;	/*  as long its lower as spl_max */
+    int     bdam;        /*  base damage  */
+    int     bdur;        /*  base duration  */
+    int     ldam;        /*  damage adjustment for level  */
+    int     ldur;        /*  duration adjustment for level  */
+    int     spl;        /*  we add spl points to sp */
+    int     spl_level;    /*  every spl_level until */
+    int     spl_max;    /*  as long its lower as spl_max */
     int     fumble_factor;     /* replaces level in spell fumble calcs*/
     int     sound; /* number of sound id for this sound */
 
@@ -221,7 +221,7 @@ enum spellnrs
     SP_DETECT_EVIL,
     SP_HEROISM,
     SP_AGGRAVATION,
-	SP_CONFUSION,
+    SP_CONFUSION,
     /*80*/
     SP_GOLEM,
     SP_SHOCKWAVE,
@@ -379,7 +379,7 @@ enum spellnrs
 
 
 #define PATH_DMG_MULT(__op,__spell) (((__op->path_attuned & __spell->path) ? 1.15 : 1) * \
-	((__op->path_repelled & __spell->path) ? 0.7 : 1))
+    ((__op->path_repelled & __spell->path) ? 0.7 : 1))
 #define PATH_SP_MULT(__op,__spell) (((__op->path_attuned & __spell->path) ? 0.85 : 1) * \
                 ((__op->path_repelled & __spell->path) ? 1.25 : 1))
 #define PATH_TIME_MULT(__op,__spell) (((__op->path_attuned & __spell->path) ? 1.15 : 1) * \

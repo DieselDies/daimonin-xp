@@ -106,7 +106,7 @@ struct plugin_hooklist  hooklist    =
     /* K */
     kill_object,
     /* L */
-	learn_skill,
+    learn_skill,
     load_object_str,
     locate_beacon,
     LOG,
@@ -177,7 +177,7 @@ struct plugin_hooklist  hooklist    =
 #else
     update_object,
 #endif
-	unlearn_skill,
+    unlearn_skill,
     /* V */
     /* W */
     /* X */
@@ -717,14 +717,14 @@ void removePlugins(void)
         int i;
         shstr_t *ids[32];
 
-		for (i = 0; i != 32; ++i)
-			ids[i] = NULL;
+        for (i = 0; i != 32; ++i)
+            ids[i] = NULL;
 
-			LOG(llevInfo, "Unloading plugins:\n");
+            LOG(llevInfo, "Unloading plugins:\n");
         for (i = 0; i != PlugNR; ++i)
             ids[i] = PlugList[i].id;
 
-		for (i = 0; i != 32; ++i)
+        for (i = 0; i != 32; ++i)
             if (ids[i] != NULL)
                 removeOnePlugin(ids[i]);
     }
@@ -1094,7 +1094,7 @@ CFParm * CFWCreateObject(CFParm *PParm)
 /*****************************************************************************/
 void send_plugin_custom_message(object_t *pl, char *buf)
 {
-	/* we must add here binary_cmd! */
+    /* we must add here binary_cmd! */
 }
 
 

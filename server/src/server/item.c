@@ -465,11 +465,11 @@ char * describe_item(const object_t *const op)
                   }
               }
 
-			  sprintf(buf, "%s", describe_resistance(op, 0));
-			  strcat(retbuf, buf);
+              sprintf(buf, "%s", describe_resistance(op, 0));
+              strcat(retbuf, buf);
 
-			  sprintf(buf, "%s", describe_attack(op, 0));
-			  strcat(retbuf, buf);
+              sprintf(buf, "%s", describe_attack(op, 0));
+              strcat(retbuf, buf);
               break;
 
             case FOOD:

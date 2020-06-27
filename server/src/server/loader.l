@@ -40,33 +40,33 @@
  */
 #ifdef LINUX
 #define YY_INPUT(buf,result,max_size) \
-	if ( YY_CURRENT_BUFFER_LVALUE->yy_is_interactive ) \
-		{ \
-		int c = '*'; \
-		size_t n; \
-		for ( n = 0; n < (size_t) max_size && \
-			     (c = getc( yyin )) != EOF && c != '\n'; ++n ) \
-			buf[n] = (char) c; \
-		if ( c == '\n' ) \
-			buf[n++] = (char) c; \
-		if ( c == EOF && ferror( yyin ) ) \
-			YY_FATAL_ERROR( "input in flex scanner failed" ); \
-		result = n; \
-		} \
-	else \
-		{ \
-		errno=0; \
-		while ( (result = fread(buf, 1, max_size, yyin))==0 && ferror(yyin)) \
-			{ \
-			if( errno != EINTR) \
-				{ \
-				YY_FATAL_ERROR( "input in flex scanner failed" ); \
-				break; \
-				} \
-			errno=0; \
-			clearerr(yyin); \
-			} \
-		}\
+    if ( YY_CURRENT_BUFFER_LVALUE->yy_is_interactive ) \
+        { \
+        int c = '*'; \
+        size_t n; \
+        for ( n = 0; n < (size_t) max_size && \
+                 (c = getc( yyin )) != EOF && c != '\n'; ++n ) \
+            buf[n] = (char) c; \
+        if ( c == '\n' ) \
+            buf[n++] = (char) c; \
+        if ( c == EOF && ferror( yyin ) ) \
+            YY_FATAL_ERROR( "input in flex scanner failed" ); \
+        result = n; \
+        } \
+    else \
+        { \
+        errno=0; \
+        while ( (result = fread(buf, 1, max_size, yyin))==0 && ferror(yyin)) \
+            { \
+            if( errno != EINTR) \
+                { \
+                YY_FATAL_ERROR( "input in flex scanner failed" ); \
+                break; \
+                } \
+            errno=0; \
+            clearerr(yyin); \
+            } \
+        }\
 \
 #else
 #define YY_NO_UNISTD_H
@@ -95,17 +95,17 @@ static char msgbuf[HUGE_BUF*5];
 #define SET_RESIST(op, type, val)  op->resist[type] = val;
 #define SET_ATTACK(op, type, val)  op->attack[type] = val;
 
-#define IVAL	atoi(yval())
-#define FVAL	(float) atof(yval())
+#define IVAL    atoi(yval())
+#define FVAL    (float) atof(yval())
 
 %}
 
-LF	\x0A
-CR	\x0D
-NL	({LF}|{CR}{LF}?)
+LF    \x0A
+CR    \x0D
+NL    ({LF}|{CR}{LF}?)
 
-S	[ \t]+.+{NL}?
-WS	[ \t]*{NL}?
+S    [ \t]+.+{NL}?
+WS    [ \t]*{NL}?
 
 %x MESSAGE
 
@@ -125,263 +125,263 @@ WS	[ \t]*{NL}?
 
 %}
 
-^arch{S}         {	 /* If op->arch has been set, then this new object
-			 * must be part of the inventory.  So process
-			 * appropriately.
-			 */
-			 /* i changed here copy_object() to copy_object() - we have no idea what with the
-			  * next commands to speed & speed_left - so its redundant and very likely a bug
-			  * to adjust here speed.
-			  */
-			if (op->arch) {
-				artifact_t *tmp_art;
-			    object_t *tmp = NULL;
-				float old_sleft,old_speed;
-				char *yv = yval();
+^arch{S}         {     /* If op->arch has been set, then this new object
+             * must be part of the inventory.  So process
+             * appropriately.
+             */
+             /* i changed here copy_object() to copy_object() - we have no idea what with the
+              * next commands to speed & speed_left - so its redundant and very likely a bug
+              * to adjust here speed.
+              */
+            if (op->arch) {
+                artifact_t *tmp_art;
+                object_t *tmp = NULL;
+                float old_sleft,old_speed;
+                char *yv = yval();
 
-			    tmp=get_object();
-				tmp_art = amask_art;
-				amask_art = NULL;
+                tmp=get_object();
+                tmp_art = amask_art;
+                amask_art = NULL;
 
-				if ((tmp->arch = find_archetype(yv)))
-				{
-					copy_object_data(&tmp->arch->clone,tmp);
-				    	strcpy(msgbuf, "");
-				}
-				else
-				{
-					tmp = create_singularity(yv);
-					sprintf(msgbuf, ">>>>%s<<<<\n", yytext);
-					SHSTR_FREE_AND_ADD_STRING(tmp->msg, msgbuf); // possibly done twice
-				}
+                if ((tmp->arch = find_archetype(yv)))
+                {
+                    copy_object_data(&tmp->arch->clone,tmp);
+                        strcpy(msgbuf, "");
+                }
+                else
+                {
+                    tmp = create_singularity(yv);
+                    sprintf(msgbuf, ">>>>%s<<<<\n", yytext);
+                    SHSTR_FREE_AND_ADD_STRING(tmp->msg, msgbuf); // possibly done twice
+                }
 
-				old_sleft = tmp->speed_left;
-				old_speed = tmp->speed;
-				lex_load(tmp, mapflags);
+                old_sleft = tmp->speed_left;
+                old_speed = tmp->speed;
+                lex_load(tmp, mapflags);
 
-				/* we set here AND in load_object the material real values.
-				   * we do: If item_quality == 0 AND material defines a base
-				   * material, then use material_real to set quality & condition.
+                /* we set here AND in load_object the material real values.
+                   * we do: If item_quality == 0 AND material defines a base
+                   * material, then use material_real to set quality & condition.
                    * So, we don't set it for floor or walls or some else objects
                    * were we don't need it.
                    */
-				if(tmp->material && !tmp->item_quality && tmp->material_real>=0)
-				{
-					tmp->item_quality = material_real[tmp->material_real].quality;
-	                tmp->item_condition = tmp->item_quality;
-				}
+                if(tmp->material && !tmp->item_quality && tmp->material_real>=0)
+                {
+                    tmp->item_quality = material_real[tmp->material_real].quality;
+                    tmp->item_condition = tmp->item_quality;
+                }
 
-				/* artificate the item */
-				if(amask_art)
-					give_artifact_abilities(tmp, amask_art);
+                /* artificate the item */
+                if(amask_art)
+                    give_artifact_abilities(tmp, amask_art);
 
-				if (tmp->type == CONTAINER) /* do some safety for containers */
-				{
-					tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
-					tmp->attacked_by_count = 0;
-				}
+                if (tmp->type == CONTAINER) /* do some safety for containers */
+                {
+                    tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
+                    tmp->attacked_by_count = 0;
+                }
 
-				if(tmp->inv && !QUERY_FLAG(tmp,FLAG_SYS_OBJECT))
-					tmp->carrying = sum_weight(tmp);			/* ensure right weight for inventories */
-				else
-					tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
+                if(tmp->inv && !QUERY_FLAG(tmp,FLAG_SYS_OBJECT))
+                    tmp->carrying = sum_weight(tmp);            /* ensure right weight for inventories */
+                else
+                    tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
 
-			    if(!QUERY_FLAG(op, FLAG_NO_INVENTORY) )
-				{
-			    insert_ob_in_ob(tmp,op);
-				amask_art = tmp_art;
+                if(!QUERY_FLAG(op, FLAG_NO_INVENTORY) )
+                {
+                insert_ob_in_ob(tmp,op);
+                amask_art = tmp_art;
 
-				if (!(mapflags & MAP_STATUS_STYLE))
-				{
-					/* first adjust speed */
-					/* ok - ONLY change something when we
-					 * a.) don't have fix set speed_left in the loading
-					 * b.) we have negative speed
-					 */
-					if(old_sleft==tmp->speed_left && tmp->speed<0.0f)
-					{
-						/* if we have now a negative speed - use default arch
-						 * speed left for new random set
-						 */
-						if(tmp->speed<0.0f)
-							tmp->speed_left=tmp->arch->clone.speed_left+(float)(RANDOM()%90)/100.0f;
-					}
-					if(tmp->speed)
-						update_ob_speed(tmp); /* kick it now on active list*/
+                if (!(mapflags & MAP_STATUS_STYLE))
+                {
+                    /* first adjust speed */
+                    /* ok - ONLY change something when we
+                     * a.) don't have fix set speed_left in the loading
+                     * b.) we have negative speed
+                     */
+                    if(old_sleft==tmp->speed_left && tmp->speed<0.0f)
+                    {
+                        /* if we have now a negative speed - use default arch
+                         * speed left for new random set
+                         */
+                        if(tmp->speed<0.0f)
+                            tmp->speed_left=tmp->arch->clone.speed_left+(float)(RANDOM()%90)/100.0f;
+                    }
+                    if(tmp->speed)
+                        update_ob_speed(tmp); /* kick it now on active list*/
 
-				/* we must do this after the insert_ob_in_ob().
-				 * now we look we have a treasure or something else.
-				 * If so, we transform it now to real items.
-				 * also we adjust here auto_apply.
-				 * This was moved from fix_auto_apply.
-				 * This here only handles inventory items, the "base"
-				 * items are handled in map.c/LoadObjects() .
-				 */
-					if(QUERY_FLAG(tmp,FLAG_AUTO_APPLY)) /* remember: auto_apply will remove FLAG_AUTO_APPLY */
-						auto_apply(tmp);
-					/* here we can have a interesting problem when we have kind of
-					 * creators (like spawn points) which use the inv object as a clone
-					 * kind object. Then we don't want substitute the treasure here or the
-					 * generator will clone objects with same treasures over and over.
-					 */
-					 /* i excluded here only objects inside spawn_points. Add here more
-					  * what you need to exclude at object/map loading time.
-					  */
-					else if(tmp->randomitems && (mapflags & MAP_STATUS_ORIGINAL) &&(op->type != SPAWN_POINT ))
-						create_treasure_list(tmp->randomitems, tmp, 0, get_enviroment_level(tmp),ART_CHANCE_UNSET,0);
+                /* we must do this after the insert_ob_in_ob().
+                 * now we look we have a treasure or something else.
+                 * If so, we transform it now to real items.
+                 * also we adjust here auto_apply.
+                 * This was moved from fix_auto_apply.
+                 * This here only handles inventory items, the "base"
+                 * items are handled in map.c/LoadObjects() .
+                 */
+                    if(QUERY_FLAG(tmp,FLAG_AUTO_APPLY)) /* remember: auto_apply will remove FLAG_AUTO_APPLY */
+                        auto_apply(tmp);
+                    /* here we can have a interesting problem when we have kind of
+                     * creators (like spawn points) which use the inv object as a clone
+                     * kind object. Then we don't want substitute the treasure here or the
+                     * generator will clone objects with same treasures over and over.
+                     */
+                     /* i excluded here only objects inside spawn_points. Add here more
+                      * what you need to exclude at object/map loading time.
+                      */
+                    else if(tmp->randomitems && (mapflags & MAP_STATUS_ORIGINAL) &&(op->type != SPAWN_POINT ))
+                        create_treasure_list(tmp->randomitems, tmp, 0, get_enviroment_level(tmp),ART_CHANCE_UNSET,0);
 
                     if(object_initializers[tmp->type] != NULL)
                         object_initializers[tmp->type](tmp);
-				}
-				}
-			}
-			/* This is the actual archetype definition then */
-			else
-            {
-					op->arch=find_archetype(yval());
-					if (op->arch)
-						copy_object_data(&op->arch->clone,op);
-					else
-						singularity = create_singularity(yval());
-					/* note: speed will handled in load_object() for this */
+                }
+                }
             }
-		    }
+            /* This is the actual archetype definition then */
+            else
+            {
+                    op->arch=find_archetype(yval());
+                    if (op->arch)
+                        copy_object_data(&op->arch->clone,op);
+                    else
+                        singularity = create_singularity(yval());
+                    /* note: speed will handled in load_object() for this */
+            }
+            }
 
-^object{S}	    {	char *yv=yval();
+^object{S}        {    char *yv=yval();
 
-			if (*yv=='\0') {
-			    LOG(llevError,"Object lacks name.\n");
-			    return LL_IGNORED;
-			}
-			if (op->arch!=NULL)
+            if (*yv=='\0') {
+                LOG(llevError,"Object lacks name.\n");
+                return LL_IGNORED;
+            }
+            if (op->arch!=NULL)
                         {
-				SHSTR_FREE_AND_ADD_STRING(op->arch->name, yv);
+                SHSTR_FREE_AND_ADD_STRING(op->arch->name, yv);
                         }
-			SHSTR_FREE_AND_ADD_STRING(op->name, yv);
-			object_load_flag = 1; /* ok - now we know the pre speed values are valid */
-		    }
+            SHSTR_FREE_AND_ADD_STRING(op->name, yv);
+            object_load_flag = 1; /* ok - now we know the pre speed values are valid */
+            }
 
-^msg{WS}	    {	BEGIN( MESSAGE ); /*msgbuf[0]='\0';*/ msg_flag=0;}
-<MESSAGE>^endmsg{WS} {	BEGIN( INITIAL );
-    			if (strlen(msgbuf) > HUGE_BUF-16 )
-	    		    LOG(llevMapbug, "\n\tMAPBUG: SKIPPED msg/endmsg -> buffer overflow!! (obj: %s) %d (max allowed=%d)\n",
+^msg{WS}        {    BEGIN( MESSAGE ); /*msgbuf[0]='\0';*/ msg_flag=0;}
+<MESSAGE>^endmsg{WS} {    BEGIN( INITIAL );
+                if (strlen(msgbuf) > HUGE_BUF-16 )
+                    LOG(llevMapbug, "\n\tMAPBUG: SKIPPED msg/endmsg -> buffer overflow!! (obj: %s) %d (max allowed=%d)\n",
                                 STRING_OBJ_NAME(op), (int)strlen(msgbuf), HUGE_BUF - 16);
                 else
                 {
-    		    	SHSTR_FREE_AND_ADD_STRING(op->msg, msgbuf);
+                    SHSTR_FREE_AND_ADD_STRING(op->msg, msgbuf);
                 }
                 }
-			/*<MESSAGE>.*	    {if(msg_flag)strcat(msgbuf,"\n");msg_flag=1;strcat(msgbuf, yytext); }*/
-<MESSAGE>.*{WS}	strcat(msgbuf, yytext);
+            /*<MESSAGE>.*        {if(msg_flag)strcat(msgbuf,"\n");msg_flag=1;strcat(msgbuf, yytext); }*/
+<MESSAGE>.*{WS}    strcat(msgbuf, yytext);
 
-^name{S}	    {	char *yv=yval();
-			if (*yv=='\0') LOG(llevError,"Name without val\n");
-			else
+^name{S}        {    char *yv=yval();
+            if (*yv=='\0') LOG(llevError,"Name without val\n");
+            else
                         {
                              SHSTR_FREE_AND_ADD_STRING(op->name, yv);
 
-							if (op->egomode > 0 &&
-								!op->egoname)
-							{
-								egoitem_old_to_new(op);
-							}
+                            if (op->egomode > 0 &&
+                                !op->egoname)
+                            {
+                                egoitem_old_to_new(op);
+                            }
                         }
-		    }
-^race{S}	    {
+            }
+^race{S}        {
                         SHSTR_FREE_AND_ADD_STRING(op->race,yval());
                     }
-^slaying{S}	    {
+^slaying{S}        {
                         SHSTR_FREE_AND_ADD_STRING(op->slaying, yval());
                     }
 
 ^other_arch{S}        op->other_arch=find_archetype(yval());
-^animation{S}	    {
-			if (strcmp (yval(), "NONE") == 0)
-			    op->animation_id = 0;
-			else
-			    op->animation_id = find_animation (yval());
-		    }
-^inv_animation{S}	    {
-			if (strcmp (yval(), "NONE") == 0)
-			    op->inv_animation_id = 0;
-			else
-			    op->inv_animation_id = find_animation (yval());
-		    }
+^animation{S}        {
+            if (strcmp (yval(), "NONE") == 0)
+                op->animation_id = 0;
+            else
+                op->animation_id = find_animation (yval());
+            }
+^inv_animation{S}        {
+            if (strcmp (yval(), "NONE") == 0)
+                op->inv_animation_id = 0;
+            else
+                op->inv_animation_id = find_animation (yval());
+            }
 
-^more{WS}	    { /* We need to record that this is a multipart object,
-		       * so the calling function can glue things back together
-		       */
-			ismore=1;
-		    }
+^more{WS}        { /* We need to record that this is a multipart object,
+               * so the calling function can glue things back together
+               */
+            ismore=1;
+            }
 
-^end{WS}	    { if (ismore) return LL_MORE; else return LL_NORMAL; }
-^object_int1{S}		op->enemy_count = IVAL;
-^object_int2{S}		op->attacked_by_count = IVAL;
-^object_int3{S}		op->owner_count = IVAL;
-^last_heal{S}	    op->last_heal = IVAL;
-^last_sp{S}			op->last_sp = IVAL;
-^last_sp_add{S}		op->last_sp += IVAL;
-^last_grace{S}		op->last_grace = IVAL;
-^last_eat{S}	    op->last_eat = IVAL;
-^speed{S}			op->speed = FVAL;
+^end{WS}        { if (ismore) return LL_MORE; else return LL_NORMAL; }
+^object_int1{S}        op->enemy_count = IVAL;
+^object_int2{S}        op->attacked_by_count = IVAL;
+^object_int3{S}        op->owner_count = IVAL;
+^last_heal{S}        op->last_heal = IVAL;
+^last_sp{S}            op->last_sp = IVAL;
+^last_sp_add{S}        op->last_sp += IVAL;
+^last_grace{S}        op->last_grace = IVAL;
+^last_eat{S}        op->last_eat = IVAL;
+^speed{S}            op->speed = FVAL;
 
-^speed_left{S}		op->speed_left = FVAL;
-^amask{S}		{
-					if(!(amask_art = find_artifact(yval())))
-					    LOG(llevMapbug,"MAPBUG: amask->find_artifact(): unknown artifact %s.\n", STRING_SAFE(yval()));
-				}
-^face{S}		{
-					register int _face_ = FindFace(yval(), 0);
-					op->face = &new_faces[_face_ ];
+^speed_left{S}        op->speed_left = FVAL;
+^amask{S}        {
+                    if(!(amask_art = find_artifact(yval())))
+                        LOG(llevMapbug,"MAPBUG: amask->find_artifact(): unknown artifact %s.\n", STRING_SAFE(yval()));
+                }
+^face{S}        {
+                    register int _face_ = FindFace(yval(), 0);
+                    op->face = &new_faces[_face_ ];
 
-					if(!_face_)
-					    LOG(llevMapbug,"MAPBUG: Object %s - can't find face %s.\n",
-							op->arch?(op->arch->name?op->arch->name:"<no arch name>"):"<no ->arch>",yval());
-				}
-^inv_face{S}	{
-					register int _face_ = FindFace(yval(), 0);
-					op->inv_face = &new_faces[_face_ ];
+                    if(!_face_)
+                        LOG(llevMapbug,"MAPBUG: Object %s - can't find face %s.\n",
+                            op->arch?(op->arch->name?op->arch->name:"<no arch name>"):"<no ->arch>",yval());
+                }
+^inv_face{S}    {
+                    register int _face_ = FindFace(yval(), 0);
+                    op->inv_face = &new_faces[_face_ ];
 
-					if(!_face_)
-					    LOG(llevMapbug,"MAPBUG: Object %s - can't find inv_face %s.\n",
-							op->arch?(op->arch->name?op->arch->name:"<no arch name>"):"<no ->arch>",yval());
-				}
+                    if(!_face_)
+                        LOG(llevMapbug,"MAPBUG: Object %s - can't find inv_face %s.\n",
+                            op->arch?(op->arch->name?op->arch->name:"<no arch name>"):"<no ->arch>",yval());
+                }
 
-^str{S}			op->stats.Str = IVAL;
-^dex{S}			op->stats.Dex = IVAL;
-^con{S}			op->stats.Con = IVAL;
-^wis{S}			op->stats.Wis = IVAL;
-^cha{S}			op->stats.Cha = IVAL;
-^int{S}			op->stats.Int = IVAL;
-^pow{S}			op->stats.Pow = IVAL;
-^hp{S}			op->stats.hp = IVAL;
-^maxhp{S}		op->stats.maxhp = IVAL;
-^sp{S}			op->stats.sp = IVAL;
-^maxsp{S}		op->stats.maxsp = IVAL;
-^grace{S}		op->stats.grace = IVAL;
-^maxgrace{S}	op->stats.maxgrace = IVAL;
-^exp{S}			op->stats.exp = atol(yval());
-^food{S}		op->stats.food = IVAL;
-^dam{S}			op->stats.dam = IVAL;
-^dam_add{S}		op->stats.dam += IVAL;
-^wc{S}			op->stats.wc = IVAL;
-^wc_add{S}		op->stats.wc += IVAL;
-^ac{S}			op->stats.ac = IVAL;
-^ac_add{S}		op->stats.ac += IVAL;
-^thac0{S}		op->stats.thac0 = IVAL;
-^thacm{S}		op->stats.thacm = IVAL;
+^str{S}            op->stats.Str = IVAL;
+^dex{S}            op->stats.Dex = IVAL;
+^con{S}            op->stats.Con = IVAL;
+^wis{S}            op->stats.Wis = IVAL;
+^cha{S}            op->stats.Cha = IVAL;
+^int{S}            op->stats.Int = IVAL;
+^pow{S}            op->stats.Pow = IVAL;
+^hp{S}            op->stats.hp = IVAL;
+^maxhp{S}        op->stats.maxhp = IVAL;
+^sp{S}            op->stats.sp = IVAL;
+^maxsp{S}        op->stats.maxsp = IVAL;
+^grace{S}        op->stats.grace = IVAL;
+^maxgrace{S}    op->stats.maxgrace = IVAL;
+^exp{S}            op->stats.exp = atol(yval());
+^food{S}        op->stats.food = IVAL;
+^dam{S}            op->stats.dam = IVAL;
+^dam_add{S}        op->stats.dam += IVAL;
+^wc{S}            op->stats.wc = IVAL;
+^wc_add{S}        op->stats.wc += IVAL;
+^ac{S}            op->stats.ac = IVAL;
+^ac_add{S}        op->stats.ac += IVAL;
+^thac0{S}        op->stats.thac0 = IVAL;
+^thacm{S}        op->stats.thacm = IVAL;
 
-^x{S}		{op->x = IVAL;
+^x{S}        {op->x = IVAL;
 #ifdef POSITION_DEBUG
 op->ox= op->x;
 #endif
 }
-^y{S}		{op->y = IVAL;
+^y{S}        {op->y = IVAL;
 #ifdef POSITION_DEBUG
 op->oy= op->y;
 #endif
 }
-^z{S}		{
+^z{S}        {
 #ifdef USE_TILESTRETCHER
 op->z = IVAL;
 #ifdef POSITION_DEBUG
@@ -389,308 +389,308 @@ op->oz= op->z;
 #endif
 #endif
 }
-^can_stack{S}				{
-						if (IVAL && !op->nrof)
-							op->nrof = 1;
-						SET_OR_CLEAR_FLAG(op, FLAG_CAN_STACK, IVAL);
-					}
+^can_stack{S}                {
+                        if (IVAL && !op->nrof)
+                            op->nrof = 1;
+                        SET_OR_CLEAR_FLAG(op, FLAG_CAN_STACK, IVAL);
+                    }
 ^max_buffs{S}               op->max_buffs = IVAL;
-^buffed{S}	        		op->buffed = IVAL;
-^nrof{S}					op->nrof= atol(yval());
-^level{S}					op->level = IVAL;
-^direction{S}				op->facing=op->anim_last_facing =op->direction = (IVAL%9);
-^type{S}					op->type = IVAL;
-^material{S}				op->material = IVAL;
-^value{S}					op->value = atoll(yval());
-^weight{S}					op->weight = atol(yval());
-^carrying{S}				op->carrying = atol(yval());
-^path_attuned{S}			op->path_attuned = IVAL;
-^path_repelled{S}			op->path_repelled = IVAL;
-^path_denied{S}				op->path_denied = IVAL;
-^magic{S}					op->magic = IVAL;
-^state{S}					op->state = IVAL;
-^layer{S}					op->layer = IVAL;
-^ego{S}					{
-						if (op->egomode == 0 &&
-							IVAL != 0)
-						{
-							op->egomode = EGOITEM_MODE_UNBOUND;
-						}
-					} /* deprecated, use egomode */
-^egobound{S}				{
-						if (op->egomode <= 0 &&
-							IVAL != 0)
-						{
-							op->egomode = EGOITEM_MODE_PLAYER;
+^buffed{S}                    op->buffed = IVAL;
+^nrof{S}                    op->nrof= atol(yval());
+^level{S}                    op->level = IVAL;
+^direction{S}                op->facing=op->anim_last_facing =op->direction = (IVAL%9);
+^type{S}                    op->type = IVAL;
+^material{S}                op->material = IVAL;
+^value{S}                    op->value = atoll(yval());
+^weight{S}                    op->weight = atol(yval());
+^carrying{S}                op->carrying = atol(yval());
+^path_attuned{S}            op->path_attuned = IVAL;
+^path_repelled{S}            op->path_repelled = IVAL;
+^path_denied{S}                op->path_denied = IVAL;
+^magic{S}                    op->magic = IVAL;
+^state{S}                    op->state = IVAL;
+^layer{S}                    op->layer = IVAL;
+^ego{S}                    {
+                        if (op->egomode == 0 &&
+                            IVAL != 0)
+                        {
+                            op->egomode = EGOITEM_MODE_UNBOUND;
+                        }
+                    } /* deprecated, use egomode */
+^egobound{S}                {
+                        if (op->egomode <= 0 &&
+                            IVAL != 0)
+                        {
+                            op->egomode = EGOITEM_MODE_PLAYER;
 
-							if (op->name &&
-								!op->egoname)
-							{
-								egoitem_old_to_new(op);
-							}
-						}
-					} /* deprecated, use egomode */
-^egoclan{S}				{
-						if (IVAL != 0)
-						{
-							op->egomode = EGOITEM_MODE_CLAN;
-						}
-					} /* deprecated, use egomode */
-^egomode{S}				op->egomode = IVAL;
-^egoname{S}	    			{
-                    				SHSTR_FREE_AND_ADD_STRING(op->egoname, yval());
-                    			}
-^egolock{S}				SET_OR_CLEAR_FLAG(op, FLAG_EGOLOCK, IVAL);
-^no_inv{S}					SET_OR_CLEAR_FLAG(op, FLAG_NO_INVENTORY, IVAL);
-^door_closed{S}				SET_OR_CLEAR_FLAG(op, FLAG_DOOR_CLOSED, IVAL);
-^cursed_perm{S}				SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
-^damned_perm{S}				SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
-^one_drop{S}				SET_OR_CLEAR_FLAG(op, FLAG_ONE_DROP, IVAL);
-^is_traped{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_TRAPED, IVAL);
-^quest_item{S}				SET_OR_CLEAR_FLAG(op, FLAG_QUEST_ITEM, IVAL);
-^player_only{S}				SET_OR_CLEAR_FLAG(op, FLAG_PLAYER_ONLY, IVAL);
-^is_named{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_NAMED, IVAL);
-^is_player{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_PLAYER, IVAL);
-^is_aged{S}					SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
-^sys_object{S}				SET_OR_CLEAR_FLAG(op, FLAG_SYS_OBJECT, IVAL);
-^is_thrown{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_THROWN, IVAL);
-^auto_apply{S}				SET_OR_CLEAR_FLAG(op, FLAG_AUTO_APPLY, IVAL);
-^treasure{S}				SET_OR_CLEAR_FLAG(op, FLAG_TREASURE, IVAL);
-^was_reflected{S}			SET_OR_CLEAR_FLAG(op, FLAG_WAS_REFLECTED, IVAL);
-^is_assassin{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_ASSASSINATION, IVAL);
-^is_missile{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_MISSILE, IVAL);
-^see_invisible{S}			SET_OR_CLEAR_FLAG(op, FLAG_SEE_INVISIBLE, IVAL);
-^make_invisible{S}			SET_OR_CLEAR_FLAG(op, FLAG_MAKE_INVISIBLE, IVAL);
-^make_ethereal{S}			SET_OR_CLEAR_FLAG(op, FLAG_MAKE_ETHEREAL, IVAL);
-^can_roll{S} 				SET_OR_CLEAR_FLAG(op, FLAG_CAN_ROLL, IVAL);
-^obscuresview{S}			SET_OR_CLEAR_FLAG(op, FLAG_OBSCURESVIEW, IVAL);
-^is_turnable{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_TURNABLE, IVAL);
-^is_used_up{S}				SET_OR_CLEAR_FLAG(op, FLAG_IS_USED_UP, IVAL);
-^is_invisible{S}			SET_OR_CLEAR_FLAG(op, FLAG_IS_INVISIBLE, IVAL);
-^alive{S}					SET_OR_CLEAR_FLAG(op, FLAG_ALIVE, IVAL);
-^applied{S}					SET_OR_CLEAR_FLAG(op, FLAG_APPLIED, IVAL);
-^unpaid{S}					SET_OR_CLEAR_FLAG(op, FLAG_UNPAID, IVAL);
-^no_pick{S}					SET_OR_CLEAR_FLAG(op, FLAG_NO_PICK, IVAL);
-^no_pass{S}					SET_OR_CLEAR_FLAG(op, FLAG_NO_PASS, IVAL);
-^no_teleport{S}				SET_OR_CLEAR_FLAG(op, FLAG_NO_TELEPORT, IVAL);
-^corpse{S}					SET_OR_CLEAR_FLAG(op, FLAG_CORPSE, IVAL);
-^corpse_forced{S}			SET_OR_CLEAR_FLAG(op, FLAG_CORPSE_FORCED, IVAL);
+                            if (op->name &&
+                                !op->egoname)
+                            {
+                                egoitem_old_to_new(op);
+                            }
+                        }
+                    } /* deprecated, use egomode */
+^egoclan{S}                {
+                        if (IVAL != 0)
+                        {
+                            op->egomode = EGOITEM_MODE_CLAN;
+                        }
+                    } /* deprecated, use egomode */
+^egomode{S}                op->egomode = IVAL;
+^egoname{S}                    {
+                                    SHSTR_FREE_AND_ADD_STRING(op->egoname, yval());
+                                }
+^egolock{S}                SET_OR_CLEAR_FLAG(op, FLAG_EGOLOCK, IVAL);
+^no_inv{S}                    SET_OR_CLEAR_FLAG(op, FLAG_NO_INVENTORY, IVAL);
+^door_closed{S}                SET_OR_CLEAR_FLAG(op, FLAG_DOOR_CLOSED, IVAL);
+^cursed_perm{S}                SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
+^damned_perm{S}                SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
+^one_drop{S}                SET_OR_CLEAR_FLAG(op, FLAG_ONE_DROP, IVAL);
+^is_traped{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_TRAPED, IVAL);
+^quest_item{S}                SET_OR_CLEAR_FLAG(op, FLAG_QUEST_ITEM, IVAL);
+^player_only{S}                SET_OR_CLEAR_FLAG(op, FLAG_PLAYER_ONLY, IVAL);
+^is_named{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_NAMED, IVAL);
+^is_player{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_PLAYER, IVAL);
+^is_aged{S}                    SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
+^sys_object{S}                SET_OR_CLEAR_FLAG(op, FLAG_SYS_OBJECT, IVAL);
+^is_thrown{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_THROWN, IVAL);
+^auto_apply{S}                SET_OR_CLEAR_FLAG(op, FLAG_AUTO_APPLY, IVAL);
+^treasure{S}                SET_OR_CLEAR_FLAG(op, FLAG_TREASURE, IVAL);
+^was_reflected{S}            SET_OR_CLEAR_FLAG(op, FLAG_WAS_REFLECTED, IVAL);
+^is_assassin{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_ASSASSINATION, IVAL);
+^is_missile{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_MISSILE, IVAL);
+^see_invisible{S}            SET_OR_CLEAR_FLAG(op, FLAG_SEE_INVISIBLE, IVAL);
+^make_invisible{S}            SET_OR_CLEAR_FLAG(op, FLAG_MAKE_INVISIBLE, IVAL);
+^make_ethereal{S}            SET_OR_CLEAR_FLAG(op, FLAG_MAKE_ETHEREAL, IVAL);
+^can_roll{S}                 SET_OR_CLEAR_FLAG(op, FLAG_CAN_ROLL, IVAL);
+^obscuresview{S}            SET_OR_CLEAR_FLAG(op, FLAG_OBSCURESVIEW, IVAL);
+^is_turnable{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_TURNABLE, IVAL);
+^is_used_up{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_USED_UP, IVAL);
+^is_invisible{S}            SET_OR_CLEAR_FLAG(op, FLAG_IS_INVISIBLE, IVAL);
+^alive{S}                    SET_OR_CLEAR_FLAG(op, FLAG_ALIVE, IVAL);
+^applied{S}                    SET_OR_CLEAR_FLAG(op, FLAG_APPLIED, IVAL);
+^unpaid{S}                    SET_OR_CLEAR_FLAG(op, FLAG_UNPAID, IVAL);
+^no_pick{S}                    SET_OR_CLEAR_FLAG(op, FLAG_NO_PICK, IVAL);
+^no_pass{S}                    SET_OR_CLEAR_FLAG(op, FLAG_NO_PASS, IVAL);
+^no_teleport{S}                SET_OR_CLEAR_FLAG(op, FLAG_NO_TELEPORT, IVAL);
+^corpse{S}                    SET_OR_CLEAR_FLAG(op, FLAG_CORPSE, IVAL);
+^corpse_forced{S}            SET_OR_CLEAR_FLAG(op, FLAG_CORPSE_FORCED, IVAL);
 
-^walk_on{S}					SET_OR_CLEAR_FLAG(op, FLAG_WALK_ON, IVAL);
-^walk_off{S}				SET_OR_CLEAR_FLAG(op, FLAG_WALK_OFF, IVAL);
-^fly_on{S}					SET_OR_CLEAR_FLAG(op, FLAG_FLY_ON, IVAL);
-^fly_off{S}					SET_OR_CLEAR_FLAG(op, FLAG_FLY_OFF, IVAL);
-^is_animated{S}				{
-								SET_OR_CLEAR_FLAG(op, FLAG_ANIMATE, IVAL);
-								/*SET_FLAG(op,FLAG_CLIENT_SENT);*/ /* we using this flag for debugging - ignore */
-							}
-^flying{S}					SET_OR_CLEAR_FLAG(op, FLAG_FLYING, IVAL);
-^levitate{S}				SET_OR_CLEAR_FLAG(op, FLAG_LEVITATE, IVAL);
-^no_attack{S}				SET_OR_CLEAR_FLAG(op, FLAG_NO_ATTACK, IVAL);
-^invulnerable{S}			SET_OR_CLEAR_FLAG(op, FLAG_INVULNERABLE, IVAL);
-^friendly{S}			    SET_OR_CLEAR_FLAG(op, FLAG_FRIENDLY, IVAL);
-^identified{S}	    SET_OR_CLEAR_FLAG(op, FLAG_IDENTIFIED, IVAL);
-^reflecting{S}	    SET_OR_CLEAR_FLAG(op, FLAG_REFLECTING, IVAL);
-^changing{S} 	    SET_OR_CLEAR_FLAG(op, FLAG_CHANGING, IVAL);
-^splitting{S}	    SET_OR_CLEAR_FLAG(op, FLAG_SPLITTING, IVAL);
-^hitback{S}  	    SET_OR_CLEAR_FLAG(op, FLAG_HITBACK, IVAL);
-^allowsview{S}	    SET_OR_CLEAR_FLAG(op, FLAG_ALLOWSVIEW, IVAL);
-^blocksview{S}	    SET_OR_CLEAR_FLAG(op, FLAG_BLOCKSVIEW, IVAL);
-^undead{S}  	    SET_OR_CLEAR_FLAG(op, FLAG_UNDEAD, IVAL);
-^scared{S}  	    SET_OR_CLEAR_FLAG(op, FLAG_SCARED, IVAL);
-^surrendered{S}  	SET_OR_CLEAR_FLAG(op, FLAG_SURRENDERED, IVAL);
+^walk_on{S}                    SET_OR_CLEAR_FLAG(op, FLAG_WALK_ON, IVAL);
+^walk_off{S}                SET_OR_CLEAR_FLAG(op, FLAG_WALK_OFF, IVAL);
+^fly_on{S}                    SET_OR_CLEAR_FLAG(op, FLAG_FLY_ON, IVAL);
+^fly_off{S}                    SET_OR_CLEAR_FLAG(op, FLAG_FLY_OFF, IVAL);
+^is_animated{S}                {
+                                SET_OR_CLEAR_FLAG(op, FLAG_ANIMATE, IVAL);
+                                /*SET_FLAG(op,FLAG_CLIENT_SENT);*/ /* we using this flag for debugging - ignore */
+                            }
+^flying{S}                    SET_OR_CLEAR_FLAG(op, FLAG_FLYING, IVAL);
+^levitate{S}                SET_OR_CLEAR_FLAG(op, FLAG_LEVITATE, IVAL);
+^no_attack{S}                SET_OR_CLEAR_FLAG(op, FLAG_NO_ATTACK, IVAL);
+^invulnerable{S}            SET_OR_CLEAR_FLAG(op, FLAG_INVULNERABLE, IVAL);
+^friendly{S}                SET_OR_CLEAR_FLAG(op, FLAG_FRIENDLY, IVAL);
+^identified{S}        SET_OR_CLEAR_FLAG(op, FLAG_IDENTIFIED, IVAL);
+^reflecting{S}        SET_OR_CLEAR_FLAG(op, FLAG_REFLECTING, IVAL);
+^changing{S}         SET_OR_CLEAR_FLAG(op, FLAG_CHANGING, IVAL);
+^splitting{S}        SET_OR_CLEAR_FLAG(op, FLAG_SPLITTING, IVAL);
+^hitback{S}          SET_OR_CLEAR_FLAG(op, FLAG_HITBACK, IVAL);
+^allowsview{S}        SET_OR_CLEAR_FLAG(op, FLAG_ALLOWSVIEW, IVAL);
+^blocksview{S}        SET_OR_CLEAR_FLAG(op, FLAG_BLOCKSVIEW, IVAL);
+^undead{S}          SET_OR_CLEAR_FLAG(op, FLAG_UNDEAD, IVAL);
+^scared{S}          SET_OR_CLEAR_FLAG(op, FLAG_SCARED, IVAL);
+^surrendered{S}      SET_OR_CLEAR_FLAG(op, FLAG_SURRENDERED, IVAL);
 ^unaggressive{S}    SET_OR_CLEAR_FLAG(op, FLAG_UNAGGRESSIVE, IVAL);
 ^reflect_missile{S} SET_OR_CLEAR_FLAG(op, FLAG_REFL_MISSILE, IVAL); // Deprecated, use can_reflect_missile
 ^reflect_spell{S}   SET_OR_CLEAR_FLAG(op, FLAG_REFL_CASTABLE, IVAL); // Deprecated, use can_reflect_castable
 ^can_reflect_spell{S}   SET_OR_CLEAR_FLAG(op, FLAG_REFL_CASTABLE, IVAL); // Deprecated, use can_reflect_castable
 ^can_reflect_missile{S} SET_OR_CLEAR_FLAG(op, FLAG_REFL_MISSILE, IVAL);
 ^can_reflect_castable{S}   SET_OR_CLEAR_FLAG(op, FLAG_REFL_CASTABLE, IVAL);
-^use_dmg_info{S}	SET_OR_CLEAR_FLAG(op, FLAG_USE_DMG_INFO, IVAL);
-^no_spells{S} 	    SET_OR_CLEAR_FLAG(op, FLAG_NO_SPELLS, IVAL);
-^no_prayers{S} 	    SET_OR_CLEAR_FLAG(op, FLAG_NO_PRAYERS, IVAL);
+^use_dmg_info{S}    SET_OR_CLEAR_FLAG(op, FLAG_USE_DMG_INFO, IVAL);
+^no_spells{S}         SET_OR_CLEAR_FLAG(op, FLAG_NO_SPELLS, IVAL);
+^no_prayers{S}         SET_OR_CLEAR_FLAG(op, FLAG_NO_PRAYERS, IVAL);
 ^no_fix_player{S}   SET_OR_CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER, IVAL);
-^tear_down{S}	    SET_OR_CLEAR_FLAG(op, FLAG_TEAR_DOWN, IVAL);
-^run_away{S}	    op->run_away = IVAL;
-^pass_thru{S}	    SET_OR_CLEAR_FLAG(op, FLAG_PASS_THRU, IVAL);
-^pass_ethereal{S}	    SET_OR_CLEAR_FLAG(op, FLAG_PASS_ETHEREAL, IVAL);
+^tear_down{S}        SET_OR_CLEAR_FLAG(op, FLAG_TEAR_DOWN, IVAL);
+^run_away{S}        op->run_away = IVAL;
+^pass_thru{S}        SET_OR_CLEAR_FLAG(op, FLAG_PASS_THRU, IVAL);
+^pass_ethereal{S}        SET_OR_CLEAR_FLAG(op, FLAG_PASS_ETHEREAL, IVAL);
 ^can_pass_thru{S}   SET_OR_CLEAR_FLAG(op, FLAG_CAN_PASS_THRU, IVAL);
-^anim_speed{S}	    op->anim_speed = IVAL;
-^container{S}	    op->weight_limit = IVAL;
-^no_drop{S}	    SET_OR_CLEAR_FLAG(op, FLAG_NO_DROP, IVAL);
-^is_ethereal{S}			SET_OR_CLEAR_FLAG(op, FLAG_IS_ETHEREAL, IVAL);
-^can_open_door{S}	    SET_OR_CLEAR_FLAG(op, FLAG_CAN_OPEN_DOOR, IVAL);
-^has_ready_bow{S}		SET_OR_CLEAR_FLAG(op, FLAG_READY_BOW, IVAL);
-^has_ready_spell{S}	    SET_OR_CLEAR_FLAG(op, FLAG_READY_SPELL, IVAL);
-^can_use_armour{S}	    SET_OR_CLEAR_FLAG(op, FLAG_USE_ARMOUR, IVAL);
-^can_use_weapon{S}	    SET_OR_CLEAR_FLAG(op, FLAG_USE_WEAPON, IVAL);
-^can_use_ring{S}	    SET_OR_CLEAR_FLAG(op, FLAG_USE_RING, IVAL);
-^xrays{S}	    SET_OR_CLEAR_FLAG(op, FLAG_XRAYS, IVAL);
-^no_save{S}			SET_OR_CLEAR_FLAG(op, FLAG_NO_SAVE, IVAL);
-^is_male{S}		   SET_OR_CLEAR_FLAG(op, FLAG_IS_MALE, IVAL);
-^is_female{S}	   SET_OR_CLEAR_FLAG(op, FLAG_IS_FEMALE, IVAL);
-^is_evil{S}		   SET_OR_CLEAR_FLAG(op, FLAG_IS_EVIL, IVAL);
-^is_good{S}		   SET_OR_CLEAR_FLAG(op, FLAG_IS_GOOD, IVAL);
-^is_neutral{S}	   SET_OR_CLEAR_FLAG(op, FLAG_IS_NEUTRAL, IVAL);
-^lifesave{S}	    SET_OR_CLEAR_FLAG(op, FLAG_LIFESAVE, IVAL);
-^reg_f{S}			SET_OR_CLEAR_FLAG(op, FLAG_FIGHT_HPREG, IVAL);
-^sleep{S}	    {
-			SET_OR_CLEAR_FLAG(op, FLAG_SLEEP, IVAL);
-			/*(LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",op->name);*/
-		    }
-^stand_still{S}	    SET_OR_CLEAR_FLAG(op, FLAG_STAND_STILL, IVAL);
-^random_move{S}	    SET_OR_CLEAR_FLAG(op, FLAG_RANDOM_MOVE, IVAL);
-^only_attack{S}	    SET_OR_CLEAR_FLAG(op, FLAG_ONLY_ATTACK, IVAL);
-^berserk{S}	    SET_OR_CLEAR_FLAG(op, FLAG_BERSERK, IVAL);
-^is_magical{S}	    SET_OR_CLEAR_FLAG(op, FLAG_IS_MAGICAL, IVAL);
-^is_donation{S}	    SET_OR_CLEAR_FLAG(op, FLAG_DONATION_ITEM, IVAL);
+^anim_speed{S}        op->anim_speed = IVAL;
+^container{S}        op->weight_limit = IVAL;
+^no_drop{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_DROP, IVAL);
+^is_ethereal{S}            SET_OR_CLEAR_FLAG(op, FLAG_IS_ETHEREAL, IVAL);
+^can_open_door{S}        SET_OR_CLEAR_FLAG(op, FLAG_CAN_OPEN_DOOR, IVAL);
+^has_ready_bow{S}        SET_OR_CLEAR_FLAG(op, FLAG_READY_BOW, IVAL);
+^has_ready_spell{S}        SET_OR_CLEAR_FLAG(op, FLAG_READY_SPELL, IVAL);
+^can_use_armour{S}        SET_OR_CLEAR_FLAG(op, FLAG_USE_ARMOUR, IVAL);
+^can_use_weapon{S}        SET_OR_CLEAR_FLAG(op, FLAG_USE_WEAPON, IVAL);
+^can_use_ring{S}        SET_OR_CLEAR_FLAG(op, FLAG_USE_RING, IVAL);
+^xrays{S}        SET_OR_CLEAR_FLAG(op, FLAG_XRAYS, IVAL);
+^no_save{S}            SET_OR_CLEAR_FLAG(op, FLAG_NO_SAVE, IVAL);
+^is_male{S}           SET_OR_CLEAR_FLAG(op, FLAG_IS_MALE, IVAL);
+^is_female{S}       SET_OR_CLEAR_FLAG(op, FLAG_IS_FEMALE, IVAL);
+^is_evil{S}           SET_OR_CLEAR_FLAG(op, FLAG_IS_EVIL, IVAL);
+^is_good{S}           SET_OR_CLEAR_FLAG(op, FLAG_IS_GOOD, IVAL);
+^is_neutral{S}       SET_OR_CLEAR_FLAG(op, FLAG_IS_NEUTRAL, IVAL);
+^lifesave{S}        SET_OR_CLEAR_FLAG(op, FLAG_LIFESAVE, IVAL);
+^reg_f{S}            SET_OR_CLEAR_FLAG(op, FLAG_FIGHT_HPREG, IVAL);
+^sleep{S}        {
+            SET_OR_CLEAR_FLAG(op, FLAG_SLEEP, IVAL);
+            /*(LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",op->name);*/
+            }
+^stand_still{S}        SET_OR_CLEAR_FLAG(op, FLAG_STAND_STILL, IVAL);
+^random_move{S}        SET_OR_CLEAR_FLAG(op, FLAG_RANDOM_MOVE, IVAL);
+^only_attack{S}        SET_OR_CLEAR_FLAG(op, FLAG_ONLY_ATTACK, IVAL);
+^berserk{S}        SET_OR_CLEAR_FLAG(op, FLAG_BERSERK, IVAL);
+^is_magical{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_MAGICAL, IVAL);
+^is_donation{S}        SET_OR_CLEAR_FLAG(op, FLAG_DONATION_ITEM, IVAL);
 
     /* Start of various attacktypes */
-^attack_impact{S}	SET_ATTACK(op, ATNR_IMPACT, IVAL);
-^attack_fire{S}		SET_ATTACK(op, ATNR_FIRE, IVAL);
-^attack_electricity{S}	SET_ATTACK(op, ATNR_ELECTRICITY, IVAL);
-^attack_cold{S}		SET_ATTACK(op, ATNR_COLD, IVAL);
-^attack_confusion{S}	SET_ATTACK(op, ATNR_CONFUSION, IVAL);
-^attack_acid{S}		SET_ATTACK(op, ATNR_ACID, IVAL);
-^attack_drain{S}	SET_ATTACK(op, ATNR_DRAIN, IVAL);
-^attack_weaponmagic{S}	SET_ATTACK(op, ATNR_WEAPONMAGIC, IVAL);
-^attack_poison{S}	SET_ATTACK(op, ATNR_POISON, IVAL);
-^attack_slow{S}		SET_ATTACK(op, ATNR_SLOW, IVAL);
-^attack_paralyze{S}	SET_ATTACK(op, ATNR_PARALYZE, IVAL);
-^attack_fear{S}		SET_ATTACK(op, ATNR_FEAR, IVAL);
-^attack_cancellation{S}	SET_ATTACK(op, ATNR_CANCELLATION, IVAL);
-^attack_depletion{S}	SET_ATTACK(op, ATNR_DEPLETION, IVAL);
-^attack_death{S}	SET_ATTACK(op, ATNR_DEATH, IVAL);
-^attack_chaos{S}	SET_ATTACK(op, ATNR_CHAOS, IVAL);
-^attack_countermagic{S}	SET_ATTACK(op, ATNR_COUNTERMAGIC, IVAL);
-^attack_godpower{S}	SET_ATTACK(op, ATNR_GODPOWER, IVAL);
-^attack_internal{S}	SET_ATTACK(op, ATNR_INTERNAL, IVAL);
-^attack_lifesteal{S}	SET_ATTACK(op, ATNR_LIFESTEAL, IVAL);
-^attack_slash{S}	SET_ATTACK(op, ATNR_SLASH, IVAL);
-^attack_cleave{S}	SET_ATTACK(op, ATNR_CLEAVE, IVAL);
-^attack_pierce{S}	SET_ATTACK(op, ATNR_PIERCE, IVAL);
-^attack_nether{S}	SET_ATTACK(op, ATNR_NETHER, IVAL);
-^attack_sonic{S}	SET_ATTACK(op, ATNR_SONIC, IVAL);
-^attack_psionic{S}	SET_ATTACK(op, ATNR_PSIONIC, IVAL);
-^attack_light{S}	SET_ATTACK(op, ATNR_LIGHT, IVAL);
-^attack_channelling{S}	SET_ATTACK(op, ATNR_CHANNELLING, IVAL);
-^attack_aether{S}	SET_ATTACK(op, ATNR_AETHER, IVAL);
-^attack_snare{S}		SET_ATTACK(op, ATNR_SNARE, IVAL);
-^attack_shadow{S}		SET_ATTACK(op, ATNR_SHADOW, IVAL);
-^attack_corruption{S}	SET_ATTACK(op, ATNR_CORRUPTION, IVAL);
+^attack_impact{S}    SET_ATTACK(op, ATNR_IMPACT, IVAL);
+^attack_fire{S}        SET_ATTACK(op, ATNR_FIRE, IVAL);
+^attack_electricity{S}    SET_ATTACK(op, ATNR_ELECTRICITY, IVAL);
+^attack_cold{S}        SET_ATTACK(op, ATNR_COLD, IVAL);
+^attack_confusion{S}    SET_ATTACK(op, ATNR_CONFUSION, IVAL);
+^attack_acid{S}        SET_ATTACK(op, ATNR_ACID, IVAL);
+^attack_drain{S}    SET_ATTACK(op, ATNR_DRAIN, IVAL);
+^attack_weaponmagic{S}    SET_ATTACK(op, ATNR_WEAPONMAGIC, IVAL);
+^attack_poison{S}    SET_ATTACK(op, ATNR_POISON, IVAL);
+^attack_slow{S}        SET_ATTACK(op, ATNR_SLOW, IVAL);
+^attack_paralyze{S}    SET_ATTACK(op, ATNR_PARALYZE, IVAL);
+^attack_fear{S}        SET_ATTACK(op, ATNR_FEAR, IVAL);
+^attack_cancellation{S}    SET_ATTACK(op, ATNR_CANCELLATION, IVAL);
+^attack_depletion{S}    SET_ATTACK(op, ATNR_DEPLETION, IVAL);
+^attack_death{S}    SET_ATTACK(op, ATNR_DEATH, IVAL);
+^attack_chaos{S}    SET_ATTACK(op, ATNR_CHAOS, IVAL);
+^attack_countermagic{S}    SET_ATTACK(op, ATNR_COUNTERMAGIC, IVAL);
+^attack_godpower{S}    SET_ATTACK(op, ATNR_GODPOWER, IVAL);
+^attack_internal{S}    SET_ATTACK(op, ATNR_INTERNAL, IVAL);
+^attack_lifesteal{S}    SET_ATTACK(op, ATNR_LIFESTEAL, IVAL);
+^attack_slash{S}    SET_ATTACK(op, ATNR_SLASH, IVAL);
+^attack_cleave{S}    SET_ATTACK(op, ATNR_CLEAVE, IVAL);
+^attack_pierce{S}    SET_ATTACK(op, ATNR_PIERCE, IVAL);
+^attack_nether{S}    SET_ATTACK(op, ATNR_NETHER, IVAL);
+^attack_sonic{S}    SET_ATTACK(op, ATNR_SONIC, IVAL);
+^attack_psionic{S}    SET_ATTACK(op, ATNR_PSIONIC, IVAL);
+^attack_light{S}    SET_ATTACK(op, ATNR_LIGHT, IVAL);
+^attack_channelling{S}    SET_ATTACK(op, ATNR_CHANNELLING, IVAL);
+^attack_aether{S}    SET_ATTACK(op, ATNR_AETHER, IVAL);
+^attack_snare{S}        SET_ATTACK(op, ATNR_SNARE, IVAL);
+^attack_shadow{S}        SET_ATTACK(op, ATNR_SHADOW, IVAL);
+^attack_corruption{S}    SET_ATTACK(op, ATNR_CORRUPTION, IVAL);
 
-	/* Start of various resisttypes */
-^resist_impact{S}	SET_RESIST(op, ATNR_IMPACT, IVAL);
-^resist_fire{S}		SET_RESIST(op, ATNR_FIRE, IVAL);
-^resist_electricity{S}	SET_RESIST(op, ATNR_ELECTRICITY, IVAL);
-^resist_cold{S}		SET_RESIST(op, ATNR_COLD, IVAL);
-^resist_confusion{S}	SET_RESIST(op, ATNR_CONFUSION, IVAL);
-^resist_acid{S}		SET_RESIST(op, ATNR_ACID, IVAL);
-^resist_drain{S}	SET_RESIST(op, ATNR_DRAIN, IVAL);
-^resist_weaponmagic{S}	SET_RESIST(op, ATNR_WEAPONMAGIC, IVAL);
-^resist_poison{S}	SET_RESIST(op, ATNR_POISON, IVAL);
-^resist_slow{S}		SET_RESIST(op, ATNR_SLOW, IVAL);
-^resist_paralyze{S}	SET_RESIST(op, ATNR_PARALYZE, IVAL);
-^resist_fear{S}		SET_RESIST(op, ATNR_FEAR, IVAL);
-^resist_cancellation{S}	SET_RESIST(op, ATNR_CANCELLATION, IVAL);
-^resist_depletion{S}	SET_RESIST(op, ATNR_DEPLETION, IVAL);
-^resist_death{S}	SET_RESIST(op, ATNR_DEATH, IVAL);
-^resist_chaos{S}	SET_RESIST(op, ATNR_CHAOS, IVAL);
-^resist_countermagic{S}	SET_RESIST(op, ATNR_COUNTERMAGIC, IVAL);
-^resist_godpower{S}	SET_RESIST(op, ATNR_GODPOWER, IVAL);
-^resist_internal{S}	SET_RESIST(op, ATNR_INTERNAL, IVAL);
-^resist_lifesteal{S}	SET_RESIST(op, ATNR_LIFESTEAL, IVAL);
-^resist_slash{S}	SET_RESIST(op, ATNR_SLASH, IVAL);
-^resist_cleave{S}	SET_RESIST(op, ATNR_CLEAVE, IVAL);
-^resist_pierce{S}	SET_RESIST(op, ATNR_PIERCE, IVAL);
-^resist_nether{S}	SET_RESIST(op, ATNR_NETHER, IVAL);
-^resist_sonic{S}	SET_RESIST(op, ATNR_SONIC, IVAL);
-^resist_psionic{S}	SET_RESIST(op, ATNR_PSIONIC, IVAL);
-^resist_light{S}	SET_RESIST(op, ATNR_LIGHT, IVAL);
-^resist_channelling{S}	SET_RESIST(op, ATNR_CHANNELLING, IVAL);
-^resist_aether{S}	SET_RESIST(op, ATNR_AETHER, IVAL);
-^resist_shadow{S}	SET_RESIST(op, ATNR_SHADOW, IVAL);
-^resist_snare{S}		SET_RESIST(op, ATNR_SNARE, IVAL);
-^resist_corruption{S}	SET_RESIST(op, ATNR_CORRUPTION, IVAL);
+    /* Start of various resisttypes */
+^resist_impact{S}    SET_RESIST(op, ATNR_IMPACT, IVAL);
+^resist_fire{S}        SET_RESIST(op, ATNR_FIRE, IVAL);
+^resist_electricity{S}    SET_RESIST(op, ATNR_ELECTRICITY, IVAL);
+^resist_cold{S}        SET_RESIST(op, ATNR_COLD, IVAL);
+^resist_confusion{S}    SET_RESIST(op, ATNR_CONFUSION, IVAL);
+^resist_acid{S}        SET_RESIST(op, ATNR_ACID, IVAL);
+^resist_drain{S}    SET_RESIST(op, ATNR_DRAIN, IVAL);
+^resist_weaponmagic{S}    SET_RESIST(op, ATNR_WEAPONMAGIC, IVAL);
+^resist_poison{S}    SET_RESIST(op, ATNR_POISON, IVAL);
+^resist_slow{S}        SET_RESIST(op, ATNR_SLOW, IVAL);
+^resist_paralyze{S}    SET_RESIST(op, ATNR_PARALYZE, IVAL);
+^resist_fear{S}        SET_RESIST(op, ATNR_FEAR, IVAL);
+^resist_cancellation{S}    SET_RESIST(op, ATNR_CANCELLATION, IVAL);
+^resist_depletion{S}    SET_RESIST(op, ATNR_DEPLETION, IVAL);
+^resist_death{S}    SET_RESIST(op, ATNR_DEATH, IVAL);
+^resist_chaos{S}    SET_RESIST(op, ATNR_CHAOS, IVAL);
+^resist_countermagic{S}    SET_RESIST(op, ATNR_COUNTERMAGIC, IVAL);
+^resist_godpower{S}    SET_RESIST(op, ATNR_GODPOWER, IVAL);
+^resist_internal{S}    SET_RESIST(op, ATNR_INTERNAL, IVAL);
+^resist_lifesteal{S}    SET_RESIST(op, ATNR_LIFESTEAL, IVAL);
+^resist_slash{S}    SET_RESIST(op, ATNR_SLASH, IVAL);
+^resist_cleave{S}    SET_RESIST(op, ATNR_CLEAVE, IVAL);
+^resist_pierce{S}    SET_RESIST(op, ATNR_PIERCE, IVAL);
+^resist_nether{S}    SET_RESIST(op, ATNR_NETHER, IVAL);
+^resist_sonic{S}    SET_RESIST(op, ATNR_SONIC, IVAL);
+^resist_psionic{S}    SET_RESIST(op, ATNR_PSIONIC, IVAL);
+^resist_light{S}    SET_RESIST(op, ATNR_LIGHT, IVAL);
+^resist_channelling{S}    SET_RESIST(op, ATNR_CHANNELLING, IVAL);
+^resist_aether{S}    SET_RESIST(op, ATNR_AETHER, IVAL);
+^resist_shadow{S}    SET_RESIST(op, ATNR_SHADOW, IVAL);
+^resist_snare{S}        SET_RESIST(op, ATNR_SNARE, IVAL);
+^resist_corruption{S}    SET_RESIST(op, ATNR_CORRUPTION, IVAL);
 
-^confused{S}	    SET_OR_CLEAR_FLAG(op, FLAG_CONFUSED, IVAL);
-^paralyzed{S}	    SET_OR_CLEAR_FLAG(op, FLAG_PARALYZED, IVAL);
-^feared{S}			SET_OR_CLEAR_FLAG(op, FLAG_FEARED, IVAL);
-^rooted{S}			SET_OR_CLEAR_FLAG(op, FLAG_ROOTED, IVAL);
-^slowed{S}			SET_OR_CLEAR_FLAG(op, FLAG_SLOWED, IVAL);
-^no_send{S}		SET_OR_CLEAR_FLAG(op, FLAG_NO_SEND, IVAL);
-^stealth{S}			SET_OR_CLEAR_FLAG(op, FLAG_STEALTH, IVAL);
-^connected{S}	    add_button_links(op, op->map, yval());
-^cursed{S}	    SET_OR_CLEAR_FLAG(op, FLAG_CURSED, IVAL);
-^damned{S}	    SET_OR_CLEAR_FLAG(op, FLAG_DAMNED, IVAL);
+^confused{S}        SET_OR_CLEAR_FLAG(op, FLAG_CONFUSED, IVAL);
+^paralyzed{S}        SET_OR_CLEAR_FLAG(op, FLAG_PARALYZED, IVAL);
+^feared{S}            SET_OR_CLEAR_FLAG(op, FLAG_FEARED, IVAL);
+^rooted{S}            SET_OR_CLEAR_FLAG(op, FLAG_ROOTED, IVAL);
+^slowed{S}            SET_OR_CLEAR_FLAG(op, FLAG_SLOWED, IVAL);
+^no_send{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_SEND, IVAL);
+^stealth{S}            SET_OR_CLEAR_FLAG(op, FLAG_STEALTH, IVAL);
+^connected{S}        add_button_links(op, op->map, yval());
+^cursed{S}        SET_OR_CLEAR_FLAG(op, FLAG_CURSED, IVAL);
+^damned{S}        SET_OR_CLEAR_FLAG(op, FLAG_DAMNED, IVAL);
 ^see_anywhere{S}    SET_OR_CLEAR_FLAG(op, FLAG_SEE_ANYWHERE, IVAL);
 ^known_magical{S}   SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_MAGICAL, IVAL);
 ^known_cursed{S}    SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_CURSED, IVAL);
 ^been_applied{S}    SET_OR_CLEAR_FLAG(op, FLAG_BEEN_APPLIED, IVAL);
-^title{S}	    {	char *y=yval();
-			if (*y=='\0') LOG(llevMapbug,"MAPBUG: loader(): Title without value. op=%s\n", STRING_OBJ_NAME(op));
-			else
+^title{S}        {    char *y=yval();
+            if (*y=='\0') LOG(llevMapbug,"MAPBUG: loader(): Title without value. op=%s\n", STRING_OBJ_NAME(op));
+            else
                         {
                             SHSTR_FREE_AND_ADD_STRING(op->title, y);
                         }
-		    }
-^inv_locked{S}		SET_OR_CLEAR_FLAG(op, FLAG_INV_LOCKED, IVAL);
-^is_wooded{S}		SET_OR_CLEAR_FLAG(op, FLAG_IS_WOODED, IVAL);
-^is_hilly{S}		SET_OR_CLEAR_FLAG(op, FLAG_IS_HILLY, IVAL);
-^has_ready_weapon{S}	SET_OR_CLEAR_FLAG(op, FLAG_READY_WEAPON, IVAL); /* internal player only flag */
-^no_skill_ident{S}	SET_OR_CLEAR_FLAG(op, FLAG_NO_SKILL_IDENT, IVAL);
-^glow_radius{S}		op->glow_radius = IVAL;
-^is_blind{S}		SET_OR_CLEAR_FLAG(op, FLAG_BLIND, IVAL);
-^can_see_in_dark{S}	SET_OR_CLEAR_FLAG(op, FLAG_SEE_IN_DARK, IVAL);
-^is_cauldron{S}		SET_OR_CLEAR_FLAG(op, FLAG_IS_CAULDRON, IVAL);
-^randomitems{S}		op->randomitems = link_treasurelists(yval(), OBJLNK_FLAG_REF);
-^is_dust{S}		SET_OR_CLEAR_FLAG(op, FLAG_DUST, IVAL);
-^no_steal{S}		SET_OR_CLEAR_FLAG(op, FLAG_NO_STEAL, IVAL);
-^one_hit{S}		SET_OR_CLEAR_FLAG(op, FLAG_ONE_HIT, IVAL);
+            }
+^inv_locked{S}        SET_OR_CLEAR_FLAG(op, FLAG_INV_LOCKED, IVAL);
+^is_wooded{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_WOODED, IVAL);
+^is_hilly{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_HILLY, IVAL);
+^has_ready_weapon{S}    SET_OR_CLEAR_FLAG(op, FLAG_READY_WEAPON, IVAL); /* internal player only flag */
+^no_skill_ident{S}    SET_OR_CLEAR_FLAG(op, FLAG_NO_SKILL_IDENT, IVAL);
+^glow_radius{S}        op->glow_radius = IVAL;
+^is_blind{S}        SET_OR_CLEAR_FLAG(op, FLAG_BLIND, IVAL);
+^can_see_in_dark{S}    SET_OR_CLEAR_FLAG(op, FLAG_SEE_IN_DARK, IVAL);
+^is_cauldron{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_CAULDRON, IVAL);
+^randomitems{S}        op->randomitems = link_treasurelists(yval(), OBJLNK_FLAG_REF);
+^is_dust{S}        SET_OR_CLEAR_FLAG(op, FLAG_DUST, IVAL);
+^no_steal{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_STEAL, IVAL);
+^one_hit{S}        SET_OR_CLEAR_FLAG(op, FLAG_ONE_HIT, IVAL);
 
-^proof_phy{S}		SET_OR_CLEAR_FLAG(op, FLAG_PROOF_PHYSICAL, IVAL);
-^proof_ele{S}		SET_OR_CLEAR_FLAG(op, FLAG_PROOF_ELEMENTAL, IVAL);
-^proof_mag{S}		SET_OR_CLEAR_FLAG(op, FLAG_PROOF_MAGICAL, IVAL);
-^proof_sph{S}		SET_OR_CLEAR_FLAG(op, FLAG_PROOF_SPHERICAL, IVAL);
-
-
-^editor_folder{S}	{ }
-^sub_type{S}		op->subtype = IVAL; // deprecated, use subtype
-^subtype{S}		op->subtype = IVAL;
-^terrain_flag{S}	op->terrain_flag = IVAL;
-^terrain_type{S}	op->terrain_type = IVAL;
-^block_movement{S}	op->block_movement = IVAL;
-^item_quality{S}	op->item_quality = IVAL;
-^item_condition{S}	op->item_condition = IVAL;
-^item_race{S}		op->item_race = IVAL;
-^item_skill{S}		op->item_skill = IVAL;
-^item_level{S}		op->item_level = IVAL;
-^item_level_art{S}	{ /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
-					int ival_tmp = IVAL;
-				    /* when we have a artifact which has a min. use level of 10
-					 * but we give it a mithril armour of default use level 50,
-					 * we will create artifact mithril armour usable for level 10!
-					 * this command prevent it
-					 */
-					if(ival_tmp <=0 ) /* this is forcing the value! */
-						op->item_level = -ival_tmp;
-					else if(ival_tmp >op->item_level)
-						op->item_level = ival_tmp;
-					}
-^material_real{S}	op->material_real = IVAL;
-^mpart_id{S}		op->quick_pos |= (((char)IVAL)<<4);
-^mpart_nr{S}		op->quick_pos |= (char)IVAL;
-^weapon_speed{S}	{
-						op->weapon_speed = FVAL;
-						op->weapon_speed_left = 0;
-					}
+^proof_phy{S}        SET_OR_CLEAR_FLAG(op, FLAG_PROOF_PHYSICAL, IVAL);
+^proof_ele{S}        SET_OR_CLEAR_FLAG(op, FLAG_PROOF_ELEMENTAL, IVAL);
+^proof_mag{S}        SET_OR_CLEAR_FLAG(op, FLAG_PROOF_MAGICAL, IVAL);
+^proof_sph{S}        SET_OR_CLEAR_FLAG(op, FLAG_PROOF_SPHERICAL, IVAL);
 
 
-<*>(^{WS})|{NL}	{/* ignore empty lines, newlines we don't do above */}
-#.*{NL}			{}
+^editor_folder{S}    { }
+^sub_type{S}        op->subtype = IVAL; // deprecated, use subtype
+^subtype{S}        op->subtype = IVAL;
+^terrain_flag{S}    op->terrain_flag = IVAL;
+^terrain_type{S}    op->terrain_type = IVAL;
+^block_movement{S}    op->block_movement = IVAL;
+^item_quality{S}    op->item_quality = IVAL;
+^item_condition{S}    op->item_condition = IVAL;
+^item_race{S}        op->item_race = IVAL;
+^item_skill{S}        op->item_skill = IVAL;
+^item_level{S}        op->item_level = IVAL;
+^item_level_art{S}    { /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
+                    int ival_tmp = IVAL;
+                    /* when we have a artifact which has a min. use level of 10
+                     * but we give it a mithril armour of default use level 50,
+                     * we will create artifact mithril armour usable for level 10!
+                     * this command prevent it
+                     */
+                    if(ival_tmp <=0 ) /* this is forcing the value! */
+                        op->item_level = -ival_tmp;
+                    else if(ival_tmp >op->item_level)
+                        op->item_level = ival_tmp;
+                    }
+^material_real{S}    op->material_real = IVAL;
+^mpart_id{S}        op->quick_pos |= (((char)IVAL)<<4);
+^mpart_nr{S}        op->quick_pos |= (char)IVAL;
+^weapon_speed{S}    {
+                        op->weapon_speed = FVAL;
+                        op->weapon_speed_left = 0;
+                    }
 
-<<EOF>>			{/* If we got an error, return the error.  Otherwise, return that we got EOF */
-			    if (lex_error!=0) return lex_error; else return LL_EOF;}
-.*			{ yyerror( "MAPBUG: loader(): Unrecognized string"); lex_error= -1; }
+
+<*>(^{WS})|{NL}    {/* ignore empty lines, newlines we don't do above */}
+#.*{NL}            {}
+
+<<EOF>>            {/* If we got an error, return the error.  Otherwise, return that we got EOF */
+                if (lex_error!=0) return lex_error; else return LL_EOF;}
+.*            { yyerror( "MAPBUG: loader(): Unrecognized string"); lex_error= -1; }
 %%
 
 
@@ -714,23 +714,23 @@ static char *yval()
 
     /* First skip over start of line, like animation or name */
    for (cp=yytext; *cp!=' '; cp++) {
-	if (*cp=='\0') {
-	    return em;
-	}
+    if (*cp=='\0') {
+        return em;
+    }
    }
 
     /* Skip over whitespace */
     for (; *cp==' '; cp++) {
-	if (*cp=='\0') {
-	    return em;
-	}
+    if (*cp=='\0') {
+        return em;
+    }
     }
     /* Got last character before null and strip
      * off tailing whitespace
      */
     for (end=cp+strlen(cp)-1; *end==' ' || *end == 0x0A || *end==0x0D; end--) {
-	if (end==cp) return em;
-	*end='\0';
+    if (end==cp) return em;
+    *end='\0';
     }
     return cp;
 }
@@ -740,18 +740,18 @@ static char *yval()
  */
 void delete_loader_buffer(void *buffer)
 {
-	if(buffer)
-		yy_delete_buffer(buffer);
-	else
-		yy_delete_buffer(YY_CURRENT_BUFFER);
-	cur_buffer = NULL;
+    if(buffer)
+        yy_delete_buffer(buffer);
+    else
+        yy_delete_buffer(YY_CURRENT_BUFFER);
+    cur_buffer = NULL;
 }
 
 void *create_loader_buffer(void *fp)
 {
-	cur_buffer = yy_create_buffer(fp, YY_BUF_SIZE);
-	yy_switch_to_buffer(cur_buffer);
-	return cur_buffer;
+    cur_buffer = yy_create_buffer(fp, YY_BUF_SIZE);
+    yy_switch_to_buffer(cur_buffer);
+    return cur_buffer;
 }
 
 
@@ -763,7 +763,7 @@ void *create_loader_buffer(void *fp)
  * bufstat is used to determine various file attributes:
  *  LO_REPEAT (0): We are reading from the same buffer as the last call.
  *  LO_LINEMODE (1): file that is being read from is multi purpose (ie, other functions
- *	will also be reading from this (treasure file, artifacts.)
+ *    will also be reading from this (treasure file, artifacts.)
  *  LO_NEWFILE (2): disabled
  *  LO_NOREAD (3): disabled
  *  LO_MEMORYMODE (4): read from a memory buffer instead of a file.
@@ -776,81 +776,81 @@ void *create_loader_buffer(void *fp)
  */
 int load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapflags) {
     int retval = 0;
-	float old_speed, old_sleft;
+    float old_speed, old_sleft;
     char inbuf[MEDIUM_BUF];
 
-	/* note: at this point we have perhaps a "arch" parse or a "object"
-	 * parse - we don't know. "arch" parse means, arches are loaded - we
-	 * hit a arch command and pre-load our object data - then we go on and
-	 * parse the difference in. If we hit a "object" command, we had outside
-	 * this function pre-loaded the arch. in the first case, the next 2
-	 * values are undefined - in the last case, these values are the arch
-	 * pre sets. We need to track this down to adjust for the "real ingame"
-	 * object the right speed & speed_left.
-	 */
-	singularity = NULL;
-	amask_art = NULL;
-	old_speed=op->speed;
-	old_sleft=op->speed_left;
-	object_load_flag = 0; /* we assume a "arch" load as default */
+    /* note: at this point we have perhaps a "arch" parse or a "object"
+     * parse - we don't know. "arch" parse means, arches are loaded - we
+     * hit a arch command and pre-load our object data - then we go on and
+     * parse the difference in. If we hit a "object" command, we had outside
+     * this function pre-loaded the arch. in the first case, the next 2
+     * values are undefined - in the last case, these values are the arch
+     * pre sets. We need to track this down to adjust for the "real ingame"
+     * object the right speed & speed_left.
+     */
+    singularity = NULL;
+    amask_art = NULL;
+    old_speed=op->speed;
+    old_sleft=op->speed_left;
+    object_load_flag = 0; /* we assume a "arch" load as default */
 
-	*msgbuf='\0';
+    *msgbuf='\0';
 
     if (bufstate==LO_REPEAT)
-	{
-		if(cur_buffer != mybuffer) /* be sure we work on the right buffer */
-		{
-			cur_buffer = mybuffer;
-			yy_switch_to_buffer(mybuffer);
-		}
-	    retval=lex_load(op, mapflags);
-	}
+    {
+        if(cur_buffer != mybuffer) /* be sure we work on the right buffer */
+        {
+            cur_buffer = mybuffer;
+            yy_switch_to_buffer(mybuffer);
+        }
+        retval=lex_load(op, mapflags);
+    }
     else if (bufstate==LO_MEMORYMODE)
-	{
-		char *strptr = (char*)fp;
-		YY_BUFFER_STATE  yybufstate;
-		int lcount=0;
-		object_load_flag = 1; /* we are object load but object is not called */
-		while (1) /* we can be sure this will work - InitArtifact has tested this before */
-		{
-			strptr +=lcount;
-			lcount = strlen(strptr)+1; /*we can even put this value at string start to save the strlen */
-			yybufstate=yy_scan_string(strptr);
-			retval=lex_load(op, mapflags); /* hopefully we have here a "end" - or we stay in this while a bit */
-			yy_delete_buffer(yybufstate);
-			if (retval==LL_NORMAL)
-				break;
-		}
-		if(cur_buffer) /* be sure we work on the right buffer */
-			yy_switch_to_buffer(cur_buffer);
+    {
+        char *strptr = (char*)fp;
+        YY_BUFFER_STATE  yybufstate;
+        int lcount=0;
+        object_load_flag = 1; /* we are object load but object is not called */
+        while (1) /* we can be sure this will work - InitArtifact has tested this before */
+        {
+            strptr +=lcount;
+            lcount = strlen(strptr)+1; /*we can even put this value at string start to save the strlen */
+            yybufstate=yy_scan_string(strptr);
+            retval=lex_load(op, mapflags); /* hopefully we have here a "end" - or we stay in this while a bit */
+            yy_delete_buffer(yybufstate);
+            if (retval==LL_NORMAL)
+                break;
+        }
+        if(cur_buffer) /* be sure we work on the right buffer */
+            yy_switch_to_buffer(cur_buffer);
     }
     else /* if (bufstate==LO_LINEMODE) */
-	{
-		YY_BUFFER_STATE  yybufstate;
-		while (fgets(inbuf, MEDIUM_BUF-3, (FILE *)fp))
-		{
-			yybufstate=yy_scan_string(inbuf);
-			retval=lex_load(op, mapflags);
-			yy_delete_buffer(yybufstate);
-			if (retval==LL_NORMAL)
-			{
-				if(cur_buffer) /* be sure we work on the right buffer */
-					yy_switch_to_buffer(cur_buffer);
-				return retval;
-			}
-		}
-		LOG(llevMapbug,"MAPBUG: Got eof while scanning strings (%d)\n",retval);
-		if(cur_buffer) /* be sure we work on the right buffer */
-			yy_switch_to_buffer(cur_buffer);
-		return LL_EOF;
+    {
+        YY_BUFFER_STATE  yybufstate;
+        while (fgets(inbuf, MEDIUM_BUF-3, (FILE *)fp))
+        {
+            yybufstate=yy_scan_string(inbuf);
+            retval=lex_load(op, mapflags);
+            yy_delete_buffer(yybufstate);
+            if (retval==LL_NORMAL)
+            {
+                if(cur_buffer) /* be sure we work on the right buffer */
+                    yy_switch_to_buffer(cur_buffer);
+                return retval;
+            }
+        }
+        LOG(llevMapbug,"MAPBUG: Got eof while scanning strings (%d)\n",retval);
+        if(cur_buffer) /* be sure we work on the right buffer */
+            yy_switch_to_buffer(cur_buffer);
+        return LL_EOF;
     }
 
-	if(singularity) /* we have a singularity - create one (new NEED the op->arch set after load_object()! */
-	{
-		singularity->x = op->x; /* we want them on the right map spot so we can watch them in DM mode */
-		singularity->y = op->y;
-		copy_object_data(singularity,op); /* yep, this is right - op is a reference from outside */
-	}
+    if(singularity) /* we have a singularity - create one (new NEED the op->arch set after load_object()! */
+    {
+        singularity->x = op->x; /* we want them on the right map spot so we can watch them in DM mode */
+        singularity->y = op->y;
+        copy_object_data(singularity,op); /* yep, this is right - op is a reference from outside */
+    }
 
   /* we set here the material real values.
    * we do: If item_quality == 0 AND material defines a base
@@ -860,47 +860,47 @@ int load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapfla
    */
   if(op->material && !op->item_quality && op->material_real >= 0)
   {
-	  op->item_quality = material_real[op->material_real].quality;
-	  op->item_condition = op->item_quality;
+      op->item_quality = material_real[op->material_real].quality;
+      op->item_condition = op->item_quality;
   }
 
-	/* ok... now we have our old speed values and our new ones.
-	 */
-	if (!(mapflags & MAP_STATUS_STYLE))
-	{
-	  /* if set, our old speed values comes from a valid source (arches?) outside. */
-	  if(object_load_flag)
-	  {
-			/* ok - ONLY change something when we
-			 * a.) don't have fix set speed_left in the loading
-			 * b.) we have negative speed
-			 */
-			if(old_sleft==op->speed_left && op->speed<0.0f)
-			{
-				/* if we have now a negative speed - use default arch
-				 * speed left for new random set
-				 */
-				if(op->speed<0.0f)
-					op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
-			}
-	  }
-	  else /* arch load... perhaps a map */
-	  {
-	    /* only do this when we have not loaded a fix speed_left and speed is <0 */
-		if(op->speed<0.0f && op->speed_left==op->arch->clone.speed_left)
-			op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
-	  }
+    /* ok... now we have our old speed values and our new ones.
+     */
+    if (!(mapflags & MAP_STATUS_STYLE))
+    {
+      /* if set, our old speed values comes from a valid source (arches?) outside. */
+      if(object_load_flag)
+      {
+            /* ok - ONLY change something when we
+             * a.) don't have fix set speed_left in the loading
+             * b.) we have negative speed
+             */
+            if(old_sleft==op->speed_left && op->speed<0.0f)
+            {
+                /* if we have now a negative speed - use default arch
+                 * speed left for new random set
+                 */
+                if(op->speed<0.0f)
+                    op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
+            }
+      }
+      else /* arch load... perhaps a map */
+      {
+        /* only do this when we have not loaded a fix speed_left and speed is <0 */
+        if(op->speed<0.0f && op->speed_left==op->arch->clone.speed_left)
+            op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
+      }
 
-	  if(amask_art)
-		give_artifact_abilities(op, amask_art);
+      if(amask_art)
+        give_artifact_abilities(op, amask_art);
 
-	  update_ob_speed(op); /* now we have build a new object - and its not arch loading
-	                        * nor artifact list or style map. (MAP_STYLE is used to exlude them)
-							*/
+      update_ob_speed(op); /* now we have build a new object - and its not arch loading
+                            * nor artifact list or style map. (MAP_STYLE is used to exlude them)
+                            */
 
       if(object_initializers[op->type] != NULL)
           object_initializers[op->type](op);
-	}
+    }
 
     if (op->buffed && op->inv)
     {
@@ -926,8 +926,8 @@ int set_variable(object_t *op,char *buf) {
     yy_push_state(INITIAL);
     yybufstate=yy_scan_string(buf);
     retval=lex_load(op,0);
-	if(yycurbuf)
-    	yy_switch_to_buffer(yycurbuf);
+    if(yycurbuf)
+        yy_switch_to_buffer(yycurbuf);
     yy_delete_buffer(yybufstate);
     yy_pop_state();
     return retval;
@@ -1336,16 +1336,16 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
   if(op->value!=op2->value)
   {
 #ifdef WIN32
-		sprintf(buf2,"value %I64d\n", op->value);
+        sprintf(buf2,"value %I64d\n", op->value);
 #else /* LINUX and others */
 #if SIZEOF_LONG == 8
-		sprintf(buf2,"value %ld\n", op->value);
+        sprintf(buf2,"value %ld\n", op->value);
 #else
-		sprintf(buf2,"value %lld\n", op->value);
+        sprintf(buf2,"value %lld\n", op->value);
 #endif
 #endif
-		strcat(buf,buf2);
-	}
+        strcat(buf,buf2);
+    }
 
   if(op->owner_count !=op2->owner_count) {
     sprintf(buf2,"object_int3 %d\n",op->owner_count);
@@ -1367,15 +1367,15 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
 
   for (tmp=0; tmp < NROFATTACKS; tmp++) {
    if (op->resist[tmp] != op2->resist[tmp]) {
-	sprintf(buf2,"resist_%s %d\n",attack_name[tmp].name, op->resist[tmp]);
-	strcat(buf,buf2);
+    sprintf(buf2,"resist_%s %d\n",attack_name[tmp].name, op->resist[tmp]);
+    strcat(buf,buf2);
     }
   }
   /* resist_save[] holds the attack form also for attack_xx */
   for (tmp=0; tmp < NROFATTACKS; tmp++) {
    if (op->attack[tmp] != op2->attack[tmp]) {
-	sprintf(buf2,"attack_%s %d\n",attack_name[tmp].name, op->attack[tmp]);
-	strcat(buf,buf2);
+    sprintf(buf2,"attack_%s %d\n",attack_name[tmp].name, op->attack[tmp]);
+    strcat(buf,buf2);
     }
   }
 
@@ -1431,32 +1431,32 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
 
   if (op->randomitems!=op2->randomitems)
    {
-		strcpy(buf2, "randomitems ");
+        strcpy(buf2, "randomitems ");
 
-		/* special case: randomitems was set to null by "none" */
-		if(!op->randomitems)
-		    strcat(buf2, "none\n");
-		else /* we have different lists - generate the "list1;list2;list3" string */
-		{
-			objectlink_t *ol = op->randomitems;
-			if(ol->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
-				strcat(buf2,ol->parmlink.tl_tweak->name); /* save name and '&' tail */
-			else
-				strcat(buf2,ol->objlink.tl->listname); /* clean default list name */
-			ol=ol->next;
+        /* special case: randomitems was set to null by "none" */
+        if(!op->randomitems)
+            strcat(buf2, "none\n");
+        else /* we have different lists - generate the "list1;list2;list3" string */
+        {
+            objectlink_t *ol = op->randomitems;
+            if(ol->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
+                strcat(buf2,ol->parmlink.tl_tweak->name); /* save name and '&' tail */
+            else
+                strcat(buf2,ol->objlink.tl->listname); /* clean default list name */
+            ol=ol->next;
 
-			for(;ol;ol=ol->next)
-			{
-				strcat(buf2,";");
-				if(ol->parmlink.tl_tweak)
-					strcat(buf2,ol->parmlink.tl_tweak->name);
-				else
-					strcat(buf2,ol->objlink.tl->listname);
-			}
+            for(;ol;ol=ol->next)
+            {
+                strcat(buf2,";");
+                if(ol->parmlink.tl_tweak)
+                    strcat(buf2,ol->parmlink.tl_tweak->name);
+                else
+                    strcat(buf2,ol->objlink.tl->listname);
+            }
 
-			strcat(buf,buf2);
-			strcat(buf,"\n");
-		}
+            strcat(buf,buf2);
+            strcat(buf,"\n");
+        }
   }
 
   if(op->run_away!=op2->run_away)
@@ -1468,13 +1468,13 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
 
   for (tmp=0; tmp <= NUM_FLAGS; tmp++) {
     if (flag_names[tmp] && (QUERY_FLAG(op, tmp) != QUERY_FLAG(op2, tmp)))
-	 {
-		if(QUERY_FLAG(op, tmp))
-			sprintf(buf2, "%s 1\n", flag_names[tmp]);
-		else
-			sprintf(buf2, "%s 0\n", flag_names[tmp]);
+     {
+        if(QUERY_FLAG(op, tmp))
+            sprintf(buf2, "%s 1\n", flag_names[tmp]);
+        else
+            sprintf(buf2, "%s 0\n", flag_names[tmp]);
 
-		strcat(buf, buf2);
+        strcat(buf, buf2);
 
     }
   }

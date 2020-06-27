@@ -89,11 +89,11 @@ void InitConnection(NewSocket *ns, char *ip)
     ns->rf_anims = 0;
     ns->rf_bmaps = 0;
 
-	ns->cmd_start = ns->cmd_end = NULL;
-	ns->sockbuf_start = ns->sockbuf_end = ns->sockbuf = NULL;
-	ns->sockbuf_nrof = ns->sockbuf_bytes = ns->sockbuf_pos =ns->sockbuf_len = 0;
+    ns->cmd_start = ns->cmd_end = NULL;
+    ns->sockbuf_start = ns->sockbuf_end = ns->sockbuf = NULL;
+    ns->sockbuf_nrof = ns->sockbuf_bytes = ns->sockbuf_pos =ns->sockbuf_len = 0;
 
-	/* we should really do some checking here - if total clients overflows
+    /* we should really do some checking here - if total clients overflows
      * we need to do something more intelligent, because client id's will start
      * duplicating (not likely in normal cases, but malicous attacks that
      * just open and close connections could get this total up.
@@ -151,7 +151,7 @@ void free_newsocket(NewSocket *ns)
      * no need to malloc them again & again.
      */
     command_buffer_queue_clear(ns); /* give back the blocks to the mempools */
-	/* flush the write buffers and free them */
+    /* flush the write buffers and free them */
     if(ns->sockbuf)
     {
         ns->sockbuf->len = ns->sockbuf->pos = 1; /* avoid clear buffer warning */
