@@ -25,9 +25,6 @@
 
 #include <global.h>
 
-/* IF set, does a little timing on the archetype load. */
-#define TIME_ARCH_LOAD 0
-
 static hashtable_t *arch_table;
 
 _archetype_global archetype_global;
@@ -339,9 +336,6 @@ void load_archetypes()
 {
     FILE           *fp;
     char            filename[MEDIUM_BUF];
-#if TIME_ARCH_LOAD
-    struct timeval  tv1, tv2;
-#endif
     archetype_t  *at;
 
     sprintf(filename, "%s/%s", settings.datadir, settings.archetypes);
@@ -352,26 +346,10 @@ void load_archetypes()
         return;
     }
 
+    TPR_START();
     arch_table = string_hashtable_new(8192);
     LOG(llevDebug, " arch-pass 1...\n");
-#if TIME_ARCH_LOAD
-    GETTIMEOFDAY(&tv1);
-#endif
     first_arch_pass(fp);
-#if TIME_ARCH_LOAD
-    {
-        int sec, usec;
-        GETTIMEOFDAY(&tv2);
-        sec = tv2.tv_sec - tv1.tv_sec;
-        usec = tv2.tv_usec - tv1.tv_usec;
-        if (usec < 0)
-        {
-            usec += 1000000; sec--;
-        }
-        LOG(llevDebug, "Load took %d.%06d seconds\n", sec, usec);
-    }
-#endif
-
     LOG(llevDebug, " setting up archetable...");
 
     for (at = first_archetype; at; at = (!at->more) ? at->next : at->more)
@@ -400,7 +378,7 @@ void load_archetypes()
     LOG(llevDebug, " artifact-pass 2...\n");
     load_artifacts(ARTIFACTS_SECOND_PASS);
     fclose(fp);
-    LOG(llevDebug, "OK!\n");
+    TPR_STOP("OK");
 }
 
 /*
