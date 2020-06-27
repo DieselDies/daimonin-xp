@@ -251,7 +251,7 @@ static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
     {
         /* Removed objects must always be filtered out of clientside invs. */
         if (QUERY_FLAG(this, FLAG_REMOVED) ||
-      `     !FILTER(pl, this))
+            !FILTER(pl, this))
         {
             continue;
         }
