@@ -971,7 +971,7 @@ object_t *clone_object(object_t *original, uint8 type, uint8 mode)
 
 /* copy_object first frees everything allocated to to and then copies the
  * contents of from into it, allocating what needs to be allocated. */
-void copy_object(object_t *from, object_t *to)
+object_t *copy_object(object_t *from, object_t *to)
 {
     /* remove because perhaps speed will change when we copy */
     if (QUERY_FLAG(to, FLAG_IN_ACTIVELIST))
@@ -990,12 +990,14 @@ void copy_object(object_t *from, object_t *to)
 
     CLEAR_FLAG(to, FLAG_IN_ACTIVELIST); // perhaps our source is on active list - ignore!
     update_ob_speed(to);
+    return to;
 }
 
 /* Same as above, but not touching the active list. */
-void copy_object_data(object_t *from, object_t *to)
+object_t *copy_object_data(object_t *from, object_t *to)
 {
     Copy(from, to);
+    return to;
 }
 
 static void Copy(object_t *from, object_t *to)
