@@ -160,37 +160,39 @@ WS    [ \t]*{NL}?
                 old_speed = tmp->speed;
                 lex_load(tmp, mapflags);
 
-                /* we set here AND in load_object the material real values.
-                   * we do: If item_quality == 0 AND material defines a base
-                   * material, then use material_real to set quality & condition.
-                   * So, we don't set it for floor or walls or some else objects
-                   * were we don't need it.
-                   */
-                if(tmp->material && !tmp->item_quality && tmp->material_real>=0)
+                /* If we mustn't (or fail to) insert tmp in op it's garbage so
+                 * no need for any further processing. */
+                if (QUERY_FLAG(op, FLAG_NO_INVENTORY) ||
+                    !insert_ob_in_ob(tmp, op))
                 {
-                    tmp->item_quality = material_real[tmp->material_real].quality;
-                    tmp->item_condition = tmp->item_quality;
-                }
-
-                /* artificate the item */
-                if(amask_art)
-                    give_artifact_abilities(tmp, amask_art);
-
-                if (tmp->type == CONTAINER) /* do some safety for containers */
-                {
-                    tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
-                    tmp->attacked_by_count = 0;
-                }
-
-                if(tmp->inv && !QUERY_FLAG(tmp,FLAG_SYS_OBJECT))
-                    tmp->carrying = sum_weight(tmp);            /* ensure right weight for inventories */
-                else
-                    tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
-
-                if(!QUERY_FLAG(op, FLAG_NO_INVENTORY) )
-                {
-                    insert_ob_in_ob(tmp,op);
                     amask_art = tmp_art;
+
+                    /* we set here AND in load_object the material real values.
+                       * we do: If item_quality == 0 AND material defines a base
+                       * material, then use material_real to set quality & condition.
+                       * So, we don't set it for floor or walls or some else objects
+                       * were we don't need it.
+                       */
+                    if(tmp->material && !tmp->item_quality && tmp->material_real>=0)
+                    {
+                        tmp->item_quality = material_real[tmp->material_real].quality;
+                        tmp->item_condition = tmp->item_quality;
+                    }
+
+                    /* artificate the item */
+                    if(amask_art)
+                        give_artifact_abilities(tmp, amask_art);
+
+                    if (tmp->type == CONTAINER) /* do some safety for containers */
+                    {
+                        tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
+                        tmp->attacked_by_count = 0;
+                    }
+
+                    if(tmp->inv && !QUERY_FLAG(tmp,FLAG_SYS_OBJECT))
+                        tmp->carrying = sum_weight(tmp);            /* ensure right weight for inventories */
+                    else
+                        tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
 
                     if (!(mapflags & MAP_STATUS_STYLE))
                     {
