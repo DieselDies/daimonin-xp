@@ -162,8 +162,8 @@ WS    [ \t]*{NL}?
 
                 /* If we mustn't (or fail to) insert tmp in op it's garbage so
                  * no need for any further processing. */
-                if (QUERY_FLAG(op, FLAG_NO_INVENTORY) ||
-                    !insert_ob_in_ob(tmp, op))
+                if (!QUERY_FLAG(op, FLAG_NO_INVENTORY) &&
+                    insert_ob_in_ob(tmp, op))
                 {
                     amask_art = tmp_art;
 
