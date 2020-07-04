@@ -844,7 +844,6 @@ void initialize_object(object_t *op)
     op->anim_last_facing = 4;
     op->anim_last_facing_last = -1;
     op->face = blank_face;
-    op->attacked_by_count = -1;
 
     /* give the object a new (unique) count tag */
     op->count = ++ob_count;
