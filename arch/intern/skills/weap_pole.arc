@@ -3,9 +3,6 @@ name Polearm Mastery
 food 11
 run_away 0
 speed 0.0
-object_int1 0
-object_int2 1
-object_int3 99
 msg
 allows the use of pole weapons.
 This skill is auto-used from other skills.

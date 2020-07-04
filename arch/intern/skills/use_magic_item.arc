@@ -3,9 +3,6 @@ name Magic Devices
 food 11
 run_away 0
 speed 1.0
-object_int1 5
-object_int2 1
-object_int3 99
 msg
 allows the use of basic magic items like wands and rods.
 This skill is auto-used when applying the item.

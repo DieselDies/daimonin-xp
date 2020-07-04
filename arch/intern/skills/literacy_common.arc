@@ -3,9 +3,6 @@ name Literacy
 food 11
 run_away 1
 speed 1.0
-object_int1 3
-object_int2 4
-object_int3 99
 msg
 allows you to read and write the common language.
 This skill is auto-used when you read or write something.

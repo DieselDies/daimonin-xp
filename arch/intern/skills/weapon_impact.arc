@@ -3,9 +3,6 @@ name Impact Weapons
 food 11
 run_away 0
 speed 1.0
-object_int1 0
-object_int2 1
-object_int3 99
 msg
 allows the use of clubs, maces and other impact weapons.
 Weapons of this type doing 'hit damage'.

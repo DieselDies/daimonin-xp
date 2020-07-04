@@ -3,9 +3,6 @@ name Find Traps
 food 11
 run_away 0
 speed 0.0
-object_int1 1
-object_int2 99
-object_int3 99
 msg
 reveals nearby traps.
 It is used in a direction but has a range effect.

@@ -3,9 +3,6 @@ name Meditation
 food 11
 run_away 0
 speed 0.0
-object_int1 4
-object_int2 5
-object_int3 3
 msg
 is a skill.
 endmsg

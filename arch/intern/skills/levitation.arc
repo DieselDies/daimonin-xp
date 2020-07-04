@@ -3,9 +3,6 @@ name Levitation
 food 11
 run_away 0
 speed 0.0
-object_int1 99
-object_int2 99
-object_int3 99
 msg
 is a skill.
 endmsg

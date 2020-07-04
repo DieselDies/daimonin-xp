@@ -3,9 +3,6 @@ name Remove Trap
 food 11
 run_away 1
 speed 0.5
-object_int1 1
-object_int2 3
-object_int3 99
 msg
 removes a trap after it has been revealed.
 The success of removal depends on the skill level and the trap level.

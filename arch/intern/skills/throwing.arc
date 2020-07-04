@@ -3,9 +3,6 @@ name Throwing
 food 11
 run_away 0
 speed 1.0
-object_int1 1
-object_int2 1
-object_int3 99
 msg
 is the skill to throw weapons in a deadly way on your opponent.
 This skill has a seperate entry in the range selection.

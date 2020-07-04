@@ -3,9 +3,6 @@ name Disarm Traps
 food 11
 run_away 1
 speed 0.5
-object_int1 1
-object_int2 3
-object_int3 3
 msg
 is a skill.
 endmsg

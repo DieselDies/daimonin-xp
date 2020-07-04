@@ -3,9 +3,6 @@ name Wizardry Spells
 food 11
 run_away 0
 speed 0.0
-object_int1 5
-object_int2 3
-object_int3 4
 msg
 allows casting wizardry based spells using mana.
 This skill is auto-used when casting the spell.

@@ -3,9 +3,6 @@ name Punching
 food 11
 run_away 0
 speed 1.0
-object_int1 0
-object_int2 1
-object_int3 99
 msg
 is the basic 'bare-handed attack' skill.
 This skill is auto-used when attacking without a weapon.

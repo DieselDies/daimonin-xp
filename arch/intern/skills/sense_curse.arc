@@ -3,9 +3,6 @@ name Sense Curse
 food 11
 run_away 10
 speed 1.0
-object_int1 4
-object_int2 5
-object_int3 99
 msg
 is a skill.
 endmsg

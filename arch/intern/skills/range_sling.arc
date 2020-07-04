@@ -3,9 +3,6 @@ name Sling Archery
 food 11
 run_away 0
 speed 1.0
-object_int1 1
-object_int2 0
-object_int3 99
 msg
 allows the use of slings as range weapons.
 Slings use sling stones as ammunition.

@@ -3,9 +3,6 @@ name Identify Items
 food 11
 run_away 1
 speed 1.0
-object_int1 3
-object_int2 1
-object_int3 4
 msg
 is a skill.
 endmsg

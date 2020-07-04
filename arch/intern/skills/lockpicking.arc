@@ -3,9 +3,6 @@ name Pick Locks
 food 11
 run_away 50
 speed 1.5
-object_int1 1
-object_int2 3
-object_int3 99
 msg
 is a skill.
 endmsg
