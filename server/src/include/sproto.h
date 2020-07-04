@@ -371,7 +371,6 @@ void                        init_skills(void);
 void                        link_player_skills(player_t *pl);
 void                        validate_skills(player_t *pl);
 int                         do_skill(object_t *op, int dir, char *string);
-int                         get_weighted_skill_stat_sum(object_t *who, int sk);
 void                        dump_skills(void);
 int                         lookup_skill_by_name(char *name);
 int                         check_skill_to_apply(object_t *who, object_t *item);
@@ -381,10 +380,6 @@ int                         use_skill(object_t *op, char *string);
 sint8                       change_skill(object_t *who, sint16 nr);
 void                        set_action_time(object_t *op, float ticks);
 int                         check_skill_action_time(object_t *op, object_t *skill);
-int                         get_skill_stat1(object_t *op);
-int                         get_skill_stat2(object_t *op);
-int                         get_skill_stat3(object_t *op);
-int                         get_weighted_skill_stats(object_t *op);
 /* spell_effect.c */
 void                        prayer_failure(object_t *op, int failure, int power);
 void                        cast_mana_storm(object_t *op, int lvl);
