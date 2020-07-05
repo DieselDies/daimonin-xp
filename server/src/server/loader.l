@@ -82,19 +82,6 @@ static int object_load_flag;
 static int lex_error, msg_flag;
 static char msgbuf[HUGE_BUF*5];
 
-/* SET_RESIST is really only really needed for transition code.  We normally
- * don't care about multiple values overwriting each other, but this is
- * to catch items that have multiple protection/immune/vulnerable.
- * This can be simplified later on to just do the set after all the archs
- * and maps have been updated.
- * We always keep the last value because otherwise the value from the
- * arch may take precedence.
- * Unfortunately, we will report warnings here simply because an object has
- * been modified from the arch.
- */
-#define SET_RESIST(op, type, val)  op->resist[type] = val;
-#define SET_ATTACK(op, type, val)  op->attack[type] = val;
-
 #define IVAL    atoi(yval())
 #define FVAL    (float) atof(yval())
 
@@ -560,72 +547,72 @@ op->oz= op->z;
 ^is_donation{S}        SET_OR_CLEAR_FLAG(op, FLAG_DONATION_ITEM, IVAL);
 
     /* Start of various attacktypes */
-^attack_impact{S}    SET_ATTACK(op, ATNR_IMPACT, IVAL);
-^attack_fire{S}        SET_ATTACK(op, ATNR_FIRE, IVAL);
-^attack_electricity{S}    SET_ATTACK(op, ATNR_ELECTRICITY, IVAL);
-^attack_cold{S}        SET_ATTACK(op, ATNR_COLD, IVAL);
-^attack_confusion{S}    SET_ATTACK(op, ATNR_CONFUSION, IVAL);
-^attack_acid{S}        SET_ATTACK(op, ATNR_ACID, IVAL);
-^attack_drain{S}    SET_ATTACK(op, ATNR_DRAIN, IVAL);
-^attack_weaponmagic{S}    SET_ATTACK(op, ATNR_WEAPONMAGIC, IVAL);
-^attack_poison{S}    SET_ATTACK(op, ATNR_POISON, IVAL);
-^attack_slow{S}        SET_ATTACK(op, ATNR_SLOW, IVAL);
-^attack_paralyze{S}    SET_ATTACK(op, ATNR_PARALYZE, IVAL);
-^attack_fear{S}        SET_ATTACK(op, ATNR_FEAR, IVAL);
-^attack_cancellation{S}    SET_ATTACK(op, ATNR_CANCELLATION, IVAL);
-^attack_depletion{S}    SET_ATTACK(op, ATNR_DEPLETION, IVAL);
-^attack_death{S}    SET_ATTACK(op, ATNR_DEATH, IVAL);
-^attack_chaos{S}    SET_ATTACK(op, ATNR_CHAOS, IVAL);
-^attack_countermagic{S}    SET_ATTACK(op, ATNR_COUNTERMAGIC, IVAL);
-^attack_godpower{S}    SET_ATTACK(op, ATNR_GODPOWER, IVAL);
-^attack_internal{S}    SET_ATTACK(op, ATNR_INTERNAL, IVAL);
-^attack_lifesteal{S}    SET_ATTACK(op, ATNR_LIFESTEAL, IVAL);
-^attack_slash{S}    SET_ATTACK(op, ATNR_SLASH, IVAL);
-^attack_cleave{S}    SET_ATTACK(op, ATNR_CLEAVE, IVAL);
-^attack_pierce{S}    SET_ATTACK(op, ATNR_PIERCE, IVAL);
-^attack_nether{S}    SET_ATTACK(op, ATNR_NETHER, IVAL);
-^attack_sonic{S}    SET_ATTACK(op, ATNR_SONIC, IVAL);
-^attack_psionic{S}    SET_ATTACK(op, ATNR_PSIONIC, IVAL);
-^attack_light{S}    SET_ATTACK(op, ATNR_LIGHT, IVAL);
-^attack_channelling{S}    SET_ATTACK(op, ATNR_CHANNELLING, IVAL);
-^attack_aether{S}    SET_ATTACK(op, ATNR_AETHER, IVAL);
-^attack_snare{S}        SET_ATTACK(op, ATNR_SNARE, IVAL);
-^attack_shadow{S}        SET_ATTACK(op, ATNR_SHADOW, IVAL);
-^attack_corruption{S}    SET_ATTACK(op, ATNR_CORRUPTION, IVAL);
+^attack_impact{S}    op->attack[ATNR_IMPACT] = IVAL;
+^attack_fire{S}        op->attack[ATNR_FIRE] = IVAL;
+^attack_electricity{S}    op->attack[ATNR_ELECTRICITY] = IVAL;
+^attack_cold{S}        op->attack[ATNR_COLD] = IVAL;
+^attack_confusion{S}    op->attack[ATNR_CONFUSION] = IVAL;
+^attack_acid{S}        op->attack[ATNR_ACID] = IVAL;
+^attack_drain{S}    op->attack[ATNR_DRAIN] = IVAL;
+^attack_weaponmagic{S}    op->attack[ATNR_WEAPONMAGIC] = IVAL;
+^attack_poison{S}    op->attack[ATNR_POISON] = IVAL;
+^attack_slow{S}        op->attack[ATNR_SLOW] = IVAL;
+^attack_paralyze{S}    op->attack[ATNR_PARALYZE] = IVAL;
+^attack_fear{S}        op->attack[ATNR_FEAR] = IVAL;
+^attack_cancellation{S}    op->attack[ATNR_CANCELLATION] = IVAL;
+^attack_depletion{S}    op->attack[ATNR_DEPLETION] = IVAL;
+^attack_death{S}    op->attack[ATNR_DEATH] = IVAL;
+^attack_chaos{S}    op->attack[ATNR_CHAOS] = IVAL;
+^attack_countermagic{S}    op->attack[ATNR_COUNTERMAGIC] = IVAL;
+^attack_godpower{S}    op->attack[ATNR_GODPOWER] = IVAL;
+^attack_internal{S}    op->attack[ATNR_INTERNAL] = IVAL;
+^attack_lifesteal{S}    op->attack[ATNR_LIFESTEAL] = IVAL;
+^attack_slash{S}    op->attack[ATNR_SLASH] = IVAL;
+^attack_cleave{S}    op->attack[ATNR_CLEAVE] = IVAL;
+^attack_pierce{S}    op->attack[ATNR_PIERCE] = IVAL;
+^attack_nether{S}    op->attack[ATNR_NETHER] = IVAL;
+^attack_sonic{S}    op->attack[ATNR_SONIC] = IVAL;
+^attack_psionic{S}    op->attack[ATNR_PSIONIC] = IVAL;
+^attack_light{S}    op->attack[ATNR_LIGHT] = IVAL;
+^attack_channelling{S}    op->attack[ATNR_CHANNELLING] = IVAL;
+^attack_aether{S}    op->attack[ATNR_AETHER] = IVAL;
+^attack_snare{S}        op->attack[ATNR_SNARE] = IVAL;
+^attack_shadow{S}        op->attack[ATNR_SHADOW] = IVAL;
+^attack_corruption{S}    op->attack[ATNR_CORRUPTION] = IVAL;
 
     /* Start of various resisttypes */
-^resist_impact{S}    SET_RESIST(op, ATNR_IMPACT, IVAL);
-^resist_fire{S}        SET_RESIST(op, ATNR_FIRE, IVAL);
-^resist_electricity{S}    SET_RESIST(op, ATNR_ELECTRICITY, IVAL);
-^resist_cold{S}        SET_RESIST(op, ATNR_COLD, IVAL);
-^resist_confusion{S}    SET_RESIST(op, ATNR_CONFUSION, IVAL);
-^resist_acid{S}        SET_RESIST(op, ATNR_ACID, IVAL);
-^resist_drain{S}    SET_RESIST(op, ATNR_DRAIN, IVAL);
-^resist_weaponmagic{S}    SET_RESIST(op, ATNR_WEAPONMAGIC, IVAL);
-^resist_poison{S}    SET_RESIST(op, ATNR_POISON, IVAL);
-^resist_slow{S}        SET_RESIST(op, ATNR_SLOW, IVAL);
-^resist_paralyze{S}    SET_RESIST(op, ATNR_PARALYZE, IVAL);
-^resist_fear{S}        SET_RESIST(op, ATNR_FEAR, IVAL);
-^resist_cancellation{S}    SET_RESIST(op, ATNR_CANCELLATION, IVAL);
-^resist_depletion{S}    SET_RESIST(op, ATNR_DEPLETION, IVAL);
-^resist_death{S}    SET_RESIST(op, ATNR_DEATH, IVAL);
-^resist_chaos{S}    SET_RESIST(op, ATNR_CHAOS, IVAL);
-^resist_countermagic{S}    SET_RESIST(op, ATNR_COUNTERMAGIC, IVAL);
-^resist_godpower{S}    SET_RESIST(op, ATNR_GODPOWER, IVAL);
-^resist_internal{S}    SET_RESIST(op, ATNR_INTERNAL, IVAL);
-^resist_lifesteal{S}    SET_RESIST(op, ATNR_LIFESTEAL, IVAL);
-^resist_slash{S}    SET_RESIST(op, ATNR_SLASH, IVAL);
-^resist_cleave{S}    SET_RESIST(op, ATNR_CLEAVE, IVAL);
-^resist_pierce{S}    SET_RESIST(op, ATNR_PIERCE, IVAL);
-^resist_nether{S}    SET_RESIST(op, ATNR_NETHER, IVAL);
-^resist_sonic{S}    SET_RESIST(op, ATNR_SONIC, IVAL);
-^resist_psionic{S}    SET_RESIST(op, ATNR_PSIONIC, IVAL);
-^resist_light{S}    SET_RESIST(op, ATNR_LIGHT, IVAL);
-^resist_channelling{S}    SET_RESIST(op, ATNR_CHANNELLING, IVAL);
-^resist_aether{S}    SET_RESIST(op, ATNR_AETHER, IVAL);
-^resist_shadow{S}    SET_RESIST(op, ATNR_SHADOW, IVAL);
-^resist_snare{S}        SET_RESIST(op, ATNR_SNARE, IVAL);
-^resist_corruption{S}    SET_RESIST(op, ATNR_CORRUPTION, IVAL);
+^resist_impact{S}    op->resist[ATNR_IMPACT] = IVAL;
+^resist_fire{S}        op->resist[ATNR_FIRE] = IVAL;
+^resist_electricity{S}    op->resist[ATNR_ELECTRICITY] = IVAL;
+^resist_cold{S}        op->resist[ATNR_COLD] = IVAL;
+^resist_confusion{S}    op->resist[ATNR_CONFUSION] = IVAL;
+^resist_acid{S}        op->resist[ATNR_ACID] = IVAL;
+^resist_drain{S}    op->resist[ATNR_DRAIN] = IVAL;
+^resist_weaponmagic{S}    op->resist[ATNR_WEAPONMAGIC] = IVAL;
+^resist_poison{S}    op->resist[ATNR_POISON] = IVAL;
+^resist_slow{S}        op->resist[ATNR_SLOW] = IVAL;
+^resist_paralyze{S}    op->resist[ATNR_PARALYZE] = IVAL;
+^resist_fear{S}        op->resist[ATNR_FEAR] = IVAL;
+^resist_cancellation{S}    op->resist[ATNR_CANCELLATION] = IVAL;
+^resist_depletion{S}    op->resist[ATNR_DEPLETION] = IVAL;
+^resist_death{S}    op->resist[ATNR_DEATH] = IVAL;
+^resist_chaos{S}    op->resist[ATNR_CHAOS] = IVAL;
+^resist_countermagic{S}    op->resist[ATNR_COUNTERMAGIC] = IVAL;
+^resist_godpower{S}    op->resist[ATNR_GODPOWER] = IVAL;
+^resist_internal{S}    op->resist[ATNR_INTERNAL] = IVAL;
+^resist_lifesteal{S}    op->resist[ATNR_LIFESTEAL] = IVAL;
+^resist_slash{S}    op->resist[ATNR_SLASH] = IVAL;
+^resist_cleave{S}    op->resist[ATNR_CLEAVE] = IVAL;
+^resist_pierce{S}    op->resist[ATNR_PIERCE] = IVAL;
+^resist_nether{S}    op->resist[ATNR_NETHER] = IVAL;
+^resist_sonic{S}    op->resist[ATNR_SONIC] = IVAL;
+^resist_psionic{S}    op->resist[ATNR_PSIONIC] = IVAL;
+^resist_light{S}    op->resist[ATNR_LIGHT] = IVAL;
+^resist_channelling{S}    op->resist[ATNR_CHANNELLING] = IVAL;
+^resist_aether{S}    op->resist[ATNR_AETHER] = IVAL;
+^resist_shadow{S}    op->resist[ATNR_SHADOW] = IVAL;
+^resist_snare{S}        op->resist[ATNR_SNARE] = IVAL;
+^resist_corruption{S}    op->resist[ATNR_CORRUPTION] = IVAL;
 
 ^confused{S}        SET_OR_CLEAR_FLAG(op, FLAG_CONFUSED, IVAL);
 ^paralyzed{S}        SET_OR_CLEAR_FLAG(op, FLAG_PARALYZED, IVAL);
