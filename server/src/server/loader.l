@@ -79,7 +79,7 @@ static artifact_t *amask_art;
 
 static void *cur_buffer; /* thats needed to track the used buffers for recursive calling */
 static int object_load_flag;
-static int lex_error, msg_flag;
+static int msg_flag;
 static char msgbuf[HUGE_BUF*5];
 
 #define IVAL    atoi(yval())
@@ -105,11 +105,8 @@ WS    [ \t]*{NL}?
 %%
 
 %{
-/* Declare some local variables */
-    int ismore=0;
-
-    lex_error=0;
-
+    /* Declare some local variables */
+    int mpart = LL_NORMAL;
 %}
 
 ^arch{S}         {     /* If op->arch has been set, then this new object
@@ -310,13 +307,6 @@ WS    [ \t]*{NL}?
                 op->inv_animation_id = find_animation (yval());
             }
 
-^more{WS}        { /* We need to record that this is a multipart object,
-               * so the calling function can glue things back together
-               */
-            ismore=1;
-            }
-
-^end{WS}        { if (ismore) return LL_MORE; else return LL_NORMAL; }
 ^object_int1{S}        op->enemy_count = IVAL;
 ^object_int2{S}        op->attacked_by_count = IVAL;
 ^object_int3{S}        op->owner_count = IVAL;
@@ -686,22 +676,32 @@ op->oz= op->z;
                         op->weapon_speed_left = 0;
                     }
 
+^more{WS} {
+    /* mpart is by default LL_NORMAL and indicates that the parsed object is a
+     * singlepart. The 'more' keyword changes this to LL_MORE and indicates
+     * that the parsed object is a multipart. */
+    mpart = LL_MORE;
+}
+^end{WS} {
+    /* A full object has been successfully parsed (TODO: actually it's not
+     * this trivial) so return. */
+    return mpart;
+}
 
 <*>(^{WS})|{NL}    {/* ignore empty lines, newlines we don't do above */}
 #.*{NL}            {}
 
-<<EOF>>            {/* If we got an error, return the error.  Otherwise, return that we got EOF */
-                if (lex_error!=0) return lex_error; else return LL_EOF;}
-.*            { yyerror( "MAPBUG: loader(): Unrecognized string"); lex_error= -1; }
-%%
+<<EOF>> return LL_EOF;
 
-
-int yyerror(char *s)
-{
-  LOG(llevMapbug, "%s: %s\n", s, yytext);
-  return -1;
+.* {
+    /* Unrecognized patterns are logged because it's useful info and might
+     * indicate a content bug, but no further action is taken because -- with
+     * a little care -- this is a legitimate way to progress the lexicon. */
+    LOG(llevInfo, "INFO:: lex_load(): Unrecognized string (%s)\n",
+        yytext);
 }
 
+%%
 
 /* Our save file syntax is very simple, so we can use a very simple
  * processing mechanism here instead using something like bison
