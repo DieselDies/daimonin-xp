@@ -395,7 +395,6 @@ op->oz= op->z;
 ^material{S}                op->material = IVAL;
 ^value{S}                    op->value = atoll(yval());
 ^weight{S}                    op->weight = atol(yval());
-^carrying{S}                op->carrying = atol(yval());
 ^path_attuned{S}            op->path_attuned = IVAL;
 ^path_repelled{S}            op->path_repelled = IVAL;
 ^path_denied{S}                op->path_denied = IVAL;
@@ -1397,8 +1396,6 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     save_long(buf, "path_denied", op->path_denied);
   if(op->material!=op2->material)
     save_long(buf, "material", op->material);
-  if(op->carrying!=op2->carrying)
-    save_long(buf, "carrying", op->carrying);
   if(op->weight!=op2->weight)
     save_long(buf, "weight", op->weight);
   if(op->state!=op2->state)

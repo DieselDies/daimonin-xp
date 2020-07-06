@@ -3241,11 +3241,6 @@
   <attribute arch="corpse" editor="corpse" type="bool">
     This monster will leave a corpse behind when it dies.
   </attribute>
-  <attribute arch="carrying" editor="carries weight" type="int">
-    If a monster has something in the inventory, this
-    value can be set to reflect the slowdown due to
-    the carried weight.
-  </attribute>
   <attribute arch="is_male" editor="male" type="bool">
     This monster is male. You can create male, female, hermaphroditic or neuter monsters.
   </attribute>
@@ -3720,11 +3715,6 @@
   <attribute arch="undead" editor="undead" type="bool">
     Several spells only affect undead monsters:
     turn undead, banish undead, holy word, etc.
-  </attribute>
-  <attribute arch="carrying" editor="carries weight" type="int">
-    If a monster has something in the inventory, this
-    value can be set to reflect the slowdown due to
-    the carried weight.
   </attribute>
   <attribute arch="is_male" editor="male" type="bool">
     This monster is male. You can create male, female, hermaphroditic or neuter
