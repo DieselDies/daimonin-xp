@@ -402,32 +402,35 @@ op->oz= op->z;
 ^magic{S}                    op->magic = IVAL;
 ^state{S}                    op->state = IVAL;
 ^layer{S}                    op->layer = IVAL;
-^ego{S}                    {
-                        if (op->egomode == 0 &&
-                            IVAL != 0)
-                        {
-                            op->egomode = EGOITEM_MODE_UNBOUND;
-                        }
-                    } /* deprecated, use egomode */
-^egobound{S}                {
-                        if (op->egomode <= 0 &&
-                            IVAL != 0)
-                        {
-                            op->egomode = EGOITEM_MODE_PLAYER;
+^ego{S} {
+    /* deprecated, use egomode */
+    if (op->egomode == 0 &&
+        IVAL != 0)
+    {
+        op->egomode = EGOITEM_MODE_UNBOUND;
+    }
+}
+^egobound{S} {
+    /* deprecated, use egomode */
+    if (op->egomode <= 0 &&
+        IVAL != 0)
+    {
+        op->egomode = EGOITEM_MODE_PLAYER;
 
-                            if (op->name &&
-                                !op->egoname)
-                            {
-                                egoitem_old_to_new(op);
-                            }
-                        }
-                    } /* deprecated, use egomode */
-^egoclan{S}                {
-                        if (IVAL != 0)
-                        {
-                            op->egomode = EGOITEM_MODE_CLAN;
-                        }
-                    } /* deprecated, use egomode */
+        if (op->name &&
+            !op->egoname)
+        {
+            egoitem_old_to_new(op);
+        }
+    }
+}
+^egoclan{S} {
+    /* deprecated, use egomode */
+    if (IVAL != 0)
+    {
+        op->egomode = EGOITEM_MODE_CLAN;
+    }
+}
 ^egomode{S}                op->egomode = IVAL;
 ^egoname{S}                    {
                                     SHSTR_FREE_AND_ADD_STRING(op->egoname, yval());
@@ -646,7 +649,10 @@ op->oz= op->z;
 
 
 ^editor_folder{S}    { }
-^sub_type{S}        op->subtype = IVAL; // deprecated, use subtype
+^sub_type{S} {
+    /* deprecated, use subtype */
+    op->subtype = IVAL;
+}
 ^subtype{S}        op->subtype = IVAL;
 ^terrain_flag{S}    op->terrain_flag = IVAL;
 ^terrain_type{S}    op->terrain_type = IVAL;
