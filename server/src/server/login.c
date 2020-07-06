@@ -926,8 +926,6 @@ addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int 
     /* some more sanity settings */
     SET_ANIMATION(op, 4 * (NUM_ANIMATIONS(op) / NUM_FACINGS(op))); /* So player faces south */
     SHSTR_FREE(op->msg);
-    op->carrying = sum_weight(op);
-
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
     /* this is more or less a fake flagging - ensure you delete it before object release */
     SET_FLAG(pl->ob, FLAG_FRIENDLY);
