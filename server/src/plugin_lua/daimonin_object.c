@@ -473,7 +473,6 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
 static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribute_decl *attrib, int before)
 {
     object_t *who = obj->data.object;
-    object_t *pl = hooks->is_player_inv(who);
 
     /* Pre-setting hook */
     if (before)
@@ -493,9 +492,24 @@ static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribu
     else
     {
         /* recalculate carrying when a script changes an inventory object_t's
-         * weight */
-        if (attrib->offset == offsetof(object_t, weight) && pl)
-            pl->carrying = hooks->sum_weight(pl);
+         * weight or direct nrof. */
+        if (who->env &&
+            !QUERY_FLAG(who, FLAG_SYS_OBJECT) &&
+            attrib->offset == offsetof(object_t, weight) ||
+            attrib->offset == offsetof(object_t, nrof))
+        {
+            object *e;
+
+            for (e = who->env; e->env; e = e->env)
+            {
+                if (QUERY_FLAG(e, FLAG_SYS_OBJECT))
+                {
+                    break;
+                }
+
+                e->carrying = hooks->sum_weight(e);
+            }
+        }
 
         /* Special handling for some player stuff */
         if (who->type == PLAYER)
