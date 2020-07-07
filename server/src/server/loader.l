@@ -415,7 +415,6 @@ op->oz= op->z;
 ^is_aged{S}                    SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
 ^sys_object{S}                SET_OR_CLEAR_FLAG(op, FLAG_SYS_OBJECT, IVAL);
 ^is_thrown{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_THROWN, IVAL);
-^treasure{S}                SET_OR_CLEAR_FLAG(op, FLAG_TREASURE, IVAL);
 ^was_reflected{S}            SET_OR_CLEAR_FLAG(op, FLAG_WAS_REFLECTED, IVAL);
 ^is_assassin{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_ASSASSINATION, IVAL);
 ^is_missile{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_MISSILE, IVAL);
@@ -930,7 +929,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  16 */ NULL, // FLAG_REMOVED
     /*  17 */ "been_applied",
     /*  18 */ NULL, // FLAG_INSERTED
-    /*  19 */ "treasure",
+    /*  19 */ NULL, // free
     /*  20 */ "is_neutral",
     /*  21 */ "see_invisible",
     /*  22 */ "can_roll",

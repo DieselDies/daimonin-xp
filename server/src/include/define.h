@@ -606,7 +606,7 @@
 #define FLAG_REMOVED        16 /* Object is not in any map or invenory */
 #define FLAG_BEEN_APPLIED   17 /* The object has been applied in the past - its "identified by using" */
 #define FLAG_INSERTED       18 /* Object is or has been in a map or invenory */
-#define FLAG_TREASURE       19 /* Will generate treasure when applied */
+/* 19 is free */
 #define FLAG_IS_NEUTRAL     20 /* alignment of this object: we need the explicit neutral setting for items */
 #define FLAG_SEE_INVISIBLE  21 /* Will see invisible player */
 #define FLAG_CAN_ROLL       22 /* Object can be rolled */
