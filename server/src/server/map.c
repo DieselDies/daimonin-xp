@@ -2516,16 +2516,6 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
             adjust_light_source(msp, op->glow_radius);
         }
 
-        if ((mapflags & MAP_STATUS_ORIGINAL) && op->randomitems) /* for fresh maps, create treasures */
-        {
-            if (op->type == MONSTER)
-                create_treasure_list( op->randomitems, op, op->type != TREASURE ? GT_APPLY : 0,
-                op->level ? op->level : m->difficulty, ART_CHANCE_UNSET, 0);
-            else
-                create_treasure_list( op->randomitems, op, op->type != TREASURE ? GT_APPLY : 0,
-                op->level ? op->level : m->difficulty, ART_CHANCE_UNSET, 0);
-        }
-
         if (op->type == MONSTER)
             fix_monster(op);
 
