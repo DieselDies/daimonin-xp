@@ -4943,11 +4943,6 @@
   <attribute arch="no_pick" value="1" type="fixed" />
   <attribute arch="sys_object" value="1" type="fixed" />
   <attribute arch="no_spells" value="1" type="fixed" />
-  <attribute arch="auto_apply" editor="generate goods" type="bool">
-    If enabled, items will appear on this square when the map is loaded.
-    You need to specify a &lt;treasurelist&gt; to define what kinds of items
-    are generated. The items will be unpaid.
-  </attribute>
   <attribute arch="randomitems" editor="treasurelist" type="string">
     This entry determines what kind of treasure will appear, when
     &lt;generate goods&gt; is enabled. Look into /crossfire/share/crossfire/treasures
@@ -5340,13 +5335,6 @@
     This entry determines what kind of treasure will appear. Look into
     /crossfire/share/crossfire/treasures for details about existing
     treasurelists.
-  </attribute>
-  <attribute arch="auto_apply" editor="auto-generate" type="bool">
-    "Auto-generate" must be set in order to have the treasure be created
-    when the map is loaded.
-    If you want to create a random treasure chest, you unset this flag.
-    That way, the player has to apply the object (the chest), then the
-    treasure is generated.
   </attribute>
   <attribute arch="exp" editor="quality level" type="int">
     The &lt;quality level&gt; will be used for the quality of the generated
