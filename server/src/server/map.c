@@ -2516,10 +2516,7 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
             adjust_light_source(msp, op->glow_radius);
         }
 
-        /* this is from fix_auto_apply() which is removed now */
-        if (QUERY_FLAG(op, FLAG_AUTO_APPLY))
-            auto_apply(op); /* auto_apply() will remove the flag_auto_apply after first use */
-        else if ((mapflags & MAP_STATUS_ORIGINAL) && op->randomitems) /* for fresh maps, create treasures */
+        if ((mapflags & MAP_STATUS_ORIGINAL) && op->randomitems) /* for fresh maps, create treasures */
         {
             if (op->type == MONSTER)
                 create_treasure_list( op->randomitems, op, op->type != TREASURE ? GT_APPLY : 0,

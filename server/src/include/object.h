@@ -530,7 +530,6 @@ extern int       dirdiff(int dir1, int dir2);
 extern object_t *clone_object(object_t *original, uint8 type, uint8 mode);
 extern object_t *load_object_str(char *obstr);
 extern void      object_gc();
-extern int       auto_apply(object_t *op);
 extern object_t *locate_beacon(shstr_t *id);
 extern void      init_object_initializers();
 extern object_t *find_next_object(object_t *op, uint8 type, uint8 mode, object_t *root);

@@ -782,7 +782,7 @@
 /* flag 131 is free */
 
 #define FLAG_IS_ASSASSINATION   132     /* If a attacking force and slaying is set, this is 3 times damage */
-#define FLAG_AUTO_APPLY            133        /* Will be applied when created */
+/* flag 133 is free */
 #define FLAG_NO_SAVE            134     /* don't save this object - remove it before we save */
 #define FLAG_PASS_ETHEREAL      135     /* can_pass light for ethereal */
 

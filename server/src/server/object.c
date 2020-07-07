@@ -3040,69 +3040,6 @@ object_t * load_object_str(char *obstr)
     return ob;
 }
 
-
-int auto_apply(object_t *op)
-{
-    object_t *tmp,
-           *next;
-    int     i,
-            level;
-
-    /* because auto_apply will be done only *one* time
-     * when a new, base map is loaded, we always clear
-     * the flag now.
-     */
-    CLEAR_FLAG(op, FLAG_AUTO_APPLY);
-    switch (op->type)
-    {
-        case SHOP_FLOOR:
-          if (op->randomitems == NULL)
-              return 0;
-          do
-          {
-              i = 10; /* let's give it 10 tries */
-              level = get_enviroment_level(op);
-              while ((tmp = generate_treasure(op->randomitems, level)) == NULL && --i);
-              if (tmp == NULL)
-                  return 0;
-
-              if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-              {
-                  tmp = NULL;
-              }
-          }
-          while (!tmp);
-
-          tmp->x = op->x,tmp->y = op->y;
-          SET_FLAG(tmp, FLAG_UNPAID);
-          SET_FLAG(tmp, FLAG_NO_PICK);  /* our new shop code: applying a nopick/unpaid object generate a new object of this in the players inventory */
-          insert_ob_in_map(tmp, op->map, NULL, INS_NO_MERGE | INS_NO_WALK_ON);
-          identify(tmp);
-          break;
-
-        case TREASURE:
-          level = get_enviroment_level(op);
-          create_treasure_list(op->randomitems, op, op->map ? GT_ENVIRONMENT : 0, level, ART_CHANCE_UNSET, 0);
-
-          /* If we generated on object and put it in this object inventory,
-           * move it to the parent object as the current object is about
-           * to disappear.  An example of this item is the random_* stuff
-           * that is put inside other objects.
-          * i fixed this - old part only copied one object instead all.
-           */
-          FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-          {
-              remove_ob(tmp);
-              if (op->env)
-                  insert_ob_in_ob(tmp, op->env);
-          }
-          remove_ob(op); /* no move off needed */
-          break;
-    }
-
-    return tmp ? 1 : 0;
-}
-
 /** Tries to locate a beacon.
  * @return the named beacon object if it was in memory,
  *         or NULL otherwise */

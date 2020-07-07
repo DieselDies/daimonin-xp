@@ -196,16 +196,6 @@ WS    [ \t]*{NL}?
                         if(tmp->speed)
                             update_ob_speed(tmp); /* kick it now on active list*/
 
-                        /* we must do this after the insert_ob_in_ob().
-                         * now we look we have a treasure or something else.
-                         * If so, we transform it now to real items.
-                         * also we adjust here auto_apply.
-                         * This was moved from fix_auto_apply.
-                         * This here only handles inventory items, the "base"
-                         * items are handled in map.c/LoadObjects() .
-                         */
-                        if(QUERY_FLAG(tmp,FLAG_AUTO_APPLY)) /* remember: auto_apply will remove FLAG_AUTO_APPLY */
-                            auto_apply(tmp);
                         /* here we can have a interesting problem when we have kind of
                          * creators (like spawn points) which use the inv object as a clone
                          * kind object. Then we don't want substitute the treasure here or the
@@ -222,7 +212,7 @@ WS    [ \t]*{NL}?
                          * when in specific code.
                          *
                          * -- Smacky 20200627 */
-                        else if (tmp->randomitems &&
+                        if (tmp->randomitems &&
                             (mapflags & MAP_STATUS_ORIGINAL) &&
                             !QUERY_FLAG(op, FLAG_SYS_OBJECT))
                         {
@@ -448,7 +438,6 @@ op->oz= op->z;
 ^is_aged{S}                    SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
 ^sys_object{S}                SET_OR_CLEAR_FLAG(op, FLAG_SYS_OBJECT, IVAL);
 ^is_thrown{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_THROWN, IVAL);
-^auto_apply{S}                SET_OR_CLEAR_FLAG(op, FLAG_AUTO_APPLY, IVAL);
 ^treasure{S}                SET_OR_CLEAR_FLAG(op, FLAG_TREASURE, IVAL);
 ^was_reflected{S}            SET_OR_CLEAR_FLAG(op, FLAG_WAS_REFLECTED, IVAL);
 ^is_assassin{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_ASSASSINATION, IVAL);
@@ -1078,7 +1067,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 130 */ NULL, // free
     /* 131 */ NULL, // free
     /* 132 */ "is_assassin",
-    /* 133 */ "auto_apply",
+    /* 133 */ NULL, // free
     /* 134 */ "no_save",
     /* 135 */ "pass_ethereal",
 };
