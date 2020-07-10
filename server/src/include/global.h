@@ -1016,6 +1016,36 @@ int   command_egobind(object_t *op, char *params);
 
 #endif /* ifndef __EGOITEM_H */
 
+#ifndef __ENTITY_H
+#define __ENTITY_H
+
+/* I've probably mentioned this elsewhere already. The entity concept will be
+ * a pretty fundamental feature. When it's finished. For now, entity means
+ * player or monster object.
+ *
+ * -- Smacky 20200710 */
+
+/* ENTITY_LEVEL_GET() outputs the qualified level of its input entity.
+ * Qualified level means means one of (1) for monsters, the monster's
+ * ->level; (2) for players (a) where either both GNR and SNR <= 0 or the
+ * player does not have the desired group or skill (hint: ATM all players
+ * always have all groups), the player's ->level (main) or (b) where the
+ * player has the group, the group's ->level (which is the highest leveled
+ * skill in that group or 1 if there are none) or (c) where the player has the
+ * skill, the skill's ->level. */
+#define ENTITY_LEVEL_GET(_ENT_, _GNR_, _SNR_) \
+    (((_ENT_)->type != PLAYER || \
+      (((_GNR_) <= 0 || \
+        CONTR((_ENT_))->skillgroup_ptr[(_GNR_) - 1] == NULL) && \
+       ((_SNR_) <= 0 || \
+        CONTR((_ENT_))->skill_ptr[(_SNR_) - 1] == NULL))) \
+     ? (_ENT_)->level \
+     : (((_GNR_) > 0) \
+        ? CONTR((_ENT_))->skillgroup_ptr[(_GNR_) - 1]->level \
+        : CONTR((_ENT_))->skill_ptr[(_SNR_) - 1]->level))
+
+#iendif /* ifndef __ENTITY_H */
+
 /* increase when you add more as 12 player races to client_settings */
 #define MAX_PLAYER_ARCH     (12*4)
 
