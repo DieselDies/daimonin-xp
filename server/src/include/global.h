@@ -911,26 +911,29 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * }
  * */
 #define FOREACH_OBJECT_IN_OBJECT(_OC_, _OP_, _ON_) \
-    for ((_OC_) = (_OP_)->inv, (_ON_) = (_OC_) ? (_OC_)->below : NULL; \
+    for ((_OC_) = ((_OP_)) ? (_OP_)->inv : NULL, \
+        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
         (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = (_OC_) ? (_OC_)->below : NULL)
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_OBJECT_IN_MSP(_OC_, _MSP_, _ON_) \
-    for ((_OC_) = (_MSP_)->last, (_ON_) = (_OC_) ? (_OC_)->below : NULL; \
+    for ((_OC_) = ((_MSP_)) ? (_MSP_)->last : NULL, \
+        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
         (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = (_OC_) ? (_OC_)->below : NULL)
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_OBJECT_BELOW(_OC_, _OP_, _ON_) \
-    for ((_OC_) = (_OP_)->below, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+    for ((_OC_) = ((_OP_)) ? (_OP_)->below : NULL, \
+        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
         (_OC_); \
         (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_PART_OF_OBJECT(_OC_, _OP_, _ON_) \
-    for ((_OC_) = (_OP_), (_ON_) = (_OC_) ? (_OC_)->more : NULL; \
+    for ((_OC_) = (_OP_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL; \
         (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = (_OC_) ? (_OC_)->more : NULL)
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL)
 #define FOREACH_MEMBER_OF_GROUP(_OC_, _PL_, _ON_) \
     for ((_OC_) = (((_PL_)->group_status & GROUP_STATUS_GROUP)) ? (_PL_)->group_leader : (_PL_)->ob, \
         (_ON_) = CONTR((_OC_))->group_next; \
         (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ?  CONTR((_OC_))->group_next : NULL)
+        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? CONTR((_OC_))->group_next : NULL)
 
 #include "hashtable.h"
 #include "hashfunc.h"
