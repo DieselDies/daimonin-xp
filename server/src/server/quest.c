@@ -63,21 +63,17 @@ static object_t *find_quest_item(object_t *target, object_t *obj)
 static inline object_t *find_one_drop_quest_item(object_t *target, object_t *obj)
 {
     object_t *tmp;
+    object_t *next;
 
     /* if we have a "fake" one drop item, we check the normal inventory it is there */
     if(!QUERY_FLAG(obj, FLAG_ONE_DROP))
         return find_quest_item(target, obj);
 
-    if ((tmp=CONTR(target)->quest_one_drop) )
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(target)->quest_one_drop, next)
     {
-        object_t *next;
-
-        FOREACH_OBJECT_IN_OBJECT(tmp, tmp, next)
-        {
-            /* the race to arch compare is needed for faked items and to hold comp. to beta 3 and lower */
-            if (tmp->slaying == obj->slaying && tmp->name == obj->name && tmp->race == obj->arch->name && tmp->title == obj->title)
-                return tmp;
-        }
+        /* the race to arch compare is needed for faked items and to hold comp. to beta 3 and lower */
+        if (tmp->slaying == obj->slaying && tmp->name == obj->name && tmp->race == obj->arch->name && tmp->title == obj->title)
+            return tmp;
     }
 
     return NULL;
@@ -87,16 +83,12 @@ static inline object_t *find_one_drop_quest_item(object_t *target, object_t *obj
 static inline object_t *find_quest_trigger(object_t *target, object_t *obj)
 {
     object_t *tmp;
+    object_t *next;
 
-    if ((tmp=CONTR(target)->quests_type_normal) )
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(target)->quests_type_normal, next)
     {
-        object_t *next;
-
-        FOREACH_OBJECT_IN_OBJECT(tmp, tmp, next)
-        {
-            if (tmp->name == obj->name && (tmp->magic == obj->magic || tmp->magic == obj->last_heal))
-                return tmp;
-        }
+        if (tmp->name == obj->name && (tmp->magic == obj->magic || tmp->magic == obj->last_heal))
+            return tmp;
     }
 
     return NULL;
@@ -818,34 +810,22 @@ object_t *quest_find_name(const object_t *pl, const char *name)
     if(!namehash) /* unknown name = no quest known */
         return NULL;
 
-    if (CONTR(pl)->quests_type_normal)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
-        {
-            if(tmp->name == namehash)
-                return tmp;
-
-        }
+        if(tmp->name == namehash)
+            return tmp;
     }
 
-    if (CONTR(pl)->quests_type_kill)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
-        {
-            if(tmp->name == namehash)
-                return tmp;
-
-        }
+        if(tmp->name == namehash)
+            return tmp;
     }
 
-    if (CONTR(pl)->quests_done)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_done, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_done, next)
-        {
-            if(tmp->name == namehash)
-                return tmp;
-
-        }
+        if(tmp->name == namehash)
+            return tmp;
     }
 
     return NULL;
@@ -858,20 +838,14 @@ int quest_count_pending(const object_t *pl)
     object_t *tmp,
            *next;
 
-    if (CONTR(pl)->quests_type_normal)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
-        {
-            qc++;
-        }
+        qc++;
     }
 
-    if (CONTR(pl)->quests_type_kill)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
-        {
-            qc++;
-        }
+        qc++;
     }
 
     return qc;
@@ -887,56 +861,50 @@ void send_quest_list(object_t *pl)
 
     sprintf(buf, "<hf=\"st_003\"t=\"Quest list\"><at=\"Close\">");
 
-    if (CONTR(pl)->quests_type_normal)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
+        char tmp_buf[8];
+
+        if(tmp->item_skill > sizeof(skill_group_name) / sizeof(*skill_group_name))
         {
-            char tmp_buf[8];
-
-            if(tmp->item_skill > sizeof(skill_group_name) / sizeof(*skill_group_name))
-            {
-                LOG(llevBug, "BUG: quest item with invalid item_skill (%d): %s\n", tmp->item_skill, STRING_OBJ_NAME(tmp));
-                tmp->item_skill = 0;
-            }
-
-            if (tmp->last_eat > 0 && tmp->stats.food > -1)
-                sprintf(tmp_buf, ", %d", (tmp->last_eat - tmp->stats.food + 1));
-            else
-                *tmp_buf = '\0';
-
-            sprintf(strchr(buf, '\0'), "<lt=\"%s%s%s (%s%d)%s\"c=\"s%d\">",
-                    (QUERY_FLAG(tmp, FLAG_BLIND)) ? "+ " : "",
-                    STRING_SAFE(tmp->name), tmp_buf,
-                    skill_group_name[tmp->item_skill], tmp->item_level,
-                    (quest_get_active_status(CONTR(pl), tmp) == QSTAT_SOLVED) ? " (complete)" : "",
-                    ++count);
+            LOG(llevBug, "BUG: quest item with invalid item_skill (%d): %s\n", tmp->item_skill, STRING_OBJ_NAME(tmp));
+            tmp->item_skill = 0;
         }
+
+        if (tmp->last_eat > 0 && tmp->stats.food > -1)
+            sprintf(tmp_buf, ", %d", (tmp->last_eat - tmp->stats.food + 1));
+        else
+            *tmp_buf = '\0';
+
+        sprintf(strchr(buf, '\0'), "<lt=\"%s%s%s (%s%d)%s\"c=\"s%d\">",
+                (QUERY_FLAG(tmp, FLAG_BLIND)) ? "+ " : "",
+                STRING_SAFE(tmp->name), tmp_buf,
+                skill_group_name[tmp->item_skill], tmp->item_level,
+                (quest_get_active_status(CONTR(pl), tmp) == QSTAT_SOLVED) ? " (complete)" : "",
+                ++count);
     }
 
-    if (CONTR(pl)->quests_type_kill)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
+        char tmp_buf[8];
+
+        if(tmp->item_skill > sizeof(skill_group_name) / sizeof(*skill_group_name))
         {
-            char tmp_buf[8];
-
-            if(tmp->item_skill > sizeof(skill_group_name) / sizeof(*skill_group_name))
-            {
-                LOG(llevBug, "BUG: quest item with invalid item_skill (%d): %s\n", tmp->item_skill, STRING_OBJ_NAME(tmp));
-                tmp->item_skill = 0;
-            }
-
-            if (tmp->last_eat > 0 && tmp->stats.food > -1)
-                sprintf(tmp_buf, ", %d", (tmp->last_eat - tmp->stats.food + 1));
-            else
-                *tmp_buf = '\0';
-
-            sprintf(strchr(buf, '\0'), "<lt=\"%s%s%s (%s%d)%s\"c=\"s%d\">",
-                    (QUERY_FLAG(tmp, FLAG_BLIND)) ? "+ " : "",
-                    STRING_SAFE(tmp->name), tmp_buf,
-                    skill_group_name[tmp->item_skill], tmp->item_level,
-                    (quest_get_active_status(CONTR(pl), tmp) == QSTAT_SOLVED) ? " (complete)" : "",
-                    ++count);
+            LOG(llevBug, "BUG: quest item with invalid item_skill (%d): %s\n", tmp->item_skill, STRING_OBJ_NAME(tmp));
+            tmp->item_skill = 0;
         }
+
+        if (tmp->last_eat > 0 && tmp->stats.food > -1)
+            sprintf(tmp_buf, ", %d", (tmp->last_eat - tmp->stats.food + 1));
+        else
+            *tmp_buf = '\0';
+
+        sprintf(strchr(buf, '\0'), "<lt=\"%s%s%s (%s%d)%s\"c=\"s%d\">",
+                (QUERY_FLAG(tmp, FLAG_BLIND)) ? "+ " : "",
+                STRING_SAFE(tmp->name), tmp_buf,
+                skill_group_name[tmp->item_skill], tmp->item_level,
+                (quest_get_active_status(CONTR(pl), tmp) == QSTAT_SOLVED) ? " (complete)" : "",
+                ++count);
     }
 
     sprintf(strchr(buf, '\0'), "<mt=\"Quests: %d/%d\"b=\"%s\">",
@@ -953,22 +921,16 @@ static inline object_t * find_quest_nr(object_t *pl, int tag, char *cmd)
            *next;
     int count = 0;
 
-    if (CONTR(pl)->quests_type_normal)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_normal, next)
-        {
-            if(tag == ++count)
-                return tmp;
-        }
+        if(tag == ++count)
+            return tmp;
     }
 
-    if (CONTR(pl)->quests_type_kill)
+    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
     {
-        FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
-        {
-            if(tag == ++count)
-                return tmp;
-        }
+        if(tag == ++count)
+            return tmp;
     }
 
     LOG(llevNoLog,"QLIST-CMD: unknown quest tag from player %s: %s\n", STRING_OBJ_NAME(pl),cmd);
