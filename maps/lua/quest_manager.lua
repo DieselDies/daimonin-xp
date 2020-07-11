@@ -122,7 +122,7 @@ function QuestManager:GetStatus()
             -- For normal quests check generic quest status.
             ---------
             if qm.trigger.subtype == game.QUEST_NORMAL then
-                if qm.trigger.state ~= qm.trigger.magic then
+                if qm.trigger.magic < qm.trigger.state then
                     return game.QSTAT_ACTIVE
                 end
             ---------
@@ -130,7 +130,8 @@ function QuestManager:GetStatus()
             ---------
             elseif qm.trigger.subtype == game.QUEST_KILL then
                 for obj in obj_inventory(qm.trigger) do
-                    if obj.last_sp > obj.level then
+                    if obj.type ~= game.TYPE_QUEST_UPDATE and
+                        obj.level < obj.last_sp then
                         return game.QSTAT_ACTIVE
                     end
                 end
@@ -139,8 +140,9 @@ function QuestManager:GetStatus()
             ---------
             elseif qm.trigger.subtype == game.QUEST_KILLITEM then
                 for obj in obj_inventory(qm.trigger) do
-                    if obj.inventory and
-                       obj.inventory.quantity > obj:NrofQuestItem() then
+                    if obj.type ~= game.TYPE_QUEST_UPDATE and
+                        obj.inventory and
+                        obj:NrofQuestItem() < obj.inventory.quantity then
                         return game.QSTAT_ACTIVE
                     end
                 end
@@ -149,7 +151,8 @@ function QuestManager:GetStatus()
             ---------
             else -- if qm.trigger.subtype == game.QUEST_ITEM then
                 for obj in obj_inventory(qm.trigger) do
-                    if obj.quantity > obj:NrofQuestItem() then
+                    if obj.type ~= game.TYPE_QUEST_UPDATE and
+                        obj:NrofQuestItem() < obj.quantity then
                         return game.QSTAT_ACTIVE
                     end
                 end
