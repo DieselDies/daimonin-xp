@@ -63,7 +63,6 @@ setmetatable(QuestManager, {
             trigger,
             required = { },
             status,
-            step = 0,
             end_step = 1,
             level = level,
             skill = skill,
@@ -295,7 +294,7 @@ function QuestManager:RegisterQuest(qtype, ib)
     ---------
     local text = string.gsub(ib:Build(), "%^", "")
 
-    self.trigger = self.player:AddQuest(self.name, qtype, self.step,
+    self.trigger = self.player:AddQuest(self.name, qtype, 0,
                                         self.end_step, self.level,
                                         self.skill, text, self.repeats)
     self.status = nil -- clear cache

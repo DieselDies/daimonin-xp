@@ -92,7 +92,8 @@ function QuestBuilder:AddQuest(quest, mode, level, skill, required, finalstep, r
         required = { required }
     end
 
-    if finalstep == nil then
+    if finalstep == nil or
+        finalstep <= 0 then
         finalstep = 1
     end
 
