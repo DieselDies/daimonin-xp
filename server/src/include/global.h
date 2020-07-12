@@ -909,31 +909,50 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * {
  *     ...
  * }
- * */
+ *
+ * The macros are written such that if the parent is NULL, nothing will be
+ * done. Note the lack of braces. This means that the braces in explicit code
+ * relate to the for loop.
+ *
+ * Also, FOREACH can now be incorporated directly in an if/else chain. Eg:
+ *
+ * if (foo)
+ * {
+ *     ...
+ * }
+ * else FOREACH...
+ * {
+ *     ...
+ * }
+ *
+ * But remember that because the implit ifs only test that parent is not NULL
+ * this convenience must be used with care. */
 #define FOREACH_OBJECT_IN_OBJECT(_OC_, _OP_, _ON_) \
-    for ((_OC_) = ((_OP_)) ? (_OP_)->inv : NULL, \
-        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
-        (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
+    if ((_OP_)) \
+        for ((_OC_) = (_OP_)->inv, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_OBJECT_IN_MSP(_OC_, _MSP_, _ON_) \
-    for ((_OC_) = ((_MSP_)) ? (_MSP_)->last : NULL, \
-        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
-        (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
+    if ((_MSP_)) \
+        for ((_OC_) = (_MSP_)->last, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_OBJECT_BELOW(_OC_, _OP_, _ON_) \
-    for ((_OC_) = ((_OP_)) ? (_OP_)->below : NULL, \
-        (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
-        (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
+    if ((_OP_)) \
+        for ((_OC_) = (_OP_)->below, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_PART_OF_OBJECT(_OC_, _OP_, _ON_) \
-    for ((_OC_) = (_OP_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL; \
-        (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL)
+    if ((_OP_)) \
+        for ((_OC_) = (_OP_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL)
 #define FOREACH_MEMBER_OF_GROUP(_OC_, _PL_, _ON_) \
-    for ((_OC_) = (((_PL_)->group_status & GROUP_STATUS_GROUP)) ? (_PL_)->group_leader : (_PL_)->ob, \
-        (_ON_) = CONTR((_OC_))->group_next; \
-        (_OC_); \
-        (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? CONTR((_OC_))->group_next : NULL)
+    if ((_PL_)) \
+        for ((_OC_) = (((_PL_)->group_status & GROUP_STATUS_GROUP)) ? (_PL_)->group_leader : (_PL_)->ob, \
+            (_ON_) = CONTR((_OC_))->group_next; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? CONTR((_OC_))->group_next : NULL)
 
 #include "hashtable.h"
 #include "hashfunc.h"
