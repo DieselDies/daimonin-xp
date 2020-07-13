@@ -29,30 +29,22 @@ static char *skill_group_name[] = {
     "","agility ", "personality ","mental ","physical ","magic ","wisdom ","",""
 };
 
-/* recursive check the inventory for a specific quest item */
-static object_t *find_quest_item(object_t *target, object_t *obj)
+static object_t *find_quest_item(object_t *who, object_t *item)
 {
-    object_t *tmp,
-           *next;
+    object_t *this;
+    object_t *next;
+    object_t *container = NULL;
 
-    FOREACH_OBJECT_IN_OBJECT(tmp, target, next)
+    FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
-        if(tmp->type == CONTAINER)
-        {
-            object_t *item;
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
 
-            if ((item = find_quest_item(tmp, obj)))
-            {
-                return item;
-            }
-        }
-        else if (!QUERY_FLAG(tmp, FLAG_SYS_OBJECT) &&
-                 tmp->type == obj->type &&
-                 tmp->slaying == obj->slaying &&
-                 tmp->name == obj->name &&
-                 tmp->title == obj->title)
+        if (this->type == item->type &&
+            this->slaying == item->slaying &&
+            this->name == item->name &&
+            this->title == item->title)
         {
-            return tmp;
+            return this;
         }
     }
 
