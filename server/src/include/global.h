@@ -954,6 +954,79 @@ extern sint16 brightness[MAX_DARKNESS + 1];
             (_OC_); \
             (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? CONTR((_OC_))->group_next : NULL)
 
+/* ITERATIVE_BROWSE_NORMAL_INVENTORY() is used to browse the normal inventory
+ * of an object (which we'll call the parent). This is done iteratively as
+ * opposed to recursively. This is faster/less expensive.
+ *
+ * Technically any object can be a parent. In practice it is unlikely to be a
+ * system object and likely to be an entity or container (and most usually a
+ * player). The normal inventory is any non-system object in the parent's
+ * inventory including containers and (optionally, see below) their
+ * inventories.
+ *
+ * IBNI() itself does not actually go through the inventory of the parent.
+ * Rather, it is embedded in a FOREACH_OBJECT_IN_OBJECT() loop, like this
+ * (where parent is a preset object_t *):
+ *
+ * object_t *this;
+ * object_t *next;
+ * object_t *container = NULL;
+ *
+ * FOREACH_OBJECT_IN_OBJECT(this, parent, next)
+ * {
+ *     ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+ *
+ *     ...
+ * }
+ *
+ * container is a pointer to the current container in parent's inventory.
+ * Initially this is usually NULL. IBNI() will then browse the (non-system
+ * object) contents of each container in parent's inventory (followed by
+ * consideration of the container object itself). This works because it
+ * exploits the fact that containers cannot be nested.
+ *
+ * The exception to this rule is that corpses (a subtype of container) may
+ * contain other containers (but corpses themselves are never part of an
+ * inventory). In short, this is a non-issue: containers within non-corpse
+ * containers will not have their inventory browsed but will be considered as
+ * objects (which opens future possibilities).
+ *
+ * The exception here is that SAs can pick up corpses (and monsters). In these
+ * cases the corpse will operate like a non-corpse container and the monsteer
+ * will be completely opaque to IBNI() (but again considered as an object).
+ *
+ * Sometimes you do not want to descend into containers in a parent's
+ * inventory (eg, has a player got his membership ID easily accessible as
+ * opposed to buried in a bag). Simply use any ->type != CONTAINER object as
+ * the second input (eg, often the parent itself seems an obvious choice). */
+#define ITERATIVE_BROWSE_NORMAL_INVENTORY(_OC_, _CR_, _ON_) \
+    if ((_CR_) == NULL || \
+        (_CR_)->type == CONTAINER) \
+    { \
+        if ((_ON_) == NULL && \
+            (_CR_)) \
+        { \
+            (_ON_) = (_CR_); \
+            (_CR_) = NULL; \
+        } \
+        else if (!QUERY_FLAG((_OC_), FLAG_REMOVED) && \
+            (_OC_)->type == CONTAINER) \
+        { \
+            if ((_OC_)->inv && \
+                (_CR_) == NULL) \
+            { \
+                (_CR_) = (_OC_); \
+                (_ON_) = (_OC_)->inv; \
+                continue; \
+            } \
+        } \
+    } \
+    if (QUERY_FLAG((_OC_), FLAG_SYS_OBJECT) || \
+        QUERY_FLAG((_OC_), FLAG_REMOVED)) \
+    { \
+        continue; \
+    }
+
 #include "hashtable.h"
 #include "hashfunc.h"
 #include "shstr_ng.h"
