@@ -1215,22 +1215,22 @@ void fix_player(object_t *op)
         {
             /* one drop container */
             /* TODO: this should be replaced with a switch statement */
-            if(tmp->subtype == SUBTYPE_QUEST_ONE_DROP)
+            if(tmp->subtype == SUBTYPE_QUEST_CONTAINER_ONEDROP)
             {
                 pl->quest_one_drop = tmp;
                 pl->quest_one_drop_count = tmp->count;
             }
-            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_DONE)
+            else if(tmp->subtype == SUBTYPE_QUEST_CONTAINER_DONE)
             {
                 pl->quests_done = tmp;
                 pl->quests_done_count = tmp->count;
             }
-            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_NORMAL)
+            else if(tmp->subtype == SUBTYPE_QUEST_CONTAINER_NORMAL)
             {
                 pl->quests_type_normal = tmp;
                 pl->quests_type_normal_count = tmp->count;
             }
-            else if(tmp->subtype == SUBTYPE_QUESTS_TYPE_KILL)
+            else if(tmp->subtype == SUBTYPE_QUEST_CONTAINER_KILL)
             {
                 pl->quests_type_kill = tmp;
                 pl->quests_type_kill_count = tmp->count;

@@ -246,7 +246,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quest_one_drop = arch_to_object(archetype_global._quest_container);
         pl->quest_one_drop_count = pl->quest_one_drop->count;
-        pl->quest_one_drop->subtype = SUBTYPE_QUEST_ONE_DROP;
+        pl->quest_one_drop->subtype = SUBTYPE_QUEST_CONTAINER_ONEDROP;
         SHSTR_FREE_AND_ADD_STRING(pl->quest_one_drop->name, "QC: onedrops");
         insert_ob_in_ob(pl->quest_one_drop, op);
     }
@@ -256,7 +256,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_done = arch_to_object(archetype_global._quest_container);
         pl->quests_done_count = pl->quests_done->count;
-        pl->quests_done->subtype = SUBTYPE_QUESTS_TYPE_DONE;
+        pl->quests_done->subtype = SUBTYPE_QUEST_CONTAINER_DONE;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_done->name, "QC: list done");
         insert_ob_in_ob(pl->quests_done, op);
     }
@@ -265,7 +265,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_type_kill = arch_to_object(archetype_global._quest_container);
         pl->quests_type_kill_count = pl->quests_type_kill->count;
-        pl->quests_type_kill->subtype = SUBTYPE_QUESTS_TYPE_KILL;
+        pl->quests_type_kill->subtype = SUBTYPE_QUEST_CONTAINER_KILL;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_type_kill->name, "QC: kill");
         insert_ob_in_ob(pl->quests_type_kill, op);
     }
@@ -274,7 +274,7 @@ void add_quest_containers(object_t *op)
     {
         pl->quests_type_normal = arch_to_object(archetype_global._quest_container);
         pl->quests_type_normal_count = pl->quests_type_normal->count;
-        pl->quests_type_normal->subtype = SUBTYPE_QUESTS_TYPE_NORMAL;
+        pl->quests_type_normal->subtype = SUBTYPE_QUEST_CONTAINER_NORMAL;
         SHSTR_FREE_AND_ADD_STRING(pl->quests_type_normal->name, "QC: normal");
         insert_ob_in_ob(pl->quests_type_normal, op);
     }
@@ -314,7 +314,7 @@ void add_quest_trigger(object_t *who, object_t *trigger)
             break;
 
         case SUBTYPE_QUEST_TRIGGER_KILL:
-        case SUBTYPE_QUEST_TRIGGER_KILL_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_KILLITEM:
             insert_ob_in_ob(trigger, pl->quests_type_kill);
 
             break;
@@ -355,7 +355,7 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
         {
             target = trigger;
         }
-        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
+        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILLITEM)
         {
             target = trigger->inv;
         }
@@ -388,7 +388,7 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
         {
             target = trigger;
         }
-        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
+        else if (q_type == SUBTYPE_QUEST_TRIGGER_KILLITEM)
         {
             target = trigger->inv;
         }
@@ -516,11 +516,11 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
          * and killitem quests require this too but the player is rewarded with
          * 1 such item per kill. In both cases count the number of items in his
          * inv compared to the required number. */
-        case SUBTYPE_QUEST_TRIGGER_KILL_ITEM:
+        case SUBTYPE_QUEST_TRIGGER_KILLITEM:
         case SUBTYPE_QUEST_TRIGGER_ITEM:
         FOREACH_OBJECT_IN_OBJECT(this, trigger, next)
         {
-            object_t *item = (trigger->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM) ?
+            object_t *item = (trigger->subtype == SUBTYPE_QUEST_TRIGGER_KILLITEM) ?
                 this->inv : this;
 
             if (this->type != TYPE_QUEST_UPDATE &&
@@ -702,7 +702,7 @@ void check_kill_quest_event(object_t *pl, object_t *op)
                     continue; /* good kill, bad luck, no item */
 
                 /* ok, we have a hit... now lets check what we have - kill or kill item */
-                if(tmp->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
+                if(tmp->subtype == SUBTYPE_QUEST_TRIGGER_KILLITEM)
                 {
                     uint32 nrof;
 
@@ -1030,7 +1030,7 @@ void quest_list_command(object_t *pl, char *cmd)
                     }
                 }
             }
-            else if(quest->subtype == SUBTYPE_QUEST_TRIGGER_KILL_ITEM)
+            else if(quest->subtype == SUBTYPE_QUEST_TRIGGER_KILLITEM)
             {
                 uint32  c;
 

@@ -182,7 +182,7 @@ static struct constant_decl preset_game_constants[] =
     /* quest trigger sub types (define.h) */
     {"QUEST_NORMAL",   SUBTYPE_QUEST_TRIGGER_NORMAL},
     {"QUEST_KILL",     SUBTYPE_QUEST_TRIGGER_KILL},
-    {"QUEST_KILLITEM", SUBTYPE_QUEST_TRIGGER_KILL_ITEM},
+    {"QUEST_KILLITEM", SUBTYPE_QUEST_TRIGGER_KILLITEM},
     {"QUEST_ITEM",     SUBTYPE_QUEST_TRIGGER_ITEM},
 
     /* quest steps (quest.h) */
