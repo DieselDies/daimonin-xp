@@ -1029,7 +1029,7 @@ void cs_cmd_moveobj(char *buf, int len, NewSocket *ns)
         (!pl->container ||
          !pl->container->map))
     {
-        what = drop_to_floor(who, what, nrof);
+        what = thing_drop_to_floor(who, what, nrof);
     }
     /* Pick up. */
     else
@@ -1041,12 +1041,12 @@ void cs_cmd_moveobj(char *buf, int len, NewSocket *ns)
             (what == pl->container &&
              where == what))
         {
-            what = pick_up(who, what, NULL, nrof);
+            what = thing_pick_up(who, what, NULL, nrof);
         }
         /* Pick up to container. */
         else
         {
-            what = pick_up(who, what, where, nrof);
+            what = thing_pick_up(who, what, where, nrof);
         }
     }
 }

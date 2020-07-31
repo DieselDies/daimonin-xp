@@ -264,7 +264,6 @@ struct plugin_hooklist
     shstr_t *(*create_unique_path_sh)(shstr_t *, shstr_t *);
     /* D */
     object_t *(*decrease_ob_nr)(object_t *, uint32);
-    object_t *(*drop_to_floor)(object_t *, object_t *, uint32);
     /* E */
     sint8 (*enter_map)(object_t *, msp_t *, object_t *, uint8, uint32);
     int (*enumerate_coins)(sint64, struct moneyblock_t *);
@@ -352,7 +351,6 @@ struct plugin_hooklist
     /* O */
     map_t *(*out_of_map)(map_t *, sint16 *, sint16 *);
     /* P */
-    object_t *(*pick_up)(object_t *, object_t *, object_t *, uint32);
     void (*play_sound_map)(msp_t *, int, int);
     void (*play_sound_player_only)(player_t *, int, int, int, int);
     char *(*print_tad)(timeanddate_t *, int);
@@ -384,6 +382,8 @@ struct plugin_hooklist
     char *(*strdup_local)(const char *);
     sint32 (*sum_weight)(object_t *);
     /* T */
+    object_t *(*thing_drop_to_floor)(object_t *, object_t *, uint32);
+    object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32);
     void (*turn_off_light)(object_t *);
     void (*turn_on_light)(object_t *);
     /* U */

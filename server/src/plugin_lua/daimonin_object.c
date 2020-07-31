@@ -1756,7 +1756,7 @@ static int GameObject_PickUp(lua_State *L)
         return luaL_error(L, "object:PickUp(): Arg #2 must be a container GameObject or nil!");
     }
 
-    pickedup = hooks->pick_up(WHO, WHAT, (where) ? where->data.object : NULL, nrof);
+    pickedup = hooks->thing_pick_up(WHO, WHAT, (where) ? where->data.object : NULL, nrof);
     push_object(L, &GameObject, pickedup);
     return 1;
 }
@@ -1788,7 +1788,7 @@ static int GameObject_Drop(lua_State *L)
         return luaL_error(L, "object:Drop() can only be called on a player or monster!");
     }
 
-    dropped = hooks->drop_to_floor(WHO, WHAT, nrof);
+    dropped = hooks->thing_drop_to_floor(WHO, WHAT, nrof);
     push_object(L, &GameObject, dropped);
     return 1;
 }
@@ -1842,7 +1842,7 @@ static int GameObject_Give(lua_State *L)
     }
 
     SET_FLAG(WHO, FLAG_IS_GIVING);
-    given = hooks->pick_up(whom->data.object, WHAT, NULL, nrof);
+    given = hooks->thing_pick_up(whom->data.object, WHAT, NULL, nrof);
     CLEAR_FLAG(WHO, FLAG_IS_GIVING);
     lua_pushboolean(L, (given) ? 1 : 0);
     return 1;
@@ -1975,7 +1975,7 @@ static int GameObject_Withdraw(lua_State *L)
 
             loot = hooks->create_financial_loot(&money, WHO, MODE_NO_INVENTORY);
             SHSTR_FREE_AND_ADD_STRING(loot->name, "your withdrawal");
-            (void)hooks->pick_up(WHO, loot, NULL, 1);
+            (void)hooks->thing_pick_up(WHO, loot, NULL, 1);
             WHAT->value -= total;
             lua_pushboolean(L, 1);
         }
@@ -3865,7 +3865,7 @@ static int GameObject_AddMoney(lua_State *L)
     money.copper = c;
     loot = hooks->create_financial_loot(&money, WHO, MODE_NO_INVENTORY);
     SHSTR_FREE_AND_ADD_STRING(loot->name, "the coins");
-    (void)hooks->pick_up(WHO, loot, NULL, 1);
+    (void)hooks->thing_pick_up(WHO, loot, NULL, 1);
 
     return 0;
 }
@@ -3892,7 +3892,7 @@ static int GameObject_AddMoneyEx(lua_State *L)
     money.copper = c;
     loot = hooks->create_financial_loot(&money, WHO, MODE_NO_INVENTORY);
     SHSTR_FREE_AND_ADD_STRING(loot->name, "the coins");
-    (void)hooks->pick_up(WHO, loot, NULL, 1);
+    (void)hooks->thing_pick_up(WHO, loot, NULL, 1);
     strcpy(buf, "You got");
 
     if(m)

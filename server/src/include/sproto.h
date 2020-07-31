@@ -221,8 +221,6 @@ void                        init_commands(void);
 int                         container_link(player_t *const pl, object_t *const sack);
 int                         container_unlink(player_t *const pl, object_t *sack);
 int                         container_trap(object_t *const op, object_t *const container);
-object_t                     *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
-object_t                     *drop_to_floor(object_t *who, object_t *what, uint32 nrof);
 /* disease.c */
 int                         move_disease(object_t *disease);
 int                         remove_symptoms(object_t *disease);

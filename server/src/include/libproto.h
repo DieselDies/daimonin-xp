@@ -67,12 +67,14 @@ extern int              ReadBmapNames(void);
 extern int              FindFace(const char *name, int error);
 extern void             free_all_images(void);
 /* item.c */
-extern char            *describe_resistance(const object_t *const op, int newline);
-extern char            *describe_attack(const object_t *const op, int newline);
-extern char            *describe_item(const object_t *const op);
-extern int              need_identify(const object_t *const op);
-extern void             identify(object_t *op);
-extern void             set_traped_flag(object_t *op);
+extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof);
+extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
+extern char     *describe_resistance(const object_t *const op, int newline);
+extern char     *describe_attack(const object_t *const op, int newline);
+extern char     *describe_item(const object_t *const op);
+extern int       need_identify(const object_t *const op);
+extern void      identify(object_t *op);
+extern void      set_traped_flag(object_t *op);
 /* links.c */
 /* living.c */
 /* loader.c */

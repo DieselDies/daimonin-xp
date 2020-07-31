@@ -993,7 +993,7 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
                 ndi(NDI_UNIQUE, 0, op, "%s %s is broken and falls to the floor!",
                     query_name(item, op, ARTICLE_DEFINITE, 0),
                     (item->nrof > 1) ? "are" : "is");
-                (void)drop_to_floor(op, item, item->nrof);
+                (void)thing_drop_to_floor(op, item, item->nrof);
             }
             else
             {

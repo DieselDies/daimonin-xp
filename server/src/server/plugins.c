@@ -61,7 +61,6 @@ struct plugin_hooklist  hooklist    =
     create_unique_path_sh,
     /* D */
     decrease_ob_nr,
-    drop_to_floor,
     /* E */
     enter_map,
     enumerate_coins,
@@ -136,7 +135,6 @@ struct plugin_hooklist  hooklist    =
     /* O */
     out_of_map,
     /* P */
-    pick_up,
     play_sound_map,
     play_sound_player_only,
     print_tad,
@@ -168,6 +166,8 @@ struct plugin_hooklist  hooklist    =
     strdup_local,
     sum_weight,
     /* T */
+    thing_drop_to_floor,
+    thing_pick_up,
     turn_off_light,
     turn_on_light,
     /* U */

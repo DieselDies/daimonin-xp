@@ -23,14 +23,639 @@
     The author can be reached via e-mail to info@daimonin.org
 */
 
-#include <global.h>
+/* This is a WIP. This file will be renamed thing.c and here will be
+ * essentially entry point functions for the basic but high level manipulation
+ * of things. TODO: MMore later. */
 
-static object_t *CanReach(object_t *who, object_t *what);
-static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to);
-static void    FixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what);
-static object_t *CanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof);
-static object_t *CanDiscard(object_t *who, object_t *what);
-static object_t *NoDiscardContainer(object_t *who, object_t *what);
+#include "global.h"
+
+static object_t *ThingCanReach(object_t *who, object_t *what);
+static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof);
+static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to);
+static object_t *ThingCanDiscard(object_t *who, object_t *what);
+static object_t *ThingNoDiscardContainer(object_t *who, object_t *what);
+static void      ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what);
+
+/* describe terrain flags
+ * we use strcat only - prepare the retbuf before call.
+ */
+static void describe_terrain(const object_t *const op, char *const retbuf)
+{
+    if (op->terrain_flag & TERRAIN_AIRBREATH)
+        strcat(retbuf, "(air breathing)");
+    if (op->terrain_flag & TERRAIN_WATERWALK)
+        strcat(retbuf, "(water walking)");
+    if (op->terrain_flag & TERRAIN_FIREWALK)
+        strcat(retbuf, "(fire walking)");
+    if (op->terrain_flag & TERRAIN_CLOUDWALK)
+        strcat(retbuf, "(cloud walking)");
+    if (op->terrain_flag & TERRAIN_WATERBREATH)
+        strcat(retbuf, "(water breathing)");
+    if (op->terrain_flag & TERRAIN_FIREBREATH)
+        strcat(retbuf, "(fire breathing)");
+}
+
+/* ThingCanReach() ascertains if what is close enough that who can touch it. That
+ * means what must be either (in a container) in who's inventory or (in a
+ * container) on the same map square as who -- see below for some exceptions to
+ * this basic rule.
+ *
+ * The return is NULL is what is not in reach of who or, if it is, an object
+ * which is one of: what if what is directly on a map; a player or monster
+ * (which may be who) if what is (in a container) in that creature's inv; a
+ * container which is directly on a map.
+ *
+ * If who is a player an ndi is sent to the player when what is out of
+ * reach. */
+static object_t *ThingCanReach(object_t *who, object_t *what)
+{
+    object_t *e;
+
+    /* A what that has yet to be inserted anywhere is always reachable. */
+    if (!QUERY_FLAG(what, FLAG_INSERTED))
+    {
+        return what;
+    }
+
+    /* Set e to the outermost environment of what. Afterwards e may == what or
+     * some other non-NULL value, e->env == NULL, and e->map may == NULL or
+     * (more probably) non-NULL. */
+    for (e = what; e->env; e = e->env);
+
+    /* If either who or e are airborne and the other is not (and what is not
+     * in who's inventory), who can't reach what. */
+    /* TODO: This makes no distinction between flying/levitating. */
+    if (e != who &&
+        IS_AIRBORNE(who) != IS_AIRBORNE(e))
+    {
+        if (who->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, who, "%s is floating out of your reach!",
+                query_name(what, who, ARTICLE_DEFINITE, 0));
+        }
+
+        return NULL;
+    }
+
+    /* SAs can reach things in other creature's invs (including in containers
+     * in those invs). All others can only fiddle with themselves, unless e
+     * is actively giving. */
+    if (e->type == PLAYER ||
+        (e != what &&
+         e->type == MONSTER))
+    {
+        if (e != who &&
+            !QUERY_FLAG(e, FLAG_IS_GIVING) &&
+            !(GET_GMASTER_MODE(who) & GMASTER_MODE_SA))
+        {
+            e = NULL;
+        }
+    }
+    /* SAs can reach things in any container (open or closed). For convenience
+     * so can monsters. Other players are limited to their linked container. */
+    else if (e != what &&
+             e->type == CONTAINER)
+    {
+        if (who->type == PLAYER &&
+            !(CONTR(who)->gmaster_mode & GMASTER_MODE_SA) &&
+            e != CONTR(who)->container)
+        {
+            e = NULL;
+        }
+    }
+
+    /* If e does not point to who and is not giving, it must be directly on
+     * a map so check that it occupies the same space as who. */
+    if (e &&
+        e != who &&
+        !QUERY_FLAG(e, FLAG_IS_GIVING))
+    {
+        if (e->map != who->map ||
+            e->x != who->x ||
+            e->y != who->y)
+        {
+            e = NULL;
+        }
+    }
+
+    if (!e &&
+        who->type == PLAYER)
+    {
+        ndi(NDI_UNIQUE, 0, who, "%s is out of your reach!",
+            query_name(what, who, ARTICLE_DEFINITE, 0));
+    }
+
+    return e;
+}
+
+/* ThingCanPickUp() determines if who can pick up (if appropriate, nrof *) what
+ * (into where if not NULL)>
+ *
+ * The return is what if who can pick it up, or NULL if who can't.
+ *
+ * If who is a player an ndi is sent to the player when what can't be picked
+ * up. */
+static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof)
+{
+    sint32 tmp_nrof;
+    sint32 weight;
+
+    /* Picking up players would cause mayhem so it's not allowed. */
+    if (what->type == PLAYER)
+    {
+        if (who->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, who, "%s really would not like being picked up!",
+                QUERY_SHORT_NAME(what, who));
+        }
+
+        return NULL;
+    }
+
+    /* Multiparts are absolute no-nos because the server cannot cope with such
+     * objects having an environment. Also it would be logically ridiculous to
+     * have such physically large objects being pocketed. */
+    /* TODO: This restriction will be lifted fo gmaster wiz players. */
+    if (what->more ||
+        what->head)
+    {
+        if (who->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, who, "%s %s too large for you to pick up!",
+                query_name(what, who, ARTICLE_DEFINITE, 0),
+                (what->nrof > 1) ? "are" : "is");
+        }
+
+        return NULL;
+    }
+
+    /* Normal players and mobs cannot pick up these items but MW/MM/SAs can. */
+#ifdef DAI_DEVELOPMENT_CONTENT
+    if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MW | GMASTER_MODE_MM | GMASTER_MODE_SA)))
+#else
+    if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MM | GMASTER_MODE_SA)))
+#endif
+    {
+        object_t *from;
+
+        /* If what is somebody else's ego item then who can't pick it up. */
+        if (egoitem_check(who, what, 1) != 0)
+        {
+            return NULL;
+        }
+
+        /* No_picks can't be picked up. */
+        if (QUERY_FLAG(what, FLAG_NO_PICK) ||
+        /* If you can't see it, you can't pick it up. */
+            IS_NORMAL_INVIS_TO(what, who))
+        {
+            if (who->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, who, "%s %s not something you can pick up!",
+                    query_name(what, who, ARTICLE_DEFINITE, 0),
+                    (what->nrof > 1) ? "are" : "is");
+            }
+
+            return NULL;
+        }
+
+        for (from = what; from->env; from = from->env)
+        {
+            ;
+        }
+
+        /* When what is not already in (a container in) who's inv, check who
+         * can lift it. */
+        if (from != who)
+        {
+            sint32 who_limit = (who->type == PLAYER) ?
+                (sint32)CONTR(who)->weight_limit :
+                ((who->weight_limit > 0) ? who->weight_limit : 20000);
+
+            // Hack to allow WEIGHT_OVERALL to not account for full stack.
+            // TODO: Change WEIGHT_OVERALL
+            tmp_nrof = what->nrof;
+            what->nrof = nrof;
+            weight = (sint32)(WEIGHT_OVERALL(what));
+            what->nrof = tmp_nrof;
+
+            if (who_limit < who->carrying + weight)
+            {
+                if (who->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to pick up!",
+                        query_name(what, who, ARTICLE_DEFINITE, 0),
+                        (what->nrof > 1) ? "are" : "is");
+                }
+
+                return NULL;
+            }
+        }
+    }
+
+    /* If what is applied and can't be unapplied (eg, it's cursed) then it
+     * can't be picked up. */
+    if (QUERY_FLAG(what, FLAG_APPLIED) &&
+        apply_equipment(who, what, AP_UNAPPLY))
+    {
+        return NULL;
+    }
+
+    return what;
+}
+
+/* ThingPickUp() is the business end of picking up an object -- see thing_pick_up(). */
+static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to)
+{
+    player_t   *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
+    msp_t *msp;
+    sint32 weight, tmp_nrof;
+
+    /* For a pick up to inv (ie, where is NULL), who might have an appropriate
+     * readied container in his inventory, so check that. */
+    if (!where &&
+        from != who)
+    {
+        object_t *this,
+               *next;
+        sint32  extra_weight = WEIGHT_OVERALL(what);
+
+        FOREACH_OBJECT_IN_OBJECT(this, who, next)
+        {
+            /* The container must be applied (ready/open). */
+            if (this->type == CONTAINER &&
+                QUERY_FLAG(this, FLAG_APPLIED))
+            {
+                /* It must have enough space for what. */
+                if (this->weight_limit >= this->carrying + extra_weight)
+                {
+                    /* Some containers can only hold specific classes of item
+                     * (eg, pouches for valuables) while others can hold any.
+                     * If we find a specific container that matches the item
+                     * class being picked up, use that. Otherwise, use the
+                     * first generic one found. */
+                    /* TODO: Improve and expand these specific containers. */
+                    if (!where &&
+                        !this->race)
+                    {
+                        where = this;
+                    }
+                    else if (this->race == what->race)
+                    {
+                        where = this;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /* Check that who actually can pick up nrof * what. There are several
+     * reasons why what can't be picked up -- see ThingCanPickUp(). */
+    if (!ThingCanPickUp(who, what, where, nrof))
+    {
+        return NULL;
+    }
+
+    /* At this point we've determined that its theoretically OK for who to pick
+     * up nrof * what. Now we need to determine the type of pick up (to
+     * inventory or to container), either of which involves further side
+     * effects/checks. */
+    /* If where is (still) NULL (see above) we're trying to pick up what to
+     * who's inv. */
+    if (!where)
+    {
+        /* If what is a container be sure to unlink (close) it for all players
+         * viewing it. */
+        if (what->type == CONTAINER)
+        {
+            container_unlink(NULL, what);
+        }
+    }
+    /* When where is non-NULL we're trying to put what in it. */
+    else
+    {
+        tmp_nrof = what->nrof;
+        what->nrof = nrof;
+        weight = (sint32)(WEIGHT_OVERALL(what));
+        what->nrof = tmp_nrof;
+
+        /* Apart from corpses, certain types of object can not be put in
+         * containers. */
+        if ((where->subtype & 1) != SUBTYPE_CONTAINER_CORPSE)
+        {
+            /* Containers can't be put in other containers. As per #00099 from
+             * Shroud, corpses are an exception to this. */
+            if (what->type == CONTAINER)
+            {
+                if (pl)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "Containers can't be put in other containers!");
+                }
+
+                return NULL;
+            }
+            /* where may be a container which cannot hold what. */
+            else if (where->race &&
+                     where->race != what->race)
+            {
+                if (pl)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "Only ~%s~ can be put into %s!",
+                        where->race, query_name(where, who, ARTICLE_DEFINITE, 0));
+                }
+
+                return NULL;
+            }
+        }
+
+        /* Check that where has enough space for what. */
+        /* TODO: If nrof > 1 perhaps split what to fit? */
+        else if (where->weight_limit < where->carrying + weight)
+        {
+            if (pl)
+            {
+                ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to fit in %s!",
+                   query_name(what, who, ARTICLE_DEFINITE, 0),
+                   (nrof > 1) ? "are" : "is",
+                   query_name(where, who, ARTICLE_DEFINITE, 0));
+            }
+
+            return NULL;
+        }
+
+        /* If an applyable light is lit (has glow_radius) force it to be
+         * FLAG_APPLIED so we can unapply it below. This prevents players storing
+         * lit torches in bags. */
+        if (what->type == TYPE_LIGHT_APPLY &&
+            what->glow_radius)
+        {
+            SET_FLAG(what, FLAG_APPLIED);
+            apply_light(who, what);
+        }
+
+        /* Picking up to a container not in who's inventory is similar to
+         * dropping in some respects so do the necessary checks -- see
+         * ThingCanDiscard(). */
+        if (to != who &&
+            !ThingCanDiscard(who, what))
+        {
+            return NULL;
+        }
+    }
+
+    /* Now we've determined the pick up is possible, so lets do it! */
+    /* When a monster is picked up, it becomes a homeless mob. */
+    if (what->type == MONSTER &&
+        !QUERY_FLAG(what, FLAG_HOMELESS_MOB))
+    {
+        make_mob_homeless(what);
+    }
+
+    /* what can have a PICKUP script on it which, if it returns true, aborts
+     * the actual pick up. */
+    if (trigger_object_plugin_event(EVENT_PICKUP, what, who, where, NULL,
+            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
+    {
+        return NULL;
+    }
+
+    /* where can also have a PICKUP script on it which, if it returns true,
+     * aborts the actual pick up. */
+    if (where &&
+        trigger_object_plugin_event(EVENT_PICKUP, where, who, what, NULL,
+            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
+    {
+        return NULL;
+    }
+
+    /* Picking things up from or to outside of who's inventory interrupts
+     * resting. */
+    if ((from != who ||
+         to != who) &&
+        pl)
+    {
+        pl->rest_mode = 0;
+    }
+
+    /* Below here is the actual code to move what to a new environment (either
+     * where or who). Also we send some appropriate messages to the client. */
+    /* Picking up unpaid items from a shop floor is preliminary to buying
+     * them. */
+    if ((msp = MSP_KNOWN(who)) &&
+        what->map &&
+        QUERY_FLAG(what, FLAG_UNPAID) &&
+        !QUERY_FLAG(what, FLAG_SYS_OBJECT) &&
+        what->layer)
+    {
+        what = clone_object(what, 0, MODE_NO_INVENTORY);
+        what->nrof = nrof;
+
+        if (pl)
+        {
+            object_t *shop;
+
+            MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
+            ndi(NDI_UNIQUE, 0, who, "You can buy %s for ~%s~ from %s.\n",
+                query_name(what, who, ARTICLE_DEFINITE, 0),
+                query_cost_string(what, who, F_BUY, COSTSTRING_SHORT),
+                query_name(shop, who, ARTICLE_DEFINITE, 0));
+        }
+    }
+    else
+    {
+        if (nrof < what->nrof)
+        {
+            if (pl)
+            {
+                SET_FLAG(who, FLAG_NO_FIX_PLAYER);
+            }
+
+            what = get_split_ob(what, nrof);
+        }
+        else if (!QUERY_FLAG(what, FLAG_REMOVED))
+        {
+            if (what->map)
+            {
+                remove_ob(what);
+
+                if (move_check_off(what, NULL, MOVE_FLAG_VANISHED) > MOVE_RETURN_SUCCESS)
+                {
+                    return NULL;
+                }
+            }
+            else
+            {
+                if (pl)
+                {
+                    SET_FLAG(who, FLAG_NO_FIX_PLAYER);
+                }
+
+                remove_ob(what);
+            }
+        }
+    }
+
+    /* As long as what is not LOOT, insert it into its new environment. */
+    if (what->type != LOOT)
+    {
+        what = insert_ob_in_ob(what, (where) ? where : who);
+    }
+
+    return what;
+}
+
+/* ThingCanDiscard() determines if who can discard what.
+ *
+ * The return is what if who can discard it, or NULL if who can't.
+ *
+ * If who is a player an ndi is sent to the player when what can't be
+ * discarded. */
+static object_t *ThingCanDiscard(object_t *who, object_t *what)
+{
+    /* Players have a few specific rules. */
+    if (who->type == PLAYER)
+    {
+        /* Locked items can't be dropped. */
+        if (QUERY_FLAG(what, FLAG_INV_LOCKED))
+        {
+            ndi(NDI_UNIQUE, 0, who, "%s %s locked!",
+                query_name(what, who, ARTICLE_DEFINITE, 0),
+                (what->nrof > 1) ? "are" : "is");
+            return NULL;
+        }
+
+        /* Under some circumstances a player cannot discard a container with
+         * something in it. */
+        if (what->type == CONTAINER)
+        {
+            /* Always, certain contents prevent dropping. */
+            if (ThingNoDiscardContainer(who, what))
+            {
+                return NULL;
+            }
+        }
+    }
+    /* Monsters can't drop no drops. */
+    else if (QUERY_FLAG(what, FLAG_NO_DROP))
+    {
+        return NULL;
+    }
+
+    /* If what is applied and can't be unapplied (eg, it's cursed) then it
+     * can't be discarded. */
+    if (QUERY_FLAG(what, FLAG_APPLIED))
+    {
+        if (apply_equipment(who, what, AP_UNAPPLY))
+        {
+            return NULL;
+        }
+
+        if (!QUERY_FLAG(what, FLAG_SYS_OBJECT)) // else called later
+        {
+            FIX_PLAYER(who, "ThingCanDiscard");
+        }
+    }
+
+    return what;
+}
+
+/* ThingNoDiscardContainer() recursively checks containers for no drops and locked
+ * items inside, returning a pointer to the first such object found (container
+ * cannot be discarded) or NULL if none are found (container can be
+ * discarded).
+ *
+ * An ndi is sent to who (this function is only called for players) when the
+ * container cannot be discarded. */
+static object_t *ThingNoDiscardContainer(object_t *who, object_t *what)
+{
+    object_t *this,
+           *next;
+
+    FOREACH_OBJECT_IN_OBJECT(this, what, next)
+    {
+        if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
+        {
+            continue;
+        }
+
+        if (this->type == CONTAINER &&
+            this->inv)
+        {
+            object_t *that = ThingNoDiscardContainer(who, this);
+
+            if (that)
+            {
+                return that;
+            }
+        }
+
+        if (QUERY_FLAG(this, FLAG_NO_DROP))
+        {
+            ndi(NDI_UNIQUE, 0, who, "First remove all ~NO-DROP~ items from %s!",
+               query_name(what, who, ARTICLE_DEFINITE, 0));
+            return this;
+        }
+        else if (QUERY_FLAG(this, FLAG_INV_LOCKED))
+        {
+            ndi(NDI_UNIQUE, 0, who, "First remove all locked items from %s!",
+               query_name(what, who, ARTICLE_DEFINITE, 0));
+            return this;
+        }
+    }
+
+    return NULL;
+}
+/* ThingFixAsNeeded() carries out any necessary fixing post-pick up/drop. */
+/* TODO: While I think this works well enough, ALL fixing needs
+ * reworking/making more efficient. But that is a separate job. */
+/* TODO: Currently monster encumbrance probably isn't handled. */
+static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what)
+{
+    object_t *needfixing[4];
+    uint8   i;
+    int     is_sys_object = QUERY_FLAG(what, FLAG_SYS_OBJECT);
+
+    if (from == who ||
+        from == to)
+    {
+        from = NULL;
+    }
+
+    if (to == who)
+    {
+        to = NULL;
+    }
+
+    needfixing[0] = who;
+    needfixing[1] = to;
+    needfixing[2] = from;
+    needfixing[3] = NULL;
+
+    for (i = 0; i <= 3; i++)
+    {
+        object_t *this = needfixing[i];
+
+        if (!this)
+        {
+            return;
+        }
+
+        if (this->type == PLAYER)
+        {
+            CLEAR_FLAG(this, FLAG_NO_FIX_PLAYER);
+        }
+
+        if (is_sys_object)
+        {
+            FIX_PLAYER(this, "pick up/drop"); // also fixes monsters
+        }
+        else if (this->type == PLAYER)
+        {
+            fix_player_weight(this);
+        }
+    }
+}
 
 /* describe_resistance generates the visible naming for resistances.
  * returns a static array of the description.  This can return
@@ -114,25 +739,6 @@ char * describe_attack(const object_t *const op, int newline)
     if (!newline && !flag)
         strcat(buf, ") ");
     return buf;
-}
-
-/* describe terrain flags
- * we use strcat only - prepare the retbuf before call.
- */
-static void describe_terrain(const object_t *const op, char *const retbuf)
-{
-    if (op->terrain_flag & TERRAIN_AIRBREATH)
-        strcat(retbuf, "(air breathing)");
-    if (op->terrain_flag & TERRAIN_WATERWALK)
-        strcat(retbuf, "(water walking)");
-    if (op->terrain_flag & TERRAIN_FIREWALK)
-        strcat(retbuf, "(fire walking)");
-    if (op->terrain_flag & TERRAIN_CLOUDWALK)
-        strcat(retbuf, "(cloud walking)");
-    if (op->terrain_flag & TERRAIN_WATERBREATH)
-        strcat(retbuf, "(water breathing)");
-    if (op->terrain_flag & TERRAIN_FIREBREATH)
-        strcat(retbuf, "(fire breathing)");
 }
 
 /* ITEMDESCRIBE() prints an appropriate parenthetical description of an
@@ -783,7 +1389,7 @@ void set_traped_flag(object_t *op)
 #endif
 }
 
-/* pick_up() is called when who attempts to pick up nrof * what. If where is
+/* thing_pick_up() is called when who attempts to pick up nrof * what. If where is
  * non-NULL it is a container into which what will be put (pick up to
  * container) otherwise what is moved into who's inv (pick up to inventory).
  *
@@ -796,7 +1402,7 @@ void set_traped_flag(object_t *op)
  * The return is what (but possibly with a different ->nrof, certainly with a
  * different ->env, etc than before the function) if what was picked up or NULL
  * if it wasn't. */
-object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
+object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
 {
     player_t    *pl = NULL;
     object_t    *from,
@@ -824,10 +1430,10 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
     }
 
     /* Make sure who can reach what (and where if there is one) -- see
-     * CanReach(). */
-    if (!(from = CanReach(who, what)) ||
+     * ThingCanReach(). */
+    if (!(from = ThingCanReach(who, what)) ||
         (where &&
-         !(to = CanReach(who, where))))
+         !(to = ThingCanReach(who, where))))
     {
         return NULL;
     }
@@ -882,7 +1488,7 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
             {
                 uint32 nr = MAX(1, MIN(looted->nrof, MAX_OBJ_NROF));
 
-                (void)PickUp(who, looted, where, nr, from, to);
+                (void)ThingPickUp(who, looted, where, nr, from, to);
             }
         }
 
@@ -942,9 +1548,9 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
             remove_ob(what);
         }
     }
-    /* When what is not loot, try to pick it up -- see PickUp(). If this fails,
+    /* When what is not loot, try to pick it up -- see ThingPickUp(). If this fails,
      * just return NULL. */
-    else if (!(what = PickUp(who, what, where, nrof, from, to)))
+    else if (!(what = ThingPickUp(who, what, where, nrof, from, to)))
     {
         return NULL;
     }
@@ -1019,518 +1625,17 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
         ndi(NDI_UNIQUE, 0, who, "%s.", buf);
     }
 
-    /* Fix any involved players/monsters who need it -- see FixAsNeeded(). */
-    FixAsNeeded(who, to, from, what);
+    /* Fix any involved players/monsters who need it -- see ThingFixAsNeeded(). */
+    ThingFixAsNeeded(who, to, from, what);
     return what;
 }
 
-/* CanReach() ascertains if what is close enough that who can touch it. That
- * means what must be either (in a container) in who's inventory or (in a
- * container) on the same map square as who -- see below for some exceptions to
- * this basic rule.
- *
- * The return is NULL is what is not in reach of who or, if it is, an object
- * which is one of: what if what is directly on a map; a player or monster
- * (which may be who) if what is (in a container) in that creature's inv; a
- * container which is directly on a map.
- *
- * If who is a player an ndi is sent to the player when what is out of
- * reach. */
-static object_t *CanReach(object_t *who, object_t *what)
-{
-    object_t *e;
-
-    /* A what that has yet to be inserted anywhere is always reachable. */
-    if (!QUERY_FLAG(what, FLAG_INSERTED))
-    {
-        return what;
-    }
-
-    /* Set e to the outermost environment of what. Afterwards e may == what or
-     * some other non-NULL value, e->env == NULL, and e->map may == NULL or
-     * (more probably) non-NULL. */
-    for (e = what; e->env; e = e->env);
-
-    /* If either who or e are airborne and the other is not (and what is not
-     * in who's inventory), who can't reach what. */
-    /* TODO: This makes no distinction between flying/levitating. */
-    if (e != who &&
-        IS_AIRBORNE(who) != IS_AIRBORNE(e))
-    {
-        if (who->type == PLAYER)
-        {
-            ndi(NDI_UNIQUE, 0, who, "%s is floating out of your reach!",
-                query_name(what, who, ARTICLE_DEFINITE, 0));
-        }
-
-        return NULL;
-    }
-
-    /* SAs can reach things in other creature's invs (including in containers
-     * in those invs). All others can only fiddle with themselves, unless e
-     * is actively giving. */
-    if (e->type == PLAYER ||
-        (e != what &&
-         e->type == MONSTER))
-    {
-        if (e != who &&
-            !QUERY_FLAG(e, FLAG_IS_GIVING) &&
-            !(GET_GMASTER_MODE(who) & GMASTER_MODE_SA))
-        {
-            e = NULL;
-        }
-    }
-    /* SAs can reach things in any container (open or closed). For convenience
-     * so can monsters. Other players are limited to their linked container. */
-    else if (e != what &&
-             e->type == CONTAINER)
-    {
-        if (who->type == PLAYER &&
-            !(CONTR(who)->gmaster_mode & GMASTER_MODE_SA) &&
-            e != CONTR(who)->container)
-        {
-            e = NULL;
-        }
-    }
-
-    /* If e does not point to who and is not giving, it must be directly on
-     * a map so check that it occupies the same space as who. */
-    if (e &&
-        e != who &&
-        !QUERY_FLAG(e, FLAG_IS_GIVING))
-    {
-        if (e->map != who->map ||
-            e->x != who->x ||
-            e->y != who->y)
-        {
-            e = NULL;
-        }
-    }
-
-    if (!e &&
-        who->type == PLAYER)
-    {
-        ndi(NDI_UNIQUE, 0, who, "%s is out of your reach!",
-            query_name(what, who, ARTICLE_DEFINITE, 0));
-    }
-
-    return e;
-}
-
-/* PickUp() is the business end of picking up an object -- see pick_up(). */
-static object_t *PickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to)
-{
-    player_t   *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
-    msp_t *msp;
-    sint32 weight, tmp_nrof;
-
-    /* For a pick up to inv (ie, where is NULL), who might have an appropriate
-     * readied container in his inventory, so check that. */
-    if (!where &&
-        from != who)
-    {
-        object_t *this,
-               *next;
-        sint32  extra_weight = WEIGHT_OVERALL(what);
-
-        FOREACH_OBJECT_IN_OBJECT(this, who, next)
-        {
-            /* The container must be applied (ready/open). */
-            if (this->type == CONTAINER &&
-                QUERY_FLAG(this, FLAG_APPLIED))
-            {
-                /* It must have enough space for what. */
-                if (this->weight_limit >= this->carrying + extra_weight)
-                {
-                    /* Some containers can only hold specific classes of item
-                     * (eg, pouches for valuables) while others can hold any.
-                     * If we find a specific container that matches the item
-                     * class being picked up, use that. Otherwise, use the
-                     * first generic one found. */
-                    /* TODO: Improve and expand these specific containers. */
-                    if (!where &&
-                        !this->race)
-                    {
-                        where = this;
-                    }
-                    else if (this->race == what->race)
-                    {
-                        where = this;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    /* Check that who actually can pick up nrof * what. There are several
-     * reasons why what can't be picked up -- see CanPickUp(). */
-    if (!CanPickUp(who, what, where, nrof))
-    {
-        return NULL;
-    }
-
-    /* At this point we've determined that its theoretically OK for who to pick
-     * up nrof * what. Now we need to determine the type of pick up (to
-     * inventory or to container), either of which involves further side
-     * effects/checks. */
-    /* If where is (still) NULL (see above) we're trying to pick up what to
-     * who's inv. */
-    if (!where)
-    {
-        /* If what is a container be sure to unlink (close) it for all players
-         * viewing it. */
-        if (what->type == CONTAINER)
-        {
-            container_unlink(NULL, what);
-        }
-    }
-    /* When where is non-NULL we're trying to put what in it. */
-    else
-    {
-        tmp_nrof = what->nrof;
-        what->nrof = nrof;
-        weight = (sint32)(WEIGHT_OVERALL(what));
-        what->nrof = tmp_nrof;
-
-        /* Apart from corpses, certain types of object can not be put in
-         * containers. */
-        if ((where->subtype & 1) != SUBTYPE_CONTAINER_CORPSE)
-        {
-            /* Containers can't be put in other containers. As per #00099 from
-             * Shroud, corpses are an exception to this. */
-            if (what->type == CONTAINER)
-            {
-                if (pl)
-                {
-                    ndi(NDI_UNIQUE, 0, who, "Containers can't be put in other containers!");
-                }
-
-                return NULL;
-            }
-            /* where may be a container which cannot hold what. */
-            else if (where->race &&
-                     where->race != what->race)
-            {
-                if (pl)
-                {
-                    ndi(NDI_UNIQUE, 0, who, "Only ~%s~ can be put into %s!",
-                        where->race, query_name(where, who, ARTICLE_DEFINITE, 0));
-                }
-
-                return NULL;
-            }
-        }
-
-        /* Check that where has enough space for what. */
-        /* TODO: If nrof > 1 perhaps split what to fit? */
-        else if (where->weight_limit < where->carrying + weight)
-        {
-            if (pl)
-            {
-                ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to fit in %s!",
-                   query_name(what, who, ARTICLE_DEFINITE, 0),
-                   (nrof > 1) ? "are" : "is",
-                   query_name(where, who, ARTICLE_DEFINITE, 0));
-            }
-
-            return NULL;
-        }
-
-        /* If an applyable light is lit (has glow_radius) force it to be
-         * FLAG_APPLIED so we can unapply it below. This prevents players storing
-         * lit torches in bags. */
-        if (what->type == TYPE_LIGHT_APPLY &&
-            what->glow_radius)
-        {
-            SET_FLAG(what, FLAG_APPLIED);
-            apply_light(who, what);
-        }
-
-        /* Picking up to a container not in who's inventory is similar to
-         * dropping in some respects so do the necessary checks -- see
-         * CanDiscard(). */
-        if (to != who &&
-            !CanDiscard(who, what))
-        {
-            return NULL;
-        }
-    }
-
-    /* Now we've determined the pick up is possible, so lets do it! */
-    /* When a monster is picked up, it becomes a homeless mob. */
-    if (what->type == MONSTER &&
-        !QUERY_FLAG(what, FLAG_HOMELESS_MOB))
-    {
-        make_mob_homeless(what);
-    }
-
-    /* what can have a PICKUP script on it which, if it returns true, aborts
-     * the actual pick up. */
-    if (trigger_object_plugin_event(EVENT_PICKUP, what, who, where, NULL,
-            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
-    {
-        return NULL;
-    }
-
-    /* where can also have a PICKUP script on it which, if it returns true,
-     * aborts the actual pick up. */
-    if (where &&
-        trigger_object_plugin_event(EVENT_PICKUP, where, who, what, NULL,
-            (int *)&nrof, NULL, NULL, SCRIPT_FIX_ALL, NULL))
-    {
-        return NULL;
-    }
-
-    /* Picking things up from or to outside of who's inventory interrupts
-     * resting. */
-    if ((from != who ||
-         to != who) &&
-        pl)
-    {
-        pl->rest_mode = 0;
-    }
-
-    /* Below here is the actual code to move what to a new environment (either
-     * where or who). Also we send some appropriate messages to the client. */
-    /* Picking up unpaid items from a shop floor is preliminary to buying
-     * them. */
-    if ((msp = MSP_KNOWN(who)) &&
-        what->map &&
-        QUERY_FLAG(what, FLAG_UNPAID) &&
-        !QUERY_FLAG(what, FLAG_SYS_OBJECT) &&
-        what->layer)
-    {
-        what = clone_object(what, 0, MODE_NO_INVENTORY);
-        what->nrof = nrof;
-
-        if (pl)
-        {
-            object_t *shop;
-
-            MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
-            ndi(NDI_UNIQUE, 0, who, "You can buy %s for ~%s~ from %s.\n",
-                query_name(what, who, ARTICLE_DEFINITE, 0),
-                query_cost_string(what, who, F_BUY, COSTSTRING_SHORT),
-                query_name(shop, who, ARTICLE_DEFINITE, 0));
-        }
-    }
-    else
-    {
-        if (nrof < what->nrof)
-        {
-            if (pl)
-            {
-                SET_FLAG(who, FLAG_NO_FIX_PLAYER);
-            }
-
-            what = get_split_ob(what, nrof);
-        }
-        else if (!QUERY_FLAG(what, FLAG_REMOVED))
-        {
-            if (what->map)
-            {
-                remove_ob(what);
-
-                if (move_check_off(what, NULL, MOVE_FLAG_VANISHED) > MOVE_RETURN_SUCCESS)
-                {
-                    return NULL;
-                }
-            }
-            else
-            {
-                if (pl)
-                {
-                    SET_FLAG(who, FLAG_NO_FIX_PLAYER);
-                }
-
-                remove_ob(what);
-            }
-        }
-    }
-
-    /* As long as what is not LOOT, insert it into its new environment. */
-    if (what->type != LOOT)
-    {
-        what = insert_ob_in_ob(what, (where) ? where : who);
-    }
-
-    return what;
-}
-
-/* CanPickUp() determines if who can pick up (if appropriate, nrof *) what
- * (into where if not NULL)>
- *
- * The return is what if who can pick it up, or NULL if who can't.
- *
- * If who is a player an ndi is sent to the player when what can't be picked
- * up. */
-static object_t *CanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof)
-{
-    sint32 tmp_nrof;
-    sint32 weight;
-
-    /* Picking up players would cause mayhem so it's not allowed. */
-    if (what->type == PLAYER)
-    {
-        if (who->type == PLAYER)
-        {
-            ndi(NDI_UNIQUE, 0, who, "%s really would not like being picked up!",
-                QUERY_SHORT_NAME(what, who));
-        }
-
-        return NULL;
-    }
-
-    /* Multiparts are absolute no-nos because the server cannot cope with such
-     * objects having an environment. Also it would be logically ridiculous to
-     * have such physically large objects being pocketed. */
-    /* TODO: This restriction will be lifted fo gmaster wiz players. */
-    if (what->more ||
-        what->head)
-    {
-        if (who->type == PLAYER)
-        {
-            ndi(NDI_UNIQUE, 0, who, "%s %s too large for you to pick up!",
-                query_name(what, who, ARTICLE_DEFINITE, 0),
-                (what->nrof > 1) ? "are" : "is");
-        }
-
-        return NULL;
-    }
-
-    /* Normal players and mobs cannot pick up these items but MW/MM/SAs can. */
-#ifdef DAI_DEVELOPMENT_CONTENT
-    if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MW | GMASTER_MODE_MM | GMASTER_MODE_SA)))
-#else
-    if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MM | GMASTER_MODE_SA)))
-#endif
-    {
-        object_t *from;
-
-        /* If what is somebody else's ego item then who can't pick it up. */
-        if (egoitem_check(who, what, 1) != 0)
-        {
-            return NULL;
-        }
-
-        /* No_picks can't be picked up. */
-        if (QUERY_FLAG(what, FLAG_NO_PICK) ||
-        /* If you can't see it, you can't pick it up. */
-            IS_NORMAL_INVIS_TO(what, who))
-        {
-            if (who->type == PLAYER)
-            {
-                ndi(NDI_UNIQUE, 0, who, "%s %s not something you can pick up!",
-                    query_name(what, who, ARTICLE_DEFINITE, 0),
-                    (what->nrof > 1) ? "are" : "is");
-            }
-
-            return NULL;
-        }
-
-        for (from = what; from->env; from = from->env)
-        {
-            ;
-        }
-
-        /* When what is not already in (a container in) who's inv, check who
-         * can lift it. */
-        if (from != who)
-        {
-            sint32 who_limit = (who->type == PLAYER) ?
-                (sint32)CONTR(who)->weight_limit :
-                ((who->weight_limit > 0) ? who->weight_limit : 20000);
-
-            // Hack to allow WEIGHT_OVERALL to not account for full stack.
-            // TODO: Change WEIGHT_OVERALL
-            tmp_nrof = what->nrof;
-            what->nrof = nrof;
-            weight = (sint32)(WEIGHT_OVERALL(what));
-            what->nrof = tmp_nrof;
-
-            if (who_limit < who->carrying + weight)
-            {
-                if (who->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to pick up!",
-                        query_name(what, who, ARTICLE_DEFINITE, 0),
-                        (what->nrof > 1) ? "are" : "is");
-                }
-
-                return NULL;
-            }
-        }
-    }
-
-    /* If what is applied and can't be unapplied (eg, it's cursed) then it
-     * can't be picked up. */
-    if (QUERY_FLAG(what, FLAG_APPLIED) &&
-        apply_equipment(who, what, AP_UNAPPLY))
-    {
-        return NULL;
-    }
-
-    return what;
-}
-
-/* FixAsNeeded() carries out any necessary fixing post-pick up/drop. */
-/* TODO: While I think this works well enough, ALL fixing needs
- * reworking/making more efficient. But that is a separate job. */
-/* TODO: Currently monster encumbrance probably isn't handled. */
-static void FixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what)
-{
-    object_t *needfixing[4];
-    uint8   i;
-    int     is_sys_object = QUERY_FLAG(what, FLAG_SYS_OBJECT);
-
-    if (from == who ||
-        from == to)
-    {
-        from = NULL;
-    }
-
-    if (to == who)
-    {
-        to = NULL;
-    }
-
-    needfixing[0] = who;
-    needfixing[1] = to;
-    needfixing[2] = from;
-    needfixing[3] = NULL;
-
-    for (i = 0; i <= 3; i++)
-    {
-        object_t *this = needfixing[i];
-
-        if (!this)
-        {
-            return;
-        }
-
-        if (this->type == PLAYER)
-        {
-            CLEAR_FLAG(this, FLAG_NO_FIX_PLAYER);
-        }
-
-        if (is_sys_object)
-        {
-            FIX_PLAYER(this, "pick up/drop"); // also fixes monsters
-        }
-        else if (this->type == PLAYER)
-        {
-            fix_player_weight(this);
-        }
-    }
-}
-
-/* drop_to_floor() is called when who attempts to drop nrof * what.
+/* thing_drop_to_floor() is called when who attempts to drop nrof * what.
  *
  * The return is what (but possibly with a different ->nrof, certainly with a
  * different ->env and ->map, etc than before the function) if what was dropped
  * or NULL if it wasn't. */
-object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
+object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
 {
     player_t   *pl = NULL;
     msp_t *msp;
@@ -1579,8 +1684,8 @@ object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         return NULL;
     }
 
-    /* Sometimes who cannot discard what -- see CanDiscard(). */
-    if (!CanDiscard(who, what))
+    /* Sometimes who cannot discard what -- see ThingCanDiscard(). */
+    if (!ThingCanDiscard(who, what))
     {
         return NULL;
     }
@@ -1699,7 +1804,7 @@ object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
             }
 
             SHSTR_FREE_AND_ADD_STRING(loot->name, "your fee");
-            (void)pick_up(who, loot, NULL, 1);
+            (void)thing_pick_up(who, loot, NULL, 1);
             reinsert = 0;
         }
     }
@@ -1718,110 +1823,8 @@ object_t *drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         CLEAR_FLAG(who, FLAG_NO_APPLY);
     }
 
-    /* Fix any involved players/monsters who need it -- see FixAsNeeded(). */
-    FixAsNeeded(who, NULL, NULL, what);
+    /* Fix any involved players/monsters who need it -- see ThingFixAsNeeded(). */
+    ThingFixAsNeeded(who, NULL, NULL, what);
 
     return what;
-}
-
-/* CanDiscard() determines if who can discard what.
- *
- * The return is what if who can discard it, or NULL if who can't.
- *
- * If who is a player an ndi is sent to the player when what can't be
- * discarded. */
-static object_t *CanDiscard(object_t *who, object_t *what)
-{
-    /* Players have a few specific rules. */
-    if (who->type == PLAYER)
-    {
-        /* Locked items can't be dropped. */
-        if (QUERY_FLAG(what, FLAG_INV_LOCKED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "%s %s locked!",
-                query_name(what, who, ARTICLE_DEFINITE, 0),
-                (what->nrof > 1) ? "are" : "is");
-            return NULL;
-        }
-
-        /* Under some circumstances a player cannot discard a container with
-         * something in it. */
-        if (what->type == CONTAINER)
-        {
-            /* Always, certain contents prevent dropping. */
-            if (NoDiscardContainer(who, what))
-            {
-                return NULL;
-            }
-        }
-    }
-    /* Monsters can't drop no drops. */
-    else if (QUERY_FLAG(what, FLAG_NO_DROP))
-    {
-        return NULL;
-    }
-
-    /* If what is applied and can't be unapplied (eg, it's cursed) then it
-     * can't be discarded. */
-    if (QUERY_FLAG(what, FLAG_APPLIED))
-    {
-        if (apply_equipment(who, what, AP_UNAPPLY))
-        {
-            return NULL;
-        }
-
-        if (!QUERY_FLAG(what, FLAG_SYS_OBJECT)) // else called later
-        {
-            FIX_PLAYER(who, "CanDiscard");
-        }
-    }
-
-    return what;
-}
-
-/* NoDiscardContainer() recursively checks containers for no drops and locked
- * items inside, returning a pointer to the first such object found (container
- * cannot be discarded) or NULL if none are found (container can be
- * discarded).
- *
- * An ndi is sent to who (this function is only called for players) when the
- * container cannot be discarded. */
-static object_t *NoDiscardContainer(object_t *who, object_t *what)
-{
-    object_t *this,
-           *next;
-
-    FOREACH_OBJECT_IN_OBJECT(this, what, next)
-    {
-        if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
-        {
-            continue;
-        }
-
-        if (this->type == CONTAINER &&
-            this->inv)
-        {
-            object_t *that = NoDiscardContainer(who, this);
-
-            if (that)
-            {
-                return that;
-            }
-        }
-
-        if (QUERY_FLAG(this, FLAG_NO_DROP))
-        {
-            ndi(NDI_UNIQUE, 0, who, "First remove all ~NO-DROP~ items from %s!",
-               query_name(what, who, ARTICLE_DEFINITE, 0));
-            return this;
-        }
-        else if (QUERY_FLAG(this, FLAG_INV_LOCKED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "First remove all locked items from %s!",
-               query_name(what, who, ARTICLE_DEFINITE, 0));
-            return this;
-        }
-    }
-
-    return NULL;
 }
