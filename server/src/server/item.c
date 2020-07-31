@@ -1038,7 +1038,7 @@ object_t *pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
  * reach. */
 static object_t *CanReach(object_t *who, object_t *what)
 {
-    object_t *this;
+    object_t *e;
 
     /* A what that has yet to be inserted anywhere is always reachable. */
     if (!QUERY_FLAG(what, FLAG_INSERTED))
@@ -1046,24 +1046,16 @@ static object_t *CanReach(object_t *who, object_t *what)
         return what;
     }
 
-    /* Walk up what's environments until the one before the map. In a textbook
-     * scenario if what is (in a container) in who's inv then this should be
-     * who (players and monters must not have envs).
-     *
-     * Afterwards this points to an object, one of: what if what is directly on
-     * a map; a player or monster (which may be who) if what is (in a
-     * container) in that creature's inv; a container which is directly on a
-     * map. */
-    for (this = what; this->env; this = this->env)
-    {
-        ;
-    }
+    /* Set e to the outermost environment of what. Afterwards e may == what or
+     * some other non-NULL value, e->env == NULL, and e->map may == NULL or
+     * (more probably) non-NULL. */
+    for (e = what; e->env; e = e->env);
 
-    /* If either who or this are airborne and the other is not (and what is not
+    /* If either who or e are airborne and the other is not (and what is not
      * in who's inventory), who can't reach what. */
     /* TODO: This makes no distinction between flying/levitating. */
-    if (this != who &&
-        IS_AIRBORNE(who) != IS_AIRBORNE(this))
+    if (e != who &&
+        IS_AIRBORNE(who) != IS_AIRBORNE(e))
     {
         if (who->type == PLAYER)
         {
@@ -1075,54 +1067,54 @@ static object_t *CanReach(object_t *who, object_t *what)
     }
 
     /* SAs can reach things in other creature's invs (including in containers
-     * in those invs). All others can only fiddle with themselves, unless this
+     * in those invs). All others can only fiddle with themselves, unless e
      * is actively giving. */
-    if (this->type == PLAYER ||
-        (this != what &&
-         this->type == MONSTER))
+    if (e->type == PLAYER ||
+        (e != what &&
+         e->type == MONSTER))
     {
-        if (this != who &&
-            !QUERY_FLAG(this, FLAG_IS_GIVING) &&
+        if (e != who &&
+            !QUERY_FLAG(e, FLAG_IS_GIVING) &&
             !(GET_GMASTER_MODE(who) & GMASTER_MODE_SA))
         {
-            this = NULL;
+            e = NULL;
         }
     }
     /* SAs can reach things in any container (open or closed). For convenience
      * so can monsters. Other players are limited to their linked container. */
-    else if (this != what &&
-             this->type == CONTAINER)
+    else if (e != what &&
+             e->type == CONTAINER)
     {
         if (who->type == PLAYER &&
             !(CONTR(who)->gmaster_mode & GMASTER_MODE_SA) &&
-            this != CONTR(who)->container)
+            e != CONTR(who)->container)
         {
-            this = NULL;
+            e = NULL;
         }
     }
 
-    /* If this does not point to who and is not giving, it must be directly on
+    /* If e does not point to who and is not giving, it must be directly on
      * a map so check that it occupies the same space as who. */
-    if (this &&
-        this != who &&
-        !QUERY_FLAG(this, FLAG_IS_GIVING))
+    if (e &&
+        e != who &&
+        !QUERY_FLAG(e, FLAG_IS_GIVING))
     {
-        if (this->map != who->map ||
-            this->x != who->x ||
-            this->y != who->y)
+        if (e->map != who->map ||
+            e->x != who->x ||
+            e->y != who->y)
         {
-            this = NULL;
+            e = NULL;
         }
     }
 
-    if (!this &&
+    if (!e &&
         who->type == PLAYER)
     {
         ndi(NDI_UNIQUE, 0, who, "%s is out of your reach!",
             query_name(what, who, ARTICLE_DEFINITE, 0));
     }
 
-    return this;
+    return e;
 }
 
 /* PickUp() is the business end of picking up an object -- see pick_up(). */
