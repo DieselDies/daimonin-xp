@@ -238,6 +238,54 @@ void rune_attack(object_t *op, object_t *victim)
     op->stats.dam = dam;
 }
 
+/* check a object marked with
+ * FLAG_IS_TRAPED has still a known
+ * trap in it!
+ */
+void set_traped_flag(object_t *op)
+{
+    object_t *tmp,
+           *next;
+    int     flag;
+
+    if (!op)
+        return;
+
+    /* player & monsters are not marked */
+    if (op->type == PLAYER || op->type == MONSTER)
+        return;
+
+    flag = QUERY_FLAG(op, FLAG_IS_TRAPED);
+
+    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
+    {
+        /* must be a rune AND visible */
+        if (tmp->type == RUNE && tmp->stats.Cha <= 1)
+        {
+            SET_FLAG(op, FLAG_IS_TRAPED);
+            if (!flag)
+                goto set_traped_view;
+            return;
+        }
+    }
+
+    CLEAR_FLAG(op, FLAG_IS_TRAPED); /* clean */
+    if (!flag)
+        return;
+
+    set_traped_view:
+#ifndef USE_OLD_UPDATE
+    OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+#else
+    if (!op->env) /* env object is on map */
+        update_object(op, UP_OBJ_FACE);
+    else /* somewhere else - if visible, update */
+    {
+        esrv_update_item(UPD_FLAGS, op);
+    }
+#endif
+}
+
 /*  This function generalizes attacks by runes/traps.  This ought to make
     it possible for runes to attack from the inventory,
     it'll spring the trap on the victim.  */

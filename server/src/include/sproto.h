@@ -339,6 +339,7 @@ void                        send_plugin_custom_message(object_t *pl, char *buf);
 /* rune.c */
 int                         write_rune(object_t *op, int dir, int inspell, int level, char *runename);
 void                        rune_attack(object_t *op, object_t *victim);
+void                        set_traped_flag(object_t *op);
 void                        spring_trap(object_t *trap, object_t *victim);
 int                         dispel_rune(object_t *op, int dir, int risk);
 int                         trap_see(object_t *op, object_t *trap, int level);
