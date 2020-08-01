@@ -1139,7 +1139,7 @@ int   command_egobind(object_t *op, char *params);
         ? CONTR((_ENT_))->skillgroup_ptr[(_GNR_) - 1]->level \
         : CONTR((_ENT_))->skill_ptr[(_SNR_) - 1]->level))
 
-#iendif /* ifndef __ENTITY_H */
+#endif /* ifndef __ENTITY_H */
 
 /* increase when you add more as 12 player races to client_settings */
 #define MAX_PLAYER_ARCH     (12*4)

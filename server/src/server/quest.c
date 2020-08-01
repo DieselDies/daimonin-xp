@@ -935,7 +935,7 @@ void quest_list_command(object_t *pl, char *cmd)
            *tmp,
            *next;
 
-    if(!pl || cmd == '\0')
+    if(!pl || *cmd == '\0')
         return;
 
     if(*cmd == 'd') /* player ask for deleting a quest */
