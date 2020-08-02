@@ -485,32 +485,42 @@
  * flags[2] is 64 to 95
  * flags[3] is 96 to 127
  */
-/* Basic routines to do above */
-#define SET_FLAG(_O_, _F_) \
-    ((_O_)->flags[(_F_) / 32] |= (1U << ((_F_) % 32)))
-#define CLEAR_FLAG(_O_, _F_) \
-    ((_O_)->flags[(_F_) / 32] &= ~(1U << ((_F_) % 32)))
+/* *_FLAG() manipulate the object flags, where O is an object_t * and F is an
+ * integer, specifically one of the FLAG_* constants. The output is 1 or 0.
+ * This depends mostly on which macro has been called and should not be
+ * thought of as success or failure.
+ *
+ * But QUERY does output 1 or 0 depending on whether O has F set or not.
+ *
+ * SET sets F on O and outputs 1, regardless of the previous state.
+ *
+ * CLEAR unsets F on O and outputs 0, regardless of the previous state.
+ *
+ * SET_OR_CLEAR does either of the above depending on V. V may be any type
+ * because we only care if it's non-zero or not (remember, NULL is zero). */
 #define QUERY_FLAG(_O_, _F_) \
-    ((_O_)->flags[(_F_) / 32] & (1U << ((_F_) % 32)))
-
+    (((_O_)->flags[(_F_) / 32] & (1U << ((_F_) % 32))) \
+     ? 1 : 0)
+#define SET_FLAG(_O_, _F_) \
+    (((_O_)->flags[(_F_) / 32] |= (1U << ((_F_) % 32))) \
+     ? 1 : 1)
+#define CLEAR_FLAG(_O_, _F_) \
+    (((_O_)->flags[(_F_) / 32] &= ~(1U << ((_F_) % 32))) \
+     ? 0 : 0)
 #define SET_OR_CLEAR_FLAG(_O_, _F_, _V_) \
-    { \
-        if ((_V_)) \
-        { \
-            SET_FLAG((_O_), (_F_)); \
-        } \
-        else \
-        { \
-            CLEAR_FLAG((_O_), (_F_)); \
-        } \
-    }
+    (((_V_)) \
+     ? SET_FLAG((_O_), (_F_)) \
+     : CLEAR_FLAG((_O_), (_F_)))
 
+/* TODO: I am not convinced *_MULTI_FLAG() is the way to go, but I can sort it
+ * out later.
+ *
+ * -- Smacky 20200802 */
 /* this is rarely used but needed for some flags, which are
  * used for intern handling like INVISIBLE or WALK_OFF. Because
  * some core functions like remove_ob() use this, it will be better
  * we set this ONE time outside instead of every time in remove_ob():
- * we skip the call for the head in this way.
- */
+ * we skip the call for the head in this way. */
 #define SET_MULTI_FLAG(_O_, _F_) \
     { \
         object_t *_tos_; \
