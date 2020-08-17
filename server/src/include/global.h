@@ -1017,7 +1017,8 @@ extern sint16 brightness[MAX_DARKNESS + 1];
         (_OC_) = (_OC_)->inv; \
         (_ON_) = (_OC_)->below; \
     } \
-    if ((_CR_)->type == CONTAINER) \
+    if ((_CR_) && \
+        (_CR_)->type == CONTAINER) \
     { \
         if ((_OC_) == (_CR_)) \
         { \
