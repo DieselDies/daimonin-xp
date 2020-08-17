@@ -964,6 +964,9 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * inventory including containers and (optionally, see below) their
  * inventories.
  *
+ * That said, sometimes it is useful to consider system objects within a
+ * 'normal' inventory. To this end, system objects must be explicitly skipped.
+ *
  * IBNI() itself does not actually go through the inventory of the parent.
  * Rather, it is embedded in a FOREACH_OBJECT_IN_OBJECT() loop, like this
  * (where parent is a preset object_t *):
@@ -975,6 +978,11 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * FOREACH_OBJECT_IN_OBJECT(this, parent, next)
  * {
  *     ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+ *     
+ *     if (QUERY_FLAG(this, FLAG_SYS_OBJECT)) // optional,
+ *     {                                      // see above
+ *         continue;                          //
+ *     }                                      //
  *
  *     ...
  * }
@@ -1000,29 +1008,28 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * opposed to buried in a bag). Simply use any ->type != CONTAINER object as
  * the second input (eg, often the parent itself seems an obvious choice). */
 #define ITERATIVE_BROWSE_NORMAL_INVENTORY(_OC_, _CR_, _ON_) \
-    if ((_CR_) == NULL || \
-        (_CR_)->type == CONTAINER) \
-    { \
-        if ((_ON_) == NULL && \
-            (_CR_)) \
+    if ((_CR_) == NULL && \
+        !QUERY_FLAG((_OC_), FLAG_REMOVED) && \
+        (_OC_)->type == CONTAINER && \
+        (_OC_)->inv) \
         { \
-            (_ON_) = (_CR_); \
-            (_CR_) = NULL; \
-        } \
-        else if (!QUERY_FLAG((_OC_), FLAG_REMOVED) && \
-            (_OC_)->type == CONTAINER) \
-        { \
-            if ((_OC_)->inv && \
-                (_CR_) == NULL) \
-            { \
-                (_CR_) = (_OC_); \
-                (_ON_) = (_OC_)->inv; \
-                continue; \
-            } \
+            (_CR_) = (_OC_); \
+            (_OC_) = (_OC_)->inv; \
+            (_ON_) = (_OC_)->below; \
         } \
     } \
-    if (QUERY_FLAG((_OC_), FLAG_SYS_OBJECT) || \
-        QUERY_FLAG((_OC_), FLAG_REMOVED)) \
+    if ((_CR_)->type == CONTAINER) \
+    { \
+        if ((_OC_) == (_CR_)) \
+        { \
+            (_CR_) = NULL; \
+        } \
+        else if ((_ON_) == NULL) \
+        { \
+            (_ON_) = (_CR_); \
+        } \
+    } \
+    if (QUERY_FLAG((_OC_), FLAG_REMOVED)) \
     { \
         continue; \
     }

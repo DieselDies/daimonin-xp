@@ -39,6 +39,11 @@ static object_t *find_quest_item(object_t *who, object_t *item)
     {
         ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
 
+        if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
+        {
+            continue;
+        }
+
         if (this->type == item->type &&
             this->slaying == item->slaying &&
             this->name == item->name &&
