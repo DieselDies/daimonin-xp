@@ -1012,11 +1012,10 @@ extern sint16 brightness[MAX_DARKNESS + 1];
         !QUERY_FLAG((_OC_), FLAG_REMOVED) && \
         (_OC_)->type == CONTAINER && \
         (_OC_)->inv) \
-        { \
-            (_CR_) = (_OC_); \
-            (_OC_) = (_OC_)->inv; \
-            (_ON_) = (_OC_)->below; \
-        } \
+    { \
+        (_CR_) = (_OC_); \
+        (_OC_) = (_OC_)->inv; \
+        (_ON_) = (_OC_)->below; \
     } \
     if ((_CR_)->type == CONTAINER) \
     { \
