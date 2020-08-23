@@ -1224,7 +1224,7 @@ char * artifact_msg(int level, int booksize)
             give_artifact_abilities(tmp, art);
         }
 
-        OBJECT_FULLY_IDENTIFY(tmp);
+        THING_IDENTIFY(tmp);
         sprintf(buf,"<t t=\"%s %s\">\n", tmp->name, tmp->title?tmp->title:"");
         strcat(retbuf,buf);
         /* chance of finding */

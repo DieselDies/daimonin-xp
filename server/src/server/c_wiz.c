@@ -610,12 +610,6 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
             }  // end of reading parameter string
             while (cp);
 
-            if (need_identify(tmp))
-            {
-                SET_FLAG(tmp, FLAG_IDENTIFIED);
-                CLEAR_FLAG(tmp, FLAG_KNOWN_MAGICAL);
-            }
-
             if (head != tmp)
                 tmp->head = head,prev->more = tmp;
 

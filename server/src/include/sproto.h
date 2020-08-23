@@ -326,7 +326,6 @@ CFParm                     *CFWLoadObject(CFParm *PParm);
 CFParm                     *CFWSendCustomCommand(CFParm *PParm);
 CFParm                     *CFWCommunicate(CFParm *PParm);
 CFParm                     *CFWFindMarkedObject(CFParm *PParm);
-CFParm                     *CFWIdentifyObject(CFParm *PParm);
 CFParm                     *CFWTeleportObject(CFParm *PParm);
 CFParm                     *RegisterGlobalEvent(CFParm *PParm);
 CFParm                     *UnregisterGlobalEvent(CFParm *PParm);
@@ -392,8 +391,6 @@ int                         cast_hallowed_ground(object_t *op, int level, int sp
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
 int                         remove_curse(object_t *op, object_t *target, int type, SpellTypeFrom src);
-int                         cast_identify(object_t *op, int level, object_t *single_ob, int mode);
-int                         cast_detection(object_t *op, object_t *target, int type);
 object_t                     *cure_what_ails_you(object_t *op, uint8 st1);
 int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
 void                        check_fired_arch(object_t *op);

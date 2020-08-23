@@ -404,8 +404,6 @@ op->oz= op->z;
 ^egolock{S}                SET_OR_CLEAR_FLAG(op, FLAG_EGOLOCK, IVAL);
 ^no_inv{S}                    SET_OR_CLEAR_FLAG(op, FLAG_NO_INVENTORY, IVAL);
 ^door_closed{S}                SET_OR_CLEAR_FLAG(op, FLAG_DOOR_CLOSED, IVAL);
-^cursed_perm{S}                SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
-^damned_perm{S}                SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
 ^one_drop{S}                SET_OR_CLEAR_FLAG(op, FLAG_ONE_DROP, IVAL);
 ^is_traped{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_TRAPED, IVAL);
 ^quest_item{S}                SET_OR_CLEAR_FLAG(op, FLAG_QUEST_ITEM, IVAL);
@@ -413,7 +411,31 @@ op->oz= op->z;
 ^is_named{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_NAMED, IVAL);
 ^is_player{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_PLAYER, IVAL);
 ^is_aged{S}                    SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
-^sys_object{S}                SET_OR_CLEAR_FLAG(op, FLAG_SYS_OBJECT, IVAL);
+^unidentifiable{S} SET_OR_CLEAR_FLAG(op, FLAG_UNIDENTIFIABLE, IVAL);
+^is_magical{S}     SET_OR_CLEAR_FLAG(op, FLAG_IS_MAGICAL, IVAL);
+^known_magical{S}  SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_MAGICAL, IVAL);
+^cursed{S}         SET_OR_CLEAR_FLAG(op, FLAG_CURSED, IVAL);
+^damned{S}         SET_OR_CLEAR_FLAG(op, FLAG_DAMNED, IVAL);
+^cursed_perm{S}    SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
+^damned_perm{S}    SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
+^known_cursed{S}   SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_CURSED, IVAL);
+^identified{S}     SET_OR_CLEAR_FLAG(op, FLAG_IDENTIFIED, IVAL);
+^sys_object{S}     {
+    /* FIXME: All system objects should be unidentifiable but these are (and
+     * must be) distinct flags. Eventually I will add 'unidentifiable 1' as
+     * appropriate to arches, etc. But for now this will do.
+     *
+     * -- Smacky 20200816 */
+    if (IVAL != 0)
+    {
+        SET_FLAG(op, FLAG_SYS_OBJECT);
+        SET_FLAG(op, FLAG_UNIDENTIFIABLE);
+    }
+    else
+    {
+        CLEAR_FLAG(op, FLAG_SYS_OBJECT);
+    }
+}
 ^is_thrown{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_THROWN, IVAL);
 ^was_reflected{S}            SET_OR_CLEAR_FLAG(op, FLAG_WAS_REFLECTED, IVAL);
 ^is_assassin{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_ASSASSINATION, IVAL);
@@ -448,7 +470,6 @@ op->oz= op->z;
 ^no_attack{S}                SET_OR_CLEAR_FLAG(op, FLAG_NO_ATTACK, IVAL);
 ^invulnerable{S}            SET_OR_CLEAR_FLAG(op, FLAG_INVULNERABLE, IVAL);
 ^friendly{S}                SET_OR_CLEAR_FLAG(op, FLAG_FRIENDLY, IVAL);
-^identified{S}        SET_OR_CLEAR_FLAG(op, FLAG_IDENTIFIED, IVAL);
 ^reflecting{S}        SET_OR_CLEAR_FLAG(op, FLAG_REFLECTING, IVAL);
 ^changing{S}         SET_OR_CLEAR_FLAG(op, FLAG_CHANGING, IVAL);
 ^splitting{S}        SET_OR_CLEAR_FLAG(op, FLAG_SPLITTING, IVAL);
@@ -500,7 +521,6 @@ op->oz= op->z;
 ^random_move{S}        SET_OR_CLEAR_FLAG(op, FLAG_RANDOM_MOVE, IVAL);
 ^only_attack{S}        SET_OR_CLEAR_FLAG(op, FLAG_ONLY_ATTACK, IVAL);
 ^berserk{S}        SET_OR_CLEAR_FLAG(op, FLAG_BERSERK, IVAL);
-^is_magical{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_MAGICAL, IVAL);
 ^is_donation{S}        SET_OR_CLEAR_FLAG(op, FLAG_DONATION_ITEM, IVAL);
 
     /* Start of various attacktypes */
@@ -579,11 +599,7 @@ op->oz= op->z;
 ^no_send{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_SEND, IVAL);
 ^stealth{S}            SET_OR_CLEAR_FLAG(op, FLAG_STEALTH, IVAL);
 ^connected{S}        add_button_links(op, op->map, yval());
-^cursed{S}        SET_OR_CLEAR_FLAG(op, FLAG_CURSED, IVAL);
-^damned{S}        SET_OR_CLEAR_FLAG(op, FLAG_DAMNED, IVAL);
 ^see_anywhere{S}    SET_OR_CLEAR_FLAG(op, FLAG_SEE_ANYWHERE, IVAL);
-^known_magical{S}   SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_MAGICAL, IVAL);
-^known_cursed{S}    SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_CURSED, IVAL);
 ^been_applied{S}    SET_OR_CLEAR_FLAG(op, FLAG_BEEN_APPLIED, IVAL);
 ^title{S}        {    char *y=yval();
             if (*y=='\0') LOG(llevMapbug,"MAPBUG: loader(): Title without value. op=%s\n", STRING_OBJ_NAME(op));
@@ -596,7 +612,6 @@ op->oz= op->z;
 ^is_wooded{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_WOODED, IVAL);
 ^is_hilly{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_HILLY, IVAL);
 ^has_ready_weapon{S}    SET_OR_CLEAR_FLAG(op, FLAG_READY_WEAPON, IVAL); /* internal player only flag */
-^no_skill_ident{S}    SET_OR_CLEAR_FLAG(op, FLAG_NO_SKILL_IDENT, IVAL);
 ^glow_radius{S}        op->glow_radius = IVAL;
 ^is_blind{S}        SET_OR_CLEAR_FLAG(op, FLAG_BLIND, IVAL);
 ^can_see_in_dark{S}    SET_OR_CLEAR_FLAG(op, FLAG_SEE_IN_DARK, IVAL);
@@ -929,7 +944,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  16 */ NULL, // FLAG_REMOVED
     /*  17 */ "been_applied",
     /*  18 */ NULL, // FLAG_INSERTED
-    /*  19 */ NULL, // free
+    /*  19 */ "unidentifiable",
     /*  20 */ "is_neutral",
     /*  21 */ "see_invisible",
     /*  22 */ "can_roll",
@@ -1001,7 +1016,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  88 */ "is_hilly",
     /*  89 */ "levitate",
     /*  90 */ "has_ready_weapon",
-    /*  91 */ "no_skill_ident",
+    /*  91 */ NULL, // free
     /*  92 */ "use_dmg_info",
     /*  93 */ "can_see_in_dark",
     /*  94 */ "is_cauldron",

@@ -114,10 +114,10 @@ static struct constant_decl preset_game_constants[] =
     {"UNIDENTIFIED", 0},
     {"IDENTIFIED",   1},
 
-    /* identification modes (define.h) */
-    {"IDENTIFY_NORMAL", IDENTIFY_MODE_NORMAL},
-    {"IDENTIFY_ALL",    IDENTIFY_MODE_ALL},
-    {"IDENTIFY_MARKED", IDENTIFY_MODE_MARKED},
+    /* identification modes (constants not defined by server) -- deprecated */
+    {"IDENTIFY_NORMAL", 0},
+    {"IDENTIFY_ALL",    1},
+    {"IDENTIFY_MARKED", 2},
 
     /* cloning modes (object.h) */
     {"CLONE_WITH_INVENTORY",    MODE_INVENTORY},

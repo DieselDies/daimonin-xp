@@ -322,8 +322,8 @@ char *examine(object_t *op, object_t *tmp, int flag)
     }
 
     /* only add this for usable items, not for objects like walls or floors for example */
-    if (!QUERY_FLAG(tmp, FLAG_IDENTIFIED) &&
-        need_identify(tmp))
+    if (!QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) &&
+        !QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
         sprintf(strchr(buf, '\0'), " (unidentified)");
     }
@@ -534,7 +534,8 @@ char *examine(object_t *op, object_t *tmp, int flag)
     if (buf[0] != '\0')
         strcat(buf_out, buf);
 
-    if (tmp->material && (need_identify(tmp) && QUERY_FLAG(tmp, FLAG_IDENTIFIED)))
+    if (tmp->material &&
+        QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
         strcpy(buf, "It's made of: ");
         for (i = 0; i < NROFMATERIALS; i++)
@@ -614,8 +615,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
         {
             /* This is just a hack so when identifying hte items, we print
              * out the extra message.  */
-            if (need_identify(tmp) &&
-                QUERY_FLAG(tmp, FLAG_IDENTIFIED))
+            if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
             {
                 /* For non-applyable applyable lights we *do* want the
                  * message but *do not* want the story line. */

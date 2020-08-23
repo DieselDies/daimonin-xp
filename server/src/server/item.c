@@ -29,6 +29,7 @@
 
 #include "global.h"
 
+static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask);
 static object_t *ThingCanReach(object_t *who, object_t *what);
 static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof);
 static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to);
@@ -53,6 +54,71 @@ static void describe_terrain(const object_t *const op, char *const retbuf)
         strcat(retbuf, "(water breathing)");
     if (op->terrain_flag & TERRAIN_FIREBREATH)
         strcat(retbuf, "(fire breathing)");
+}
+
+static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask)
+{
+    if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
+    {
+        return NULL;
+    }
+
+    if (level < what->level)
+    {
+        if (ownr->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, ownr, "%s %s too high level!",
+                query_name(what, ownr, ARTICLE_INDEFINITE, 0),
+                (what->nrof > 1) ? "are" : "is");
+        }
+
+        return NULL;
+    }
+
+    if ((!(mask & THING_DECLARE_BIT_REMOVE) ||
+
+         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
+           (!CLEAR_FLAG(what, FLAG_IS_MAGICAL) &&
+            !CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL))) &&
+
+          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
+           (!CLEAR_FLAG(what, FLAG_CURSED) &&
+            !CLEAR_FLAG(what, FLAG_DAMNED) &&
+            !CLEAR_FLAG(what, FLAG_KNOWN_CURSED))) &&
+
+          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
+           !CLEAR_FLAG(what, FLAG_IDENTIFIED)))) &&
+
+        (!(mask & THING_DECLARE_BIT_BECOME) ||
+
+         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
+           SET_FLAG(what, FLAG_IS_MAGICAL)) &&
+
+          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
+           (SET_FLAG(what, FLAG_CURSED) &&
+            SET_FLAG(what, FLAG_DAMNED))) &&
+
+          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
+           SET_FLAG(what, FLAG_IDENTIFIED)))) &&
+
+        (!(mask & THING_DECLARE_BIT_DETECT) ||
+
+         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
+           SET_OR_CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL,
+               QUERY_FLAG(what, FLAG_IS_MAGICAL)) <= 1) &&
+
+          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
+           SET_OR_CLEAR_FLAG(what, FLAG_KNOWN_CURSED,
+               (QUERY_FLAG(what, FLAG_CURSED) ||
+                QUERY_FLAG(what, FLAG_DAMNED))) <= 1) &&
+
+          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
+           SET_FLAG(what, FLAG_IDENTIFIED)))))
+    {
+        return what;
+    }
+
+    return NULL;
 }
 
 /* ThingCanReach() ascertains if what is close enough that who can touch it. That
@@ -877,7 +943,7 @@ char * describe_item(const object_t *const op)
     }
     else /* here we handle items... */
     {
-        if (QUERY_FLAG(op, FLAG_IDENTIFIED) || QUERY_FLAG(op, FLAG_BEEN_APPLIED) || !need_identify(op))
+        if (QUERY_FLAG(op, FLAG_IDENTIFIED) || QUERY_FLAG(op, FLAG_BEEN_APPLIED))
             id_true = 1; /* we only need calculate this one time */
 
         if (op->item_level)
@@ -1239,106 +1305,108 @@ char * describe_item(const object_t *const op)
     return retbuf;
 }
 
-/* need_identify returns true if the item should be identified.  This
- * function really should not exist - by default, any item not identified
- * should need it.
- */
-
-int need_identify(const object_t *const op)
+/* thing_declare() is used to 'identify' one or more things. Identify does not
+ * necessarily mean what you think.
+ *
+ * Here is an overview of what declare means:
+ *
+ * Objects have a few flags which broadly indicate specific info is (set) or
+ * is not (clear) known about them. This knowledge applies to /all/ future
+ * observers, which is ridiculous if you think about it (but that's a well
+ * established mechanic in this sort of game so lets go with it). So we'll say
+ * the object 'declares' itself as whatever even though this is usually down
+ * to, eg, an identify spell. An object may declare as known_magical,
+ * known_cursed, or identified. Identified implies known_*. Further known_*
+ * declares may be added in future. For an object to be known_* it must be *
+ * in the first place!
+ *
+ * who is the object that ultimately causes the declaration (eg, a spell).
+ * where is an object, the inventory of which (in whole or in part) is
+ * declared, or NULL. what is a thing to declare, or NULL. level is, eg, the
+ * level of the identify spell. mask is some combination of
+ * THING_DECLARE_BIT_*.
+ *
+ * The return is the number of actual declares. */
+/* TODO: Write proper docs. */
+sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask)
 {
-    switch (op->type)
+    sint32 nrof = 0;
+
+    /* Sanity. */
+    if (!OBJECT_INPLAY(who) ||
+        (OBJECT_INPLAY(where) &&
+         OBJECT_INPLAY(what) &&
+         (what != where ||
+          what->env != where)) ||
+        level <= 0)
     {
-        case RING:
-        case WAND:
-        case ROD:
-        case HORN:
-        case SCROLL:
-        case TYPE_SKILL:
-        case SPELLBOOK:
-        case FOOD:
-        case POTION:
-        case BOW:
-        case ARROW:
-        case WEAPON:
-        case ARMOUR:
-        case SHIELD:
-        case HELMET:
-        case SHOULDER:
-        case LEGS:
-        case AMULET:
-        case BOOTS:
-        case GLOVES:
-        case BRACERS:
-        case GIRDLE:
-        case CONTAINER:
-        case DRINK:
-        case INORGANIC:
-        case CLOAK:
-        case GEM:
-        case TYPE_PEARL:
-        case TYPE_JEWEL:
-        case TYPE_NUGGET:
-        case POWER_CRYSTAL:
-        case POISON:
-        case BOOK:
-        case TYPE_LIGHT_APPLY:
-        case TYPE_LIGHT_REFILL:
-          return 1;
+        LOG(llevBug, "BUG:: thing_declare(): Sanity!\n");
+        return 0;
     }
 
-    return 0;
-}
-
-
-/*
- * Supposed to fix face-values as well here, but later.
- */
-
-void identify(object_t *op)
-{
-    if (!op)
+    /* No where and no what. Declare all things on same msp as e. */
+    if (!where &&
+        !what)
     {
-        return;
-    }
+        object_t *e;
+        object_t *this;
+        object_t *next;
+        object_t *ownr = (OBJECT_VALID(who->owner, who->owner_count))
+            ? get_owner(who) : who;
 
-    OBJECT_FULLY_IDENTIFY(op);
-    CLEAR_FLAG(op, FLAG_NO_SKILL_IDENT);
+        for (e = who; e->env; e = e->env);
 
-    if (op->type == POTION &&
-        op->arch)
-    {
-        /*op->face = op->arch->clone.face; */
-        SHSTR_FREE_AND_ADD_REF(op->name, op->arch->clone.name);
-    }
-    else if (op->type == SPELLBOOK && op->slaying != NULL)
-    {
-        if ((op->stats.sp = look_up_spell_name(op->slaying)) < 0)
+        FOREACH_OBJECT_IN_MSP(this, MSP_KNOWN(e), next)
         {
-            char    buf[256];
-            op->stats.sp = -1;
-            sprintf(buf, "Spell formula for %s", op->slaying);
-            SHSTR_FREE_AND_ADD_STRING(op->name, buf);
-        }
-        else
-        {
-            /* clear op->slaying since we no longer need it */
-            SHSTR_FREE(op->slaying);
+            if (this == e)
+            {
+                continue;
+            }
+
+            if (ThingDeclare(ownr, this, level, mask))
+            {
+                nrof++;
+            }
         }
     }
+    /* where and either no what or what is where. Declare normal inventory of
+     * where (descending into containers or not). */
+    else if (!what ||
+        what == where)
+    {
+        object_t *this;
+        object_t *next;
+        object_t *container = what;
+        object_t *wh = (where->type != CONTAINER) ? where : who;
+        object_t *ownr = (OBJECT_VALID(wh->owner, wh->owner_count))
+            ? get_owner(wh) : wh;
 
-#ifndef USE_OLD_UPDATE
-    OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_NAME);
-#else
-    if (op->map) /* The shop identifies items before they hit the ground */
-        /* I don't think identification will change anything but face */
-        update_object(op, UP_OBJ_FACE);
+        FOREACH_OBJECT_IN_OBJECT(this, where, next)
+        {
+            ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+
+            if (ThingDeclare(ownr, this, level, mask))
+            {
+                nrof++;
+            }
+        }
+    }
+    /* May be where or not but always what (if where then what must be
+     * directly in its inventory). Declare single object (what). */
     else
     {
-        /* A lot of the values can change from an update - might as well send
-         * it all. */
-        esrv_send_item(op);
+        object_t *wh = (where &&
+            where->type != CONTAINER) ? where : who;
+        object_t *ownr = (OBJECT_VALID(wh->owner, wh->owner_count))
+            ? get_owner(wh) : wh;
+
+        if (ThingDeclare(ownr, what, level, mask))
+        {
+            nrof++;
+        }
     }
-#endif
+
+    return nrof;
 }
 
 /* thing_pick_up() is called when who attempts to pick up nrof * what. If where is

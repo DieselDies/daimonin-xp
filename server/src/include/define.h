@@ -39,11 +39,6 @@
 #define GUILD_NO_2H      8
 #define GUILD_NO_POLEARM 16
 
-/* modes for cast_identify() */
-#define IDENTIFY_MODE_NORMAL 0
-#define IDENTIFY_MODE_ALL 1
-#define IDENTIFY_MODE_MARKED 2
-
 /* spell list commands for client spell list */
 /* TODO: Rename as such lists may be skills, spells, or prayers, and move to
  * protocol.h */
@@ -616,7 +611,7 @@
 #define FLAG_REMOVED        16 /* Object is not in any map or invenory */
 #define FLAG_BEEN_APPLIED   17 /* The object has been applied in the past - its "identified by using" */
 #define FLAG_INSERTED       18 /* Object is or has been in a map or invenory */
-/* 19 is free */
+#define FLAG_UNIDENTIFIABLE 19 /* Object should not be identified */
 #define FLAG_IS_NEUTRAL     20 /* alignment of this object: we need the explicit neutral setting for items */
 #define FLAG_SEE_INVISIBLE  21 /* Will see invisible player */
 #define FLAG_CAN_ROLL       22 /* Object can be rolled */
@@ -634,6 +629,12 @@
  * IDENTIIFIED. To this end, the KNOWN flags should be queried directly, not
  * presumed by querying IDENTIFIED.
  * -- Smacky 20090312 */
+/* An UNIDENTIFIABLE object cannot be further identified (or known). But it
+ * retains those flags set already and they may subsequently be cleared (but
+ * not re-set).
+ *
+ * For example, object foo is KNOWN_MAGICAL, KNOWN_CURSED, and UNIDENTIFIABLE.
+ * Foo's  */
 #define FLAG_IDENTIFIED     29 /* item is identified */
 #define FLAG_REFLECTING     30 /* Object reflects from walls (lightning) */
 #define FLAG_CHANGING       31 /* Changes to other_arch when anim is done*/
@@ -713,7 +714,7 @@
 #define FLAG_IS_HILLY       88 /* Item is hilly/mountain terrain */
 #define FLAG_LEVITATE       89 /* levitating... similiar to flying */
 #define FLAG_READY_WEAPON   90 /* (Monster or Player) has a weapon readied */
-#define FLAG_NO_SKILL_IDENT 91 /* If set, item cannot be identified w/ a skill */
+/* 91 is free. */
 #define FLAG_USE_DMG_INFO   92 /* used for asynchron dmg of AoE spells */
 #define FLAG_SEE_IN_DARK    93 /* if set ob not effected by darkness */
 #define FLAG_IS_CAULDRON    94 /* container can make alchemical stuff */

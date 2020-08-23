@@ -746,23 +746,61 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
           success = cast_heal(op, casting_level(caster, type), target, type);
           break;
 
-        case SP_REMOVE_CURSE:
-        case SP_REMOVE_DAMNATION:
-          success = remove_curse(op, target, type, item);
-          break;
-
         case SP_STRENGTH:
           success = cast_change_attr(op, caster, target, dir, type);
           break;
 
         case SP_DETECT_MAGIC:
         case SP_DETECT_CURSE:
-          success = cast_detection(op, target, type);
-          break;
-
         case SP_IDENTIFY:
-          success = cast_identify(target, casting_level(caster, type), NULL, IDENTIFY_MODE_NORMAL);
-          break;
+        case SP_REMOVE_CURSE:
+        case SP_REMOVE_DAMNATION:
+        if (target != op)
+        {
+            if (op->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, op, "You cast ~%s~ on %s.",
+                    spells[type].name, QUERY_SHORT_NAME(target, op));
+            }
+
+            if (target->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, target, "%s casts ~%s~ on you.",
+                    QUERY_SHORT_NAME(op, target), spells[type].name);
+            }
+        }
+
+        (void)sparkly_create(spellarch[type], target, -1, 0, 0);
+        switch (type)
+        {
+            case SP_DETECT_MAGIC:
+            success = thing_declare(op, target, NULL, casting_level(caster, type),
+                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_MAGICAL);
+            break;
+
+            case SP_DETECT_CURSE:
+            success = thing_declare(op, target, NULL, casting_level(caster, type),
+                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_CURSED |
+                THING_DECLARE_BIT_DAMNED);
+            break;
+
+            case SP_IDENTIFY:
+            success = thing_declare(op, target, NULL, casting_level(caster, type),
+                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED);
+            break;
+
+            case SP_REMOVE_CURSE:
+            success = thing_declare(op, target, NULL, casting_level(caster, type),
+                THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED);
+            break;
+
+            case SP_REMOVE_DAMNATION:
+            success = thing_declare(op, target, NULL, casting_level(caster, type),
+                THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
+                THING_DECLARE_BIT_DAMNED);
+        }
+
+        break;
 
           /* spells after this use direction and not a target */
         case SP_ICESTORM:

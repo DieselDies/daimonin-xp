@@ -166,6 +166,7 @@ struct plugin_hooklist  hooklist    =
     strdup_local,
     sum_weight,
     /* T */
+    thing_declare,
     thing_drop_to_floor,
     thing_pick_up,
     turn_off_light,
@@ -966,30 +967,6 @@ CFParm * CFWFindMarkedObject(CFParm *PParm)
     CFP.Value[0] = (void *) op;
 
     return(&CFP);
-}
-
-/*****************************************************************************/
-/* find_marked_object .                                                      */
-/*****************************************************************************/
-/* 0 - object, 1 - if set, send examine msg to this object                   */
-/*****************************************************************************/
-/* return: object or NULL                                                    */
-/*****************************************************************************/
-CFParm * CFWIdentifyObject(CFParm *PParm)
-{
-    object_t *caster  = (object_t *) PParm->Value[0];
-    object_t *target  = (object_t *) PParm->Value[1];
-    object_t *op      = (object_t *) PParm->Value[2];
-
-
-    cast_identify(target, caster->level, op, *(int *) (PParm->Value[3]));
-
-    if (caster)
-        play_sound_map(MSP_KNOWN(caster), spells[SP_IDENTIFY].sound, SOUND_SPELL);
-    else if (target)
-        play_sound_map(MSP_KNOWN(target), spells[SP_IDENTIFY].sound, SOUND_SPELL);
-
-    return NULL;
 }
 
 /*****************************************************************************/

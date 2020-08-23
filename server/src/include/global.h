@@ -1148,6 +1148,64 @@ int   command_egobind(object_t *op, char *params);
 
 #endif /* ifndef __ENTITY_H */
 
+#ifndef __THING_H
+#define __THING_H
+
+/* THING_KNOWN_*() and THING_IDENTIFY() are quick macros for when a full call
+ * to thing_declare() is not wanted/needed. Each acts on a single input, an
+ * object_t *, and simply queries, sets, or clears flags as appropriate to
+ * make O as the macro suggests. This is a silent, technical process -- so
+ * noone is notified.
+ *
+ * Each macro first queries its input's UNIDENTIFIABLE flag.
+ *
+ * If this is unset, in the case of THING_KNOWN_*(), it sets or clears the
+ * KNOWN_* flag as appropriate. In the case of THING_IDENTIFY(), it sets the
+ * IDENTIFIED flag /and/ sets or clears the KNOWN_* flags as appropriate to
+ * fully identify O. The output is 1.
+ *
+ * If UNIDENTIFIABLE is set, nothing is done. The output is 0. */
+#define THING_KNOWN_MAGICAL(_O_) \
+    ((!QUERY_FLAG((_O_), FLAG_UNIDENTIFIABLE) && \
+      SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_MAGICAL, \
+          QUERY_FLAG((_O_), FLAG_IS_MAGICAL)) <= 1) \
+     ? 1 : 0)
+#define THING_KNOWN_CURSED(_O_) \
+    ((!QUERY_FLAG((_O_), FLAG_UNIDENTIFIABLE) && \
+      SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_CURSED, \
+          (QUERY_FLAG((_O_), FLAG_CURSED) || \
+           QUERY_FLAG((_O_), FLAG_DAMNED))) <= 1) \
+     ? 1 : 0)
+#define THING_IDENTIFY(_O_) \
+    ((!QUERY_FLAG((_O_), FLAG_UNIDENTIFIABLE) && \
+      SET_FLAG((_O_), FLAG_IDENTIFIED) && \
+      SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_MAGICAL, \
+          QUERY_FLAG((_O_), FLAG_IS_MAGICAL)) <= 1 && \
+      SET_OR_CLEAR_FLAG((_O_), FLAG_KNOWN_CURSED, \
+          (QUERY_FLAG((_O_), FLAG_CURSED) || \
+           QUERY_FLAG((_O_), FLAG_DAMNED))) <= 1) \
+     ? 1 : 0)
+
+/* THING_DECLARE_BIT_* are bit values for use in the mask parameter of
+ * thing_declare(). TODO: Detailed usage info. */
+#define THING_DECLARE_BIT_REMOVE     (1 << 0)
+#define THING_DECLARE_BIT_BECOME     (1 << 1)
+#define THING_DECLARE_BIT_DETECT     (1 << 2)
+/* (1 << 3) is free. */
+#define THING_DECLARE_BIT_MAGICAL    (1 << 4)
+#define THING_DECLARE_BIT_CURSED     (1 << 5)
+#define THING_DECLARE_BIT_DAMNED     (1 << 6)
+#define THING_DECLARE_BIT_IDENTIFIED (1 << 7)
+
+extern sint32    thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask);
+extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof);
+extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
+extern char     *describe_resistance(const object_t *const op, int newline);
+extern char     *describe_attack(const object_t *const op, int newline);
+extern char     *describe_item(const object_t *const op);
+
+#endif /* ifndef __THING_H */
+
 /* increase when you add more as 12 player races to client_settings */
 #define MAX_PLAYER_ARCH     (12*4)
 

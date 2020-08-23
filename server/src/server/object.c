@@ -22,6 +22,39 @@
 
     The author can be reached via e-mail to info@daimonin.org
 */
+
+/* Currently there is a lot of disorganisation in the source which has grown
+ * over years and decades. I'm working to fix this but it's not going to
+ * happen overnight. So this is more a statement of intent than a statement of
+ * fact ATM.
+ *
+ * object.* manage objects at a (generally) quite low and technical level
+ * and/or simply as data structures (ie, not worrying much about particular
+ * types, etc). Specific types are specifically manipulated within dedicated
+ * source files, ie, castable.*, skill.*, door.*, and so on.
+ *
+ * Also we can categorise objects more broadly (often into groups of types or
+ * according to a shared flag).
+ *
+ * Probably the most basic split here is between system objects and the rest.
+ * System objects are flagged FLAG_SYS_OBJECT (and are layer 0) and are
+ * specific types. These objects are literally and figuratively below the
+ * player and not directly observable/manipulable by her. The server uses them
+ * to manage the gameworld.
+ *
+ * The rest then are objects which represent some tangible part of the
+ * gameworld, such as a tree, a sword, the player herself, or even a puff of
+ * smoke. These objects are collectively known as things.
+ *
+ * Things may be further subcategorised as entities (a thing with
+ * real/artificial intelligence, for now just players and monsters) and items
+ * (a portable thing, meaning it can be picked up by an entity, such as a
+ * sword but not a tree [and not an entity]).
+ *
+ * [more]
+ *
+ * -- Smacky 20200823 */
+
 #include <global.h>
 #ifndef WIN32 /* ---win32 exclude headers */
 #include <stdio.h>
@@ -2292,7 +2325,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                        this->type != RING &&
                        this->type != AMULET)
                     {
-                        OBJECT_FULLY_IDENTIFY(this);
+                        THING_IDENTIFY(this);
                     }
 
                     /* if we have a corpse put the item in it */
@@ -3793,8 +3826,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         sprintf(strchr(cp, '\0'), "%s", STRING_OBJ_NAME(what));
     }
 
-    if (QUERY_FLAG(what, FLAG_IDENTIFIED) ||
-        !need_identify(what))
+    if (QUERY_FLAG(what, FLAG_IDENTIFIED))
     {
         switch (what->type)
         {

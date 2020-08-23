@@ -97,7 +97,7 @@ static inline object_t *add_quest_item(object_t *target, object_t *obj)
 
     q_tmp = get_object();
     copy_object(obj, q_tmp);
-    OBJECT_FULLY_IDENTIFY(q_tmp);
+    THING_IDENTIFY(q_tmp);
     q_tmp = insert_ob_in_ob(q_tmp, target); /* real object to player */
 
     return q_tmp;
@@ -127,11 +127,11 @@ static inline object_t *add_one_drop_quest_item(object_t *target, object_t *obj)
         qt->speed = 0.0f;
         CLEAR_FLAG(qt, FLAG_ANIMATE);
         CLEAR_FLAG(qt, FLAG_ALIVE);
-        OBJECT_FULLY_IDENTIFY(qt);
+        THING_IDENTIFY(qt);
         /* we are storing the arch name of quest dummy items in race */
         SHSTR_FREE_AND_ADD_STRING(qt->race, obj->arch->name);
         insert_ob_in_ob(qt, qc); /* dummy copy in quest container */
-        OBJECT_FULLY_IDENTIFY(obj);
+        THING_IDENTIFY(obj);
     }
 
     qt = add_quest_item(target, obj);

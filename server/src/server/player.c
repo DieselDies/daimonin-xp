@@ -194,7 +194,8 @@ void give_initial_items(object_t *pl, struct objectlink_t *items)
            *next;
 
     if (pl->randomitems != NULL)
-        create_treasure_list(items, pl, GT_ONLY_GOOD | GT_NO_VALUE, 1, ART_CHANCE_UNSET, 0);
+        create_treasure_list(items, pl, GT_ONLY_GOOD | GT_NO_VALUE | GT_IDENTIFIED,
+            1, ART_CHANCE_UNSET, 0);
 
     FOREACH_OBJECT_IN_OBJECT(op, pl, next)
     {
@@ -233,13 +234,6 @@ void give_initial_items(object_t *pl, struct objectlink_t *items)
                 op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
                 op->type == SHIELD || op->type == GLOVES || op->type == LEGS || op->type == SHOULDER)
         {
-            if (need_identify(op))
-            {
-                SET_FLAG(op, FLAG_IDENTIFIED);
-                CLEAR_FLAG(op, FLAG_CURSED);
-                CLEAR_FLAG(op, FLAG_DAMNED);
-            }
-
             /* WARNING: we force here the flag "applied" without calling apply_object().
              * We do this to avoid apply messages & commands send to the client - item applying
              * is normally an action which works ONLY for active playing character.
@@ -248,17 +242,6 @@ void give_initial_items(object_t *pl, struct objectlink_t *items)
              * they will not trigger here and are so a source of possible bugs.
              */
             SET_FLAG(op, FLAG_APPLIED);
-        }
-
-        /* Give starting characters identified, uncursed, and undamned
-         * items.  Just don't identify gold or silver, or it won't be
-         * merged properly.
-         */
-        else if (need_identify(op))
-        {
-            SET_FLAG(op, FLAG_IDENTIFIED);
-            CLEAR_FLAG(op, FLAG_CURSED);
-            CLEAR_FLAG(op, FLAG_DAMNED);
         }
     } /* for loop of objects in player inv */
 }

@@ -1024,7 +1024,7 @@ int create_all_treasures(treasure_t *t, object_t *op, int flag, int difficulty, 
                     /* if treasure is "identified", created items are too */
                     if (op->type == TREASURE && QUERY_FLAG(op, FLAG_IDENTIFIED))
                     {
-                        OBJECT_FULLY_IDENTIFY(tmp);
+                        THING_IDENTIFY(tmp);
                     }
                 }
                 else /* we have a wealth object - expand it to real money */
@@ -1185,7 +1185,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
             /* if trasure is "identified", created items are too */
             if (op->type == TREASURE && QUERY_FLAG(op, FLAG_IDENTIFIED))
             {
-                OBJECT_FULLY_IDENTIFY(tmp);
+                THING_IDENTIFY(tmp);
             }
         }
         else /* we have a wealth object - expand it to real money */
@@ -2147,7 +2147,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
 
     if (flags & GT_IDENTIFIED)
     {
-        OBJECT_FULLY_IDENTIFY(op);
+        THING_IDENTIFY(op);
     }
 
     return retval;

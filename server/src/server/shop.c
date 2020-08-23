@@ -44,7 +44,7 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
         return(number * tmp->value);
 
     /* handle identified items */
-    if (QUERY_FLAG(tmp, FLAG_IDENTIFIED) || !need_identify(tmp))
+    if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
         if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
             return 0;

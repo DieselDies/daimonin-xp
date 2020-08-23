@@ -100,7 +100,7 @@ static struct method_decl GameObject_methods[] =
     {"GetTarget",              (lua_CFunction) GameObject_GetTarget},
     {"GetVector",              (lua_CFunction) GameObject_GetVector},
     {"Give",                   (lua_CFunction) GameObject_Give},
-    {"IdentifyItem",           (lua_CFunction) GameObject_IdentifyItem},
+    {"IdentifyItem",           (lua_CFunction) GameObject_IdentifyItem}, // deprecated
     {"InsertInside",           (lua_CFunction) GameObject_InsertInside},
     {"Interface",              (lua_CFunction) GameObject_Interface},
     {"JoinGuild",              (lua_CFunction) GameObject_JoinGuild},
@@ -348,7 +348,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  16 */ "?f_is_removed",
     /*  17 */ "f_been_applied",
     /*  18 */ "?f_inserted",
-    /*  19 */ NULL, // free
+    /*  19 */ "f_unidentifiable",
     /*  20 */ "f_is_neutral",
     /*  21 */ "f_see_invisible",
     /*  22 */ "f_can_roll",
@@ -420,7 +420,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  88 */ "f_is_hilly",
     /*  89 */ "f_levitate",
     /*  90 */ "f_has_ready_weapon",
-    /*  91 */ "f_no_skill_ident",
+    /*  91 */ NULL, // free
     /*  92 */ "f_use_dmg_info",
     /*  93 */ "f_can_see_in_dark",
     /*  94 */ "f_is_cauldron",
@@ -3428,7 +3428,7 @@ static object_t *CreateObjectInside_body(lua_State *L, object_t *where, char *ar
         myob->value = value;
     if (id)
     {
-        OBJECT_FULLY_IDENTIFY(myob);
+        THING_IDENTIFY(myob);
     }
     if (nrof > 1)
         myob->nrof = nrof;
@@ -3698,42 +3698,33 @@ static int GameObject_Move(lua_State *L)
 /*****************************************************************************/
 /* Name   : GameObject_IdentifyItem                                          */
 /* Lua    : object:IdentifyItem(target, marked, mode)                        */
-/* Info   : object identifies object(s) in target's inventory.               */
-/*          mode: game.IDENTIFY_NORMAL, game.IDENTIFY_ALL or                 */
-/*          game.IDENTIFY_MARKED                                             */
-/*          marked must be None for IDENTIFY_NORMAL and IDENTIFY_ALL         */
+/* Info   : deprecated                                                       */
 /*****************************************************************************/
 static int GameObject_IdentifyItem(lua_State *L)
 {
     lua_object *self;
-    lua_object *target;
-    lua_object *ob      = NULL;
-    object_t     *marked  = NULL;
-    CFParm      CFP;
+    lua_object *where;
+    lua_object *what = NULL;
     int         mode;
 
-    get_lua_args(L, "OO?Oi", &self, &target, &ob, &mode);
+    get_lua_args(L, "OO?Oi", &self, &where, &what, &mode);
 
     if (mode == 2)
     {
-        if (!target)
+        if (!what)
             luaL_error(L, "Parameter 2 must be a GameObject for mode IDENTIFY_MARKED");
-        marked = ob->data.object;
     }
     else if (mode == 0 || mode == 1)
     {
-        if (ob)
+        if (what)
             luaL_error(L, "Parameter 2 must be nil for modes IDENTIFY_NORMAL and IDENTIFY_ALL");
     }
     else
         luaL_error(L, "Mode must be IDENTIFY_NORMAL, IDENTIFY_ALL or IDENTIFY_MARKED");
 
-    CFP.Value[0] = (void *) WHO;
-    CFP.Value[1] = (void *) target->data.object;
-    CFP.Value[2] = (void *) marked; /* is used when we use mode == 2 */
-    CFP.Value[3] = (void *) &mode;
-    (PlugHooks[HOOK_IDENTIFYOBJECT]) (&CFP);
-
+    (void)hooks->thing_declare(WHO, where->data.object,
+        (what) ? what->data.object : NULL, WHO->level,
+        THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED);
     return 0;
 }
 

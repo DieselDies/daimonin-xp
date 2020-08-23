@@ -63,8 +63,7 @@ static void ApplyPotion(object_t *op, object_t *tmp)
         if (!change_skill(op, SK_MAGIC_DEVICES))
             return; /* no skill, no potion use (dust & balm too!) */
 
-        if (!QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-            identify(tmp);
+        THING_IDENTIFY(tmp);
 
         /* special potions. Only players get this */
         if (tmp->last_eat == -1) /* create a force and copy the effects in */
@@ -1077,6 +1076,8 @@ static void ApplyBook(object_t *op, object_t *tmp)
         return;
     }
 
+    THING_IDENTIFY(tmp);
+
     /* invoke the new client sided book interface */
     sprintf(buf,"<b t=\"%s%s%s\">", tmp->name?tmp->name:"Book",tmp->title?" ":"",tmp->title?tmp->title:"");
     len = strlen(buf);
@@ -1086,27 +1087,11 @@ static void ApplyBook(object_t *op, object_t *tmp)
     strncat(buf, tmp->msg, catlen);
     buf[len + catlen] = '\0';
     len = strlen(buf);
-
     SOCKBUF_REQUEST_BUFFER(&CONTR(op)->socket, (len > SOCKET_SIZE_MEDIUM) ? SOCKET_SIZE_HUGE : SOCKET_SIZE_MEDIUM);
     sptr = ACTIVE_SOCKBUF(&CONTR(op)->socket);
-
     SockBuf_AddInt(sptr, tmp->weight_limit);
     SockBuf_AddString(sptr, buf, len);
-
     SOCKBUF_REQUEST_FINISH(&CONTR(op)->socket, SERVER_CMD_BOOK, SOCKBUF_DYNAMIC);
-    /*ndi(NDI_UNIQUE | NDI_NAVY, 0, op, "%s", tmp->msg);*/
-
-    /* identify the book - successful reading will do it always */
-    if (!QUERY_FLAG(tmp, FLAG_NO_SKILL_IDENT))
-    {
-        if (!QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-        {
-            identify(tmp);
-        }
-
-        /*add_exp(op,exp_gain,op->chosen_skill->stats.sp, 1);*/
-        SET_FLAG(tmp, FLAG_NO_SKILL_IDENT); /* so no more xp gained from this book */
-    }
 }
 
 
@@ -1154,15 +1139,11 @@ static void ApplySpellbook(object_t *op, object_t *tmp)
         spells[tmp->stats.sp].name,
         spells[tmp->stats.sp].level);
 
-    if (!QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-    {
-        identify(tmp);
-    }
-
     if (check_spell_known(op, tmp->stats.sp) &&
         tmp->stats.Wis)
     {
         ndi(NDI_UNIQUE, 0, op, "You already know that spell.\n");
+        THING_IDENTIFY(tmp);
         return;
     }
 
@@ -1240,11 +1221,7 @@ static void ApplyScroll(object_t *op, object_t *tmp)
                 NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
         return;
 
-    if (!QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-    {
-        identify(tmp);
-    }
-
+    THING_IDENTIFY(tmp);
     ndi(NDI_WHITE, 0, op, "The scroll of %s turns to dust.", spells[tmp->stats.sp].name);
     cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL);
     decrease_ob_nr(tmp, 1);

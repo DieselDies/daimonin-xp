@@ -37,7 +37,6 @@ f_plugin HookList[NR_OF_HOOKS] =
     CFWManualApply,
     CFWFindMarkedObject,
     CFWDoLearnSpell,
-    CFWIdentifyObject,
     CFWCheckSpellKnown,
     CFWLoadObject,
     CFWUpdateSpeed,
