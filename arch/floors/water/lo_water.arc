@@ -10,7 +10,6 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
 Object lo_floor_water2
 name floor
@@ -24,7 +23,6 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
 Object lo_floor_water3
 name floor
@@ -38,7 +36,6 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
 Object lo_floor_water4
 name floor
@@ -52,7 +49,6 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
 Object lo_floor_water5
 name floor
@@ -66,7 +62,6 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
 Object lo_floor_water6
 name floor
@@ -80,5 +75,4 @@ anim_speed 3
 terrain_type 1
 type 71
 no_pick 1
-no_pass 1
 end
