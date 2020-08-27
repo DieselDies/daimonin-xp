@@ -4304,7 +4304,8 @@ static int GameObject_MakeEgo(lua_State *L)
     {
         WHO->egomode = (mode != 0) ? EGOITEM_MODE_UNBOUND : 0;
 
-        if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
+        if (name &&
+            strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
             WHO->type == MONSTER)
         {
             SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
@@ -4314,19 +4315,16 @@ static int GameObject_MakeEgo(lua_State *L)
             SHSTR_FREE(WHO->egoname);
         }
     }
+    else if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
+        (WHO->type != MONSTER ||
+         mode == EGOITEM_MODE_PLAYER))
+    {
+        return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when object is not a monster or arg #1 is EGOITEM_MODE_PLAYER (1)!");
+    }
     else
     {
-        if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
-            (WHO->type != MONSTER ||
-             mode == EGOITEM_MODE_PLAYER))
-        {
-            return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when object is not a monster or arg #1 is EGOITEM_MODE_PLAYER (1)!");
-        }
-        else
-        {
-            WHO->egomode = MIN(EGOITEM_MODE_CLAN, mode);
-            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
-        }
+        WHO->egomode = MIN(EGOITEM_MODE_CLAN, mode);
+        SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
     }
 
     if (lock != 0)
