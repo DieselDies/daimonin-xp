@@ -3676,22 +3676,74 @@ static int GameObject_Destruct(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_Move                                                  */
-/* Lua    : object:Move(direction)                                           */
-/* Info   : Makes the object move in the desired direction (one of           */
-/*          game.NORTH, game.SOUTH, game.NORTHEAST etc.)                     */
-/*          Returns 0 if something blocked the move, 1 if moving succeeded,  */
-/*          or -1 if object was destroyed when moving.                       */
-/*          The object's terrain_flag attribute controls which terrains it   */
-/*          can move on.                                                     */
+/*                                                                           */
+/* Lua    : object:Move(direction[, originator[, terrain]])                  */
+/*                                                                           */
+/* Info   : Makes the object move in the desired direction (currently at     */
+/*          least this is in a non-animated, non-turning, instantaneous,     */
+/*          slide-to-next-square kind of way).                               */
+/*                                                                           */
+/* Args   : direction is one of game.NORTH, game.SOUTH, game.NORTHEAST, etc. */
+/*                                                                           */
+/*          originator is the GameObject which caused the move. This rarely  */
+/*          is actually used but for example might be the player who pushed  */
+/*          the monster into the spiked pit so the server knows who to give  */
+/*          exp and credit for the kill. It may be nil or unspecified -- see */
+/*          Notes.                                                           */
+/*                                                                           */
+/*          terrain is a number to indicate which floor terrain object can   */
+/*          move over. So-called terrain is not well-implemented yet. Floors */
+/*          can be land (1) or water (2). So this value should be 1, 2, or 3 */
+/*          to allow movement over the corresponding terrain(s). <=0, nil,   */
+/*          or unspecified means use object's terrain_flag attribute. The    */
+/*          attribute is persistent before, during, and after this method    */
+/*          while the argument is only in effect for this call.              */
+/*                                                                           */
+/* Return : Number (one of the game.MOVE_RETURN_* constants).                */
+/*            SUCCESS if moving succeeded;                                   */
+/*            INSERTION_FAILED if something blocked the move;                */
+/*            DESTROYED if object was destroyed when moving.                 */
+/*                                                                           */
+/*          *Always* check the return and behave accordingly.                */
+/*                                                                           */
+/* Error  : -                                                                */
+/*                                                                           */
+/* Notes  : Historically, originator is rarely used, but should be, at least */
+/*          in cases where the cause of movement is not environmental (such  */
+/*          as where the object is swept along by the tide), and especially  */
+/*          when this is an entity.                                          */
+/*                                                                           */
+/*          The docs used to claim the return was:                           */
+/*             0 if something blocked the move;                              */
+/*             1 if moving succeeded;                                        */
+/*            -1 if object was destroyed when moving.                        */
+/*                                                                           */
+/*          This was (and is) wrong. The actual numbers are 1, 0, 2 (but     */
+/*          always use the game.MOVE_RETURN_* constants).                    */
 /*****************************************************************************/
 static int GameObject_Move(lua_State *L)
 {
-    lua_object *self,
-               *whatptr = NULL;
-    int         dir;
+    lua_object *self;
+    sint32      direction;
+    lua_object *originator = NULL;
+    sint32      terrain = -1;
 
-    get_lua_args(L, "Oi|O", &self, &dir, &whatptr);
-    lua_pushnumber(L, hooks->move_ob(WHO, dir, (whatptr) ? WHAT : NULL));
+    get_lua_args(L, "Oi|Oi", &self, &direction, &originator, &terrain);
+
+    if (terrain > 0)
+    {
+        uint16 t = WHO->terrain_flag;
+
+        WHO->terrain_flag = (uint16)terrain;
+        n = hooks->move_ob(WHO, direction, (originator) ? originator->data.object : NULL);
+        WHO->terrain_flag = t;
+    }
+    else
+    {
+        n = hooks->move_ob(WHO, direction, (originator) ? originator->data.object : NULL);
+    }
+
+    lua_pushnumber(L, n);
     return 1;
 }
 

@@ -527,6 +527,13 @@ static struct constant_decl preset_game_constants[] =
     {"EGOITEM_MODE_PLAYER",  EGOITEM_MODE_PLAYER},
     {"EGOITEM_MODE_GUILD",   EGOITEM_MODE_GUILD},
     {"EGOITEM_MODE_CLAN",    EGOITEM_MODE_CLAN},
+
+    /* Move returns (move.h) */
+    {"MOVE_RETURN_SANITY",           MOVE_RETURN_SANITY},
+    {"MOVE_RETURN_SUCCESS",          MOVE_RETURN_SUCCESS},
+    {"MOVE_RETURN_INSERTION_FAILED", MOVE_RETURN_INSERTION_FAILED},
+    {"MOVE_RETURN_DESTROYED",        MOVE_RETURN_DESTROYED},
+    {"MOVE_RETURN_MOVED",            MOVE_RETURN_MOVED},
 };
 
 lua_class Game =

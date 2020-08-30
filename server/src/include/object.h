@@ -622,11 +622,11 @@ extern map_t    *parent_map(object_t *what);
       QUERY_FLAG((_O_), FLAG_WALK_ON))) ? 1 : 0
 
 /* MOVE_RETURN_* Are possible return values of the move functions. */
-#define MOVE_RETURN_FAILURE          -1
-#define MOVE_RETURN_SUCCESS          0
-#define MOVE_RETURN_INSERTION_FAILED 1
-#define MOVE_RETURN_DESTROYED        2
-#define MOVE_RETURN_MOVED            3
+#define MOVE_RETURN_SANITY           -1
+#define MOVE_RETURN_SUCCESS           0
+#define MOVE_RETURN_INSERTION_FAILED  1
+#define MOVE_RETURN_DESTROYED         2
+#define MOVE_RETURN_MOVED             3
 
 extern sint8 move_ob(object_t *who, sint8 dir, object_t *originator);
 extern sint8 move_check_off(object_t *who, object_t *originator, uint8 flags);

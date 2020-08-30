@@ -193,7 +193,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
  * flags should be either 0 or MOVE_FLAG_VANISHED,
  *
  * The return is:
- *     MOVE_RETURN_FAILURE if one of the parameters failed a sanity check;
+ *     MOVE_RETURN_SANITY if one of the parameters failed a sanity check;
  *     MOVE_RETURN_SUCCESS if everything went OK (this does not imply whether
  *     the insertion caused an auto-apply);
  *     MOVE_RETURN_DESTROYED if who was destroyed/killed during the process; or
@@ -212,7 +212,7 @@ sint8 move_check_off(object_t *who, object_t *originator, uint8 flags)
         !who->map ||
         QUERY_FLAG(who, FLAG_NO_APPLY))
     {
-        return MOVE_RETURN_FAILURE;
+        return MOVE_RETURN_SANITY;
     }
 
     /* Correct flags according to whether who is airborne or not. */
@@ -290,7 +290,7 @@ sint8 move_check_off(object_t *who, object_t *originator, uint8 flags)
  * future expansion).
  *
  * The return is:
- *     MOVE_RETURN_FAILURE if one of the parameters failed a sanity check;
+ *     MOVE_RETURN_SANITY if one of the parameters failed a sanity check;
  *     MOVE_RETURN_SUCCESS if everything went OK (this does not imply whether the
  *     insertion caused an auto-apply);
  *     MOVE_RETURN_DESTROYED if who was destroyed/killed during the process; or
@@ -311,7 +311,7 @@ sint8 move_check_on(object_t *who, object_t *originator, uint8 flags)
         !who->map ||
         QUERY_FLAG(who, FLAG_NO_APPLY))
     {
-        return MOVE_RETURN_FAILURE;
+        return MOVE_RETURN_SANITY;
     }
 
     /* Correct flags according to whether who is airborne or not. */
