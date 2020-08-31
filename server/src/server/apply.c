@@ -1975,7 +1975,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             QUERY_FLAG(tmp, FLAG_APPLIED))
         {
             if (tmp->type == RING &&
-                rings < 2)
+                rings < 1) // allowed rings - 1
             {
                 rings++;
             }
