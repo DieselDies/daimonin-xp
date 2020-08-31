@@ -3727,6 +3727,7 @@ static int GameObject_Move(lua_State *L)
     sint32      direction;
     lua_object *originator = NULL;
     sint32      terrain = -1;
+    sint32      n;
 
     get_lua_args(L, "Oi|Oi", &self, &direction, &originator, &terrain);
 
