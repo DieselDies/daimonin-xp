@@ -495,8 +495,8 @@ static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribu
          * weight or direct nrof. */
         if (who->env &&
             !QUERY_FLAG(who, FLAG_SYS_OBJECT) &&
-            attrib->offset == offsetof(object_t, weight) ||
-            attrib->offset == offsetof(object_t, nrof))
+            (attrib->offset == offsetof(object_t, weight) ||
+             attrib->offset == offsetof(object_t, nrof)))
         {
             object_t *e;
 
