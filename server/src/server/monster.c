@@ -333,7 +333,8 @@ static int calc_direction_towards_waypoint(object_t *op, object_t *wp)
              * make one if necessary. */
             if (*wp->slaying != '/')
             {
-                SHSTR_FREE_AND_ADD_STRING(wp->slaying, normalize_path(op->map->path, wp->slaying, path));
+                (void)normalize_path(op->map->path, wp->slaying, path);
+                SHSTR_FREE_AND_ADD_STRING(wp->slaying, path);
             }
 
             if (!(m = map_is_ready(wp->slaying)))
@@ -868,7 +869,8 @@ void object_accept_path(object_t *op)
                  * make one if necessary. */
                 if (*target->slaying != '/')
                 {
-                    SHSTR_FREE_AND_ADD_STRING(target->slaying, normalize_path(op->map->path, target->slaying, path));
+                    (void)normalize_path(op->map->path, target->slaying, path);
+                    SHSTR_FREE_AND_ADD_STRING(target->slaying, path);
                 }
 
                 if (!(goal_m = map_is_ready(target->slaying)))
