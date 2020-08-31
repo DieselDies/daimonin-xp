@@ -1954,15 +1954,12 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
      * type AMMO and type THROWING_WEAPON?
      *
      * -- Smacky 20200511 */
-    if (what->type == HORN ||
+    sameslot = (what->type == HORN ||
         what->type == ROD ||
         what->type == WAND ||
         what->type == BOW ||
         (what->type == ARROW &&
-         what->subtype > 127))
-    {
-        sameslot = 1;
-    }
+         what->subtype > 127)) ? 1 : 0;
 
     /* Allow multiple rings. Currently we allow 2 but perhaps more in future.
      * But this is a game balance issue and technically there'd be more to do
