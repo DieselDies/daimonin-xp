@@ -386,7 +386,6 @@ void shstr_get_totals(int *entries, int *refs, int *links)
  * -- Smacky 20160812 */
 int shstr_command_dump(object_t *op, char *params)
 {
-    char buf[LARGE_BUF];
     int  entries = 0,
          refs = 0,
          links = 0;

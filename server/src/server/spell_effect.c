@@ -383,7 +383,6 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 int cast_hallowed_ground(object_t *op, int level, int spell_type)
 {
     object_t *trap;
-    archetype_t *arch;
     object_t *sparkly;
     char msg[SMALL_BUF];
     const char *god;

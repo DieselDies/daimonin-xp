@@ -1173,11 +1173,11 @@ void forceAddPlayerToChannel(struct player_channel *cpl, char *params)
 }
 void kickPlayerFromChannel(struct player_channel *cpl, char *params)
 {
+#if 0
     player_t *pl=NULL;
     struct player_channel *kick;
     char buf[MEDIUM_BUF];
 
-#if 0
     if (!params)
     {
         ndi(NDI_UNIQUE, 0, cpl->pl->ob, "Syntax: -<channel>!kick <player>");
