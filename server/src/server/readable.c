@@ -912,7 +912,14 @@ void change_book(object_t *book, int msgtype)
                   char      old_title[MEDIUM_BUF], old_name[MEDIUM_BUF];
 
                   if (book->title)
+                  {
                       strcpy(old_title, book->title);
+                  }
+                  else
+                  {
+                      old_title[0] = '\0';
+                  }
+
                   strcpy(old_name, book->name);
 
                   /* some pre-generated books have title already set (from
@@ -964,10 +971,15 @@ void change_book(object_t *book, int msgtype)
                           numb, maxnames);
 #endif
                       /* restore old book properties here */
-                      SHSTR_FREE(book->name);
-                      SHSTR_FREE(book->title);
-                      if (old_title != NULL)
+                      if (old_title[0] != '\0')
+                      {
                           SHSTR_FREE_AND_ADD_STRING(book->title, old_title);
+                      }
+                      else
+                      {
+                          SHSTR_FREE(book->title);
+                      }
+
                       /* Lets give the book a description to individualize it some */
                       if (RANDOM() % 4)
                       {
