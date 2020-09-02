@@ -141,22 +141,41 @@ function _data_store._save(time, player, b_force)
 
     for k, v in pairs(t) do
         if k ~= 'n' then
-            local b_save = false
-            if not b_force then
-                local changed = t._changed
-                if changed ~= 0 and os.difftime(time, changed) >= 120 then
-                    b_save = true
-                end
-            else
-                b_save = true
-            end
-
-            -- don't save non-persistent datastores
-            if rawget(v, "_persist") == false then
-                b_save = false
-            end
-
-            if b_save then
+-- This is the only use of b_force and the only practical use of t._changed.
+-- AFAICS there is never a reason to save only if modified >2 mins ago (or any
+-- sort of time delay) -- we save a ds to disk because we want to be sure the
+-- data is safe, regardless.
+--
+-- To start with I will just comment out the effects of these variables. They
+-- can be/are still set, just don't do anything. If no purpose occurs/is
+-- pointed out to me I'll remove them entirely somewhen.
+--
+-- -- Smacky 20200902
+-- And it just occurred to me that _changed is useful in that if it's 0, no
+-- modification has been made so either it's a new empty ds or is already
+-- exactly the same on disk. Either way, no need to save.
+--
+-- -- Smacky 20200902
+--            local b_save = false
+--            if not b_force then
+--                local changed = t._changed
+--                if changed ~= 0 and os.difftime(time, changed) >= 120 then
+--                    b_save = true
+--                end
+--            else
+--                b_save = true
+--            end
+--
+--            -- don't save non-persistent datastores
+--            if rawget(v, "_persist") == false then
+--                b_save = false
+--            end
+--
+--            if b_save then
+            -- Only save datastores which have been modified in memory and are
+            -- persistent.
+            if rawget(v, "_changed") ~= 0 and
+                rawget(v, "_persist") == true then
                 local dir
                 if player then
                     dir = _data_store._player_path(player)
