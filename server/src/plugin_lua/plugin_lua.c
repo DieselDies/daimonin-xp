@@ -688,22 +688,27 @@ MODULEAPI int HandleEvent(CFParm *PParm)
     struct lua_context *context;
     int                 ret, res;
 
-#if PLUGIN_LLEV > 0
-    if (PParm->Value[12])
+    /* Depending on PLUGIN_LLEV (global.h), log a line of script status info,
+     * EXCEPT WHEN event_obj->magic != 0 (by default it is 0). */
+#if PLUGIN_LLEV > 0 && PLUGIN_LLEV < 3 
+    if (*(sint8 *)PParm->Value[12] == 0) // event_obj->magic
     {
+#endif
+#if PLUGIN_LLEV > 0
         LOG(llevInfo, "LUA - event:%d file:>%s< o1:>%s< o2:>%s< o3:>%s< text:>%s< i1:%d i2:%d i3:%d i4:%d\n",
-            *(int*)PParm->Value[0],
-            (char *)PParm->Value[9],
-            STRING_OBJ_NAME((object_t *) PParm->Value[1]),
-            STRING_OBJ_NAME((object_t *) PParm->Value[2]),
-            STRING_OBJ_NAME((object_t *) PParm->Value[3]),
-            STRING_SAFE(      (char *) PParm->Value[4]),
-            PParm->Value[5] ? *(int *) PParm->Value[5] : 0,
-            PParm->Value[6] ? *(int *) PParm->Value[6] : 0,
-            PParm->Value[7] ? *(int *) PParm->Value[7] : 0,
-            PParm->Value[8] ? *(int *) PParm->Value[8] : 0);
+        *(int*)PParm->Value[0],
+        (char *)PParm->Value[9],
+        STRING_OBJ_NAME((object_t *) PParm->Value[1]),
+        STRING_OBJ_NAME((object_t *) PParm->Value[2]),
+        STRING_OBJ_NAME((object_t *) PParm->Value[3]),
+        STRING_SAFE(      (char *) PParm->Value[4]),
+        PParm->Value[5] ? *(int *) PParm->Value[5] : 0,
+        PParm->Value[6] ? *(int *) PParm->Value[6] : 0,
+        PParm->Value[7] ? *(int *) PParm->Value[7] : 0,
+        PParm->Value[8] ? *(int *) PParm->Value[8] : 0);
+#endif
+#if PLUGIN_LLEV > 0 && PLUGIN_LLEV < 3 
     }
-
 #endif
 
     if(PParm->Value[9] == NULL)

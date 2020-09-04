@@ -1792,7 +1792,7 @@ void ai_plugin_move(object_t *op, struct mob_behaviour_param *params, move_respo
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
-    sint8   eom = 1;
+    sint8   eom = 0;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
@@ -2337,7 +2337,7 @@ void ai_plugin_process(object_t *op, struct mob_behaviour_param *params)
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
-    sint8   eom = 1;
+    sint8   eom = 0;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
@@ -2762,7 +2762,7 @@ int ai_plugin_action(object_t *op, struct mob_behaviour_param *params)
 #ifdef PLUGINS
     CFParm  CFP;
     int     k, l, m;
-    sint8   eom = 1;
+    sint8   eom = 0;
     k = EVENT_AI_BEHAVIOUR;
     l = 0; /* SCRIPT_FIX_ALL; */ /* Script fix none */
     m = 0;
