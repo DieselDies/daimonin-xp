@@ -1940,6 +1940,9 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
         }
     }
 
+    LOG(llevDebug, "DEBUG;; k/ko (%s/%s) -> v (%s)\n",
+        STRING_OBJ_NAME(killer), STRING_OBJ_NAME(killer_owner), STRING_OBJ_NAME(victim));
+
     /* When a player is killed, tell him, his group, and possibly shout about
      * it (including how and who did it as appropriate). */
     if (victim->type == PLAYER)
