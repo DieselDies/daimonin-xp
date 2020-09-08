@@ -151,23 +151,25 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
     {
         object_t *key = door_find_key(who, what);
 
-        if (!key)
-        {
-            if (mode == DOOR_MODE_OPEN &&
-                who->type == PLAYER)
-            {
-                ndi(NDI_UNIQUE | NDI_NAVY, 0, who, "%s",
-                    what->msg);
-            }
-
-            return 0; /* we can't open it! */
-        }
-        else if (key->type == TYPE_KEY &&
-            mode == DOOR_MODE_OPEN &&
+        /* Message players as appropriate. */
+        if (mode == DOOR_MODE_OPEN &&
             who->type == PLAYER)
         {
-            ndi(NDI_UNIQUE | NDI_BROWN, 0, who, "You unlock %s with %s.",
-                QUERY_SHORT_NAME(what, who), QUERY_SHORT_NAME(key, who));
+            if (!key)
+            {
+                ndi(NDI_UNIQUE | NDI_NAVY, 0, who, "%s", what->msg);
+            }
+            else
+            {
+                ndi(NDI_UNIQUE | NDI_BROWN, 0, who, "You unlock %s with %s.",
+                    QUERY_SHORT_NAME(what, who), QUERY_SHORT_NAME(key, who));
+            }
+        }
+
+        /* Regardless of mode and who->type, no key means no open. */
+        if (!key)
+        {
+            return 0;
         }
     }
 
