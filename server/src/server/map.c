@@ -3895,10 +3895,15 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 {
     uint32 block = 0;
 
-   /* Here we deal with multiparts (remember, the calling function must ensure
-    * what is ->head). */
-    if (what &&
-        what->more)
+    /* Is msp blocked? */
+    if (!what)
+    {
+        msp_t *msp = MSP_GET2(m, x, y);
+
+        block = IsBlocked(msp, what);
+    }
+    /* Multiparts (remember, the calling function must ensure what is ->head). */
+    else if (what->more)
     {
         object_t *part,
                *next;
@@ -3994,18 +3999,12 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
             }
         }
     }
+    /* Singleparts. */
     else
     {
         msp_t *msp;
 
-        if (!what)
-        {
-            if (!m)
-            {
-                // TODO: BUG
-            }
-        }
-        else if (!m)
+        if (!m)
         {
             m = what->map;
             x = what->x + x;
@@ -4018,7 +4017,6 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
         /* If all that's blocking this part is a closed door and what
          * can generally open doors... */
         if (block == MSP_FLAG_DOOR_CLOSED &&
-            what &&
             QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
         {
             object_t *this,
@@ -4035,14 +4033,9 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
                 }
             }
         }
-        /* Otherwise, if there's a block, return it. */
-        else if (block)
-        {
-            return block;
-        }
     }
 
-    return block; /* when we are here - then we can move */
+    return block;
 }
 
 /* I total reworked the blocked functions. There was several bugs, glitches
