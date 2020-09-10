@@ -275,7 +275,6 @@ static player_t *get_player_struct(void)
     /* ... but init some more stuff with non zero values or macros */
     p->group_id = GROUP_NO;
     p->last_save_tick = 9999999;
-    p->gmaster_mode = GMASTER_MODE_NO;
     p->target_hp = -1;
     p->target_hp_p = -1;
     p->listening = 9;
