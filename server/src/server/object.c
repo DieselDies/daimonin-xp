@@ -546,6 +546,12 @@ object_t * merge_ob(object_t *op, object_t *tmp)
                 RegrowBurdenTree(op, op->nrof, 1);
             }
 
+#ifndef USE_OLD_UPDATE
+            OBJECT_UPDATE_UPD(op, UPD_NROF);
+#else
+            esrv_update_item(UPD_NROF, op);
+#endif
+
             return op;
         }
     }
