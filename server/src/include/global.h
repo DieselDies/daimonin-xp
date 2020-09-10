@@ -977,7 +977,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  *
  * FOREACH_OBJECT_IN_OBJECT(this, parent, next)
  * {
- *     ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+ *     ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, parent, next);
  *     
  *     if (QUERY_FLAG(this, FLAG_SYS_OBJECT)) // optional,
  *     {                                      // see above
@@ -1000,25 +1000,48 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * objects (which opens future possibilities).
  *
  * The exception here is that SAs can pick up corpses (and monsters). In these
- * cases the corpse will operate like a non-corpse container and the monsteer
+ * cases the corpse will operate like a non-corpse container and the monster
  * will be completely opaque to IBNI() (but again considered as an object).
  *
  * Sometimes you do not want to descend into containers in a parent's
  * inventory (eg, has a player got his membership ID easily accessible as
  * opposed to buried in a bag). Simply use any ->type != CONTAINER object as
- * the second input (eg, often the parent itself seems an obvious choice). */
-#define ITERATIVE_BROWSE_NORMAL_INVENTORY(_OC_, _CR_, _ON_) \
-    if ((_CR_) == NULL && \
-        !QUERY_FLAG((_OC_), FLAG_REMOVED) && \
-        (_OC_)->type == CONTAINER && \
-        (_OC_)->inv) \
+ * the 1st input (eg, often the parent itself seems an obvious choice).
+ *
+ * IBNI() respects locked/personalised containers (that is, a key is needed to
+ * or only a named player or member of a specific group or clan can open
+ * them).
+ *
+ * But if the 3rd input is NULL (the nature of macro expansion means this must
+ * be a NULL object_t * not an explicit NULL) then ALL containers are
+ * accessible (unless you have chosen not to descend into containers as
+ * above). This will be useful in specific functions, for example, used by
+ * gmasters or master thief NPCs. Note that door_find_key() does this. */
+#define ITERATIVE_BROWSE_NORMAL_INVENTORY(_CR_, _OC_, _OP_, _ON_) \
+    if ((_CR_) == NULL) \
     { \
-        (_CR_) = (_OC_); \
-        (_OC_) = (_OC_)->inv; \
-        (_ON_) = (_OC_)->below; \
+        if (!QUERY_FLAG((_OC_), FLAG_REMOVED) && \
+            (_OC_)->type == CONTAINER && \
+            (_OC_)->inv && \
+            ((_OP_) == NULL || \
+             (_OC_)->slaying == NULL || \
+             ((_OC_)->subtype < SUBTYPE_CONTAINER_NORMAL_player && \
+              door_find_key((_OP_), (_OC_))) || \
+             ((_OP_)->type == PLAYER && \
+              (((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_clan && \
+                0) || \
+               ((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_group && \
+                ((CONTR((_OP_))->group_status & GROUP_STATUS_GROUP) && \
+                 (_OC_)->stats.maxhp == CONTR(CONTR((_OP_))->group_leader)->group_id)) || \
+               ((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_player && \
+                (_OC_)->slaying == (_OP_)->name))))) \
+        { \
+            (_CR_) = (_OC_); \
+            (_OC_) = (_CR_)->inv; \
+            (_ON_) = ((_OC_)->below) ? (_OC_)->below : (_CR_); \
+        } \
     } \
-    if ((_CR_) && \
-        (_CR_)->type == CONTAINER) \
+    else if ((_CR_)->type == CONTAINER) \
     { \
         if ((_OC_) == (_CR_)) \
         { \

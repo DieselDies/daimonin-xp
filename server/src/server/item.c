@@ -1383,7 +1383,12 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
 
         FOREACH_OBJECT_IN_OBJECT(this, where, next)
         {
-            ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+            ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, ownr, next);
+
+            if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
+            {
+                continue;
+            }
 
             if (ThingDeclare(ownr, this, level, mask))
             {

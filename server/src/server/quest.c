@@ -37,7 +37,7 @@ static object_t *find_quest_item(object_t *who, object_t *item)
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
-        ITERATIVE_BROWSE_NORMAL_INVENTORY(this, container, next);
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, who, next);
 
         if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
         {

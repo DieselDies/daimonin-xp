@@ -81,12 +81,18 @@
  * above. */
 object_t *door_find_key(object_t *who, object_t *what)
 {
-    object_t *this,
-             *next,
-             *key;
+    object_t *this;
+    object_t *next;
+    object_t *container = NULL;
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
+        /* Note that a NULL third input means we can browse in all
+         * locked/personalised containers. This makes some browses less
+         * costly/possible at all and prevents players locking keys in their
+         * own containers... */
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, NULL, next);
+
         if (this->type == TYPE_KEY ||
             this->type == FORCE)
         {
@@ -94,16 +100,6 @@ object_t *door_find_key(object_t *who, object_t *what)
             {
                 return this;
             }
-        }
-        /* FIXME: This search loop, in common with others that descend into
-         * containers, does not respect locked containers. Ironic.
-         *
-         * -- Smacky 20151210 */
-        else if (this->type == CONTAINER &&
-            this->inv &&
-            (key = door_find_key(this, what)))
-        {
-            return key;
         }
     }
 
