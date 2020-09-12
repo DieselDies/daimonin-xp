@@ -453,8 +453,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
         {
             /* only give player with right name access */
             if (sack->subtype == SUBTYPE_CONTAINER_CORPSE_group &&
-                    (!(CONTR(op)->group_status & GROUP_STATUS_GROUP) ||
-                        CONTR(CONTR(op)->group_leader)->group_id != sack->stats.maxhp))
+                CONTR(op)->group_id != sack->stats.maxhp)
             {
                 ndi(NDI_UNIQUE, 0, op, "Its not your groups bounty.");
                 return;

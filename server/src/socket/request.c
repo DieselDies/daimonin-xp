@@ -360,8 +360,13 @@ void esrv_update_stats(player_t *pl)
     else
         SOCKBUF_REQUEST_RESET(&pl->socket);
 
-    if(group_update && pl->group_status & GROUP_STATUS_GROUP && pl->update_ticker != ROUND_TAG)
+    if (group_update &&
+        pl->group_id > 0 &&
+        pl->update_ticker != ROUND_TAG)
+    {
         party_client_group_update(pl->ob, group_update);
+    }
+
     pl->update_ticker = ROUND_TAG;
 }
 

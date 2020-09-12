@@ -573,7 +573,7 @@ int get_friendship(object_t *op, object_t *other)
                 (msp_other->flags & MSP_FLAG_PVP))
             {
                 // Loop through the group and if other is in it, op and other are friends.
-                if ((CONTR(op)->group_status & GROUP_STATUS_GROUP))
+                if (CONTR(op)->group_id > 0)
                 {
                     object_t *member;
 

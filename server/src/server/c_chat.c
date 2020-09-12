@@ -213,7 +213,7 @@ int command_gsay(object_t *op, char *params)
         return 0;
     }
 
-    if (!(CONTR(op)->group_status & GROUP_STATUS_GROUP) ||
+    if (CONTR(op)->group_id <= 0 ||
         !params ||
         !(params = cleanup_chat_string(params)))
     {

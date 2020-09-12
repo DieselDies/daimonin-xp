@@ -22,7 +22,94 @@
 
     The author can be reached via e-mail to info@daimonin.org
 */
-#include <global.h>
+
+/* TODO: I wrote the following comment almost 17 months ago so it is not
+ * entirely accurate for current code.
+ *
+ * -- Smacky 20200912 */
+/* A player may choose to group with other players. To form a group, one solo
+ * (means not yet in a group) player invites another solo player to group with
+ * him. The other can then choose to join or deny. If join, a group is formed
+ * with the inviter as leader (obviously 2 members).
+ *
+ * The leader can subsequently invite other solo players as above. A group can
+ * have a maximum of 6 members, including the leader.
+ *
+ * At any point any member can voluntarily leave the group (this includes by
+ * logout), or the leader can forcefully remove them. If it is the leader who
+ * leaves, the next player is promoted to leader. If there are only 2 members
+ * and one leaves, the group is disbanded.
+ *
+ * All the data necessary to determine and manage group membership is held in
+ * player_t.
+ *
+ * ->group_status
+ *   Bit mask:
+ *     GROUP_STATUS_INVITE: Player has received an invite from the player
+ *       named in ->group_invite_name (also see ->group_leader).
+ *     GROUP_STATUS_DENY: Player will automatically deny all invites,
+ *       optionally except from the player named in ->group_invite_name.
+ *     GROUP_STATUS_GROUP: Player is a member of a group. All the other data
+ *      below has relevance.
+ *     GROUP_STATUS_NOQUEST: Player receives no special or one drops from this
+ *       group kill (assesseed every kill).
+ *
+ *   Of these, INVITE and GROUP are mutually exclusive, while NOQUEST only has
+ *   meaning in the context of GROUP. DENY has meaning with or without any of
+ *   the others (or rather GROUP and INVITE overrule it but it is switched
+ *   on/off independently).
+ *
+ *   The following data points only have meaning depending on the value of
+ *   ->group_status. Therefore a lazy approach to setting/resetting them is
+ *   adopted; each, as detailed, is only assigned a value when a relevant flag
+ *   here is switched on and no change is made when a flag is switched off.
+ *   The exception is =>group_next which is always NULLed when a playef leaves
+ *   a group (this allows FOREACH_MEMBER_OF_GROUP() to work slightly more
+ *   simply for solo players).
+ *   
+ * ->group_invite_name
+ *   On an invite, this is set to the name of the player doing the inviting.
+ *   This is actually a backup (see ->group_leader).
+ *
+ *   Also, this can be set to any player name to automatically deny invites
+ *   from OTHER players.
+ *
+ * ->group_leader
+ * ->group_leader_count
+ *   On an invite, this is set to the object/count of the player doing the
+ *   inviting. If the invitee responds positively this is tested with
+ *   OBJECT_VALID(). If that fails (perhaps the inviter logged out?) we can
+ *   fall back on ->group_invite_name.
+ *
+ *   When in a group, points to the object of the leader of the group (count is
+ *   unused).
+ *
+ * ->group_next
+ *   When in a group, points to the object of the next member.
+ *
+ * ->group_id
+ *   Each time a new group is created the global group_id number is 
+ *   incremented and assigned.
+ *
+ *   On invite, the invitee is assigned the inviter's group_id (so we can
+ *   check invitee is still in the same group when the invitee chooses to
+ *   join). And this value persists on a successful join.
+ *
+ * ->group_nrof
+     Bumber of members of the group (2-6).
+ *
+ * ->group_last_hp
+ * ->group_last_maxhp
+ * ->group_last_sp
+ * ->group_last_maxsp
+ * ->group_last_grace
+ * ->group_last_maxgrace
+ * ->group_last_level
+ *   Last values sent to the client.
+ *
+ * -- Smacky 20190420 */
+
+#include "global.h"
 
 /* DEBUG ONLY */
 #ifdef DEBUG_GROUP
@@ -59,8 +146,8 @@ static void party_dump(object_t *pobj)
             return;
         }
 
-        LOG(llevDebug, "PARTY_DUMP %d: player %s[%d])-> s:%d id:%d nr:%d nrof:%d l:%s[%d] p:%s[%d] n:%s[%d]\n",
-            i, STRING_OBJ_NAME(tmp), TAG(tmp), pl->group_status,
+        LOG(llevDebug, "PARTY_DUMP %d: player %s[%d])-> m:%hhu id:%d nr:%d nrof:%d l:%s[%d] p:%s[%d] n:%s[%d]\n",
+            i, STRING_OBJ_NAME(tmp), TAG(tmp), pl->group_mask,
             pl->group_id,pl->group_nr, pl->group_nrof,
             STRING_OBJ_NAME(pl->group_leader), TAG(pl->group_leader),
             STRING_OBJ_NAME(pl->group_prev), TAG(pl->group_prev),
@@ -72,18 +159,17 @@ static void party_dump(object_t *pobj)
 /* help function to clear group data */
 static inline void party_clear_links(player_t *pl)
 {
-    pl->group_status = GROUP_STATUS_FREE;
-    pl->group_id = GROUP_NO;
-    pl->group_leader = NULL;
-    pl->group_next = NULL;
-    pl->group_prev = NULL;
+    pl->group_id = 0;
+    pl->group_mask &= ~GROUP_BIT_NOQUEST;
+    SHSTR_FREE(pl->group_invite_name);
+    pl->group_leader = pl->group_next = pl->group_prev = NULL;
 }
 
 /* Invite <name> to a group.
  * Command can only be used from a group leader
  * or someone without a group.
  * Invite command is send to the player <name> if
- * a.) group_mode allows inviting
+ * a.) group_mask allows inviting
  * b.) player is not in a group
  * c.) has no unanswered invite pending
  */
@@ -109,9 +195,13 @@ int command_party_invite(object_t *pl, char *params)
             /* important! to avoid side effect, a group mode change
              * will delete a pending invite!
             */
-            if(activator->group_status & GROUP_STATUS_INVITE)
+            if (activator->group_id < 0)
+            {
                 command_party_deny (pl, NULL); /* automatic /deny */
-            activator->group_mode = GROUP_MODE_JOIN;
+            }
+
+            activator->group_mask &= ~GROUP_BIT_DENY;
+            SHSTR_FREE(activator->group_invite_name);
 
             return 0;
         }
@@ -119,9 +209,13 @@ int command_party_invite(object_t *pl, char *params)
         if(!strcasecmp(params,"off"))
         {
             ndi(NDI_UNIQUE, 0,pl, "Group: /invite locked.");
-            if(activator->group_status & GROUP_STATUS_INVITE)
+
+            if (activator->group_id < 0)
+            {
                 command_party_deny (pl, NULL); /* automatic /deny */
-            activator->group_mode = GROUP_MODE_DENY;
+            }
+
+            activator->group_mask |= GROUP_BIT_DENY;
 
             return 0;
         }
@@ -132,9 +226,12 @@ int command_party_invite(object_t *pl, char *params)
             {
                 if(!target->privacy)
                 {
-                    if(activator->group_status & GROUP_STATUS_INVITE)
+                    if (activator->group_id < 0)
+                    {
                         command_party_deny (pl, NULL); /* automatic /deny */
-                    activator->group_mode = GROUP_MODE_INVITE;
+                    }
+
+                    activator->group_mask &= ~GROUP_BIT_DENY;
                     SHSTR_FREE_AND_ADD_REF(activator->group_invite_name, target->ob->name);
                     ndi(NDI_UNIQUE, 0,pl, "Group: /invite enabled for player %s.", STRING_SAFE(params));
                 }
@@ -150,7 +247,7 @@ int command_party_invite(object_t *pl, char *params)
         return 0;
 
     /* when the /invite sender is in a group ... */
-    if(activator->group_status & GROUP_STATUS_GROUP)
+    if(activator->group_id > 0)
     {
         /* only allow the invite when he is the leader */
         if(activator->group_leader != activator->ob)
@@ -172,7 +269,7 @@ int command_party_invite(object_t *pl, char *params)
     }
 
     /* target has pending /invite ? */
-    if(target->group_status & GROUP_STATUS_INVITE)
+    if(target->group_id < 0)
     {
         /* we want avoid /invite spaming - so we don't give much information here */
         ndi(NDI_UNIQUE, 0,pl, "/invite: %s has pending invite requests.",
@@ -182,7 +279,7 @@ int command_party_invite(object_t *pl, char *params)
     }
 
     /* target can be invited? */
-    if(target->group_id != GROUP_NO) /* player has a group - GROUP_STATUS_GROUP should work to*/
+    if(target->group_id > 0)
     {
         ndi(NDI_UNIQUE, 0,pl, "/invite: %s is in another group.",
             QUERY_SHORT_NAME(target->ob, NULL));
@@ -191,8 +288,9 @@ int command_party_invite(object_t *pl, char *params)
     }
 
     /* target allows /invite to him? */
-    if(target->group_mode == GROUP_MODE_DENY ||
-            (target->group_mode == GROUP_MODE_INVITE && pl->name != target->group_invite_name))
+    if ((target->group_mask & GROUP_BIT_DENY) ||
+        (target->group_invite_name &&
+         pl->name != target->group_invite_name))
     {
         ndi(NDI_UNIQUE, 0,pl, "/invite: %s doesn't allow invites.",
             QUERY_SHORT_NAME(target->ob, NULL));
@@ -202,13 +300,8 @@ int command_party_invite(object_t *pl, char *params)
 
     /* ok... we can invite this guy. send the /invite to him and setup the invite */
     /* remember who has given the invite request so player can give a simple /join or /deny */
-    target->group_status = GROUP_STATUS_INVITE;
-
-    if(target->group_mode != GROUP_MODE_INVITE)
-    {
-        SHSTR_FREE_AND_ADD_REF(target->group_invite_name, pl->name);
-    }
-
+    target->group_id = -activator->group_id;
+    SHSTR_FREE_AND_ADD_REF(target->group_invite_name, pl->name);
     target->group_leader = pl;
     target->group_leader_count = pl->count;
 
@@ -234,7 +327,7 @@ int command_party_join(object_t *pl, char *params)
         return 0;
 
     /* /join command without /invite - message handled client sided */
-    if(!(activator->group_status & GROUP_STATUS_INVITE))
+    if (activator->group_id >= 0)
         return 0;
 
     /* easy way to find source player for /invite */
@@ -252,7 +345,8 @@ int command_party_join(object_t *pl, char *params)
     /* now check: if target has invited you, but target joined in the time another
      * group, this invite should fail.
      */
-    if(target->group_status & GROUP_STATUS_GROUP && target->group_leader != target->ob)
+    if (target->group_id > 0 &&
+        target->group_leader != target->ob)
     {
         ndi(NDI_YELLOW, 0,pl, "/join: %s joined another group.",
             QUERY_SHORT_NAME(target->ob, NULL));
@@ -281,12 +375,13 @@ int command_party_deny(object_t *pl, char *params)
         return 0;
 
     /* /deny command without /invite - message handled client sided */
-    if(!(activator->group_status & GROUP_STATUS_INVITE))
+    if (activator->group_id >= 0)
         return 0;
 
     /* message is redundant because the invite window will vanish as signal */
     /* ndi(NDI_UNIQUE, 0,pl, "You denied the invite."); */
-    activator->group_status = GROUP_STATUS_FREE; /* simple action */
+    activator->group_id = 0;
+    SHSTR_FREE(activator->group_invite_name);
 
     return 0;
 }
@@ -301,8 +396,10 @@ int command_party_leave(object_t *pl, char *params)
         return 0;
 
     /* /leave command without group - message handled client sided */
-    if(!(activator->group_status & GROUP_STATUS_GROUP))
+    if (activator->group_id <= 0)
+    {
         return 0;
+    }
 
     party_message(0,NDI_YELLOW, 0, activator->group_leader, pl, "%s left the group.",
         QUERY_SHORT_NAME(pl, NULL));
@@ -327,7 +424,7 @@ int command_party_remove(object_t *pl, char *params)
         return 1;
 
     /* allow only group leader to use this command */
-    if (!(activator->group_status & GROUP_STATUS_GROUP) ||
+    if (activator->group_id <= 0 ||
         activator->group_leader != activator->ob)
     {
         /* message can be handled client sided */
@@ -336,7 +433,7 @@ int command_party_remove(object_t *pl, char *params)
 
     /* player unknown or not in our group? */
     if (!(target = find_player(params)) ||
-        !(target->group_status & GROUP_STATUS_GROUP) ||
+        target->group_id <= 0 ||
         activator->group_id != target->group_id)
     {
         ndi(NDI_YELLOW, 0, pl, "/remove: %s is not in your group.",
@@ -380,8 +477,19 @@ void party_add_member(player_t *leader, player_t *member)
 
     if(!(tmp=leader->group_next)) /* new group! */
     {
-        leader->group_status = GROUP_STATUS_GROUP;
-        leader->group_id = global_group_tag++; /* unique group id - it also tells how many groups has been build */
+        static sint32 id = 0;
+
+        /* This is a practically unique per server session group id number.
+         * 'Per server session' because it is only necessary to differentiate
+         * same session groups. 'Practically' because after max we loop back
+         * to 1 (but this would only be an issue if we had 2147483648+
+         * concurrent groups). */
+        if (++id < 0)
+        {
+            id = 1;
+        }
+
+        leader->group_id = id;
         leader->group_next = member->ob;
         leader->group_leader = leader->ob;
         leader->group_nrof = 2; /* only leader has nrof counter */
@@ -407,7 +515,6 @@ void party_add_member(player_t *leader, player_t *member)
         leader->group_nrof++;
     }
 
-    member->group_status = GROUP_STATUS_GROUP;
     member->group_id = leader->group_id;
     member->group_leader = leader->ob;
 
@@ -534,8 +641,12 @@ void party_message(int mode, int flags, int pri,object_t *leader, object_t *sour
 
     for(tmp=CONTR(leader)->group_leader;tmp;tmp=CONTR(tmp)->group_next)
     {
-        if(tmp != source && (!(mode&PMSG_MODE_NOTEXT) || !(CONTR(tmp)->group_status &GROUP_STATUS_NOQUEST)) )
+        if (tmp != source &&
+            (!(mode & 1) ||
+             !(CONTR(tmp)->group_mask & GROUP_BIT_NOQUEST)))
+        {
             ndi(flags, pri, tmp, "%s", buf);
+        }
     }
 }
 

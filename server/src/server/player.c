@@ -100,7 +100,7 @@ void display_motd(object_t *op)
 void free_player(player_t *pl)
 {
     /* first, we removing the player from map or whatever */
-    LOG(llevDebug, "FREE_PLAYER(%s): state:%d g_status:%x\n", STRING_OBJ_NAME(pl->ob), pl->state, pl->group_status);
+    LOG(llevDebug, "FREE_PLAYER(%s): state:%d\n", STRING_OBJ_NAME(pl->ob), pl->state);
     if (pl->ob)
     {
         SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
@@ -112,7 +112,7 @@ void free_player(player_t *pl)
             remove_gmaster_list(pl);
 
         /* remove player from party */
-        if(pl->group_status & GROUP_STATUS_GROUP)
+        if(pl->group_id > 0)
             party_remove_member(pl, 1);
 
         activelist_remove(pl->ob);

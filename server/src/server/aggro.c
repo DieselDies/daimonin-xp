@@ -527,7 +527,7 @@ static inline int in_group_exp_range(object_t *victim, object_t *hitter, object_
 #endif
 
     /* don't give this group member quest items from victim */
-    CONTR(member)->group_status |= GROUP_STATUS_NOQUEST;
+    CONTR(member)->group_mask |= GROUP_BIT_NOQUEST;
     return 0;
 }
 
@@ -599,9 +599,9 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
             player_t *pl = CONTR(tmp);
 
             if(!in_group_exp_range(victim, aggro->enemy == tmp?NULL:aggro->enemy, tmp))
-                pl->group_status |= GROUP_STATUS_NOQUEST; /* outside map range */
+                pl->group_mask |= GROUP_BIT_NOQUEST; /* outside map range */
             else
-                pl->group_status &= ~GROUP_STATUS_NOQUEST;
+                pl->group_mask &= ~GROUP_BIT_NOQUEST;
 
             /* check kill quests */
             if(pl->quests_type_kill && pl->quests_type_kill->inv)
@@ -619,7 +619,7 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
     {
         player_t *pl = CONTR(tmp);
         /* skip exp when we are not in range to victim/hitter.
-         * mark group_status as NO_EXP - thats important and used
+         * mark group_mask as NO_EXP - thats important and used
          * from the quest item function (= no quest item for leecher)
          */
 #ifdef DEBUG_AGGRO
@@ -627,11 +627,11 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
 #endif
         if(!in_group_exp_range(victim, aggro->enemy == tmp?NULL:aggro->enemy, tmp))
         {
-            pl->group_status |= GROUP_STATUS_NOQUEST; /* mark tmp as loser and skip exp */
+            pl->group_mask |= GROUP_BIT_NOQUEST; /* mark tmp as loser and skip exp */
             continue;
         }
 
-        pl->group_status &= ~GROUP_STATUS_NOQUEST;
+        pl->group_mask &= ~GROUP_BIT_NOQUEST;
 
        if(pl->quests_type_kill && pl->quests_type_kill->inv)
             check_kill_quest_event(tmp, victim);
@@ -716,7 +716,7 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
 #endif
         if(tmp->enemy && tmp->enemy->type == PLAYER) /* player? */
         {
-            if(CONTR(tmp->enemy)->group_id == GROUP_NO) /* single player? */
+            if(CONTR(tmp->enemy)->group_id <= 0) /* single player? */
             {
                 if(tmp->stats.hp > highest_dmg)
                 {
@@ -727,7 +727,8 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
             }
             else /* group */
             {
-                int tag = CONTR(tmp->enemy)->group_id, g_dmg=tmp->stats.hp;
+                sint32 g_id = CONTR(tmp->enemy)->group_id;
+                sint32 g_dmg = tmp->stats.hp;
 
                 /* i *love* our object system */
                 CONTR(tmp->enemy)->exp_calc_tag = exp_calc_tag; /* marks this group member as active for this exp gain */
@@ -740,7 +741,7 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
                  */
                 FOREACH_OBJECT_IN_OBJECT(tmp3, history, next)
                 {
-                    if(CONTR(tmp3->enemy)->group_id == tag)
+                    if(CONTR(tmp3->enemy)->group_id == g_id)
                     {
                         g_dmg+=tmp3->stats.hp;
                         CONTR(tmp3->enemy)->exp_calc_tag = exp_calc_tag;
@@ -782,10 +783,10 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
         return highest_hitter->enemy;
     }
 
-    if(CONTR(highest_hitter->enemy)->group_status & GROUP_STATUS_GROUP)
-        ret = aggro_exp_group(victim, highest_hitter);
-    else
+    if(CONTR(highest_hitter->enemy)->group_id <= 0)
         ret = aggro_exp_single(victim, highest_hitter, -1);
+    else
+        ret = aggro_exp_group(victim, highest_hitter);
 #ifdef DEBUG_AGGRO
     LOG(llevNoLog,"end.\n");
 #endif

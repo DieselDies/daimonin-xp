@@ -456,8 +456,8 @@ static int socket_prepare_commands(NewSocket *ns) // use this for debugging
  */
 void remove_ns_dead_player(player_t *pl)
 {
-    LOG(llevInfo, "remove_ns_dead_player(%s): state:%d gmaster:%d g_status:%d\n",
-        STRING_OBJ_NAME(pl->ob),pl->state, pl->gmaster_mode, pl->group_status);
+    LOG(llevInfo, "remove_ns_dead_player(%s): state:%d gmaster:%d\n",
+        STRING_OBJ_NAME(pl->ob),pl->state, pl->gmaster_mode);
 
     if (!(pl->state & ST_DEAD))
     {
@@ -468,7 +468,7 @@ void remove_ns_dead_player(player_t *pl)
         }
 
         /* remove player from party */
-        if ((pl->group_status & GROUP_STATUS_GROUP))
+        if (pl->group_id > 0)
         {
             party_remove_member(pl, 1);
         }

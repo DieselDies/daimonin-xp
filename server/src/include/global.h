@@ -128,9 +128,9 @@
 /*#define  DEBUG_TRAVERSE_PLAYER_DIR*/
 
 /* Aggro & EXP sharing debugging: aggro.c */
-#define DEBUG_AGGRO /* Warning: ALOT debug log lines with this option - disable it for played server */
+//define DEBUG_AGGRO /* Warning: ALOT debug log lines with this option - disable it for played server */
 
-#define DEBUG_GROUP
+//#define DEBUG_GROUP
 //#define DEBUG_GROUP_UPDATE
 
 /*#define DEBUG_FRIENDSHIP_WARNING*/
@@ -739,35 +739,6 @@ typedef struct view_msp_t        view_msp_t;
 
 /* for attack.c and material.c - item damage */
 #define HIT_FLAG_WEAPON        1024
-
-/* group define stuff */
-#define GROUP_NO                (-1)
-
-#define PMSG_MODE_NOTEXT          1 /* check GROUP_STATUS_NOQUEST, which means "outside maprang"
-                                     * in party_message broadcast.
-                                     * We simply want avoid kill messages & fighting related
-                                     * info to group members out of range.
-                                     */
-
-#define GROUP_MAX_MEMBER          6 /* max # of members of a group */
-
-#define GROUP_MODE_JOIN           0 /* allow /invite from all */
-#define GROUP_MODE_DENY           1 /* deny /invite from everyone */
-#define GROUP_MODE_INVITE         2 /* allow deny from selected player */
-
-#define GROUP_STATUS_FREE         0 /* no group, no pending invite */
-#define GROUP_STATUS_INVITE       1 /* pending invite */
-#define GROUP_STATUS_GROUP        2 /* player is in group group_id */
-#define GROUP_STATUS_NOQUEST      4 /* member get no quests, one drop items ... */
-
-#define GROUP_UPDATE_HP           1
-#define GROUP_UPDATE_MAXHP        2
-#define GROUP_UPDATE_SP           4
-#define GROUP_UPDATE_MAXSP        8
-#define GROUP_UPDATE_GRACE       16
-#define GROUP_UPDATE_MAXGRACE    32
-#define GROUP_UPDATE_LEVEL       64
-
 /* map distance values for draw_info_map functions
  * This value is in tiles
  */
@@ -851,7 +822,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * The 2nd argument of FOREACH_PART_OF_OBJECT(), OP, is an object_t *. This
  * is the part (usually the head) from which we start browsing.
  *
- * The 3nd argument of FOREACH_MEMBER_OF_GROUP(), PL, is a player_t *. This is
+ * The 2nd argument of FOREACH_MEMBER_OF_GROUP(), PL, is a player_t *. This is
  * the player who starts the whole loop. Note that this means that if the
  * player is in a group, OC is initiated to ->group_leader, which may or may
  * not be the same as ->ob (and if the player is not in a group, OC is
@@ -949,7 +920,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
             (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->more : NULL)
 #define FOREACH_MEMBER_OF_GROUP(_OC_, _PL_, _ON_) \
     if ((_PL_)) \
-        for ((_OC_) = (((_PL_)->group_status & GROUP_STATUS_GROUP)) ? (_PL_)->group_leader : (_PL_)->ob, \
+        for ((_OC_) = ((_PL_)->group_id > 0) ? (_PL_)->group_leader : (_PL_)->ob, \
             (_ON_) = CONTR((_OC_))->group_next; \
             (_OC_); \
             (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? CONTR((_OC_))->group_next : NULL)
@@ -1031,8 +1002,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
               (((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_clan && \
                 0) || \
                ((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_group && \
-                ((CONTR((_OP_))->group_status & GROUP_STATUS_GROUP) && \
-                 (_OC_)->stats.maxhp == CONTR(CONTR((_OP_))->group_leader)->group_id)) || \
+                CONTR((_OP_))->group_id == (_OC_)->stats.maxhp) || \
                ((_OC_)->subtype >= SUBTYPE_CONTAINER_NORMAL_player && \
                 (_OC_)->slaying == (_OP_)->name))))) \
         { \
@@ -1229,6 +1199,36 @@ extern char     *describe_item(const object_t *const op);
 
 #endif /* ifndef __THING_H */
 
+#ifndef __GROUP_H
+#define __GROUP_H
+
+#define GROUP_MAX_MEMBER          6 /* max # of members of a group */
+
+#define GROUP_BIT_DENY    (1 << 0) // deny /invites
+#define GROUP_BIT_NOQUEST (1 << 1) // no quest exp/drops
+
+#define GROUP_UPDATE_HP       (1 << 0) // 
+#define GROUP_UPDATE_MAXHP    (1 << 1) // 
+#define GROUP_UPDATE_SP       (1 << 2) // 
+#define GROUP_UPDATE_MAXSP    (1 << 3) // 
+#define GROUP_UPDATE_GRACE    (1 << 4) // 
+#define GROUP_UPDATE_MAXGRACE (1 << 5) // 
+#define GROUP_UPDATE_LEVEL    (1 << 6) // 
+
+extern int  command_party_invite ( object_t *pl, char *params);
+extern int  command_party_join ( object_t *pl, char *params);
+extern int  command_party_deny ( object_t *pl, char *params);
+extern int  command_party_leave ( object_t *pl, char *params);
+extern int  command_party_remove ( object_t *pl, char *params);
+extern void party_add_member(player_t *leader, player_t *member);
+extern void party_remove_member(player_t *member, int flag);
+extern void party_message(int mode, int flags, int pri,object_t *leader, object_t *source, char *format, ...) DAI_GNUC_PRINTF(6, 7);
+extern void party_client_group_status(object_t *member);
+extern void party_client_group_kill(object_t *member);
+extern void party_client_group_update(object_t *member, int flag);
+
+#endif /* ifndef __GROUP_H */
+
 /* increase when you add more as 12 player races to client_settings */
 #define MAX_PLAYER_ARCH     (12*4)
 
@@ -1347,7 +1347,6 @@ EXTERN Socket_Info              socket_info;
 
 EXTERN long                     global_instance_id; /* every instance has a base ID at server runtime */
 EXTERN int                      global_instance_num; /* every instance has an unique tag/number */
-EXTERN uint32                   global_group_tag; /* every group gets an unique group tag identifier */
 EXTERN uint32                   global_map_tag; /* our global map_tag value for the server (map.c)*/
 EXTERN New_Face                *new_faces;
 EXTERN archetype_t               *coins_arch[NUM_COINS+1];

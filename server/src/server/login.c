@@ -273,7 +273,6 @@ static player_t *get_player_struct(void)
     memset(p, 0, sizeof(player_t));
 
     /* ... but init some more stuff with non zero values or macros */
-    p->group_id = GROUP_NO;
     p->last_save_tick = 9999999;
     p->target_hp = -1;
     p->target_hp_p = -1;

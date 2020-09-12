@@ -108,7 +108,7 @@ struct player_t
     const char          *maplevel;              /* Name of the map the player is on */
 
     const char          *instance_name;         /* Name of the map the player is on */
-    const char          *group_invite_name;     /* GROUP_MODE_INVITE: This player name can invite you */
+    const char          *group_invite_name;     /* GROUP_BIT_INVITE: This player name can invite you */
     const char          *savebed_map;           /* map where player will respawn after death */
     const char          *orig_savebed_map;      /* map where player will respawn after death (original map) */
     const char          *orig_map;              /* Name of the map the player is on (original map) */
@@ -236,7 +236,6 @@ struct player_t
     sint32              skill_exp[NROFSKILLS];      /* shadow register for updating skill values to client */
     uint32              mode;                       /* Mode of player for pickup. */
     sint32              group_id;                   /* unique group id number - this is a unique number like the object count */
-    sint32              group_status;               /* status of invite or group */
     int                 exp_bonus;                  /* extra exp bonus */
     int                 weapon_sp;                  /* weapon speed - float *1000 for the client */
     int                 map_tile_x, map_tile_y;     /* these is our last position of map we send to client */
@@ -295,7 +294,7 @@ struct player_t
     sint16              status;                     /* type of map we have saved */
 
     uint8               bed_status;
-    uint8               group_mode;                    /* group mode use GROUP_MODE_XX */
+    uint8               group_mask;                    /* group mask use GROUP_BIT_XX */
     uint8               group_nrof;                    /* number of players in group */
     uint8               group_nr;                    /* player is #group_nr in his group - used for fast update */
 

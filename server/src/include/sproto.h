@@ -159,17 +159,6 @@ object_t                     *find_marked_object(object_t *op);
 char                       *examine_monster(object_t *op, object_t *tmp, char *buf, int flag);
 char                       *examine(object_t *op, object_t *tmp, int flag);
 /* c_party.c */
-int                         command_party_invite ( object_t *pl, char *params);
-int                         command_party_join ( object_t *pl, char *params);
-int                         command_party_deny ( object_t *pl, char *params);
-int                         command_party_leave ( object_t *pl, char *params);
-int                         command_party_remove ( object_t *pl, char *params);
-void                        party_add_member(player_t *leader, player_t *member);
-void                        party_remove_member(player_t *member, int flag);
-void                        party_message(int mode, int flags, int pri,object_t *leader, object_t *source, char *format, ...) DAI_GNUC_PRINTF(6, 7);
-void                        party_client_group_status(object_t *member);
-void                        party_client_group_kill(object_t *member);
-void                        party_client_group_update(object_t *member, int flag);
 /* c_range.c */
 float                       fire_magic_tool(object_t *owner, object_t *op, int dir);
 int                         command_cast_spell(object_t *op, char *params);

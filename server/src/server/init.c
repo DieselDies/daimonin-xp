@@ -201,7 +201,6 @@ static void init_globals()
     pticks = 1;        /* global round ticker ! this is real a global */
 
     global_race_counter = 0; /* global race counter */
-    global_group_tag=0; /* every group gets a unique group tag identifier */
 
     set_pticks_time(MAX_TIME);
 

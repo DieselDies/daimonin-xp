@@ -2232,7 +2232,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
             {
                 remove_ob(this);
 
-                if (!(pl->group_status & GROUP_STATUS_GROUP))
+                if (pl->group_id <= 0)
                 {
                     insert_quest_item(this, pl->ob); /* single player */
                 }
@@ -2243,7 +2243,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                     for (member = pl->group_leader; member; member = CONTR(member)->group_next)
                     {
                         /* check for out of (kill) range */
-                        if(!(CONTR(member)->group_status & GROUP_STATUS_NOQUEST))
+                        if(!(CONTR(member)->group_mask & GROUP_BIT_NOQUEST))
                         {
                            insert_quest_item(this, member); /* give it to member */
                         }
@@ -2280,14 +2280,14 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 
                 if (pl)
                 {
-                    if ((pl->group_status & GROUP_STATUS_GROUP))
+                    if (pl->group_id <= 0)
                     {
-                        corpse->stats.maxhp = CONTR(pl->group_leader)->group_id;
-                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_group;
+                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_player;
                     }
                     else
                     {
-                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_player;
+                        corpse->stats.maxhp = pl->group_id;
+                        corpse->subtype = SUBTYPE_CONTAINER_CORPSE_group;
                     }
                 }
             }
@@ -3912,19 +3912,15 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         {
             if (what->subtype == SUBTYPE_CONTAINER_CORPSE_group)
             {
-                if (!who)
+                if (!who ||
+                    CONTR(who)->group_id <= 0)
                 {
-                    sprintf(strchr(cp, '\0'), " (bounty of a group)");
+                    sprintf(strchr(cp, '\0'), " (bounty of some group)");
                 }
-                else if ((CONTR(who)->group_status & GROUP_STATUS_GROUP) &&
-                    CONTR(CONTR(who)->group_leader)->group_id == what->stats.maxhp)
+                else if (CONTR(who)->group_id == what->stats.maxhp)
                 {
                     sprintf(strchr(cp, '\0'), " (bounty of your group%s)",
                         (QUERY_FLAG(what, FLAG_BEEN_APPLIED)) ? ", SEARCHED" : "");
-                }
-                else
-                {
-                    sprintf(strchr(cp, '\0'), " (bounty of another group)");
                 }
             }
         }
