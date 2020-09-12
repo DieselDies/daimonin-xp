@@ -3974,20 +3974,26 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 
                 /* If all that's blocking this part is a closed door and what
                  * can generally open doors... */
-                if (block == MSP_FLAG_DOOR_CLOSED &&
-                    QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+                if (block == MSP_FLAG_DOOR_CLOSED)
                 {
-                    object_t *this,
-                        *next2;
-
-                    FOREACH_OBJECT_IN_MSP(this, msp, next2)
+                    if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
                     {
-                        /* ...check if what can open THIS door. If not, return with
-                         * the MSP_FLAG_NO_PASS flag. */
-                        if (this->type == TYPE_DOOR &&
-                            !door_open(what, this, DOOR_MODE_TEST))
+                        return block | MSP_FLAG_NO_PASS;
+                    }
+                    else
+                    {
+                        object_t *this,
+                            *next2;
+
+                        FOREACH_OBJECT_IN_MSP(this, msp, next2)
                         {
-                            return block | MSP_FLAG_NO_PASS;
+                            /* ...check if what can open THIS door. If not, return with
+                             * the MSP_FLAG_NO_PASS flag. */
+                            if (this->type == TYPE_DOOR &&
+                                !door_open(what, this, DOOR_MODE_TEST))
+                            {
+                                return block | MSP_FLAG_NO_PASS;
+                            }
                         }
                     }
                 }
@@ -4016,20 +4022,26 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 
         /* If all that's blocking this part is a closed door and what
          * can generally open doors... */
-        if (block == MSP_FLAG_DOOR_CLOSED &&
-            QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+        if (block == MSP_FLAG_DOOR_CLOSED)
         {
-            object_t *this,
-                *next;
-
-            FOREACH_OBJECT_IN_MSP(this, msp, next)
+            if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
             {
-                /* ...check if what can open THIS door. If not, return with
-                 * the MSP_FLAG_NO_PASS flag. */
-                if (this->type == TYPE_DOOR &&
-                    !door_open(what, this, DOOR_MODE_TEST))
+                return block | MSP_FLAG_NO_PASS;
+            }
+            else
+            {
+                object_t *this,
+                    *next;
+
+                FOREACH_OBJECT_IN_MSP(this, msp, next)
                 {
-                    return block | MSP_FLAG_NO_PASS;
+                    /* ...check if what can open THIS door. If not, return with
+                     * the MSP_FLAG_NO_PASS flag. */
+                    if (this->type == TYPE_DOOR &&
+                        !door_open(what, this, DOOR_MODE_TEST))
+                    {
+                        return block | MSP_FLAG_NO_PASS;
+                    }
                 }
             }
         }

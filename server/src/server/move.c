@@ -86,8 +86,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
          * instructions. */
         /* Much of the following code block is adapted from msp_blocked(), so
          * see that function for futher explanation. */
-        if (block == MSP_FLAG_DOOR_CLOSED &&
-            QUERY_FLAG(who, FLAG_CAN_OPEN_DOOR))
+        if (block == MSP_FLAG_DOOR_CLOSED)
         {
             /* For multiparts we need to loop through each part again to find
              * the msps of the non-overlapping parts after the move. */
@@ -123,7 +122,9 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                             if (this->type == TYPE_DOOR)
                             {
                                 (void)door_open(who, this, DOOR_MODE_OPEN);
-                                return MOVE_RETURN_SUCCESS;
+                                /* Most likely there's only one door here but JIC be
+                                 * sure to open them all. */
+                                // return MOVE_RETURN_SUCCESS;
                             }
                         }
                     }
@@ -144,7 +145,9 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                     if (this->type == TYPE_DOOR)
                     {
                         (void)door_open(who, this, DOOR_MODE_OPEN);
-                        return MOVE_RETURN_SUCCESS;
+                        /* Most likely there's only one door here but JIC be
+                         * sure to open them all. */
+                        // return MOVE_RETURN_SUCCESS;
                     }
                 }
             }
