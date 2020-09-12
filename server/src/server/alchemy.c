@@ -84,6 +84,7 @@ object_t *door_find_key(object_t *who, object_t *what)
     object_t *this;
     object_t *next;
     object_t *container = NULL;
+    object_t *null = NULL;
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
@@ -91,7 +92,7 @@ object_t *door_find_key(object_t *who, object_t *what)
          * locked/personalised containers. This makes some browses less
          * costly/possible at all and prevents players locking keys in their
          * own containers... */
-        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, NULL, next);
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, null, next);
 
         if (this->type == TYPE_KEY ||
             this->type == FORCE)
