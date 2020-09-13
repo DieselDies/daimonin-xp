@@ -664,30 +664,26 @@ function module_guildsJoin(guild, player)
         end
         if flags:Check(F_NO_2H) then
             player:Write("Guild restrictions prevent ~use of two-handed weapons~!", game.COLOR_RED)
+            local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
+            if weapon and
+                weapon.subtype >= 4 and
+                weapon.subtype <= 7 then
+                player:Apply(weapon, game.UNAPPLY_ALWAYS)
+            end
         end
         if flags:Check(F_NO_POLEARM) then
             player:Write("Guild restrictions prevent ~use of polearm weapons~!", game.COLOR_RED)
+            local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
+            if weapon and
+                weapon.subtype >= 8 and
+                weapon.subtype <= 11 then
+                player:Apply(weapon, game.UNAPPLY_ALWAYS)
+            end
         end
         if flags:Check(F_NO_ARCHERY) then
             player:Write("Guild restrictions prevent ~use of archery weapons~!", game.COLOR_RED)
-        end
-        local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
-        if weapon then
-            if weapon.subtype >= 4 and
-                weapon.subtype <= 7 then
-                if flags:Check(F_NO_2H) then
-                    player:Apply(weapon, game.UNAPPLY_ALWAYS)
-                end
-            elseif weapon.subtype >= 8 and
-                weapon.subtype <= 12 then
-                if flags:Check(F_NO_POLEARM) then
-                    player:Apply(weapon, game.UNAPPLY_ALWAYS)
-                end
-            end
-        end
-        local bow = player:GetEquipment(game.EQUIP_BOW)
-        if bow then
-            if flags:Check(F_NO_ARCHERY) then
+            local bow = player:GetEquipment(game.EQUIP_BOW)
+            if bow then
                 player:Apply(bow, game.UNAPPLY_ALWAYS)
             end
         end
