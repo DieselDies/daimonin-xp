@@ -580,24 +580,24 @@ function module_guildsLeave(guild, player)
     end
     _RemoveGuildStats(nr, player)
     local gtnr = _guilds[nr]
-    player:Write("You leave the " .. gtnr.name .. " Guild!")
+    player:Write("You leave the ~" .. gtnr.name .. " Guild!")
     -- Player is told about any guild restrictions which no longer apply/
     local flags = gtnr.flags
     if flags ~= nil then
         if flags:Check(F_NO_MAGIC) then
-            player:Write("You are no longer prevented from casting spells!", game.COLOR_GREEN)
+            player:Write("You are no longer prevented from ~casting spells~!", game.COLOR_GREEN)
         end
         if flags:Check(F_NO_PRAYER) then
-            player:Write("You are no longer prevented from invoking prayers!", game.COLOR_GREEN)
+            player:Write("You are no longer prevented from ~invoking prayers~!", game.COLOR_GREEN)
         end
         if flags:Check(F_NO_2H) then
-            player:Write("You are no longer prevented from using two-handed weapons!", game.COLOR_GREEN)
+            player:Write("You are no longer prevented from ~using two-handed weapons~!", game.COLOR_GREEN)
         end
         if flags:Check(F_NO_POLEARM) then
-            player:Write("You are no longer prevented from using polearm weapons!", game.COLOR_GREEN)
+            player:Write("You are no longer prevented from ~using polearm weapons~!", game.COLOR_GREEN)
         end
         if flags:Check(F_NO_ARCHERY) then
-            player:Write("You are no longer prevented from using archery weapons!", game.COLOR_GREEN)
+            player:Write("You are no longer prevented from ~using archery weapons~!", game.COLOR_GREEN)
         end
     end
     player:LeaveGuild() --gtnr.name)
@@ -647,7 +647,7 @@ function module_guildsJoin(guild, player)
     if CurGuild ~= nil then
         module_guildsLeave(CurGuild, player)
     end
-    player:Write("You join the " .. gtnr.name .. " Guild!")
+    player:Write("You join the ~" .. gtnr.name .. " Guild~!")
     player:JoinGuild(gtnr.name,
                      gtnr.primary.group, gtnr.primary.value,
                      gtnr.secondary.group, gtnr.secondary.value,
@@ -657,19 +657,19 @@ function module_guildsJoin(guild, player)
     local flags = gtnr.flags
     if flags ~= nil then
         if flags:Check(F_NO_MAGIC) then
-            player:Write("Guild restrictions prevent casting spells!", game.COLOR_RED)
+            player:Write("Guild restrictions prevent ~casting spells~!", game.COLOR_RED)
         end
         if flags:Check(F_NO_PRAYER) then
-            player:Write("Guild restrictions prevent invoking prayers!", game.COLOR_RED)
+            player:Write("Guild restrictions prevent ~invoking prayers~!", game.COLOR_RED)
         end
         if flags:Check(F_NO_2H) then
-            player:Write("Guild restrictions prevent use of two-handed weapons!", game.COLOR_RED)
+            player:Write("Guild restrictions prevent ~use of two-handed weapons~!", game.COLOR_RED)
         end
         if flags:Check(F_NO_POLEARM) then
-            player:Write("Guild restrictions prevent use of polearm weapons!", game.COLOR_RED)
+            player:Write("Guild restrictions prevent ~use of polearm weapons~!", game.COLOR_RED)
         end
         if flags:Check(F_NO_ARCHERY) then
-            player:Write("Guild restrictions prevent use of archery weapons!", game.COLOR_RED)
+            player:Write("Guild restrictions prevent ~use of archery weapons~!", game.COLOR_RED)
         end
         local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
         if weapon then
