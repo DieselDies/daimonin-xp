@@ -52,7 +52,7 @@
  * directly editing, eg. a player save file.
  *
  * As described below, just about any object (besides players) can have any or
- * all of ->egomode, ->egonamw, and egolock set. though only a limited subset
+ * all of ->egomode, ->egoname, and egolock set. though only a limited subset
  * can be egoitems. This subset may grow in future and it is recommended that
  * the three attributes are NOT hijacked for use other than described here.
  *
@@ -78,7 +78,7 @@
  * open it (but any entity can pass through whilst open, regardless of ego).
  *
  * Monsters can neither be egoitems nor directly be the subject ego. However,
- * they can have ->egomode and ->egoname which allow them to similar access to
+ * they can have ->egomode and ->egoname which allow them similar access to
  * the above egoitems as appropriately egoed players. Additionally, an
  * ->egoname of "*" allows access to any bound egoitem of the same mode (and,
  * if ->egomode is EGOITEM_MODE_UNBOUND, any bound egoitem of any mode).
@@ -91,8 +91,8 @@
  *
  * Maps and arches and code can obviously fiddle about with the attributes as
  * they please. While scripts can only read the relevant attributes directly,
- * they can use the object:MakeEgo() method to write them (adhering to the
- * rules above). Therefore */
+ * they must use the object:MakeEgo() method to write them (adhering to the
+ * rules above). */
 
 #include "global.h"
 
