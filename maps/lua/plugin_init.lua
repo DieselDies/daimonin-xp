@@ -93,7 +93,57 @@ os.rename = nil
 os.exit = nil
 os.setlocale = nil
 -- The debug library can be used to get around the wrappers
-debug = {["traceback"] = debug.traceback}
+debug = {
+    -- processevent() returns a table which is the event table but usefully
+    -- stringified and numerically indexed. This makes it ideal for printing
+    -- out via a run through with ipairs(). A second return is either a
+    -- GameObject if such was found in the event table, or nil.
+    ["processevent"] = function()
+        local ev = {
+            [1] = { ["key"] = "me" },
+            [2] = { ["key"] = "activator" },
+            [3] = { ["key"] = "other" },
+            [4] = { ["key"] = "message" },
+            [5] = { ["key"] = "options" },
+            [6] = { ["key"] = "parameter#" },
+            [7] = { ["key"] = "returnvalue" } }
+        local reporter = nil
+        for i, v in ipairs(ev) do 
+            local key, val, typ
+            local n = 0
+            repeat
+                if string.sub(v.key, -1) == "#" then
+                    n = n + 1
+                    key = string.sub(v.key, string.len(v.key) - 1)..n
+                    if event[key] == nil then
+                        v.key = string.sub(v.key, string.len(v.key) - 1).."s"
+                        break
+                    end
+                else
+                    key = v.key
+                end
+                val = event[key]
+                typ = type(val)
+                if typ == "string" then
+                    val = string.format("%q", val)
+                elseif typ == "GameObject" or
+                    typ == "Map" then
+                    if game:IsValid(val) == false then
+                        val = "invalid"
+                    elseif typ == "GameObject" then
+                        reporter = val
+                    end
+                end
+                if v.val ~= nil then
+                    v.val = v.val..", "
+                end
+                v.val = tostring(val)
+            until n == 0
+            v.typ = typ
+        end
+        return ev, reporter
+    end,
+    ["traceback"] = debug.traceback }
 
 -- Not convinced this is actually useful. I mean, why would anyone want to?
 --
@@ -167,34 +217,9 @@ function _error(prefix)
     -- our reporter. It does not matter who or what it is, any GameObject will
     -- do.
     -------------------
-    local ev = {
-        [1] = { k = "me" },
-        [2] = { k = "activator" },
-        [3] = { k = "other" },
-        [4] = { k = "message" },
-        [5] = { k = "options" } } 
-    local reporter = nil
-    for _, v in ipairs(ev) do 
-        local val = event[v.k]
-        local typ = type(val)
-        if typ == "GameObject" or typ == "Map" then
-            if game:IsValid(val) == false then
-                 val = nil
-                 typ = "nil"
-            elseif typ == "GameObject" then
-                reporter = val
-            end
-        end
-        v.v = val
-        v.t = typ
-        message = message .. v.k .. "="
-        if v.t == "string" then
-            message = message .. "~\"" .. tostring(v.v) .. "\"~\n"
-        elseif v.v ~= nil then
-            message = message .. "~" .. tostring(v.v) .. "~\n"
-        else
-            message = message .. "nil\n"
-        end
+    local ev, reporter = debug.processevent()
+    for i, v in ipairs(ev) do 
+        message = message..v.key.." = "..v.val.." ("..v.typ..")\n"
     end
 
     -------------------
