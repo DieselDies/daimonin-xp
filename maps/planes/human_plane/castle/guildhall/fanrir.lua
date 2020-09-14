@@ -29,7 +29,7 @@
 --               gaining experience, using a light source).
 -- Scenario    : Fanrir's larder is infested with mice.
 -- Goal        : Kill mice until you have 2 tails, take them to Fanrir.
--- Reward      : 10c.
+-- Reward      : 10c and level 5 req dam+0.3 ring.
 -------------------------------------------------------------------------------
 local npc = event.me
 local player = event.activator
@@ -42,7 +42,7 @@ local player = event.activator
 -------------------
 local function give_key()
     local key
-
+	
     ---------
     -- Check if player has the appropriate key.
     ---------
@@ -82,72 +82,10 @@ require("quest_builder")
 local qb = QuestBuilder()
 
 -------------------
--- questGoal() is called when a quest has been accepted. So this allows us to
--- do complex (or simple) things for individual quests without
--- over-complicating the topic_questAccept() function (see below).
 -------------------
-local function questGoal(questnr)
-    ---------
-    -- "Find Fanrir's Lunch"
-    ---------
-    if questnr == 2 then
-        qb:AddQuestItem(2, 1, "quest_object", "bread02.101", "Fanrir's lunch")
-
-        give_key()
-    ---------
-    -- "Mouse Hunt"
-    ---------
-    elseif questnr == 3 then
-        local target = qb:AddQuestTarget(3, 2, 2, "mouse", "Mouse")
-
-        target:AddQuestItem(2, "quest_object", "tail_rat.101", "Mouse tail")
-        require("/scripts/first_weapon")
-    end
-end
-
--------------------
--- questReward() is called when a quest has been completed. So this allows us
--- to do complex (or simple) things for individual quests without
--- over-complicating the topic_questComplete() function (see below).
--------------------
-local function questReward(questnr)
-    ---------
-    -- "Examine Fanrir's Sack"
-    ---------
-    if questnr == 1 then
-        local sandals = player:CreateObjectInside("sandals", game.IDENTIFIED)
-
-        assert(sandals, "Could not create sandals!")
-        sandals.name = "Fanrir's sandals"
-        sandals.f_is_named = 1
-
-        ---------
-        -- Auto-equip the sandals if player has bare feet.
-        ---------
-        if not player:GetEquipment(game.EQUIP_BOOTS) then
-            player:Apply(sandals, game.APPLY_ALWAYS)
-        end
-    ---------
-    -- "Find Fanrir's Lunch"
-    ---------
-    elseif questnr == 2 then
-        player:CreateObjectInside("bread1", game.IDENTIFIED, 4)
-    ---------
-    -- "Mouse Hunt"
-    ---------
-    elseif questnr == 3 then
-        player:AddMoney(10, 0, 0, 0)
-    end
-end
-
--------------------
--------------------
-qb:AddQuest("Examine Fanrir's Sack", game.QUEST_NORMAL, nil, nil, nil, nil, 1,
-            questGoal, questReward)
-qb:AddQuest("Find Fanrir's Lunch", game.QUEST_ITEM, nil, nil, nil, nil, 1,
-            questGoal, questReward)
-qb:AddQuest("Mouse Hunt", game.QUEST_KILLITEM, nil, nil, nil, nil, 1,
-            questGoal, questReward)
+qb:AddQuest("Examine Fanrir's Sack", game.QUEST_NORMAL)
+qb:AddQuest("Find Fanrir's Lunch", game.QUEST_ITEM)
+qb:AddQuest("Mouse Hunt", game.QUEST_KILLITEM)
 
 local questnr = qb:Build(player)
 
@@ -290,6 +228,8 @@ local function topic_greeting()
                 ib:AddMsg("\nIt seems to me that you're ready to go out " ..
                           "into the world and seek adventure, " ..
                           player:GetName() .. ".\n")
+				ib:AddMsg("\nOh! By the way, you might have to train a bit " ..
+							"before you can use the ring I gave you.")
             end
 
             ib:AddMsg("\nThank you and good luck!")
@@ -377,8 +317,8 @@ local function topic_quest()
                       "you about? Well it seems they're learning to avoid " ..
                       "my traps.\n")
             ib:AddMsg("\nCould you kill some of the mice please? I'll pay " ..
-                      "you ~10 copper coins~ if you can bring back two of " ..
-                      "their tails.\n")
+                      "you ~10 copper coins~, and maybe something else, if you can bring" ..
+                      "back two of their tails.\n")
             ib:AddMsg("\n`Hint -- The value of money`\n")
             ib:AddMsg("\nI'm sure you already know what money is. There " ..
                       "are four denominations of coins:\n")
@@ -389,7 +329,7 @@ local function topic_quest()
             ib:AddMsg("\n|(2)| a ~silver~ coin. You can probably pick up a "..
                       "beginner's sword for a couple of these. But if you " ..
                       "hang on to them until you have ~100~, that's worth:\n")
-            ib:AddMsg("\n|(3)| a ~gold~ coin which just happens to be the " ..
+            ib:AddMsg("\n|(3)| a ~gold~ coin which just happens to bbe the " ..
                       "monthly rent on my larder. But I assume you won't " ..
                       "be renting a larder, so with the saving after " ..
                       "~1000~ months you'll have the equivalent of:\n")
@@ -510,6 +450,8 @@ local function topic_questAccept()
                        "in one of the chests down there.\n")
             ib:AddDesc("\nLook out for mouse traps!")
             qb:RegisterQuest(2, npc, ib)
+            qb:AddQuestItem(2, 1, "quest_object", "bread02.101", "Fanrir's lunch")
+            give_key()
         ---------
         -- "Mouse Hunt"
         ---------
@@ -539,6 +481,9 @@ local function topic_questAccept()
             ib:AddDesc("\nBring back two mouse tails to prove your valour.")
             ib:SetCoins(10, 0, 0, 0)
             qb:RegisterQuest(3, npc, ib)
+            local target = qb:AddQuestTarget(3, 2, 2, "mouse", "Mouse")
+            target:AddQuestItem(2, "quest_object", "tail_rat.101", "Mouse tail")
+            require("/scripts/first_weapon")
         end
     end
 end
@@ -667,6 +612,13 @@ local function topic_questComplete()
             ib:AddIcon("Fanrir's sandals", "sandals.101",
                        "|[Fanrir's sandals are now in your inventory]|")
             qb:Finish(1, "Fanrir's sandals")
+            local sandals = player:CreateObjectInsideEx("sandals", game.IDENTIFIED)
+            assert(sandals, "Could not create sandals!")
+            sandals.name = "Fanrir's sandals"
+            sandals.f_is_named = 1
+            if not player:GetEquipment(game.EQUIP_BOOTS) then
+                player:Apply(sandals, game.APPLY_ALWAYS)
+            end
         ---------
         -- "Find Fanrir's Lunch"
         ---------
@@ -677,15 +629,29 @@ local function topic_questComplete()
                        "|** Fanrir offers you some of his lunch as a " ..
                        "reward **|", 4)
             qb:Finish(2, "part of Fanrir's lunch")
+            local bread = player:CreateObjectInsideEx("bread1", game.IDENTIFIED, 4)
+            assert(bread, "Could not create bread!")
         ---------
         -- "Mouse Hunt"
         ---------
         elseif questnr == 3 then
             ib:Sound(true)
             ib:SetMsg("Many thanks! That should slow them down a bit.\n")
-            ib:AddMsg("\nWell, that deserves a reward. Here you go.")
+            ib:AddMsg("\nWell, that deserves a reward. Here you go. And I think " ..
+                "you also deserve this ring. It has a ^level request^ of level 5," ..
+                "which you can see by highlighting it in your inventory. " ..
+                "This means you will have to be level 5 before you can use that " ..
+                "ring, mind you.")
             ib:SetCoins(10, 0, 0, 0)
+            ib:AddIcon("Fanrir's Ring", "ring_tin.101", "Fanrir has also given you a ring", 1)
             qb:Finish(3, "10 copper coins")
+            player:AddMoney(10, 0, 0, 0)
+            local ring = player:CreateObjectInsideEx("ring_generic", game.IDENTIFIED)
+            assert(ring, "Could not create ring!")
+            ring.name = "Fanrir's Ring"
+            ring.damage = 3
+            ring.item_level = 5
+            ring:MakeEgo(game.EGOITEM_MODE_UNBOUND)
         end
 
         if questnr ~= 0 then
