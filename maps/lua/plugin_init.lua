@@ -112,15 +112,15 @@ debug = {
             local key, val, typ
             local n = 0
             repeat
-                if string.sub(v.key, -1) == "#" then
+                if string.sub(v["key"], -1) == "#" then
                     n = n + 1
-                    key = string.sub(v.key, string.len(v.key) - 1)..n
+                    key = string.sub(v["key"], 1, string.len(v["key"]) - 1)..n
                     if event[key] == nil then
-                        v.key = string.sub(v.key, string.len(v.key) - 1).."s"
+                        v["key"] = string.sub(v["key"], 1, string.len(v["key"]) - 1).."s"
                         break
                     end
                 else
-                    key = v.key
+                    key = v["key"]
                 end
                 val = event[key]
                 typ = type(val)
@@ -134,12 +134,13 @@ debug = {
                         reporter = val
                     end
                 end
-                if v.val ~= nil then
-                    v.val = v.val..", "
+                if n >= 2 then
+                    v["val"] = v["val"]..", "..tostring(val)
+                else
+                    v["val"] = tostring(val)
                 end
-                v.val = tostring(val)
             until n == 0
-            v.typ = typ
+            v["typ"] = typ
         end
         return ev, reporter
     end,
@@ -219,7 +220,7 @@ function _error(prefix)
     -------------------
     local ev, reporter = debug.processevent()
     for i, v in ipairs(ev) do 
-        message = message..v.key.." = "..v.val.." ("..v.typ..")\n"
+        message = message..v["key"].." = "..v["val"].." ("..v["typ"]..")\n"
     end
 
     -------------------
