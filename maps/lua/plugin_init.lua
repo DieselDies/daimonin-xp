@@ -97,33 +97,33 @@ debug = {
     -- processevent() returns a table which is the event table but usefully
     -- stringified and numerically indexed. This makes it ideal for printing
     -- out via a run through with ipairs(). A second return is either a
-    -- GameObject if such was found in the event table, or nil.
-    ["processevent"] = function()
+    -- GameObject if such was found in the event table, or nil. NOTE: I say
+    -- event table but it is not a standard table and can be difficult to work
+    -- with. The calling function must pass event as arg #1 and should
+    -- encapsulate this call in pcall().
+    ["processevent"] = function(E)
         local ev = {
-            [1] = { ["key"] = "me" },
-            [2] = { ["key"] = "activator" },
-            [3] = { ["key"] = "other" },
-            [4] = { ["key"] = "message" },
-            [5] = { ["key"] = "options" },
-            [6] = { ["key"] = "parameter#" },
-            [7] = { ["key"] = "returnvalue" } }
+            [1] = { ["key"] = "me0" },
+            [2] = { ["key"] = "activator0" },
+            [3] = { ["key"] = "other0" },
+            [4] = { ["key"] = "message0" },
+            [5] = { ["key"] = "options0" },
+            [6] = { ["key"] = "parameter4" },
+            [7] = { ["key"] = "returnvalue0" } }
         local reporter = nil
         for i, v in ipairs(ev) do 
-            local key, val, typ
+            local c1, c2 = string.match(v["key"], "(%l+)(%d+)")
+            local max = tonumber(c2)
             local n = 0
             repeat
-                if string.sub(v["key"], -1) == "#" then
+                local val
+                if max == 0 then
+                    val = E[c1]
+                elseif n < max then
                     n = n + 1
-                    key = string.sub(v["key"], 1, string.len(v["key"]) - 1)..n
-                    if event[key] == nil then
-                        v["key"] = string.sub(v["key"], 1, string.len(v["key"]) - 1).."s"
-                        break
-                    end
-                else
-                    key = v["key"]
+                    val = E[c1..n]
                 end
-                val = event[key]
-                typ = type(val)
+                local typ = type(val)
                 if typ == "string" then
                     val = string.format("%q", val)
                 elseif typ == "GameObject" or
@@ -134,13 +134,21 @@ debug = {
                         reporter = val
                     end
                 end
-                if n >= 2 then
-                    v["val"] = v["val"]..", "..tostring(val)
-                else
+                if n == 0 then
+                    v["key"] = c1
                     v["val"] = tostring(val)
+                else
+                    if n == max then
+                        v["key"] = c1.."s"
+                    end
+                    if n >= 2 then
+                        v["val"] = v["val"]..", "..tostring(val)
+                    else
+                        v["val"] = tostring(val)
+                    end
                 end
-            until n == 0
-            v["typ"] = typ
+                v["typ"] = typ
+            until n == max
         end
         return ev, reporter
     end,
@@ -218,9 +226,13 @@ function _error(prefix)
     -- our reporter. It does not matter who or what it is, any GameObject will
     -- do.
     -------------------
-    local ev, reporter = debug.processevent()
-    for i, v in ipairs(ev) do 
-        message = message..v["key"].." = "..v["val"].." ("..v["typ"]..")\n"
+    local ok, special, reporter = pcall(debug.processevent, event)
+    if ok == false then
+        message = message..special.."\n"
+    else
+        for _, v in ipairs(special) do
+            message = message..v["key"].." = "..v["val"].." ("..v["typ"]..")\n"
+        end
     end
 
     -------------------
