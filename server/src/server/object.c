@@ -2219,7 +2219,14 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 
         if (bounty)
         {
-            pl = CONTR(bounty);
+            if (bounty->type == PLAYER)
+            {
+                pl = CONTR(bounty);
+            }
+            else
+            {
+                bounty = NULL;
+            }
         }
 
         loot = (!QUERY_FLAG(victim, FLAG_NO_DROP)) ? 1 : 0;
