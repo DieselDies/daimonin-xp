@@ -1,28 +1,3 @@
-require("topic_list")
-require("interface_builder")
-
-local pl = event.activator
-local me = event.me
-local msg = string.lower(event.message)
-
-local ib = InterfaceBuilder()
-ib:SetHeader(me, me.name .. " the smith")
-
-function repairCost(item)
-    local cost = 5 + item:GetRepairCost()
-    return cost
-end
-
-function topicDefault()
-    ib:SetTitle("The Smithy")
-    ib:SetMsg("Hello! I am " .. me.name .. ", the smith.\n")
-    ib:AddMsg("i can repair or identify your equipment.\n\n")
-    ib:AddMsg("What would you like to do?")
-    ib:AddLink("Repair my Equipment", "repair")
-    ib:AddLink("Identify Items", "identify")
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
-end
-
 local function getItemsToRepair()
     local items = {}
     local item = nil
@@ -38,11 +13,23 @@ local function getItemsToRepair()
     return items
 end
 
-function topicRepair()
+local function repairCost(item)
+    local cost = 5 + item:GetRepairCost()
+    return cost
+end
+
+function topicSmithDefault()
+    ib:AddMsg("i can repair or identify your equipment.\n\n")
+    ib:AddMsg("What would you like to do?")
+    ib:AddLink("Repair my Equipment", "repair")
+    ib:AddLink("Identify Items", "identify")
+end
+
+function topicSmithRepair()
     local flag = false
     ib:SetTitle("Repair my Equipment")
     ib:SetMsg("Let me check your equipment...\nPerhaps an item needs a fix.\nI will tell you how much each will cost.")
-    tmp = pl:FindMarkedObject()
+    local tmp = pl:FindMarkedObject()
     if tmp ~= nil and tmp.item_quality > 0 and tmp.item_condition < tmp.item_quality then
         local linkstring = "~*M*~ " .. tmp:GetName()
 
@@ -79,12 +66,12 @@ function topicRepair()
         ib:AddLink("Repair all my equipment", "itemfix all")
     end
     ib:SetButton("Back", "hi") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-function topicItemFix(what)
+function topicSmithItemFix(what)
     local num = tonumber(what)
     local items = {}
+    local tmp
 
     if what=="-1" then 
         tmp = pl:FindMarkedObject()
@@ -109,10 +96,8 @@ function topicItemFix(what)
 
         ib:SetAccept("Repair", "fix all")
         ib:SetDecline(nil, "repair")
-
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     elseif tmp == nil then
-        topicRepair()
+        topicSmithRepair()
     else
         ib:SetTitle("Repairing")
         if tmp.item_quality > 0 and tmp.item_condition < tmp.item_quality then
@@ -136,13 +121,13 @@ function topicItemFix(what)
             ib:SetMsg("The item doesn't need any repair.")
             ib:SetButton("Back", "repair") 
         end
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     end
 end
 
-function topicFix(what)
+function topicSmithFix(what)
     local num = tonumber(what)
     local items = {}
+    local tmp
 
     if what == "-1" then 
         tmp = pl:FindMarkedObject()
@@ -150,7 +135,7 @@ function topicFix(what)
         items = getItemsToRepair()
     else
         if num == nil then
-            topicRepair()
+            topicSmithRepair()
             return
         end
 
@@ -177,19 +162,13 @@ function topicFix(what)
         else
             ib:SetMsg("\n\nYou don't have enough money! Maybe I could ^repair^ only a few of your items for a little less?")
         end
-
         ib:SetButton("Back", "hello") 
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     elseif what == "all" then
         ib:SetMsg("\n\nYou don't have any items in need of repair.")
-
         ib:SetButton("Back", "hello") 
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     elseif tmp == nil then
         ib:SetMsg("Hm, where is the item??")
-
         ib:SetButton("Back", "repair") 
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     else
         if tmp.item_quality > 0 and tmp.item_condition < tmp.item_quality then
             local qua = tmp.item_quality
@@ -218,17 +197,15 @@ function topicFix(what)
         ib:AddIcon(icontitle, tmp:GetFace(), 'Condition: ~'.. tmp.item_condition .. '~    Quality: ~' .. tmp.item_quality .. '~')
 
         ib:SetButton("Back", "repair") 
-        pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     end
-
 end
 
-function topicIdentify()
+function topicSmithIdentify()
     ib:SetTitle("Item Identification")
     ib:SetMsg("Lets see what i can do for you.\nI can ~identify~ a single item or all.\nI can ~detect magic~ or ~detect curse~.\nRember you must mark the single item first.\n\n")
     ib:AddMsg(".You have " .. pl:ShowCost(pl:GetMoney(), game.COSTSTRING_SHORT) .. ".\n\n") 
     ib:AddMsg("What would you like to do?\n")
-    tmp = pl:FindMarkedObject()
+    local tmp = pl:FindMarkedObject()
     if tmp ~= nil then
         if tmp.f_identified ~= true then
             local linkstring = "~*M*~ Identify " .. tmp:GetName()
@@ -246,10 +223,9 @@ function topicIdentify()
     ib:AddLink("Detect magic for 50c", "detect magic")
     ib:AddLink("Detect curse for 50c", "detect curse")
     ib:SetButton("Back", "hi") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-function topicDetect(what)
+function topicSmithDetect(what)
     ib:SetTitle("It will cost you")
     if what=="magic" then
         ib:SetMsg("I can cast ~Detect Magic~ for 50c")
@@ -263,10 +239,10 @@ function topicDetect(what)
     ib:AddMsg(" coins.\n\nYou have " .. pl:ShowCost(pl:GetMoney(), game.COSTSTRING_SHORT) .. ".\n\nYou want me to do it now?")
     ib:SetAccept(nil, "cast " .. what) 
     ib:SetDecline(nil, "identify") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-function topicCast(what)
+function topicSmithCast(what)
+    local sum, spell, mark
     if what == "magic" then
         sum = 50
         spell = "detect magic"
@@ -279,7 +255,7 @@ function topicCast(what)
         sum = 150
         mark = pl:FindMarkedObject(); 
         if mark == nil then
-            topicIdentify()
+            topicSmithIdentify()
             return
         end
     end
@@ -297,16 +273,14 @@ function topicCast(what)
         ib:SetMsg("You don't have enough money!")
     end
     ib:SetButton("Back", "identify") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-tl = TopicList()
-tl:AddGreeting(nil, topicDefault)
-tl:SetDefault(topicDefault)
-tl:AddTopics("detect (.*)", topicDetect) 
-tl:AddTopics("cast (.*)", topicCast) 
-tl:AddTopics("repair", topicRepair) 
-tl:AddTopics("itemfix (.*)", topicItemFix) 
-tl:AddTopics("fix (.*)", topicFix)
-tl:AddTopics("identify", topicIdentify) 
-tl:CheckMessage(event)
+function SmithAddTopics(tl)
+    tl:AddTopics("detect (.*)", topicSmithDetect) 
+    tl:AddTopics("cast (.*)", topicSmithCast) 
+    tl:AddTopics("repair", topicSmithRepair) 
+    tl:AddTopics("itemfix (.*)", topicSmithItemFix) 
+    tl:AddTopics("fix (.*)", topicSmithFix)
+    tl:AddTopics("identify", topicSmithIdentify) 
+    return tl
+end
