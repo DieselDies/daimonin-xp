@@ -58,6 +58,8 @@ static void describe_terrain(const object_t *const op, char *const retbuf)
 
 static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask)
 {
+    sint32 ok = 0;
+
     if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
     {
         return NULL;
@@ -75,45 +77,109 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
         return NULL;
     }
 
-    if ((!(mask & THING_DECLARE_BIT_REMOVE) ||
+    /* what is declared according to mask. This is a bit verbose because
+     * REMOVE/BECOME/DETECT are inclusive, in that order. 
+     *
+     * Also, we avoid false positive/redundant declares by querying relevant
+     * flags and setting ok, then returning whatt/NULL accordingly. */
+    if ((mask & THING_DECLARE_BIT_REMOVE))
+    {
+        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (QUERY_FLAG(what, FLAG_IS_MAGICAL))
+            {
+                ok = 1;
+                CLEAR_FLAG(what, FLAG_IS_MAGICAL);
+                CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL);
+            }
+        }
 
-         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
-           (!CLEAR_FLAG(what, FLAG_IS_MAGICAL) &&
-            !CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL))) &&
+        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (QUERY_FLAG(what, FLAG_CURSED) ||
+                QUERY_FLAG(what, FLAG_DAMNED))
+            {
+                ok = 1;
+                CLEAR_FLAG(what, FLAG_CURSED);
+                CLEAR_FLAG(what, FLAG_DAMNED);
+                CLEAR_FLAG(what, FLAG_KNOWN_CURSED);
+            }
+        }
 
-          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
-           (!CLEAR_FLAG(what, FLAG_CURSED) &&
-            !CLEAR_FLAG(what, FLAG_DAMNED) &&
-            !CLEAR_FLAG(what, FLAG_KNOWN_CURSED))) &&
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
+	{
+            if (QUERY_FLAG(what, FLAG_IDENTIFIED))
+            {
+                ok = 1;
+                CLEAR_FLAG(what, FLAG_IDENTIFIED);
+            }
+        }
+    }
 
-          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
-           !CLEAR_FLAG(what, FLAG_IDENTIFIED)))) &&
+    if ((mask & THING_DECLARE_BIT_BECOME))
+    {
+        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (!QUERY_FLAG(what, FLAG_IS_MAGICAL))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_IS_MAGICAL);
+            }
+        }
 
-        (!(mask & THING_DECLARE_BIT_BECOME) ||
+        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (!QUERY_FLAG(what, FLAG_CURSED) &&
+                !QUERY_FLAG(what, FLAG_DAMNED))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_CURSED);
+                SET_FLAG(what, FLAG_DAMNED);
+            }
+        }
 
-         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
-           SET_FLAG(what, FLAG_IS_MAGICAL)) &&
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
+	{
+            if (!QUERY_FLAG(what, FLAG_IDENTIFIED))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_IDENTIFIED);
+            }
+        }
+    }
 
-          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
-           (SET_FLAG(what, FLAG_CURSED) &&
-            SET_FLAG(what, FLAG_DAMNED))) &&
+    if ((mask & THING_DECLARE_BIT_DETECT))
+    {
+        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (QUERY_FLAG(what, FLAG_IS_MAGICAL))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_KNOWN_MAGICAL);
+            }
+        }
 
-          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
-           SET_FLAG(what, FLAG_IDENTIFIED)))) &&
+        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        {
+            if (QUERY_FLAG(what, FLAG_CURSED) ||
+                QUERY_FLAG(what, FLAG_DAMNED))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_KNOWN_CURSED);
+            }
+        }
 
-        (!(mask & THING_DECLARE_BIT_DETECT) ||
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
+	{
+            if (!QUERY_FLAG(what, FLAG_IDENTIFIED))
+            {
+                ok = 1;
+                SET_FLAG(what, FLAG_IDENTIFIED);
+            }
+        }
+    }
 
-         ((!(mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) ||
-           SET_OR_CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL,
-               QUERY_FLAG(what, FLAG_IS_MAGICAL)) <= 1) &&
-
-          (!(mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) ||
-           SET_OR_CLEAR_FLAG(what, FLAG_KNOWN_CURSED,
-               (QUERY_FLAG(what, FLAG_CURSED) ||
-                QUERY_FLAG(what, FLAG_DAMNED))) <= 1) &&
-
-          (!(mask & THING_DECLARE_BIT_IDENTIFIED) ||
-           SET_FLAG(what, FLAG_IDENTIFIED)))))
+    if (ok != 0)
     {
         return what;
     }
