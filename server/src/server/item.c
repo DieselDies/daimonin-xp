@@ -1341,7 +1341,7 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
         level <= 0)
     {
         LOG(llevBug, "BUG:: thing_declare(): Sanity!\n");
-        return 0;
+        return -1;
     }
 
     /* No where and no what. Declare all things on same msp as e. */

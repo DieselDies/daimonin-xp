@@ -3775,9 +3775,13 @@ static int GameObject_IdentifyItem(lua_State *L)
     else
         luaL_error(L, "Mode must be IDENTIFY_NORMAL, IDENTIFY_ALL or IDENTIFY_MARKED");
 
-    (void)hooks->thing_declare(WHO, where->data.object,
+    if (hooks->thing_declare(WHO, where->data.object,
         (what) ? what->data.object : NULL, WHO->level,
-        THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED);
+        THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED) < 0)
+    {
+        return luaL_error(L, "object:identifyItem() failed sanity test!");
+    }
+
     return 0;
 }
 
