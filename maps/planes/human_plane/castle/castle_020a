@@ -3056,7 +3056,6 @@ y 20
 arch smith
 name Gofannon
 type 83
-title the Smith
 face weapon_smith.141
 animation weapon_smith
 level 12

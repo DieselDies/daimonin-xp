@@ -1329,15 +1329,13 @@ y 15
 arch smith
 name Lathair
 type 83
-title (Smith)
-animation weapon_smith
-level 30
+animatioevel 30
 direction 3
 face weapon_smith.141
 arch event_obj
 name Lua
 subtype 13
-race /scripts/smith.lua
+race lathair.lua
 end
 end
 end
