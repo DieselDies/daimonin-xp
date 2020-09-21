@@ -3760,20 +3760,7 @@ static int GameObject_IdentifyItem(lua_State *L)
     lua_object *what = NULL;
     int         mode;
 
-    get_lua_args(L, "OO?Oi", &self, &where, &what, &mode);
-
-    if (mode == 2)
-    {
-        if (!what)
-            luaL_error(L, "Parameter 2 must be a GameObject for mode IDENTIFY_MARKED");
-    }
-    else if (mode == 0 || mode == 1)
-    {
-        if (what)
-            luaL_error(L, "Parameter 2 must be nil for modes IDENTIFY_NORMAL and IDENTIFY_ALL");
-    }
-    else
-        luaL_error(L, "Mode must be IDENTIFY_NORMAL, IDENTIFY_ALL or IDENTIFY_MARKED");
+    get_lua_args(L, "OO|Oi", &self, &where, &what, &mode);
 
     if (hooks->thing_declare(WHO, where->data.object,
         (what) ? what->data.object : NULL, WHO->level,
