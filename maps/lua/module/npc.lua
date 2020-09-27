@@ -506,10 +506,9 @@ function m.topic.QuestComplete(reward)
                     if type(extend) == "function" then
                         extend(reward)
                     end
-                end
-                if type(r) == "string" then
+                elseif type(r) == "string" then
                     qb:Finish(qnr, r)
-                else
+                elseif r ~= false then
                     qb:Finish(qnr, nil)
                 end
             end
