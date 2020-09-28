@@ -1402,8 +1402,8 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
     if (!OBJECT_INPLAY(who) ||
         (OBJECT_INPLAY(where) &&
          OBJECT_INPLAY(what) &&
-         (what != where ||
-          what->env != where)) ||
+         where != what &&
+         where != what->env) ||
         level <= 0)
     {
         LOG(llevBug, "BUG:: thing_declare(): Sanity!\n");
