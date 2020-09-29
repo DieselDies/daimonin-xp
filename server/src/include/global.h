@@ -1190,7 +1190,7 @@ int   command_egobind(object_t *op, char *params);
 #define THING_DECLARE_BIT_DAMNED     (1 << 6)
 #define THING_DECLARE_BIT_IDENTIFIED (1 << 7)
 
-extern sint32    thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask);
+extern sint32    thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask, objectlink_t **list);
 extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof);
 extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
 extern char     *describe_resistance(const object_t *const op, int newline);

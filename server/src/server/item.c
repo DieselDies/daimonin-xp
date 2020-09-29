@@ -29,7 +29,7 @@
 
 #include "global.h"
 
-static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask);
+static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list);
 static object_t *ThingCanReach(object_t *who, object_t *what);
 static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof);
 static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to);
@@ -56,7 +56,7 @@ static void describe_terrain(const object_t *const op, char *const retbuf)
         strcat(retbuf, "(fire breathing)");
 }
 
-static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask)
+static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list)
 {
     sint32 ok = 0;
 
@@ -181,6 +181,15 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
 
     if (ok != 0)
     {
+        objectlink_t *link = objectlink_get(OBJLNK_FLAG_OB);
+
+        link->objlink.ob = what;
+        (void)objectlink_link(&list, NULL, NULL, list, link); // FIFO
+#ifndef USE_OLD_UPDATE
+        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+#else
+        esrv_update_item(UPD_FLAGS, what);
+#endif
         return what;
     }
 
@@ -1394,7 +1403,7 @@ char * describe_item(const object_t *const op)
  *
  * The return is the number of actual declares. */
 /* TODO: Write proper docs. */
-sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask)
+sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask, objectlink_t **list)
 {
     sint32 nrof = 0;
 
@@ -1404,7 +1413,8 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
          OBJECT_INPLAY(what) &&
          where != what &&
          where != what->env) ||
-        level <= 0)
+        level <= 0 ||
+        !list)
     {
         LOG(llevBug, "BUG:: thing_declare(): Sanity!\n");
         return -1;
@@ -1429,7 +1439,7 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
                 continue;
             }
 
-            if (ThingDeclare(ownr, this, level, mask))
+            if (ThingDeclare(ownr, this, level, mask, *list))
             {
                 nrof++;
             }
@@ -1456,7 +1466,7 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
                 continue;
             }
 
-            if (ThingDeclare(ownr, this, level, mask))
+            if (ThingDeclare(ownr, this, level, mask, *list))
             {
                 nrof++;
             }
@@ -1471,7 +1481,7 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
         object_t *ownr = (OBJECT_VALID(wh->owner, wh->owner_count))
             ? get_owner(wh) : wh;
 
-        if (ThingDeclare(ownr, what, level, mask))
+        if (ThingDeclare(ownr, what, level, mask, *list))
         {
             nrof++;
         }

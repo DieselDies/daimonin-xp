@@ -381,7 +381,7 @@ struct plugin_hooklist
     char *(*strdup_local)(const char *);
     sint32 (*sum_weight)(object_t *);
     /* T */
-    sint32 (*thing_declare)(object_t *, object_t *, object_t *, sint32, uint32);
+    sint32 (*thing_declare)(object_t *, object_t *, object_t *, sint32, uint32, objectlink_t **);
     object_t *(*thing_drop_to_floor)(object_t *, object_t *, uint32);
     object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32);
     void (*turn_off_light)(object_t *);

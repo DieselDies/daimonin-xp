@@ -474,16 +474,18 @@ void do_forget_spell(object_t *op, int spell)
 
 int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, SpellTypeFrom item, char *stringarg)
 {
-    spell          *s;
-    const char     *godname = NULL;
-    object_t         *target = NULL,
-                   *cast_op,
-                   *guild;
-    int             success = 0,
-                    duration,
-                    points_used = 0;
-    rv_t       rv;
-    player_t         *pl = NULL;
+    spell        *s;
+    const char   *godname = NULL;
+    object_t     *target = NULL,
+                 *cast_op,
+                 *guild;
+    int           success = 0,
+                  duration,
+                  points_used = 0;
+    rv_t          rv;
+    player_t     *pl = NULL;
+    uint32        mask;
+    objectlink_t *list = NULL;
 
     if (!(s = find_spell(type)))
     {
@@ -743,12 +745,14 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         case SP_REMOVE_PARALYZE:
         case SP_REMOVE_CONFUSED:
         case SP_REMOVE_BLIND:
-          success = cast_heal(op, casting_level(caster, type), target, type);
-          break;
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = cast_heal(op, casting_level(caster, type), target, type);
+        break;
 
         case SP_STRENGTH:
-          success = cast_change_attr(op, caster, target, dir, type);
-          break;
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = cast_change_attr(op, caster, target, dir, type);
+        break;
 
         case SP_DETECT_MAGIC:
         case SP_DETECT_CURSE:
@@ -770,66 +774,91 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
             }
         }
 
-        (void)sparkly_create(spellarch[type], target, -1, 0, 0);
-        switch (type)
+        if (type == SP_DETECT_MAGIC)
         {
-            case SP_DETECT_MAGIC:
-            success = thing_declare(op, target, NULL, casting_level(caster, type),
-                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_MAGICAL);
-            break;
-
-            case SP_DETECT_CURSE:
-            success = thing_declare(op, target, NULL, casting_level(caster, type),
-                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_CURSED |
-                THING_DECLARE_BIT_DAMNED);
-            break;
-
-            case SP_IDENTIFY:
-            success = thing_declare(op, target, NULL, casting_level(caster, type),
-                THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED);
-            break;
-
-            case SP_REMOVE_CURSE:
-            success = thing_declare(op, target, NULL, casting_level(caster, type),
-                THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED);
-            break;
-
-            case SP_REMOVE_DAMNATION:
-            success = thing_declare(op, target, NULL, casting_level(caster, type),
-                THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
-                THING_DECLARE_BIT_DAMNED);
+            mask = THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_MAGICAL;
+        }
+        else if (type == SP_DETECT_CURSE)
+        {
+            mask = THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_CURSED |
+                THING_DECLARE_BIT_DAMNED;
+        }
+        else if (type == SP_IDENTIFY)
+        {
+            mask = THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED;
+        }
+        else if (type == SP_REMOVE_CURSE)
+        {
+            mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED;
+        }
+        else // if (type == SP_REMOVE_DAMNATION)
+        {
+            mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
+                THING_DECLARE_BIT_DAMNED;
         }
 
+        (void)sparkly_create(spellarch[type], target, -1, 0, 0);
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = thing_declare(op, target, NULL, casting_level(caster, type), mask, &list);
+
+        if (target != op &&
+            op->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, op, "The magic affected ~%d~ items.",
+                success);
+        }
+
+        while (list)
+        {
+            objectlink_t *link = list;
+
+            if (target->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, target, "The magic affected %s.",
+                    query_name(link->objlink.ob, target, ARTICLE_POSSESSIVE, 0));
+            }
+
+            objectlink_unlink(&list, NULL, link);
+
+            if (list->next == NULL)
+            {
+                list = NULL;
+            }	
+
+            return_poolchunk(link, pool_objectlink);
+        }
         break;
 
           /* spells after this use direction and not a target */
         case SP_ICESTORM:
         case SP_FIRESTORM:
-          duration = spells[type].bdur;  /*  get the base duration */
-          success = cast_cone(op, caster, dir, duration, type, spellarch[type], casting_level(caster, type), !ability);
-          break;
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        duration = spells[type].bdur;  /*  get the base duration */
+        success = cast_cone(op, caster, dir, duration, type, spellarch[type], casting_level(caster, type), !ability);
+        break;
 
         case SP_BULLET:
         case SP_CAUSE_LIGHT:
         case SP_PROBE:
-          duration = spells[type].bdur;  /*  get the base duration */
-          success = fire_arch(op, caster,op->x, op->y, dir, spellarch[type], type, casting_level(caster, type), 1);
-          break;
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = fire_arch(op, caster,op->x, op->y, dir, spellarch[type], type, casting_level(caster, type), 1);
+        break;
 
         case SP_FROSTBOLT:
         case SP_FIREBOLT:
         case SP_S_LIGHTNING:
-            success = fire_bolt(op,caster,dir,type,!ability);
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = fire_bolt(op,caster,dir,type,!ability);
         break;
 
         case SP_HALLOWED_GROUND:
-            success = cast_hallowed_ground(op, casting_level(caster, type), type);
-            break;
-        default:
-          LOG(llevBug, "BUG: cast_spell() has invalid spell nr. %d\n", type);
-    } /* end of switch */
+        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        success = cast_hallowed_ground(op, casting_level(caster, type), type);
+        break;
 
-    play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+        default:
+        LOG(llevBug, "BUG: cast_spell() has invalid spell nr. %d\n", type);
+    } /* end of switch */
 
     if (item == spellNPC)
         return success;

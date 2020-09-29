@@ -3750,26 +3750,53 @@ static int GameObject_Move(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_IdentifyItem                                          */
-/* Lua    : object:IdentifyItem(target, marked, mode)                        */
 /* Info   : deprecated                                                       */
 /*****************************************************************************/
 static int GameObject_IdentifyItem(lua_State *L)
 {
-    lua_object *self;
-    lua_object *where;
-    lua_object *what = NULL;
-    int         mode;
+    lua_object   *self;
+    lua_object   *where;
+    lua_object   *what = NULL;
+    int           mode;
+    sint32        nrof;
+    objectlink_t *list = NULL;
 
     get_lua_args(L, "OO|Oi", &self, &where, &what, &mode);
-
-    if (hooks->thing_declare(WHO, where->data.object,
+    nrof = hooks->thing_declare(WHO, where->data.object,
         (what) ? what->data.object : NULL, WHO->level,
-        THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED) < 0)
+        THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED, &list);
+
+    if (nrof < 0)
     {
         return luaL_error(L, "object:identifyItem() failed sanity test!");
     }
+    else if (nrof > 0)
+    {
+        sint32 i = 0;
 
-    return 0;
+        lua_newtable(L);
+
+        while (list)
+        {
+            objectlink_t *link = list;
+
+            push_object(L, &GameObject, link->objlink.ob);
+            lua_rawseti(L, -2, ++i);
+            objectlink_unlink(&list, NULL, link);
+
+            if (list->next == NULL)
+            {
+                list = NULL;
+            }	
+
+            return_poolchunk(link, pool_objectlink);
+        }
+
+        return 1;
+    }
+
+    lua_pushnil(L);
+    return 1;
 }
 
 /*****************************************************************************/
