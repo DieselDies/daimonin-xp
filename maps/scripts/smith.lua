@@ -260,17 +260,24 @@ function topicSmithCast(what)
         end
     end
     ib:SetTitle("Identification...")
-    if player:PayAmount(sum) == 1 then
-        if sum == 500 then
-            npc:IdentifyItem(player, nil, game.IDENTIFY_ALL); 
-        elseif sum == 150 then
-            npc:IdentifyItem(player, o, game.IDENTIFY_MARKED)
-        else
-            npc:CastSpell(player, game:GetSpellNr(spell), 1, 0, "")
-        end
-        ib:SetMsg("|**" .. npc.name .. " takes your money **|\n\ndone!")
-    else
+    if player:PayAmount(sum) == 0 then
         ib:SetMsg("You don't have enough money!")
+    else
+        ib:SetMsg("|**" .. npc.name .. " takes your money **|\n\n")
+        if sum == 50 then
+            npc:CastSpell(player, game:GetSpellNr(spell), 1, 0, "")
+            ib:AddMsg("Done!")
+        else
+            local list = npc:IdentifyItem(player, o)
+            if list == nil then
+                ib:AddMsg("I could not identify anything!")
+            else
+                for _, v in ipairs(list) do
+                    player:Write(v:GetName().." has been identified!")
+                end
+                ib:AddMsg("Done!")
+            end
+        end
     end
     ib:SetButton("Back", "identify") 
 end
