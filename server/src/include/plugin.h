@@ -348,6 +348,7 @@ struct plugin_hooklist
     char *(*normalize_path)(const char *, const char *, char *);
     char *(*normalize_path_direct)(const char *, const char *, char *);
     /* O */
+    objectlink_t *(*objectlink_delink)(objectlink_t **, objectlink_t **, objectlink_t *);
     map_t *(*out_of_map)(map_t *, sint16 *, sint16 *);
     /* P */
     void (*play_sound_map)(msp_t *, int, int);

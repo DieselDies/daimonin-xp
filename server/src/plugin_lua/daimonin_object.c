@@ -3782,14 +3782,7 @@ static int GameObject_IdentifyItem(lua_State *L)
 
             push_object(L, &GameObject, link->objlink.ob);
             lua_rawseti(L, -2, ++i);
-            objectlink_unlink(&list, NULL, link);
-
-            if (list->next == NULL)
-            {
-                list = NULL;
-            }	
-
-            return_poolchunk(link, pool_objectlink);
+            hooks->objectlink_delink(&list, NULL, link);
         }
 
         return 1;

@@ -818,14 +818,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
                     query_name(link->objlink.ob, target, ARTICLE_POSSESSIVE, 0));
             }
 
-            objectlink_unlink(&list, NULL, link);
-
-            if (list->next == NULL)
-            {
-                list = NULL;
-            }	
-
-            return_poolchunk(link, pool_objectlink);
+            objectlink_delink(&list, NULL, link);
         }
         break;
 

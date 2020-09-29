@@ -133,6 +133,7 @@ struct plugin_hooklist  hooklist    =
     normalize_path,
     normalize_path_direct,
     /* O */
+    objectlink_delink,
     out_of_map,
     /* P */
     play_sound_map,

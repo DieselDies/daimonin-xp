@@ -90,5 +90,6 @@ extern objectlink_t *objectlink_get(int id);
 extern void          objectlink_free(objectlink_t *ol);
 extern objectlink_t *objectlink_link(objectlink_t **startptr, objectlink_t **endptr, objectlink_t *afterptr, objectlink_t *beforeptr, objectlink_t *objptr);
 extern objectlink_t *objectlink_unlink(objectlink_t **startptr, objectlink_t **endptr, objectlink_t *objptr);
+extern objectlink_t *objectlink_delink(objectlink_t **startptr, objectlink_t **endptr, objectlink_t *objptr);
 
 #endif /* ifndef __LINKS_H */
