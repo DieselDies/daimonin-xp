@@ -162,12 +162,6 @@ objectlink_t *objectlink_unlink(objectlink_t **startptr, objectlink_t **endptr, 
 objectlink_t *objectlink_delink(objectlink_t **startptr, objectlink_t **endptr, objectlink_t *objptr)
 {
     objectlink_unlink(startptr, endptr, objptr);
-
-    if (*startptr->next == NULL)
-    {
-        *startptr = NULL;
-    }
-
     return_poolchunk(objptr, pool_objectlink);
     return *startptr;
 }
