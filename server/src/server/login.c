@@ -729,27 +729,6 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     send_skilllist_cmd(pl, -1, SPLIST_MODE_ADD);
     LOS_SET_TARGET(pl, op, LOS_TARGET_SELF, 0);
 
-    /* we do the login script BEFORE we go to the map */
-#ifdef PLUGINS
-    if(pl->state & ST_BORN)
-    {
-        /* GROS : Here we handle the BORN global event */
-        evtid = EVENT_BORN;
-        CFP.Value[0] = (void *) (&evtid);
-        CFP.Value[1] = (void *) (op);
-        CFP.Value[12] = NULL;
-        GlobalEvent(&CFP);
-    }
-
-    /* GROS : Here we handle the LOGIN global event */
-    evtid = EVENT_LOGIN;
-    CFP.Value[0] = (void *) (&evtid);
-    CFP.Value[1] = (void *) (pl);
-    CFP.Value[2] = (void *) (pl->socket.ip_host);
-    CFP.Value[12] = NULL;
-    GlobalEvent(&CFP);
-#endif
-
     /* If pl is new, announce the newpl login to all players else if the pl has not requested privacy, announce the login to all players. */
     if (!pl->privacy)
     {
