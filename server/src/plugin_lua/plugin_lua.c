@@ -689,10 +689,10 @@ MODULEAPI int HandleEvent(CFParm *PParm)
     int                 ret, res;
 
     /* Depending on PLUGIN_LLEV (global.h), log a line of script status info,
-     * EXCEPT WHEN event_obj->magic != 0 (by default it is 0). */
+     * EXCEPT WHEN event_obj->magic >= 2 (by default it is 0). */
 #if PLUGIN_LLEV > 0 && PLUGIN_LLEV < 3 
     if (!PParm->Value[12] ||
-        *(sint8 *)PParm->Value[12] == 0) // event_obj->magic
+        *(sint8 *)PParm->Value[12] <= 1) // event_obj->magic
     {
 #endif
 #if PLUGIN_LLEV > 0

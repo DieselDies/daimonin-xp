@@ -281,22 +281,17 @@ int trigger_object_plugin_event(
     CFP.Value[6] = parm2;
     CFP.Value[7] = parm3;
     CFP.Value[8] = &flags;
-    CFP.Value[10] = (event_obj != NULL) ? (char *) event_obj->slaying : NULL;
+    CFP.Value[9] = (file) ? file : (char *) event_obj->race;
+    CFP.Value[10] = (event_obj) ? (char *) event_obj->slaying : NULL;
     CFP.Value[11] = NULL;
     CFP.Value[12] = (event_obj) ? &event_obj->magic : NULL;
 
-    if (file == NULL)
+    /* Increment ->magic = 1. Means such scripts are logged first time only
+     * (reminder they exist). */
+    if (event_obj &&
+        event_obj->magic == 1)
     {
-        CFP.Value[9] = (char *) event_obj->race;
-    }
-    else
-    {
-        CFP.Value[9] = file;
-    }
-
-    if (event_obj && !event_obj->name)
-    {
-        LOG(llevBug, "BUG: event object without name!");
+        event_obj->magic = 2;
     }
 
     if ((plugin = findPlugin((event_obj) ? event_obj->name : "Lua")) >= 0)
