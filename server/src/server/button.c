@@ -466,18 +466,22 @@ void update_buttons(map_t *m)
             }
             else if (type == CHECK_INV)
             {
-                uint32    fly = QUERY_FLAG(link, FLAG_FLY_ON),
-                          move = QUERY_FLAG(link, FLAG_WALK_ON);
-                msp_t *msp = MSP_KNOWN(link);
-                object_t   *this,
-                         *next;
+                sint32    flyon = QUERY_FLAG(link, FLAG_FLY_ON);
+                sint32    walkon = QUERY_FLAG(link, FLAG_WALK_ON);
+                object_t *this;
+                object_t *next;
 
-                FOREACH_OBJECT_IN_MSP(this, msp, next)
+                FOREACH_OBJECT_IN_MSP(this, MSP_KNOWN(link), next)
                 {
-                    if (this != link &&
-                        (IS_AIRBORNE(this) ? fly : move))
+                    if (this->type == PLAYER ||
+                        this->type == MONSTER)
                     {
-                        check_inv(this, link);
+                        sint32 moveon = (IS_AIRBORNE(this)) ? flyon : walkon;
+
+                        if (moveon == 1)
+                        {
+                            (void)check_inv(this, link);
+                        }
                     }
                 }
             }
@@ -979,90 +983,167 @@ int get_button_value(object_t *button)
     return 0;
 }
 
-/* this function returns the object it matches, or NULL if non.
- * It will descend through containers to find the object.
+/* check_inv() browses the inventory of an entity which moves on to/off of
+ * (according to standard flags) its msp, attempting to find a matching item
+ * according to certain criteria.
  *
- * trig object attributes used:
- *      slaying = match object slaying (if sp != 0) or name field
- *      race = match object archetype name field
- *      if hp != 0, hp = match object type
- *      if FLAG_SEE_INVISIBLE, require all non-empty fields to match
- */
-
-object_t * check_inv_recursive(object_t *op, object_t *trig)
-{
-    object_t *tmp,
-           *next,
-           *ret = NULL;
-
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-    {
-        int match_type = 0;
-        int match_slaying = 0;
-        int match_arch = 0;
-
-        if (tmp->inv)
-            if((ret = check_inv_recursive(tmp, trig)))
-                return ret;
-
-        /* compare type */
-        if (trig->stats.hp && tmp->type == trig->stats.hp)
-            match_type = 1;
-
-        /* compare slaying with name or slaying */
-        if (trig->slaying &&
-            trig->slaying == (trig->stats.sp ? tmp->slaying : tmp->name))
-                match_slaying = 1;
-
-        /* compare arch name */
-        if (trig->race && tmp->arch->name == trig->race)
-                match_arch = 1;
-
-        /* AND or OR logic? */
-        if (QUERY_FLAG(trig, FLAG_SEE_INVISIBLE))
-        {
-            if((trig->stats.hp == 0 || match_type) &&
-                    (trig->slaying == NULL || match_slaying) &&
-                    (trig->race == NULL || match_arch))
-                return tmp;
-        }
-        else if(match_arch || match_slaying || match_type)
-            return tmp;
-    }
-    return NULL;
-}
-
-/* check_inv(), a function to search the inventory,
- * of a player and then based on a set of conditions,
- * the square will activate connected items.
- * Monsters can't trigger this square (for now)
- * Values are:  last_sp = 1/0 obj/no obj triggers
- *      last_heal = 1/0  remove/dont remove obj if triggered
- * -b.t. (thomas@nomad.astro.psu.edu
- */
-
-void check_inv(object_t *op, object_t *trig)
+ * If a match is/is not found then, depending on ->last_sp 1/0, checker will
+ * trigger, which signals ->connection and/or runs a script.
+ *
+ * There is also a way checker may block entity from moving to msp at all. If
+ * ->last_grace 1 and checker does not trigger, the move is blocked. Under
+ * these circumstances the side effects just mentioned do not happen if
+ * checker triggers.
+ *
+ * The return is 0 if checker did not trigger, 1 for a positive trigger, or -1
+ * for a negative trigger. Positive/negative are simply where ->last_sp 1/0
+ * and a match is/is not found. Currently calling code does not distinguish
+ * between the two; a trigger is a trigger. */
+sint32 check_inv(object_t *entity, object_t *checker)
 {
     object_t *match;
+    object_t *next;
+    object_t *container = NULL;
+    object_t *null = NULL;
 
-    if (op->type != PLAYER)
-        return;
-    match = check_inv_recursive(op, trig);
-    if (match && trig->last_sp)
+    /* Sanity. */
+    if (!OBJECT_INPLAY(entity) ||
+        (entity->type != PLAYER &&
+         entity->type != MONSTER) ||
+        !OBJECT_INPLAY(checker) ||
+        checker->type != CHECK_INV)
     {
-        if (trig->last_heal)
+        LOG(llevBug, "BUG:: check_inv(): Sanity!\n");
+        return 0;
+    }
+
+    /* Browse entity->inv for a match to checker's criteria.
+     *
+     * Checker has (currently) a maximum of 3 criteria. Non-broken checkers
+     * must provide for at least one of these criteria and a match must meet
+     * any/all of the provided criteria,
+     *
+     * ->stats.hp (if >0) must match item->type.
+     *
+     * ->slaying !NULL  must match (if ->stats.sp 1) item->slaying or (if
+     * ->stats.sp 0) item->name.
+     *
+     * ->race !NULL must match item->arch->name.
+     *
+     * FLAG_SEE_INVISIBLE set requires any provided criteria to match, unset
+     * requires all provided criteria to match. */
+    FOREACH_OBJECT_IN_OBJECT(match, entity, next)
+    {
+        sint32 m = 0;
+        sint32 n = 0;
+
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, match, null, next);
+
+        /* compare type */
+        if (checker->stats.hp > 0)
+        {
+            m++;
+            n += (checker->stats.hp == match->type) ? 1 : 0;
+        }
+
+        /* compare slaying with name or slaying */
+        if (checker->slaying)
+        {
+            m++;
+            n += (checker->slaying == (checker->stats.sp) ? match->slaying : match->name) ? 1 : 0;
+        }
+
+        /* compare arch name */
+        if (checker->race)
+        {
+            m++;
+            n += (checker->race == match->arch->name) ? 1 : 0;
+        }
+
+        /* A checker with no criteria is pointless, so log a mapbug and
+         * return. */
+        if (m == 0)
+        {
+            LOG(llevMapbug, "MAPBUG:: check_inv(): checker with no criteria (%s @ %s %d %d)!\n",
+                STRING_OBJ_NAME(checker), STRING_MAP_PATH(checker->map),
+                checker->x, checker->y);
+            return 0;
+        }
+
+        /* AND or OR logic? */
+        if (!QUERY_FLAG(checker, FLAG_SEE_INVISIBLE))
+        {
+            if (n == m)
+            {
+                break;
+            }
+        }
+        else if (n >= 1)
+        {
+            break;
+        }
+    }
+
+    /* Now we interpret whether or not the checker is triggered and how it
+     * behaves.
+     *
+     * ->last_sp 1 means checker triggers when match != NULL, 0 means checker
+     * triggers when match == NULL. */
+    sint32 musthave = checker->last_sp;
+
+    /* When entity and checker are on different msps -- we assume entity is
+     * trying to move to checker's msp. Checker may block this move.
+     *
+     * ->last_grace 1 means checker blocks entity when checker DOES NOT
+     * trigger, 0 means checker does not block movement. */
+    if (entity->map != checker->map ||
+        entity->x != checker->x ||
+        entity->y != checker->y)
+    {
+        if (match &&
+            musthave != 0)
+        {
+            return 1;
+        }
+	else if (!match &&
+             musthave == 0)
+        {
+            return -1;
+        }
+
+        return 0;
+    }
+
+    /* A positive or negative trigger signals connected objects (and runs a
+     * script, etc). Note also that a positive trigger may be set to decrement
+     * match->nrof.
+     *
+     * ->last_heal 1 means decrement match->nrof, 0 means do not decrement
+     *  match->nrof. */
+    if (match &&
+        musthave != 0)
+    {
+        if (checker->last_heal != 0)
+        {
             decrease_ob_nr(match, 1);
+        }
 
-        trig->weight_limit = !trig->weight_limit;
-        signal_connection(trig, op, op, trig->map);
+        checker->weight_limit = !checker->weight_limit;
+        signal_connection(checker, entity, entity, checker->map);
+
+        return 1;
     }
-    else if (!match && !trig->last_sp)
+    else if (!match &&
+        musthave == 0)
     {
-        trig->weight_limit = !trig->weight_limit;
-        signal_connection(trig, op, op, trig->map);
-    }
-}
+        checker->weight_limit = !checker->weight_limit;
+        signal_connection(checker, entity, entity, checker->map);
 
+        return -1;
+    }
+
+    return 0;
+}
 
 /* This does a minimal check of the button link consistency for object
  * map.  All it really does it much sure the object id link that is set

@@ -45,8 +45,7 @@ extern void             add_button_links(object_t *button, map_t *map, char *con
 extern void             add_button_link(object_t *button, map_t *map, int connected);
 extern void             remove_button_link(object_t *op);
 extern int              get_button_value(object_t *button);
-extern object_t          *check_inv_recursive(object_t *op, object_t *trig);
-extern void             check_inv(object_t *op, object_t *trig);
+extern sint32           check_inv(object_t *entity, object_t *checker);
 extern void             verify_button_links(map_t *map);
 /* exp.c */
 extern sint32           add_exp(object_t *op, int exp, int skill_nr, int cap);

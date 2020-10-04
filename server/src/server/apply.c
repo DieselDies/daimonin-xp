@@ -733,6 +733,20 @@ static void ApplySign(object_t *op, object_t *sign)
     }
 }
 
+/* FIXME: This is already handled by the caller. */
+#define MOVEAPPLYBYFLAGS(_O1_, _O2_, _F_) \
+    ((!((_F_) & MOVE_FLAG_VANISHED) && \
+      ((IS_AIRBORNE((O2)) && \
+        ((((_F_) & MOVE_FLAG_FLY_ON) && \
+          QUERY_FLAG((_O2_), FLAG_FLY_ON)) || \
+         (((_F_) & MOVE_FLAG_FLY_OFF) && \
+          QUERY_FLAG((_O2_), FLAG_FLY_OFF)))) || \
+       (!IS_AIRBORNE((O1)) && \
+        ((((_F_) & MOVE_FLAG_WALK_ON) && \
+          QUERY_FLAG((_O2_), FLAG_WALK_ON)) || \
+         (((_F_) & MOVE_FLAG_WALK_OFF) && \
+          QUERY_FLAG((_O2_), FLAG_WALK_OFF)))))) \
+     ? 1 : 0)
 
 /* 'victim' moves onto 'trap' (trap has FLAG_WALK_ON or FLAG_FLY_ON set) or
  * 'victim' leaves 'trap' (trap has FLAG_WALK_OFF or FLAG_FLY_OFF) set.
@@ -823,8 +837,14 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
           goto leave;
 
         case CHECK_INV:
-          check_inv(victim, trap);
-          goto leave;
+        if (MOVEAPPLYBYFLAGS(victim, trap, flags) &&
+            (victim->type == PLAYER ||
+             victim->type == MONSTER))
+        {
+            (void)check_inv(victim, trap);
+        }
+
+        goto leave;
 
           /* these objects trigger to but they are "instant".
            * We don't need to check them when loading.

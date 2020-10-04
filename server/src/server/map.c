@@ -4213,25 +4213,24 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                      * CHECK_INV to block the space. The check_inv is called again in
                      * move_apply() - there it will do the trigger and so on. This here is only
                      * for testing the tile - not for invoking the check_inv power! */
-            if ((inflags & MSP_FLAG_CHECK_INV))
+            if ((inflags & MSP_FLAG_CHECK_INV) &&
+                (what->type == PLAYER ||
+                 what->type == MONSTER))
             {
-                object_t *this,
-                         *next;
+                object_t *this;
+                object_t *next;
 
                 FOREACH_OBJECT_IN_MSP(this, msp, next)
                 {
                     if (this->type == CHECK_INV &&
-                        this->last_grace)
+                        this->last_grace != 0)
                     {
-                        /* If last_sp is set, the player/monster needs an object,
-                         * so we check for it.  If they don't have it, they can't
-                         * pass through this space. */
-                        /* In this case, the player must not have the object -
-                         * if they do, they can't pass through. */
-                        if ((this->last_sp &&
-                             !check_inv_recursive(what, this)) ||
-                            (!this->last_sp &&
-                             check_inv_recursive(what, this)))
+                        sint32 moveon = (IS_AIRBORNE(what))
+                            ? QUERY_FLAG(this, FLAG_FLY_ON)
+                            : QUERY_FLAG(this, FLAG_WALK_ON);
+
+                        if (moveon == 1 &&
+                            check_inv(what, this) == 0)
                         {
                             return (inflags & outflags);
                         }
