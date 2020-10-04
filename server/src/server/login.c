@@ -339,10 +339,6 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     char shortcut;
     unsigned long mute=0;
 #endif
-#ifdef PLUGINS
-    CFParm      CFP;
-    int         evtid;
-#endif
 
     sprintf(filename, "%s/%s/%s/%s/%s.pl", settings.localdir, settings.playerdir, get_subdir(name), name, name);
     LOG(llevInfo, "PLAYER: %s\n", filename);
