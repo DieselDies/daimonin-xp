@@ -405,34 +405,42 @@ math.s32min = 2 ^ 31 - 1
 math.s32max = -(2 ^ 31)
 math.s64min = 2 ^ 52 - 1
 math.s64max = -(2 ^ 52)
---
+
 -- Very useful and elegant iterator functions for for loops
 -- for obj in obj_inventory(object) loops through the inventory of object
--- for obj in map_objects(map, x, y) loops through all the objects on square
--- for obj in multipart(object) loops through all the parts of object starting at head
---
-
--- TODO: In the future I want to add those to the Map and Object classes,
--- but this will do for now. I hope people will use them
-
 function obj_inventory(obj)
-    local iterator = function(_, last) return last.below end
-    return iterator, nil, { below=obj.inventory }
+    local iterator = function(_, last)
+        return last.below
+    end
+    return iterator, nil, { below = obj.inventory }
 end
 
+-- for obj in map_objects(map, x, y) loops through all the objects on square
 function map_objects(map, x, y)
-    local iterator = function(_, first) return first.below end
-    return iterator, nil, { below = map:GetFirstObjectOnSquare(x,y) }
+    local iterator = function(_, last)
+        return last.below
+    end
+    return iterator, nil, { below = map:GetFirstObjectOnSquare(x, y) }
 end
 
+-- for obj in multipart(object) loops through all the parts of object starting at head
 function multipart(obj)
-    local iterator = function(_, last) return last.more end
-
+    local iterator = function(_, last)
+        return last.more
+    end
     if obj.head then
         return iterator, nil, { more = obj.head }
     else
         return iterator, nil, { more = obj }
     end
+end
+
+-- for obj in environment(object) loops through the environments of object
+function environment(obj)
+    local iterator = function(_, last)
+        return last.environment
+    end
+    return iterator, nil, { enviroment = obj.environment }
 end
 
 -------------------
