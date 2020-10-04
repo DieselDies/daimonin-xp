@@ -96,11 +96,10 @@ os.setlocale = nil
 debug = {
     -- processevent() returns a table which is the event table but usefully
     -- stringified and numerically indexed. This makes it ideal for printing
-    -- out via a run through with ipairs(). A second return is either a
-    -- GameObject if such was found in the event table, or nil. NOTE: I say
-    -- event table but it is not a standard table and can be difficult to work
-    -- with. The calling function must pass event as arg #1 and should
-    -- encapsulate this call in pcall().
+    -- out via a run through with ipairs(). NOTE: I say event table but it is
+    -- not a standard table and can be difficult to work with. The calling
+    -- function must pass event as arg #1 and should encapsulate this call in
+    -- call().
     ["processevent"] = function(E)
         local ev = {
             [1] = { ["key"] = "me0" },
@@ -110,7 +109,6 @@ debug = {
             [5] = { ["key"] = "options0" },
             [6] = { ["key"] = "parameter4" },
             [7] = { ["key"] = "returnvalue0" } }
-        local reporter = nil
         for i, v in ipairs(ev) do 
             local c1, c2 = string.match(v["key"], "(%l+)(%d+)")
             local max = tonumber(c2)
@@ -130,8 +128,6 @@ debug = {
                     typ == "Map" then
                     if game:IsValid(val) == false then
                         val = "invalid"
-                    elseif typ == "GameObject" then
-                        reporter = val
                     end
                 end
                 if n == 0 then
@@ -150,7 +146,7 @@ debug = {
                 v["typ"] = typ
             until n == max
         end
-        return ev, reporter
+        return ev
     end,
     ["traceback"] = debug.traceback }
 
@@ -222,11 +218,9 @@ function _error(prefix)
     local message = prefix .. "\n"
 
     -------------------
-    -- Affix all the event data. Also this is a convenient time to ascertain
-    -- our reporter. It does not matter who or what it is, any GameObject will
-    -- do.
+    -- Affix all the event data.
     -------------------
-    local ok, special, reporter = pcall(debug.processevent, event)
+    local ok, special = pcall(debug.processevent, event)
     if ok == false then
         message = message..special.."\n"
     else
@@ -241,11 +235,11 @@ function _error(prefix)
     message = message .. debug.traceback()
 
     -------------------
-    -- Where reporter is nil or messaging the MW channel fails, just return the
+    -- Where event.me is nil or messaging the MW channel fails, just return the
     -- entire message. The server logs this in the tech logs.
     -------------------
-    if reporter == nil or
-        not reporter:ChannelMsg("MW", message, game.CHANNEL_MODE_SYSTEM) then
+    if event.me == nil or
+        not event.me:ChannelMsg("MW", message, game.CHANNEL_MODE_SYSTEM) then
         return message
     -------------------
     -- Otherwise return the prefix (which is the basic error) and a quick note
