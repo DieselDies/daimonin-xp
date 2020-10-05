@@ -43,13 +43,95 @@ setmetatable(InterfaceBuilder, {
 -------------------
 -- ib:Build() generates a string based on the ib table which is built up with
 -- the methods below.
+--
+-- If the quest argument is true only a limited subset of ib table elements
+-- arw used to generate the string, such as are suitable for display in a
+-- player's quest log.
+--
+-- The return is the generated string.
 -------------------
-function InterfaceBuilder:Build()
+function InterfaceBuilder:Build(quest)
+    assert(type(quest) == "boolean" or
+        quest == nil, "Arg #1 must be boolean or nil!")
+
     ---------
     -- interface holds the string (we want it to be an empty string, not nil,
     -- so we can concatenate it).
     ---------
     local interface = ''
+
+    if quest == true then
+        if type(self.head) == 'table' then
+            interface = interface..'<h'
+            local v = self.head
+            if v.face  ~= nil then
+                interface = interface..'f="'..tostring(v.face)..'"'
+            end
+            if v.title ~= nil then
+                interface = interface..'t="'..tostring(v.title)..'"'
+            end
+            interface = interface..'>'
+        end
+        if type(self.description) == 'table' then
+            interface = interface..'<r'
+            local v = self.description
+            if v.title ~= nil then
+                interface = interface..'t="'..tostring(v.title)..'"'
+            end
+            if v.body ~= nil then
+                interface = interface..'b="'..tostring(v.body)..'"'
+            end
+            if type(v.copper) == "number" and
+                v.copper ~= 0 then
+                interface = interface..'1="'..tostring(v.copper)..'"'
+            end
+            if type(v.silver) == "number" and
+                v.silver ~= 0 then
+                interface = interface..'2="'..tostring(v.silver)..'"'
+            end
+            if type(v.gold) == "number" and
+                v.gold ~= 0 then
+                interface = interface..'3="'..tostring(v.gold)..'"'
+            end
+            if type(v.mithril) == "number" and
+                v.mithril ~= 0 then
+                interface = interface..'4="'..tostring(v.mithril)..'"'
+            end
+            interface = interface..'>'
+        end
+        if type(self.icons) == 'table' then
+            for i, v in self.icons do
+                interface = interface..'<i'
+                if v.type == 'normal' then
+                    interface = interface..'m="g"'
+                elseif v.type == 'selectable' then
+                    interface = interface..'m="s"'
+                end
+                if v.face ~= nil then
+                    interface = interface..'f="'..tostring(v.face)..'"'
+                end
+                if v.title ~= nil then
+                    interface = interface..'t="'..tostring(v.title)..'"'
+                end
+                if v.command ~= nil then
+                    interface = interface..'c="'..tostring(v.command)..'"'
+                end
+                if v.body ~= nil and
+                   v.body ~= "" then
+                    interface = interface..'b="'..tostring(v.body)..'"'
+                end
+                if type(v.quantity) ~= "number" or
+                    v.quantity < 1 then
+                    interface = interface..'q="1"'
+                else
+                    interface = interface..'q="'..tostring(v.quantity)..'"'
+                end
+                interface = interface..'>'
+            end
+        end
+        interface = string.gsub(interface, "%^", "")
+        return interface
+    end
 
     ---------
     -- Build the head (h) tag.
