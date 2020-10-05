@@ -204,109 +204,34 @@ end
 
 -------------------
 -- qm:RegisterQuest() creates a new quest from qm (qm.trigger must be nil),
--- returning true if the quest could be added, false otherwise.
+--
+-- The return is qm's trigger GameObject, or nil if registrstion failed.
 -------------------
 function QuestManager:RegisterQuest(qtype, ib)
     assert(type(qtype) == "number", "Arg #1 must be number!")
     local a, b, c = type(ib)
-    assert(a == "addon" and
+    assert(ib == nil or
+        a == "addon" and
         b == "utility" and
-        c == "ib", "Arg #2 must be addon utility ib!")
+        c == "ib", "Arg #2 must be addon utility ib or nil!")
     assert(self.trigger == nil, "Quest already registered!")
     assert(type(self.name) == "string", "Quest doesn't have a name!")
 
-    ---------
-    -- Remove sound parameter from header tag.
-    ---------
-    if type(ib.header) == "table" then
-        ib.header.sound = nil
-    end
-
-    ---------
-    -- Temporary workaround.
-    --
-    -- Pre-SENTInce quests tended to use the message block (possibly as well as
-    -- the description block) when registering a quest. This was partly to make
-    -- things easier for the scripter, as they could just double-use the text
-    -- they showed in the NPC talk interface, and partly because pre-SENTInce
-    -- there was no strict and consistent approach in this area anyway. So
-    -- people jst did whatever they preferred which did not help create a
-    -- nice and consisten Daimonin look and feel for players.
-    --
-    -- Consistency is a central concept to SENTInce. Due to several
-    -- enhancements a message block here is unnecessary and in fact will cause
-    -- the qlist to fail with the INVALID GUI CMD errpr.
-    --
-    -- This workaround will prepend any existing message block to the
-    -- description block (creating one first if needed) and delete the message
-    -- block before writing the ib to the quest trigger. Which means the qlist
-    -- will work again.
-    --
-    -- Eventually such scripts will be rewritten anyway, and this workaround
-    -- will be removed at some point in B6.
-    ---------
-    if type(ib.message) == "table" then
-        local tmp = ib.description
-
-        ib.description = nil
-
-        if ib.message.body ~= nil then
-            ib:SetDesc(ib.message.body)
-        end
-
-        if type(tmp) == "table" then
-            if tmp.body ~= nil then
-                ib:AddDesc(tmp.body)
-            end
-
-            ib:SetCoins(tmp.copper, tmp.silver, tmp.gold, tmp.mithril)
-        end
-
-        ib.message = nil
-    end
-
-    ---------
-    -- Remove message and button blocks from ib as these are useed internally
-    -- by the server for qlists so if we also added them here, it would produce
-    -- an error. The workaround above will already have transferred any message
-    -- block to the description block.
-    --
-    -- Log a warning if anything was removed.
-    ---------
-    if ib.message ~= nil or
-       ib.lhsbutton ~= nil or
-       ib.rhsbutton ~= nil then
-        local original = ib:Build()
-
-        ib.message = nil
-        ib.lhsbutton = nil
-        ib.rhsbutton = nil
-        game:Log(game.LOG_DEBUG,
-                 "Interface string modified by qm:RegisterQuest()! This is " ..
-                 "necessary but may result in yor quest missing info in " ..
-                 "quest list. You should fix your script.")
-        game:Log(game.LOG_DEBUG, "Original interface string: " .. original)
-        game:Log(game.LOG_DEBUG, "Fixed interface string: " .. ib:Build())
-    end
-
-    ---------
-    -- Remove any clickable keywords.
-    ---------
-    local text = string.gsub(ib:Build(), "%^", "")
-
     self.trigger = self.player:AddQuest(self.name, qtype, 0,
-                                        self.end_step, self.level,
-                                        self.skill, text, self.repeats)
+        self.end_step, self.level, self.skill, nil, self.repeats)
+    if ib ~= nil then
+        self.trigger.message = ib:Build(true)
+    end
     self.status = nil -- clear cache
-
-    return self.trigger ~= nil
+    return self.trigger
 end
 
 -------------------
--- qm:IsRegistered() returns true if qm's quest is registered with the server.
+-- qm:IsRegistered() returns qm's trigger GameObject if qm is registered with
+-- the server, or nil otherwise.
 -------------------
 function QuestManager:IsRegistered()
-    return self.trigger ~= nil
+    return self.trigger
 end
 
 -------------------
