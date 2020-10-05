@@ -92,8 +92,7 @@ function QuestBuilder:AddQuest(quest, mode, level, skill, required, finalstep, r
         required = { required }
     end
 
-    if finalstep == nil or
-        finalstep <= 0 then
+    if finalstep == nil then
         finalstep = 1
     end
 
@@ -136,6 +135,10 @@ function QuestBuilder:Build(player)
             for _, w in ipairs(v.required) do
                 v.qm:AddRequiredQuest(w)
             end
+        end
+
+        if v.finalstep > 1 then
+            v.qm:SetFinalStep(v.finalstep)
         end
 
         local qstat = v.qm:GetStatus()
@@ -256,14 +259,24 @@ end
 -------------------
 -- qb:RegisterQuest() creates a new quest from qb[nr] (qb[nr].qm.trigger must
 -- be nil), generating an error if registration fails.
+-- It returns the trigger GameObject if qb[nr] is registered
+-- with the server, or nil otherwise. If ib is an InterfaceBuilder, it also
 -------------------
 function QuestBuilder:RegisterQuest(nr, npc, ib)
     assert(type(nr) == "number", "Arg #1 must be number!")
-    assert(type(npc) == "GameObject", "Arg #2 must be GameObject!")
+    -- Nasty little hack because we no longer use npc so it may (should) not
+    -- be specified.
+    if ib == nil and
+        npc ~= nil and
+        type(npc) ~= "GameObject" then
+        ib = npc
+        npc = nil
+    end
     local a, b, c = type(ib)
-    assert(a == "addon" and
+    assert(ib == nil or
+        a == "addon" and
         b == "utility" and
-        c == "ib", "Arg #3 must be addon utility ib!")
+        c == "ib", "Arg #2 must be addon utility ib or nil!")
     assert(self.current ~= false, "Quest table not built, call qb:Build()!")
     if nr == 0 then
         return nil
@@ -272,45 +285,24 @@ function QuestBuilder:RegisterQuest(nr, npc, ib)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
 
-    local myib = InterfaceBuilder()
-
-    myib:SetHeader(npc)
-
-    if type(ib.description) == "table" then
-        myib:SetDesc(ib.description.body, ib.description.copper,
-                     ib.description.silver, ib.description.gold,
-                     ib.description.mithril, ib.description.title)
-    end
-
-    if type(ib.icons) == "table" then
-        for i, icon in ipairs(ib.icons) do
-            myib:_AddIcon(icon.type, icon.title, icon.command, icon.face,
-                          icon.body, icon.quantity, icon.mode)
-        end
-
-        myib:ActiveIcons(false)
-    end
-
-    assert(self[nr].qm:RegisterQuest(self[nr].mode, myib),
-           "Could not register quest!")
-
+    local trigger = self[nr].qm:RegisterQuest(self[nr].mode, ib)
+    assert(trigger, "Could not register quest!")
     local player = self[nr].player
-
     player:Sound(0, 0, game.SOUND_LEARN_SPELL)
     if not self[nr].silent then
         player:Write("You start the quest '" .. self[nr].name .. "'.")
     end
-
     if type(self[nr].goal) == "function" then
         self[nr].goal(nr)
     end
+    return trigger
 end
 
 -------------------
--- qb:IsRegistered() returns true if qb[nr] is registered with the server, or
--- false otherwise. If ib is an InterfaceBuilder, it also extracts the ib info
--- from the quest object and parses it back into ib, *overwriting any existing
--- data*.
+-- qb:IsRegistered() returns the trigger GameObject if qb[nr] is registered
+-- with the server, or nil otherwise. If ib is an InterfaceBuilder, it also
+-- extracts the ib info from the quest object and parses it back into ib,
+-- *overwriting any existing data*.
 -------------------
 function QuestBuilder:IsRegistered(nr, ib)
     assert(type(nr) == "number", "Arg #1 must be number!")
@@ -325,14 +317,13 @@ function QuestBuilder:IsRegistered(nr, ib)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
 
-    local quest = self[nr].qm.trigger
-
+    local trigger = self[nr].qm.trigger
     if ib ~= nil and
-       quest ~= nil then
-        ib:Unbuild(quest.message)
+       trigger ~= nil and
+       trigger.message ~= nil then
+        ib:Unbuild(trigger.message)
     end
-
-    return quest ~= nil -- self[nr].qm:IsRegistered()
+    return trigger
 end
 
 -------------------
@@ -381,7 +372,8 @@ function QuestBuilder:AddQuestTarget(nr, chance, nrof, arch, name, race, title, 
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
-    assert(self[nr].qm.trigger, "Quest not registered!")
+    local trigger = self[nr].qm.trigger
+    assert(trigger, "Quest not registered!")
 
     if level == nil then
         level = 0
@@ -389,7 +381,7 @@ function QuestBuilder:AddQuestTarget(nr, chance, nrof, arch, name, race, title, 
 
     self[nr].qm.status = nil -- clear cache
 
-    return self[nr].qm.trigger:AddQuestTarget(chance, nrof, arch, name, race, title, level)
+    return trigger:AddQuestTarget(chance, nrof, arch, name, race, title, level)
 end
 
 -------------------
@@ -411,11 +403,12 @@ function QuestBuilder:AddQuestItem(nr, nrof, arch, face, name, title)
     nr = math.abs(nr)
     assert(nr >= 1 and
            nr <= self.total, "Not enough entries in qb table!")
-    assert(self[nr].qm.trigger, "Quest not registered!")
+    local trigger = self[nr].qm.trigger
+    assert(trigger, "Quest not registered!")
 
     self[nr].qm.status = nil -- clear cache
 
-    return self[nr].qm.trigger:AddQuestItem(nrof, arch, face, name, title)
+    return trigger:AddQuestItem(nrof, arch, face, name, title)
 end
 
 -------------------
