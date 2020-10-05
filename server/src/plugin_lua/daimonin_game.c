@@ -457,10 +457,10 @@ static struct constant_decl preset_game_constants[] =
     {"GUI_NPC_MODE_RHETORICAL", GUI_NPC_MODE_RHETORICAL},
     {"GUI_NPC_MODE_QUEST",      GUI_NPC_MODE_QUEST},
 
-    /* Target modes (constants not defined by server) */
-    {"TARGET_ENEMY",  0},
-    {"TARGET_FRIEND", 1},
-    {"TARGET_SELF",   2},
+    /* Target modes (los.h) */
+    {"TARGET_SELF",   LOS_TARGET_SELF},
+    {"TARGET_ENEMY",  LOS_TARGET_ENEMY},
+    {"TARGET_FRIEND", LOS_TARGET_FRIEND},
 
     /* Map darkness (global.h) */
     /* Bizarrely higher numbers mean brighter so really MAX_DARKNESS means
