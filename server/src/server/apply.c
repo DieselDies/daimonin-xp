@@ -771,15 +771,10 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
     player_t       *pl = NULL;
     static int    recursion_depth = 0;
 
-    if (victim->type == PLAYER &&
-        !(pl = CONTR(victim)))
+    if (victim->type == PLAYER)
     {
-        return;
-    }
-
-    if (pl)
-    {
-        if (pl->gmaster_wizpass)
+        if (!(pl = CONTR(victim)) ||
+            pl->gmaster_wizpass)
         {
             return;
         }
