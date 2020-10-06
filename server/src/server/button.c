@@ -1048,11 +1048,19 @@ sint32 check_inv(object_t *entity, object_t *checker)
             n += (checker->stats.hp == match->type) ? 1 : 0;
         }
 
-        /* compare slaying with name or slaying */
+        /* compare slaying with slaying or name */
         if (checker->slaying)
         {
             m++;
-            n += (checker->slaying == (checker->stats.sp) ? match->slaying : match->name) ? 1 : 0;
+
+            if (checker->stats.sp)
+            {
+                n += (checker->slaying == match->slaying) ? 1 : 0;
+            }
+            else
+            {
+                n += (checker->slaying == match->name) ? 1 : 0;
+            }
         }
 
         /* compare arch name */
