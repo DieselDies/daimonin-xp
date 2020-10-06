@@ -736,12 +736,12 @@ static void ApplySign(object_t *op, object_t *sign)
 /* FIXME: This is already handled by the caller. */
 #define MOVEAPPLYBYFLAGS(_O1_, _O2_, _F_) \
     ((!((_F_) & MOVE_FLAG_VANISHED) && \
-      ((IS_AIRBORNE((O2)) && \
+      ((IS_AIRBORNE((_O2_)) && \
         ((((_F_) & MOVE_FLAG_FLY_ON) && \
           QUERY_FLAG((_O2_), FLAG_FLY_ON)) || \
          (((_F_) & MOVE_FLAG_FLY_OFF) && \
           QUERY_FLAG((_O2_), FLAG_FLY_OFF)))) || \
-       (!IS_AIRBORNE((O1)) && \
+       (!IS_AIRBORNE((_O1_)) && \
         ((((_F_) & MOVE_FLAG_WALK_ON) && \
           QUERY_FLAG((_O2_), FLAG_WALK_ON)) || \
          (((_F_) & MOVE_FLAG_WALK_OFF) && \
