@@ -1005,6 +1005,8 @@ sint32 check_inv(object_t *entity, object_t *checker)
     object_t *next;
     object_t *container = NULL;
     object_t *null = NULL;
+    sint32    musthave;
+    sint32    triggered;
 
     /* Sanity. */
     if (!OBJECT_INPLAY(entity) ||
@@ -1089,7 +1091,8 @@ sint32 check_inv(object_t *entity, object_t *checker)
      *
      * ->last_sp 1 means checker triggers when match != NULL, 0 means checker
      * triggers when match == NULL. */
-    sint32 musthave = checker->last_sp;
+    musthave = checker->last_sp;
+    triggered = (match && musthave) ? 1 : ((!match && !musthave) ? -1 : 0);
 
     /* When entity and checker are on different msps -- we assume entity is
      * trying to move to checker's msp. Checker may block this move.
@@ -1100,18 +1103,7 @@ sint32 check_inv(object_t *entity, object_t *checker)
         entity->x != checker->x ||
         entity->y != checker->y)
     {
-        if (match &&
-            musthave != 0)
-        {
-            return 1;
-        }
-	else if (!match &&
-             musthave == 0)
-        {
-            return -1;
-        }
-
-        return 0;
+        return triggered;
     }
 
     /* A positive or negative trigger signals connected objects (and runs a
@@ -1120,29 +1112,19 @@ sint32 check_inv(object_t *entity, object_t *checker)
      *
      * ->last_heal 1 means decrement match->nrof, 0 means do not decrement
      *  match->nrof. */
-    if (match &&
-        musthave != 0)
+    if (triggered)
     {
-        if (checker->last_heal != 0)
+        if (triggered == 1 &&
+            checker->last_heal != 0)
         {
             decrease_ob_nr(match, 1);
         }
 
         checker->weight_limit = !checker->weight_limit;
         signal_connection(checker, entity, entity, checker->map);
-
-        return 1;
-    }
-    else if (!match &&
-        musthave == 0)
-    {
-        checker->weight_limit = !checker->weight_limit;
-        signal_connection(checker, entity, entity, checker->map);
-
-        return -1;
     }
 
-    return 0;
+    return triggered;
 }
 
 /* This does a minimal check of the button link consistency for object
