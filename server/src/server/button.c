@@ -1098,7 +1098,8 @@ sint32 check_inv(object_t *entity, object_t *checker)
      * trying to move to checker's msp. Checker may block this move.
      *
      * ->last_grace 1 means checker blocks entity when checker DOES NOT
-     * trigger, 0 means checker does not block movement. */
+     * trigger, 0 means checker does not block movement (this is checked
+     * externally). */
     if (entity->map != checker->map ||
         entity->x != checker->x ||
         entity->y != checker->y)
@@ -1108,14 +1109,13 @@ sint32 check_inv(object_t *entity, object_t *checker)
 
     /* A positive or negative trigger signals connected objects (and runs a
      * script, etc). Note also that a positive trigger may be set to decrement
-     * match->nrof.
-     *
-     * ->last_heal 1 means decrement match->nrof, 0 means do not decrement
-     *  match->nrof. */
+     * match->nrof. */
     if (triggered)
     {
+        /* ->last_heal 1 means decrement match->nrof, 0 means do not decrement
+         *  match->nrof. */
         if (triggered == 1 &&
-            checker->last_heal != 0)
+            checker->last_heal)
         {
             decrease_ob_nr(match, 1);
         }
