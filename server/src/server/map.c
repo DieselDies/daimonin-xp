@@ -3954,6 +3954,9 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
                 }
             }
 
+            /* FIXME: Refs to what should be part?
+             * 
+             * -- Smacky 20201012 */
             if (!part2) /* if this is NULL, part will move in a new node */
             {
                 msp_t *msp;
@@ -3970,35 +3973,8 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
                     msp = MSP_GET2(m, x, y);
                 }
 
-                block |= IsBlocked(msp, what);
-
-                /* If all that's blocking this part is a closed door and what
-                 * can generally open doors... */
-                if (block == MSP_FLAG_DOOR_CLOSED)
-                {
-                    if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
-                    {
-                        return block | MSP_FLAG_NO_PASS;
-                    }
-                    else
-                    {
-                        object_t *this,
-                            *next2;
-
-                        FOREACH_OBJECT_IN_MSP(this, msp, next2)
-                        {
-                            /* ...check if what can open THIS door. If not, return with
-                             * the MSP_FLAG_NO_PASS flag. */
-                            if (this->type == TYPE_DOOR &&
-                                !door_open(what, this, DOOR_MODE_TEST))
-                            {
-                                return block | MSP_FLAG_NO_PASS;
-                            }
-                        }
-                    }
-                }
-                /* Otherwise, if there's a block, return it. */
-                else if (block)
+                /* Block one, block all. */
+                if ((block = IsBlocked(msp, what)))
                 {
                     return block;
                 }
@@ -4019,32 +3995,6 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 
         msp = MSP_GET2(m, x, y);
         block = IsBlocked(msp, what);
-
-        /* If all that's blocking this part is a closed door and what
-         * can generally open doors... */
-        if (block == MSP_FLAG_DOOR_CLOSED)
-        {
-            if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
-            {
-                return block | MSP_FLAG_NO_PASS;
-            }
-            else
-            {
-                object_t *this,
-                    *next;
-
-                FOREACH_OBJECT_IN_MSP(this, msp, next)
-                {
-                    /* ...check if what can open THIS door. If not, return with
-                     * the MSP_FLAG_NO_PASS flag. */
-                    if (this->type == TYPE_DOOR &&
-                        !door_open(what, this, DOOR_MODE_TEST))
-                    {
-                        return block | MSP_FLAG_NO_PASS;
-                    }
-                }
-            }
-        }
     }
 
     return block;
@@ -4089,9 +4039,11 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
      * just testing here or we doing a real step!  */
     else
     {
-        uint32 inflags = msp->flags,
-               outflags = MSP_FLAG_ALIVE | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_PLAYER_GRAVE | MSP_FLAG_CHECK_INV | MSP_FLAG_DOOR_CLOSED;
-        int    terrain;
+        uint32    inflags = msp->flags;
+        uint32    outflags = MSP_FLAG_ALIVE | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_PLAYER_GRAVE  | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        sint32    terrain;
+        object_t *this;
+        object_t *next;
 
         if (what)
         {
@@ -4208,6 +4160,28 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
 
             outflags &= ~MSP_FLAG_PLAYER_GRAVE;
 
+            /* closed door and can't open doors or locked and no key */
+            if ((inflags & MSP_FLAG_DOOR_CLOSED))
+            {
+                if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+                {
+                    return (inflags & outflags);
+                }
+                else
+                {
+                    FOREACH_OBJECT_IN_MSP(this, msp, next)
+                    {
+                        if (this->type == TYPE_DOOR &&
+                            !door_open(what, this, DOOR_MODE_TEST))
+                        {
+                            return (inflags & outflags);
+                        }
+                    }
+                }
+            }
+
+            outflags &= ~MSP_FLAG_DOOR_CLOSED;
+
             /* and here is our CHECK_INV. */
                     /* Note: we only do this check here because the last_grace cause the
                      * CHECK_INV to block the space. The check_inv is called again in
@@ -4217,9 +4191,6 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                 (what->type == PLAYER ||
                  what->type == MONSTER))
             {
-                object_t *this;
-                object_t *next;
-
                 FOREACH_OBJECT_IN_MSP(this, msp, next)
                 {
                     if (this->type == CHECK_INV &&
