@@ -185,11 +185,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
 
         link->objlink.ob = what;
         (void)objectlink_link(&list, NULL, NULL, list, link); // FIFO
-#ifndef USE_OLD_UPDATE
         OBJECT_UPDATE_UPD(what, UPD_FLAGS);
-#else
-        esrv_update_item(UPD_FLAGS, what);
-#endif
         return what;
     }
 

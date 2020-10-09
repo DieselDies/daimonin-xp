@@ -175,10 +175,6 @@ struct plugin_hooklist  hooklist    =
     /* U */
     update_npc_knowledge,
     update_quest,
-#ifndef USE_OLD_UPDATE
-#else
-    update_object,
-#endif
     unlearn_skill,
     /* V */
     /* W */

@@ -820,11 +820,7 @@ sint8 change_skill(object_t *who, sint16 nr)
             send_ready_skill(CONTR(who), new->name);
             who->chosen_skill = new;
             SET_FLAG(new, FLAG_APPLIED);
-#ifndef USE_OLD_UPDATE
             OBJECT_UPDATE_UPD(new, UPD_FLAGS);
-#else
-            esrv_update_item(UPD_FLAGS, new);
-#endif
             success = 1;
         }
     }
@@ -841,11 +837,7 @@ sint8 change_skill(object_t *who, sint16 nr)
          new))
     {
         CLEAR_FLAG(old, FLAG_APPLIED);
-#ifndef USE_OLD_UPDATE
         OBJECT_UPDATE_UPD(old, UPD_FLAGS);
-#else
-        esrv_update_item(UPD_FLAGS, old);
-#endif
     }
 
     return success;

@@ -179,11 +179,7 @@ int cast_invisible(object_t *op, object_t *caster, int spell_type)
           break;
     }
     ndi(NDI_UNIQUE, 0, op, "You can't see your hands!");
-#ifndef USE_OLD_UPDATE
     OBJECT_UPDATE_UPD(op, UPD_FACE);
-#else
-    update_object(op, UP_OBJ_FACE);
-#endif
     return 1;
 }
 

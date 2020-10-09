@@ -62,10 +62,6 @@ static int    LoadMapHeader(FILE *fp, map_t *m, uint32 flags);
 static void   FreeMap(map_t *m);
 static char  *PathToName(shstr_t *path_sh);
 static void   LoadObjects(map_t *m, FILE *fp, int mapflags);
-#ifndef USE_OLD_UPDATE
-#else
-static void   UpdateMapTiles(map_t *m);
-#endif
 static void   SaveObjects(map_t *m, FILE *fp);
 #ifdef RECYCLE_TMP_MAPS
 static void   WriteMapLog(void);
@@ -2232,10 +2228,6 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
 
     op = get_object();
     op->map = m; /* To handle buttons correctly */
-#ifndef USE_OLD_UPDATE
-#else
-    m->flags |= MAP_FLAG_NO_UPDATE; /* be sure to avoid tile updating in the loop below */
-#endif
     mybuffer = create_loader_buffer(fp);
 
     while ((i = load_object(fp, op, mybuffer, LO_REPEAT, mapflags)))
@@ -2533,7 +2525,6 @@ next:
     * here again...
     */
 //    TPR_START();
-#ifndef USE_OLD_UPDATE
     for (i = 0, msp = &m->spaces[0]; i < m->width * m->height; i++, msp++)
     {
         object_t *this,
@@ -2550,10 +2541,6 @@ next:
             }
         }
     }
-#else
-    UpdateMapTiles(m);
-    m->flags &= ~MAP_FLAG_NO_UPDATE; /* turn tile updating on again */
-#endif
 //    TPR_STOP("Load map");
 
     /* this is the only place we can insert this because the
@@ -2561,28 +2548,6 @@ next:
     */
     check_light_source_list(m);
 }
-
-#ifndef USE_OLD_UPDATE
-#else
-/* helper func for LoadObjects()
- * This help function will loop through the map and set the nodes. */
-static void UpdateMapTiles(map_t *m)
-{
-    sint16    x = 0,
-              y = 0,
-              xl = MAP_WIDTH(m),
-              yl = MAP_HEIGHT(m);
-    msp_t *msp = &m->spaces[0];
-
-    for (x = 0; x < xl; x++)
-    {
-        for (y = 0; y < yl; y++)
-        {
-            msp_update(m, msp++, x, y);
-        }
-    }
-}
-#endif
 
 #define REMOVE_OBJECT(_O_, _C_) \
     activelist_remove((_O_)); \
@@ -3752,92 +3717,6 @@ void msp_rebuild_slices_with(msp_t *msp, object_t *op)
     msp->slayer[MSP_SLICE_GMASTER][s] = op;
     msp->slices_synced &= ~(1 << MSP_SLICE_GMASTER);
 }
-
-#ifndef USE_OLD_UPDATE
-#else
-/* This function updates various attributes about a specific space
- * on the map (what it looks like, whether it blocks magic,
- * has a living creatures, prevents people from passing
- * through, etc) */
-void msp_update(map_t *m, msp_t *mspace, sint16 x, sint16 y)
-{
-    object_t   *tmp;
-    msp_t *msp;
-    uint32    flags,
-              oldflags;
-
-    if (mspace)
-    {
-        msp = mspace;
-        flags = oldflags = (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-    }
-    else
-    {
-        msp = MSP_GET2(m, x, y);
-        flags = 0;
-        oldflags = msp->flags;
-
-        if (!(oldflags & MSP_FLAG_UPDATE))
-        {
-            LOG(llevInfo, "INFO:: msp_update(): MSP_FLAG_UPDATE not set: %s (%d, %d)\n",
-                m->path, x, y);
-        }
-    }
-
-
-    /* update our flags */
-    if (oldflags & MSP_FLAG_UPDATE)
-    {
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UP - FLAGS: %d,%d\n", x, y);
-#endif
-        /*LOG(llevDebug,"flags:: %x (%d, %d) NE:%x\n", oldflags, x, y,MSP_FLAG_NO_ERROR);*/
-
-        /* This is a key function and highly often called - every saved tick is good. */
-        flags |= msp->floor_flags;
-        msp->move_flags |= msp->floor_terrain;
-
-        for (tmp =msp->first; tmp; tmp = tmp->above)
-        {
-            if (QUERY_FLAG(tmp, FLAG_NO_PASS))
-            {
-                /* we also handle PASS_THRU here...
-                * a.) if NO_PASS is set before, we test for PASS_THRU
-                * - if we have no FLAG_PASS_THRU, we delete PASS_THRU
-                * - if we have FLAG_PASS_THRU, we do nothing - other object blocks always
-                * b.) if no NO_PASS is set, we set it AND set PASS_THRU if needed
-                */
-                if (flags & MSP_FLAG_NO_PASS)
-                {
-                    if (!QUERY_FLAG(tmp, FLAG_PASS_THRU))
-                        flags &= ~MSP_FLAG_PASS_THRU; /* just fire it... always true */
-                    if (!QUERY_FLAG(tmp, FLAG_PASS_ETHEREAL))
-                        flags &= ~MSP_FLAG_PASS_ETHEREAL; /* just fire it... always true */
-                }
-                else
-                {
-                    flags |= MSP_FLAG_NO_PASS;
-                    if (QUERY_FLAG(tmp, FLAG_PASS_THRU))
-                        flags |= MSP_FLAG_PASS_THRU;
-                    if (QUERY_FLAG(tmp, FLAG_PASS_ETHEREAL))
-                        flags |= MSP_FLAG_PASS_ETHEREAL;
-                }
-            }
-
-            MSP_SET_FLAGS_BY_OBJECT(flags, tmp);
-        }
-
-        if ((oldflags & ~(MSP_FLAG_UPDATE | MSP_FLAG_NO_ERROR)) != flags &&
-            !(oldflags & MSP_FLAG_NO_ERROR))
-        {
-            LOG(llevDebug, "DBUG: msp_update: updated flags do not match old flags: %s (%d,%d) old:%x != %x\n",
-                m->path, x, y, oldflags, flags);
-        }
-
-        msp->flags = flags;
-    } /* end flag update */
-}
-#endif
 
 /* msp_blocked() returns non-zero (some combination of MSP_FLAG_FOO flags) if the
  * specified location is blocked in some way, or zero if it is not.

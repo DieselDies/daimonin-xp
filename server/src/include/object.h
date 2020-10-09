@@ -371,7 +371,6 @@ struct object_t
 /* OBJECT_TURN() causes O, an object_t *, to update its ->facing and
  * ->direction to D, an appropriate integer (it is the caller's responsibility
  * to run this through absdir() if needed first). */
-#ifndef USE_OLD_UPDATE
 #define OBJECT_TURN(_O_, _D_) \
     (_O_)->facing = (_O_)->direction = (sint8)(_D_); \
     if (QUERY_FLAG((_O_), FLAG_IS_TURNABLE) && \
@@ -380,18 +379,7 @@ struct object_t
         SET_ANIMATION((_O_), (NUM_ANIMATIONS((_O_)) / NUM_FACINGS((_O_))) * (_D_)); \
         OBJECT_UPDATE_UPD((_O_), UPD_ANIM); \
     }
-#else
-#define OBJECT_TURN(_O_, _D_) \
-    (_O_)->facing = (_O_)->direction = (sint8)(_D_); \
-    if (QUERY_FLAG((_O_), FLAG_IS_TURNABLE) && \
-        GET_ANIM_ID((_O_))) \
-    { \
-        SET_ANIMATION((_O_), (NUM_ANIMATIONS((_O_)) / NUM_FACINGS((_O_))) * (_D_)); \
-        update_object((_O_), UP_OBJ_FACE); \
-    }
-#endif
 
-#ifndef USE_OLD_UPDATE
 /* The OBJECT_UPDATE_*() macros are intended to make the process of updating
  * the server and/or relevant clients as simple, foolproof, and fast as
  * possible.
@@ -475,7 +463,6 @@ struct object_t
       QUERY_FLAG((_O_), FLAG_FLY_OFF) || \
       QUERY_FLAG((_O_), FLAG_REFL_CASTABLE) || \
       QUERY_FLAG((_O_), FLAG_REFL_MISSILE)) ? 1 : 0)
-#endif
 
 extern object_t *merge_ob(object_t *op, object_t *tmp);
 extern sint32    sum_weight(object_t *op);
@@ -496,10 +483,6 @@ extern object_t *get_object(void);
 extern void      activelist_insert(object_t *op);
 extern void      activelist_remove(object_t *op);
 extern void      update_ob_speed(object_t *op);
-#ifndef USE_OLD_UPDATE
-#else
-extern void      update_object(object_t *op, int action);
-#endif
 extern void      destroy_object(object_t *ob);
 extern void      free_object_data(object_t *ob, int free_static_data);
 extern int       count_free(void);

@@ -184,7 +184,6 @@ struct plugin_hooklist *hooks;
     hooks->query_name((_WHAT_), (_WHO_), \
         ((_WHAT_)->nrof > 1 || IS_LIVE((_WHAT_))) ? ARTICLE_DEFINITE : ARTICLE_INDEFINITE, 0)
 
-#ifndef USE_OLD_UPDATE
 #undef OBJECT_UPDATE_VIS
 #define OBJECT_UPDATE_VIS(_O_) \
     if (!QUERY_FLAG((_O_), FLAG_NO_SEND)) \
@@ -203,7 +202,6 @@ struct plugin_hooklist *hooks;
     { \
         hooks->esrv_update_item(((_F_) & ~UPD_SERVERFLAGS), (_O_)); \
     }
-#endif
 
 extern tag_t lua_context_tag_counter;
 

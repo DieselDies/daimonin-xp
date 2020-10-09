@@ -60,11 +60,7 @@ float fire_magic_tool(object_t *op, object_t *weap, int dir)
                         update_ob_speed(weap);
                     }
 
-#ifndef USE_OLD_UPDATE
                     OBJECT_UPDATE_UPD(weap, UPD_ANIM);
-#else
-                    esrv_update_item(UPD_ANIM, weap);
-#endif
                 }
             }
         }

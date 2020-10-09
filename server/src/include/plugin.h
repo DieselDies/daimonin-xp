@@ -390,10 +390,6 @@ struct plugin_hooklist
     /* U */
     struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, rv_t *, int, int);
     int (*update_quest)(object_t *, uint8, object_t *, char *, char *);
-#ifndef USE_OLD_UPDATE
-#else
-    void (*update_object)(object_t *, int);
-#endif
     int (*unlearn_skill)(object_t *, int);
     /* V */
     /* W */

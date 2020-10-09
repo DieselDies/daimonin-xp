@@ -546,12 +546,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
                 RegrowBurdenTree(op, op->nrof, 1);
             }
 
-#ifndef USE_OLD_UPDATE
             OBJECT_UPDATE_UPD(op, UPD_NROF);
-#else
-            esrv_update_item(UPD_NROF, op);
-#endif
-
             return op;
         }
     }
@@ -647,11 +642,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
             where->carrying += weight;
         }
 
-#ifndef USE_OLD_UPDATE
         OBJECT_UPDATE_UPD(where, UPD_WEIGHT);
-#else
-        esrv_update_item(UPD_WEIGHT, where);
-#endif
     }
     while ((where = where->env));
 }
@@ -1128,210 +1119,6 @@ void update_ob_speed(object_t *op)
         activelist_remove_inline(op);
 }
 
-#ifndef USE_OLD_UPDATE
-#else
-/* OLD NOTES
- * update_object() updates the array which represents the map.
- * It takes into account invisible objects (and represent squares covered
- * by invisible objects by whatever is below them (unless it's another
- * invisible object, etc...)
- * If the object being updated is beneath a player, the look-window
- * of that player is updated (this might be a suboptimal way of
- * updating that window, though, since update_object() is called _often_)
- *
- * action is a hint of what the caller believes need to be done.
- * For example, if the only thing that has changed is the face (due to
- * an animation), we don't need to call msp_update until that actually
- * comes into view of a player.  OTOH, many other things, like addition/removal
- * of walls or living creatures may need us to update the flags now.
- * current action are:
- * UP_OBJ_INSERT: op was inserted
- * UP_OBJ_REMOVE: op was removed
- * UP_OBJ_CHANGE: object has somehow changed.  In this case, we always update
- *  as that is easier than trying to look at what may have changed.
- * UP_OBJ_FACE: only the objects face has changed.
- */
-/* i want use this function as one and only way to decide what we update in a tile
- * and how - and what not. As smarter this function is, as better. This function MUST
- * be called now from everything what does a noticable change to a object. We can
- * pre-decide its needed to call but normally we must call this.
- */
-void update_object(object_t *op, int action)
-{
-    map_t *m;
-    sint16     x,
-               y;
-    msp_t  *msp;
-
-    /*LOG(llevNoLog, "update_object: %s (%d,%d) - action %x\n", op->name, op->x, op->y,action);*/
-    if (!op)
-    {
-        /* this should never happen */
-        LOG(llevBug, "BUG:: update_object() called for NULL object.\n");
-        return;
-    }
-
-    if (op->env)
-    {
-        // Send the player the new inventory information if needed.
-        if (op->env->type == PLAYER)
-        {
-            esrv_update_item(UPD_FACE | UPD_ANIM | UPD_ANIMSPEED, op);
-        }
-        return;
-    }
-
-    if (!op->map ||
-        op->map->in_memory == MAP_MEMORY_SAVING)
-    {
-        return;
-    }
-
-    m = op->map;
-    x = op->x;
-    y = op->y;
-    msp = MSP_KNOWN(op);
-
-    switch (action)
-    {
-        case UP_OBJ_INSERT:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_INS - %s\n", STRING_OBJ_NAME(op));
-
-#endif
-        if (!QUERY_FLAG(op, FLAG_NO_SEND))
-        {
-            esrv_send_item(op);
-        }
-
-        if (op->glow_radius)
-        {
-            adjust_light_source(msp, op->glow_radius);
-        }
-
-        /* this is handled a bit more complex, we must always loop the flags! */
-        if (QUERY_FLAG(op, FLAG_NO_PASS) ||
-            QUERY_FLAG(op, FLAG_PASS_THRU) ||
-            QUERY_FLAG(op, FLAG_PASS_ETHEREAL))
-        {
-            msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-            msp_update(m, NULL, x, y);
-        }
-        else /* ok, we don't must use flag loop - we can set it by hand! */
-        {
-            uint32 flags = 0;
-
-            MSP_SET_FLAGS_BY_OBJECT(flags, op);
-            msp->flags |= flags;
-        }
-
-        break;
-
-        case UP_OBJ_REMOVE:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_REM - %s\n", STRING_OBJ_NAME(op));
-
-#endif
-        if (!QUERY_FLAG(op, FLAG_NO_SEND))
-        {
-            esrv_del_item(op);
-        }
-
-        /* we don't handle floor tile light/darkness setting here -
-         * we assume we don't remove a floor tile ever before dropping
-         * the map. */
-        if (op->glow_radius)
-        {
-            adjust_light_source(msp, -(op->glow_radius));
-        }
-
-        /* we must rebuild the flags when one of this flags is touched from our object_t */
-        if (op->type == CHECK_INV ||
-            op->type == MAGIC_EAR ||
-            op->type == GRAVESTONE ||
-            QUERY_FLAG(op, FLAG_ALIVE) ||
-            QUERY_FLAG(op, FLAG_IS_PLAYER) ||
-            QUERY_FLAG(op, FLAG_OBSCURESVIEW) ||
-            QUERY_FLAG(op, FLAG_ALLOWSVIEW) ||
-            QUERY_FLAG(op, FLAG_BLOCKSVIEW) ||
-            QUERY_FLAG(op, FLAG_DOOR_CLOSED) ||
-            QUERY_FLAG(op, FLAG_PASS_THRU) ||
-            QUERY_FLAG(op, FLAG_PASS_ETHEREAL) ||
-            QUERY_FLAG(op, FLAG_NO_PASS) ||
-            QUERY_FLAG(op, FLAG_NO_SPELLS) ||
-            QUERY_FLAG(op, FLAG_NO_PRAYERS) ||
-            QUERY_FLAG(op, FLAG_WALK_ON) ||
-            QUERY_FLAG(op, FLAG_FLY_ON) ||
-            QUERY_FLAG(op, FLAG_WALK_OFF) ||
-            QUERY_FLAG(op, FLAG_FLY_OFF) ||
-            QUERY_FLAG(op, FLAG_REFL_CASTABLE) ||
-            QUERY_FLAG(op, FLAG_REFL_MISSILE))
-        {
-            msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-            msp_update(m, NULL, x, y);
-        }
-
-        break;
-
-        case UP_OBJ_FLAGS:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_FLAGS - %s\n", STRING_OBJ_NAME(op));
-#endif
-        msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-        msp_update(m, NULL, x, y);
-        break;
-
-        case UP_OBJ_FACE: /* no need to change anything except the map update counter */
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_FACE - %s\n", STRING_OBJ_NAME(op));
-#endif
-        esrv_update_item(UPD_FACE | UPD_ANIM | UPD_ANIMSPEED, op);
-        return;
-
-        case UP_OBJ_FLAGFACE:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_FLAGFACE - %s\n", STRING_OBJ_NAME(op));
-#endif
-        msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-        msp_update(m, NULL, x, y);
-        esrv_update_item(UPD_FACE | UPD_ANIM | UPD_ANIMSPEED, op);
-        break;
-
-        case UP_OBJ_SLICE:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_SLICE - %s\n", STRING_OBJ_NAME(op));
-#endif
-        msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-        msp_update(m, NULL, x, y);
-
-        if (!QUERY_FLAG(op, FLAG_NO_SEND))
-        {
-            esrv_send_or_del_item(op);
-        }
-
-        break;
-
-        case UP_OBJ_ALL:
-#ifdef DEBUG_CORE
-        LOG(llevDebug, "UO_ALL - %s\n", STRING_OBJ_NAME(op));
-#endif
-        msp->flags |= (MSP_FLAG_NO_ERROR | MSP_FLAG_UPDATE);
-        msp_update(m, NULL, x, y);
-        break;
-
-        default:
-        LOG(llevBug, "BUG:: update_object called with invalid action: %d\n", action);
-        return;
-    }
-
-    /* Update all parts of a multipart. */
-    if (op->more)
-    {
-        update_object(op->more, action);
-    }
-}
-#endif
-
 /** Frees all data belonging to an object, but doesn't
  * care about the object itself. This can be used for
  * non-GC objects like archetype clone objects */
@@ -1583,14 +1370,7 @@ void remove_ob(object_t *op)
         return;
     }
 
-#ifndef USE_OLD_UPDATE
     OBJECT_UPDATE_REM(op);
-#else
-    if (!QUERY_FLAG(op, FLAG_NO_SEND))
-    {
-        esrv_del_item(op);
-    }
-#endif
 
     /* Always ensure these are NULL after a removal but first esrv_del_item()
      * needs either ->map or ->env or the client won't update. */
@@ -1708,7 +1488,6 @@ static void RemoveFromMap(object_t *op)
     }
 
 //    TPR_START();
-#ifndef USE_OLD_UPDATE
     /* we don't handle floor tile light/darkness setting here -
      * we assume we don't remove a floor tile ever before dropping
      * the map. */
@@ -1730,9 +1509,6 @@ static void RemoveFromMap(object_t *op)
             MSP_UPDATE(msp, this);
         }
     }
-#else
-    update_object(op, UP_OBJ_REMOVE);
-#endif
 //    TPR_STOP(op->name);
 }
 
@@ -2569,7 +2345,6 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         msp_rebuild_slices_with(msp, op);
     }
 
-#ifndef USE_OLD_UPDATE
     if (op->map->in_memory != MAP_MEMORY_LOADING)
     {
 //        TPR_START();
@@ -2586,14 +2361,6 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         OBJECT_UPDATE_INS(op);
 //        TPR_STOP(op->name);
     }
-#else
-    if (!(op->map->flags & MAP_FLAG_NO_UPDATE))
-    {
-//        TPR_START();
-        update_object(op, UP_OBJ_INSERT);
-//        TPR_STOP(op->name);
-    }
-#endif
 
     /* See if op moved between maps */
     if(op->speed)
@@ -2765,21 +2532,13 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
                     flags |= UPD_WEIGHT;
                 }
 
-#ifndef USE_OLD_UPDATE
                 OBJECT_UPDATE_UPD(op, flags);
-#else
-                esrv_update_item(flags, op);
-#endif
             }
             /* We removed all! */
             else
             {
                 remove_ob(op);
                 op->nrof = 0; // after remove_ob() so RegrowBurdenTree() works
-#ifndef USE_OLD_UPDATE
-#else
-                esrv_del_item(op);
-#endif
             }
         }
         else // if (op->map)
@@ -2920,14 +2679,7 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
 
     update_ob_speed(op);
 
-#ifndef USE_OLD_UPDATE
     OBJECT_UPDATE_INS(op);
-#else
-    if (!QUERY_FLAG(op, FLAG_NO_SEND))
-    {
-        esrv_send_item(op);
-    }
-#endif
 
     if (op->env->type == PLAYER &&
         !QUERY_FLAG(op->env, FLAG_NO_FIX_PLAYER))

@@ -1000,11 +1000,7 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
                 ndi(NDI_UNIQUE, 0, op, "%s %s is broken but the curse holds!",
                     query_name(item, op, ARTICLE_DEFINITE, 0),
                     (item->nrof > 1) ? "are" : "is");
-#ifndef USE_OLD_UPDATE
                 OBJECT_UPDATE_UPD(item, UPD_QUALITY);
-#else
-                esrv_update_item(UPD_QUALITY, item);
-#endif
             }
         }
         else
@@ -1012,11 +1008,7 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
             ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
                 query_name(item, op, ARTICLE_DEFINITE, 0),
                 (item->nrof > 1) ? "are" : "is");
-#ifndef USE_OLD_UPDATE
             OBJECT_UPDATE_UPD(item, UPD_QUALITY);
-#else
-            esrv_update_item(UPD_QUALITY, item);
-#endif
         }
 
         flag_fix = 1;

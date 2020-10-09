@@ -173,8 +173,6 @@
 
 /*#define DEBUG_IPCOMPARE*/
 
-//#define USE_OLD_UPDATE
-
 // #define DEBUG_SHSTR
 
 #endif /* ifdef DAI_DEVELOPMENT_CODE */

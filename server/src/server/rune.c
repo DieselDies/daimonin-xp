@@ -274,16 +274,7 @@ void set_traped_flag(object_t *op)
         return;
 
     set_traped_view:
-#ifndef USE_OLD_UPDATE
     OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-#else
-    if (!op->env) /* env object is on map */
-        update_object(op, UP_OBJ_FACE);
-    else /* somewhere else - if visible, update */
-    {
-        esrv_update_item(UPD_FLAGS, op);
-    }
-#endif
 }
 
 /*  This function generalizes attacks by runes/traps.  This ought to make
@@ -509,19 +500,8 @@ int trap_show(object_t *trap, object_t *where)
     if (env && env->type != PLAYER && env->type != MONSTER && env->type != TYPE_DOOR && !QUERY_FLAG(env, FLAG_NO_PASS))
     {
         SET_FLAG(env, FLAG_IS_TRAPED);
-#ifndef USE_OLD_UPDATE
         OBJECT_UPDATE_UPD(env, UPD_FLAGS);
-#else
-        if (!env->env) /* env object is on map */
-            update_object(env, UP_OBJ_FACE);
-        else /* somewhere else - if visible, update */
-        {
-            esrv_update_item(UPD_FLAGS, env);
-        }
-#endif
-
         insert_ob_in_ob(trap, env);
-//        esrv_update_item(UPD_LOCATION, env, trap);
     }
     else
         insert_ob_in_map(trap, where->map, NULL, 0);
