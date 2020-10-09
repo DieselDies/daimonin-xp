@@ -155,7 +155,6 @@
 * STAT_LOSS - if not 0, players lose randdom stats on death.
 * USE_CHANNELS - enables channel system
 * ANNOUNCE_CHANNELS - announce the channel system at login (requires USE_CHANNELS)
-* USE_GRAVESTONES - enables gravestones when players die.
 * USE_LIGHTING - enable light/darkness & light sources
 * USE_TILESTRETCHER - enables tilestretcher for uneven ground surface
 * USE_PVP - Enables players to attack each other in certain maps.
@@ -280,14 +279,6 @@
 /* When defined, annouces the channel system at login. Be sure that
  * USE_CHANNELS is defined below! (Screw the alphabetical arrangement) */
 //#define ANNOUNCE_CHANNELS
-
-/* Gravestones mark the spot where a player died (they disappear after a few
- * minutes). They cause damage to players stepping on them if
- * RANDOM_ROLL(0, player->stats.Wis)) -- so lower Wis (taken to mean the player
- * is less sensitive to the divine) means more chance of getting away with it
- * -- and prayers cannot never be invoked by a player standing on a gravestone.
- * So healers, don't let your groupmates die! */
-#define USE_GRAVESTONES
 
 #define USE_TILESTRETCHER
 

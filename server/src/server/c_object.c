@@ -607,7 +607,6 @@ char *examine(object_t *op, object_t *tmp, int flag)
     {
         /* Don't show message for all objects. */
         if (!(tmp->type == EXIT ||
-              tmp->type == GRAVESTONE ||
               tmp->type == BOOK ||
               tmp->type == CORPSE) ||
             (!QUERY_FLAG(tmp, FLAG_WALK_ON) &&
@@ -662,8 +661,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
          * examining a sign will generate an EXAMINE event followed by an APPLY
          * event, but a player applying a sign will only generate an APPLY
          * event. -- Smacky 20080426 */
-        if (tmp->type == SIGN ||
-            tmp->type == GRAVESTONE)
+        if (tmp->type == SIGN)
             apply_object(op, tmp, 0);
 
 #ifdef DAI_DEVELOPMENT_CONTENT

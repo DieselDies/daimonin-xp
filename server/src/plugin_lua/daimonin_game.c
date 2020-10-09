@@ -234,7 +234,6 @@ static struct constant_decl preset_game_constants[] =
     {"TYPE_HORN",             HORN},
     {"TYPE_MONEY",            MONEY},
     {"TYPE_LOOT",             LOOT},
-    {"TYPE_GRAVESTONE",       GRAVESTONE},
     {"TYPE_AMULET",           AMULET},
     {"TYPE_PLAYERMOVER",      PLAYERMOVER},
     {"TYPE_TELEPORTER",       TELEPORTER},

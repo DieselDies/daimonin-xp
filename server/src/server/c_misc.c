@@ -626,11 +626,6 @@ static char *PrintMspFlags(uint32 flags)
         sprintf(strchr(buf, '\0'), "%c", '_');
     }
 
-    if ((flags & MSP_FLAG_PLAYER_GRAVE))
-    {
-        sprintf(strchr(buf, '\0'), "%c", '%');
-    }
-
     return buf;
 }
 

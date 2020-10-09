@@ -107,7 +107,7 @@
 #define HORN                    35
 #define MONEY                   36
 #define LOOT                    37
-#define GRAVESTONE              38
+/* 38 is free. */
 #define AMULET                  39
 #define PLAYERMOVER             40
 #define TELEPORTER              41

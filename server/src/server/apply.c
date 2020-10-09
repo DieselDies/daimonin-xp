@@ -1002,27 +1002,6 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
               spring_trap(trap, victim);
           goto leave;
 
-        case GRAVESTONE:
-          if (!(flags & MOVE_FLAG_VANISHED) &&
-              pl &&
-              trap->level >= 1 &&
-              trap->stats.dam >= 1)
-          {
-              int wis = victim->stats.Wis;
-
-              if ((wis >= 30 &&
-                   RANDOM_ROLL(0, 99)) ||
-                  (wis <= 29 &&
-                   wis >= 16 &&
-                   RANDOM_ROLL(0, 99) < (wis + (wis - 16) * 5)))
-              {
-                  damage_ob(victim, trap->stats.dam, trap, ENV_ATTACK_CHECK);
-                  ndi(NDI_UNIQUE, 0, victim, "Your passage disturbs holy ground and you are punished by the gods!");
-              }
-          }
-
-          goto leave;
-
         default:
           LOG(llevMapbug, "MAPBUG:: %s[%s %d %d]: Type %d with fly/walk on/off not handled!\n",
               STRING_OBJ_NAME(trap), STRING_MAP_PATH(trap->map), trap->x,
@@ -1461,7 +1440,6 @@ int apply_object(object_t *who, object_t *what, int aflag)
     else
     {
         if (what->type == EXIT ||
-            what->type == GRAVESTONE ||
             what->type == SIGN ||
             what->type == BOOK ||
             what->type == SPELLBOOK ||
@@ -1551,11 +1529,6 @@ int apply_object(object_t *who, object_t *what, int aflag)
         }
 
         (void)enter_map_by_exit(who, what);
-        r = 4;
-        break;
-
-        case GRAVESTONE:
-        ApplySign(who, what); /* probably should have apply_gravestone() */
         r = 4;
         break;
 

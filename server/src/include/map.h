@@ -597,10 +597,6 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
     { \
         (_MSP_)->flags |= MSP_FLAG_CHECK_INV; \
     } \
-    else if ((_O_)->type == GRAVESTONE) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_PLAYER_GRAVE; \
-    } \
     else if ((_O_)->type == MAGIC_EAR) \
     { \
         (_MSP_)->flags |= MSP_FLAG_MAGIC_EAR; \
@@ -689,7 +685,7 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 #define MSP_FLAG_PASS_ETHEREAL (1 << 8)  // only objects with FLAG_ETHEREAL can enter this msp -- overridden by MSP_FLAG_NO_PASS
 #define MSP_FLAG_CHECK_INV     (1 << 9)  // there is an inventory checker in this msp
 #define MSP_FLAG_MAGIC_EAR     (1 << 10) // one or more magic ears are on this msp
-#define MSP_FLAG_PLAYER_GRAVE  (1 << 11) // there is a gravestone on this msp
+/* (1 << 11) is free */
 #define MSP_FLAG_ALIVE         (1 << 12) // there is one or more players or a monster on this msp
 #define MSP_FLAG_PLAYER        (1 << 13) // there is one or more player on this msp
 #define MSP_FLAG_PLAYER_PET    (1 << 14) // there is a pet on this msp

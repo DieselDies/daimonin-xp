@@ -3919,7 +3919,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
     else
     {
         uint32    inflags = msp->flags;
-        uint32    outflags = MSP_FLAG_ALIVE | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_PLAYER_GRAVE  | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        uint32    outflags = MSP_FLAG_ALIVE | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
         sint32    terrain;
         object_t *this;
         object_t *next;
@@ -3987,8 +3987,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
 
             outflags &= ~MSP_FLAG_PVP;
 
-            if (what->type != PLAYER &&
-                what->type != GRAVESTONE)
+            if (what->type != PLAYER)
             {
                 return (inflags & outflags);
             }
@@ -4029,15 +4028,6 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             }
 
             outflags &= ~MSP_FLAG_PLAYER_ONLY;
-
-            /* already a gravestone here and try to insert another */
-            if ((inflags & MSP_FLAG_PLAYER_GRAVE) &&
-                what->type == GRAVESTONE)
-            {
-               return (inflags & outflags);
-            }
-
-            outflags &= ~MSP_FLAG_PLAYER_GRAVE;
 
             /* closed door and can't open doors or locked and no key */
             if ((inflags & MSP_FLAG_DOOR_CLOSED))
@@ -4092,7 +4082,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
         }
         else
         {
-            outflags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_PLAYER_GRAVE | MSP_FLAG_CHECK_INV);
+            outflags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_CHECK_INV);
         }
 
         return (inflags & outflags);
