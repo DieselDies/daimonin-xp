@@ -445,7 +445,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /* 113 */ "f_is_aged",
     /* 114 */ "f_make_invisible" ,
     /* 115 */ "f_make_ethereal",
-    /* 116 */ "f_is_player",
+    /* 116 */ NULL, // free
     /* 117 */ "f_is_named",
     /* 118 */ "?f_spawn_mob",
     /* 119 */ "f_no_teleport",

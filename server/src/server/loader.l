@@ -409,7 +409,6 @@ op->oz= op->z;
 ^quest_item{S}                SET_OR_CLEAR_FLAG(op, FLAG_QUEST_ITEM, IVAL);
 ^player_only{S}                SET_OR_CLEAR_FLAG(op, FLAG_PLAYER_ONLY, IVAL);
 ^is_named{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_NAMED, IVAL);
-^is_player{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_PLAYER, IVAL);
 ^is_aged{S}                    SET_OR_CLEAR_FLAG(op, FLAG_IS_AGED, IVAL);
 ^unidentifiable{S} SET_OR_CLEAR_FLAG(op, FLAG_UNIDENTIFIABLE, IVAL);
 ^is_magical{S}     SET_OR_CLEAR_FLAG(op, FLAG_IS_MAGICAL, IVAL);
@@ -1047,7 +1046,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 113 */ "is_aged",
     /* 114 */ "make_invisible" ,
     /* 115 */ "make_ethereal",
-    /* 116 */ "is_player",
+    /* 116 */ NULL, // free
     /* 117 */ "is_named",
     /* 118 */ NULL, // FLAG_SPAWN_MOB
     /* 119 */ "no_teleport",

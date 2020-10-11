@@ -448,8 +448,8 @@ struct object_t
 #define OBJECT_REQUIRES_MSP_UPDATE(_O_) \
     (((_O_)->type == CHECK_INV || \
       (_O_)->type == MAGIC_EAR || \
+      (_O_)->type == PLAYER || \
       (_O_)->type == MONSTER || \
-      QUERY_FLAG((_O_), FLAG_IS_PLAYER) || \
       QUERY_FLAG((_O_), FLAG_OBSCURESVIEW) || \
       QUERY_FLAG((_O_), FLAG_ALLOWSVIEW) || \
       QUERY_FLAG((_O_), FLAG_BLOCKSVIEW) || \

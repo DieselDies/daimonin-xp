@@ -747,7 +747,7 @@
 #define FLAG_IS_AGED            113 /* if set, object falls under heavy ageing effects */
 #define FLAG_MAKE_INVISIBLE     114 /* if a applyable item has this set, he makes the wearer invisible */
 #define FLAG_MAKE_ETHEREAL      115 /* same as make_invisibile but for ethereal */
-#define FLAG_IS_PLAYER          116 /* object "is player". */
+/* flag 116 is free */
 #define FLAG_IS_NAMED           117 /* object is named - for artifacts like Stormbringer.
                                      * Named object don't have a race or material tag
                                      */

@@ -987,12 +987,13 @@ object_t *clone_object(object_t *original, uint8 type, uint8 mode)
         }
     }
 
+    /* TODO: It's not quite this simple.
+     *
+     * -- Smacky 20201011 */
     /* Cloned players become monsters. */
-    if (clone->type == PLAYER ||
-        QUERY_FLAG(clone, FLAG_IS_PLAYER))
+    if (clone->type == PLAYER)
     {
         clone->type = MONSTER;
-        CLEAR_FLAG(clone, FLAG_IS_PLAYER);
     }
 
     return clone;
@@ -2286,8 +2287,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
             LOG(llevBug, "BUG:: %s:insert_ob_in_map(): Player object %s[%d] without controller in map %s\n",
                 __FILE__, STRING_OBJ_NAME(op), TAG(op),
                 STRING_MAP_PATH(op->map));
-            CLEAR_FLAG(op, FLAG_IS_PLAYER);
-            op->type = MISC_OBJECT;
+            op->type = DEAD_OBJECT;
         }
         else
         {

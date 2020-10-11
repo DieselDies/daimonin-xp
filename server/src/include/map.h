@@ -601,12 +601,21 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
     { \
         (_MSP_)->flags |= MSP_FLAG_MAGIC_EAR; \
     } \
+    else if ((_O_)->type == PLAYER) \
+    { \
+        (_MSP_)->flags |= MSP_FLAG_PLAYER; \
+    } \
+    else if ((_O_)->type == MONSTER) \
+    { \
+        (_MSP_)->flags |= MSP_FLAG_MONSTER; \
+        if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
+           (_O_)->owner->type == PLAYER) \
+        { \
+            (_MSP_)->flags |= MSP_FLAG_PET; \
+        } \
+    } \
     else \
     { \
-        if (QUERY_FLAG((_O_), FLAG_IS_PLAYER)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_PLAYER; \
-        } \
         if (QUERY_FLAG((_O_), FLAG_DOOR_CLOSED)) \
         { \
             (_MSP_)->flags |= MSP_FLAG_DOOR_CLOSED; \
@@ -654,15 +663,6 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
         if (QUERY_FLAG((_O_), FLAG_FLY_OFF)) \
         { \
             (_MSP_)->flags |= MSP_FLAG_FLY_OFF; \
-        } \
-        if ((_O_)->type == MONSTER) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_MONSTER; \
-            if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
-               (_O_)->owner->type == PLAYER) \
-            { \
-                (_MSP_)->flags |= MSP_FLAG_PET; \
-            } \
         } \
     }
 
