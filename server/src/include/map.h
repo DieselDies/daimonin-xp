@@ -672,7 +672,7 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 /* msp_t.flags mark various aspects of an msp, often according to one or more
  * objects on it.
  *
- * The first 16 bits are also potentially used in msp_t.floor_flags. */
+ * The first 7 bits are also potentially used in msp_t.floor_flags. */
 #define MSP_FLAG_DAYLIGHT      (1 << 0)  // this msp is in daylight
 #define MSP_FLAG_PVP           (1 << 1)  // PvP is allowed in this msp
 #define MSP_FLAG_NO_SPELLS     (1 << 2)  // spells can't be cast on this msp
@@ -682,22 +682,22 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 #define MSP_FLAG_NO_PASS       (1 << 6)  // nothing can enter this msp
 #define MSP_FLAG_PASS_THRU     (1 << 7)  // only objects with FLAG_PASS_THRU can enter this msp -- overridden by MSP_FLAG_NO_PASS
 #define MSP_FLAG_PASS_ETHEREAL (1 << 8)  // only objects with FLAG_ETHEREAL can enter this msp -- overridden by MSP_FLAG_NO_PASS
-#define MSP_FLAG_CHECK_INV     (1 << 9)  // there is an inventory checker in this msp
-#define MSP_FLAG_MAGIC_EAR     (1 << 10) // one or more magic ears are on this msp
-/* (1 << 11) is free */
-#define MSP_FLAG_MONSTER         (1 << 12) // there is one or more players or a monster on this msp
-#define MSP_FLAG_PLAYER        (1 << 13) // there is one or more player on this msp
-#define MSP_FLAG_PLAYER_PET    (1 << 14) // there is a pet on this msp
-#define MSP_FLAG_DOOR_CLOSED   (1 << 15) // a closed door is blocking this msp
-#define MSP_FLAG_REFL_CASTABLE (1 << 16) // one or more objects on this msp reflect spells/prayers
-#define MSP_FLAG_REFL_MISSILE  (1 << 17) // one or more objects on this msp reflect missiles
-#define MSP_FLAG_OBSCURESVIEW  (1 << 18) // one or more objects on this msp obscure los
-#define MSP_FLAG_ALLOWSVIEW    (1 << 19) // one or more objects on this msp allow los
-#define MSP_FLAG_BLOCKSVIEW    (1 << 20) // one or more objects on this msp block los
-#define MSP_FLAG_WALK_ON       (1 << 21) // one or more objects on this msp react when something enters the msp by 'walking'
-#define MSP_FLAG_WALK_OFF      (1 << 22) // one or more objects on this msp react when something leaves the msp by 'walking'
-#define MSP_FLAG_FLY_ON        (1 << 23) // one or more objects on this msp react when something leaves the msp by flying
-#define MSP_FLAG_FLY_OFF       (1 << 24) // one or more objects on this msp react when something enters the msp by flying
+#define MSP_FLAG_CHECK_INV     (1 << 9)  // 1+ inventory checker on this msp
+#define MSP_FLAG_MAGIC_EAR     (1 << 10) // 1+ magic ear on this msp
+#define MSP_FLAG_MONSTER       (1 << 11) // 1+ monster on this msp
+#define MSP_FLAG_PLAYER        (1 << 12) // 1+ player on this msp
+#define MSP_FLAG_PLAYER_PET    (1 << 13) // 1+ pet on this msp
+#define MSP_FLAG_DOOR_CLOSED   (1 << 14) // 1+ closed door on this msp
+#define MSP_FLAG_REFL_CASTABLE (1 << 15) // 1+ objects on this msp reflect spells/prayers
+#define MSP_FLAG_REFL_MISSILE  (1 << 16) // 1+ objects on this msp reflect missiles
+#define MSP_FLAG_OBSCURESVIEW  (1 << 17) // 1+ objects on this msp obscure los
+#define MSP_FLAG_ALLOWSVIEW    (1 << 18) // 1+ objects on this msp allow los
+#define MSP_FLAG_BLOCKSVIEW    (1 << 19) // 1+ objects on this msp block los
+#define MSP_FLAG_WALK_ON       (1 << 20) // 1+ objects on this msp react when something enters the msp by 'walking'
+#define MSP_FLAG_WALK_OFF      (1 << 21) // 1+ objects on this msp react when something leaves the msp by 'walking'
+#define MSP_FLAG_FLY_ON        (1 << 22) // 1+ objects on this msp react when something leaves the msp by flying
+#define MSP_FLAG_FLY_OFF       (1 << 23) // 1+ objects on this msp react when something enters the msp by flying
+/* (1 << 24) is free */
 /* (1 << 25) is free */
 /* (1 << 26) is free */
 /* (1 << 27) is free */
