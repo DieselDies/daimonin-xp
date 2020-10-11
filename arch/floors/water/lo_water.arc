@@ -7,7 +7,7 @@ animation water_lo1
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
@@ -20,7 +20,7 @@ animation water_lo2
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
@@ -33,7 +33,7 @@ animation water_lo3
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
@@ -46,7 +46,7 @@ animation water_lo4
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
@@ -59,7 +59,7 @@ animation water_lo5
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
@@ -72,7 +72,7 @@ animation water_lo6
 speed 1
 is_animated 0
 anim_speed 3
-terrain_type 1
+terrain_type 2
 type 71
 no_pick 1
 end
