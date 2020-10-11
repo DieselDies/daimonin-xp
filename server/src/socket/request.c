@@ -226,19 +226,19 @@ void send_ready_skill(player_t *pl, shstr_t *name)
     Write_String_To_Socket(&pl->socket, SERVER_CMD_SKILLRDY, name, strlen(name));
 }
 
-/* send to the client the golem face & name. Note, that this is only cosmetical
- * information to fill the range menu in the client.
- */
-void send_golem_control(object_t *golem, int mode)
-{
-    char    tmp[MEDIUM_BUF]; /* we should careful set a big enough buffer here */
-
-    if (mode == GOLEM_CTR_RELEASE)
-        sprintf(tmp, "%d %d %s", mode, 0, golem->name);
-    else
-        sprintf(tmp, "%d %d %s", mode, golem->face->number, golem->name);
-    Write_String_To_Socket(&CONTR(golem->owner)->socket, SERVER_CMD_GOLEMCMD, tmp, strlen(tmp));
-}
+///* send to the client the golem face & name. Note, that this is only cosmetical
+// * information to fill the range menu in the client.
+// */
+//void send_golem_control(object_t *golem, int mode)
+//{
+//    char    tmp[MEDIUM_BUF]; /* we should careful set a big enough buffer here */
+//
+//    if (mode == GOLEM_CTR_RELEASE) // 0
+//        sprintf(tmp, "%d %d %s", mode, 0, golem->name);
+//    else // 1
+//        sprintf(tmp, "%d %d %s", mode, golem->face->number, golem->name);
+//    Write_String_To_Socket(&CONTR(golem->owner)->socket, SERVER_CMD_GOLEMCMD, tmp, strlen(tmp));
+//}
 
 /*
  * esrv_update_stats sends a statistics update.  We look at the old values,

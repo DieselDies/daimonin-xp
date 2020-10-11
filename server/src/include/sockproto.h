@@ -113,7 +113,6 @@ void            send_target_command(player_t *pl);
 void            send_spelllist_cmd(object_t *op, char *spellname, int mode);
 void            send_skilllist_cmd(player_t *pl, int snr, int mode);
 void            send_ready_skill(player_t *pl, shstr_t *name);
-void            send_golem_control(object_t *golem, int mode);
 void            esrv_update_stats(player_t *pl);
 void            esrv_new_player(player_t *pl, uint32 weight);
 /* startup.c */

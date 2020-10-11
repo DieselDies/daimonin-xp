@@ -747,8 +747,6 @@ sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, u
             (void)command_time(who, "verbose");
             pl->tadoffset = who->map->tadoffset;
         }
-
-        /* TODO: Pets, golems? */
     }
 
     return MOVE_RETURN_SUCCESS;

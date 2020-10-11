@@ -2857,15 +2857,6 @@ static void SaveObjects(map_t *m, FILE *fp)
                         * something evil - but that CAN always catched in the code
                         * and scripts so lets go the easy way here - as less we
                         * manipulate the map here as more secure we are! */
-                        if (head->type == GOLEM) /* a golem needs a valid release from the player... */
-                        {
-                            send_golem_control(head, GOLEM_CTR_RELEASE);
-                            REMOVE_OBJECT(head, 1);
-                            VALIDATE_NEXT(this, next, prev, msp->first);
-
-                            continue;
-                        }
-
                         LOG(llevDebug, "DEBUG:: %s:SaveObjects(): obj with owner (%s [%d]) on map >%s< (%d %d)\n",
                             __FILE__, STRING_OBJ_NAME(this), TAG(this),
                             STRING_MAP_PATH(m), this->x, this->y);

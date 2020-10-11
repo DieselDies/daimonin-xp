@@ -432,7 +432,6 @@ void shop_return_unpaid(object_t *who, msp_t *msp)
 
         if (this->type == PLAYER ||
             this->type == MONSTER ||
-            this->type == GOLEM ||
             this->type == CONTAINER)
         {
             shop_return_unpaid(this, msp);

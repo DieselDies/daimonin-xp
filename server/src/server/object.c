@@ -1621,7 +1621,6 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
      * return all unpaid items from his inv to the shop. */
     if (victim->type == PLAYER ||
         victim->type == MONSTER ||
-        victim->type == GOLEM ||
         victim->type == CONTAINER)
     {
         object_t *shop;
@@ -1785,8 +1784,7 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
         /* When a player is killed he really just respaWns. */
         KillPlayer(pl, killer, killer_owner, detail);
     }
-    else if (victim->type == MONSTER ||
-             victim->type == GOLEM)
+    else if (victim->type == MONSTER)
     {
         /* When a monster is killed he may drop loot and/or a corpsw and/or
          * give exp depennding on his settings and killer. */

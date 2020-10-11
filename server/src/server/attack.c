@@ -1084,19 +1084,6 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
                 dam = 1.0;
             leech_hind(hitter, op, attacknum, (int)dam, damage, chance);
             dam = 0.0; // don't do actual (hp) damage
-            /* (this is old code )
-            {
-                int new_hp;
-                if ((op->type == GOLEM) || (QUERY_FLAG(op, FLAG_UNDEAD))) return 0;
-                if (op->resist[ATNR_DRAIN] >= op->resist[ATNR_LIFE_STEALING])
-                    dam = (dam*(100 - op->resist[ATNR_DRAIN])) / 3000;
-                else dam = (dam*(100 - op->resist[ATNR_LIFE_STEALING])) / 3000;
-                if (dam > (op->stats.hp+1)) dam = op->stats.hp+1;
-                new_hp = hitter->stats.hp + (int)dam;
-                if (new_hp > hitter->stats.maxhp) new_hp = hitter->stats.maxhp;
-                if (new_hp > hitter->stats.hp) hitter->stats.hp = new_hp;
-            }
-            */
             break;
 
         case ATNR_DEATH:

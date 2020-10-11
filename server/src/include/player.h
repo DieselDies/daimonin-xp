@@ -147,7 +147,6 @@ struct player_t
                                                  * This value will used as control value.*/
 
     object_t             *ob;                     /* The object representing the player */
-    object_t             *golem;                  /* Which golem is controlled */
     object_t             *selected_weapon;        /* thats the weapon in our hand */
     object_t             *skill_weapon;           /* thats the hth skill we use when we not use a weapon (like karate) */
     object_t             *target_ob;
@@ -203,10 +202,8 @@ struct player_t
     int                 bed_y;
     int                 map_x;                      /* x,y - coordinates of login/start map */
     int                 map_y;
-    uint32              golem_count;                /* Which golem is controlled - the id count */
-
     int                  gmaster_mode;
-    struct objectlink_t        *gmaster_node;
+    objectlink_t        *gmaster_node;
 
     /* mute and "communication" frequency control */
     uint32              mute_flags;

@@ -46,10 +46,6 @@
 #define SPLIST_MODE_REMOVE 1
 #define SPLIST_MODE_UPDATE 2
 
-/* thats for golem control function send to client */
-#define GOLEM_CTR_RELEASE  0
-#define GOLEM_CTR_ADD      1
-
 /* this marks no skill used */
 #define CHOSEN_SKILL_NO (99999)
 
@@ -115,7 +111,7 @@
 #define TYPE_SKILL              43
 #define TYPE_SKILLGROUP         44
 #define EARTHWALL               45 // R
-#define GOLEM                   46
+/* 46 is free. */
 #define BOMB                    47
 #define THROWN_OBJ              48
 #define BLINDNESS               49 // R

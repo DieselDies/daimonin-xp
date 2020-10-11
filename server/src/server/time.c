@@ -1568,9 +1568,6 @@ int process_object(object_t *op)
         case TELEPORTER:
           move_teleporter(op);
           return 0;
-        case GOLEM:
-          move_golem(op);
-          return 0;
         case FIREWALL:
           move_firewall(op);
           return 0;

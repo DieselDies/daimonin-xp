@@ -115,14 +115,6 @@ int command_cast_spell(object_t *op, char *params)
     if (!params)
         return 1;
 
-    /* When we control a golem we can't cast again - if we do, it breaks control */
-    if (pl->golem)
-    {
-        send_golem_control(pl->golem, GOLEM_CTR_RELEASE);
-        (void)kill_object(pl->golem, NULL, "was released through lack of concentration", NULL);
-        pl->golem = NULL;
-    }
-
     /* This assumes simply that if the name of
      * the spell being cast as input by the player is shorter than or
      * equal to the length of the spell name, then there is no options

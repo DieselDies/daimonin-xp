@@ -241,7 +241,6 @@ static struct constant_decl preset_game_constants[] =
     {"TYPE_SKILL",            TYPE_SKILL},
     {"TYPE_SKILLGROUP",       TYPE_SKILLGROUP},
     {"TYPE_EARTHWALL",        EARTHWALL},
-    {"TYPE_GOLEM",            GOLEM},
     {"TYPE_BOMB",             BOMB},
     {"TYPE_THROWN_OBJ",       THROWN_OBJ},
     {"TYPE_BLINDNESS",        BLINDNESS},
