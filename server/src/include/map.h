@@ -661,7 +661,7 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
             if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
                (_O_)->owner->type == PLAYER) \
             { \
-                (_MSP_)->flags |= MSP_FLAG_PLAYER_PET; \
+                (_MSP_)->flags |= MSP_FLAG_PET; \
             } \
         } \
     }
@@ -686,7 +686,7 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 #define MSP_FLAG_MAGIC_EAR     (1 << 10) // 1+ magic ear on this msp
 #define MSP_FLAG_MONSTER       (1 << 11) // 1+ monster on this msp
 #define MSP_FLAG_PLAYER        (1 << 12) // 1+ player on this msp
-#define MSP_FLAG_PLAYER_PET    (1 << 13) // 1+ pet on this msp
+#define MSP_FLAG_PET           (1 << 13) // 1+ pet on this msp
 #define MSP_FLAG_DOOR_CLOSED   (1 << 14) // 1+ closed door on this msp
 #define MSP_FLAG_REFL_CASTABLE (1 << 15) // 1+ objects on this msp reflect spells/prayers
 #define MSP_FLAG_REFL_MISSILE  (1 << 16) // 1+ objects on this msp reflect missiles

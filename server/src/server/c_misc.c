@@ -571,7 +571,7 @@ static char *PrintMspFlags(uint32 flags)
         sprintf(strchr(buf, '\0'), "%c", '@');
     }
 
-    if ((flags & MSP_FLAG_PLAYER_PET))
+    if ((flags & MSP_FLAG_PET))
     {
         sprintf(strchr(buf, '\0'), "%c", 'd');
     }

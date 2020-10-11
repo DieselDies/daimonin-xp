@@ -3962,7 +3962,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             /* If this is a player pet, all players can pass it on non-pvp maps */
             if (!what ||
                 what->type != PLAYER ||
-                !(inflags & MSP_FLAG_PLAYER_PET) ||
+                !(inflags & MSP_FLAG_PET) ||
                 (inflags & MSP_FLAG_PVP))
             {
                 return (inflags & outflags);
