@@ -487,7 +487,8 @@ int push_roll_object(object_t * const op, int dir, const int flag)
     {
         this = (this->head) ? this->head : this;
 
-        if (IS_LIVE(this))
+        if (this->type == PLAYER ||
+            this->type == MONSTER)
         {
             play_sound_map(MSP_KNOWN(op), SOUND_PUSH_PLAYER, SOUND_NORMAL);
             return PushLiving(this, dir, op);

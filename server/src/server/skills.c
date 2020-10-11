@@ -150,21 +150,10 @@ int skill_attack(object_t *tmp, object_t *pl, int dir, char *string)
 static object_t *IsValidTarget(object_t *what, object_t*who)
 {
     /* PvP is not available unless both players are in PvP msps. */
-    if (who->type == PLAYER &&
-        what->type == PLAYER &&
-        (!(MSP_KNOWN(who)->flags & MSP_FLAG_PVP) ||
-         !(MSP_KNOWN(what)->flags & MSP_FLAG_PVP)))
-    {
-        return NULL;
-    }
-
-    /* We make no judgment on whether who should be attacking what based on
-     * relative alignments, powers, etc (that should have been caught long
-     * before this stage), just on whether it is technically possible for what
-     * to be attacked. */
-    /* TODO: Not sure the FLAG_CAN_ROLL/TYPE_DOOR stuff is implemented. */
-    if ((IS_LIVE(what) &&
-         what->stats.hp > 0) ||
+    if ((what->type == PLAYER &&
+         (who->type != PLAYER ||
+          (MSP_KNOWN(what)->flags & MSP_KNOWN(who)->flags & MSP_FLAG_PVP))) ||
+        what->type == MONSTER ||
         QUERY_FLAG(what, FLAG_CAN_ROLL) ||
         what->type == TYPE_DOOR)
     {
@@ -309,9 +298,10 @@ int find_traps(object_t *op, int level)
 
             next = this->below;
 
-            /* op, players, and monsters are opaque to find traps. */
+            /* op and entities are opaque to find traps. */
             if (that == op ||
-                IS_LIVE(that))
+                that->type == PLAYER ||
+                that->type == MONSTER)
             {
                 continue;
             }

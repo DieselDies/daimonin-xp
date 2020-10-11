@@ -172,10 +172,8 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
         hitter_owner->chosen_skill->name, hitter_owner->chosen_skill->stats.sp);
     */
 
-    if(hitter_owner && (hitter_owner==hitter || !IS_LIVE(hitter_owner)))
+    if(hitter_owner && (hitter_owner==hitter))
         hitter_owner = NULL;
-    if(hitter && !IS_LIVE(hitter))
-        hitter = NULL;
     if(!hitter && !hitter_owner)
         return NULL;
 
@@ -191,83 +189,75 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
             enemy->friendship += FRIENDSHIP_ATTACK;
     }
 
-    /* we only use aggro history for
-     * a.) target is a player or IS_LIVE() (target_owner too)
-     * b.) hitter and/or hitter_object is player/IS_LIVE
-     */
-    if(IS_LIVE(target))
+    /* get or create a aggro history container */
+    FOREACH_OBJECT_IN_OBJECT(history, target, next)
     {
-        /* get or create a aggro history container */
-        FOREACH_OBJECT_IN_OBJECT(history, target, next)
-        {
-            if(history->type == TYPE_AGGRO_HISTORY)
-                break;
-        }
-        if(!history)
-            history = insert_ob_in_ob(arch_to_object(archetype_global._aggro_history), target);
+        if(history->type == TYPE_AGGRO_HISTORY)
+            break;
+    }
+    if(!history)
+        history = insert_ob_in_ob(arch_to_object(archetype_global._aggro_history), target);
 
-        /*
-         *    TODO: hitter != NULL & hitter_owner != NULL
-         *  thats means pet/golem and its owner.
-         *  ATM we should have one ptr NULL.
-         *  In any case, we use the owner.
-         */
-        if(hitter && hitter_owner)
-            LOG(llevDebug,"TODO: hitter %s and owner %s passed aggro_update_check. Pet aggro handling not finished...\n", STRING_OBJ_NAME(hitter), STRING_OBJ_NAME(hitter_owner));
-        if(hitter_owner)
-            hitter=hitter_owner; /* TODO: change when we do pet/owner handling */
+    /*
+     *    TODO: hitter != NULL & hitter_owner != NULL
+     *  thats means pet/golem and its owner.
+     *  ATM we should have one ptr NULL.
+     *  In any case, we use the owner.
+     */
+    if(hitter && hitter_owner)
+        LOG(llevDebug,"TODO: hitter %s and owner %s passed aggro_update_check. Pet aggro handling not finished...\n", STRING_OBJ_NAME(hitter), STRING_OBJ_NAME(hitter_owner));
+    if(hitter_owner)
+        hitter=hitter_owner; /* TODO: change when we do pet/owner handling */
 
-        if(hitter)
+    if(hitter)
+    {
+        /* check for aggro history of this object_t */
+        FOREACH_OBJECT_IN_OBJECT(aggro, history, next)
         {
-            /* check for aggro history of this object_t */
-            FOREACH_OBJECT_IN_OBJECT(aggro, history, next)
+            if(aggro->type == TYPE_DAMAGE_INFO)
             {
-                if(aggro->type == TYPE_DAMAGE_INFO)
-                {
-                    if(aggro->enemy_count == hitter->count)
-                        break;
-                    if(aggro->damage_round_tag+DEFAULT_DMG_INVALID_TIME < ROUND_TAG)
-                        remove_ob(aggro);
-                }
+                if(aggro->enemy_count == hitter->count)
+                    break;
+                if(aggro->damage_round_tag+DEFAULT_DMG_INVALID_TIME < ROUND_TAG)
+                    remove_ob(aggro);
             }
+        }
 
-            if(aggro)
+        if(aggro)
+        {
+            aggro->stats.hp += dmg;
+            /* TODO: set flags for some specials */
+        }
+        else
+        {
+            aggro = insert_ob_in_ob(arch_to_object(archetype_global._dmg_info), history);
+            aggro->enemy_count = hitter->count;    /* tag so we can identify the hitter */
+            aggro->enemy = hitter;    /* so we can find later this damage dealer */
+            aggro->stats.hp = dmg;
+            aggro->update_tag = ROUND_TAG; /* using this we can determinate who does first damage */
+            if(hitter->type == PLAYER)
+                aggro->last_sp = PLAYER;
+        }
+        aggro->damage_round_tag = ROUND_TAG; /* last time this hitter does some = right now */
+
+        /* for players, we want to store the used skills */
+        if(hitter->type == PLAYER)
+        {
+            FOREACH_OBJECT_IN_OBJECT(tmp, aggro, next)
             {
-                aggro->stats.hp += dmg;
-                /* TODO: set flags for some specials */
+                if(tmp->type == TYPE_DAMAGE_INFO && tmp->last_heal == skill_nr)
+                    break;
+            }
+            if(!tmp)
+            {
+                tmp = insert_ob_in_ob(arch_to_object(archetype_global._dmg_info), aggro);
+                tmp->last_heal = skill_nr;
+                tmp->stats.hp = dmg;
+                tmp->last_sp = PLAYER;
             }
             else
-            {
-                aggro = insert_ob_in_ob(arch_to_object(archetype_global._dmg_info), history);
-                aggro->enemy_count = hitter->count;    /* tag so we can identify the hitter */
-                aggro->enemy = hitter;    /* so we can find later this damage dealer */
-                aggro->stats.hp = dmg;
-                aggro->update_tag = ROUND_TAG; /* using this we can determinate who does first damage */
-                if(hitter->type == PLAYER)
-                    aggro->last_sp = PLAYER;
-            }
-            aggro->damage_round_tag = ROUND_TAG; /* last time this hitter does some = right now */
-
-            /* for players, we want to store the used skills */
-            if(hitter->type == PLAYER)
-            {
-                FOREACH_OBJECT_IN_OBJECT(tmp, aggro, next)
-                {
-                    if(tmp->type == TYPE_DAMAGE_INFO && tmp->last_heal == skill_nr)
-                        break;
-                }
-                if(!tmp)
-                {
-                    tmp = insert_ob_in_ob(arch_to_object(archetype_global._dmg_info), aggro);
-                    tmp->last_heal = skill_nr;
-                    tmp->stats.hp = dmg;
-                    tmp->last_sp = PLAYER;
-                }
-                else
-                    tmp->stats.hp += dmg;
-            }
+                tmp->stats.hp += dmg;
         }
-
     }
 
     /* TODO - handle target_owner. Lets say we attack a pet - thats target.

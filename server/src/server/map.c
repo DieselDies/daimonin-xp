@@ -3919,7 +3919,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
     else
     {
         uint32    inflags = msp->flags;
-        uint32    outflags = MSP_FLAG_ALIVE | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
         sint32    terrain;
         object_t *this;
         object_t *next;
@@ -3956,8 +3956,8 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             return (inflags & outflags) | MSP_FLAG_NO_PASS;
         }
 
-        /* A.) MSP_FLAG_ALIVE - we leave without question. (NOTE: player objects has NO is_alive set!). '*/
-        if ((inflags & MSP_FLAG_ALIVE))
+        /* A.) MSP_FLAG_MONSTER - we leave without question. */
+        if ((inflags & MSP_FLAG_MONSTER))
         {
             /* If this is a player pet, all players can pass it on non-pvp maps */
             if (!what ||
@@ -3969,7 +3969,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             }
         }
 
-        outflags &= ~MSP_FLAG_ALIVE;
+        outflags &= ~MSP_FLAG_MONSTER;
 
         /* a.) perhaps is a player in and we are a monster or the player is in a pvp area. */
         if ((inflags & MSP_FLAG_PLAYER))
@@ -4366,7 +4366,8 @@ sint8 overlay_find_dir(msp_t *msp, object_t *exclude)
             object_t *head = (this->head) ? this->head : this;
 
             if (head != exclude &&
-                IS_LIVE(head))
+                (head->type == PLAYER ||
+                 head->type == MONSTER))
             {
                 return Dir[i];
             }

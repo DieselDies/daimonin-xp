@@ -355,14 +355,15 @@ void move_missile(object_t *op)
     }
 
     /* ok, lets check there is something we can hit */
-    if ((flag_tmp = msp->flags) & (MSP_FLAG_ALIVE | MSP_FLAG_PLAYER))
+    if ((flag_tmp = msp->flags) & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER))
     {
         object_t *next;
 
         FOREACH_OBJECT_IN_MSP(tmp, msp, next)
         {
             /* Can only damage live objects (for now) */
-            if (!IS_LIVE(tmp))
+            if (tmp->type != PLAYER &&
+                tmp->type != MONSTER)
                 continue;
 
             /* Let friends fire through friends */

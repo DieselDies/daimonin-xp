@@ -27,8 +27,6 @@
 #define __TIME_H
 
 extern void regenerate_rod(object_t *rod);
-extern void remove_force(object_t *op);
-extern void poison_more(object_t *op);
 extern void move_gate(object_t *op);
 extern void move_timed_gate(object_t *op);
 extern void move_detector(object_t *op);

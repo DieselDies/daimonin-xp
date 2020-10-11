@@ -139,7 +139,8 @@ these are their own object. */
 /* check if victim is susceptible to disease. */
 static int is_susceptible_to_disease(object_t *victim, object_t *disease)
 {
-    if (!IS_LIVE(victim))
+    if (victim->type != PLAYER &&
+        victim->type != MONSTER)
         return 0;
     if (strstr(disease->race, "*") && !QUERY_FLAG(victim, FLAG_UNDEAD))
         return 1;

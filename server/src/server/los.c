@@ -413,8 +413,8 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
          * only monsters, are targetable. So we can immediately discount this
          * msp if it lacks the relevant flags. */
         if ((mode == LOS_TARGET_TALK &&
-             !(msp->flags & MSP_FLAG_ALIVE)) ||
-            !(msp->flags & (MSP_FLAG_ALIVE | MSP_FLAG_PLAYER)))
+             !(msp->flags & MSP_FLAG_MONSTER)) ||
+            !(msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
         {
             continue;
         }
@@ -435,7 +435,6 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
                 ((mode == LOS_TARGET_TALK ||
                   this->type != PLAYER) &&
                  this->type != MONSTER) ||
-                !IS_LIVE(this) ||
                 IS_GMASTER_INVIS_TO(this, who) ||
                 IS_NORMAL_INVIS_TO(this, who))
             {

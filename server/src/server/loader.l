@@ -448,7 +448,13 @@ op->oz= op->z;
 ^is_turnable{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_TURNABLE, IVAL);
 ^is_used_up{S}                SET_OR_CLEAR_FLAG(op, FLAG_IS_USED_UP, IVAL);
 ^is_invisible{S}            SET_OR_CLEAR_FLAG(op, FLAG_IS_INVISIBLE, IVAL);
-^alive{S}                    SET_OR_CLEAR_FLAG(op, FLAG_ALIVE, IVAL);
+^alive{S}          {
+    /* deprecated, use sentient */
+    SET_OR_CLEAR_FLAG(op, FLAG_SENTIENT, IVAL);
+}
+^sentient{S}       {
+    SET_OR_CLEAR_FLAG(op, FLAG_SENTIENT, IVAL);
+}
 ^applied{S}                    SET_OR_CLEAR_FLAG(op, FLAG_APPLIED, IVAL);
 ^unpaid{S}                    SET_OR_CLEAR_FLAG(op, FLAG_UNPAID, IVAL);
 ^no_pick{S}                    SET_OR_CLEAR_FLAG(op, FLAG_NO_PICK, IVAL);
@@ -991,7 +997,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  63 */ "can_stack",
     /*  64 */ "lifesave",
     /*  65 */ "is_magical",
-    /*  66 */ "alive",
+    /*  66 */ "sentient",
     /*  67 */ "stand_still",
     /*  68 */ "random_move",
     /*  69 */ "only_attack",

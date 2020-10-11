@@ -561,7 +561,7 @@ static char *PrintMspFlags(uint32 flags)
         sprintf(strchr(buf, '\0'), "%c", '=');
     }
 
-    if ((flags & MSP_FLAG_ALIVE))
+    if ((flags & MSP_FLAG_MONSTER))
     {
         sprintf(strchr(buf, '\0'), "%c", '*');
     }

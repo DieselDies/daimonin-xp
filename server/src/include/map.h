@@ -655,11 +655,10 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
         { \
             (_MSP_)->flags |= MSP_FLAG_FLY_OFF; \
         } \
-        if (QUERY_FLAG((_O_), FLAG_ALIVE)) \
+        if ((_O_)->type == MONSTER) \
         { \
-            (_MSP_)->flags |= MSP_FLAG_ALIVE; \
-            if((_O_)->type==MONSTER && \
-               OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
+            (_MSP_)->flags |= MSP_FLAG_MONSTER; \
+            if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
                (_O_)->owner->type == PLAYER) \
             { \
                 (_MSP_)->flags |= MSP_FLAG_PLAYER_PET; \
@@ -686,7 +685,7 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 #define MSP_FLAG_CHECK_INV     (1 << 9)  // there is an inventory checker in this msp
 #define MSP_FLAG_MAGIC_EAR     (1 << 10) // one or more magic ears are on this msp
 /* (1 << 11) is free */
-#define MSP_FLAG_ALIVE         (1 << 12) // there is one or more players or a monster on this msp
+#define MSP_FLAG_MONSTER         (1 << 12) // there is one or more players or a monster on this msp
 #define MSP_FLAG_PLAYER        (1 << 13) // there is one or more player on this msp
 #define MSP_FLAG_PLAYER_PET    (1 << 14) // there is a pet on this msp
 #define MSP_FLAG_DOOR_CLOSED   (1 << 15) // a closed door is blocking this msp

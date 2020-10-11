@@ -330,7 +330,7 @@ const char *determine_god(object_t *op)
             }
         }
     }
-    else if (QUERY_FLAG(op, FLAG_ALIVE))
+    else if (op->type == MONSTER)
     {
         if (!op->title)
         {

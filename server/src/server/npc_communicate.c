@@ -114,7 +114,7 @@ void communicate(object_t *op, char *txt)
             continue;
         }
 
-        if (msp->flags & (MSP_FLAG_MAGIC_EAR | MSP_FLAG_ALIVE)) /* quick check we have a magic ear */
+        if (msp->flags & (MSP_FLAG_MAGIC_EAR | MSP_FLAG_MONSTER)) /* quick check we have a magic ear */
         {
             object_t *next;
 
@@ -123,7 +123,8 @@ void communicate(object_t *op, char *txt)
             {
                 /* search but avoid talking to self */
                 if ((npc->type == MAGIC_EAR ||
-                     QUERY_FLAG(npc, FLAG_ALIVE)) &&
+                     npc->type == MONSTER ||
+                     QUERY_FLAG(npc, FLAG_SENTIENT)) &&
                     op != npc)
                 {
                     /* If script returns 1, the say is not passed on.

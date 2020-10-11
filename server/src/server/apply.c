@@ -891,29 +891,21 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
            * Victim then is his own enemy and will start to kill herself (this is
            * removed) but we have not synced victim and his missile. To avoid senseless
            * action, we avoid hits here */
-          if ((IS_LIVE(victim) && trap->speed) && trap->owner != victim)
+          if (trap->owner != victim)
               hit_with_arrow(trap, victim);
           goto leave;
 
         case CONE:
         case LIGHTNING: /* bolt */
-            /*
-            if ((IS_LIVE(victim) && trap->speed) && trap->owner != victim)
-                damage_ob(victim, trap->stats.dam, trap, ENV_ATTACK_CHECK);
-            goto leave;
-            */
-          /*
-           if(IS_LIVE(victim)&&trap->speed) {
-             uint32 attacktype = trap->attacktype & ~AT_COUNTERSPELL;
-             if (attacktype)
-               damage_ob(victim,trap->stats.dam, ENV_ATTACK_CHECK);
-           }
-          */
-          //goto leave;
-
         case BULLET:
-          if ((QUERY_FLAG(victim, FLAG_NO_PASS) || IS_LIVE(victim)) && !(flags & MOVE_FLAG_VANISHED))
+          if (!(flags & MOVE_FLAG_VANISHED) &&
+              (QUERY_FLAG(victim, FLAG_NO_PASS) ||
+               victim->type == PLAYER ||
+               victim->type == MONSTER))
+          {
               check_fired_arch(trap);
+          }
+
           goto leave;
 
           /* FIXME: this doesn't look correct.
@@ -998,8 +990,11 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
           goto leave;
 
         case RUNE:
-          if (!(flags & MOVE_FLAG_VANISHED) && trap->level && IS_LIVE(victim))
+          if (!(flags & MOVE_FLAG_VANISHED))
+          {
               spring_trap(trap, victim);
+          }
+
           goto leave;
 
         default:
@@ -1242,20 +1237,9 @@ static void ApplyTreasure(object_t *op, object_t *tmp)
         ndi(NDI_UNIQUE, 0, op, "You find %s in the chest.",
             QUERY_SHORT_NAME(treas, op));
         treas->x = op->x,treas->y = op->y;
-//        /* Monsters can be trapped in treasure chests */
-//        /* No they can't -- Smacky 20140518 */
-//        if (treas->type == MONSTER)
-//        {
-//            int i   = find_free_spot(treas->arch, treas, op->map, treas->x, treas->y, 0, 0, SIZEOFFREE1 + 1);
-//            if (i != -1)
-//            {
-//                treas->x += OVERLAY_X(i);
-//                treas->y += OVERLAY_Y(i);
-//            }
-//            fix_monster(treas);
-//        }
         treas = insert_ob_in_map(treas, op->map, op, 0);
-        if (treas && treas->type == RUNE && treas->level && IS_LIVE(op))
+
+        if (treas && treas->type == RUNE)
             spring_trap(treas, op);
 
         if (!OBJECT_VALID(op, op_tag) || !OBJECT_VALID(tmp, tmp_tag))

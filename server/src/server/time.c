@@ -31,6 +31,257 @@
 #include <global.h>
 
 static object_t *CheckForDuplicate(object_t *what, msp_t *msp);
+static void ActiveProcessUsedUp(object_t *what);
+static void ActiveProcessForce(object_t *force);
+static void ActiveProcessPoison(object_t *force);
+
+static void ActiveProcessUsedUp(object_t *what)
+{
+    if (what->type == CONTAINER &&
+        (what->subtype & 1) == SUBTYPE_CONTAINER_CORPSE)
+    {
+        if (what->attacked_by) /* this means someone access the corpse */
+        {
+            /* then stop decaying! - we don't want delete this under the hand of the guy! */
+            what->stats.food += 3; /* give him a bit time back */
+            return;
+        }
+
+        /* now we do something funny: WHEN the corpse is a (personal) bounty,
+         * we delete the bounty marker (->slaying) and reseting the counter.
+         * Now other people can access the corpse for stuff which are leaved
+         * here perhaps. */
+        if (what->slaying)
+        {
+            SHSTR_FREE(what->slaying);
+            what->stats.food = what->arch->clone.stats.food;
+            remove_ob(what);                       /* another lame way to update view of players... */
+            insert_ob_in_map(what, what->map, NULL, INS_NO_WALK_ON);
+            return;
+        }
+    }
+    else if (what->type == TYPE_FOOD_FORCE &&
+        what->env->type == PLAYER &&
+        QUERY_FLAG(what, FLAG_APPLIED))
+    {
+        CLEAR_FLAG(what->env, FLAG_EATING);
+        CONTR(what->env)->food_status = 0;
+        ndi(NDI_UNIQUE| NDI_NAVY, 0, what->env, "You finish digesting your meal.");
+    }
+    else if (what->type == FORCE &&
+        what->env &&
+        QUERY_FLAG(what, FLAG_APPLIED))
+    {
+        ActiveProcessForce(what);
+    }
+    else if (what->type == PLAYER ||
+        what->type == MONSTER)
+    {
+        (void)kill_object(what, NULL, NULL, NULL);
+        return;
+    }
+
+    if (what->env)
+    {
+        remove_ob(what);
+    }
+    else
+    {
+        remove_ob(what);
+        move_check_off(what, NULL, MOVE_FLAG_VANISHED);
+    }
+}
+
+/* TODO: This needs work to make it more efficient. Rather than calculating and
+ * sending messages for each removed force when it is removed, we should do all
+ * the removals then calc/send any messages in one.
+ *
+ * -- Smacy 20140408 */
+static void ActiveProcessForce(object_t *force)
+{
+    object_t *host;
+
+    /* Sanity. */
+    if (!OBJECT_INPLAY(force) ||
+        force->type != FORCE ||
+        !(host = force->env) ||
+        (host->type != PLAYER &&
+         host->type != MONSTER))
+    {
+        LOG(llevBug, "BUG:: ActiveProcessForce(): Sanity!\n");
+        return;
+    }
+
+    /* give out some useful message - very nice when a mob lose a effect */
+    if (host->map)
+    {
+        switch (force->subtype)
+        {
+            case SUBTYPE_FORCE_DEPLETE:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s recovers depleted stats.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You recover depleted stats!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_DRAIN:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s recovers drained levels.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You recover drained levels!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_SLOWED:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly moves faster.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "The world suddenly moves slower!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_FEAR:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly looks braver.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You suddenly feel braver!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_SNARE:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly walks faster.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You suddenly walk faster!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_PARALYZE:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly moves again.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You suddenly can move again!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_CONFUSED:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly regain his senses.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You suddenly regain your senses!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_BLIND:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s suddenly can see again.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You suddenly can see again!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_POISON:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s's body seems cleansed.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "Your body seems cleansed!");
+                }
+
+                break;
+
+            case SUBTYPE_FORCE_DEATHSICK:
+                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(host), MAP_INFO_NORMAL, host, NULL, "%s seems to no longer suffer from death sickness.",
+                    QUERY_SHORT_NAME(host, NULL));
+
+                if (host->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, host, "You no longer suffer from death sickness!");
+                }
+
+                break;
+        }
+    }
+
+    CLEAR_FLAG(force, FLAG_APPLIED);
+
+    if (host->type == PLAYER)
+    {
+        change_abil(host, force);
+    }
+    else
+    {
+        fix_monster(host);
+    }
+}
+
+static void ActiveProcessPoison(object_t *force)
+{
+    object_t *host;
+
+    /* Sanity. */
+    if (!OBJECT_INPLAY(force) ||
+        force->type != FORCE ||
+        !(host = force->env) ||
+        (host->type != PLAYER &&
+         host->type != MONSTER))
+    {
+        LOG(llevBug, "BUG:: ActiveProcessPoison(): Sanity!\n");
+        return;
+    }
+
+    if (host->type == PLAYER)
+    {
+        /* This is here so that nothing happens instantaneously.
+         * Everything happens progressively, like real poison. Poison originally
+         * dropped stats and hit with a DOT along with the hitter's other attack type(s)
+         * instantly after the hit, which made it way too strong against players.
+         */
+        if (!QUERY_FLAG(force, FLAG_APPLIED))
+        {
+            SET_FLAG(force, FLAG_APPLIED);
+            (void)check_obj_stat_buffs(force, host);
+            FIX_PLAYER(host ,"poison more");
+            return;
+        }
+
+        ndi(NDI_UNIQUE, 0, host, "You feel very sick...");
+    }
+
+    damage_ob(host, force->stats.dam, force, ENV_ATTACK_CHECK);
+
+    // Someone may have died after damage_ob, so make sure they're still alive.
+    if (force && host)
+    {
+        force->stats.dam = (sint16)((float)force->stats.dam * (1 + host->level / (MAXLEVEL * 2)));
+    }
+}
 
 void regenerate_rod(object_t *rod)
 {
@@ -44,208 +295,6 @@ void regenerate_rod(object_t *rod)
                 rod->stats.hp = rod->stats.maxhp;
             fix_rod_speed(rod);
         }
-    }
-}
-
-/* TODO: This needs work to make it more efficient. Rather than calculating and
- * sending messages for each removed force when it is removed, we should do all
- * the removals then calc/send any messages in one.
- *
- * -- Smacy 20140408 */
-void remove_force(object_t *op)
-{
-    object_t *env = op->env;
-
-    if (!env)
-    {
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-
-        return;
-    }
-
-    /* give out some useful message - very nice when a mob lose a effect */
-    if (op->type == FORCE &&
-        IS_LIVE(env) &&
-        env->map)
-    {
-        switch (op->subtype)
-        {
-            case SUBTYPE_FORCE_DEPLETE:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s recovers depleted stats.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You recover depleted stats!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_DRAIN:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s recovers drained levels.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You recover drained levels!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_SLOWED:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly moves faster.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "The world suddenly moves slower!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_FEAR:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly looks braver.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You suddenly feel braver!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_SNARE:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly walks faster.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You suddenly walk faster!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_PARALYZE:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly moves again.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You suddenly can move again!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_CONFUSED:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly regain his senses.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You suddenly regain your senses!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_BLIND:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s suddenly can see again.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You suddenly can see again!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_POISON:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s's body seems cleansed.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "Your body seems cleansed!");
-                }
-
-                break;
-
-            case SUBTYPE_FORCE_DEATHSICK:
-                ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(env), MAP_INFO_NORMAL, env, NULL, "%s seems to no longer suffer from death sickness.",
-                    QUERY_SHORT_NAME(env, NULL));
-
-                if (env->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, env, "You no longer suffer from death sickness!");
-                }
-
-                break;
-        }
-    }
-
-    CLEAR_FLAG(op, FLAG_APPLIED);
-    remove_ob(op);
-
-    if (env->type == PLAYER)
-    {
-        change_abil(env, op);
-    }
-    else
-    {
-        FIX_PLAYER(env ,"remove force - bug? fix monster?");
-    }
-
-    move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-}
-
-void poison_more(object_t *op)
-{
-    object_t     *tmp;
-    if (op->env == NULL || !IS_LIVE(op->env) || op->env->stats.hp < 0)
-    {
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-        return;
-    }
-    if (!op->stats.food)
-    {
-        /* need to remove the object before fix_player is called, else fix_player
-         * will not do anything.
-         */
-        if (op->env->type == PLAYER)
-        {
-            CLEAR_FLAG(op, FLAG_APPLIED);
-            FIX_PLAYER(op->env ,"poison more");
-            ndi(NDI_UNIQUE, 0, op->env, "You feel much better now.");
-        }
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-        return;
-    }
-    if (op->env->type == PLAYER)
-    {
-        /* This is here so that nothing happens instantaneously.
-         * Everything happens progressively, like real poison. Poison originally
-         * dropped stats and hit with a DOT along with the hitter's other attack type(s)
-         * instantly after the hit, which made it way too strong against players.
-         */
-        if (!QUERY_FLAG(op, FLAG_APPLIED))
-        {
-            SET_FLAG(op, FLAG_APPLIED);
-            tmp = check_obj_stat_buffs(op, op->env);
-            FIX_PLAYER(op->env ,"poison more");
-            return;
-        }
-        op->env->stats.food--;
-        ndi(NDI_UNIQUE, 0, op->env, "You feel very sick...");
-    }
-
-    damage_ob(op->env, op->stats.dam, op, ENV_ATTACK_CHECK);
-
-    // Someone may have died after damage_ob, so make sure they're still alive.
-    if (op && op->env)
-    {
-        op->stats.dam = (sint16)((float)op->stats.dam * (1 + op->env->level / (MAXLEVEL * 2)));
     }
 }
 
@@ -287,7 +336,8 @@ void move_gate(object_t *op)
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            if (IS_LIVE(this))
+            if (this->type == PLAYER ||
+                this->type == MONSTER)
             {
                 int dam = (op->level > 0) ? op->level : MAP_DIFFICULTY(m);
 
@@ -301,11 +351,12 @@ void move_gate(object_t *op)
                 }
             }
 
-            /* If the object is alive, or the object either can
+            /* If the object is an entity, or the object either can
              * be picked up or the object rolls, move the object
              * off the gate. */
             if (m == this->map &&
-                (IS_LIVE(this) ||
+                (this->type == PLAYER ||
+                 this->type == MONSTER ||
                  !QUERY_FLAG(this, FLAG_NO_PICK) ||
                  QUERY_FLAG(this, FLAG_CAN_ROLL)))
             {
@@ -329,7 +380,8 @@ void move_gate(object_t *op)
         /* Still anything blocking? */
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            if (IS_LIVE(this) ||
+            if (this->type == PLAYER ||
+                this->type == MONSTER ||
                 !QUERY_FLAG(this, FLAG_NO_PICK) ||
                 QUERY_FLAG(this, FLAG_CAN_ROLL))
             {
@@ -590,8 +642,9 @@ void change_object(object_t *op)
     object_t *tmp, *env ;
     int     i, j;
 
-    /* In non-living items only change when food value is 0 */
-    if (!IS_LIVE(op))
+    /* In non-entities only change when food value is 0 */
+    if (op->type != PLAYER &&
+        op->type != MONSTER)
     {
         if (op->stats.food-- > 0)
             return;
@@ -825,7 +878,7 @@ void move_player_mover(object_t *op)
     x = op->x;
     y = op->y;
 
-    if (!(msp_blocked(NULL, m, x, y) & (MSP_FLAG_ALIVE | MSP_FLAG_PLAYER)))
+    if (!(msp_blocked(NULL, m, x, y) & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
     {
         return;
     }
@@ -847,12 +900,10 @@ void move_player_mover(object_t *op)
         object_t    *that,
                   *next2;
 
-        /* Not convinced this is entirely correct. I think may it should be:
-         *   if (op->stats.maxhp && IS_LIVE(this) && !IS_AIRBORNE(this))
-         * -- Smacky 20090220 */
-        if ((IS_LIVE(this) &&
-             !IS_AIRBORNE(this)) ||
-            op->stats.maxhp)
+        if (op->stats.maxhp &&
+            (this->type == PLAYER ||
+             this->type == MONSTER) &&
+            !IS_AIRBORNE(this))
         {
             if (QUERY_FLAG(op, FLAG_LIFESAVE) &&
                 op->stats.hp-- < 0)
@@ -877,7 +928,8 @@ void move_player_mover(object_t *op)
                 {
                     that->speed_left = -0.99f;
                 }
-                else if (IS_LIVE(that))
+                else if (that->type == PLAYER ||
+                         that->type == MONSTER)
                 {
                     op->speed_left = -1.1f;  /* wait until the next thing gets out of the way */
                 }
@@ -1437,65 +1489,10 @@ int process_object(object_t *op)
     }
 
     if (QUERY_FLAG(op, FLAG_IS_USED_UP) &&
-         --op->stats.food <= 0)
+        --op->stats.food <= 0)
     {
-        if (op->type == TYPE_SPARKLY)
-        {
-            remove_ob(op);
-            move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-            return 0;
-        }
-        else if (op->type == CONTAINER &&
-                 (op->subtype & 1) == SUBTYPE_CONTAINER_CORPSE)
-        {
-            if (op->attacked_by) /* this means someone access the corpse */
-            {
-                /* then stop decaying! - we don't want delete this under the hand of the guy! */
-                op->stats.food += 3; /* give him a bit time back */
-                return 0;
-            }
-
-            /* now we do something funny: WHEN the corpse is a (personal) bounty,
-             * we delete the bounty marker (->slaying) and reseting the counter.
-             * Now other people can access the corpse for stuff which are leaved
-             * here perhaps. */
-            if (op->slaying)
-            {
-                SHSTR_FREE(op->slaying);
-                op->stats.food = op->arch->clone.stats.food;
-                remove_ob(op);                       /* another lame way to update view of players... */
-                insert_ob_in_map(op, op->map, NULL, INS_NO_WALK_ON);
-            }
-            else
-            {
-                remove_ob(op);
-                move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-            }
-
-            return 1;
-        }
-        /* TODO: Ought to ensure this is a force. */
-        else if (QUERY_FLAG(op, FLAG_APPLIED) &&
-                 op->type != CONTAINER)
-        {
-            if (op->type == TYPE_FOOD_FORCE &&
-                op->env &&
-                op->env->type == PLAYER &&
-                CONTR(op->env))
-            {
-                CLEAR_FLAG(op->env, FLAG_EATING);
-                CONTR(op->env)->food_status = 0;
-                ndi(NDI_UNIQUE| NDI_NAVY, 0, op->env, "You finish digesting your meal.");
-            }
-
-            remove_force(op);
-            return 1;
-        }
-        else
-        {
-            (void)kill_object(op, NULL, NULL, NULL);
-            return 1;
-        }
+        ActiveProcessUsedUp(op);
+        return 1;
     }
 
     /* I don't like this script object here ..  this is *the* core loop.  */
@@ -1512,10 +1509,18 @@ int process_object(object_t *op)
           regenerate_rod(op);
           return 1;
         case FORCE:
-          if (!QUERY_FLAG(op, FLAG_IS_USED_UP))
-              remove_force(op);
-          else if (op->subtype == SUBTYPE_FORCE_POISON)
-              poison_more(op);
+          if (op->env)
+          {
+              if (op->subtype == SUBTYPE_FORCE_POISON)
+              {
+                  ActiveProcessPoison(op);
+              }
+          }
+          else
+          {
+              remove_ob(op);
+              move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+          }
           return 1;
         case TYPE_SPARKLY:
           sparkly_move(op);

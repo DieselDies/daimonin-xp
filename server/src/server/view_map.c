@@ -429,10 +429,10 @@ void draw_client_map2(player_t *pl)
 
             if (d <= 0) /* tile is not normal visible */
             {
-                /* (xray) or (infravision with mobile(aka alive) or player on a tile)? */
+                /* (xray) or (infravision with entity on a tile)? */
                 if (xrays ||
                     (infra &&
-                     (msp->flags & (MSP_FLAG_PLAYER | MSP_FLAG_ALIVE))))
+                     (msp->flags & (MSP_FLAG_PLAYER | MSP_FLAG_MONSTER))))
                 {
                     d = 100; /* make spot visible again */
                 }

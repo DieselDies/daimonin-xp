@@ -564,7 +564,8 @@ char *examine(object_t *op, object_t *tmp, int flag)
         strcat(buf_out, buf);
     }
 
-    if (!IS_LIVE(tmp))
+    if (tmp->type != PLAYER &&
+        tmp->type != MONSTER)
     {
         if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
         {

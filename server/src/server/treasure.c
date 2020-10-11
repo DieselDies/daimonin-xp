@@ -2021,7 +2021,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
               if (!op->arch->base_clone && !op->title && !op->msg && RANDOM() % 10)
               {
                   /* set the book level properly */
-                  if (creator->level == 0 || IS_LIVE(creator))
+                  if (creator->level == 0)
                   {
                       if (op->map && op->map->difficulty)
                           op->level = RANDOM() % (op->map->difficulty) + RANDOM() % 10 + 1;

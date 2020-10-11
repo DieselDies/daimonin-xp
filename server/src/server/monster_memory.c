@@ -130,8 +130,9 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, rv_
     LOG(llevDebug, "register_npc_knowledge(%s, %s, %d, %d)\n", STRING_OBJ_NAME(npc), STRING_OBJ_NAME(other), friendship, attraction);
 #endif
 
-    /* Non-mob object?  */
-    if (other->type != PLAYER && !QUERY_FLAG(other, FLAG_ALIVE))
+    /* Non-entity object?  */
+    if (other->type != PLAYER &&
+        other->type != MONSTER)
     {
         is_object = 1;
 
@@ -326,7 +327,8 @@ struct mob_known_obj *update_npc_knowledge(object_t *npc, object_t *other, rv_t 
         return NULL;
 
     /* Non-mob object?  */
-    if (other->type != PLAYER && !QUERY_FLAG(other, FLAG_ALIVE))
+    if (other->type != PLAYER &&
+        other->type != MONSTER)
         is_object = 1;
 
     /* Does npc already know this other? In that case known = old_known_obj */

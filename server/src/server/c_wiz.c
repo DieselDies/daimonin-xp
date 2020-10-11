@@ -621,24 +621,23 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
                                  (head->type == MONSTER) ? head->level : get_enviroment_level(head),
                                  ART_CHANCE_UNSET, 0);
 
-        if (IS_LIVE(head))
+        if (head->type == PLAYER)
         {
-            if(head->type == MONSTER)
-            {
-                adjust_monster(head);
-                fix_monster(head);
-            }
-
+            ndi(NDI_UNIQUE, 0, op, "Can't create players!");
+            return COMMANDS_RTN_VAL_ERROR;
+	}
+        else if (head->more)
+        {
+            ndi(NDI_UNIQUE, 0, op, "Can't create multiparts!");
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+        else if (head->type == MONSTER)
+        {
+            make_mob_homeless(head);
             insert_ob_in_map(head, op->map, op, INS_NO_MERGE | INS_NO_WALK_ON);
         }
         else
         {
-            if (head->more)
-            {
-                ndi(NDI_UNIQUE, 0, op, "Sorry - can't create multipart items!");
-                return COMMANDS_RTN_VAL_ERROR;
-            }
-
             head = insert_ob_in_ob(head, op);
         }
     }

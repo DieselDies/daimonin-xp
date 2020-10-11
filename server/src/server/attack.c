@@ -148,7 +148,8 @@ static inline int adj_attackroll(object_t *hitter, object_t *target, int adjust)
         if ((attacker = get_owner(hitter)) == NULL)
             attacker = hitter;
     }
-    else if (!IS_LIVE(hitter))
+    else if (hitter->type != PLAYER &&
+        hitter->type != MONSTER)
         return 0;
 
     /* determine the condtions under which we make an attack.
@@ -337,7 +338,9 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             hitdam = 1;
 
         /* Handle monsters that hit back */
-        if (env_attack  == ENV_ATTACK_NO && QUERY_FLAG(target, FLAG_HITBACK) && IS_LIVE(hitter))
+        if (env_attack == ENV_ATTACK_NO &&
+            QUERY_FLAG(target, FLAG_HITBACK) &&
+            hitter->type == MONSTER)
         {
             damage_ob(hitter, RANDOM_ROLL(0, target->stats.dam), target, env_attack);
 
@@ -751,7 +754,8 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
 
         if (this == hitter ||                                 // don't hurt self
             get_friendship(owner, this) >= FRIENDSHIP_HELP || // friends don't hurt friends
-            !IS_LIVE(this))                                   // can only hit live objects (for now)
+            (this->type != PLAYER &&
+             this->type != MONSTER))                                   // can only hit live objects (for now)
         {
             continue;
         }
@@ -999,11 +1003,7 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
             if (damage && dam < 1.0)
                 dam = 1.0;
             SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* i must adjust this... alive stand for mobs and player include
-            * golems, undead and demons - but not for doors or "technical objects"
-            * like earth walls.
-            */
-            if (dam && IS_LIVE(op))
+            if (dam)
                 poison_player(op, hitter, (float) dam);
             break;
 

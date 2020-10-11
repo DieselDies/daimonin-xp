@@ -273,7 +273,7 @@ void door_close(object_t *what)
     }
 
     /* Something in the way? Remain open a bit longer. */
-    if ((msp_blocked(NULL, what->map, what->x, what->y) & (MSP_FLAG_NO_PASS | MSP_FLAG_ALIVE | MSP_FLAG_PLAYER)))
+    if ((msp_blocked(NULL, what->map, what->x, what->y) & (MSP_FLAG_NO_PASS | MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
     {
         what->last_sp = what->stats.sp;
         return;

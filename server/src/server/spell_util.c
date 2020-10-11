@@ -1130,9 +1130,7 @@ void check_cone_push(object_t *op)
         }
 
         /* don't move floors or immobile objects */
-        if (tmp->type == FLOOR ||
-            (!QUERY_FLAG(tmp, FLAG_ALIVE) &&
-             QUERY_FLAG(tmp, FLAG_NO_PICK)))
+        if (QUERY_FLAG(tmp, FLAG_NO_PICK))
         {
             continue;
         }
@@ -1513,135 +1511,6 @@ void move_bolt(object_t *op)
         }
     }
 }
-
-/* updated this to allow more than the golem 'head' to attack */
-/* op is the golem to be moved. */
-
-void move_golem(object_t *op)
-{
-    int         made_attack = 0;
-    object_t     *part;
-    tag_t       tag;
-
-    if (op->stats.hp)
-        return; /* Has already been moved */
-
-    if (get_owner(op) == NULL)
-    {
-        LOG(llevBug, "BUG:: Golem without owner destructed.\n");
-        remove_ob(op);
-        return;
-    }
-    /* It would be nice to have a cleaner way of what message to print
-     * when the golem expires than these hard coded entries.
-     */
-    if (--op->stats.hp < 0)
-    {
-        if (op->skillgroup && op->skillgroup->stats.Wis)
-        {
-            if (op->inv)
-                ndi(NDI_UNIQUE, 0, op->owner, "Your staff stops slithering around and lies still.");
-            else
-                ndi(NDI_UNIQUE, 0, op->owner, "Your %s departed this plane.", op->name);
-        }
-        else if (!strncmp(op->name, "animated ", 9))
-        {
-            ndi(NDI_UNIQUE, 0, op->owner, "Your %s falls to the ground.", op->name);
-        }
-        else
-        {
-            ndi(NDI_UNIQUE, 0, op->owner, "Your %s dissolved.", op->name);
-        }
-        send_golem_control(op, GOLEM_CTR_RELEASE);
-        CONTR(op->owner)->golem = NULL;
-        (void)kill_object(op, NULL, "expired", NULL);
-        return;
-    }
-
-    /* Do golem attacks/movement for single & multisq golems.  */
-    tag = op->count;
-
-    if (move_ob(op, op->direction, NULL) == MOVE_RETURN_SUCCESS)
-    {
-        return;
-    }
-
-    if (!OBJECT_VALID(op, tag))
-    {
-        return;
-    }
-
-    for (part = op; part; part = part->more)
-    {
-        map_t *m = op->map;
-        sint16     x = part->x + OVERLAY_X(op->direction),
-                   y = part->y + OVERLAY_Y(op->direction);
-        msp_t  *msp = MSP_GET2(m, x, y);
-        object_t    *this,
-                  *next;
-
-        if (!msp)
-        {
-            continue;
-        }
-
-        FOREACH_OBJECT_IN_MSP(this, msp, next)
-        {
-            if (IS_LIVE(this))
-            {
-                break;
-            }
-        }
-
-        /* We used to call will_hit_self to make sure we don't
-         * hit ourselves, but that didn't work, and I don't really
-         * know if that was more efficient anyways than this.
-         * This at least works.  Note that this->head can be NULL,
-         * but since we are not trying to dereferance that pointer,
-         * that isn't a problem  */
-        if (this &&
-            this != op &&
-            this->head != op)
-        {
-            object_t *owner = get_owner(op);
-
-            /* for golems with race fields, we don't attack aligned races */
-            if (this->race &&
-                op->race &&
-                strstr(op->race, this->race))
-            {
-                if (owner)
-                {
-                    ndi(NDI_UNIQUE, 0, owner, "%s avoids damaging %s.",
-                        QUERY_SHORT_NAME(op, owner), QUERY_SHORT_NAME(this, owner));
-                }
-            }
-            else if (op->skillgroup &&
-                     this == owner)
-            {
-                ndi(NDI_UNIQUE, 0, owner, "%s avoids damaging you.",
-                    QUERY_SHORT_NAME(op, owner));
-            }
-            else
-            {
-                attack_ob(this, op, NULL);
-                made_attack = 1;
-            }
-        }
-    }
-
-    /* TODO: Why? */
-    if (made_attack)
-    {
-        OBJECT_UPDATE_UPD(op, UPD_FACE);
-    }
-}
-
-void control_golem(object_t *op, int dir)
-{
-    op->direction = dir;
-}
-
 
 /* explode object will remove the exploding object from a container and set on map.
  * for this action, out_of_map() is called.

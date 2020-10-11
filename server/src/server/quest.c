@@ -126,7 +126,6 @@ static inline object_t *add_one_drop_quest_item(object_t *target, object_t *obj)
         /* just to be on the secure side ... */
         qt->speed = 0.0f;
         CLEAR_FLAG(qt, FLAG_ANIMATE);
-        CLEAR_FLAG(qt, FLAG_ALIVE);
         THING_IDENTIFY(qt);
         /* we are storing the arch name of quest dummy items in race */
         SHSTR_FREE_AND_ADD_STRING(qt->race, obj->arch->name);

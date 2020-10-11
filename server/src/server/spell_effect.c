@@ -133,7 +133,8 @@ int probe(object_t *op)
         object_t *head = (this->head) ? this->head : this,
                *owner;
 
-        if (IS_LIVE(head) &&
+        if ((head->type == PLAYER ||
+             head->type == MONSTER) &&
             (owner = get_owner(op)) &&
             owner->type == PLAYER)
         {
@@ -567,9 +568,8 @@ object_t *cure_what_ails_you(object_t *op, uint8 st1)
         if (tmp->type == FORCE &&
             tmp->subtype == st1)
         {
-            remove_force(tmp);
-
-            /* We assume only one force. */
+            SET_FLAG(tmp, FLAG_IS_USED_UP);
+            tmp->stats.food = 1;
             return tmp;
         }
     }
@@ -626,7 +626,8 @@ void check_fired_arch(object_t *op)
 
         /* we need a extra check for pets & golems here later
          * but atm player & npc can't hit other friendly npc */
-        if (!IS_LIVE(head) ||
+        if ((head->type == PLAYER ||
+             head->type == MONSTER) &&
             get_friendship(owner, head) >= FRIENDSHIP_HELP)
         {
             continue;
@@ -696,7 +697,7 @@ void move_fired_arch(object_t *op)
         if (op->type == BULLET &&
             op->stats.sp == SP_PROBE)
         {
-            if ((msp->flags & (MSP_FLAG_ALIVE | MSP_FLAG_PLAYER)))
+            if ((msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
             {
                 probe(op);
                 remove_ob(op);

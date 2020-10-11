@@ -395,7 +395,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  63 */ "f_can_stack",
     /*  64 */ "f_lifesave",
     /*  65 */ "f_is_magical",
-    /*  66 */ "f_alive",
+    /*  66 */ "f_sentient",
     /*  67 */ "f_stand_still",
     /*  68 */ "f_random_move",
     /*  69 */ "f_only_attack",

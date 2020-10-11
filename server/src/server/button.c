@@ -502,7 +502,9 @@ void update_buttons(map_t *m)
 
 int check_altar_sacrifice(object_t *altar, object_t *sacrifice)
 {
-    if (!IS_LIVE(sacrifice) && !QUERY_FLAG(sacrifice, FLAG_IS_LINKED))
+    if (sacrifice->type != PLAYER &&
+        sacrifice->type != MONSTER &&
+        !QUERY_FLAG(sacrifice, FLAG_IS_LINKED))
     {
         if ((ARCH_SACRIFICE(altar) == sacrifice->arch->name
           || ARCH_SACRIFICE(altar) == sacrifice->name

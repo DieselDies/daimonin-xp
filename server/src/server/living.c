@@ -2526,7 +2526,6 @@ object_t * insert_base_info_object(object_t *op)
     SET_FLAG(tmp, FLAG_NO_DROP);
     CLEAR_FLAG(tmp, FLAG_ANIMATE);
     CLEAR_FLAG(tmp, FLAG_FRIENDLY);
-    CLEAR_FLAG(tmp, FLAG_ALIVE);
     CLEAR_FLAG(tmp, FLAG_IN_ACTIVELIST);
     insert_ob_in_ob(tmp, head); /* and put it in the mob */
 

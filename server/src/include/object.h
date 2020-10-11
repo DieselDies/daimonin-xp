@@ -117,7 +117,10 @@
  * appropriate, depending on context. */
 #define QUERY_SHORT_NAME(_WHAT_, _WHO_) \
     query_name((_WHAT_), (_WHO_), \
-        ((_WHAT_)->nrof > 1 || IS_LIVE((_WHAT_))) ? ARTICLE_DEFINITE : ARTICLE_INDEFINITE, 0)
+        ((_WHAT_)->nrof > 1 || \
+         (_WHAT_)->type == PLAYER || \
+         (_WHAT_)->type == MONSTER) \
+        ? ARTICLE_DEFINITE : ARTICLE_INDEFINITE, 0)
 
 //480
 struct object_t
@@ -445,7 +448,7 @@ struct object_t
 #define OBJECT_REQUIRES_MSP_UPDATE(_O_) \
     (((_O_)->type == CHECK_INV || \
       (_O_)->type == MAGIC_EAR || \
-      QUERY_FLAG((_O_), FLAG_ALIVE) || \
+      (_O_)->type == MONSTER || \
       QUERY_FLAG((_O_), FLAG_IS_PLAYER) || \
       QUERY_FLAG((_O_), FLAG_OBSCURESVIEW) || \
       QUERY_FLAG((_O_), FLAG_ALLOWSVIEW) || \

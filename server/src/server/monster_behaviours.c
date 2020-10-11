@@ -2047,7 +2047,8 @@ void ai_look_for_other_mobs(object_t *op, struct mob_behaviour_param *params)
          */
         for (; obj; obj = obj->active_next)
         {
-            if ((QUERY_FLAG(obj, FLAG_ALIVE) || obj->type == PLAYER)
+            if ((obj->type == PLAYER ||
+                 obj->type == MONSTER)
                     && obj != op
                     && mob_can_see_obj(op, obj, NULL))
             {

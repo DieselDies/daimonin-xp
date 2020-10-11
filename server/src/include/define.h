@@ -552,11 +552,6 @@
      (_O_)->type == SHOULDER || \
      (_O_)->type == LEGS)
 
-#define IS_LIVE(_O_) \
-    ((_O_)->type == PLAYER || \
-     (_O_)->type == MONSTER || \
-     QUERY_FLAG((_O_), FLAG_ALIVE))
-
 #define IS_ARROW(_O_) \
     ((_O_)->type == ARROW || \
      (_O_)->type == MMISSILE || \
@@ -686,7 +681,7 @@
 #define FLAG_IS_MAGICAL     65 /* item is magic - intern used.
                                 * player use FLAG_KNOWN_MAGICAL
                                 */
-#define FLAG_ALIVE          66 /* Object can fight (or be fought) */
+#define FLAG_SENTIENT       66 /* Object has limited ai */
 #define FLAG_STAND_STILL    67 /* NPC will not (ever) move */
 #define FLAG_RANDOM_MOVE    68 /* NPC will move randomly */
 #define FLAG_ONLY_ATTACK    69 /* NPC will evaporate if there is no enemy */
