@@ -422,49 +422,14 @@ struct object_t
 
 /* OBJECT_UPDATE_UPD() is used when an object changes in some way (other than
  * visibility). _F_ is some combination of the UPD_* flags. These manage which
- * data is updated to the client. Also, if _O_->map and _F_ & UPD_SERVERFLAGS,
- * the msp has its flags rebuilt.
+ * data is updated to the client.
  *
  * In at least MOST cases only the head of multiparts needs updating */
 #define OBJECT_UPDATE_UPD(_O_, _F_) \
-    if ((_O_)->map && \
-        ((_F_) & UPD_SERVERFLAGS)) \
-    { \
-        MSP_UPDATE(MSP_KNOWN((_O_)), (_O_)) \
-    } \
     if (!QUERY_FLAG((_O_), FLAG_NO_SEND)) \
     { \
         esrv_update_item(((_F_) & ~UPD_SERVERFLAGS), (_O_)); \
     }
-
-/* OBJECT_REQUIRES_MSP_UPDATE() queries whether _O_ is of a type or has certain
- * flags which will necessitate an msp update. Note that this is only used in 3
- * cases: when a map is freshly loaded into memory (in this case updating is
- * deferred until all map objects have been inserted and then at the end each
- * msp is updated once for each object on it which necessitates an update); by
- * insert_ob_on_map() (which causes a single update based on _O_only; and by
- * remove_ob() (which causes a complete rebuilding of the msp's flags based on
- * all remaining objects on the msp. */
-#define OBJECT_REQUIRES_MSP_UPDATE(_O_) \
-    (((_O_)->type == CHECK_INV || \
-      (_O_)->type == MAGIC_EAR || \
-      (_O_)->type == PLAYER || \
-      (_O_)->type == MONSTER || \
-      QUERY_FLAG((_O_), FLAG_OBSCURESVIEW) || \
-      QUERY_FLAG((_O_), FLAG_ALLOWSVIEW) || \
-      QUERY_FLAG((_O_), FLAG_BLOCKSVIEW) || \
-      QUERY_FLAG((_O_), FLAG_DOOR_CLOSED) || \
-      QUERY_FLAG((_O_), FLAG_PASS_THRU) || \
-      QUERY_FLAG((_O_), FLAG_PASS_ETHEREAL) || \
-      QUERY_FLAG((_O_), FLAG_NO_PASS) || \
-      QUERY_FLAG((_O_), FLAG_NO_SPELLS) || \
-      QUERY_FLAG((_O_), FLAG_NO_PRAYERS) || \
-      QUERY_FLAG((_O_), FLAG_WALK_ON) || \
-      QUERY_FLAG((_O_), FLAG_FLY_ON) || \
-      QUERY_FLAG((_O_), FLAG_WALK_OFF) || \
-      QUERY_FLAG((_O_), FLAG_FLY_OFF) || \
-      QUERY_FLAG((_O_), FLAG_REFL_CASTABLE) || \
-      QUERY_FLAG((_O_), FLAG_REFL_MISSILE)) ? 1 : 0)
 
 extern object_t *merge_ob(object_t *op, object_t *tmp);
 extern sint32    sum_weight(object_t *op);

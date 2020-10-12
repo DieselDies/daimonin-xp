@@ -540,68 +540,14 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
         } \
     }
 
-#define MSP_UPDATE(_MSP_, _O_) \
-    if (QUERY_FLAG((_O_), FLAG_NO_PASS)) \
-    { \
-        if ((_MSP_)->flags & MSP_FLAG_NO_PASS) \
-        { \
-            if (!QUERY_FLAG((_O_), FLAG_PASS_THRU)) \
-            { \
-                (_MSP_)->flags &= ~MSP_FLAG_PASS_THRU; \
-            } \
-            if (!QUERY_FLAG((_O_), FLAG_PASS_ETHEREAL)) \
-            { \
-                (_MSP_)->flags &= ~MSP_FLAG_PASS_ETHEREAL; \
-            } \
-        } \
-        else \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_NO_PASS; \
-            if (QUERY_FLAG((_O_), FLAG_PASS_THRU)) \
-            { \
-                (_MSP_)->flags |= MSP_FLAG_PASS_THRU; \
-            } \
-            if (QUERY_FLAG((_O_), FLAG_PASS_ETHEREAL)) \
-            { \
-                (_MSP_)->flags |= MSP_FLAG_PASS_ETHEREAL; \
-            } \
-        } \
-    } \
-    else \
-    { \
-        if (!((_MSP_)->flags & MSP_FLAG_NO_PASS)) \
-        { \
-            if (QUERY_FLAG((_O_), FLAG_PASS_THRU)) \
-            { \
-                (_MSP_)->flags |= MSP_FLAG_PASS_THRU; \
-            } \
-            if (QUERY_FLAG((_O_), FLAG_PASS_ETHEREAL)) \
-            { \
-                (_MSP_)->flags |= MSP_FLAG_PASS_ETHEREAL; \
-            } \
-        } \
-        else \
-        { \
-            (_MSP_)->flags &= ~MSP_FLAG_NO_PASS; \
-            if (!QUERY_FLAG((_O_), FLAG_PASS_THRU)) \
-            { \
-                (_MSP_)->flags &= ~MSP_FLAG_PASS_THRU; \
-            } \
-            if (!QUERY_FLAG((_O_), FLAG_PASS_ETHEREAL)) \
-            { \
-                (_MSP_)->flags &= ~MSP_FLAG_PASS_ETHEREAL; \
-            } \
-        } \
-    } \
-    if ((_O_)->type == CHECK_INV) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_CHECK_INV; \
-    } \
-    else if ((_O_)->type == MAGIC_EAR) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_MAGIC_EAR; \
-    } \
-    else if ((_O_)->type == PLAYER) \
+/* MSP_UPDATE() updates an msp's flags. This is necessary as the last step of
+ * map load to get the initial mask and subsequently during gameplay when a
+ * significant object is inserted, removed, or updated.
+ *
+ * Note that (currently anyway) only MSP_UPDATE() is used in wider code. I
+ * break it down here to MSP_UPDATE_BY_*() for my own sanity. */
+#define MSP_UPDATE_BY_ENTITY(_MSP_, _O_) \
+    if ((_O_)->type == PLAYER) \
     { \
         (_MSP_)->flags |= MSP_FLAG_PLAYER; \
     } \
@@ -613,58 +559,49 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
         { \
             (_MSP_)->flags |= MSP_FLAG_PET; \
         } \
-    } \
-    else \
-    { \
-        if (QUERY_FLAG((_O_), FLAG_DOOR_CLOSED)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_DOOR_CLOSED; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_NO_SPELLS)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_NO_SPELLS; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_NO_PRAYERS)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_NO_PRAYERS; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_OBSCURESVIEW)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_OBSCURESVIEW; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_ALLOWSVIEW)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_ALLOWSVIEW; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_BLOCKSVIEW)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_BLOCKSVIEW; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_REFL_CASTABLE)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_REFL_CASTABLE; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_REFL_MISSILE)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_REFL_MISSILE; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_WALK_ON)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_WALK_ON; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_WALK_OFF)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_WALK_OFF; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_FLY_ON)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_FLY_ON; \
-        } \
-        if (QUERY_FLAG((_O_), FLAG_FLY_OFF)) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_FLY_OFF; \
-        } \
     }
+#define MSP_UPDATE_BY_TYPE(_MSP_, _O_) \
+    if ((_O_)->type == MAGIC_EAR) \
+    { \
+        (_MSP_)->flags |= MSP_FLAG_MAGIC_EAR; \
+    } \
+    else if ((_O_)->type == CHECK_INV) \
+    { \
+        (_MSP_)->flags |= MSP_FLAG_CHECK_INV; \
+    }
+#define MSP_UPDATE_BY_TOKEN(_T_, _MSP_, _O_) \
+    if (QUERY_FLAG((_O_), FLAG_##_T_)) \
+    { \
+        (_MSP_)->flags |= MSP_FLAG_##_T_; \
+    }
+#define MSP_UPDATE_BY_PASSABILITY(_MSP_, _O_) \
+    MSP_UPDATE_BY_TOKEN(NO_PASS, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(PASS_THRU, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(PASS_ETHEREAL, (_MSP_), (_O_));
+#define MSP_UPDATE_BY_CASTABILITY(_MSP_, _O_) \
+    MSP_UPDATE_BY_TOKEN(NO_SPELLS, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(NO_PRAYERS, (_MSP_), (_O_));
+#define MSP_UPDATE_BY_REFLECTIVITY(_MSP_, _O_) \
+    MSP_UPDATE_BY_TOKEN(REFL_CASTABLE, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(REFL_MISSILE, (_MSP_), (_O_));
+#define MSP_UPDATE_BY_VIEWABILITY(_MSP_, _O_) \
+    MSP_UPDATE_BY_TOKEN(OBSCURESVIEW, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(ALLOWSVIEW, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(BLOCKSVIEW, (_MSP_), (_O_));
+#define MSP_UPDATE_BY_MOVEABILITY(_MSP_, _O_) \
+    MSP_UPDATE_BY_TOKEN(WALK_ON, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(WALK_OFF, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(FLY_ON, (_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(FLY_OFF, (_MSP_), (_O_));
+#define MSP_UPDATE(_MSP_, _O_) \
+    MSP_UPDATE_BY_ENTITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TYPE((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_PASSABILITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_CASTABILITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_REFLECTIVITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_VIEWABILITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_MOVEABILITY((_MSP_), (_O_)); \
+    MSP_UPDATE_BY_TOKEN(DOOR_CLOSED, (_MSP_), (_O_));
 
 /* used in blocked() when we only want know about blocked by something */
 #define TERRAIN_ALL     0xffff

@@ -581,6 +581,7 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int 
         FOREACH_PART_OF_OBJECT(part, op, next)
         {
             SET_OR_CLEAR_FLAG(part, flagno, value);
+            MSP_UPDATE(MSP_KNOWN(part), part);
             OBJECT_UPDATE_UPD(part, UPD_FLAGS | UPD_SERVERFLAGS);
         }
 

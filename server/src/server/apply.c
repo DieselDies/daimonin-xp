@@ -1753,8 +1753,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     buf[0] = '\0';      /* Needs to be initialized */
     if (QUERY_FLAG(what, FLAG_APPLIED))
     {
-        uint16 flags = UPD_FLAGS;
-
         /* always apply, so no reason to unapply */
         if (basic_flag == AP_APPLY)
             return 0;
@@ -1876,12 +1874,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 fix_monster(who);
         }
 
-        if (merge_ob(what, NULL))
-        {
-            flags |= UPD_NROF | UPD_WEIGHT;
-        }
-
-        OBJECT_UPDATE_UPD(what, flags);
+        merge_ob(what, NULL);
+        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
         return 0;
     }
     if (basic_flag == AP_UNAPPLY)

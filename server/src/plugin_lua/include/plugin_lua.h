@@ -196,11 +196,6 @@ struct plugin_hooklist *hooks;
 
 #undef OBJECT_UPDATE_UPD
 #define OBJECT_UPDATE_UPD(_O_, _F_) \
-    if ((_O_)->map && \
-        ((_F_) & UPD_SERVERFLAGS)) \
-    { \
-        MSP_UPDATE(MSP_KNOWN((_O_)), (_O_)) \
-    } \
     if (!QUERY_FLAG((_O_), FLAG_NO_SEND)) \
     { \
         hooks->esrv_update_item(((_F_) & ~UPD_SERVERFLAGS), (_O_)); \

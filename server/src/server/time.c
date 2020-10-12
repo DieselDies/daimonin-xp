@@ -469,6 +469,7 @@ void move_gate(object_t *op)
 
     op->state = (uint8)op->stats.wc;
     SET_ANIMATION(op, n * op->direction + op->state);
+    MSP_UPDATE(MSP_KNOWN(op), op);
     OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM | UPD_SERVERFLAGS);
 }
 

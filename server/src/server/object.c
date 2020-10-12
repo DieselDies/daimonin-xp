@@ -65,7 +65,7 @@
 static void ObjectMarkForRemoval(object_t *what);
 static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode);
 static void RemoveFromEnv(object_t *op);
-static void RemoveFromMap(object_t *op);
+static void RemoveFromMap(object_t *op, msp_t *msp);
 static void Copy(object_t *from, object_t *to);
 static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *detail);
 static void KillMonster(object_t *victim, object_t *killer, object_t *killer_owner);
@@ -1340,11 +1340,9 @@ void remove_ob(object_t *op)
 {
     if (QUERY_FLAG(op, FLAG_REMOVED))
     {
-        /*dump_object(op)*/;
-        LOG(llevBug, "BUG:: %s:remove_ob(): Trying to remove removed object %s[%d] at %s (%d,%d)!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_MAP_PATH(op),
+        LOG(llevBug, "BUG:: remove_ob(): Trying to remove removed object %s[%d] at %s (%d,%d)!\n",
+            STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_MAP_PATH(op),
             op->x, op->y);
-
         return;
     }
 
@@ -1362,12 +1360,23 @@ void remove_ob(object_t *op)
     }
     else if (op->map)
     {
-        RemoveFromMap(op);
+        msp_t    *msp = MSP_KNOWN(op);
+        object_t *this;
+        object_t *next;
+    
+        RemoveFromMap(op, msp);
+        msp->move_flags = msp->floor_terrain; // FIXME
+        msp->flags = msp->floor_flags;
+
+        FOREACH_OBJECT_IN_MSP(this, msp, next)
+        {
+            MSP_UPDATE(msp, this);
+        }
     }
     else
     {
-        LOG(llevBug, "BUG:: %s:remove_ob(): object %s[%d] has neither map nor env!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+        LOG(llevBug, "BUG:: remove_ob(): object %s[%d] has neither map nor env!\n",
+            STRING_OBJ_NAME(op), TAG(op));
         return;
     }
 
@@ -1423,10 +1432,8 @@ static void RemoveFromEnv(object_t *op)
     }
 }
 
-static void RemoveFromMap(object_t *op)
+static void RemoveFromMap(object_t *op, msp_t *msp)
 {
-    msp_t *msp = MSP_KNOWN(op);
-
     /* Sort out object chain. Don't NULL op->map (still needed). */
     if (op->above)
     {
@@ -1488,7 +1495,6 @@ static void RemoveFromMap(object_t *op)
         msp_rebuild_slices_without(msp, op);
     }
 
-//    TPR_START();
     /* we don't handle floor tile light/darkness setting here -
      * we assume we don't remove a floor tile ever before dropping
      * the map. */
@@ -1496,21 +1502,6 @@ static void RemoveFromMap(object_t *op)
     {
         adjust_light_source(msp, -(op->glow_radius));
     }
-
-    if (OBJECT_REQUIRES_MSP_UPDATE(op))
-    {
-        object_t *this,
-                 *next;
-
-        msp->flags = msp->floor_flags;
-        msp->move_flags = msp->floor_terrain;
-
-        FOREACH_OBJECT_IN_MSP(this, msp, next)
-        {
-            MSP_UPDATE(msp, this);
-        }
-    }
-//    TPR_STOP(op->name);
 }
 
 /* Recursively remove the inventory of op. */
@@ -2308,19 +2299,13 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
 
     if (op->map->in_memory != MAP_MEMORY_LOADING)
     {
-//        TPR_START();
         if (op->glow_radius)
         {
             adjust_light_source(msp, op->glow_radius);
         }
 
-        if (OBJECT_REQUIRES_MSP_UPDATE(op))
-        {
-            MSP_UPDATE(msp, op);
-        }
-
+        MSP_UPDATE(msp, op);
         OBJECT_UPDATE_INS(op);
-//        TPR_STOP(op->name);
     }
 
     /* See if op moved between maps */
@@ -2639,7 +2624,6 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     }
 
     update_ob_speed(op);
-
     OBJECT_UPDATE_INS(op);
 
     if (op->env->type == PLAYER &&

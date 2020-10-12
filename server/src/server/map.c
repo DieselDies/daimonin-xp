@@ -2535,10 +2535,7 @@ next:
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            if (OBJECT_REQUIRES_MSP_UPDATE(this))
-            {
-                MSP_UPDATE(msp, this);
-            }
+            MSP_UPDATE(msp, this);
         }
     }
 //    TPR_STOP("Load map");

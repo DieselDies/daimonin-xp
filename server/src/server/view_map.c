@@ -173,7 +173,6 @@ void draw_client_map(player_t *pl)
             }
     }
 
-    /* do LOS after calls to msp_update */
     if (pl->update_los)
     {
         los_update(pl);
