@@ -268,7 +268,7 @@ end
 local function _GetGuildForce(guild, pl)
     for obj in obj_inventory(pl) do
         if obj.name == "GUILD_FORCE" and obj.f_sys_object then
-            if obj.slaying == _guild[guild].name then
+            if obj.slaying == _guilds[guild].name then
             -- We have confirmed that this obj is the guild force (or a clever impostor).
             -- So return it!
                 return obj
