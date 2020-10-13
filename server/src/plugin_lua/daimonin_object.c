@@ -542,8 +542,9 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int 
 {
     int value = lua_toboolean(L, -1);
     object_t *op = obj->data.object;
-
-    op = (op->head) ? op->head : op;
+    object_t *head = OBJECT_HEAD(op);
+    object_t *this;
+    object_t *next;
 
     if (before)
     {
@@ -553,37 +554,39 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int 
             luaL_error(L, "Flags on TYPE_SKILLGROUP and TYPE_SKILL objects are read only!");
             return 1;
         }
+
+        /* Visibility changes to map objects affect every part and msp. */
         if (flagno == FLAG_IS_INVISIBLE &&
             op->map)
         {
-            object_t *part,
-                     *next;
-
-            FOREACH_PART_OF_OBJECT(part, op, next)
+            FOREACH_PART_OF_OBJECT(this, head, next)
             {
-                msp_t *msp = MSP_KNOWN(part);
+                msp_t *msp = MSP_KNOWN(this);
 
-                hooks->msp_rebuild_slices_without(msp, part);
-                SET_OR_CLEAR_FLAG(part, flagno, value);
-                hooks->msp_rebuild_slices_with(msp, part);
-                OBJECT_UPDATE_VIS(part);
+                hooks->msp_rebuild_slices_without(msp, this);
+                SET_OR_CLEAR_FLAG(this, flagno, value);
+                hooks->msp_rebuild_slices_with(msp, this);
+                OBJECT_UPDATE_VIS(this);
             }
+
             return 1;
         }
     }
     else
     {
-        object_t *part,
-                 *next;
-
-        /* Set/clear the flag for all parts of a multipart and always update
-         * clients and each msp. Not efficient but shouldn't cause problems. */
-        FOREACH_PART_OF_OBJECT(part, op, next)
+        if (op->map)
         {
-            SET_OR_CLEAR_FLAG(part, flagno, value);
-            MSP_UPDATE(MSP_KNOWN(part), part);
-            OBJECT_UPDATE_UPD(part, UPD_FLAGS | UPD_SERVERFLAGS);
+            uint32 mask = 0;
+
+            MSP_UPDATE(mask, op);
+
+            if (mask)
+            {
+                MSP_KNOWN(op)->flags |= mask;
+            }
         }
+
+        OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_SERVERFLAGS);
 
         /* TODO: if gender changed:
         if()

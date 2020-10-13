@@ -1363,14 +1363,24 @@ void remove_ob(object_t *op)
         msp_t    *msp = MSP_KNOWN(op);
         object_t *this;
         object_t *next;
-    
-        RemoveFromMap(op, msp);
-        msp->move_flags = msp->floor_terrain; // FIXME
-        msp->flags = msp->floor_flags;
+        uint32    mask = 0;
 
-        FOREACH_OBJECT_IN_MSP(this, msp, next)
+        RemoveFromMap(op, msp);
+
+        /* Is removed object msp-significant? If so, rebuild msp->flags. */
+        MSP_UPDATE(mask, op);
+
+        if (mask)
         {
-            MSP_UPDATE(msp, this);
+            mask = 0;
+
+            FOREACH_OBJECT_IN_MSP(this, msp, next)
+            {
+                MSP_UPDATE(mask, this);
+            }
+
+            msp->flags = msp->floor_flags | mask;
+            msp->move_flags = msp->floor_terrain; // FIXME
         }
     }
     else
@@ -2297,15 +2307,21 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         msp_rebuild_slices_with(msp, op);
     }
 
+    /* On map load this is done once per msp after all insertions. */
     if (op->map->in_memory != MAP_MEMORY_LOADING)
     {
+        uint32 mask = 0;
+
+        /* Is inserted object msp-significant? If so, add to msp->flags. */
+        MSP_UPDATE(mask, op);
+        msp->flags = msp->floor_flags | mask;
+        msp->move_flags = msp->floor_terrain; // FIXME
+        OBJECT_UPDATE_INS(op);
+
         if (op->glow_radius)
         {
             adjust_light_source(msp, op->glow_radius);
         }
-
-        MSP_UPDATE(msp, op);
-        OBJECT_UPDATE_INS(op);
     }
 
     /* See if op moved between maps */

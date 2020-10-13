@@ -2529,14 +2529,15 @@ next:
     {
         object_t *this,
                  *next;
-
-        msp->flags = msp->floor_flags;
-        msp->move_flags = msp->floor_terrain;
+        uint32    mask = 0;
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            MSP_UPDATE(msp, this);
+            MSP_UPDATE(mask, this);
         }
+
+        msp->flags = msp->floor_flags | mask;
+        msp->move_flags = msp->floor_terrain; // FIXME
     }
 //    TPR_STOP("Load map");
 

@@ -462,147 +462,6 @@ extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint
 #ifndef __MSP_H
 #define __MSP_H
 
-/* MSP_RAW() calculates the msp at M, X, Y. It is the caller's responsibility
- * to check that M, X, Y are valid (that means X, Y are absolute coordinates to
- * a square within M -- no bounday checking or tile loading is done). */
-#define MSP_RAW(_M_, _X_, _Y_) \
-    (&((_M_)->spaces[(_X_) + MAP_WIDTH((_M_)) * (_Y_)]))
-
-/* MSP_GET() calls OUT_OF_MAP() to update M, X, Y as necessary then returns a
- * pointer to the resultant msp or NULL. As this calls OUT_OF_MAP(), M, X, Y
- * may be different on exit than entry. */
-#define MSP_GET(_M_, _X_, _Y_) \
-    (((_M_) && \
-      OUT_OF_MAP((_M_), (_X_), (_Y_))) ? MSP_RAW((_M_), (_X_), (_Y_)) : NULL)
-
-/* MSP_GET2() is similar to MSP_GET() but uses OUT_OF_MAP2() so does not load
- * nearby surrounding maps into memory. If the appropriate map is not already in
- * memory the return is NULL. */
-#define MSP_GET2(_M_, _X_, _Y_) \
-    (((_M_) && \
-      OUT_OF_MAP2((_M_), (_X_), (_Y_))) ? MSP_RAW((_M_), (_X_), (_Y_)) : NULL)
-
-/* MSP_KNOWN() is used instead of MSP_GET() where it is already known that the
- * msp is valid (guaranteed to not be out of map) but we just want to know what
- * it is (the return). This is always the case for an object on a map (O, it is
- * the caller's responsibility to check that O actually is on a map). */
-#define MSP_KNOWN(_O_) \
-    (MSP_RAW((_O_)->map, (_O_)->x, (_O_)->y))
-
-/* MSP_GET_REAL_BRIGHTNESS() returns the actual brightness on _MSP_. This is a
- * combination of the flooding brightness from nearby light-emitting objects,
- * the floor brightness, and either the current daylight brightness or the
- * map's own general brightness depending on whether _MSP_ is in daylight or
- * not. */
-#define MSP_GET_REAL_BRIGHTNESS(_MSP_) \
-    ((_MSP_)->flooding_brightness + (_MSP_)->floor_brightness + \
-     (((_MSP_)->flags & MSP_FLAG_DAYLIGHT) ? \
-      (_MSP_)->map->tadnow->daylight_brightness : \
-      (_MSP_)->map->ambient_brightness))
-
-/* MSP_IS_APPROPRIATE_BRIGHTNESS() returns 1 or 0 to indicate if _MSP_ has an
- * appropriate brightness level (_B_). If _B_ is negative, we look for a
- * brightness on _MSP_ lower or equal to this absolute value. Otherwise, we
- * look for a brightness on _MSP_ higher or equal to this value. */
-#define MSP_IS_APPROPRIATE_BRIGHTNESS(_MSP_, _B_) \
-    (((_B_) < 0 && \
-      MSP_GET_REAL_BRIGHTNESS((_MSP_)) <= ABS((_B_))) || \
-     ((_B_) >= 0 && \
-      MSP_GET_REAL_BRIGHTNESS((_MSP_)) >= (_B_)))
-
-/* MSP_IS_RESTRICTED() returns 1 or 0 to indicate if _MSP_ has some flag which
- * might prevent entry. This is VERY general. For objects such as monsters and
- * players you should always use blocked(), not this, but it may be a
- * convenient and fast solution for spells, etc. */
-/* TODO: This actually is not that useful since 0.10.7 so will likely be
- * removed some time.
- *
- * -- Smacky 20140515 */
-#define MSP_IS_RESTRICTED(_MSP_) \
-    (((_MSP_)->flags & (MSP_FLAG_DOOR_CLOSED | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL)) ? 1 : 0)
-
-/* MSP_GET_SYS_OBJ() sets _O_ to the first system object on _MSP_ that is of
- * type _T_. Layer 0/sys objs are always stored at the ->first end of a square
- * so we can loop through them by checking ->above and break out as soon as a
- * non-zero layer is encountered. If the required type is not found, _O_ is set
- * to NULL. */
-#define MSP_GET_SYS_OBJ(_MSP_, _T_, _O_) \
-    for ((_O_) = (_MSP_)->first; (_O_); (_O_) = (_O_)->above) \
-    { \
-        if ((_O_)->layer) \
-        { \
-            (_O_) = NULL; \
-            break; \
-        } \
-        else if ((_O_)->type == (_T_)) \
-        { \
-            break; \
-        } \
-    }
-
-/* MSP_UPDATE() updates an msp's flags. This is necessary as the last step of
- * map load to get the initial mask and subsequently during gameplay when a
- * significant object is inserted, removed, or updated.
- *
- * Note that (currently anyway) only MSP_UPDATE() is used in wider code. I
- * break it down here to MSP_UPDATE_BY_*() for my own sanity. */
-#define MSP_UPDATE_BY_ENTITY(_MSP_, _O_) \
-    if ((_O_)->type == PLAYER) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_PLAYER; \
-    } \
-    else if ((_O_)->type == MONSTER) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_MONSTER; \
-        if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
-           (_O_)->owner->type == PLAYER) \
-        { \
-            (_MSP_)->flags |= MSP_FLAG_PET; \
-        } \
-    }
-#define MSP_UPDATE_BY_TYPE(_MSP_, _O_) \
-    if ((_O_)->type == MAGIC_EAR) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_MAGIC_EAR; \
-    } \
-    else if ((_O_)->type == CHECK_INV) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_CHECK_INV; \
-    }
-#define MSP_UPDATE_BY_TOKEN(_T_, _MSP_, _O_) \
-    if (QUERY_FLAG((_O_), FLAG_##_T_)) \
-    { \
-        (_MSP_)->flags |= MSP_FLAG_##_T_; \
-    }
-#define MSP_UPDATE_BY_PASSABILITY(_MSP_, _O_) \
-    MSP_UPDATE_BY_TOKEN(NO_PASS, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(PASS_THRU, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(PASS_ETHEREAL, (_MSP_), (_O_));
-#define MSP_UPDATE_BY_CASTABILITY(_MSP_, _O_) \
-    MSP_UPDATE_BY_TOKEN(NO_SPELLS, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(NO_PRAYERS, (_MSP_), (_O_));
-#define MSP_UPDATE_BY_REFLECTIVITY(_MSP_, _O_) \
-    MSP_UPDATE_BY_TOKEN(REFL_CASTABLE, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(REFL_MISSILE, (_MSP_), (_O_));
-#define MSP_UPDATE_BY_VIEWABILITY(_MSP_, _O_) \
-    MSP_UPDATE_BY_TOKEN(OBSCURESVIEW, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(ALLOWSVIEW, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(BLOCKSVIEW, (_MSP_), (_O_));
-#define MSP_UPDATE_BY_MOVEABILITY(_MSP_, _O_) \
-    MSP_UPDATE_BY_TOKEN(WALK_ON, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(WALK_OFF, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(FLY_ON, (_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(FLY_OFF, (_MSP_), (_O_));
-#define MSP_UPDATE(_MSP_, _O_) \
-    MSP_UPDATE_BY_ENTITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TYPE((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_PASSABILITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_CASTABILITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_REFLECTIVITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_VIEWABILITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_MOVEABILITY((_MSP_), (_O_)); \
-    MSP_UPDATE_BY_TOKEN(DOOR_CLOSED, (_MSP_), (_O_));
-
 /* used in blocked() when we only want know about blocked by something */
 #define TERRAIN_ALL     0xffff
 
@@ -683,6 +542,151 @@ enum msp_slice_t
 
 #define MSP_SLAYER_UNSLICED MSP_SLAYER_FMASK
 #define MSP_CLAYER_UNSLICED MSP_CLAYER_FMASK
+
+/* MSP_RAW() calculates the msp at M, X, Y. It is the caller's responsibility
+ * to check that M, X, Y are valid (that means X, Y are absolute coordinates to
+ * a square within M -- no bounday checking or tile loading is done). */
+#define MSP_RAW(_M_, _X_, _Y_) \
+    (&((_M_)->spaces[(_X_) + MAP_WIDTH((_M_)) * (_Y_)]))
+
+/* MSP_GET() calls OUT_OF_MAP() to update M, X, Y as necessary then returns a
+ * pointer to the resultant msp or NULL. As this calls OUT_OF_MAP(), M, X, Y
+ * may be different on exit than entry. */
+#define MSP_GET(_M_, _X_, _Y_) \
+    (((_M_) && \
+      OUT_OF_MAP((_M_), (_X_), (_Y_))) ? MSP_RAW((_M_), (_X_), (_Y_)) : NULL)
+
+/* MSP_GET2() is similar to MSP_GET() but uses OUT_OF_MAP2() so does not load
+ * nearby surrounding maps into memory. If the appropriate map is not already in
+ * memory the return is NULL. */
+#define MSP_GET2(_M_, _X_, _Y_) \
+    (((_M_) && \
+      OUT_OF_MAP2((_M_), (_X_), (_Y_))) ? MSP_RAW((_M_), (_X_), (_Y_)) : NULL)
+
+/* MSP_KNOWN() is used instead of MSP_GET() where it is already known that the
+ * msp is valid (guaranteed to not be out of map) but we just want to know what
+ * it is (the return). This is always the case for an object on a map (O, it is
+ * the caller's responsibility to check that O actually is on a map). */
+#define MSP_KNOWN(_O_) \
+    (MSP_RAW((_O_)->map, (_O_)->x, (_O_)->y))
+
+/* MSP_GET_REAL_BRIGHTNESS() returns the actual brightness on _MSP_. This is a
+ * combination of the flooding brightness from nearby light-emitting objects,
+ * the floor brightness, and either the current daylight brightness or the
+ * map's own general brightness depending on whether _MSP_ is in daylight or
+ * not. */
+#define MSP_GET_REAL_BRIGHTNESS(_MSP_) \
+    ((_MSP_)->flooding_brightness + (_MSP_)->floor_brightness + \
+     (((_MSP_)->flags & MSP_FLAG_DAYLIGHT) ? \
+      (_MSP_)->map->tadnow->daylight_brightness : \
+      (_MSP_)->map->ambient_brightness))
+
+/* MSP_IS_APPROPRIATE_BRIGHTNESS() returns 1 or 0 to indicate if _MSP_ has an
+ * appropriate brightness level (_B_). If _B_ is negative, we look for a
+ * brightness on _MSP_ lower or equal to this absolute value. Otherwise, we
+ * look for a brightness on _MSP_ higher or equal to this value. */
+#define MSP_IS_APPROPRIATE_BRIGHTNESS(_MSP_, _B_) \
+    (((_B_) < 0 && \
+      MSP_GET_REAL_BRIGHTNESS((_MSP_)) <= ABS((_B_))) || \
+     ((_B_) >= 0 && \
+      MSP_GET_REAL_BRIGHTNESS((_MSP_)) >= (_B_)))
+
+/* MSP_IS_RESTRICTED() returns 1 or 0 to indicate if _MSP_ has some flag which
+ * might prevent entry. This is VERY general. For objects such as monsters and
+ * players you should always use blocked(), not this, but it may be a
+ * convenient and fast solution for spells, etc. */
+/* TODO: This actually is not that useful since 0.10.7 so will likely be
+ * removed some time.
+ *
+ * -- Smacky 20140515 */
+#define MSP_IS_RESTRICTED(_MSP_) \
+    (((_MSP_)->flags & (MSP_FLAG_DOOR_CLOSED | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL)) ? 1 : 0)
+
+/* MSP_GET_SYS_OBJ() sets _O_ to the first system object on _MSP_ that is of
+ * type _T_. Layer 0/sys objs are always stored at the ->first end of a square
+ * so we can loop through them by checking ->above and break out as soon as a
+ * non-zero layer is encountered. If the required type is not found, _O_ is set
+ * to NULL. */
+#define MSP_GET_SYS_OBJ(_MSP_, _T_, _O_) \
+    for ((_O_) = (_MSP_)->first; (_O_); (_O_) = (_O_)->above) \
+    { \
+        if ((_O_)->layer) \
+        { \
+            (_O_) = NULL; \
+            break; \
+        } \
+        else if ((_O_)->type == (_T_)) \
+        { \
+            break; \
+        } \
+    }
+
+/* TODO: This would probably be better as a function.
+ *
+ * -- Smacky 20201013 */
+/* MSP_UPDATE() updates an msp's flags. This is necessary as the last step of
+ * map load to get the initial mask and subsequently during gameplay when a
+ * significant object is inserted, removed, or updated.
+ *
+ * In fact, it does not update msp->flags directly. M is an initialised
+ * uint32 (usually =0). O is a non-NULL object_t * (in practice directly on
+ * the msp in question).
+ *
+ * Note that (currently anyway) only MSP_UPDATE() is used in wider code. I
+ * break it down here to MSP_UPDATE_BY_*() for my own sanity. */
+#define MSP_UPDATE_BY_ENTITY(_M_, _O_) \
+    if ((_O_)->type == PLAYER) \
+    { \
+        (_M_) |= MSP_FLAG_PLAYER; \
+    } \
+    else if ((_O_)->type == MONSTER) \
+    { \
+        (_M_) |= MSP_FLAG_MONSTER; \
+        if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
+           (_O_)->owner->type == PLAYER) \
+        { \
+            (_M_) |= MSP_FLAG_PET; \
+        } \
+    }
+#define MSP_UPDATE_BY_TYPE(_M_, _O_) \
+    if ((_O_)->type == MAGIC_EAR) \
+    { \
+        (_M_) |= MSP_FLAG_MAGIC_EAR; \
+    } \
+    else if ((_O_)->type == CHECK_INV) \
+    { \
+        (_M_) |= MSP_FLAG_CHECK_INV; \
+    }
+#define MSP_UPDATE_BY_TOKEN(_T_, _O_) \
+    ((QUERY_FLAG((_O_), FLAG_##_T_)) ? MSP_FLAG_##_T_ : 0)
+#define MSP_UPDATE_BY_PASSABILITY(_M_, _O_) \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(NO_PASS, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(PASS_THRU, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(PASS_ETHEREAL, (_O_));
+#define MSP_UPDATE_BY_CASTABILITY(_M_, _O_) \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(NO_SPELLS, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(NO_PRAYERS, (_O_));
+#define MSP_UPDATE_BY_REFLECTIVITY(_M_, _O_) \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(REFL_CASTABLE, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(REFL_MISSILE, (_O_));
+#define MSP_UPDATE_BY_VIEWABILITY(_M_, _O_) \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(OBSCURESVIEW, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(ALLOWSVIEW, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(BLOCKSVIEW, (_O_));
+#define MSP_UPDATE_BY_MOVEABILITY(_M_, _O_) \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(WALK_ON, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(WALK_OFF, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(FLY_ON, (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(FLY_OFF, (_O_));
+#define MSP_UPDATE(_M_, _O_) \
+    MSP_UPDATE_BY_ENTITY((_M_), (_O_)); \
+    MSP_UPDATE_BY_TYPE((_M_), (_O_)); \
+    MSP_UPDATE_BY_PASSABILITY((_M_), (_O_)); \
+    MSP_UPDATE_BY_CASTABILITY((_M_), (_O_)); \
+    MSP_UPDATE_BY_REFLECTIVITY((_M_), (_O_)); \
+    MSP_UPDATE_BY_VIEWABILITY((_M_), (_O_)); \
+    MSP_UPDATE_BY_MOVEABILITY((_M_), (_O_)); \
+    (_M_) |= MSP_UPDATE_BY_TOKEN(DOOR_CLOSED, (_O_));
 
 /* Unaligned: 196/356
  * Internal padding: 0/4
