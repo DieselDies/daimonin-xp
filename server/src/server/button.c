@@ -967,7 +967,8 @@ sint32 check_inv(object_t *entity, object_t *checker)
     sint32    triggered;
 
     /* Sanity. */
-    if (!OBJECT_INPLAY(entity) ||
+    if (!entity ||
+        OBJECT_FREE(entity) ||
         (entity->type != PLAYER &&
          entity->type != MONSTER) ||
         !OBJECT_INPLAY(checker) ||
