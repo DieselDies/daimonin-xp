@@ -10,7 +10,6 @@ is_named 1
 direction 5
 item_race 255
 item_level 255
-mpart_id 3
 corpse 1
 alive 1
 is_male 1

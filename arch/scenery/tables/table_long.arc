@@ -5,7 +5,7 @@ no_pass 1
 no_pick 1
 type 79
 layer 4
-mpart_id 1
+mpart_id 2
 obscuresview 1
 end
 More
@@ -15,7 +15,7 @@ no_pass 1
 no_pick 1
 type 79
 layer 4
-mpart_id 1
+mpart_id 2
 mpart_nr 1
 x 1
 obscuresview 1
@@ -28,7 +28,7 @@ no_pass 1
 no_pick 1
 type 79
 layer 4
-mpart_id 1
+mpart_id 2
 obscuresview 1
 end
 More
@@ -39,7 +39,7 @@ no_pick 1
 type 79
 layer 4
 x 1
-mpart_id 1
+mpart_id 2
 mpart_nr 1
 obscuresview 1
 end
@@ -51,7 +51,7 @@ no_pass 1
 no_pick 1
 type 79
 layer 4
-mpart_id 1
+mpart_id 2
 obscuresview 1
 end
 More
@@ -62,7 +62,7 @@ no_pick 1
 type 79
 layer 4
 x 1
-mpart_id 1
+mpart_id 2
 mpart_nr 1
 obscuresview 1
 end
