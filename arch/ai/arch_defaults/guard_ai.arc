@@ -10,6 +10,7 @@ choose_enemy
 
 moves: 
 sleep
+move_towards_waypoint
 move_towards_enemy
 move_towards_home
 
