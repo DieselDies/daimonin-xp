@@ -39,7 +39,6 @@ f_plugin HookList[NR_OF_HOOKS] =
     CFWDoLearnSpell,
     CFWCheckSpellKnown,
     CFWLoadObject,
-    CFWUpdateSpeed,
     CFWDumpObject,
     CFWAddExp,
     CFWDetermineGod,

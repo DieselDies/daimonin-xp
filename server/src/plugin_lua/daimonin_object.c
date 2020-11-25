@@ -491,6 +491,15 @@ static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribu
     }
     else
     {
+        /* TODO: This area of code (the active list) is already on my near
+	 * future todo list but this'll do for right now.
+	 *
+	 * -- Smacky 20201125 */
+        if (attrib->offset == offsetof(object_t, speed))
+        {
+            hooks->update_ob_speed(who);
+        }
+
         /* recalculate carrying when a script changes an inventory object_t's
          * weight or direct nrof. */
         if (who->env &&
@@ -2743,12 +2752,10 @@ static int GameObject_CreatePlayerForce(lua_State *L)
     /* For temporary forces */
     if (time > 0)
     {
-        CFParm CFP;
         SET_FLAG(myob, FLAG_IS_USED_UP);
         myob->stats.food = time;
         myob->speed = 0.02f;
-        CFP.Value[0] = (void *) (myob);
-        (PlugHooks[HOOK_UPDATESPEED]) (&CFP);
+        hooks->update_ob_speed(myob);
     }
 
     /* setup the force and put it in activator */
@@ -3369,7 +3376,6 @@ static int GameObject_CreateInvisibleInside(lua_State *L)
     char       *txt;
     object_t     *myob;
     lua_object *whatptr;
-    CFParm      CFP;
 
     get_lua_args(L, "Os", &whatptr, &txt);
 
@@ -3378,11 +3384,8 @@ static int GameObject_CreateInvisibleInside(lua_State *L)
     if (!myob)
         return luaL_error(L, "object:CreateInvisibleInside(): Can't find archetype 'force'");
 
-    myob->speed = 0.0;
-    CFP.Value[0] = (void *) (myob);
-    (PlugHooks[HOOK_UPDATESPEED]) (&CFP);
-
-    /*update_ob_speed(myob); */
+    myob->speed = 0;
+    hooks->update_ob_speed(myob);
     SHSTR_FREE_AND_ADD_STRING(myob->slaying, txt);
     myob = hooks->insert_ob_in_ob(myob, WHAT);
 

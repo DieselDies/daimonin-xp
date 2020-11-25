@@ -164,7 +164,6 @@ enum
     HOOK_LEARNSPELL,
     HOOK_CHECKFORSPELL,
     HOOK_LOADOBJECT,
-    HOOK_UPDATESPEED,
     HOOK_DUMPOBJECT,
     HOOK_ADDEXP,
     HOOK_DETERMINEGOD,
@@ -389,6 +388,7 @@ struct plugin_hooklist
     void (*turn_on_light)(object_t *);
     /* U */
     struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, rv_t *, int, int);
+    void (*update_ob_speed)(object_t *);
     int (*update_quest)(object_t *, uint8, object_t *, char *, char *);
     int (*unlearn_skill)(object_t *, int);
     /* V */

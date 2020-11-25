@@ -306,7 +306,6 @@ CFParm                     *CFWFindPlayer(CFParm *PParm);
 CFParm                     *CFWManualApply(CFParm *PParm);
 CFParm                     *CFWCheckSpellKnown(CFParm *PParm);
 CFParm                     *CFWDoLearnSpell(CFParm *PParm);
-CFParm                     *CFWUpdateSpeed(CFParm *PParm);
 CFParm                     *CFWAddExp(CFParm *PParm);
 CFParm                     *CFWDetermineGod(CFParm *PParm);
 CFParm                     *CFWFindGod(CFParm *PParm);

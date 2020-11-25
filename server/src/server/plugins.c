@@ -174,6 +174,7 @@ struct plugin_hooklist  hooklist    =
     turn_on_light,
     /* U */
     update_npc_knowledge,
+    update_ob_speed,
     update_quest,
     unlearn_skill,
     /* V */
@@ -821,18 +822,6 @@ CFParm * CFWDoLearnSpell(CFParm *PParm)
     {
         do_learn_spell((object_t *) (PParm->Value[0]), *(int *) (PParm->Value[1]));
     }
-    return NULL;
-}
-
-
-/*****************************************************************************/
-/* update_ob_speed wrapper.                                                  */
-/*****************************************************************************/
-/* 0 - object to update.                                                     */
-/*****************************************************************************/
-CFParm * CFWUpdateSpeed(CFParm *PParm)
-{
-    update_ob_speed((object_t *) (PParm->Value[0]));
     return NULL;
 }
 
