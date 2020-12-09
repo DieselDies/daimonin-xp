@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 /**
  *
@@ -27,6 +27,10 @@ public class ArchExit
         fly_on = f;
     }
     
+    public String getName()
+    {
+    	return name;
+    }
     public boolean getWalkOn()
     {
         return walk_on;

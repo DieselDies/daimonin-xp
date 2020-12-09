@@ -7,13 +7,14 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 import java.text.SimpleDateFormat;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.io.*;
 import java.util.*;
+import java.util.Map.Entry;
 
 /**
  *
@@ -21,6 +22,12 @@ import java.util.*;
  */
 public class RunChecks extends Thread
 {
+	// Arch types
+    final int   typeFloor	  = 71;
+    final int   typeMob		  = 80;
+    final int   typeSpawn	  = 81;
+    final int   typeSpMob	  = 83;
+    
     private JTextArea progress;
     private File logF;
     private String logFilePath;
@@ -33,6 +40,7 @@ public class RunChecks extends Thread
     private boolean checkActive = false;
     private ArrayList<DaiMap> maps = new ArrayList<DaiMap>();
     private Map<String, Integer> mapToMap = new HashMap<String, Integer>();
+    private Map<String, Integer> missingObjectMap = new HashMap<String, Integer>();
     private ArrayList<DaiObject> archList = new ArrayList<DaiObject>();
     private Map<String, DaiObject> archMap = new HashMap<String, DaiObject>();
     private Map<String, ArchExit> exitMap = new HashMap<String, ArchExit>();
@@ -40,7 +48,6 @@ public class RunChecks extends Thread
     private int  mapCount = 0;
     private final int[] crossRef = {2, 3, 0, 1, 6, 7, 4, 5};
     private final String[] tileCardinal = {"N", "E", "S", "W", "NE", "SE", "SW", "NW"};
-    private boolean checkPathLogged = false;
     private int warnings = 0;
     private int errors = 0;
     private int archCount = 0;
@@ -56,12 +63,13 @@ public class RunChecks extends Thread
     private int mapSizeX;
     private int mapSizeY;
     private boolean ignoreMissingFloors;
+    private boolean minimiseMissingReports;
     
     private String version;
     
     /** Creates a new instance of RunChecks */
     public RunChecks(File mapFile, File logFile, String rootDir, int rootLen, String archRoot, JTextField mapText,
-                        JTextArea progressText, boolean ignore, String v)
+                        JTextArea progressText, boolean ignoreMF, boolean minimiseMR, String v)
     {
         mapF = mapFile;
         logF = logFile;
@@ -70,7 +78,8 @@ public class RunChecks extends Thread
         mapRootLen = rootLen;
         mapT = mapText;
         progress = progressText;
-        ignoreMissingFloors = ignore;
+        ignoreMissingFloors = ignoreMF;
+        minimiseMissingReports = minimiseMR;
         version = v;
     }
     
@@ -158,9 +167,9 @@ public class RunChecks extends Thread
             LogProgress(mapCount + " maps found.", false);
             
             // Check maps
-            LogProgress("Checking tile paths...", true);
+            LogProgress("Checking attributes...", true);
             for (DaiMap map : maps)
-                checkTilePaths(map);
+                checkAttributes(map);
             LogProgress("Checking exits...", true);
             for (DaiMap map : maps)
                 checkExits(map);
@@ -263,10 +272,6 @@ public class RunChecks extends Thread
             if (archLine.startsWith("Object"))
             {
                 object = archLine.substring(7);
-                if (object.startsWith("floor"))
-                {
-                    int i = 0;
-                }
                 walk_on    = false;
                 fly_on     = false;
                 system     = false;
@@ -296,7 +301,7 @@ public class RunChecks extends Thread
             {
                 if (type == exitType)
                     exitMap.put(object, new ArchExit(object, walk_on, fly_on));
-                obj = new DaiObject(object, name, title, other_arch, type, layer, 0, system);
+                obj = new DaiObject(object, name, title, other_arch, type, layer, 0, system, false);
                 archList.add(obj);
                 archMap.put(object, obj);
                 archCount++;
@@ -545,7 +550,8 @@ public class RunChecks extends Thread
     }
     
     // Check a single map
-    private void checkTilePaths(DaiMap map)
+    // Check overall attributes and tile paths
+    private void checkAttributes(DaiMap map)
     {
         DaiMap  refMap;
         String  refPath;
@@ -556,9 +562,18 @@ public class RunChecks extends Thread
         String  shortBackRef;
         int     tileIndex;
         int     mapIndex;
-        
+       
+        // Get map path
         thisPath = map.getPath();
         shortPath = thisPath.substring(mapRootLen);
+
+    	// Check indoor darkness setting
+        if (!map.getOutdoor() && map.getDarkness() == -1)
+        {
+        	log.println("**Warning: map " + shortPath + " is indoors, but darkness is -1");
+        }
+        
+        // Check tile paths
         if (mapT != null)
         {
             mapT.setText(shortPath);
@@ -621,13 +636,11 @@ public class RunChecks extends Thread
 
     private void checkExits(DaiMap map)
     {
-        DaiMap  refMap;
         String  refPath;
         String  shortRefPath;
         String  thisPath;
         String  shortPath;
         int     exitIndex;
-        int     mapIndex;
         DaiExit exit;
         
         thisPath = map.getPath();
@@ -677,7 +690,6 @@ public class RunChecks extends Thread
     
     private void checkEvents(DaiMap map)
     {
-        DaiMap  refMap;
         String  scriptPath;
         String  shortScriptPath;
         String  thisPath;
@@ -685,7 +697,6 @@ public class RunChecks extends Thread
         String  firstDir;
         int     i;
         int     eventIndex;
-        int     mapIndex;
         DaiEvent event;
         File    f;
         boolean ignoreWarning;
@@ -758,13 +769,11 @@ public class RunChecks extends Thread
 
     private void checkWaypoints(DaiMap map)
     {
-        DaiMap  refMap;
         String  refPath;
         String  shortRefPath;
         String  thisPath;
         String  shortPath;
         int     waypointIndex;
-        int     mapIndex;
         DaiWaypoint waypoint;
         
         thisPath = map.getPath();
@@ -815,8 +824,8 @@ public class RunChecks extends Thread
     {
         String          thisPath;
         String          shortPath;
-        int             curX = 0;
-        int             curY = 0;
+//        int             curX = 0;
+//        int             curY = 0;
         int             x, y;
         int             i, j;
         DaiObjectList   list;
@@ -831,13 +840,11 @@ public class RunChecks extends Thread
         boolean         hasSpMob;
         DaiObject       iObj, jObj;
         
-        final int       typeFloor = 71;
-        final int       typeSpawn = 81;
-        final int       typeMob   = 80;
-        final int       typeSpMob = 83;
-        
         // No error reported for this map yet
         errorReported = false;
+        
+        // Clear Missing Object map
+        missingObjectMap.clear();
         
         // Store map dimensions
         mapSizeX = map.getWidth();
@@ -934,10 +941,36 @@ public class RunChecks extends Thread
                         else if (obj.getLayer() == 1)
                             count++;
                         
+                        // Report missing object unless suppressed
+                        if (obj.isMissing())
+                        {
+                        	String  object 	= obj.getObject();
+                        	int	missCount	= 0;
+                        	
+                        	// If already in missing map, increment the count, then check for minimise flag
+                        	if (missingObjectMap.containsKey(object))
+                        	{
+                        		missCount = missingObjectMap.get(object);
+                        		missCount++;
+                        		missingObjectMap.replace(object, missCount);
+                        	}
+                        	else
+                        	{
+                        		// If not yet in missing map, add it
+                        		missingObjectMap.put(object, 1);
+                        	}
+
+                        	if (!minimiseMissingReports)
+                        	{
+                        		logMapsquareError("Error", shortPath, x, y, "object " + object + " does not exist!");
+                        	}
+                       		errors++;
+                        }
+                        
                         // Check sys object on layer 0
                         if (obj.isSysObject() && (obj.getLayer() != 0))
                         {
-                            logMapsquareError("Warning", shortPath, x, y, "system object not on layer 0");
+                            logMapsquareError("Warning", shortPath, x, y, "system object is not on layer 0");
                             warnings++;
                         }
                     }
@@ -953,7 +986,7 @@ public class RunChecks extends Thread
                     else if (count > 1)
                     {
                         // More than 1 floor
-                        logMapsquareError("Error", shortPath, x, y, "more than one floor");
+                        logMapsquareError("Error", shortPath, x, y, "has more than one floor");
                         errors++;
                     }
 
@@ -961,13 +994,13 @@ public class RunChecks extends Thread
                     if (hasSpawnPoint && !hasSpMob)
                     {
                         // Empty spawn point
-                        logMapsquareError("Warning", shortPath, x, y, "empty spawn point");
+                        logMapsquareError("Warning", shortPath, x, y, "has empty spawn point");
                         warnings++;
                     }
                     if (hasMob)
                     {
                         // Missing spawn point
-                        logMapsquareError("Error", shortPath, x, y, "monster/NPC not in spawn point");
+                        logMapsquareError("Error", shortPath, x, y, "monster/NPC is not in spawn point");
                         errors++;
                     }
 
@@ -984,7 +1017,7 @@ public class RunChecks extends Thread
                             jObj = list.get(j);
                             if ((jObj.getEnvLevel() == 0) && (jObj.getLayer() == iLayer))
                             {
-                                logMapsquareError("Warning", shortPath, x, y, "more than one object on same layer");
+                                logMapsquareError("Warning", shortPath, x, y, "has more than one object on same layer");
                                 warnings++;
                                 error = true;
                                 break;
@@ -996,8 +1029,36 @@ public class RunChecks extends Thread
                 }
             }
         }
+        
+        // Finished map. Check for minimise missing object reports
+        if (minimiseMissingReports && !missingObjectMap.isEmpty())
+        {
+        	// If an error has not been reported yet, print the map header
+        	if (!errorReported)
+        	{
+                log.println("\r\nMap "+ shortPath);        		
+        	}
+        	
+        	// Iterate through map and output summary
+            Iterator<Entry<String, Integer>> hmIterator = missingObjectMap.entrySet().iterator(); 
+            
+            while (hmIterator.hasNext())
+            { 
+                Map.Entry<String, Integer> mapElement = hmIterator.next();
+                String key	   = mapElement.getKey();
+                int missCount  = mapElement.getValue();
+                String plural  = missCount == 1 ? "" : "s";
+                log.println("**Error: found " + missCount + " occurrence" + plural + " of missing object " + key);
+            }        	
+        }
     }
 
+    // TODO: Since if an arch is missing we can't know its type, all we can to do minimise reports is to
+    // put the name in a map of missing arches and count the occurrences while only logging the first one on
+    // each map, but bumping the error count for each one.
+    // "n similar occurrences found on this map"
+    // Check box should be "Minimise missing object reports".
+    
     private boolean processArch(DaiObjectList[][]list, String shortPath, int curX, int curY, int envLevel)
     {
         DaiObject arch     = null;
@@ -1006,7 +1067,7 @@ public class RunChecks extends Thread
         String  name       = "";
         String  title      = "";
         String  other_arch = "";
-        String def_arch    = "";
+//      String def_arch    = "";
         int     type       = 0;
         int     layer      = 0;
         boolean system     = false;
@@ -1054,16 +1115,10 @@ public class RunChecks extends Thread
             }
             else if (line.equals("end"))
             {
-                if (!exists)
-                {
-                    logMapsquareError("Error", shortPath, curX, curY, "object " + object + " does not exist!");
-                    errors++;
-                }
-
                 if ((curX < 0) || (curY < 0) || (curX >= mapSizeX) || (curY >= mapSizeY))
                     valid = false;
                 else
-                    list[curX][curY].add(new DaiObject(object, name, title, other_arch, type, layer, envLevel, system));
+                    list[curX][curY].add(new DaiObject(object, name, title, other_arch, type, layer, envLevel, system, !exists));
                 return valid;
             }
             else if (line.startsWith("x "))

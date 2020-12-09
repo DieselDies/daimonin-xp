@@ -7,14 +7,13 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 import javax.swing.event.*;
-import com.jtechlabs.ui.widget.directorychooser.*;
 
 /**
  *
@@ -53,9 +52,11 @@ public class Mapchecker extends JFrame
     private JTextField logText;
     private JTextField mapText;
     private JCheckBox ignoreMissingFloors;
+    private JCheckBox minimiseMissingReports;
     private JButton buttonBrowse;
     private JButton buttonCheck;
     private JButton buttonExit;
+//    private JButton buttonPrefs;
     private JTextArea progressText;
     private JScrollPane progressScroll;
     private int browseResult;
@@ -73,7 +74,7 @@ public class Mapchecker extends JFrame
     private boolean logFileSet = false;
     private boolean commandLine = false;
     
-    final String version = "V1.8";
+    final String version = "V2.0";
     
     public Mapchecker(String topDirStr, String logFileStr)
     {
@@ -89,7 +90,7 @@ public class Mapchecker extends JFrame
             
             if (checkMapPath())
             {
-                checker = new RunChecks(mapFile, logFile, mapRootDir, mapRootLen, archRoot, null, null, false, version);
+                checker = new RunChecks(mapFile, logFile, mapRootDir, mapRootLen, archRoot, null, null, false, false, version);
                 checker.start();
                 try
                 {
@@ -117,7 +118,7 @@ public class Mapchecker extends JFrame
         else
         {
          
-            this.setSize(350, 400);
+            this.setSize(400, 420);
             this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
             this.setTitle("Daimonin Map Checker " + version);
 
@@ -195,6 +196,11 @@ public class Mapchecker extends JFrame
             
             ignoreMissingFloors = new JCheckBox("Ignore missing floors");
             box6.add(ignoreMissingFloors);
+//            buttonPrefs = new JButton("Preferences");
+//            buttonPrefs.addActionListener(pl);
+//            box6.add(buttonPrefs);
+            minimiseMissingReports = new JCheckBox("Minimise missing object reports");
+            box6.add(minimiseMissingReports);
 
             buttonExit = new JButton("Exit");
             buttonExit.addActionListener(el);
@@ -231,22 +237,29 @@ public class Mapchecker extends JFrame
             progressText.append("Browse for directory at head of map tree to be checked\r\nin 'Check' window," +
                                 " then browse for log file name in\r\n'Log file' window." +
                                 "\r\n\r\nYou can check from top-level /maps directory\r\nor from any directory below this." +
-                                "\r\n\r\nWhen these are set, click on 'Check Maps' button.\r\n\r\n");
+                                "\r\n\r\nWhen these are set, click on 'Check Maps' button.");
         }
     }
 
+	final JFileChooser fc = new JFileChooser();
+
     private class TBrowseListener implements ActionListener
     {
-        @Override
         public void actionPerformed(ActionEvent e)
         {
- //           final JDirectoryChooser dc = new JDirectoryChooser();
-            File f = JDirectoryChooser.showDialog(null, null, "Select folder", "Choose top-level map directory",
-                        /*JDirectoryChooser.ACCESS_NEW*/0);
+        	fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            int retVal = fc.showOpenDialog(getParent());
 
-            if (f != null)
+            if (retVal == JFileChooser.APPROVE_OPTION)
             {
-                topLevelDir = f.getPath();
+            	File f = fc.getSelectedFile();
+                try
+                {
+                    topLevelDir = f.getCanonicalPath();
+                } catch (IOException ex)
+                {
+                    ex.printStackTrace();
+                }
                 topLevel.setText(topLevelDir);
                 mapFileSet = true;
                 if (logFileSet)
@@ -257,7 +270,6 @@ public class Mapchecker extends JFrame
 
     private class TopLevelListener implements DocumentListener
     {
-        @Override
         public void insertUpdate(DocumentEvent e)
         {
             topLevelDir = topLevel.getText();
@@ -266,7 +278,6 @@ public class Mapchecker extends JFrame
                 buttonCheck.setEnabled(true);
         }
 
-        @Override
         public void changedUpdate(DocumentEvent e)
         {
             boolean tf = true;
@@ -278,7 +289,6 @@ public class Mapchecker extends JFrame
             buttonCheck.setEnabled(tf);
         }
         
-        @Override
         public void removeUpdate(DocumentEvent e)
         {            
             boolean tf = true;
@@ -293,7 +303,6 @@ public class Mapchecker extends JFrame
 
     private class LBrowseListener implements ActionListener
     {
-        @Override
         public void actionPerformed(ActionEvent e)
         {
             JFileChooser fc = new JFileChooser();
@@ -317,7 +326,6 @@ public class Mapchecker extends JFrame
 
     private class LogTextListener implements DocumentListener
     {
-        @Override
         public void insertUpdate(DocumentEvent e)
         {
                 logFileSet = true;
@@ -326,7 +334,6 @@ public class Mapchecker extends JFrame
                     buttonCheck.setEnabled(true);
         }
         
-        @Override
         public void changedUpdate(DocumentEvent e)
         {
             if (logText.getDocument().getLength() == 0)
@@ -343,7 +350,6 @@ public class Mapchecker extends JFrame
             }
         }
         
-        @Override
         public void removeUpdate(DocumentEvent e)
         {           
             if (logText.getDocument().getLength() == 0)
@@ -363,7 +369,6 @@ public class Mapchecker extends JFrame
 
     private class CheckListener implements ActionListener
     {
-        @Override
         public void actionPerformed(ActionEvent e)
         {
             boolean ok = true;
@@ -389,18 +394,31 @@ public class Mapchecker extends JFrame
                 }
                 if (ok)
                 {
-                    boolean ignore = ignoreMissingFloors.isSelected();
+                    boolean ignoreMF = ignoreMissingFloors.isSelected();
+                    boolean minimiseMR = minimiseMissingReports.isSelected();
                     checker = new RunChecks(mapFile, logFile, mapRootDir, mapRootLen, archRoot,
-                                            mapText, progressText, ignore, version);
+                                            mapText, progressText, ignoreMF, minimiseMR, version);
                     checker.start();
                 }
             }
         }
     }
 
+    private class PrefsListener implements ActionListener
+    {
+        public void actionPerformed(ActionEvent e)
+        {
+    		try {
+    			PrefsDialog dialog = new PrefsDialog();
+    			dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+    			dialog.setVisible(true);
+    		} catch (Exception x) {
+    			x.printStackTrace();
+    		}
+        }
+    }
     private class ExitListener implements ActionListener
     {
-        @Override
         public void actionPerformed(ActionEvent e)
         {
             boolean allowExit = false;

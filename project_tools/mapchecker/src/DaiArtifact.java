@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 /**
  *
@@ -35,6 +35,11 @@ public class DaiArtifact
         layer    = l;
     }
 
+    public String getArtifact()
+    {
+        return artifact;
+    }
+    
     public String getName()
     {
         return name;

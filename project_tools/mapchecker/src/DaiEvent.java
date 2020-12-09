@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 /**
  *
@@ -35,23 +35,39 @@ public class DaiEvent
         absPath  = pAbs;
     }
     
-    public boolean isAbs()
+    public int getEnvLevel()
     {
-        return absPath;
-    }
-    
-    public String getScriptPath()
-    {
-        return script;
-    }
-    
-    public int getSubType()
-    {
-        return subType;
+        return envLevel;
     }
 
     public String getEnvDesc()
     {
         return envDesc;
     }
+
+    public int getX()
+    {
+        return x;
+    }
+
+    public int getY()
+    {
+        return y;
+    }
+
+    public int getSubType()
+    {
+        return subType;
+    }
+
+    public String getScriptPath()
+    {
+        return script;
+    }
+    
+    public boolean isAbs()
+    {
+        return absPath;
+    }
+    
 }

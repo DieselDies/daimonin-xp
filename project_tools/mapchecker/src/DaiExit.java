@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 /**
  *
@@ -15,14 +15,14 @@ package mapchecker;
  */
 public class DaiExit
 {
-    private int     envLevel;
+//    private int     envLevel;
     private String  envDesc;
-    private int     x;
-    private int     y;
+//    private int     x;
+//    private int     y;
     private String  toPath;
     private boolean absPath;
-    private int     toX;
-    private int     toY;
+//    private int     toX;
+//    private int     toY;
     private boolean walk_on;
     private boolean fly_on;
     
@@ -31,14 +31,14 @@ public class DaiExit
      */
     public DaiExit(int pEL, String pED, int pX, int pY, String pToPath, boolean pAbs, int pToX, int pToY, boolean pW, boolean pF)
     {
-        envLevel = pEL;
+//        envLevel = pEL;
         envDesc  = pED;
-        x        = pX;
-        y        = pY;
+//        x        = pX;
+//        y        = pY;
         toPath   = pToPath;
         absPath  = pAbs;
-        toX      = pToX;
-        toY      = pToY;
+//        toX      = pToX;
+//        toY      = pToY;
         walk_on  = pW;
         fly_on   = pF;
     }

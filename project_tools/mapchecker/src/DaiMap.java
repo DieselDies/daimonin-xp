@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 import java.io.*;
 import java.util.*;
@@ -51,7 +51,6 @@ public class DaiMap
     public DaiMap(File fParam, String rootDir, Map<String, ArchExit> exMap)
     {
         int     i;
-        String  s;
         String  relName;
         String  archName;
 
@@ -128,7 +127,6 @@ public class DaiMap
                 line = getLine();
                 while (line != null)
                 {
-                    s = line.substring(5);
                     if (line.equals("end"))
                     {
                         envLevel--;
@@ -234,7 +232,7 @@ public class DaiMap
             else if (line.startsWith("sp "))
                 dstY = Integer.parseInt(line.substring(3));
             else if (line.startsWith("subtype "))
-                subType = Integer.parseInt(line.substring(9));
+            	subType = Integer.parseInt(line.substring(8));
             else if (line.startsWith("slaying ") && (curArchType != ArchType.EVENT))
             {
                 isAbs = isAbsPath(8);
@@ -363,5 +361,15 @@ public class DaiMap
     public int getHeight()
     {
         return height;
+    }
+    
+    public boolean getOutdoor()
+    {
+    	return outdoor;
+    }
+    
+    public int getDarkness()
+    {
+    	return darkness;
     }
 }

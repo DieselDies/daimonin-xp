@@ -7,7 +7,7 @@
  * and open the template in the editor.
  */
 
-package mapchecker;
+package Mapchecker;
 
 /**
  *
@@ -23,11 +23,12 @@ public class DaiObject
     private int layer;
     private int envLevel;
     private boolean system;
+    private boolean missing;		// True if arch is missing
     
     /**
      * Creates a new instance of DaiObject
      */
-    public DaiObject(String o, String n, String tt, String oa, int t, int l, int e, boolean s)
+    public DaiObject(String o, String n, String tt, String oa, int t, int l, int e, boolean s, boolean im)
     {
         object      = o;
         name        = n;
@@ -37,6 +38,7 @@ public class DaiObject
         layer       = l;
         envLevel    = e;
         system      = s;
+        missing		= im;
     }
     
     public String getObject()
@@ -77,5 +79,10 @@ public class DaiObject
     public boolean isSysObject()
     {
         return system;
+    }
+
+    public boolean isMissing()
+    {
+        return missing;
     }
 }
