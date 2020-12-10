@@ -571,6 +571,7 @@ public class RunChecks extends Thread
         if (!map.getOutdoor() && map.getDarkness() == -1)
         {
         	log.println("**Warning: map " + shortPath + " is indoors, but darkness is -1");
+        	warnings++;
         }
         
         // Check tile paths

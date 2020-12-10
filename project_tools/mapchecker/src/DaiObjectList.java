@@ -13,11 +13,16 @@ import java.util.*;
 /**
  *
  * @author Jeff
+ *
  */
+
+
 public class DaiObjectList extends LinkedList<DaiObject>
 {
     
-    /** Creates a new instance of DaiObjectList */
+	private static final long serialVersionUID = 1;
+
+	/** Creates a new instance of DaiObjectList */
     public DaiObjectList()
     {
     }
