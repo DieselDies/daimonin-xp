@@ -31,7 +31,7 @@
 /* three c files for better overview.                                        */
 /*****************************************************************************/
 /* Daimonin Lua Plugin 0.1 - Jan 2005                                        */
-/* Björn Axelsson                                                            */
+/* BjÃ¶rn Axelsson                                                            */
 /* Contact: gecko-at-acc.umu.se                                              */
 /*****************************************************************************/
 
@@ -146,7 +146,7 @@ extern MODULEAPI void       init_Daimonin_Lua();
 extern void       Game_free();
 
 /* This is the new-style hook data */
-struct plugin_hooklist *hooks;
+extern struct plugin_hooklist *hooks;
 /* And a macro to hookify LOG: */
 #undef LOG
 #define LOG hooks->LOG
