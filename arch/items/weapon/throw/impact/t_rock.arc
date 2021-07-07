@@ -16,6 +16,6 @@ animation t_rock
 anim_speed 5
 is_thrown 1
 weight 500
-value 1
+value 2
 material 64
 end

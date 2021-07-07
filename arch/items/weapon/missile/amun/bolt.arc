@@ -11,7 +11,7 @@ face bolt.101
 animation bolt
 anim_speed 1
 is_turnable 1
-nrof 1
+nrof 2
 weight 17
 value 1
 material 2
@@ -32,7 +32,7 @@ face bolt_wintersevent.101
 animation bolt_wintersevent
 anim_speed 1
 is_turnable 1
-nrof 1
+nrof 2
 weight 17
 value 1
 material 2

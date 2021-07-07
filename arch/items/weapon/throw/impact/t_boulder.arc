@@ -13,7 +13,7 @@ type 13
 subtype 132
 nrof 1
 weight 20000
-value 1
+value 2
 animation t_boulder
 anim_speed 5
 is_turnable 1

@@ -16,5 +16,5 @@ animation snow_ball
 anim_speed 5
 is_thrown 1
 weight 30
-value 1
+value 2
 end

@@ -13,7 +13,7 @@ type 13
 subtype 3
 nrof 1
 weight 12
-value 1
+value 2
 material 64
 material_real 385
 end
@@ -34,7 +34,7 @@ type 13
 subtype 3
 nrof 1
 weight 12
-value 1
+value 2
 material 64
 material_real 385
 end

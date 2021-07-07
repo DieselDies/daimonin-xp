@@ -13,7 +13,7 @@ anim_speed 1
 is_turnable 1
 nrof 1
 weight 15
-value 1
+value 2
 material 16
 material_real 257
 end
@@ -34,7 +34,7 @@ anim_speed 1
 is_turnable 1
 nrof 1
 weight 15
-value 1
+value 2
 material 16
 material_real 257
 end
