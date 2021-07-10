@@ -641,7 +641,7 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
             name[SMALL_BUF - 1] = '\0';
 
             len = strlen(name);
-            *((uint8 *)cp++) = len + 1;
+            *((uint8 *)cp++) = (uint8)(len + 1);
             sprintf(cp, "%s", name);
             cp += len + 1;
         }

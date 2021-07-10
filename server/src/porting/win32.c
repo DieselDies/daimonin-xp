@@ -164,7 +164,7 @@ struct dirent * readdir(DIR *dp)
 
     strncpy(dp->dent.d_name, dp->fileinfo.name, _MAX_FNAME);
     dp->dent.d_ino = 1;
-    dp->dent.d_reclen = strlen(dp->dent.d_name);
+    dp->dent.d_reclen = (unsigned short)strlen(dp->dent.d_name);
     dp->dent.d_off = dp->offset;
 
     return &(dp->dent);

@@ -164,7 +164,7 @@ void free_strings(void)
 
 static void FreeStrings(size_t nrof, shstr_t **ptr)
 {
-    sint16 i = nrof / sizeof(shstr_t *) - 1;
+    sint16 i = (sint16)(nrof / sizeof(shstr_t *) - 1);
 
     for(; i >= 0; i--)
     {
