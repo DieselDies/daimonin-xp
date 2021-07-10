@@ -300,10 +300,17 @@ int command_party_invite(object_t *pl, char *params)
 
     /* ok... we can invite this guy. send the /invite to him and setup the invite */
     /* remember who has given the invite request so player can give a simple /join or /deny */
+	target->group_leader = pl;
+	target->group_leader_count = pl->count;
+
+	if (activator->group_id == 0)
+	{
+		// setup the party, but don't "create" it yet
+		party_add_member(activator, NULL);
+	}
+
     target->group_id = -activator->group_id;
     SHSTR_FREE_AND_ADD_REF(target->group_invite_name, pl->name);
-    target->group_leader = pl;
-    target->group_leader_count = pl->count;
 
     /* send the /invite to our player */
     Write_String_To_Socket(&target->socket, SERVER_CMD_INVITE, pl->name, strlen(pl->name));
@@ -377,6 +384,12 @@ int command_party_deny(object_t *pl, char *params)
     /* /deny command without /invite - message handled client sided */
     if (activator->group_id >= 0)
         return 0;
+
+	if (CONTR(activator->group_leader)->group_nrof <= 1)
+	{
+		party_clear_links(CONTR(activator->group_leader));
+		party_client_group_kill(activator->group_leader);
+	}
 
     /* message is redundant because the invite window will vanish as signal */
     /* ndi(NDI_UNIQUE, 0,pl, "You denied the invite."); */
@@ -490,12 +503,15 @@ void party_add_member(player_t *leader, player_t *member)
         }
 
         leader->group_id = id;
-        leader->group_next = member->ob;
         leader->group_leader = leader->ob;
         leader->group_nrof = 2; /* only leader has nrof counter */
 
-        member->group_prev = leader->ob;
-        member->group_next = NULL;
+		if (member)
+		{
+			leader->group_next = member->ob;
+			member->group_prev = leader->ob;
+			member->group_next = NULL;
+		}
 #ifdef DEBUG_GROUP
         LOG(llevNoLog,"PARTY_ADD: new group!\n");
 #endif
@@ -515,26 +531,31 @@ void party_add_member(player_t *leader, player_t *member)
         leader->group_nrof++;
     }
 
-    member->group_id = leader->group_id;
-    member->group_leader = leader->ob;
+	// not a real party yet
+	if (!member)
+	{
+		return;
+	}
 
-    for(i=0,tmp=leader->ob;tmp;tmp=CONTR(tmp)->group_next,i++)
-        CONTR(tmp)->group_nr=i;
+	member->group_id = leader->group_id;
+	member->group_leader = leader->ob;
+
+	for (i = 0, tmp = leader->ob; tmp; tmp = CONTR(tmp)->group_next, i++)
+		CONTR(tmp)->group_nr = i;
 
 #ifdef DEBUG_GROUP
     party_dump(member->ob);
 #endif
 
-    party_message(0,NDI_YELLOW, 0,leader->ob, member->ob, "%s joined the group.",
-        QUERY_SHORT_NAME(member->ob, NULL));
+	party_message(0, NDI_YELLOW, 0, leader->ob, member->ob, "%s joined the group.",
+		QUERY_SHORT_NAME(member->ob, NULL));
 
-    if( leader->group_nrof == 2)
-        ndi(NDI_YELLOW, 0, leader->ob, "Use /gsay for group speak or /help group for help.");
+	if (leader->group_nrof == 2)
+		ndi(NDI_YELLOW, 0, leader->ob, "Use /gsay for group speak or /help group for help.");
 
-    ndi(NDI_YELLOW, 0, member->ob, "You joined the group.");
-    ndi(NDI_YELLOW, 0, member->ob, "Use /gsay for group speak or /help group for help.");
-    party_client_group_status(member->ob);
-
+	ndi(NDI_YELLOW, 0, member->ob, "You joined the group.");
+	ndi(NDI_YELLOW, 0, member->ob, "Use /gsay for group speak or /help group for help.");
+	party_client_group_status(member->ob);
 }
 
 /* remove a player from a group */
@@ -576,10 +597,18 @@ void party_remove_member(player_t *member, int flag)
         LOG(llevNoLog,"PARTY_REM: kill group!\n");
 #endif
         party_client_group_kill(member->group_leader);
-        party_client_group_kill((tmp=CONTR(member->group_leader)->group_next));
+
+		if ((tmp = CONTR(member->group_leader)->group_next) != NULL)
+		{
+			party_client_group_kill(tmp);
+		}
 
         party_clear_links(CONTR(member->group_leader));
-        party_clear_links(CONTR(tmp));
+
+		if (tmp)
+		{
+			party_clear_links(CONTR(tmp));
+		}
 
         return;
 
