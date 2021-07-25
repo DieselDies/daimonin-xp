@@ -30,7 +30,6 @@ local function topicDefault()
     ib:AddLink("Restoration", "cast restore")
     ib:AddLink("Cure Disease", "cast disease")
     ib:AddLink("Cure Poison", "cast poison")
-    ib:AddLink("Remove Curse from items", "cast curse")
     ib:AddLink("Remove Damnation from items", "cast damn")
 end
 
@@ -55,10 +54,8 @@ local function topicCast(what)
         ib:SetMsg("I will cast ~Cure Poison~ for " .. pl:ShowCost(5 * pl.level))
     elseif what == "disease" then
         ib:SetMsg("I can cast ~Cure Disease~ for ".. pl:ShowCost(100 * pl.level))
-    elseif what == "curse" then
-        ib:SetMsg("I can cast ~Remove Curse~ for ".. pl:ShowCost(100 * pl.level))
-    else
-        ib:SetMsg("I can cast ~Remove Damnation~ for " .. pl:ShowCost(100 + (3 * pl.level * pl.level)))
+    elseif what == "damn" then
+        ib:SetMsg("I can cast ~Remove Damnation~ for " .. pl:ShowCost(100 + 3 * pl.level))
     end
     ib:AddMsg(".\n\nYou have " .. pl:ShowCost(pl:GetMoney()) .. ".\n\nDo you want me to do it now?") 
     ib:SetAccept(nil, "docast " .. what) 
@@ -82,11 +79,8 @@ local function topicDoCast(what)
     elseif what == "disease" then
         sum = 100 * pl.level
         spell = "cure disease"
-    elseif what == "curse" then
-        sum = 100 * pl.level
-        spell = "remove curse"
-    else
-        sum = 100 + (3 * pl.level * pl.level)
+    elseif what == "damn" then
+        sum = 100 + 3 * pl.level
         spell = "remove damnation"
     end
     ib:SetTitle("Casting " .. spell)
