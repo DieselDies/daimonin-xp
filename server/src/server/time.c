@@ -472,14 +472,10 @@ void move_gate(object_t *op)
 
     if (op->map)
     {
-        uint32 mask = 0;
+        map_t *map = op->map;
 
-        MSP_UPDATE(mask, op);
-
-        if (mask)
-        {
-            MSP_KNOWN(op)->flags |= mask;
-        }
+        remove_ob(op);
+        insert_ob_in_map(op, map, NULL, INS_NO_WALK_ON);
     }
 
     OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM | UPD_SERVERFLAGS);
