@@ -2314,7 +2314,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
 
         /* Is inserted object msp-significant? If so, add to msp->flags. */
         MSP_UPDATE(mask, op);
-        msp->flags = msp->floor_flags | mask;
+        msp->flags |= msp->floor_flags | mask;
         msp->move_flags = msp->floor_terrain; // FIXME
         OBJECT_UPDATE_INS(op);
 
