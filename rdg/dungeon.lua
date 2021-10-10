@@ -72,6 +72,8 @@ function Dungeon:Create(template, seed1, seed2, difficulty)
     dungeon.mst = {}
     dungeon.nodes = {}
     dungeon.difficulty = difficulty
+    dungeon.start_room = nil
+    dungeon.end_room = nil
     
     print("SEED DUNGEON: " .. dungeon.seed1 .. " , " .. math.floor(dungeon.seed2))
     math.randomseed(dungeon.seed1, math.floor(dungeon.seed2))
@@ -200,6 +202,7 @@ function Dungeon:SelectEndpoints()
     bfs:run(bfs_graph, furthest_node)
 
     self.rooms[self.nodes[furthest_node].roomid].start_node = true
+    self.start_room = self.rooms[self.nodes[furthest_node].roomid]
 
     longest_size = 0
     for i = 1, #self.nodes do
@@ -213,6 +216,7 @@ function Dungeon:SelectEndpoints()
     end
 
     self.rooms[self.nodes[furthest_node].roomid].end_node = true
+    self.end_room = self.rooms[self.nodes[furthest_node].roomid]
 end
 
 -- Returns the prefab room data for prefabs to be added to this dungeon
@@ -385,8 +389,6 @@ function Dungeon:ProcessCorridors()
             end
         end
     end
-
-    
 end
 
 -- Further populates the graph generated in the processing step, then fills in the corridors
@@ -402,6 +404,10 @@ function Dungeon:GenerateCorridors()
     end
 end
 
+function Dungeon:AddMobClusters()
+
+end
+
 -- Checks each tile in the dungeon, and if it is an empty floor, either fills it with a mob
 -- or places a decorative item on it.
 function Dungeon:Decorate()
@@ -410,10 +416,25 @@ function Dungeon:Decorate()
             local tile = self.grid:GetTile(x, y)
 
             if tile.floor == true and not tile.wall then
-                if math.random() <= self.mob_density then
-                    tile.mob = true
-                else
+                if math.random() <= self.decor_density then
                     tile.decor = true
+                end
+            end
+        end
+    end
+end
+
+function Dungeon:PopulateMobs()
+    for x = 1, self.grid.width do
+        for y = 1, self.grid.height do
+            local tile = self.grid:GetTile(x, y)
+
+            if tile.floor == true and not tile.wall and not tile.decor then
+                if math.random() <= self.mob_density then
+                    if not self.start_room:ContainsPoint(x, y) and 
+                        not self.end_room:ContainsPoint(x, y) then
+                            tile.mob = true
+                    end
                 end
             end
         end

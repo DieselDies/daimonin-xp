@@ -111,6 +111,7 @@ function CreateDungeon(seed, template, difficulty)
             dungeon:ProcessCorridors()
             dungeon:GenerateCorridors()
             dungeon:Decorate()
+            dungeon:PopulateMobs()
             complete = dungeon:PostProcess()
 
             if complete then

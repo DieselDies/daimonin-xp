@@ -10,6 +10,9 @@ return
     separation_magnitude_y = 4,
     nrof_rooms = 25,
     darkness = 2,
+    decor_density = 0.15,
+    mob_density = 0.02,
+    mob_cluster_size = {3, 6},
 
     roomtemplates = 
     {
@@ -139,100 +142,98 @@ return
                     {
                         arch = "obstacle_volcano_1",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "obstacle_volcano_2",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "obstacle_volcano_3",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "obstacle_volcano_4",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "obstacle_volcano_5",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "obstacle_volcano_6",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "small_stones",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "bone_ribs",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "bone_broken",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "bone_skull",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_deco_f8.101",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_deco_f5.101",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_wall_mu1",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_wall_md1",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_pillar1",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_pillar2",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_pillar3",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_pillar4",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
                 [
                     {
                         arch = "cave_pillar5",
                     }
-                ] = 0.0026,
+                ] = 0.0526,
             },
         },
     },
-
-    mob_density = 0.04,
 }
