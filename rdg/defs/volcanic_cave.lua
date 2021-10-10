@@ -64,8 +64,8 @@ return
     -- random boss assigned.
     boss_room_templates = 
     {
-        ["volcanic_cave_boss1"] = 0.45,
-        ["volcanic_cave_boss2"] = 0.45,
+        ["volcanic_cave_boss1"] = 0.5,
+        ["volcanic_cave_boss2"] = 0.5,
     },
 
     corridortemplates = 

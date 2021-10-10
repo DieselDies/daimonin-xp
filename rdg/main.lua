@@ -20,10 +20,7 @@ local daemon
 
 for n = 1, #arg do
     if not test_seed then
-        _, _, test_seed, test_seed_mod = string.find(arg[n], "--seed=(%d+),?(%d*)")
-        if test_seed_mod == "" then
-            test_seed_mod = nil
-        end
+        _, _, test_seed = string.find(arg[n], "--seed=(%d+)")
     end
     if not dungeon_template then
         _, _, dungeon_template = string.find(arg[n], "--template=(%g+)")
@@ -83,7 +80,7 @@ function CreateDungeon(seed, template, difficulty)
     end
 
     while complete == false do
-        dungeon = Dungeon:Create(template, seed, os.clock() * 1000000, difficulty)
+        dungeon = Dungeon:Create(template, seed, difficulty)
         dungeon.template_name = template
         dungeon:GenerateRooms()
         dungeon:SeparateRooms()
@@ -95,38 +92,25 @@ function CreateDungeon(seed, template, difficulty)
         local rooms = dungeon:SelectPrefabRooms(project)
         complete = dungeon:SubstitutePrefabRooms(rooms)
 
-        if test_seed ~= nil and not complete then
+        if not complete then
             print("Dungeon generation failed: Incompatible prefab rooms")
             return nil
         end
 
+        dungeon:ProcessCorridors()
+        dungeon:GenerateCorridors()
+        dungeon:Decorate()
+        dungeon:PopulateMobs()
+        complete = dungeon:VerifyPaths()
+
         if not complete then
-            if seedmod == 50 then
-                print("Dungeon generation failed: Too many attempts for this seed")
-                return nil
-            end
-
-            seedmod = seedmod + 1
-        else
-            dungeon:ProcessCorridors()
-            dungeon:GenerateCorridors()
-            dungeon:Decorate()
-            dungeon:PopulateMobs()
-            complete = dungeon:PostProcess()
-
-            if complete then
-                dungeon:AddBoss()
-                return dungeon
-            else
-                if test_seed ~= nil then
-                    print("Dungeon generation failed: Disconnected nodes")
-                    return nil
-                end
-
-                seedmod = seedmod + 1
-            end
+            print("Dungeon generation failed: Failed A* validation.")
+            return nil
         end
+
+        dungeon:AddBoss()
     end
+
     return dungeon
 end
 
@@ -134,30 +118,26 @@ if daemon then
     require("daemon")
     DaemonLoop(dspath, mappath, project)
 else
-    local dungeon
+    local dungeon = nil
     require("exports." .. project .. ".dungeon")
 
     if love == nil then
         for i = 1, nrof_dungeons do
-            dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
+            while dungeon == nil do
+                dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
+            end
+
             dungeon:Export(mappath)
             dungeon:UpdateDungeonList(dspath)
+            dungeon = nil
         end
-    else
-        dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
-    end
-
-    if dungeon == nil then
-        return
     end
 
     if love ~= nil then
         require("visual.dungeon")
         require("loveengine")
-        love.setDungeon(dungeon)
         love.setTemplate(dungeon_template)
         love.setProject(project)
         love.setSeed(test_seed)
-        love.capture(dungeon.seed1 .. "_" .. dungeon.seed2 .. ".png")
     end
 end

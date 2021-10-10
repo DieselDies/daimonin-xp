@@ -1,35 +1,47 @@
 
-local generation_time
+require("tools.deepcopy")
+
+local run_time
+local framebuffer
 
 function love.load()
     love.window.setMode(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
-    generation_time = os.time()
+    run_time = 0
+    framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
 end
 
-function love.update()
-    if love.seed == nil and os.difftime(os.time(), generation_time) >= 1 then
-        generation_time = os.time()
+function love.update(delta)
+    if love.seed == nil then
+        run_time = run_time + delta
+
+        if run_time >= 1 then
+            run_time = 0
+            love.dungeon = CreateDungeon(os.time(), love.template, 1)
+        end
+    else
         love.dungeon = CreateDungeon(love.seed, love.template, 1)
+    end
+
+    if love.dungeon ~= nil then
+        love.graphics.setCanvas(framebuffer)
+        love.graphics.clear(0, 0, 0)
+        love.dungeon:Draw({"grid"})
+        love.graphics.setCanvas()
     end
 end
 
 function love.draw()
+    love.graphics.setColor(255, 255, 255)
+    love.graphics.draw(framebuffer, 0, 0)
     love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 3)
-    for nr, room in ipairs(love.dungeon.rooms) do
-        if room:ContainsPoint(love.mouse.getX(), love.mouse.getY()) then
-            love.graphics.print("ROOM: " .. nr, 3, 16)
-        end
+
+    if love.dungeon ~= nil then
+        love.capture(love.dungeon.seed .. ".png")
     end
-    dungeon:Draw({"grid", "finalgraph"})
-    love.capture(dungeon.seed1 .. "_" .. dungeon.seed2 .. ".png")
 end
 
 function love.capture(name)
     love.graphics.captureScreenshot(name .. ".png")
-end
-
-function love.setDungeon(dungeon)
-    love.dungeon = dungeon
 end
 
 function love.setProject(project)

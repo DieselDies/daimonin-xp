@@ -10,7 +10,7 @@ table.unpack = table.unpack or unpack
 local _, _, version = string.find(_VERSION, "Lua (%d+%.%d+)")
 if tonumber(version) < 5.4 then
     local old = math.randomseed
-    math.randomseed = function(x, y)
-        return old(x + y)
+    math.randomseed = function(x)
+        return old(x + 12)
     end
 end
