@@ -73,8 +73,8 @@ function Dungeon:Create(template, seed1, seed2, difficulty)
     dungeon.nodes = {}
     dungeon.difficulty = difficulty
     
-    print("SEED DUNGEON: " .. dungeon.seed1 .. " , " .. dungeon.seed2)
-    math.randomseed(dungeon.seed1, dungeon.seed2)
+    print("SEED DUNGEON: " .. dungeon.seed1 .. " , " .. math.floor(dungeon.seed2))
+    math.randomseed(dungeon.seed1, math.floor(dungeon.seed2))
 
     Dungeon.__index = Dungeon
     setmetatable(dungeon, self)
