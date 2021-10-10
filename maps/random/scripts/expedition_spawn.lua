@@ -38,6 +38,24 @@ if spawn.name == "spawn point" then
 
     if spawn.name == "spawn point" then
         spawn.name = "spawn point (updated)"
+
+        local map = spawn.map
+        local x = spawn.x
+        local y = spawn.y
+
+        event.returnvalue = 1
+
+        -- Dunno why, but the mob has to be re-placed upon the map.
+        npc:SetPosition(map, x, y)
+
+        -- Give the spawn point time to spawn the mob.
+        coroutine.yield(0.05)
+
+        -- Delete the spawn point - It is no longer needed as more will be created as needed.
+        spawn:Remove()
+
+        npc:Fix()
+        return
     end
 
     spawn.speed = 1
