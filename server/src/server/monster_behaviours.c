@@ -56,6 +56,11 @@ int mob_can_see_obj(object_t *op, object_t *obj, struct mob_known_obj *known_obj
 
     rv_t   rv, *rv_p = NULL;
 
+    if (!op->map || !obj->map)
+    {
+        return 0;
+    }
+
     /* Quick answer if possible */
     if (known_obj && known_obj->last_seen == ROUND_TAG)
         return 1;
