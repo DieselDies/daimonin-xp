@@ -1,0 +1,530 @@
+require("room")
+require("grid")
+require("conf")
+require("corridor")
+local bresenham = require("tools.bresenham")
+local mst = require("tools.mst")
+local delaunay = require("tools.delaunay")
+local deepcopy = require("tools.deepcopy")
+local astar = require("tools.astar")
+
+--------------------------------------------------
+-- Class declaration
+--------------------------------------------------
+Dungeon =
+{
+}
+Dungeon.__index = Dungeon
+
+--------------------------------------------------
+-- Internal functions
+--------------------------------------------------
+
+-- With an input table in the form:
+-- {[key] = (number < 1), [key2] = (number < 1), ...}
+-- where the sum of all values <= 1, 
+-- will return a random key based on the weights as well as the sum of the weights.
+-- if the sum is < 1, this may return nil.
+function get_weighted_entry(tab)
+    local sum = 0
+    local rand = math.random()
+
+    for name, odds in pairs(tab) do
+        sum = sum + odds
+
+        if rand <= sum then
+            return name
+        end
+    end
+
+    return nil
+end
+
+function list_prefab_rooms(tab)
+    local list = {}
+
+    for k, v in pairs(tab) do
+        for k2, v2 in pairs(v) do
+            table.insert(list, k2)
+        end
+    end
+
+    return list
+end
+
+--------------------------------------------------
+-- Public functions
+--------------------------------------------------
+
+-- Initializes a dungeon and configures the metatable as a class
+function Dungeon:Create(template, seed1, seed2, difficulty)
+    assert(seed1 and seed2, "Seeds must be specified to generate dungeon.")
+
+    dungeon = require("defs." .. template)
+    dungeon.rooms = {}
+    dungeon.corridors = {}
+    dungeon.grid = Grid:Create(dungeon.width, dungeon.height)
+    dungeon.seed1 = seed1
+    dungeon.seed2 = seed2
+    dungeon.fakerooms = {}
+    dungeon.prefab_rooms = {}
+    dungeon.triangles = {}
+    dungeon.mst = {}
+    dungeon.nodes = {}
+    dungeon.difficulty = difficulty
+    
+    print("SEED DUNGEON: " .. dungeon.seed1 .. " , " .. dungeon.seed2)
+    math.randomseed(dungeon.seed1, dungeon.seed2)
+
+    Dungeon.__index = Dungeon
+    setmetatable(dungeon, self)
+    return dungeon
+end
+
+-- Initializes rooms based on provided templates
+function Dungeon:GenerateRooms()
+    for i = 1, self.nrof_rooms do
+        local template = table.getrandom(self.roomtemplates)
+        local room = Room:Create(self.grid, template)
+
+        table.insert(self.rooms, room)
+    end
+end
+
+-- Iterates through all rooms, separating them from each other
+function Dungeon:SeparateRooms()
+    local collision = true
+
+    for n = 1, 500 do
+        for _, room in ipairs(self.rooms) do
+            room:Separate(self.rooms, self.separation_magnitude_x, self.separation_magnitude_y)
+        end
+    end
+end
+
+-- Establishes walls and floors in each room, and shrinks the room boundaries to
+-- match how far out the walls go
+function Dungeon:FillAndCompact()
+    for n, room in ipairs(self.rooms) do
+        room:Generate()
+        room:Compact()
+        table.insert(self.nodes, Room.GetCenter(room))
+        self.nodes[#self.nodes].roomid = n
+    end
+end
+
+-- Currently unused, and may be replaced by a drunken walk algorithm.
+-- Essentially adds "fake rooms" which cause corridors to be generated
+-- in a non-linear fashion.
+function Dungeon:GenerateExtraNodes()
+    local addfake
+    for i = 1, self.extra_nodes do
+        addfake = true
+        x = math.floor(math.random(self.width))
+        y = math.floor(math.random(self.height))
+
+        for _, room in ipairs(self.rooms) do
+            if room:ContainsPoint(x, y) then
+                addfake = false
+                break
+            end
+        end
+
+        if addfake then
+            table.insert(self.fakerooms, delaunay.Point(x, y))
+        end
+    end
+end
+
+-- Performs Delaunay triangulation to generate connections between nearby rooms.
+-- Then, generates a Minimum Spanning Tree to connect all rooms using the most efficient path.
+-- This means that "loops" are impossible at this point.
+function Dungeon:GeneratePaths()
+    local longest
+    
+    self.triangles, longest = delaunay:run(table.unpack(self.nodes))
+    self.tri_graph = require("luagraphs.data.graph").create(#self.nodes)
+
+    local function add_weighted_edge(a, b)
+        local weight = a:dist(b) / longest
+
+        if a.roomid ~= b.roomid then
+            self.tri_graph:addEdge(a.id, b.id, weight)
+        end
+    end
+
+    for _, tri in pairs(self.triangles) do
+        add_weighted_edge(tri.p1, tri.p2)
+        add_weighted_edge(tri.p2, tri.p3)
+        add_weighted_edge(tri.p3, tri.p1)
+    end
+
+    self.mst = require("luagraphs.mst.KruskalMST").create()
+    self.mst:run(self.tri_graph)
+    self.mst_graph = require("luagraphs.data.graph").create(#self.nodes)
+
+    for i = 0, self.mst.path:size() - 1 do
+        self.mst_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
+    end
+
+end
+
+-- Performs a breadth-first search twice:
+-- The first time is from an arbitrary node to find the furthest node from it.
+-- The second finds the furthest node from the return of the first search.
+-- This calculates the 2 nodes furthest from each other (connection-wise, not tile-wise).
+-- These 2 nodes are the start and end nodes for this dungeon.
+function Dungeon:SelectEndpoints()
+    local bfs_graph = require("luagraphs.data.graph").create(#self.nodes)
+    for i = 0, self.mst.path:size() - 1 do
+        bfs_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
+    end
+
+    local bfs = require("luagraphs.search.BreadthFirstSearch").create()
+    bfs:run(self.mst_graph, 1)
+
+    local longest_path = nil
+    local longest_size = 0
+    local furthest_node = nil
+
+    for i = 1, #self.nodes do
+        local path = bfs:getPathTo(i)
+
+        if path:size() > longest_size then
+            longest_path = path
+            longest_size = path:size()
+            furthest_node = i
+        end
+    end
+    
+    bfs:run(bfs_graph, furthest_node)
+
+    self.rooms[self.nodes[furthest_node].roomid].start_node = true
+
+    longest_size = 0
+    for i = 1, #self.nodes do
+        local path = bfs:getPathTo(i)
+
+        if path:size() > longest_size then
+            longest_path = path
+            longest_size = path:size()
+            furthest_node = i
+        end
+    end
+
+    self.rooms[self.nodes[furthest_node].roomid].end_node = true
+end
+
+-- Returns the prefab room data for prefabs to be added to this dungeon
+function Dungeon:SelectPrefabRooms(import)
+    local rooms = {}
+
+    for k, v in ipairs(self.prefab_room_templates) do
+        local room = table.getweighted(v)
+
+        if room ~= nil then
+            table.insert(rooms, room)
+        end
+    end
+
+    require("imports." .. import .. ".room")
+
+    local loaded = {}
+    for i = 1, #rooms do
+        table.insert(loaded, Room:CreatePrefab("prefab/" .. rooms[i]))
+    end
+
+    local bossroom = table.getweighted(self.boss_room_templates)
+    if bossroom ~= nil then
+        loaded["boss"] = Room:CreatePrefab("prefab/" .. bossroom)
+    end
+
+    return loaded
+end
+
+-- Searches for a room that meets criteria:
+-- (a) has the same number of connections (so a room connected to 3 nodes is substituted with a prefab with 3 exits)
+-- (b) each of those connections between the original and prefab rooms share all angles, within a tolerance
+-- These criteria ensure a reasonable substitution is made, so the north end of one room is not connected to 
+-- the north end of the room to its south.
+function Dungeon:SubstitutePrefabRooms(rooms)
+    self.final_graph = require("luagraphs.data.graph").create(0)
+
+    local function match_connections(sr, roomid)
+        local num_conn = 0
+        local connections = {}
+        local taken = {}
+
+        if sr.prefab.connections.nrof ~= self.mst_graph:adj(roomid):size() then
+            return false
+        end
+
+        for sr_theta in pairs(sr.prefab.connections) do
+            if type(sr_theta) == "number" and connections[sr_theta] == nil then
+                local matched = false
+
+                for _, conn in pairs(self.mst_graph:adj(roomid):enumerate()) do
+                    if not matched and taken[conn] == nil then
+                        local node, other, theta, dest
+
+                        if conn:from() == roomid then
+                            node = self.nodes[conn:from()]
+                            dest = conn:to()
+                            other = self.nodes[dest]
+                        else
+                            node = self.nodes[conn:to()]
+                            dest = conn:from()
+                            other = self.nodes[dest]
+                        end
+
+                        theta = math.atan2(node.y - other.y, other.x - node.x) + math.pi
+
+                        if math.abs(theta - sr_theta) <= math.pi / 4 then
+                            connections[sr_theta] = dest
+                            matched = true
+                            num_conn = num_conn + 1
+                            taken[conn] = true
+                        end
+                    end
+                end
+            end
+        end
+
+        if num_conn == sr.prefab.connections.nrof then
+            local sr_nodes = {}
+
+            for nr, conn in pairs(sr.prefab.connections) do
+                if type(nr) == "number" then
+                    table.insert(self.nodes, conn)
+                    self.nodes[#self.nodes].prefab = true
+                    table.insert(sr_nodes, #self.nodes)
+                    conn.x = conn.x + self.rooms[roomid].pos.x
+                    conn.y = conn.y + self.rooms[roomid].pos.y
+                    self.final_graph:addEdge(#self.nodes, connections[nr])
+                end
+            end
+
+            -- Connect all nodes in this SR to each other
+            if #sr_nodes >= 3 then
+                for i = 2, #sr_nodes do
+                    self.final_graph:addEdge(sr_nodes[i - 1], sr_nodes[i])
+                end
+
+                self.final_graph:addEdge(sr_nodes[#sr_nodes], sr_nodes[1])
+            end
+
+            self.nodes[roomid] = nil
+            return true
+        end
+
+        return false
+    end
+
+    for nr, prefab in pairs(rooms) do
+        local placed = false
+        for i = 1, #self.rooms do
+            if nr ~= "boss" or (nr == "boss" and self.rooms[i].end_node) then
+                if not placed and prefab.width <= self.rooms[i].width and prefab.height <= self.rooms[i].height then
+                    if match_connections(prefab, i) then
+                        self.rooms[i]:ReplaceWith(prefab)
+                        placed = true
+                    end
+                end
+            end
+        end
+
+        if not placed then
+            return false
+        end
+    end
+
+    return true
+end
+
+-- Creates a new, blank graph. It adds a node on that graph correlating with the global X, Y position
+-- of the closest points of each 2 connected rooms. This pair of coordinates is added to the new graph
+-- and will be used to determine where to remove walls on the 2 rooms to build the corridors.
+function Dungeon:ProcessCorridors()
+    local edge_list = self.mst_graph:edges()
+
+    for _, branch in pairs(edge_list:enumerate()) do
+        local p1 = self.nodes[branch:from()]
+        local p2 = self.nodes[branch:to()]
+
+        if p1 ~= nil and p2 ~= nil then
+            local edge = delaunay.Edge(p1, p2)
+            local room1 = nil
+            local room2 = nil
+
+            for _, room in ipairs(self.rooms) do
+                if room.prefab == false then
+                    if room:ContainsPoint(p1.x, p1.y) then
+                        edge.p1 = room:GetConnectionPoint(p1.x, p1.y, p2.x, p2.y)
+
+                        if room1 == nil then
+                            room1 = room
+                        else
+                            room2 = room
+                        end
+                    end
+                    if room:ContainsPoint(p2.x, p2.y) then
+                        edge.p2 = room:GetConnectionPoint(p1.x, p1.y, p2.x, p2.y)
+
+                        if room1 == nil then
+                            room1 = room
+                        else
+                            room2 = room
+                        end
+                    end
+                end
+            end
+
+            if edge:length() < self.max_corridor then
+                local template = table.getrandom(self.corridortemplates)
+                self.final_graph:addEdge(branch:from(), branch:to())
+            end
+        end
+    end
+
+    
+end
+
+-- Further populates the graph generated in the processing step, then fills in the corridors
+-- with walls and floors
+function Dungeon:GenerateCorridors()
+    for _, branch in pairs(self.final_graph:edges():enumerate()) do
+        -- prefab rooms should not have interior nodes connected
+        if self.nodes[branch:from()].prefab ~= true or self.nodes[branch:to()].prefab ~= true then
+            local edge = delaunay.Edge(self.nodes[branch:from()], self.nodes[branch:to()])
+            local corr = Corridor:Create(self.grid, edge, table.getrandom(self.corridortemplates))
+            corr:Fill()
+        end
+    end
+end
+
+-- Checks each tile in the dungeon, and if it is an empty floor, either fills it with a mob
+-- or places a decorative item on it.
+function Dungeon:Decorate()
+    for x = 1, self.grid.width do
+        for y = 1, self.grid.height do
+            local tile = self.grid:GetTile(x, y)
+
+            if tile.floor == true and not tile.wall then
+                if math.random() <= self.mob_density then
+                    tile.mob = true
+                else
+                    tile.decor = true
+                end
+            end
+        end
+    end
+end
+
+-- Validation checks are performed on the almost-final product.
+-- Currently the only check employed is ensuring that there is at least 1 unobstructed route
+-- between the center of the starting room and the center of the ending room.
+-- This is accomplished via A* pathfinding using individual tiles.
+-- Walls and tiles without floors (not supposed to happen) are effectively impassable.
+-- Decoration objects are considered impassable, but if walking around obstacles would
+-- be a significant hindrance, decorations in the way will be removed.
+-- This is done because this program does not recognize whether a decoration is passable or not.
+function Dungeon:PostProcess()
+    local function as_expand(n)
+        local adj = {}
+
+        if n.x >= 2 then
+            table.insert(adj, self.grid:GetTile(n.x - 1, n.y))
+
+            if n.y >= 2 then
+                table.insert(adj, self.grid:GetTile(n.x - 1, n.y - 1))
+            end
+            if n.y < self.grid.height then
+                table.insert(adj, self.grid:GetTile(n.x - 1, n.y + 1))
+            end
+        end
+
+        if n.x < self.grid.width then
+            table.insert(adj, self.grid:GetTile(n.x + 1, n.y))
+
+            if n.y >= 2 then
+                table.insert(adj, self.grid:GetTile(n.x + 1, n.y - 1))
+            end
+            if n.y < self.grid.height then
+                table.insert(adj, self.grid:GetTile(n.x + 1, n.y + 1))
+            end
+        end
+
+        if n.y >= 2 then
+            table.insert(adj, self.grid:GetTile(n.x, n.y - 1))
+        end
+
+        if n.y < self.grid.height then
+            table.insert(adj, self.grid:GetTile(n.x, n.y + 1))
+        end
+
+        return adj
+    end
+
+    local function as_cost(from)
+        return function(to)
+            if to.prefab then
+                return 1
+            elseif to.wall or not to.floor then
+                return 999999
+            elseif to.decor then
+                return 15
+            else
+                return 1
+            end
+        end
+    end
+
+    local dest_node
+
+    local as_heuristic = function(n)
+        return  math.abs(dest_node.x - n.x) + math.abs(dest_node.y - n.y)
+    end
+
+    local as_goal = function(n)
+        return n == dest_node
+    end
+
+    for _, branch in pairs(self.final_graph:edges():enumerate()) do
+        dest_node = self.grid:GetTile(self.nodes[branch:to()].x, self.nodes[branch:to()].y)
+        local src_node = self.grid:GetTile(self.nodes[branch:from()].x, self.nodes[branch:from()].y)
+        local path = astar(as_expand)(as_cost)(as_heuristic)(as_goal)(src_node)
+
+        if path == nil then
+            return false
+        end
+
+        for _, node in pairs(path) do
+            if node.decor then
+                node.decor = nil
+            elseif not node.prefab and (node.wall or not node.floor) then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+-- Finds a tile near the center of a non-prefab boss room and flags it as the location the boss will spawn.
+function Dungeon:AddBoss()
+    for _, room in ipairs(self.rooms) do
+        if room.end_node == true then
+            local center = Room.GetCenter(room)
+            local boss = false
+            for x = -2, 2 do
+                for y = -2, 2 do
+                    if not boss and self.grid:GetTile(center.x + x, center.y + y):EmptyFloor() or
+                        self.grid:GetTile(center.x + x, center.y + y).prefab then
+                            self.grid:GetTile(center.x + x, center.y + y).boss = true
+                            boss = true -- only create the boss once
+                    end
+                end
+            end
+        end
+    end
+end

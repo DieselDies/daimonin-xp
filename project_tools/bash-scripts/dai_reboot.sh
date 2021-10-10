@@ -116,6 +116,14 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
             fi
         }
 
+        if [ -n "${dai_random_dungeons}" ]
+        then
+            echo "### Reset random dungeon generator"
+            ps ux | grep lua | grep -v grep | awk '{print $2}' | xargs kill -9 > /dev/null
+            cp -r ${dai_builddir}/maps/random/* ${dai_home}/random_bak
+            rm -r ${dai_home}/random_bak/scripts
+        fi
+
         # If we had a shutdown exit now.
         if [ ${server_exit[${reason}]} == "SHUTDOWN" ]
         then
@@ -286,6 +294,16 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
             {
                 ${dai_home}/tileset_updater.pl ${dai_builddir}/maps
             }
+
+            if [ -n "${dai_random_dungeons}" ]
+            then
+                echo
+                echo "### Start random map generator"
+                mv ${dai_home}/random_bak/* ${dai_builddir}/maps/random
+                cd ${dai_home}/${dai_random_dungeons}
+                lua main.lua ${dai_random_dungeon_options} > rdg.txt &
+                cd ${dai_home}
+            fi
 
             if [ -n "${dai_gridarta_repo}" ]
             then

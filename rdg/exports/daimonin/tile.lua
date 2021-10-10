@@ -1,0 +1,116 @@
+require("conf")
+
+local function coords(x, y)
+    local output = ""
+    if x ~= 0 then
+        output = output .. "x " .. x .. "\n"
+    end
+    if y ~= 0 then
+        output = output .. "y " .. y .. "\n"
+    end
+
+    return output
+end
+
+local function export_arch(arch, x, y)
+    local output = "arch " .. arch .. "\n"
+    output = output .. coords(x, y)
+    output = output .. "end\n"
+
+    return output
+end
+
+local function export_ob_table(ob, is_mob)
+    local dump = ""
+
+    if ob == nil or ob.arch == nil or ob.arch == "" then
+        return ""
+    end
+
+    -- ensure the arch is the first attribute
+    dump = dump .. "arch " .. ob.arch .. "\n"
+
+    for k, v in pairs(ob) do
+        if type(v) == "string" and k ~= "arch" then
+            if k == "msg" then
+                dump = dump .. "msg\n" .. v .. "\nendmsg\n"
+            else
+                dump = dump .. k .. " " .. v .. "\n"
+            end
+        elseif type(v) == "number" then
+            dump = dump .. k .. " " .. tonumber(v) .. "\n"
+        elseif type(v) == "table" then
+            if type(v[1]) == "number" then
+                dump = dump .. k .. " " .. tostring(math.random(v[1], v[2])) .. "\n"
+            elseif type(v[1]) == "string" then
+                dump = dump .. k .. " " .. table.getrandom(v) .. "\n"
+            end
+        end
+    end
+
+    if is_mob then
+        dump = dump .. "type 83\n"
+    end
+
+    return dump
+end
+
+function Tile:Export(tileset, x, y)
+    local dump = ""
+
+    if x < 0 or y < 0 or x >= 24 or y >= 24 then
+        return nil
+    end
+
+    if self.prefab then
+        for _, arch in ipairs(self.prefab) do
+            local _, firstline = string.find(arch, "arch %S+\n")
+            local tmp_arch = string.sub(arch, 1, #arch - 4)
+            dump = dump .. tmp_arch .. coords(x, y) .. "end\n"
+        end
+        return dump
+    end
+
+    if self.floor then
+        local floor = table.getweighted(tileset.floors)
+        dump = dump .. export_arch(floor, x, y)
+    else
+        dump = dump .. export_arch("blocked", x, y)
+    end
+
+    if self.wall then
+        local wall = table.getweighted(tileset.walls)
+        dump = dump .. export_arch(wall, x, y)
+    end
+
+    if self.decor then
+        local decor = table.getweighted(tileset.floordecor)
+
+        if decor ~= nil then
+            dump = dump .. export_ob_table(decor)
+            dump = dump .. coords(x, y)
+            dump = dump .. "end\n"
+        end
+    end
+
+    if self.mob then
+        dump = dump .. "arch spawn_point\n"
+        dump = dump .. coords(x, y)
+        dump = dump .. export_ob_table(table.getweighted(tileset.monsters), true)
+        dump = dump .. "end\n"
+        dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
+        dump = dump .. "end\n"
+    end
+
+    if self.boss then
+        dump = dump .. "arch spawn_point\n"
+        dump = dump .. coords(x, y)
+        dump = dump .. export_ob_table(table.getweighted(tileset.bosses), true)
+        dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.BOSS_DEATH .. "\nsubtype 3\nend\n"
+        dump = dump .. "end\n"
+        dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
+        dump = dump .. "end\n"
+    end
+
+    return dump
+end

@@ -18,6 +18,8 @@ export dai_builddir="${dai_home}/build"
 # ${builddir}/server/data/log.
 export dai_logsdir=""
 
+# On refresh time-stamped backups of persistent data files go here.
+export dai_bakdir="${dai_home}/bak"
 
 ########
 # File/process names
@@ -29,6 +31,7 @@ export dai_reboot_sh="dai_reboot.sh"
 export dai_recollect_sh="dai_recollect.sh"
 export dai_time_data="dai_time.data"
 export dai_server_exe="daimonin_server"
+export dai_random_dungeons="random"
 
 
 ########
@@ -78,11 +81,10 @@ export dai_use_newarch=""
 # is to be logged.
 export dai_suppress_progress=""
 
-# Any CFLAGS you want to pass to make. Foe example, use -DDAI_DEVELOPMENT_CODE
-# and/or -DDAI_DEVELOPMENT_CONTENT to compile a development server (note that
-# if ${dai_gameserver} == "trunk" both these flags will already be defined by
-# default).
-export dai_cflags=""
+# Any EXTRA_CFLAGS you want to pass to make. For example, use
+# -DDAI_DEVELOPMENT_CODE and/or -DDAI_DEVELOPMENT_CONTENT to compile a
+# development server.
+export dai_cflags="-Wextra"
 
 # If not null, the server will be run through valgrind, with the valgrind output
 # being logged in the server techlog. If null, valgrind will not be used.
@@ -91,3 +93,6 @@ export dai_use_valgrind=""
 # Any options you want to pass to the server. Do not include -log as this must
 # be handled via the reboot script.
 export dai_server_options=""
+
+# Options passed to the random dungeon generator
+export dai_random_dungeon_options="--project=daimonin --daemon --dspath=${dai_builddir}/server/data/global --mappath=${dai_builddir}/maps/random"

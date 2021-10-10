@@ -1,0 +1,47 @@
+require "tile"
+
+--------------------------------------------------
+-- Class declaration
+--------------------------------------------------
+Grid =
+{
+    width = 24,
+    height = 24,
+    num_tiles = 0,
+}
+Grid.__index = Grid
+
+--------------------------------------------------
+-- Public functions
+--------------------------------------------------
+
+function Grid:Create(width, height)
+    grid = {}
+    grid.width = width
+    grid.height = height
+    grid.tiles = {}
+
+    for x = 1, width do
+        table.insert(grid.tiles, {})
+        for y = 1, height do
+            table.insert(grid.tiles[x], Tile:Create(x, y))
+        end
+    end   
+
+    setmetatable(grid, self)
+    return grid
+end
+
+function Grid:GetTile(x, y)
+    return self.tiles[x][y]
+end
+
+function Grid:CopyTo(other, off_x, off_y)
+    for x = 1, self.width do
+        for y = 1, self.height do
+            other.tiles[off_x + x][off_y + y] = self.tiles[x][y]
+            other.tiles[off_x + x][off_y + y].x = off_x + x
+            other.tiles[off_x + x][off_y + y].y = off_y + y
+        end
+    end
+end
