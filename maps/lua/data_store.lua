@@ -19,7 +19,7 @@ if DataStore ~= nil then
     return
 end
 
-_data_store = { _global = {}, _players = {}, _special = {}}
+_data_store = { _global = {}, _players = {}, _special = {}, _path = "data/global"}
 
 function _data_store._object(objtype, id)
     container = { ['type'] = objtype, ['type_id'] = id }
@@ -57,7 +57,7 @@ function _data_store._serialize(value)
                 local key 
 
                 tables[value] = {["path"] = path, ["refs"] = {}}
-                for k,v in value do
+                for k,v in pairs(value) do
                     if type(k)=="string" then
                         key = '[' .. string.format("%q", k) .. ']'
                     else
@@ -77,7 +77,7 @@ function _data_store._serialize(value)
 
     -- write out all references at the end
     for _,info in pairs(tables) do
-        for _,ref in info["refs"] do
+        for _,ref in pairs(info["refs"]) do
             ret = ret .. ref .. " = " .. info["path"] .. "\n"
         end
     end
@@ -103,7 +103,7 @@ function _data_store._load(id, player)
             _data_store._players[player] = t
         end
     else
-        path = "data/global"
+        path = _data_store._path
         t = _data_store._global
     end
     path = path .. "/" .. id .. ".dsl"
@@ -128,7 +128,7 @@ function _data_store._load(id, player)
 end
 
 -- Returns true if there was no error, or false if any error occured
-function _data_store._save(time, player, b_force)
+function _data_store._save(time, player, b_force, which)
     local everything_ok = true
     local t
     if player then
@@ -136,11 +136,12 @@ function _data_store._save(time, player, b_force)
     else
         t = _data_store._global
     end
+    
     -- Nothing to save?
     if not t then return true end
 
     for k, v in pairs(t) do
-        if k ~= 'n' then
+        if k ~= 'n' and (which == nil or which == k) then
 -- This is the only use of b_force and the only practical use of t._changed.
 -- AFAICS there is never a reason to save only if modified >2 mins ago (or any
 -- sort of time delay) -- we save a ds to disk because we want to be sure the
@@ -177,6 +178,7 @@ function _data_store._save(time, player, b_force)
             if rawget(v, "_changed") ~= 0 and
                 rawget(v, "_persist") == true then
                 local dir
+
                 if player then
                     dir = _data_store._player_path(player)
 
@@ -187,7 +189,7 @@ function _data_store._save(time, player, b_force)
                         dir = nil
                     end
                 else
-                    dir = "data/global"
+                    dir = _data_store._path
                 end
                 if dir then
                     local filename = dir .. "/" .. k .. ".dsl"
@@ -195,8 +197,7 @@ function _data_store._save(time, player, b_force)
                     if not f then
                         print("DataStore: Couldn't open " .. filename .. " for writing")
                         everything_ok = false
-                    else                
-                        -- print("DataStore: saving stored data for player "..player.." in "..filename)
+                    else
                         f:write(_data_store._serialize(v._data))
                         f:close()
                     end
@@ -225,7 +226,7 @@ function _data_store.save(b_force)
     local everything_ok = true
     local players, time = _data_store._players, os.time()
     _data_store._save(time, nil, b_force)
-    for player in players do
+    for player in pairs(players) do
         if player ~= 'n' then
             if not _data_store._save(time, player, b_force) then
                 everything_ok = false
@@ -242,12 +243,16 @@ end
 ---------------------------------------
 DataStore = {}
 setmetatable(DataStore, {
-    __call = function(self, id, player)
+    __call = function(self, id, player, path)
         assert(type(id) == "string", "Arg #1 must be string!")
         assert(type(player) == "string" or
                (type(player) == "GameObject" and player.type == game.TYPE_PLAYER) or
                player == nil,
                "Arg #2 must be string or player GameObject or nil!")
+        assert(type(path) == "string" or path == nil, "Arg #3 must be string or nil!")
+
+        _data_store._path = path or _data_store._path
+
         local t
         if player == nil then
             t = _data_store._global
@@ -290,6 +295,18 @@ _DataStore_mt = {
 -- (Only a wrapper around the private _data_store function)
 function DataStore.Serialize(value)
     return _data_store._serialize(value)
+end
+
+function DataStore.Save(name, close)
+    _data_store._save(os.time(), nil, true, name)
+
+    if close == true then
+        _data_store._global[name] = nil
+    end
+end
+
+function DataStore.Close(name)
+    _data_store._global[name] = nil
 end
 
 function DataStore:Get(key)
