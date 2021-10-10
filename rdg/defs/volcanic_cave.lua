@@ -8,7 +8,7 @@ return
     max_corridor = 100,
     separation_magnitude_x = 4,
     separation_magnitude_y = 4,
-    nrof_rooms = 25,
+    nrof_rooms = 20,
     darkness = 2,
     decor_density = 0.15,
     mob_density = 0.02,
