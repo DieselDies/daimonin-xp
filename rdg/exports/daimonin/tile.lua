@@ -104,6 +104,7 @@ function Tile:Export(tileset, x, y)
 
     if self.boss then
         dump = dump .. "arch spawn_point\n"
+        dump = dump .. "magic 1\n"
         dump = dump .. coords(x, y)
         dump = dump .. export_ob_table(table.getweighted(tileset.bosses), true)
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.BOSS_DEATH .. "\nsubtype 3\nend\n"
