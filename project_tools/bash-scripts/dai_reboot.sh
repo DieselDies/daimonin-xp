@@ -243,6 +243,15 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
                 svn export --force ${dai_svndir}/daimonin/newarch/arch ${dai_builddir}/arch
             fi
 
+            if [ -n "${dai_random_dungeons}" ]
+            then
+                echo
+                echo "### Checkout/update and export random dungeon generator"
+                echo "  # from ${dai_daimonin_repo}/${dai_gameserver}"
+                svn co ${dai_daimonin_repo}/${dai_gameserver}/rdg ${dai_svndir}/daimonin/${dai_gameserver}/rdg
+                svn export --force ${dai_svndir}/daimonin/${dai_gameserver}/rdg ${dai_builddir}/rdg
+            fi
+
             echo
             echo "### Checkout/update and export maps"
             if [ ${dai_gameserver} == "test" ]
