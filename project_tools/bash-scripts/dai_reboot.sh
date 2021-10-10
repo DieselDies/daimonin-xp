@@ -178,6 +178,7 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
             {
                 rm -rf ${dai_builddir}/arch
                 rm -rf ${dai_builddir}/maps
+                rm -rf ${dai_builddir}/rdg
                 rm -rf ${dai_builddir}/gridarta
                 cd ${dai_builddir}/server/make/linux
                 make distclean
@@ -249,7 +250,9 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
                 echo "### Checkout/update and export random dungeon generator"
                 echo "  # from ${dai_daimonin_repo}/${dai_gameserver}"
                 svn co ${dai_daimonin_repo}/${dai_gameserver}/rdg ${dai_svndir}/daimonin/${dai_gameserver}/rdg
+                svn co ${dai_daiserv_repo}/rdg ${dai_svndir}/daiserv/rdg
                 svn export --force ${dai_svndir}/daimonin/${dai_gameserver}/rdg ${dai_builddir}/rdg
+                svn export --force ${dai_svndir}/daiserv/rdg ${dai_builddir}/rdg
             fi
 
             echo
@@ -309,7 +312,7 @@ echo "${fromtime},${totime},${reason}" > ${dai_home}/${dai_time_data}
                 echo
                 echo "### Start random map generator"
                 mv ${dai_home}/random_bak/* ${dai_builddir}/maps/random
-                cd ${dai_home}/${dai_random_dungeons}
+                cd ${dai_builddir}/${dai_random_dungeons}
                 lua main.lua ${dai_random_dungeon_options} > rdg.txt &
                 cd ${dai_home}
             fi
