@@ -10,7 +10,7 @@ return
     separation_magnitude_y = 4,
     nrof_rooms = 20,
     darkness = 2,
-    decor_density = 0.15,
+    decor_density = 0.05,
     mob_density = 0.02,
     mob_cluster_size = {3, 6},
 
