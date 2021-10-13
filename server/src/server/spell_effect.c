@@ -569,6 +569,11 @@ object_t *cure_what_ails_you(object_t *op, uint8 st1)
             tmp->subtype == st1)
         {
             SET_FLAG(tmp, FLAG_IS_USED_UP);
+            if (!QUERY_FLAG(tmp, FLAG_IN_ACTIVELIST))
+            {
+                activelist_insert(tmp);
+                tmp->speed = 1;
+            }
             tmp->stats.food = 1;
             return tmp;
         }
