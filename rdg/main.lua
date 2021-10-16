@@ -84,11 +84,13 @@ function CreateDungeon(seed, template, difficulty)
         dungeon.template_name = template
         dungeon:GenerateRooms()
         dungeon:SeparateRooms()
-        dungeon:FillAndCompact()
-        dungeon:GenerateExtraNodes()
+        dungeon:PopulateNodes()
         dungeon:GeneratePaths()
         dungeon:SelectEndpoints()
-        
+        dungeon:AddBiomes()
+        dungeon:FillAndCompact()
+        --dungeon:GenerateExtraNodes()
+
         local rooms = dungeon:SelectPrefabRooms(project)
         complete = dungeon:SubstitutePrefabRooms(rooms)
 

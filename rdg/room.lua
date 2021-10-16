@@ -2,7 +2,6 @@ require("tile")
 require("grid")
 local delaunay = require("tools.delaunay")
 local deepcopy = require("tools.deepcopy")
-local vary = require("tools.vary")
 
 --------------------------------------------------
 -- Class declaration
@@ -14,14 +13,15 @@ Room.__index = Room
 -- Public functions
 --------------------------------------------------
 
-function Room:Create(grid, template)
-    room = deepcopy(template)
-    room.width = vary(room.width, room.width_variance)
-    room.height = vary(room.height, room.height_variance)
+function Room:Create(grid, width, height)
+    room = {}
+    room.width = width
+    room.height = height
     room.grid = grid
     room.edge = {}
     room.start_node = false
     room.end_node = false
+    room.biome = 1
 
     local x = math.floor(grid.width / 2 + math.random(-5, 5))
     local y = math.floor(grid.height / 2 + math.random(-5, 5))
@@ -45,18 +45,18 @@ function Room:CreatePrefab(filename)
     return room
 end
 
-function Room:Generate()
+function Room:Generate(template)
 
-    if room.prefab then
+    if self.prefab then
         return
     end
 
     local tile
-    local edge_data = deepcopy(self.edge_data)
+    local edge_data = deepcopy(template.edge_data)
     edge_data.width = self.width
     edge_data.height = self.height
 
-    local edgefunc = require("roomshapes." .. self.shape)
+    local edgefunc = require("roomshapes." .. template.shape)
 
     edgefunc(self.edge, edge_data)
 
@@ -246,6 +246,16 @@ function Room:ReplaceWith(other)
     self:Clear()
     other.prefab.grid:CopyTo(self.grid, self.pos.x, self.pos.y)
     self.prefab = other.prefab
+end
+
+function Room:SetBiome(biome)
+    self.biome = biome
+
+    for x = 1, self.width do
+        for y = 1, self.height do
+            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetTileset(biome)
+        end
+    end
 end
 
 function Room.GetCenter(self)

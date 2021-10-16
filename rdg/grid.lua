@@ -39,9 +39,13 @@ end
 function Grid:CopyTo(other, off_x, off_y)
     for x = 1, self.width do
         for y = 1, self.height do
+            local tileset = other.tiles[off_x + x][off_y + y].tileset
             other.tiles[off_x + x][off_y + y] = self.tiles[x][y]
             other.tiles[off_x + x][off_y + y].x = off_x + x
             other.tiles[off_x + x][off_y + y].y = off_y + y
+
+            -- maintain the underlying tileset, which is used in the connection phase
+            other.tiles[off_x + x][off_y + y].tileset = tileset
         end
     end
 end

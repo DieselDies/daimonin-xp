@@ -55,7 +55,7 @@ local function export_ob_table(ob, is_mob)
     return dump
 end
 
-function Tile:Export(tileset, x, y)
+function Tile:Export(x, y)
     local dump = ""
 
     if x < 0 or y < 0 or x >= 24 or y >= 24 then
@@ -72,19 +72,19 @@ function Tile:Export(tileset, x, y)
     end
 
     if self.floor then
-        local floor = table.getweighted(tileset.floors)
+        local floor = table.getweighted(self.tileset.floors)
         dump = dump .. export_arch(floor, x, y)
     else
         dump = dump .. export_arch("blocked", x, y)
     end
 
     if self.wall then
-        local wall = table.getweighted(tileset.walls)
+        local wall = table.getweighted(self.tileset.walls)
         dump = dump .. export_arch(wall, x, y)
     end
 
     if self.decor then
-        local decor = table.getweighted(tileset.floordecor)
+        local decor = table.getweighted(self.tileset.floordecor)
 
         if decor ~= nil then
             dump = dump .. export_ob_table(decor)
@@ -96,7 +96,7 @@ function Tile:Export(tileset, x, y)
     if self.mob then
         dump = dump .. "arch spawn_point\n"
         dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(table.getweighted(tileset.monsters), true)
+        dump = dump .. export_ob_table(table.getweighted(self.tileset.monsters), true)
         dump = dump .. "end\n"
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
         dump = dump .. "end\n"
@@ -106,7 +106,7 @@ function Tile:Export(tileset, x, y)
         dump = dump .. "arch spawn_point\n"
         dump = dump .. "magic 1\n"
         dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(table.getweighted(tileset.bosses), true)
+        dump = dump .. export_ob_table(table.getweighted(self.tileset.bosses), true)
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.BOSS_DEATH .. "\nsubtype 3\nend\n"
         dump = dump .. "end\n"
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"

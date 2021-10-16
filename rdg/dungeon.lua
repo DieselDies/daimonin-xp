@@ -7,6 +7,7 @@ local mst = require("tools.mst")
 local delaunay = require("tools.delaunay")
 local deepcopy = require("tools.deepcopy")
 local astar = require("tools.astar")
+local vary = require("tools.vary")
 
 --------------------------------------------------
 -- Class declaration
@@ -69,6 +70,7 @@ function Dungeon:Create(template, seed, difficulty)
     dungeon.prefab_rooms = {}
     dungeon.triangles = {}
     dungeon.mst = {}
+    dungeon.bfs_graph = nil
     dungeon.nodes = {}
     dungeon.difficulty = difficulty
     dungeon.start_room = nil
@@ -85,9 +87,9 @@ end
 -- Initializes rooms based on provided templates
 function Dungeon:GenerateRooms()
     for i = 1, self.nrof_rooms do
-        local template = table.getrandom(self.roomtemplates)
-        local room = Room:Create(self.grid, template)
-
+        local room = Room:Create(self.grid, vary(self.room_width, self.room_width_variance),
+                                vary(self.room_height, self.room_height_variance))
+        room.roomid = i
         table.insert(self.rooms, room)
     end
 end
@@ -103,14 +105,19 @@ function Dungeon:SeparateRooms()
     end
 end
 
+function Dungeon:PopulateNodes()
+    for n, room in ipairs(self.rooms) do
+        table.insert(self.nodes, Room.GetCenter(room))
+        self.nodes[#self.nodes].roomid = n
+    end
+end
+
 -- Establishes walls and floors in each room, and shrinks the room boundaries to
 -- match how far out the walls go
 function Dungeon:FillAndCompact()
     for n, room in ipairs(self.rooms) do
-        room:Generate()
+        room:Generate(self.tilesets[room.biome].template)
         room:Compact()
-        table.insert(self.nodes, Room.GetCenter(room))
-        self.nodes[#self.nodes].roomid = n
     end
 end
 
@@ -176,9 +183,9 @@ end
 -- This calculates the 2 nodes furthest from each other (connection-wise, not tile-wise).
 -- These 2 nodes are the start and end nodes for this dungeon.
 function Dungeon:SelectEndpoints()
-    local bfs_graph = require("luagraphs.data.graph").create(#self.nodes)
+    self.bfs_graph = require("luagraphs.data.graph").create(#self.nodes)
     for i = 0, self.mst.path:size() - 1 do
-        bfs_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
+        self.bfs_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
     end
 
     local bfs = require("luagraphs.search.BreadthFirstSearch").create()
@@ -198,7 +205,7 @@ function Dungeon:SelectEndpoints()
         end
     end
     
-    bfs:run(bfs_graph, furthest_node)
+    bfs:run(self.bfs_graph, furthest_node)
 
     self.rooms[self.nodes[furthest_node].roomid].start_node = true
     self.start_room = self.rooms[self.nodes[furthest_node].roomid]
@@ -216,6 +223,25 @@ function Dungeon:SelectEndpoints()
 
     self.rooms[self.nodes[furthest_node].roomid].end_node = true
     self.end_room = self.rooms[self.nodes[furthest_node].roomid]
+end
+
+-- Sets the tileset on large areas to a different value.
+function Dungeon:AddBiomes()
+    local bfs = require("luagraphs.search.BreadthFirstSearch").create()
+    bfs:run(self.bfs_graph, self.start_room.roomid)
+
+    local dungeon_length = bfs:getPathTo(self.end_room.roomid):size()
+    local dist_per_biome = math.ceil(dungeon_length / #self.tilesets)
+    local dist_per_biome_variance
+    local biome_boundaries = {}
+
+    for i = 1, dungeon_length do
+        biome_boundaries[i] = math.ceil(i / dist_per_biome)
+    end
+
+    for id, room in ipairs(self.rooms) do
+        room:SetBiome(biome_boundaries[bfs:getPathTo(id):size()])
+    end
 end
 
 -- Returns the prefab room data for prefabs to be added to this dungeon

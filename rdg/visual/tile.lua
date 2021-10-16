@@ -4,7 +4,10 @@ function Tile:Draw(x, y)
     elseif self.wall == true then
         love.graphics.setColor(table.unpack(RDG.Colors.WALL))
     elseif self.floor == true then
-        love.graphics.setColor(table.unpack(RDG.Colors.FLOOR))
+        local color = {}
+        color[1], color[2], color[3] = table.unpack(RDG.Colors.FLOOR)
+        color[3] = color[3] - 0.2 * (self.tileset - 1)
+        love.graphics.setColor(color)
     else
         return
     end

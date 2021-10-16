@@ -13,6 +13,7 @@ Tile =
     mob = false,
     boss = false,
     prefab = nil,
+    tileset = 1,
 }
 Tile.__index = Tile
 
@@ -50,6 +51,10 @@ function Tile:Clear()
     self.mob = nil
     self.floor = nil
     self.prefab = nil
+end
+
+function Tile:SetTileset(tileset)
+    self.tileset = tileset
 end
 
 function Tile:AddPrefabArch(data)

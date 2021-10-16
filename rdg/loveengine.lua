@@ -5,7 +5,7 @@ local run_time
 local framebuffer
 
 function love.load()
-    love.window.setMode(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
+    love.window.setMode(800, 600)
     run_time = 0
     framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
 end
