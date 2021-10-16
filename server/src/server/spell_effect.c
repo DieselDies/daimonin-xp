@@ -629,6 +629,11 @@ void check_fired_arch(object_t *op)
         tag_t   this_tag;
         int     dam;
 
+        if (this == op)
+        {
+            continue;
+        }
+
         /* we need a extra check for pets & golems here later
          * but atm player & npc can't hit other friendly npc */
         if ((head->type == PLAYER ||
