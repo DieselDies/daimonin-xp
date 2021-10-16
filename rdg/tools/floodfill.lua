@@ -5,28 +5,63 @@
 -- inside the bounds or not.
 --------------------------------------------------
 local function floodfill(width, height, x, y, boundary, callback, include_bounds, visited)
-    if visited(x, y) then
-        return
-    end
-
-    -- if this is a boundary tile, don't continue flooding.
-    if boundary(x, y) == true then
-        if include_bounds == true then
-            callback(x, y)
-        end
-
-        return
-    end
+    local queue = require("luagraphs.data.queue").create()
 
     callback(x, y)
-    floodfill(width, height, x + 1, y, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x - 1, y, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x + 1, y + 1, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x - 1, y - 1, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x, y + 1, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x, y - 1, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x + 1, y - 1, boundary, callback, include_bounds, visited)
-    floodfill(width, height, x - 1, y + 1, boundary, callback, include_bounds, visited)
+    queue:enqueue({x = x, y = y})
+
+    local function fill_and_enqueue(next)
+        callback(next.x, next.y)
+
+        if not boundary(next.x, next.y) then
+            -- must create a new table here because tables are passed by reference in Lua
+            queue:enqueue({x = next.x, y = next.y})
+        end
+    end
+
+    while not queue:isEmpty() do
+        local pos = queue:dequeue()
+
+        local next = {x = pos.x - 1, y = pos.y}
+        if next.x > 0 and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x + 1, y = pos.y}
+        if next.x <= width and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x, y = pos.y - 1}
+        if next.y > 0 and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x, y = pos.y + 1}
+        if next.y <= height and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x - 1, y = pos.y - 1}
+        if next.x > 0 and next.y > 0 and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x - 1, y = pos.y + 1}
+        if next.x > 0 and next.y <= height and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x + 1, y = pos.y - 1}
+        if next.x <= width and next.y > 0 and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+
+        next = {x = pos.x + 1, y = pos.y + 1}
+        if next.x <= width and next.y <= height and not visited(next.x, next.y) and include_bounds then
+            fill_and_enqueue(next)
+        end
+    end
 end
 
 return floodfill
