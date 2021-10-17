@@ -18,8 +18,9 @@ function BreadthFirstSearch.create()
     return s
 end
 
-function BreadthFirstSearch:run(G, s)
+function BreadthFirstSearch:run(G, s, i)
     self.s = s
+    local nodes_found = {}
 
     for i = 0, G:vertexCount()-1 do
         local v = G:vertexAt(i)
@@ -32,18 +33,23 @@ function BreadthFirstSearch:run(G, s)
     queue:enqueue(s)
     while queue:isEmpty() == false do
         local v = queue:dequeue()
-        self.marked[v] = true
-        local adj_v = G:adj(v)
-        for i = 0, adj_v:size()-1 do
-            local e = adj_v:get(i)
-            local w = e:other(v)
-            if self.marked[w] == false then
-                self.pathTo[w] = v
-                queue:enqueue(w)
+        table.insert(nodes_found, v)
+
+        if v ~= i then
+            self.marked[v] = true
+            local adj_v = G:adj(v)
+            for i = 0, adj_v:size()-1 do
+                local e = adj_v:get(i)
+                local w = e:other(v)
+                if self.marked[w] == false then
+                    self.pathTo[w] = v
+                    queue:enqueue(w)
+                end
             end
         end
-
     end
+
+    return nodes_found
 end
 
 

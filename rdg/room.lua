@@ -146,11 +146,11 @@ function Room:Separate(others, x_magnitude, y_magnitude)
         end
     end
 
-    if self.pos.x < 0 then
+    if self.pos.x <= 0 then
         x_force = x_force - math.abs(self.pos.x)
         count = count + 1
     end
-    if self.pos.y < 0 then
+    if self.pos.y <= 0 then
         y_force = y_force - math.abs(self.pos.y)
         count = count + 1
     end

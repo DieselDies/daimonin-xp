@@ -101,6 +101,20 @@ function Dungeon:SeparateRooms()
     for n = 1, 500 do
         for _, room in ipairs(self.rooms) do
             room:Separate(self.rooms, self.separation_magnitude_x, self.separation_magnitude_y)
+
+            if room.pos.x <= 0 then
+                room.pos.x = 1
+            end
+            if room.pos.x + room.width >= self.grid.width then
+                room.pos.x = self.grid.width - room.width - 1
+            end
+
+            if room.pos.y <= 0 then
+                room.pos.y = 1
+            end
+            if room.pos.y + room.height >= self.grid.height then
+                room.pos.y = self.grid.height - room.height - 1
+            end
         end
     end
 end
@@ -189,7 +203,7 @@ function Dungeon:SelectEndpoints()
     end
 
     local bfs = require("luagraphs.search.BreadthFirstSearch").create()
-    bfs:run(self.mst_graph, 1)
+    bfs:run(self.bfs_graph, 1)
 
     local longest_path = nil
     local longest_size = 0
@@ -227,20 +241,49 @@ end
 
 -- Sets the tileset on large areas to a different value.
 function Dungeon:AddBiomes()
+    local branchList = require("luagraphs.search.BranchList")
     local bfs = require("luagraphs.search.BreadthFirstSearch").create()
     bfs:run(self.bfs_graph, self.start_room.roomid)
 
-    local dungeon_length = bfs:getPathTo(self.end_room.roomid):size()
-    local dist_per_biome = math.ceil(dungeon_length / #self.tilesets)
-    local dist_per_biome_variance
-    local biome_boundaries = {}
+    local main_path = bfs:getPathTo(self.end_room.roomid)
+    local transition_nodes = {}
+    local num_transitions = table.getn(self.tilesets) - 1
 
-    for i = 1, dungeon_length do
-        biome_boundaries[i] = math.ceil(i / dist_per_biome)
+    for i = 1, num_transitions do
+        local path_size = main_path:size()
+        -- TODO: Consider making this range configurable
+        local variance = i / (num_transitions + 1) + math.random() * 0.2 - 0.1
+        transition_nodes[math.ceil(main_path:size() * variance)] = i
     end
 
-    for id, room in ipairs(self.rooms) do
-        room:SetBiome(biome_boundaries[bfs:getPathTo(id):size()])
+    local current_biome = 1
+    local nodes_traversed = 0
+    local node = main_path:pop()
+    local prev_node = nil
+    while node ~= nil do
+        if transition_nodes[nodes_traversed] ~= nil then
+            current_biome = current_biome + 1
+        end
+
+        nodes_traversed = nodes_traversed + 1
+        self.rooms[node]:SetBiome(current_biome)
+
+        local branches = branchList(self.bfs_graph, node)
+
+        for start, branch in pairs(branches) do
+            if not main_path:toList():contains(start) and 
+                start ~= prev_node then
+
+                for _, child_node in pairs(branch) do
+                    if child_node ~= node then
+                        self.rooms[child_node]:SetBiome(current_biome)
+                    end
+                end
+            end
+        end
+
+        prev_node = node
+        node = main_path:pop()
     end
 end
 
