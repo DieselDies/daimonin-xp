@@ -673,6 +673,11 @@ op->oz= op->z;
     mpart = LL_MORE;
 }
 ^end{WS} {
+    if(amask_art)
+    {
+        give_artifact_abilities(op, amask_art);
+    }
+
     /* A full object has been successfully parsed (TODO: actually it's not
      * this trivial) so return. */
     return mpart;
