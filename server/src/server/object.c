@@ -3102,7 +3102,7 @@ void buff_set_original_stats(object_t *item)
     to->stats.wc = from->stats.wc;
     to->stats.Wis = from->stats.Wis;
 
-    to->item_condition = from->item_condition;
+    to->item_quality = from->item_quality;
 
     to->item_level = from->item_level;
     to->item_skill = from->item_skill;
@@ -3208,7 +3208,7 @@ void buff_fix_stats(object_t *item)
         item->stats.wc += inv->stats.wc * n;
         item->stats.Wis += inv->stats.Wis * n;
 
-        item->item_condition += inv->item_condition * n;
+        item->item_quality += inv->item_quality * n;
 
         item->item_level += inv->item_level;
         item->item_skill = inv->item_skill;
@@ -3257,7 +3257,7 @@ void buff_fix_stats(object_t *item)
  */
 uint8 buff_check_limit(object_t *op, int nr)
 {
-    sint8 real_max = 0; // The max after considering item_condition
+    sint8 real_max = 0; // The max after considering item_quality
     sint8 buffs = 0;
     object_t *inv,
            *next;
@@ -3273,7 +3273,7 @@ uint8 buff_check_limit(object_t *op, int nr)
     {
         // Items with a higher condition are already powerful enough, so
         // they shouldn't be as enhanceable.
-        real_max = (88 - op->item_condition) / 2;
+        real_max = (80 - op->item_quality) / 5;
 
         if (real_max <= 0)
         {

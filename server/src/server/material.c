@@ -104,22 +104,22 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* IRON (= Metal) (65) */
-    {"iron ",                   100,80,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"hardened iron ",           95,81,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"forged iron ",             90,82,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"black iron ",              80,83,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"shear iron ",              70,84,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"steel ",                   60,85,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"hardened steel ",          50,86,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"forged steel ",            45,87,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"shear steel ",             40,88,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"diamant steel ",           40,89,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"darksteel ",               35,90,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"forged darksteel ",        30,91,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"silksteel ",               25,92,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"forged silksteel ",        25,93,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"meteoric steel ",          20,94,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
-    {"forged meteoric steel ",   20,95,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"iron ",                   100,40,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"hardened iron ",           95,43,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"forged iron ",             90,46,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"black iron ",              80,49,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"shear iron ",              70,52,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"steel ",                   60,55,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"hardened steel ",          50,58,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"forged steel ",            45,61,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"shear steel ",             40,64,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"diamant steel ",           40,67,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"darksteel ",               35,70,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"forged darksteel ",        30,73,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"silksteel ",               25,76,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"forged silksteel ",        25,79,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"meteoric steel ",          20,82,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
+    {"forged meteoric steel ",   20,85,   0,0,0,    M_IRON,    RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -234,22 +234,22 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* LEATHER (193) */
-    {"soft leather ",         100,80,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"hardened leather ",      95,81,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"stone leather ",         90,82,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"dark leather ",          80,83,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"silk leather ",          70,84,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"wyvern leather ",        60,85,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"ankheg leather ",        50,86,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"griffon leather ",       45,87,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"hellcat leather ",       40,88,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"gargoyle leather ",      35,89,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"diamant leather ",       35,90,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"chimera leather ",       30,91,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"manticore leather ",     25,92,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"cockatrice leather ",    20,93,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"basilisk leather ",      20,94,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
-    {"dragon leather ",        20,95,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"soft leather ",         100,40,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"hardened leather ",      95,43,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"stone leather ",         90,46,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"dark leather ",          80,49,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"silk leather ",          70,52,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"wyvern leather ",        60,55,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"ankheg leather ",        50,58,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"griffon leather ",       45,61,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"hellcat leather ",       40,64,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"gargoyle leather ",      35,67,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"diamant leather ",       35,70,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"chimera leather ",       30,73,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"manticore leather ",     25,76,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"cockatrice leather ",    20,79,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"basilisk leather ",      20,82,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
+    {"dragon leather ",        20,85,    0,0,0,    M_LEATHER,   RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -299,22 +299,22 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* WOOD (257) */
-    {"pine ",        100,80,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"spruce ",       95,81,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"cedar ",        90,82,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"ash ",          85,83,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"yew ",          80,84,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"birch ",        75,85,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"hickory ",      70,86,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"cherry ",       65,87,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"walnut ",       60,88,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"maple ",        55,89,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"elm ",          50,90,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"red elm ",      45,91,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"rosewood ",     40,92,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"pernambuco ",   35,93,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"white oak ",    30,94,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
-    {"red oak ",      20,95,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"pine ",        100,40,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"spruce ",       95,43,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"cedar ",        90,46,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"ash ",          85,49,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"yew ",          80,52,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"birch ",        75,55,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"hickory ",      70,58,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"cherry ",       65,61,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"walnut ",       60,64,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"maple ",        55,67,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"elm ",          50,70,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"red elm ",      45,73,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"rosewood ",     40,76,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"pernambuco ",   35,79,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"white oak ",    30,82,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
+    {"red oak ",      20,85,       0,0,0,       M_WOOD,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -366,8 +366,8 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     /* ORGANIC (321) */
     {"organic ",       100,80,       0,0,0,      M_ORGANIC,       RACE_TYPE_NONE}, /* 321 used for misc organics */
     {"dragon ",      50,96,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 322 */
-    {"chitin "              , 50,82,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 323 */
-    {"scale "               , 50,80,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 324 */
+    {"chitin "              , 50,40,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 323 */
+    {"scale "               , 50,50,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 324 */
     {"white dragonscale "   , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 325 */
     {"blue dragonscale "    , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 326 */
     {"red dragonscale "     , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 327 */
@@ -429,22 +429,22 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* STONE (385) */
-    {"flint ",      100,80,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"greenstone ",  95,81,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"basalt ",      90,82,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"limestone ",   85,83,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"shale ",       80,84,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"gypsum ",      75,85,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"marble ",      70,86,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"granite ",     60,87,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"quartz ",      50,88,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"obsidian ",    40,89,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"brimstone ",   30,90,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"bloodstone ",  20,91,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"pyrite ",      20,92,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"lignite ",     20,93,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"cinnabar ",    20,94,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
-    {"phosphate ",   20,95,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"flint ",      100,40,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"greenstone ",  95,43,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"basalt ",      90,46,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"limestone ",   85,49,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"shale ",       80,52,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"gypsum ",      75,55,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"marble ",      70,58,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"granite ",     60,61,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"quartz ",      50,64,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"obsidian ",    40,67,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"brimstone ",   30,70,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"bloodstone ",  20,73,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"pyrite ",      20,76,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"lignite ",     20,79,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"cinnabar ",    20,82,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
+    {"phosphate ",   20,85,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
     {"galena ",      20,95,       0,0,0,      M_STONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -494,22 +494,22 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* CLOTH (449) */
-    {"wool ",          100,80,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"linen ",          90,81,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"rat hair ",       85,82,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"dog hair ",       80,83,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"cat hair ",       75,84,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"mugwump hair ",   70,85,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"wildcat hair ",   65,86,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"wolf hair ",      60,87,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"horse hair ",     55,88,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"giant hair ",     50,89,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"minotaur hair ",  40,90,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"worm silk ",      30,91,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"spider silk ",    25,92,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"angel hair ",     20,93,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"unicorn hair ",   15,94,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
-    {"elven hair ",     10,95,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"wool ",          100,40,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"linen ",          90,43,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"rat hair ",       85,46,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"dog hair ",       80,49,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"cat hair ",       75,52,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"mugwump hair ",   70,55,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"wildcat hair ",   65,58,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"wolf hair ",      60,61,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"horse hair ",     55,64,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"giant hair ",     50,67,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"minotaur hair ",  40,70,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"worm silk ",      30,73,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"spider silk ",    25,76,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"angel hair ",     20,79,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"unicorn hair ",   15,82,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
+    {"elven hair ",     10,85,       0,0,0,      M_CLOTH,       RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -976,11 +976,28 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
         mnaterial_dmg_jmp:
         if (item->item_condition > 0)
         {
-            /* TODO: Variable damage. Several ideas occur to me but this needs
-             * specific thought.
-             *
-             * -- Smacky 20151109 */
-            item->item_condition--;
+            if (item->type == ARROW)
+            {
+                int lost = 0.5f / item->item_quality * item->nrof + RANDOM_ROLL(-5, 5);
+                char *waswere = "were";
+
+                if (lost <= 0)
+                {
+                    lost = 1;
+                    waswere = "was";
+                }
+
+                ndi(NDI_UNIQUE, 0, op, "%d of your %s %s destroyed!", lost, query_name(item, op, ARTICLE_NONE, 0), waswere);
+                decrease_ob_nr(item, lost);
+            }
+            else
+            {
+                /* TODO: Variable damage. Several ideas occur to me but this needs
+                 * specific thought.
+                 *
+                 * -- Smacky 20151109 */
+                item->item_condition--;
+            }
         }
 
         if (!item->item_condition)
@@ -1005,10 +1022,13 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
         }
         else
         {
-            ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
-                query_name(item, op, ARTICLE_DEFINITE, 0),
-                (item->nrof > 1) ? "are" : "is");
-            OBJECT_UPDATE_UPD(item, UPD_QUALITY);
+            if (item->type != ARROW)
+            {
+                ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
+                    query_name(item, op, ARTICLE_DEFINITE, 0),
+                    (item->nrof > 1) ? "are" : "is");
+                OBJECT_UPDATE_UPD(item, UPD_QUALITY);
+            }
         }
 
         flag_fix = 1;

@@ -2313,11 +2313,22 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
      */
     if (change_arch->material_quality != -1)
     {
-        int i, q_tmp = -1;
+        int mat_weight;
         int m_range = change_arch->material_quality;
 
         if (change_arch->material_range > 0)
-            m_range += (RANDOM() % (change_arch->material_range + 1));
+        {
+            for (mat_weight = change_arch->material_range; mat_weight > 0; mat_weight--)
+            {
+                int ran = RANDOM() % change_arch->material_range;
+
+                if (ran <= change_arch->material_range / (mat_weight))
+                {
+                    m_range += change_arch->material_range - mat_weight;
+                    break;
+                }
+            }
+        }
 
         if (op->material_real)
         {
@@ -2332,33 +2343,20 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             /* we should add paper & cloth here too later */
             if (m_tmp == M_START_IRON || m_tmp == M_START_WOOD || m_tmp == M_START_LEATHER || m_tmp == M_START_CLOTH || m_tmp == M_START_STONE)
             {
-                for (i = 0; i < NROFMATERIALS_REAL; i++)
+                int material_max = m_tmp + NROFMATERIALS_REAL;
+                int i;
+                int q_tmp = material_real[m_tmp].quality;
+
+                for (i = m_tmp; i < material_max; ++i)
                 {
-                    if (material_real[m_tmp + i].quality == m_range) /* we have a full hit */
+                    if (abs(m_range - q_tmp) > abs(m_range - material_real[i].quality))
                     {
-                        op->material_real = m_tmp + i;
-                        goto set_material_real;
+                        m_tmp = i;
+                        q_tmp = material_real[i].quality;
                     }
-
-                    /* find nearest quality we want */
-                    if (material_real[m_tmp + i].quality >= change_arch->material_quality
-                     && material_real[m_tmp + i].quality <= m_range
-                     && material_real[m_tmp + i].quality > q_tmp)
-                        q_tmp = m_tmp + i;
                 }
 
-                /* if we haven no match, we simply use the (always valid) first material_real entry
-                         * and forcing the material_quality to quality!
-                         */
-                if (q_tmp == -1)
-                {
-                    op->material_real = m_tmp;
-                    op->item_quality = change_arch->material_quality;
-                    op->item_condition = op->item_quality;
-                    return;
-                }
-
-                op->material_real = q_tmp; /* thats now our best match! */
+                op->material_real = m_tmp;
             }
             else /* exluded material table! */
             {

@@ -760,20 +760,20 @@ treasureone weapon_amun
   arch arrow
     chance 35
     nrof 11
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
   more
   arch sstone
     chance 35
     nrof 11
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
   more
   arch bolt
     chance 35
     nrof 11
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_throw
@@ -781,82 +781,82 @@ treasureone weapon_throw
     magic_chance 20
     nrof 7
     chance 30
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
   more
   arch t_axe
     magic_chance 20
     nrof 7
     chance 30
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
   more
   arch t_star
     magic_chance 20
     nrof 7
     chance 30
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
   more
   arch t_hammer
     magic_chance 20
     nrof 7
     chance 30
-    material_quality 80
-    material_range 9
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_missile
   arch bow_short
     chance 12
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch bow
     chance 10
     difficulty 6
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch bow_long
     chance 5
     difficulty 18
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch sling_small
     chance 12
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch sling
     chance 10
     difficulty 6
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch sling_heavy
     chance 5
     difficulty 18
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch crossbow_small
     chance 12
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch crossbow
     chance 10
     difficulty 6
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch crossbow_large
     chance 5
     difficulty 18
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_melee
@@ -940,141 +940,141 @@ treasureone weapon_cleave_1h
   arch axe
     difficulty 3
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_battle
     difficulty 6
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_broad
     difficulty 6
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_double
     difficulty 6
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_great
     difficulty 8
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_hand
     difficulty 3
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_small
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_war
     difficulty 3
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cleaver_battle
     difficulty 8
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cleaver_war
     difficulty 3
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch pick_axe
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch whip
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch whip_war
     difficulty 6
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_cleave_2h
   arch axe_2h
     chance 30
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_2h_battle
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_2h_great
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_2h_war
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mattock
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch doubleji
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_cleave_pole
   arch bardiche
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch halberd
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch spetum
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch voulge
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch fuji
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch taiji
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_slash
@@ -1093,189 +1093,189 @@ end
 treasureone weapon_slash_1h
   arch baselard
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch bastardsword
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch broadsword
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch falchion
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch gladius
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch katana
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch longsword
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch kopis
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch muleijian
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch zuijian
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch taiqiang
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch ninjato
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch scimitar
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch scythe_military
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch shortsword
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword_curved
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch tsurugi
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch tulwar
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch wakizashi
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_slash_2h
   arch claymore
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch fujian
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch no_dachi
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch panzerstecher
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch scythe_war
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword_double
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword_great
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword2h
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_slash_pole
   arch fauchard
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch glaive
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch naginata
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch zuipudao
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch zuidao
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_impact
@@ -1295,189 +1295,189 @@ treasureone weapon_impact_1h
   arch ancus
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_big
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_rough
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_spiked
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch flail_war
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_battle
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch manrikigusari
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_military
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_small
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_war
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace_battle
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace_spiked
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace_spiked_war
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace_war
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar_large
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar_small
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch nunchacu
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch nunchacu_war
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch shootingstar
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_impact_2h
   arch bo
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_giant
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_giant_spiked
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_giant
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_swar_giant
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_war_giant
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar_2h
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch quaterstaff
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_impact_pole
   arch bec_de_corbin
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch lucern_hammer
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_pierce
@@ -1497,354 +1497,354 @@ treasureone weapon_pierce_1h
   arch athame
     difficulty 3
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cutlass
     difficulty 3
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger_large
     chance 12
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger_small
     chance 8
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch degen
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch flamberge
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch spatha
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch pallasch
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch rapier
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch saber
     difficulty 6
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch shiavona
     difficulty 9
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch tanto
     difficulty 3
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sai
     difficulty 3
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch pierce_priest
     chance 10
-    material_quality 75
-    material_range 15	
+    material_quality 37
+    material_range 48	
 end
 #
 treasureone weapon_pierce_2h
   arch forc
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch forc_military
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch spear
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch trident
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dory
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch xuqiang
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_pierce_pole
   arch bill_guisarme
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch guisarme
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch partisan
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch pike
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch ranseur
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
 end
 #
 treasureone weapon_start
   arch club
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_big
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_rough
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch club_spiked
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_military
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch hammer_small
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mace_spiked
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch mstar_small
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch nunchacu
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch impact_priest
     chance 10
-    material_quality 75
-    material_range 15	
+    material_quality 37
+    material_range 48	
   more
   arch athame
     difficulty 2
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cutlass
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger_large
     chance 12
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch dagger_small
     chance 8
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch tanto
     difficulty 2
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sai
     difficulty 2
     chance 14
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch baselard
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch gladius
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch ninjato
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch shortsword
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch sword_curved
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch tulwar
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch slash_priest
     chance 10
-    material_quality 75
-    material_range 15	
+    material_quality 37
+    material_range 48	
   more
   arch wakizashi
     difficulty 2
     chance 20
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe
     difficulty 2
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_hand
     difficulty 2
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_small
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch axe_war
     difficulty 2
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cleaver_war
     difficulty 2
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch pick_axe
     chance 15
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch whip
     chance 10
-    material_quality 75
-    material_range 15
+    material_quality 37
+    material_range 48
   more
   arch cleave_priest
     chance 10
-    material_quality 75
-    material_range 15	
+    material_quality 37
+    material_range 48	
 end
 #
 treasureone armour_misc
@@ -1919,8 +1919,8 @@ treasureone armour_mail
   arch banded_mail
     difficulty 12
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch bone_armour
     difficulty 6
@@ -1935,26 +1935,26 @@ treasureone armour_mail
   arch breastplate
     difficulty 19
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch brigandine
     difficulty 7
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chain_hauberk
     difficulty 13
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chain_mail
     difficulty 6
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chitin_mail
     difficulty 9
@@ -1969,48 +1969,48 @@ treasureone armour_mail
   arch lamellar_mail
     difficulty 8
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_armour
     chance 30
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch armour_cloth
     chance 5
     difficulty 14
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
     difficulty 10
   more
   arch leather_cuirass
     difficulty 6
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch padded_armour
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_spiked
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_studded
     difficulty 3
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch ring_mail
     difficulty 3
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch mithril_armour
     difficulty 34
@@ -2030,20 +2030,20 @@ treasureone armour_mail
   arch plate_field
     difficulty 21
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch plate_full
     difficulty 22
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch plate_mail
     difficulty 24
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch maximillian_mail
     difficulty 49
@@ -2155,16 +2155,16 @@ treasureone armour_mail
   arch splint_mail
     difficulty 9
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_mail_start
   arch banded_mail
     difficulty 9
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch bone_armour
     difficulty 6
@@ -2174,20 +2174,20 @@ treasureone armour_mail_start
   arch brigandine
     difficulty 6
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chain_hauberk
     difficulty 9
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chain_mail
     difficulty 6
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch chitin_mail
     difficulty 9
@@ -2197,41 +2197,41 @@ treasureone armour_mail_start
   arch lamellar_mail
     difficulty 6
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_armour
     chance 30
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_cuirass
     difficulty 6
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch padded_armour
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_spiked
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leather_studded
     difficulty 3
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch ring_mail
     difficulty 3
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch scale_armour
     difficulty 6
@@ -2246,13 +2246,13 @@ treasureone armour_mail_start
   arch splint_mail
     difficulty 9
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch armour_cloth
     chance 5
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_bracers
@@ -2262,19 +2262,19 @@ treasureone armour_bracers
   more
   arch bracers_ac
     chance 35
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch bracers_cloth
     difficulty 3
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch bracers_leather
     chance 35
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_boots
@@ -2284,215 +2284,215 @@ treasureone armour_boots
   more
   arch sandals
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch sandals_cloth
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch low_boots
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch high_boots
     chance 20
     difficulty 2
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch fencing_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch combat_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch kicking_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch fighting_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leggings_leather
     chance 15
     difficulty 6
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leggings_chain
     chance 10
     difficulty 9
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leggings_scale
     chance 10
     difficulty 19
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leggings_plate
     difficulty 24
     chance 8
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_boots_start
   arch sandals
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch sandals_cloth
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch low_boots
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch high_boots
     chance 20
     difficulty 2
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch spiked_boots
     chance 20
     difficulty 2
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch fencing_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch combat_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch kicking_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch fighting_boots
     chance 15
     difficulty 3
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch leggings_leather
     chance 15
     difficulty 6
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_shield
   arch buckler
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_round
     difficulty 3
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch small_shield
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield
     difficulty 3
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_battle
     difficulty 25
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_holy
     difficulty 25
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_skull
     difficulty 32
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_defender
     difficulty 18
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_heater
     difficulty 8
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_high
     difficulty 7
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_kite
     difficulty 3
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_protector
     difficulty 18
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_war
     difficulty 25
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch blade_stopper
     difficulty 25
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_chitin
     difficulty 8
@@ -2512,68 +2512,68 @@ treasureone armour_shield
   arch ball_and_chain
     difficulty 3
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch net_cloth
     difficulty 3
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_demon
     difficulty 18
     chance 5
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_eye
     difficulty 8
     chance 5
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_shield_start
   arch buckler
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_round
     difficulty 3
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch small_shield
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield
     difficulty 3
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_heater
     difficulty 8
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_high
     difficulty 7
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_kite
     difficulty 3
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_chitin
     difficulty 8
@@ -2588,8 +2588,8 @@ treasureone armour_shield_start
   arch net_cloth
     difficulty 3
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_scale
     difficulty 8
@@ -2599,22 +2599,22 @@ treasureone armour_shield_start
   arch ball_and_chain
     difficulty 3
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shield_eye
     difficulty 8
     chance 5
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_cloak
   arch cloak
     difficulty 3
     chance 30
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch cape
     chance 25
@@ -2628,41 +2628,41 @@ end
 treasureone armour_gauntlet
   arch gloves
     chance 40
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gloves_cloth
     chance 30
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gauntlets
     difficulty 4
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gauntlets_leather
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gauntlets_spiked
     chance 25
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gauntlets_scale
     difficulty 9
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch gauntlets_plate
     difficulty 14
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_girdle
@@ -2672,20 +2672,20 @@ treasureone armour_girdle
   more
   arch girdle
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch girdle_cloth
     difficulty 5
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch belt
     difficulty 9
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_legs
@@ -2695,43 +2695,43 @@ treasureone armour_legs
   more
   arch legs_leather
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch pants
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch legs_chain
     difficulty 9
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch legs_plate
     difficulty 15
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_shoulder
   arch shoulder_leather
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shoulder_cloth
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shoulder_chain
     difficulty 9
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch shoulder_scale
     difficulty 12
@@ -2741,8 +2741,8 @@ treasureone armour_shoulder
   arch shoulder_plate
     difficulty 15
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
 end
 #
 treasureone armour_helm
@@ -2753,20 +2753,20 @@ treasureone armour_helm
   arch helm_field
     difficulty 9
     chance 12
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_plate
     difficulty 16
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_war
     difficulty 16
     chance 12
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_bronze
     difficulty 9
@@ -2776,20 +2776,20 @@ treasureone armour_helm
   arch full_helmet
     difficulty 9
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_battle
     difficulty 16
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_guard
     difficulty 29
     chance 10
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch coif_scale
     difficulty 4
@@ -2799,23 +2799,23 @@ treasureone armour_helm
   arch coif_chain
     difficulty 4
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_iron
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_leather
     chance 20
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch helm_horn
     chance 15
-    material_quality 80
-    material_range 10
+    material_quality 37
+    material_range 48
   more
   arch crown_generic
     chance 5
@@ -3413,8 +3413,8 @@ treasureone misc_container
   arch r_sack
     chance 25
     magic 0
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch bag
     chance 25
@@ -3427,8 +3427,8 @@ treasureone misc_container
   arch key_ring
     chance 20
     magic 0
-    material_quality 80
-    material_range 7
+    material_quality 37
+    material_range 48
   more
   arch quiver
     chance 10
