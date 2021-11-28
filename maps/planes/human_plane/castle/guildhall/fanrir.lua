@@ -638,7 +638,7 @@ local function topic_questComplete()
             ib:Sound(true)
             ib:SetMsg("Many thanks! That should slow them down a bit.\n")
             ib:AddMsg("\nWell, that deserves a reward. Here you go. And I think " ..
-                "you also deserve this ring. It has a ^level request^ of level 5," ..
+                "you also deserve this ring. It has a ~level requirement~ of level 5," ..
                 "which you can see by highlighting it in your inventory. " ..
                 "This means you will have to be level 5 before you can use that " ..
                 "ring, mind you.")
