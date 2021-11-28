@@ -736,7 +736,7 @@ typedef struct view_msp_t        view_msp_t;
 #endif
 
 /* for attack.c and material.c - item damage */
-#define HIT_FLAG_WEAPON        1024
+#define HIT_FLAG_WEAPON        2048
 /* map distance values for draw_info_map functions
  * This value is in tiles
  */

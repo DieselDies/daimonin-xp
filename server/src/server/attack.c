@@ -31,7 +31,8 @@
 #define HIT_FLAG_DMG           128
 #define HIT_FLAG_DMG_ACID      256
 #define HIT_FLAG_DMG_WMAGIC    512
-/* HIT_FLAG_WEAPON      ==    1024 is defined in global.h */
+#define HIT_FLAG_NO_DISPLAY    1024
+/* HIT_FLAG_WEAPON      ==    2048 is defined in global.h */
 
 #define ATTACK_HIT_DAMAGE(_op, _anum)       dam=dam*((double)_op->attack[_anum]*(double)0.01);dam>=1.0f?(damage=(int)dam):(damage=1)
 #define ATTACK_RESIST_DAMAGE(_op, _anum)    dam=dam*((double)(100-_op->resist[_anum])*(double)0.01)
@@ -529,10 +530,10 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     {
         if (hitter->attack[attacknum])
         {
-            /*          LOG(llevNoLog, "hitter: %f - %s (dam:%d/%d) (wc:%d/%d)(ac:%d/%d) ap:%d\n",hitter->speed,
-                            hitter->name,hitter->stats.dam,op->stats.dam, hitter->stats.wc,op->stats.wc,
-                            hitter->stats.ac,op->stats.ac,hitter->attack[attacknum]);
-            */
+            if (attacknum > 0)
+            {
+                flags &= ~HIT_FLAG_NO_DISPLAY;
+            }
             maxdam += HitPlayerAttacktype(op, hitter, &flags, dam, attacknum, 0);
         }
     }
@@ -579,7 +580,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     /* this is needed to send the hit number animations to the clients */
-    if (op->damage_round_tag != ROUND_TAG)
+    if (op->damage_round_tag != ROUND_TAG && !(flags & HIT_FLAG_NO_DISPLAY))
     {
         op->last_damage = 0;
         op->damage_round_tag = ROUND_TAG;
@@ -870,11 +871,14 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
             if (op->resist[attacknum])
                 ATTACK_RESIST_DAMAGE(op, attacknum); /* reduce to % resistance */
         }
+        else
+        {
+            *flags |= HIT_FLAG_NO_DISPLAY;
+        }
 
         if (damage && dam < 1.0)
             dam = 1.0;
 
-        SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
         return (int) dam;
     }
 

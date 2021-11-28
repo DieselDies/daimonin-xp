@@ -20,7 +20,7 @@ known_magical 1
 known_cursed 1
 wc 25
 type 43
-subtype 0
+subtype 3
 magic 3
 sys_object 1
 no_drop 1

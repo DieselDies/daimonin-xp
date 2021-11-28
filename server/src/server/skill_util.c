@@ -737,7 +737,8 @@ int use_skill(object_t *op, char *string)
         return 0;
     }
 
-    if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE)
+    if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE && 
+            op->chosen_skill->subtype != SUBTYPE_SKILL_AUTOMAN)
     {
         ndi(NDI_UNIQUE, 0, op, "You can't use ~%s~ in this way!",
             op->chosen_skill->name);

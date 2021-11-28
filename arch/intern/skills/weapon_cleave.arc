@@ -9,7 +9,7 @@ Weapons of this type doing 'cleave damage'.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43
-subtype 0
+subtype 3
 face skill.101
 inv_face sk_028.101
 item_quality 100

@@ -328,6 +328,7 @@
 #define SUBTYPE_SKILL_NORMAL    0   /* normal skill but not direct usable with use_skill() */
 #define SUBTYPE_SKILL_USE       1   /* skill can be used with fire and use_skill() */
 #define SUBTYPE_SKILL_INDIRECT  2   /* skill is used indirect by server */
+#define SUBTYPE_SKILL_AUTOMAN   3   /* Can be used automatically or manually */
 
 /* spellbooks can be different types: mages, cleric and so on.
  * to remove identification from arch name, i use ST1 for it MT
@@ -403,6 +404,7 @@
 #define SUBTYPE_FORCE_POISON    9
 #define SUBTYPE_FORCE_DEATHSICK 10
 #define SUBTYPE_FORCE_POTION    11
+#define SUBTYPE_FORCE_DOT       12 // For DOT effects other than poison
 
 #define SUBTYPE_TRAP_HALLOWED_GROUND 1
 #define SUBTYPE_TRAP_NO_SHOW 128

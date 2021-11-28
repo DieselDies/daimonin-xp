@@ -241,6 +241,24 @@ static void ActiveProcessForce(object_t *force)
     }
 }
 
+static void ActiveProcessDOTEffect(object_t *force)
+{
+    object_t *host;
+
+    /* Sanity. */
+    if (!OBJECT_INPLAY(force) ||
+        force->type != FORCE ||
+        !(host = force->env) ||
+        (host->type != PLAYER &&
+            host->type != MONSTER))
+    {
+        LOG(llevBug, "BUG:: ActiveProcessDOTEffect(): Sanity!\n");
+        return;
+    }
+
+    damage_ob(host, -force->stats.hp, force, ENV_ATTACK_NO);
+}
+
 static void ActiveProcessPoison(object_t *force)
 {
     object_t *host;
@@ -1523,6 +1541,10 @@ int process_object(object_t *op)
               if (op->subtype == SUBTYPE_FORCE_POISON)
               {
                   ActiveProcessPoison(op);
+              }
+              else if (op->subtype == SUBTYPE_FORCE_DOT)
+              {
+                  ActiveProcessDOTEffect(op);
               }
           }
           else

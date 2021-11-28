@@ -9,7 +9,7 @@ Weapons of this type doing 'hit damage'.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43
-subtype 0
+subtype 3
 face skill.101
 inv_face sk_026.101
 sys_object 1

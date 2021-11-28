@@ -611,7 +611,8 @@ int change_abil(object_t *op, object_t *tmp)
     }
 
     if (op->type == PLAYER &&
-        tmp->type != TYPE_FOOD_FORCE)
+        tmp->type != TYPE_FOOD_FORCE &&
+        tmp->subtype != SUBTYPE_FORCE_DOT)
     {
         if ((tmp->stats.hp || tmp->stats.maxhp))
         {
@@ -918,6 +919,7 @@ void fix_player(object_t *op)
     int                 snare_penalty = 0,slow_penalty = 0, ring_count = 0, skill_level_drain=0, skill_level_max = 1;
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light, ac;
+    float               weapon_speed_mod = 0.0f;
     sint8               tmpthac0;
     sint8               tmpthacm;
     sint16              adjthac0;
@@ -1571,10 +1573,12 @@ void fix_player(object_t *op)
                         if (tmp->stats.wc)
                             pl->wc_bonus += (tmp->stats.wc + tmp->magic);
                         /* force effects goes to damage before calculation */
-            if (tmp->stats.dam)
+                        if (tmp->stats.dam)
                             op->stats.dam += (tmp->stats.dam + tmp->magic);
                         if (tmp->stats.ac)
                             ac += (tmp->stats.ac + tmp->magic);
+                        if (tmp->weapon_speed)
+                            weapon_speed_mod += tmp->weapon_speed;
                         if (tmp->stats.maxhp && tmp->type != TYPE_AGE_FORCE)
                             op->stats.maxhp += tmp->stats.maxhp;
                         if (tmp->stats.maxsp && tmp->type != TYPE_AGE_FORCE)
@@ -2140,6 +2144,8 @@ void fix_player(object_t *op)
             op->speed *= ((float)(100-snare_penalty)/100.0f);
         }
     }
+
+    op->weapon_speed += weapon_speed_mod;
 
     /* this is right, root & paralyze flags will handle no movement
      * for all other movement penalties, this is the cap

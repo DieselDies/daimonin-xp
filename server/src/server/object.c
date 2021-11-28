@@ -1895,6 +1895,7 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
     (void)cure_what_ails_you(victim, SUBTYPE_FORCE_CONFUSED);
     (void)cure_what_ails_you(victim, SUBTYPE_FORCE_BLIND);
     (void)cure_what_ails_you(victim, SUBTYPE_FORCE_POISON);
+    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DOT);
     victim->stats.hp = -1; // maxed by fix_player()
     victim->stats.sp = -1; // maxed by fix_player()
     victim->stats.grace = -1; // maxed by fix_player()
