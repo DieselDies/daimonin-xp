@@ -425,6 +425,45 @@ static uint8 CommandCheck(char *cmd, char *params)
 
         return 1;
     }
+    else if (!strcmp(cmd, "/ready_skill"))
+    {
+        uint8 i;
+        char cmd[TINY_BUF];
+        SockList sl;
+
+        for (i = 0; i < SKILL_LIST_MAX; i++)
+        {
+            uint8 j;
+
+            for (j = 0; j < DIALOG_LIST_ENTRY; j++)
+            {
+                if (skill_list[i].entry[j].flag >= LIST_ENTRY_USED)
+                {
+                    if (!strcmp(skill_list[i].entry[j].name, params))
+                    {
+                        if (skill_list[i].entry[j].flag == LIST_ENTRY_KNOWN)
+                        {
+                            fire_mode_tab[FIRE_MODE_SKILL].skill = &skill_list[i].entry[j];
+                            RangeFireMode = FIRE_MODE_SKILL;
+                            sound_play_effect(SOUNDTYPE_CLIENT, SOUND_CLICK, 0,
+                                0, MENU_SOUND_VOL);
+
+                            sprintf_s(cmd, TINY_BUF, "ready_skill %s", params);
+
+                            SockList_INIT(&sl, NULL);
+                            SockList_COMMAND(&sl, CLIENT_CMD_GENERIC, SEND_CMD_FLAG_STRING);
+                            SockList_AddBuffer(&sl, cmd, strlen(cmd));
+                            send_socklist_binary(&sl);
+
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+
+    return 1;
+    }
     /* TODO; check and remove/fix. */
     else if (!strcmp(cmd, "/reloadskinnow"))
     {

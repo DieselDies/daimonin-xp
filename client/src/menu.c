@@ -561,7 +561,15 @@ void show_menu(void)
         show_quickslots(box.x + 120, box.y + 3);
     }
     else if (cpl.menustatus == MENU_SKILL)
+    {
         show_skilllist();
+        box.x = Screensize.x / 2 - Bitmaps[BITMAP_DIALOG_BG]->bitmap->w / 2;
+        box.y = Screensize.y / 2 - Bitmaps[BITMAP_DIALOG_BG]->bitmap->h / 2 - 42;
+        box.h = 42;
+        box.w = Bitmaps[BITMAP_DIALOG_BG]->bitmap->w;
+        SDL_FillRect(ScreenSurface, &box, 0);
+        show_quickslots(box.x + 120, box.y + 3);
+    }
     else if (cpl.menustatus == MENU_OPTION)
         show_optwin();
     else if (cpl.menustatus == MENU_CREATE)
@@ -1569,15 +1577,29 @@ void show_quickslots(int x, int y)
             if (new_quickslots[i].type == 1)
             {
                 sprite_blt(spell_list[new_quickslots[i].group].entry[new_quickslots[i].path][new_quickslots[i].tag].icon,
-                           x + quickslots_pos[i][qsx] + xoff, y + quickslots_pos[i][qsy], NULL, NULL);
-                if (mx >= x + quickslots_pos[i][qsx]+xoff
-                    && mx < x + quickslots_pos[i][qsx]+xoff + 33
+                    x + quickslots_pos[i][qsx] + xoff, y + quickslots_pos[i][qsy], NULL, NULL);
+                if (mx >= x + quickslots_pos[i][qsx] + xoff
+                    && mx < x + quickslots_pos[i][qsx] + xoff + 33
                     && my >= y + quickslots_pos[i][qsy]
                     && my < y + quickslots_pos[i][qsy] + 33
-                    && GetMouseState(&mx,&my,QUICKSLOT_ID))
+                    && GetMouseState(&mx, &my, QUICKSLOT_ID))
                 {
                     show_tooltip(mx, my,
                         spell_list[new_quickslots[i].group].entry[new_quickslots[i].path][new_quickslots[i].tag].name);
+                }
+            }
+            else if (new_quickslots[i].type == 3)
+            {
+                sprite_blt(skill_list[new_quickslots[i].group].entry[new_quickslots[i].tag].icon,
+                    x + quickslots_pos[i][qsx] + xoff, y + quickslots_pos[i][qsy], NULL, NULL);
+                if (mx >= x + quickslots_pos[i][qsx] + xoff
+                    && mx < x + quickslots_pos[i][qsx] + xoff + 33
+                    && my >= y + quickslots_pos[i][qsy]
+                    && my < y + quickslots_pos[i][qsy] + 33
+                    && GetMouseState(&mx, &my, QUICKSLOT_ID))
+                {
+                    show_tooltip(mx, my,
+                        skill_list[new_quickslots[i].group].entry[new_quickslots[i].tag].name);
                 }
             }
             else
@@ -1667,6 +1689,20 @@ void widget_quickslots(int x, int y)
                     }
                 }
             }
+            else if (new_quickslots[i].type == 3)
+            {
+                sprite_blt(skill_list[new_quickslots[i].group].entry[new_quickslots[i].tag].icon,
+                    x + quickslots_pos[i][qsx] + xoff, y + quickslots_pos[i][qsy], NULL, NULL);
+                if (mx >= x + quickslots_pos[i][qsx] + xoff
+                    && mx < x + quickslots_pos[i][qsx] + xoff + 33
+                    && my >= y + quickslots_pos[i][qsy]
+                    && my < y + quickslots_pos[i][qsy] + 33
+                    && GetMouseState(&mx, &my, QUICKSLOT_ID))
+                {
+                    show_tooltip(mx, my,
+                        skill_list[new_quickslots[i].group].entry[new_quickslots[i].tag].name);
+                }
+            }
         }
 
         sprintf(buf, "F%d", i + 1);
@@ -1686,6 +1722,7 @@ void widget_quickslots_mouse_event(int x, int y, int MEvent)
             {
                 // Moving a spell from one quickslot to another
                 if (draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT_SPELL ||
+                    draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT_SKILL || 
                     draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT)
                 {
                     quickslot_swap(ind, cpl.win_quick_tag);
@@ -1807,7 +1844,7 @@ void update_quickslots(int del_item)
             continue;
         }
 
-        if (new_quickslots[i].type == 3)
+        if (new_quickslots[i].type == 2)
         {
             if (!locate_item_from_inv(cpl.ob->inv, new_quickslots[i].tag))
             {
@@ -1915,14 +1952,13 @@ static int readNextQuickSlots(FILE *fp, char *server, int *port, char *name, _qu
 void load_quickslots_entrys()
 {
     int             q;
-    _quickslot_two *slot;
     char            filebuf[MEDIUM_BUF];
     char            slotbuf[SMALL_BUF];
     char            line[SMALL_BUF];
     uint8           linenr = 0;
     item           *first;
     int             it_tag;
-    _quickslot_two  tmp;
+    _quickslot_two  slot;
     PHYSFS_File    *handle;
 
     LOG(LOG_MSG, "Trying to load quickslots... ");
@@ -1938,20 +1974,20 @@ void load_quickslots_entrys()
 
     while (PHYSFS_readString(handle, line, sizeof(line)) >= 0)
     {
-        sscanf(line, "%u %d %d %d %d %d\n", &(tmp.type), &(tmp.group),
-               &(tmp.path), &(tmp.tag), &(tmp.itemnr), &(tmp.nrof));
+        sscanf(line, "%u %d %d %d %d %d\n", &(slot.type), &(slot.group),
+               &(slot.path), &(slot.tag), &(slot.itemnr), &(slot.nrof));
 
-        if (tmp.type > 0)
+        if (slot.type > 0)
         {
-            if (tmp.type == 2)
+            if (slot.type == 2)
             {
                 first = cpl.ob->inv;
-                it_tag = locate_item_tag_from_nr(first, tmp.itemnr);
-                quickslot_set(linenr, tmp.type, tmp.group, tmp.path, it_tag, tmp.itemnr, first->nrof);
+                it_tag = locate_item_tag_from_nr(first, slot.itemnr);
+                quickslot_set(linenr, slot.type, slot.group, slot.path, it_tag, slot.itemnr, first->nrof);
             }
             else
             {
-                quickslot_set(linenr, tmp.type, tmp.group, tmp.path, tmp.tag, tmp.itemnr, tmp.nrof);
+                quickslot_set(linenr, slot.type, slot.group, slot.path, slot.tag, slot.itemnr, slot.nrof);
             }
         }
 

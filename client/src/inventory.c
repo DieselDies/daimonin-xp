@@ -383,7 +383,7 @@ void widget_below_window_event(int x, int y, int MEvent)
                             be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
                 int old_inv_win = cpl.inventory_win;
                 int old_inv_tag = cpl.win_inv_tag;
-
+                int drag_status;
                 cpl.inventory_win = IWIN_INV;
 
 #if 0 // surely unnecessary if the server really is secure.
@@ -403,7 +403,8 @@ void widget_below_window_event(int x, int y, int MEvent)
                     }
                 }
 #endif
-                if (draggingInvItem(DRAG_GET_STATUS) != DRAG_QUICKSLOT_SPELL)
+                drag_status = draggingInvItem(DRAG_GET_STATUS);
+                if (drag_status != DRAG_QUICKSLOT_SPELL && drag_status != DRAG_QUICKSLOT_SKILL)
                 {
                     process_macro_keys(KEYFUNC_DROP, 0); /* drop to floor */
                 }

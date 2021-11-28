@@ -533,13 +533,17 @@ int Event_PollInputDevice(void)
                             be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
                 int   old_inv_win = cpl.inventory_win;
                 int   old_inv_tag = cpl.win_inv_tag;
+                int   drag_status;
                 cpl.inventory_win = IWIN_INV;
 
                 /* drop to ground */
                 if (mouseInPlayfield(x, y))
                 {
-                    if (draggingInvItem(DRAG_GET_STATUS) != DRAG_QUICKSLOT_SPELL)
+                    drag_status = draggingInvItem(DRAG_GET_STATUS);
+                    if (drag_status != DRAG_QUICKSLOT_SPELL && drag_status != DRAG_QUICKSLOT_SKILL)
+                    {
                         process_macro_keys(KEYFUNC_DROP, 0);
+                    }
                 }
 
                 cpl.inventory_win = old_inv_win;
@@ -2094,6 +2098,26 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
             }
         }
     }
+    else if (!key && cpl.menustatus == MENU_SKILL)
+    {
+        if (skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].flag == LIST_ENTRY_KNOWN)
+        {
+            if (new_quickslots[slot].type == 3 && new_quickslots[slot].group == skill_list_set.group_nr &&
+                new_quickslots[slot].tag == skill_list_set.entry_nr)
+            {
+                quickslot_unset(slot);
+                textwin_showstring(COLOR_DGOLD, "unset F%d.", slot + 1);
+            }
+            else
+            {
+                quickslot_set(slot, 3, skill_list_set.group_nr, skill_list_set.class_nr,
+                    skill_list_set.entry_nr, -1, -1);
+                textwin_showstring(COLOR_DGOLD, "set F%d to %s",
+                    slot + 1,
+                    skill_list[skill_list_set.group_nr].entry[spell_list_set.entry_nr].name);
+            }
+        }
+    }
     /* put item into quickslot */
     else if (key && key->keysym.mod & (KMOD_SHIFT | KMOD_ALT))
     {
@@ -2129,6 +2153,15 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
                 spell_list_set.group_nr = new_quickslots[slot].group;
                 spell_list_set.class_nr = new_quickslots[slot].path;
                 spell_list_set.entry_nr = new_quickslots[slot].tag;
+                return;
+            }
+            else if (new_quickslots[slot].type == 3)
+            {
+                fire_mode_tab[FIRE_MODE_SKILL].skill = &skill_list[new_quickslots[slot].group].entry[new_quickslots[slot].tag];
+                RangeFireMode = FIRE_MODE_SKILL;
+                skill_list_set.group_nr = new_quickslots[slot].group;
+                skill_list_set.class_nr = new_quickslots[slot].path;
+                skill_list_set.entry_nr = new_quickslots[slot].tag;
                 return;
             }
             else if (locate_item(new_quickslots[slot].tag))
@@ -2753,6 +2786,30 @@ void check_menu_keys(int menu, int key)
     case MENU_SKILL:
         switch (key)
         {
+        case SDLK_F1:
+            quickslot_key(NULL, 0);
+            break;
+        case SDLK_F2:
+            quickslot_key(NULL, 1);
+            break;
+        case SDLK_F3:
+            quickslot_key(NULL, 2);
+            break;
+        case SDLK_F4:
+            quickslot_key(NULL, 3);
+            break;
+        case SDLK_F5:
+            quickslot_key(NULL, 4);
+            break;
+        case SDLK_F6:
+            quickslot_key(NULL, 5);
+            break;
+        case SDLK_F7:
+            quickslot_key(NULL, 6);
+            break;
+        case SDLK_F8:
+            quickslot_key(NULL, 7);
+            break;
         case SDLK_RETURN:
             if (skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].flag == LIST_ENTRY_KNOWN)
             {

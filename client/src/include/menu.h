@@ -59,8 +59,8 @@ extern int              keybind_status;
 
 typedef struct _quickslot_two
 {
-    uint8 type; // 1 = spell, 2 = item, 0 = uninitialized
-    int group; // which spellgroup (spell/prayer)
+    uint8 type; // 1 = spell, 2 = item, 3 = skill, 0 = uninitialized
+    int group; // which spellgroup (spell/prayer) or skillgroup
     int path; // which spell path (chaos, elemental, etc.)
     int tag; // id of spell/skill, or tag of inv item
     int itemnr; // slot nr of the item
