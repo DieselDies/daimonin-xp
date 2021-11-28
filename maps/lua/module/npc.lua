@@ -621,7 +621,7 @@ function m.topic.Rumours(subject)
             if type(extend) == "function" then
                 extend()
             else
-                ib:SetMsg(Locality.SpreadRumour(Module))
+                ib:SetMsg(Locality.SpreadRumour(m, npc))
             end
         end
     end
