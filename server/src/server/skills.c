@@ -134,13 +134,9 @@ int skill_attack(object_t *tmp, object_t *pl, int dir, char *string)
         tmp = IsValidTarget(tmp, pl);
     }
 
-    if (tmp)
+    if (tmp && get_friendship(pl, tmp) < FRIENDSHIP_HELP)
     {
         return do_skill_attack(tmp, pl, string);
-    }
-    else if (pl->type == PLAYER)
-    {
-        ndi(NDI_UNIQUE, 0, pl, "There is nothing to attack!");
     }
 
     return 0;
@@ -226,7 +222,6 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     if (op->type == PLAYER)
     {
         ticks = ABS(CONTR(op)->ob->weapon_speed);
-        LOG(llevDebug, "AC-melee: %2.2f\n", ticks);
         set_action_time(op, ticks);
     }
 
