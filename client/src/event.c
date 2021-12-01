@@ -2114,7 +2114,7 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
                     skill_list_set.entry_nr, -1, -1);
                 textwin_showstring(COLOR_DGOLD, "set F%d to %s",
                     slot + 1,
-                    skill_list[skill_list_set.group_nr].entry[spell_list_set.entry_nr].name);
+                    skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].name);
             }
         }
     }
