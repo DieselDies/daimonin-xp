@@ -1,6 +1,6 @@
 Object skill_rage
 name Rage
-food 80
+food 8
 run_away 0
 speed 1.0
 msg
