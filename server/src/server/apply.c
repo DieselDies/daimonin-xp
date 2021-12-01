@@ -1523,7 +1523,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
 
         case BOOK:
         ApplyBook(who, what);
-        r = 4;
+        r = 12;
         break;
 
         case SPELLBOOK:
@@ -1679,11 +1679,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
         if(pl->rest_sitting &&
            !(r & 8))
         {
-            /* But anyone can read when sitting... */
-            if (what->type != BOOK)
-            {
-                pl->rest_sitting = pl->rest_mode = 0;
-            }
+            pl->rest_sitting = pl->rest_mode = 0;
         }
 
         if (r & 1)
