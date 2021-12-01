@@ -36,7 +36,7 @@ archetype_t *skills[NROFSKILLS]  =
 {
     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL,
+    NULL, NULL
 };
 
 /* Link the skillgroups and skills archetypes to the skillgroups and skills
@@ -395,6 +395,16 @@ int do_skill(object_t *op, int dir, char *string)
           ndi(NDI_UNIQUE, 0, op, "This skill is not usable in this way.");
           return success;
           /*success = pray(op);*/
+        case SK_RAGE:
+            if (op->type == PLAYER && CONTR(op))
+            {
+                success = rage(op, dir, CONTR(op)->highest_skill[op->chosen_skill->subtype]->level);
+            }
+            else
+            {
+                success = rage(op, dir, op->chosen_skill->level);
+            }
+            success = rage(op, dir, op->chosen_skill->level);
           break;
         default:
           LOG(llevDebug, "%s attempted to use unknown skill: %d\n", STRING_OBJ_NAME(op), op->chosen_skill->stats.sp);

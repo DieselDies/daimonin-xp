@@ -352,6 +352,7 @@ int                         do_skill_attack(object_t *tmp, object_t *op, char *s
 int                         SK_level(object_t *op);
 int                         find_traps(object_t *pl, int level);
 int                         remove_trap(object_t *op, int dir, int level);
+int                         rage(object_t *op, int dir, int level);
 /* skill_util.c */
 void                        init_skills(void);
 void                        link_player_skills(player_t *pl);

@@ -398,3 +398,24 @@ int remove_trap(object_t *op, int dir, int level)
     return 0;
 }
 
+int rage(object_t *op, int dir, int level)
+{
+    object_t *force = present_arch_in_ob(archetype_global._rage_effect, op);
+
+    if (force != NULL)
+    {
+        return 0;
+    }
+    else
+    {
+        force = arch_to_object(archetype_global._rage_effect);
+    }
+
+    force->stats.hp -= level / 16.5f;
+    force->weapon_speed -= level / 220.0f;
+
+    SET_FLAG(force, FLAG_APPLIED);
+    insert_ob_in_ob(force, op);
+
+    return 1;
+}

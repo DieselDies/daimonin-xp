@@ -106,7 +106,8 @@ typedef enum
 #define SK_REMOVE_TRAP        15
 #define SK_THROWING           16
 #define SK_WIZARDRY_SPELLS    17
-#define NROFSKILLS            18
+#define SK_RAGE               18
+#define NROFSKILLS            19
 
 /* Skill leveling modes (->last_eat). There are 3 modes:
  *    NONLEVELING - cannot be leveled; the player either has it or he does not;

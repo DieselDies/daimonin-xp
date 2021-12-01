@@ -90,6 +90,7 @@ typedef struct _archetype_global
     archetype_t *_blindness;
     archetype_t *_paralyze;
     archetype_t *_potion_effect;
+    archetype_t *_rage_effect;
     archetype_t *_corpse_default;
     archetype_t *_loot_container;
     archetype_t *_pvp_stat_force;
