@@ -88,8 +88,8 @@ function Room:Generate(template)
         return self.grid:GetTile(x + self.pos.x, y + self.pos.y).floor
     end
 
-    require("tools.floodfill")(self.width, self.height, math.floor(self.width / 2),
-                            math.floor(self.height / 2), boundary, callback, true, node_visited)
+    -- require("tools.floodfill")(self.width, self.height, math.floor(self.width / 2),
+    --                         math.floor(self.height / 2), boundary, callback, true, node_visited)
 
     for _, point in ipairs(self.edge) do
         tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
@@ -253,7 +253,7 @@ function Room:SetBiome(biome)
 
     for x = 1, self.width do
         for y = 1, self.height do
-            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetTileset(biome)
+            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetBiome(biome)
         end
     end
 end

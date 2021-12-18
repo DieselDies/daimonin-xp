@@ -29,7 +29,7 @@ function love.update(delta)
     if love.dungeon ~= nil then
         love.graphics.setCanvas(framebuffer)
         love.graphics.clear(0, 0, 0)
-        love.dungeon:Draw({"grid", "rooms"})
+        love.dungeon:Draw({"grid"})
         love.graphics.setCanvas()
     end
 end

@@ -2,6 +2,7 @@ require("room")
 require("grid")
 require("conf")
 require("corridor")
+require("54compat")
 local bresenham = require("tools.bresenham")
 local mst = require("tools.mst")
 local delaunay = require("tools.delaunay")
@@ -463,11 +464,18 @@ end
 -- with walls and floors
 function Dungeon:GenerateCorridors()
     for _, branch in pairs(self.final_graph:edges():enumerate()) do
+        local from_node = self.nodes[branch:from()]
+        local to_node = self.nodes[branch:to()]
+        local from_room = self.rooms[from_node.roomid]
+        local to_room = self.rooms[to_node.roomid]
+        local from_biome = from_room and from_room.biome or 1
+        local to_biome = to_room.biome and to_room.biome or 1
+
         -- prefab rooms should not have interior nodes connected
-        if self.nodes[branch:from()].prefab ~= true or self.nodes[branch:to()].prefab ~= true then
-            local edge = delaunay.Edge(self.nodes[branch:from()], self.nodes[branch:to()])
+        if from_node.prefab ~= true or to_node.prefab ~= true then
+            local edge = delaunay.Edge(from_node, to_node)
             local corr = Corridor:Create(self.grid, edge, table.getrandom(self.corridortemplates))
-            corr:Fill()
+            corr:Fill(from_biome, to_biome)
         end
     end
 end

@@ -23,74 +23,77 @@ function Corridor:Create(grid, edge, data)
     return corridor
 end
 
-function Corridor:Fill()
-
+function Corridor:Fill(biome1, biome2)
     local radius = self.edge.p1.width or self.edge.p2.width or self.radius
+    local transition = self.edge:length() * math.random(4, 6) / 100
+    local biome = biome1
+    radius = radius + 2
+
+    local start_x
+    local start_y
+    local end_x
+    local end_y
+    local start_x2
+    local start_y2
+    local end_x2
+    local end_y2
 
     local function plot_point(x, y)
-        for dx = -radius, radius do
-            for dy = -radius, radius do
-                local point = delaunay.Point(x + dx, y + dy)
+        local point = delaunay.Point(x, y)
 
-                if point.x >= 0 and point.x < self.grid.width and
-                    point.y >= 0 and point.y < self.grid.height then
-                        self.grid:GetTile(point.x, point.y).wall = false
-                        self.grid:GetTile(point.x, point.y).floor = true
-                end
-            end
+        if not self.grid:GetTile(point).floor and
+            ((x == start_x and y == start_y) or
+            (x == start_x2 and y == start_y2) or
+            (x == start_x and y == start_y2) or
+            (x == start_x2 and y == start_y) or
+            (x == end_x and y == end_y) or
+            (x == end_x2 and y == end_y2) or
+            (x == end_x and y == end_y2) or
+            (x == end_x2 and y == end_y)) then
+                self.grid:GetTile(point).wall = true
+        -- else
+        --     self.grid:GetTile(point).wall = false
         end
+        self.grid:GetTile(point).floor = true
+        self.grid:GetTile(point):SetBiome(biome1)
+
         return true
     end
 
-    bresenham.line(self.edge.p1.x, self.edge.p1.y, self.edge.p2.x, self.edge.p2.y, plot_point)
+    local function plot_point_with_width(x, y)
+        local point = delaunay.Point(x, y)
 
-    -- TODO: likely a much better way to do this
-    local function add_walls(x, y)
-        for dx = -radius, radius do
-            for dy = -radius, radius do
-                local point = delaunay.Point(x + dx, y + dy)
+        -- Calculate the angle between starting point and the intersection, which allows us to
+        -- compensate the angle of the perpendicular lines
+        local theta = math.atan2(self.edge.p1.y - y, self.edge.p1.x - x)
+        local length = radius / 2
 
-                if point.x >= self.grid.width then
-                    point.x = self.grid.width - 1
-                end
-                if point.y >= self.grid.height then
-                    point.y = self.grid.height - 1
-                end
-                if point.x < 0 then
-                    point.x = 0
-                end
-                if point.y < 0 then
-                    point.y = 0
-                end
+        -- Calculate endpoints based on lines perpendicular to the corridor
+        start_x = x + length * math.cos(theta + math.pi / 2)
+        start_y = y + length * math.sin(theta + math.pi / 2)
+        end_x = x + length * math.cos(theta + 3 * math.pi / 2)
+        end_y = y + length * math.sin(theta + 3 * math.pi / 2)
 
-                if point.x == 1 or point.x == self.grid.width - 1 or
-                    point.y == 1 or point.y == self.grid.height - 1 then
-                        self.grid:GetTile(point.x, point.y).wall = true
+        -- Round down since we don't deal in fractional coordinates
+        start_x2 = math.floor(start_x)
+        start_y2 = math.floor(start_y)
+        end_x2 = math.floor(end_x)
+        end_y2 = math.floor(end_y)
 
-                elseif point.x > 0 and point.x < self.grid.width and
-                    point.y > 0 and point.y < self.grid.height then
+        -- Unfortunately we must also round up, otherwise there will be gaps between lines
+        start_x = math.ceil(start_x)
+        start_y = math.ceil(start_y)
+        end_x = math.ceil(end_x)
+        end_y = math.ceil(end_y)
 
-                    local offsets = {-1, 0, 1}
+        -- Render lines using all combinations of rounding up and down to ensure full coverage
+        bresenham.line(start_x, start_y, end_x, end_y, plot_point)
+        bresenham.line(start_x, start_y2, end_x, end_y2, plot_point)
+        bresenham.line(start_x2, start_y, end_x2, end_y, plot_point)
+        bresenham.line(start_x2, start_y2, end_x2, end_y2, plot_point)
 
-                    for dx2 = 1, 3 do
-                        for dy2 = 1, 3 do
-                            if point.x + offsets[dx2] >= 0 and
-                                point.x + offsets[dx2] < self.grid.width and
-                                point.y + offsets[dy2] >= 0 and
-                                point.y + offsets[dy2] < self.grid.height and 
-                                self.grid:GetTile(point.x + offsets[dx2],
-                                    point.y + offsets[dy2]).floor == false then
-
-                                    self.grid:GetTile(point.x, point.y).wall = true
-                            end
-                        end
-                    end                    
-                end
-            end
-        end
         return true
     end
 
-    bresenham.line(self.edge.p1.x, self.edge.p1.y, self.edge.p2.x, self.edge.p2.y, add_walls)
-
+    bresenham.line(self.edge.p1.x, self.edge.p1.y, self.edge.p2.x, self.edge.p2.y, plot_point_with_width)
 end

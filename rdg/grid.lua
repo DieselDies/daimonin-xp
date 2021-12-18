@@ -33,19 +33,24 @@ function Grid:Create(width, height)
 end
 
 function Grid:GetTile(x, y)
+    if type(x) == "table" then
+        y = x.y
+        x = x.x
+    end
+
     return self.tiles[x][y]
 end
 
 function Grid:CopyTo(other, off_x, off_y)
     for x = 1, self.width do
         for y = 1, self.height do
-            local tileset = other.tiles[off_x + x][off_y + y].tileset
+            local biome = other.tiles[off_x + x][off_y + y].biome
             other.tiles[off_x + x][off_y + y] = self.tiles[x][y]
             other.tiles[off_x + x][off_y + y].x = off_x + x
             other.tiles[off_x + x][off_y + y].y = off_y + y
 
             -- maintain the underlying tileset, which is used in the connection phase
-            other.tiles[off_x + x][off_y + y].tileset = tileset
+            other.tiles[off_x + x][off_y + y]:SetBiome(biome)
         end
     end
 end

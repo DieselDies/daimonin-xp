@@ -18,24 +18,6 @@ return
     mob_density = 0.02,
     mob_cluster_size = {3, 6},
 
-    -- roomtemplates = 
-    -- {
-    --     {
-    --         width = 30,
-    --         width_variance = 10,
-    --         height = 30,
-    --         height_variance = 10,
-    --         shape = "ellipse",
-    --         edge_data =
-    --         {
-    --             radius_factor = 0.9,
-    --             samples = 12,
-    --             noise_weight = 8,
-    --             focus_weight = 0.5,
-    --         },
-    --     },
-    -- },
-
     -- Each entry in this table must be a table. The keys in each
     -- table must be strings corresponding to prefab room filenames.
     -- The values for each key are the odds (<= 1) that each variant
@@ -74,11 +56,11 @@ return
 
     corridortemplates = 
     {
+        -- {
+        --     radius = 4,
+        -- },
         {
-            radius = 3,
-        },
-        {
-            radius = 4,
+            radius = 6,
         },
     },
 
@@ -262,19 +244,11 @@ return
             },
             floors = 
             {
-                ["desert.101"] = 0.4,
-                ["desert.102"] = 0.4,
-                ["desert.103"] = 0.1,
-                ["desert.104"] = 0.1,
+                ["floor_fs_grey1b"] = 1,
             },
             walls =
             {
-                ["fwall_cave1a"] = 0.28,
-                ["fwall_cave1b"] = 0.28,
-                ["fwall_cave1c"] = 0.29,
-                ["fwall_fire1a"] = 0.05,
-                ["fwall_fire1b"] = 0.05,
-                ["fwall_fire1c"] = 0.05,
+                ["fwall_stone2"] = 1,
             },
             monsters = 
             {
@@ -317,101 +291,6 @@ return
             },
             floordecor =
             {
-                [
-                    {
-                        arch = "obstacle_volcano_1",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "obstacle_volcano_2",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "obstacle_volcano_3",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "obstacle_volcano_4",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "obstacle_volcano_5",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "obstacle_volcano_6",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "small_stones",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "bone_ribs",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "bone_broken",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "bone_skull",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_deco_f8.101",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_deco_f5.101",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_wall_mu1",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_wall_md1",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_pillar1",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_pillar2",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_pillar3",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_pillar4",
-                    }
-                ] = 0.0526,
-                [
-                    {
-                        arch = "cave_pillar5",
-                    }
-                ] = 0.0526,
             },
         },
     },
