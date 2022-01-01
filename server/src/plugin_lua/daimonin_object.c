@@ -583,19 +583,26 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int 
     }
     else
     {
-        if (op->map)
+        object_t *part;
+        object_t *next;
+
+        FOREACH_PART_OF_OBJECT(part, op, next)
         {
-            uint32 mask = 0;
-
-            MSP_UPDATE(mask, op);
-
-            if (mask)
+            SET_OR_CLEAR_FLAG(part, flagno, value);
+            if (part->map)
             {
-                MSP_KNOWN(op)->flags |= mask;
-            }
-        }
+                uint32 mask = 0;
 
-        OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_SERVERFLAGS);
+                MSP_UPDATE(mask, part);
+
+                if (mask)
+                {
+                    MSP_KNOWN(part)->flags |= mask;
+                }
+            }
+
+            OBJECT_UPDATE_UPD(part, UPD_FLAGS | UPD_SERVERFLAGS);
+        }
 
         /* TODO: if gender changed:
         if()
