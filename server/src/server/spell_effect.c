@@ -634,11 +634,19 @@ void check_fired_arch(object_t *op)
             continue;
         }
 
+        /* Verify something which can be damaged is here.
+        * In the future there could be some other object which can
+        * be damaged (see FLAG_TEAR_DOWN for a fun idea), but it will
+        * have to be added here.
+        */ 
+        if (!(head->type == PLAYER || head->type == MONSTER))
+        {
+            continue;
+        }
+
         /* we need a extra check for pets & golems here later
          * but atm player & npc can't hit other friendly npc */
-        if ((head->type == PLAYER ||
-             head->type == MONSTER) &&
-            get_friendship(owner, head) >= FRIENDSHIP_HELP)
+        if (get_friendship(owner, head) >= FRIENDSHIP_HELP)
         {
             continue;
         }
