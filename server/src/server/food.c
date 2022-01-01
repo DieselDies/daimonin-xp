@@ -67,25 +67,44 @@ void food_force_reg(object_t *op)
             CONTR(op->env)->food_status = (1000/op->last_eat* op->stats.food)*-1;
 
             /* regenerate hp, sp and grace if the force can do it */
-            if(op->stats.hp && op->env->stats.hp <= op->env->stats.maxhp)
+            if (op->stats.hp && op->env->stats.hp <= op->env->stats.maxhp)
             {
                 op->env->stats.hp += op->stats.hp;
-                if(op->env->stats.hp > op->env->stats.maxhp)
+                if (op->env->stats.hp > op->env->stats.maxhp)
+                {
                     op->env->stats.hp = op->env->stats.maxhp;
+                }
+                else if (op->env->stats.hp <= 0)
+                {
+                    kill_object(op->env, NULL, NULL, NULL);
+                    return;
+                }
             }
 
-            if(op->stats.sp && op->env->stats.sp <= op->env->stats.maxsp)
+            if (op->stats.sp && op->env->stats.sp <= op->env->stats.maxsp)
             {
                 op->env->stats.sp += op->stats.sp;
-                if(op->env->stats.sp > op->env->stats.maxsp)
+                if (op->env->stats.sp > op->env->stats.maxsp)
+                {
                     op->env->stats.sp = op->env->stats.maxsp;
+                }
+                else if (op->env->stats.sp < 0)
+                {
+                    op->env->stats.sp = 0;
+                }
             }
 
-            if(op->stats.grace && op->env->stats.grace <= op->env->stats.maxgrace)
+            if (op->stats.grace && op->env->stats.grace <= op->env->stats.maxgrace)
             {
                 op->env->stats.grace += op->stats.grace;
-                if(op->env->stats.grace > op->env->stats.maxgrace)
+                if (op->env->stats.grace > op->env->stats.maxgrace)
+                {
                     op->env->stats.grace = op->env->stats.maxgrace;
+                }
+                else if (op->env->stats.grace < 0)
+                {
+                    op->env->stats.grace = 0;
+                }
             }
         }
     }
