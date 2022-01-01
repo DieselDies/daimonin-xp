@@ -4038,8 +4038,6 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                 }
             }
 
-            outflags &= ~MSP_FLAG_DOOR_CLOSED;
-
             /* and here is our CHECK_INV. */
                     /* Note: we only do this check here because the last_grace cause the
                      * CHECK_INV to block the space. The check_inv is called again in
