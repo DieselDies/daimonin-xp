@@ -45,15 +45,6 @@ return
         -- },
     },
 
-    -- Everything here is the same as prefab rooms, except that if a boss room
-    -- fails to spawn, a normal room will be generated in its place and a
-    -- random boss assigned.
-    boss_room_templates = 
-    {
-        ["volcanic_cave_boss1"] = 0.5,
-        ["volcanic_cave_boss2"] = 0.5,
-    },
-
     corridortemplates = 
     {
         -- {
@@ -241,6 +232,11 @@ return
             {
                 shape = "rectangle",
                 edge_data = {},
+            },
+            boss_room_templates = 
+            {
+                ["volcanic_cave_boss1"] = 0.5,
+                ["volcanic_cave_boss2"] = 0.5,
             },
             floors = 
             {

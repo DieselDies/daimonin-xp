@@ -21,6 +21,7 @@ function Room:Create(grid, width, height)
     room.edge = {}
     room.start_node = false
     room.end_node = false
+    room.connector = nil
     room.biome = 1
 
     local x = math.floor(grid.width / 2 + math.random(-5, 5))
@@ -38,7 +39,7 @@ function Room:CreatePrefab(filename)
     room.prefab = {}
     room.prefab.file = filename
 
-    room.prefab.grid, room.prefab.connections, room.width, room.height =
+    room.prefab.grid, room.prefab.connector, room.width, room.height =
         Room.LoadRoomData(filename)
 
     setmetatable(room, self)
@@ -68,28 +69,6 @@ function Room:Generate(template)
         table.insert(self.edge, delaunay.Point(edge_end.x - edge_xoff, edge_end.y))
         table.insert(self.edge, delaunay.Point(edge_end.x, edge_end.y - edge_yoff))
     end
-
-    local function boundary(x, y)
-        for _, v in ipairs(self.edge) do
-            if v.x == x and v.y == y then
-                return true
-            end
-        end
-
-        return false
-    end
-
-    local function callback(x, y)
-        local tile = self.grid:GetTile(x + self.pos.x, y + self.pos.y)
-        tile.floor = true
-    end
-
-    local function node_visited(x, y)
-        return self.grid:GetTile(x + self.pos.x, y + self.pos.y).floor
-    end
-
-    -- require("tools.floodfill")(self.width, self.height, math.floor(self.width / 2),
-    --                         math.floor(self.height / 2), boundary, callback, true, node_visited)
 
     for _, point in ipairs(self.edge) do
         tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)

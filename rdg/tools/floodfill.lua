@@ -4,7 +4,7 @@
 -- within the shape. The boundary function is used to toggle whether we're
 -- inside the bounds or not.
 --------------------------------------------------
-local function floodfill(width, height, x, y, boundary, callback, include_bounds, visited)
+local function floodfill(width, height, x, y, boundary, callback, include_bounds, check_diag, visited)
     local queue = require("luagraphs.data.queue").create()
 
     callback(x, y)
@@ -42,24 +42,26 @@ local function floodfill(width, height, x, y, boundary, callback, include_bounds
             fill_and_enqueue(next)
         end
 
-        next = {x = pos.x - 1, y = pos.y - 1}
-        if next.x > 0 and next.y > 0 and not visited(next.x, next.y) and include_bounds then
-            fill_and_enqueue(next)
-        end
+        if check_diag then
+            next = {x = pos.x - 1, y = pos.y - 1}
+            if next.x > 0 and next.y > 0 and not visited(next.x, next.y) and include_bounds then
+                fill_and_enqueue(next)
+            end
 
-        next = {x = pos.x - 1, y = pos.y + 1}
-        if next.x > 0 and next.y <= height and not visited(next.x, next.y) and include_bounds then
-            fill_and_enqueue(next)
-        end
+            next = {x = pos.x - 1, y = pos.y + 1}
+            if next.x > 0 and next.y <= height and not visited(next.x, next.y) and include_bounds then
+                fill_and_enqueue(next)
+            end
 
-        next = {x = pos.x + 1, y = pos.y - 1}
-        if next.x <= width and next.y > 0 and not visited(next.x, next.y) and include_bounds then
-            fill_and_enqueue(next)
-        end
+            next = {x = pos.x + 1, y = pos.y - 1}
+            if next.x <= width and next.y > 0 and not visited(next.x, next.y) and include_bounds then
+                fill_and_enqueue(next)
+            end
 
-        next = {x = pos.x + 1, y = pos.y + 1}
-        if next.x <= width and next.y <= height and not visited(next.x, next.y) and include_bounds then
-            fill_and_enqueue(next)
+            next = {x = pos.x + 1, y = pos.y + 1}
+            if next.x <= width and next.y <= height and not visited(next.x, next.y) and include_bounds then
+                fill_and_enqueue(next)
+            end
         end
     end
 end

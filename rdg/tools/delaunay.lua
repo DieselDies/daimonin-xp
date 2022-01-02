@@ -54,6 +54,74 @@ end
 -- Module classes
 -- ================
 
+--- Point class
+-- @type Point
+local Point = class()
+Point.__eq = function(a,b)  return (a.x == b.x and a.y == b.y) end
+Point.__tostring = function(p)
+  return ('Point (%s) x: %.2f y: %.2f'):format(p.id, p.x, p.y)
+end
+
+--- Creates a new `Point`
+-- @name Point:new
+-- @param x the x-coordinate
+-- @param y the y-coordinate
+-- @return a new `Point`
+-- @usage
+-- local Delaunay = require 'Delaunay'
+-- local Point    = Delaunay.Point
+-- local p = Point:new(1,1)
+-- local p = Point(1,1) -- Alias to Point.new
+-- print(p) -- print the point members x and y
+--
+function Point:__init(x, y)
+  self.x, self.y, self.id = x or 0, y or 0, '?'
+end
+
+--- Returns the square distance to another `Point`.
+-- @param p a `Point`
+-- @return the square distance from self to `p`.
+-- @usage
+-- local p1, p2 = Point(), Point(1,1)
+-- print(p1:dist2(p2)) --> 2
+--
+function Point:dist2(p)
+  local dx, dy = (self.x - p.x), (self.y - p.y)
+  return dx * dx + dy * dy
+end
+
+--- Returns the distance to another `Point`.
+-- @param p a `Point`
+-- @return the distance from self to `p`.
+-- @usage
+-- local p1, p2 = Point(), Point(1,1)
+-- print(p1:dist2(p2)) --> 1.4142135623731
+--
+function Point:dist(p)
+  return sqrt(self:dist2(p))
+end
+
+--- Checks if self lies into the bounds of a circle
+-- @param cx the x-coordinate of the circle center
+-- @param cy the y-coordinate of the circle center
+-- @param r the radius of the circle
+-- @return `true` or `false`
+-- @usage
+-- local p = Point()
+-- print(p:isInCircle(0,0,1)) --> true
+--
+function Point:isInCircle(cx, cy, r)
+  local dx = (cx - self.x)
+  local dy = (cy - self.y)
+  return ((dx * dx + dy * dy) <= (r * r))
+end
+
+function Point:round()
+  self.x = math.floor(self.x + 0.5)
+  self.y = math.floor(self.y + 0.5)
+end
+
+
 --- `Edge` class
 -- @type Edge
 local Edge = class()
@@ -135,66 +203,20 @@ function Edge:getMidPoint()
   return x, y
 end
 
---- Point class
--- @type Point
-local Point = class()
-Point.__eq = function(a,b)  return (a.x == b.x and a.y == b.y) end
-Point.__tostring = function(p)
-  return ('Point (%s) x: %.2f y: %.2f'):format(p.id, p.x, p.y)
+function Edge:parallelTranslate(dist)
+  local len = self:length()
+  local dx = (dist / len) * (self.p1.y - self.p2.y)
+  local dy = (dist / len) * (self.p2.x - self.p1.x)
+
+  local new_p1 = Point(self.p1.x + dx, self.p1.y + dy)
+  local new_p2 = Point(self.p2.x + dx, self.p2.y + dy)
+
+  return Edge(new_p1, new_p2)
 end
 
---- Creates a new `Point`
--- @name Point:new
--- @param x the x-coordinate
--- @param y the y-coordinate
--- @return a new `Point`
--- @usage
--- local Delaunay = require 'Delaunay'
--- local Point    = Delaunay.Point
--- local p = Point:new(1,1)
--- local p = Point(1,1) -- Alias to Point.new
--- print(p) -- print the point members x and y
---
-function Point:__init(x, y)
-  self.x, self.y, self.id = x or 0, y or 0, '?'
-end
-
---- Returns the square distance to another `Point`.
--- @param p a `Point`
--- @return the square distance from self to `p`.
--- @usage
--- local p1, p2 = Point(), Point(1,1)
--- print(p1:dist2(p2)) --> 2
---
-function Point:dist2(p)
-  local dx, dy = (self.x - p.x), (self.y - p.y)
-  return dx * dx + dy * dy
-end
-
---- Returns the distance to another `Point`.
--- @param p a `Point`
--- @return the distance from self to `p`.
--- @usage
--- local p1, p2 = Point(), Point(1,1)
--- print(p1:dist2(p2)) --> 1.4142135623731
---
-function Point:dist(p)
-  return sqrt(self:dist2(p))
-end
-
---- Checks if self lies into the bounds of a circle
--- @param cx the x-coordinate of the circle center
--- @param cy the y-coordinate of the circle center
--- @param r the radius of the circle
--- @return `true` or `false`
--- @usage
--- local p = Point()
--- print(p:isInCircle(0,0,1)) --> true
---
-function Point:isInCircle(cx, cy, r)
-  local dx = (cx - self.x)
-  local dy = (cy - self.y)
-  return ((dx * dx + dy * dy) <= (r * r))
+function Edge:round()
+  self.p1:round()
+  self.p2:round()
 end
 
 --- `Triangle` class

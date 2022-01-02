@@ -51,7 +51,7 @@ function Tile:Clear()
     self.mob = nil
     self.floor = nil
     self.prefab = nil
-    self.biome = 1
+    --self.biome = 1
 end
 
 function Tile:SetBiome(biome)
