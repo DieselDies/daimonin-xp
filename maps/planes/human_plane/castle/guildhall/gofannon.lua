@@ -151,7 +151,7 @@ function mnpc.quest.Complete(qnr, reward)
             end
             -- No rerebalancing!
             local arch = game:LoadObject("arch " .. weapon:GetArchName() .. "\nend")
-            if arch.weapon_speed >= weapon.weapon_speed then
+            if arch.weapon_speed < weapon.weapon_speed then
                 ib:AddMsg(" But then hands it back. **|\n\n")
                 ib:AddMsg("This weapon has been worked on before. The "..
                     "materials only have so much tolerance. Try a "..
