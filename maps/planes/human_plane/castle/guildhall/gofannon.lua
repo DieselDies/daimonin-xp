@@ -1,193 +1,182 @@
-require("topic_list")
-require("interface_builder")
-require("quest_builder")
-
-player = event.activator
-npc = event.me
-local qb = QuestBuilder()
-ib = InterfaceBuilder()
+------------------------------------------------------------------------------
+-- gofannon.lua | Event
+-- TALK on NPC at /planes/human_plane/castle/castle_020a 20 20
+--
+-- Gofannon is the Guild Hall smith, almoat certainly the first smith a new
+-- player will meet. He considers himself to be a very big fish, and he is. He
+-- does not consider GH to be sa very small pond, but it is.
+--
+-- QUESTS
+--
+-- 1. "How to Skin a Cat" 
+-- Scenario: Gofannon needs some Wild Cat skins for an item he has been
+--           commissioned to make by Chereth.
+-- Type    : KILLITEM
+-- Level   : Main 2
+-- Required: -
+-- Steps   : 1
+-- Repeats : 1
+-- Goal    : Kill Wild Cats (east end of GH) until you have 4 skins. Give them
+--           to Gofannon.
+-- Reward  : Gofannon will 'rebalance' your weapon (reduce ws),
+-- Hidden  : No
+------------------------------------------------------------------------------
+require("module/npc")
+local mnpc = ScriptContext:GetModule("npc")
+mnpc.profession = "smith"
+--[[local ]]player = ScriptContext:GetObject("player")
+--[[local ]]npc = ScriptContext:GetObject("npc")
+--[[local ]]ib = ScriptContext:GetUtility("ib")
+local qb = ScriptContext:GetUtility("qb")
 require("/scripts/smith.lua")
-ib:SetHeader(npc, npc.name .. " the smith")
+qb:AddQuest("How to Skin a Cat", game.QUEST_KILLITEM, 2)
+qb:Build(player)
 
-qb:AddQuest("How to Skin a Cat", game.QUEST_KILLITEM)
-
-local questnr = qb:Build(player)
-local qstat = qb:GetStatus(1)
-
--- TODO: add in a sidenote about the cats bothering the chickens
-local function quest1_body()   
-    ib:SetTitle(qb:GetName(1))
-    ib:AddMsg("It is just a small thing.\n\n")
-    ib:AddMsg("I have been awaiting a shipment of leather for some time, but it appears the trader has been delayed.\n\n")
-    ib:AddMsg("I urgently need some feline skins for an item ordered by ^Chereth^.\n\n")
-    ib:AddMsg("Obviously I can't get mountain leopard skins as ordered, but there are a few wild cats running around in the forest patch east of here. Could you please see if you can catch a few and return to me with at least three cat skins?\n\n")
-    ib:SetDesc("Bring back 3 Wild Cat Skins to " .. npc:GetName() .. ".")
-end
-
-local function topicDefault(force)
-    -- Autocomplete quest, if applicable
-    if qstat == game.QSTAT_SOLVED and not force then
-        topicQuestComplete()
-        return
-    end
-    ib:SetTitle("The Smithy")
-    ib:SetMsg("Hello! I am " .. npc.name .. ", the smith.\n\n")
-
-    if qstat == game.QSTAT_NO then
-        ib:AddMsg("I could use your help for a small task.\n\n")
-        ib:AddLink("Tell me more about your quest", "explain quest")
-    elseif qstat == game.QSTAT_ACTIVE then
-        ib:AddMsg("You still don't have all the cat skins I asked for.\n\n")
+function mnpc.extend.Greeting()
+    ib:SetMsg("Hello! My name is "..npc:GetName()..".\n\n")
+    if mnpc.profession ~= nil then
+        local profession = string.capitalize(mnpc.profession)
+        local article = "a"
+        if string.match(profession, "^[aeiouAEIOU]") ~= nil then
+            article = "an"
+        end
+        ib:AddMsg(" I am "..article.." "..profession..".\n\n")
     end
     topicSmithDefault()
-end
-
--- The player asks about available quests
-local function topicQuest()
-    if qstat == game.QSTAT_ACTIVE then
-        ib:SetTitle(qb:GetName(1))
-        ib:AddMsg("You still don't have all the cat skins I asked for.")
-    elseif qstat == game.QSTAT_NO then
-        quest1_body()
-        ib:SetAccept("Accept", "accept quest")
-    else
-        topicGreeting()
-        return
-    end
-end
-
--- The player wants to accept a quest. Activate the next accessible one.
-local function topicAccept()
-    if qstat == game.QSTAT_NO then
-        quest1_body()
-        qb:RegisterQuest(questnr, npc, ib)
-        local target = qb:AddQuestTarget(questnr, 2, 3, "cat_black", "Wild Cat")
-        target:AddQuestItem(3, "quest_object", "skin.101", "Wild Cat Skin")
-        player:Sound(0, 0, 2, 0)
-        player:Write("You take the quest '"..qb:GetName(1).."'.", game.COLOR_NAVY)
-    else
-        topicDefault()
-        return
-    end
-end
-
--- The player claims to have completed a quest. Double check and
--- possibly give out rewards
-local function topicQuestComplete(reward)
-    if qstat == game.QSTAT_ACTIVE then
-        ib:SetTitle(qb:GetName(1))
-        ib:AddMsg("You still don't have all the cat skins I asked for.")
-    elseif qstat == game.QSTAT_SOLVED then
-        -- We give the item a 5% weapon speed bonus.
-        local item_enhance = 0.95
-        ib:SetMsg("Many thanks! This will work well, and the chickens will be safe.\n\n")
-        
-        if reward == nil then
-            ib:SetTitle("Select Reward")
-            ib:AddMsg("Please select the weapon you want me to rebalance for you:")
-            local t = 0
-            for item in obj_inventory(player) do
-                -- Check for weapons that have weapon speeds that are able to be enhanced up to a certain level (this case is a 5% enhancement).
-                if not item.f_sys_object and item.type == game.TYPE_WEAPON and item.item_level <= 7 then
-                    t = t + 1 -- Variable t is used for topics.
-                    -- Create temporary base arch of item to compare so that its weapon speed can be compared to the item.
-                    local temp_item = npc:CreateObjectInside(item:GetArchName(), game.IDENTIFIED, 1)
-                    local item_base_ws = temp_item.weapon_speed
-                    temp_item:Remove()
-                    -- Check for weapons that have weapon speeds that are able to be enhanced up to a certain level (this case is a 5% enhancement).
-                    if item_base_ws * item_enhance < item.weapon_speed then
-                        -- Is the item applied?
-                        if item.f_applied then
-                            is_item_applied = " ~(applied)~"
-                        else
-                            is_item_applied = ""
-                        end
-                        if item.f_identified then
-                            -- The math.floor() is used to combat rounding errors. We make weapons very slightly better than the check so they won't appear again if the quest is redone.
-                            ib:AddSelect(item:GetName()..is_item_applied, "quest complete "..t, item:GetFace(), "WS: "..string.format('%0.2f', item.weapon_speed).." sec -> |"..string.format('%0.2f', math.floor(item_base_ws * item_enhance * 100) / 100).." sec|")
-                        else
-                            ib:AddSelect(item:GetName().." (unidentified)"..is_item_applied, item:GetFace(), "WS: ??? -> |???|")
-                        end
-                    end
-                end
-            end
-            --ib:SetAccept(nil, "quest complete")
-            --ib:SetDecline(nil, "greetings force")
+    local qnr = qb:GetQuestNr(true)
+    if qnr > 0 then
+        if qb:GetStatus(qnr) == game.QSTAT_NO then
+            ib:AddMsg("I have a ^quest^ you may be interested in.")
         else
-            -- Find the previously selected item
-            local item
-            local i=1
-            local obj_base_ws = 0
-            for obj in obj_inventory(player) do
-                if not obj.f_sys_object and obj.type == game.TYPE_WEAPON and obj.item_level <= 7 then
-                    -- Create temporary base arch of item to compare so that its weapon speed can be compared to the item.
-                    local temp_obj = npc:CreateObjectInside(obj:GetArchName(), game.IDENTIFIED, 1)
-                    obj_base_ws = temp_obj.weapon_speed
-                    temp_obj:Remove()
-                    
-                    if obj_base_ws * item_enhance < obj.weapon_speed then
-                        if ""..i == reward then 
-                            item = obj
-                            break
-                        else
-                            i = i + 1
-                        end
-                    end
-                end
-            end
-
-            if item == nil then 
-                topicDefault("force")
-                return
-            end
-
-            ib:SetTitle(string.capitalize(item.name))
-            ib:SetMsg("Hmm... Yes, I can do something about that.\n\n")
-            ib:AddMsg("Just give me a minute...\n\n")
-
-            ib:AddMsg("|** ".. npc.name .." takes the item **|\n")
-            ib:AddMsg("|** After some time he returns with it **|\n\n")
-
-            -- Need to unstack if stacked. FIXME: TEST!
-            if item.quantity > 1 then
-                local newitem = item:Clone()
-                newitem.DecreaseNrOf(item.quantity - 1)
-                item:DecreaseNrOf()
-                newitem:InsertInside(player)
-                item = newitem
-            end
-            
-            -- We give it a 5% speed bonus. Seems to be ok.
-            -- We base it on the weapon speed of the base arch, preventing exploits with alts.
-            item.weapon_speed = math.floor(obj_base_ws * item_enhance * 100) / 100
-            player:Fix()
-                
-            player:Write("|** Your "..item.name.." seems slightly better balanced now. **|")
-
-            ib:SetButton("Back", "hello")
-            qb:Finish(1)
-            player:Sound(0, 0, 2, 0)
+            ib:AddMsg("How's progress on that ^quest^?")
+            ib:AddLink("I've done what you asked.", "quest complete")
+            ib:AddLink("Slow. But I'm working on it.", "quest incomplete")
         end
-    else
-        topicDefault()
-        return
     end
 end
 
-local function topicChereth()
-    ib:SetTitle("Chereth")
-    ib:SetMsg("\n\nChereth was the guild's master archer until she unfortunately lost her sight in battle.")
-    ib:AddMsg("\n\nNowadays she usually hangs out downstairs in the guild.")
-    ib:SetButton("Back", "hi")
+function mnpc.background.Topic(subject)
+    if subject == "chereth" then
+        ib:SetMsg("Chereth was the guild's master archer until she "..
+            "unfortunately lost her sight in battle.\n\n")
+        ib:AddMsg("Nowadays she usually hangs out downstairs in the guild.")
+        return true
+    end
 end
 
+function mnpc.quest.Offer(qnr)
+    if qnr ~= 0 then
+        local qname = qb:GetName(qnr)
+        if qname == "How to Skin a Cat" then
+            ib:SetMsg("It is just a small thing.\n\n")
+            ib:AddMsg("I have been awaiting a shipment of leather for some "..
+                "time, but it appears the trader has been delayed.\n\n")
+            ib:AddMsg("I urgently need some feline skins for an item "..
+                "ordered by ^Chereth^.\n\n")
+            ib:AddMsg("Obviously I can't get mountain leopard skins as "..
+                "ordered, but there are a few wild cats running around in "..
+                "the forest patch east of here.\n\n")
+            ib:AddMsg("Could you please see if you can catch a few? Lets "..
+                "say three. Bring me their skins!\n\n")
+            ib:AddMsg("Do that for me and I'll rebalance your weapon for "..
+                "you.")
+            return true
+        end
+    end
+end
 
-local tl = TopicList()
-tl:AddGreeting({"greetings (force)"}, topicDefault)
-tl:SetDefault(topicDefault)
-tl:AddTopics("chereth", topicChereth)
-tl:AddTopics({"quest", "explain%s+quest"}, topicQuest)
-tl:AddTopics({"accept", "accept%s+quest"}, topicAccept)
-tl:AddTopics({"complete", "quest%s+complete%s*#?(%d*)"}, topicQuestComplete)
+function mnpc.quest.Accept(qnr)
+    local qname = qb:GetName(qnr)
+    if qname == "How to Skin a Cat" then
+        ib:SetMsg("|** Gofannon nods approvingly and almost knocks you "..
+            "over with a comradely but overenthusiastic clap on the back. "..
+            "**|\n\n")
+        ib:AddMsg("I'm thinking I'll need three... no, better make it four "..
+            "skins. Some of those cats are pretty scrawny and their fur is "..
+            "dull and their skin is poor so not all are suitable.")
+        ib:SetDesc("Go to the east end of Guild Hall and kill Wild Cats "..
+            "until you have four skins.\n\n")
+        ib:AddDesc("Bring these to Gofannon and in return he will "..
+            "rebalance your weapon.")
+        qb:RegisterQuest(qnr, npc, ib)
+        local target = qb:AddQuestTarget(qnr, 2, 4, "cat_black", "Wild Cat")
+        target:AddQuestItem(4, "quest_object", "skin.101", "Wild Cat Skin")
+        return true
+    end
+end
+
+function mnpc.quest.Complete(qnr, reward)
+    local qname = qb:GetName(qnr)
+    if qname == "How to Skin a Cat" then
+        ib:SetMsg("|** Gofannon stretches out the skins on some kind of "..
+            "rack to dry near his forge. **|\n\n")
+        ib:AddMsg("Many thanks! This will work well, and the chickens will "..
+            "be safe.\n\n")
+        ib:AddMsg("Now about your reward...\n\n")
+        local weapon = player:GetEquipment(game.EQUIP_WEAPON1)
+        if weapon == nil then
+            ib:AddMsg("Please apply the weapon you want me to rebalance "..
+                "for you, then talk to me again.")
+            return false
+        else
+            ib:AddMsg("|** You relinquish your weapon to Gofannon and he "..
+                "examines it closely...")
+            -- Gofannon has his limitations. He blames his tools. He can only
+            -- rebalance quite low level weapons made of standard materials.
+            -- These correspond with sf/arch/items/weapon (first weapons given
+	    -- by script/bought in shop).
+            local material = {
+                [ 65] = "heats the weapon in the forge, hammers it with "..
+                    "precision on his anvil, douses it in water, and "..
+                    "swings it fearfully about his head", -- iron
+                [193] = "soaks the weapon with water, massages, stretches, "..
+                    "and flexes the material with muscle and tool, and "..
+                    "dries it with his mighty bellows before the fire", -- soft leather
+                [194] = "warms the weapon in front of the fire, works in "..
+                    "proprietary oils and powders to soften the leather, "..
+                    "then, with marvellous strength and delicacy, reshapes "..
+                    "it", -- hardened leather
+                [258] = "clamps the weapon to a workbench, planes and "..
+                    "chisels away knots and imperfections, then unclamps "..
+                    "it and takes a few practice swings", } -- spruce
+            material = material[weapon.material_real]
+            if material == nil or
+               weapon.item_level > 7 then
+                ib:AddMsg(" But then hands it back. **|\n\n")
+                ib:AddMsg("*guffaw* I lack the tools to work on so fine a "..
+                    "weapon. Try something a little... more basic.\n\n")
+                ib:AddMsg("Please apply the weapon you want me to "..
+                    "rebalance for you, then talk to me again.")
+                return false
+            end
+            -- No rerebalancing!
+            local arch = game:LoadObject("arch " .. weapon:GetArchName() .. "\nend")
+            if arch.weapon_speed >= weapon.weapon_speed then
+                ib:AddMsg(" But then hands it back. **|\n\n")
+                ib:AddMsg("This weapon has been worked on before. The "..
+                    "materials only have so much tolerance. Try a "..
+                    "different one.\n\n")
+                ib:AddMsg("Please apply the weapon you want me to "..
+                    "rebalance for you, then talk to me again.")
+                return false
+            end
+            -- Yay! Give the weapon a 5% weapon speed bonus.
+            ib:AddMsg(" **|\n\n")
+            ib:AddMsg("Hmm... Yes, I can do something about that...\n\n")
+            ib:AddMsg("|** Gofannon "..material..". **|\n\n")
+            ib:AddMsg("|** He tosses it back to you and you catch it "..
+                "easily in your fighting hand. **|")
+            -- Eligible weapon arches have ws 1.85:2.65. Take 0.25 off.
+            weapon.weapon_speed = weapon.weapon_speed - 0.25
+            player:Fix()
+            player:Write("Your "..weapon:GetName().." seems slightly "..
+                "better balanced now.")
+            return true
+        end
+    end
+end
+
+mnpc:AddTopics("background", "(chereth)")
+local tl = ScriptContext:GetUtility("tl")
 tl = SmithAddTopics(tl) 
-ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
+mnpc:ShowInterface()
