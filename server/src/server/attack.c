@@ -232,8 +232,10 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         ndi(NDI_RED, 0, target, "Hitter roll: %d thac m:%d 0:%d (wc/roll: %d(%d) ac:%d)!", roll,hitter->stats.thac0,hitter->stats.thacm, hit_obj->stats.wc,hit_obj->stats.wc+roll,target->stats.ac);
 #endif
 
-    if (hitter->type == PLAYER)
+    if (hitter->type == PLAYER && hit_obj == hitter)
+    {
         CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* so we do one swing */
+    }
 
     /* Force player to face enemy */
     if (hitter->type == PLAYER)

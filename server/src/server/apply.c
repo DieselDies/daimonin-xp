@@ -891,9 +891,11 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
            * Victim then is his own enemy and will start to kill herself (this is
            * removed) but we have not synced victim and his missile. To avoid senseless
            * action, we avoid hits here */
-          if (trap->owner != victim)
-              hit_with_arrow(trap, victim);
-          goto leave;
+            if (trap->owner != victim && (victim->type == PLAYER || victim->type == MONSTER))
+            {
+                hit_with_arrow(trap, victim);
+            }
+            goto leave;
 
         case CONE:
         case LIGHTNING: /* bolt */
