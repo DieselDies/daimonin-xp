@@ -57,7 +57,7 @@ end
 --- Point class
 -- @type Point
 local Point = class()
-Point.__eq = function(a,b)  return (a.x == b.x and a.y == b.y) end
+Point.__eq = function(a,b) return (a.x == b.x and a.y == b.y) end
 Point.__tostring = function(p)
   return ('Point (%s) x: %.2f y: %.2f'):format(p.id, p.x, p.y)
 end
@@ -117,10 +117,22 @@ function Point:isInCircle(cx, cy, r)
 end
 
 function Point:round()
-  self.x = math.floor(self.x + 0.5)
-  self.y = math.floor(self.y + 0.5)
+  return Point(math.floor(self.x + 0.5), math.floor(self.y + 0.5))
 end
 
+function Point:offset(off_x, off_y)
+  return Point(self.x + off_x, self.y + off_y)
+end
+
+function Point:angleTo(other)
+  local theta = math.atan2(self.y - other.y, self.x - other.x)
+
+  while theta < 0 do
+    theta = theta + 2 * math.pi
+  end
+
+  return theta
+end
 
 --- `Edge` class
 -- @type Edge
@@ -214,9 +226,21 @@ function Edge:parallelTranslate(dist)
   return Edge(new_p1, new_p2)
 end
 
+function Edge:extend(val)
+  local p1n = Point(0, 0)
+  local p2n = Point(0, 0)
+  local scale = (self:length() + val) / self:length()
+
+  p1n.x = self.p1.x * (1 + scale) / 2 + self.p2.x * (1 - scale) / 2
+  p1n.y = self.p1.y * (1 + scale) / 2 + self.p2.y * (1 - scale) / 2
+  p2n.x = self.p2.x * (1 + scale) / 2 + self.p1.x * (1 - scale) / 2
+  p2n.y = self.p2.y * (1 + scale) / 2 + self.p1.y * (1 - scale) / 2
+
+  return Edge(p1n, p2n)
+end
+
 function Edge:round()
-  self.p1:round()
-  self.p2:round()
+  return Edge(self.p1:round(), self.p2:round())
 end
 
 --- `Triangle` class

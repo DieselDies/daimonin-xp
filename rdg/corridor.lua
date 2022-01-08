@@ -49,65 +49,39 @@ end
 --------------------------------------------------
 -- Public functions
 --------------------------------------------------
-
-function Corridor:Create(grid, edge, data)
-    corridor = deepcopy(data)
-    corridor.edge = edge
+function Corridor:Create(grid, connections)
+    local corridor = {}
     corridor.grid = grid
+    corridor.connections = connections
+    corridor.filled = false
 
     setmetatable(corridor, self)
 
     return corridor
 end
 
--- TODO: Since we already have a rectangle representing the corridor,
--- just return it from this func and Corr:Fill() and call a different 
--- function to deal with biome transition
-function Corridor.AddWalls(grid, line1_full, line2_full)
+function Corridor:AddWalls(grid, biome)
     local function add_wall(x, y)
 
         if not grid:GetTile(x, y).prefab then
             grid:GetTile(x, y).wall = true
+            grid:GetTile(x, y):SetBiome(biome)
         end
         return true
     end
 
-    local line1 = find_corridor_verts(grid, line1_full)
-    local line2 = find_corridor_verts(grid, line2_full)
-
-    local min_x = math.min(line1_full.p1.x, line1_full.p2.x, line2_full.p1.x, line2_full.p2.x)
-    local min_y = math.min(line1_full.p1.y, line1_full.p2.y, line2_full.p1.y, line2_full.p2.y)
-    local max_x = math.max(line1_full.p1.x, line1_full.p2.x, line2_full.p1.x, line2_full.p2.x)
-    local max_y = math.max(line1_full.p1.y, line1_full.p2.y, line2_full.p1.y, line2_full.p2.y)
-
-    for x = min_x, max_x do
-        for y = min_y, max_y do
-            local sum = angle_from_points(line1_full.p1, line1_full.p2, x, y)
-            sum = sum + angle_from_points(line1_full.p2, line2_full.p2, x, y)
-            sum = sum + angle_from_points(line2_full.p2, line2_full.p1, x, y)
-            sum = sum + angle_from_points(line2_full.p1, line1_full.p1, x, y)
-
-            if math.abs(sum) >= math.pi then
-                if not grid:GetTile(x, y).prefab then
-                    grid:GetTile(x, y):Clear()
-                end
-            end
-        end
-    end
+    local line1 = self.connections[1]
+    local line2 = self.connections[2]
 
     bresenham.line(line1.p1.x, line1.p1.y, line1.p2.x, line1.p2.y, add_wall)
     bresenham.line(line2.p1.x, line2.p1.y, line2.p2.x, line2.p2.y, add_wall)
-
-    return line1, line2
 end
 
 function Corridor:Fill()
     local radius = self.edge.p1.width or self.edge.p2.width or self.radius
 
-    local line1_full = self.edge:parallelTranslate(radius / 2)
-    local line2_full = self.edge:parallelTranslate(-radius / 2)
-    line1_full:round()
-    line2_full:round()
+    local line1_full = self.edge:parallelTranslate(radius / 2):round()
+    local line2_full = self.edge:parallelTranslate(-radius / 2):round()
 
     return Corridor.AddWalls(self.grid, line1_full, line2_full)
 end

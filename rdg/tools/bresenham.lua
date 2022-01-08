@@ -67,45 +67,4 @@ function Bresenham.line(ox, oy, ex, ey, callback, ... )
     end
 end
 
-function Bresenham.ray(ox, oy, angle, callback, ... )
-    local dist_x = math.abs(ex - ox)
-    local dist_y = -math.abs(ey - oy)
-    local error = dist_x + dist_y
-    local step_x = 1
-    local step_y = 1
-    local counter = 0
-
-    if ox >= ex then
-        step_x = -1
-    end
-
-    if oy >= ey then
-        step_y = -1
-    end
-
-    while true do
-        if callback then
-            local continue = callback(ox, oy, counter, ...)
-
-            if not continue then
-                return false, counter
-            end
-        end
-
-        counter = counter + 1
-
-        if ox == ex and oy == ey then
-            return true, counter
-        end
-
-        if 2 * error - dist_y > dist_x - 2 * error then
-            error = error + dist_y
-            ox = ox + step_x
-        else
-            error = error + dist_x
-            oy = oy + step_y
-        end
-    end
-end
-
 return Bresenham

@@ -25,9 +25,9 @@ function Dungeon:UpdateDungeonList(dspath)
 
     for _, room in ipairs(self.rooms) do
         if room.start_node == true then
-            start_center = Room.GetCenter(room)
+            start_center = room:GetCenter()
         elseif room.end_node == true then
-            end_center = Room.GetCenter(room)
+            end_center = room:GetCenter()
         end
     end
 

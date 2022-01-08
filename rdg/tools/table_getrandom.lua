@@ -25,3 +25,15 @@ function(tab)
 
     return nil
 end
+
+table.getset =
+function(tab)
+    local out = {}
+    for k, v in pairs(tab) do
+        if math.random() <= v then
+            table.insert(out, k)
+        end
+    end
+
+    return out
+end

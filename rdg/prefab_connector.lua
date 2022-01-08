@@ -1,8 +1,6 @@
 require("tools.delaunay")
 
-PrefabConnector = 
-{
-}
+PrefabConnector = {}
 PrefabConnector.__index = PrefabConnector
 
 --------------------------------------------------
@@ -30,6 +28,26 @@ function PrefabConnector:AddWallConnection(id, pt)
     else
         self.walls[id][2] = pt
     end
+end
+
+function PrefabConnector:GetInteriorConnections()
+    local first = nil
+    local prev = nil
+    local connections = {}
+
+    for _, node in pairs(self.nodes) do
+        if first == nil then
+            first = node
+        else
+            table.insert(connections, {prev, node})
+        end
+
+        prev = node
+    end
+
+    table.insert(connections, {prev, first})
+
+    return connections
 end
 
 function PrefabConnector:IterateConnections()

@@ -88,32 +88,41 @@ function CreateDungeon(seed, template, difficulty)
         dungeon:GeneratePaths()
         dungeon:SelectEndpoints()
         dungeon:AddBiomes()
-        dungeon:FillAndCompact()
-        --dungeon:GenerateExtraNodes()
+        dungeon:OutlineRooms()
 
         local rooms = dungeon:SelectPrefabRooms(project)
-        complete = dungeon:SubstitutePrefabRooms(rooms)
 
-        if not complete then
-            print("Dungeon generation failed: Incompatible prefab rooms")
+        if rooms == nil then
+            print("Dungeon generation failed: Required prefab room missing.")
             return nil
         end
 
-        dungeon:ProcessCorridors()
+        complete = dungeon:SubstitutePrefabRooms(rooms)
+
+        if not complete then
+            print("Dungeon generation failed: Incompatible prefab room size")
+            return nil
+        end
+
+        complete = dungeon:ProcessCorridors()
+
+        if not complete then
+            print("Dungeon generation failed: Corridor calculations failed.")
+            return nil
+        end
+
+        dungeon:OpenCorridors()
         dungeon:GenerateCorridors()
         dungeon:FillFloors()
         dungeon:TransitionBiomes()
         dungeon:Decorate()
         dungeon:PopulateMobs()
-        --complete = dungeon:VerifyPaths()
-        complete = true
+        complete = dungeon:VerifyPaths()
 
         if not complete then
             print("Dungeon generation failed: Failed A* validation.")
             return nil
         end
-
-        dungeon:AddBoss()
     end
 
     return dungeon

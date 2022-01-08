@@ -122,17 +122,15 @@ end
 
 function Dungeon:PopulateNodes()
     for n, room in ipairs(self.rooms) do
-        table.insert(self.nodes, Room.GetCenter(room))
+        table.insert(self.nodes, room:GetCenter())
         self.nodes[#self.nodes].roomid = n
     end
 end
 
--- Establishes walls and floors in each room, and shrinks the room boundaries to
--- match how far out the walls go
-function Dungeon:FillAndCompact()
+-- Generates walls for each room.
+function Dungeon:OutlineRooms()
     for n, room in ipairs(self.rooms) do
         room:Generate(self.tilesets[room.biome].template)
-        room:Compact()
     end
 end
 
@@ -164,7 +162,7 @@ end
 -- This means that "loops" are impossible at this point.
 function Dungeon:GeneratePaths()
     local longest
-    
+
     self.triangles, longest = delaunay:run(table.unpack(self.nodes))
     self.tri_graph = require("luagraphs.data.graph").create(#self.nodes)
 
@@ -248,7 +246,7 @@ function Dungeon:AddBiomes()
 
     local main_path = bfs:getPathTo(self.end_room.roomid)
     local transition_nodes = {}
-    local num_transitions = table.getn(self.tilesets) - 1
+    local num_transitions = #self.tilesets - 1
 
     for i = 1, num_transitions do
         local path_size = main_path:size()
@@ -292,24 +290,45 @@ end
 function Dungeon:SelectPrefabRooms(import)
     local rooms = {}
 
-    for k, v in ipairs(self.prefab_room_templates) do
-        local room = table.getweighted(v)
-
-        if room ~= nil then
-            table.insert(rooms, room)
+    for id, biome in pairs(self.tilesets) do
+        if biome.prefabs and #biome.prefabs > 0 then
+            if type(biome.prefabs) ~= "table" then
+                print("Invalid prefab list for biome: " .. id)
+            else
+                local selected = table.getset(biome.prefabs)
+                for _, room in pairs(selected) do
+                    table.insert(rooms, {room, id})
+                end
+            end
         end
     end
 
     require("imports." .. import .. ".room")
 
     local loaded = {}
+    loaded.nrof = 0
     for i = 1, #rooms do
-        table.insert(loaded, Room:CreatePrefab("prefab/" .. rooms[i]))
+        if loaded[rooms[i][2]] == nil then
+            loaded[rooms[i][2]] = {}
+        end
+
+        table.insert(loaded[rooms[i][2]], Room:CreatePrefab("prefab/" .. rooms[i][1]))
+        loaded.nrof = loaded.nrof + 1
+    end
+
+    local bosses = self.tilesets[self.end_room.biome].boss_room_templates
+
+    if bosses == nil then
+        print("Dungeon without boss room.")
+        return nil
     end
 
     local bossroom = table.getweighted(self.tilesets[self.end_room.biome].boss_room_templates)
     if bossroom ~= nil then
         loaded["boss"] = Room:CreatePrefab("prefab/" .. bossroom)
+    else
+        print("Dungeon without boss room.")
+        return nil
     end
 
     return loaded
@@ -318,130 +337,38 @@ end
 function Dungeon:SubstitutePrefabRooms(rooms)
     self.final_graph = require("luagraphs.data.graph").create(0)
 
-    for rid, room in pairs(rooms) do
-        local target = nil
-        if rid == "boss" then
-            target = self.end_room.roomid
-        end
+    for biome, candidates in pairs(rooms) do
+        if biome == "boss" then
+            local success = self.rooms[self.end_room.roomid]:ReplaceWith(candidates)
 
-        if self.rooms[target].width < room.width or
-            self.rooms[target].height < room.height then
+            if not success then
+                print("Attempted to replace room with too-large prefab.")
                 return false
-        end
+            end
+        else
+            for i = 1, #self.rooms do
+                if i ~= self.end_room.roomid and self.rooms[i].biome == biome then
+                    for _, prefab in pairs(candidates) do
+                        local compatible = prefab:CheckCompatibleNeighbors(i,
+                            self.mst_graph:adj(i), self.rooms[i].pos, self.rooms)
 
+                        if compatible and not prefab.substituted then
+                            prefab.substituted = true
+                            if not self.rooms[i]:ReplaceWith(prefab) then
+                                print("Attempted to replace room with too-large prefab.")
+                                return false
+                            end
 
-        local valid_connections = 0
-        local conn = room.prefab.connector
-        conn:Compensate(self.rooms[target].pos)
-
-        for cid, node in conn:IterateConnections() do
-            local corr = Corridor:Create(self.grid, nil, {})
-            local output_walls = {}
-            local wall1 = conn.walls[cid][1]
-            local wall2 = conn.walls[cid][2]          
-
-            -- Loop through neighbors, attempting to match each one to the current
-            -- connection point
-            for _, adj in pairs(self.mst_graph:adj(target):enumerate()) do
-                -- Get center of neighbor
-                local adj_center
-                if adj:to() == target then
-                    adj_center = self.nodes[adj:from()]
-                    corr.node1 = self.nodes[adj:to()]
-                    corr.node2 = self.nodes[adj:from()]
-                else
-                    adj_center = self.nodes[adj:to()]
-                    corr.node1 = self.nodes[adj:from()]
-                    corr.node2 = self.nodes[adj:to()]
-                end
-
-                local link = delaunay.Edge(adj_center, node)
-                -- Get 2 points perpendicular to the line created between rooms
-                local par1 = link:parallelTranslate(node.width / 2)
-                local par2 = link:parallelTranslate(-node.width / 2)
-                par1:round()
-                par2:round()
-
-                -- Pick the pair of walls that don't intersect
-                local edge1_1 = delaunay.Edge(par1.p1, wall1)
-                local edge1_2 = delaunay.Edge(par1.p1, wall2)
-                local edge2_1 = delaunay.Edge(par2.p1, wall1)
-                local edge2_2 = delaunay.Edge(par2.p1, wall2)
-                local chosen_edge1
-                local chosen_edge2
-                local intersects = 0
-
-                if edge1_1:intersects(edge1_2) then
-                    intersects = intersects + 1
-                end
-
-                if edge1_1:intersects(edge2_1) then
-                    intersects = intersects + 1
-                end
-
-                if edge1_1:intersects(edge2_2) then
-                    intersects = intersects + 1
-                end
-
-                if intersects == 0 then
-                    chosen_edge1 = edge1_1
-                else
-                    chosen_edge1 = edge1_2
-                end
-
-                intersects = 0
-
-                if edge2_1:intersects(edge1_2) then
-                    intersects = intersects + 1
-                end
-
-                if edge2_1:intersects(edge1_1) then
-                    intersects = intersects + 1
-                end
-
-                if edge2_1:intersects(edge2_2) then
-                    intersects = intersects + 1
-                end
-
-                if intersects == 0 then
-                    chosen_edge2 = edge2_1
-                else
-                    chosen_edge2 = edge2_2
-                end
-
-                local theta1 = math.atan2(chosen_edge1.p2.y - chosen_edge1.p1.y, chosen_edge1.p2.x - chosen_edge1.p1.x)
-                local theta2 = math.atan2(chosen_edge2.p2.y - chosen_edge2.p1.y, chosen_edge2.p2.x - chosen_edge2.p1.x)
-                theta1 = theta1 + math.pi
-                theta2 = theta2 + math.pi
-                local angle = node.angle
-
-                -- Verify the angles of the 2 lines are close enough to the target angle
-                if theta1 < angle + 0.1 * math.pi * 2 and theta1 > angle - 0.1 * math.pi * 2 then
-                    -- We've found one of our walls!
-                    table.insert(output_walls, chosen_edge1)
-                end
-
-                if theta2 < angle + 0.1 * math.pi * 2 and theta2 > angle - 0.1 * math.pi * 2 then
-                    table.insert(output_walls, chosen_edge2)
+                            for _, conn in pairs(self.rooms[i].connector:
+                                GetInteriorConnections()) do
+                                    table.insert(self.nodes, conn[1])
+                                    table.insert(self.nodes, conn[2])
+                                    self.final_graph:addEdge(#self.nodes, #self.nodes - 1)
+                            end
+                        end
+                    end
                 end
             end
-
-            if table.getn(output_walls) == 2 then
-                self.rooms[target]:Clear()
-                room.prefab.grid:CopyTo(self.grid, self.rooms[target].pos.x, self.rooms[target].pos.y)
-                self.nodes[target].prefab = true
-                corr.line1, corr.line2 = Corridor.AddWalls(self.grid, output_walls[1], output_walls[2])
-                corr.prefab = true
-                valid_connections = valid_connections + 1
-
-                table.insert(self.corridors, corr)
-            end
-        end
-
-        -- After all that hard work, there are either too many or too few connections
-        -- for this room to be able to be placed here.
-        if valid_connections ~= conn.num_connections then
-            return false
         end
     end
 
@@ -466,33 +393,34 @@ end
 
 function Dungeon:TransitionBiomes()
     for _, corr in pairs(self.corridors) do
-        local room1 = self.rooms[corr.node1.roomid]
-        local room2 = self.rooms[corr.node2.roomid]
+        local room1 = corr.room1
+        local room2 = corr.room2
+        local line1 = corr.connections[1]
+        local line2 = corr.connections[2]
 
-        local diag_line = delaunay.Edge(corr.line1.p1, corr.line2.p2)
+        local diag_line = delaunay.Edge(line1.p1, line2.p2)
         local cx, cy = diag_line:getMidPoint()
-        local center = delaunay.Point(cx, cy)
-        center:round()
+        local center = delaunay.Point(cx, cy):round()
 
-        local min_x = math.min(corr.line1.p1.x, corr.line1.p2.x, corr.line2.p1.x, corr.line2.p2.x)
-        local min_y = math.min(corr.line1.p1.y, corr.line1.p2.y, corr.line2.p1.y, corr.line2.p2.y)
-        local max_x = math.max(corr.line1.p1.x, corr.line1.p2.x, corr.line2.p1.x, corr.line2.p2.x)
-        local max_y = math.max(corr.line1.p1.y, corr.line1.p2.y, corr.line2.p1.y, corr.line2.p2.y)
+        local min_x = math.min(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
+        local min_y = math.min(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
+        local max_x = math.max(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
+        local max_y = math.max(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
     
         for x = min_x, max_x do
             for y = min_y, max_y do
-                local sum = angle_from_points(corr.line1.p1, corr.line1.p2, x, y)
-                sum = sum + angle_from_points(corr.line1.p2, corr.line2.p2, x, y)
-                sum = sum + angle_from_points(corr.line2.p2, corr.line2.p1, x, y)
-                sum = sum + angle_from_points(corr.line2.p1, corr.line1.p1, x, y)
+                local sum = angle_from_points(line1.p1, line1.p2, x, y)
+                sum = sum + angle_from_points(line1.p2, line2.p2, x, y)
+                sum = sum + angle_from_points(line2.p2, line2.p1, x, y)
+                sum = sum + angle_from_points(line2.p1, line1.p1, x, y)
     
                 if math.abs(sum) >= math.pi then
                     local tile = self.grid:GetTile(x, y)
                     local pt = delaunay.Point(x, y)
-                    local dist1 = delaunay.Edge(corr.line1.p1, pt)
-                    local dist2 = delaunay.Edge(corr.line2.p1, pt)
+                    local dist1 = delaunay.Edge(line1.p1, pt)
+                    local dist2 = delaunay.Edge(line2.p1, pt)
                     local dist_avg = (dist1:length() + dist2:length()) / 2
-                    local corr_len = (corr.line1:length() + corr.line2:length()) / 2
+                    local corr_len = (line1:length() + line2:length()) / 2
 
                     if dist_avg >= 0.5 * corr_len then
                         tile:SetBiome(room2.biome)
@@ -505,215 +433,96 @@ function Dungeon:TransitionBiomes()
     end
 end
 
--- Generate a rect to make up our boundaries
--- local edges = {corr.line1, delaunay.Edge(corr.line1.p2, corr.line2.p2),
--- corr.line2, delaunay.Edge(corr.line2.p2, corr.line1.p1)}
-
--- local function ff_boundary(x, y)
--- for _, e in ipairs(edges) do
--- local crossproduct = (y - e.p1.y) * (e.p2.x - e.p1.x) - (x - e.p1.x) * (e.p2.y - e.p1.y)
--- if crossproduct < -0.001 or crossproduct > 0.001 then
--- return false
--- end
-
--- local dotproduct = (x - e.p1.x) * (e.p2.x - e.p1.x) + (y - e.p1.y) * (e.p2.y - e.p1.y)
--- if dotproduct < 0 then
--- return false
--- end
-
--- if dotproduct > (e.p2.x - e.p1.x) ^ 2 + (e.p2.y - e.p1.y) ^ 2 then
--- return false
--- end
--- end
-
--- return true
--- end
-
--- local visited = {}
--- local function ff_callback(x, y)
--- if visited[x] == nil then
--- visited[x] = {}
--- end
-
--- visited[x][y] = true
-
--- local tile = self.grid:GetTile(x, y)
--- local pt = delaunay.Point(x, y)
--- local dist1 = delaunay.Edge(corr.line1.p1, pt)
--- local dist2 = delaunay.Edge(corr.line2.p1, pt)
--- local dist_avg = (dist1:length() + dist2:length()) / 2
--- local corr_len = (corr.line1:length() + corr.line2:length()) / 2
-
--- if dist_avg >= 0.5 * corr_len then
--- tile:SetBiome(room2.biome)
--- else
--- tile:SetBiome(room1.biome)
--- end
-
--- end
-
--- local function ff_visited(x, y)
--- return visited[x] and visited[x][y]
--- end
-
--- require("tools.floodfill")(self.width, self.height, center.x, center.y,
--- ff_boundary, ff_callback, true, false, ff_visited)
-
-
--- local function match_connections(sr, roomid)
---     local num_conn = 0
---     local connections = {}
---     local taken = {}
-
---     if sr.prefab.connections.nrof ~= self.mst_graph:adj(roomid):size() then
---         return false
---     end
-
---     for sr_theta in pairs(sr.prefab.connections) do
---         if type(sr_theta) == "number" and connections[sr_theta] == nil then
---             local matched = false
-
---             for _, conn in pairs(self.mst_graph:adj(roomid):enumerate()) do
---                 if not matched and taken[conn] == nil then
---                     local node, other, theta, dest
-
---                     if conn:from() == roomid then
---                         node = self.nodes[conn:from()]
---                         dest = conn:to()
---                         other = self.nodes[dest]
---                     else
---                         node = self.nodes[conn:to()]
---                         dest = conn:from()
---                         other = self.nodes[dest]
---                     end
-
---                     theta = math.atan2(node.y - other.y, other.x - node.x) + math.pi
-
---                     if math.abs(theta - sr_theta) <= math.pi / 4 then
---                         connections[sr_theta] = dest
---                         matched = true
---                         num_conn = num_conn + 1
---                         taken[conn] = true
---                     end
---                 end
---             end
---         end
---     end
-
---     if num_conn == sr.prefab.connections.nrof then
---         local sr_nodes = {}
-
---         for nr, conn in pairs(sr.prefab.connections) do
---             if type(nr) == "number" then
---                 table.insert(self.nodes, conn)
---                 self.nodes[#self.nodes].prefab = true
---                 table.insert(sr_nodes, #self.nodes)
---                 conn.x = conn.x + self.rooms[roomid].pos.x
---                 conn.y = conn.y + self.rooms[roomid].pos.y
---                 self.final_graph:addEdge(#self.nodes, connections[nr])
---             end
---         end
-
---         -- Connect all nodes in this SR to each other
---         if #sr_nodes >= 3 then
---             for i = 2, #sr_nodes do
---                 self.final_graph:addEdge(sr_nodes[i - 1], sr_nodes[i])
---             end
-
---             self.final_graph:addEdge(sr_nodes[#sr_nodes], sr_nodes[1])
---         end
-
---         self.nodes[roomid] = nil
---         return true
---     end
-
---     return false
--- end
-
--- for nr, prefab in pairs(rooms) do
---     local placed = false
---     for i = 1, #self.rooms do
---         if nr ~= "boss" or (nr == "boss" and self.rooms[i].end_node) then
---             if not placed and prefab.width <= self.rooms[i].width and prefab.height <= self.rooms[i].height then
---                 if match_connections(prefab, i) then
---                     self.rooms[i]:ReplaceWith(prefab)
---                     placed = true
---                 end
---             end
---         end
---     end
-
---     if not placed then
---         return false
---     end
--- end
-
-
 -- Creates a new, blank graph. It adds a node on that graph correlating with the global X, Y position
 -- of the closest points of each 2 connected rooms. This pair of coordinates is added to the new graph
 -- and will be used to determine where to remove walls on the 2 rooms to build the corridors.
 function Dungeon:ProcessCorridors()
-    local edge_list = self.mst_graph:edges()
-
-    for _, branch in pairs(edge_list:enumerate()) do
+    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
         local p1 = self.nodes[branch:from()]
         local p2 = self.nodes[branch:to()]
-
-        if p1 ~= nil and p2 ~= nil then
-            local edge = delaunay.Edge(p1, p2)
-            local room1 = nil
-            local room2 = nil
-
-            for _, room in ipairs(self.rooms) do
-                if room.prefab == false then
-                    if room:ContainsPoint(p1.x, p1.y) then
-                        edge.p1 = room:GetConnectionPoint(p1.x, p1.y, p2.x, p2.y)
-
-                        if room1 == nil then
-                            room1 = room
-                        else
-                            room2 = room
-                        end
-                    end
-                    if room:ContainsPoint(p2.x, p2.y) then
-                        edge.p2 = room:GetConnectionPoint(p1.x, p1.y, p2.x, p2.y)
-
-                        if room1 == nil then
-                            room1 = room
-                        else
-                            room2 = room
-                        end
-                    end
-                end
-            end
-
-            if edge:length() < self.max_corridor then
-                local template = table.getrandom(self.corridortemplates)
-                self.final_graph:addEdge(branch:from(), branch:to())
-            end
+        local room1 = self.rooms[p1.roomid]
+        local room2 = self.rooms[p2.roomid]
+        -- TODO: Replace with something more useful like biome-dependent sizes
+        local width = table.getrandom(self.corridortemplates).radius
+        local conn1 = room1:GetConnectionPoints(room2, width)
+        local conn2 = room2:GetConnectionPoints(room1, width)
+        
+        if conn1 == nil or conn2 == nil then
+            return false
         end
+
+        -- Pick the pair of walls that don't intersect
+        local edge1_1 = delaunay.Edge(conn1[1], conn2[1])
+        local edge1_2 = delaunay.Edge(conn1[1], conn2[2])
+        local edge2_1 = delaunay.Edge(conn1[2], conn2[1])
+        local edge2_2 = delaunay.Edge(conn1[2], conn2[2])
+        local chosen_edge1
+        local chosen_edge2
+        local intersects = 0
+
+        if edge1_1:intersects(edge1_2) then
+            intersects = intersects + 1
+        end
+
+        if edge1_1:intersects(edge2_1) then
+            intersects = intersects + 1
+        end
+
+        if edge1_1:intersects(edge2_2) then
+            intersects = intersects + 1
+        end
+
+        if intersects == 0 then
+            chosen_edge1 = edge1_1
+        else
+            chosen_edge1 = edge1_2
+        end
+
+        intersects = 0
+
+        if edge2_1:intersects(edge1_2) then
+            intersects = intersects + 1
+        end
+
+        if edge2_1:intersects(edge1_1) then
+            intersects = intersects + 1
+        end
+
+        if edge2_1:intersects(edge2_2) then
+            intersects = intersects + 1
+        end
+
+        if intersects == 0 then
+            chosen_edge2 = edge2_1
+        else
+            chosen_edge2 = edge2_2
+        end
+
+        local corr = Corridor:Create(self.grid, {chosen_edge1, chosen_edge2})
+        corr.room1 = room1
+        corr.room2 = room2
+        room1:AddCorridor(corr)
+        room2:AddCorridor(corr)
+        table.insert(self.corridors, corr)
+
+        self.final_graph:addEdge(branch:from(), branch:to())
+    end
+
+    return true
+end
+
+function Dungeon:OpenCorridors()
+    for _, room in pairs(self.rooms) do
+        room:OpenCorridors()
     end
 end
 
 -- Further populates the graph generated in the processing step, then fills in the corridors
 -- with walls and floors
 function Dungeon:GenerateCorridors()
-    for _, branch in pairs(self.final_graph:edges():enumerate()) do
-        local from_node = self.nodes[branch:from()]
-        local to_node = self.nodes[branch:to()]
-        local from_room = self.rooms[from_node.roomid]
-        local to_room = self.rooms[to_node.roomid]
-        local from_biome = from_room and from_room.biome or 1
-        local to_biome = to_room.biome and to_room.biome or 1
-
-        if not from_node.prefab and not to_node.prefab then
-            local edge = delaunay.Edge(from_node, to_node)
-            local corr = Corridor:Create(self.grid, edge, table.getrandom(self.corridortemplates))
-            corr.node1 = from_node
-            corr.node2 = to_node
-            corr.line1, corr.line2 = corr:Fill()
-
-            table.insert(self.corridors, corr)
+    for _, room in pairs(self.rooms) do
+        for _, corr in pairs(room.corridors) do
+            corr:AddWalls(corr.grid, room.biome)
         end
     end
 end
@@ -814,7 +623,7 @@ function Dungeon:VerifyPaths()
     local dest_node
 
     local as_heuristic = function(n)
-        return  math.abs(dest_node.x - n.x) + math.abs(dest_node.y - n.y)
+        return math.abs(dest_node.x - n.x) + math.abs(dest_node.y - n.y)
     end
 
     local as_goal = function(n)
@@ -846,7 +655,7 @@ end
 function Dungeon:AddBoss()
     for _, room in ipairs(self.rooms) do
         if room.end_node == true then
-            local center = Room.GetCenter(room)
+            local center = room:GetCenter()
             local boss = false
             for x = -2, 2 do
                 for y = -2, 2 do
@@ -862,8 +671,6 @@ function Dungeon:AddBoss()
 end
 
 function Dungeon:FillFloors()
-    local start_point = Room.GetCenter(self.start_room)
-
     local function boundary(x, y)
         if self.grid:GetTile(x, y).wall or self.grid:GetTile(x, y).prefab then
             return true
@@ -881,8 +688,13 @@ function Dungeon:FillFloors()
         return self.grid:GetTile(x, y).floor
     end
 
-    require("tools.floodfill")(self.width, self.height, start_point.x, start_point.y,
-        boundary, callback, true, true, node_visited)
+    for _, room in pairs(self.rooms) do
+        if not room.prefab then
+            local center = room:GetCenter()
+            require("tools.floodfill")(self.width, self.height, center.x, center.y,
+            boundary, callback, true, true, node_visited)
+        end
+    end
 
 end
 
