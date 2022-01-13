@@ -1,8 +1,9 @@
 arch map
 name Stonehaven
 msg
-Created:  2004-06-09 Daimonin Map Editor
-Modified: 2016-05-29 joel
+Creator: Daimonin Map Editor
+Date:    6/9/2004
+Modified: 2019-05-22 Joeshmo
 endmsg
 width 24
 height 24
@@ -138,19 +139,22 @@ end
 arch plant_flower5
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 y 20
 end
-arch grassd_m10
+arch pathway_edge14
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 y 21
 end
-arch floor_grit2
+arch pathway_edge3
+y 21
+end
+arch floor_grit1
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 y 22
 end
 arch grassd_4
@@ -162,7 +166,15 @@ end
 arch wall_stone_1
 x 1
 end
+arch bridge_wood_NS.101
+x 1
+y 1
+end
 arch shop_floor
+msg
+Welcome to the
+endmsg
+name Stonehaven Merchandise
 x 1
 y 1
 end
@@ -174,11 +186,24 @@ arch light1
 x 1
 y 1
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 1
 y 2
 end
 arch shop_floor
+msg
+Welcome to the
+endmsg
+name Stonehaven Merchandise
+x 1
+y 2
+end
+arch bridge_wood_NS.101
+x 1
+y 3
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 3
 end
@@ -188,7 +213,12 @@ unpaid 1
 x 1
 y 3
 end
+arch bridge_wood_NS.101
+x 1
+y 4
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 4
 end
@@ -198,7 +228,12 @@ unpaid 1
 x 1
 y 4
 end
+arch bridge_wood_NS.101
+x 1
+y 5
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 5
 end
@@ -208,11 +243,16 @@ unpaid 1
 x 1
 y 5
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 1
 y 6
 end
-arch mstar
+arch shop_floor
+name Stonehaven Merchandise
+x 1
+y 6
+end
+arch hammer_war
 identified 1
 unpaid 1
 x 1
@@ -223,7 +263,12 @@ direction 7
 x 1
 y 6
 end
+arch bridge_wood_NS.101
+x 1
+y 7
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 7
 end
@@ -238,7 +283,12 @@ direction 7
 x 1
 y 7
 end
+arch bridge_wood_NS.101
+x 1
+y 8
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 8
 end
@@ -248,7 +298,12 @@ unpaid 1
 x 1
 y 8
 end
+arch bridge_wood_NS.101
+x 1
+y 9
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 9
 end
@@ -258,7 +313,12 @@ unpaid 1
 x 1
 y 9
 end
+arch bridge_wood_NS.101
+x 1
+y 10
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 10
 end
@@ -273,7 +333,12 @@ direction 7
 x 1
 y 10
 end
+arch bridge_wood_NS.101
+x 1
+y 11
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 11
 end
@@ -282,31 +347,46 @@ direction 7
 x 1
 y 11
 end
+arch bridge_wood_NS.101
+x 1
+y 12
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 12
 end
 arch t_hammer
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 10
+unpaid 1
 x 1
 y 12
 end
+arch bridge_wood_NS.101
+x 1
+y 13
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 13
 end
 arch t_axe
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 10
+unpaid 1
 x 1
 y 13
 end
+arch bridge_wood_NS.101
+x 1
+y 14
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 14
 end
@@ -316,7 +396,12 @@ unpaid 1
 x 1
 y 14
 end
+arch bridge_wood_NS.101
+x 1
+y 15
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 15
 end
@@ -331,7 +416,12 @@ direction 7
 x 1
 y 15
 end
+arch bridge_wood_NS.101
+x 1
+y 16
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 1
 y 16
 end
@@ -346,11 +436,16 @@ direction 7
 x 1
 y 16
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 1
 y 17
 end
-arch floor_ostone15
+arch shop_floor
+name Stonehaven Merchandise
+x 1
+y 17
+end
+arch bridge_wood_NS.101
 x 1
 y 18
 end
@@ -362,23 +457,23 @@ arch grassd_7
 x 1
 y 19
 end
-arch floor_grit2
+arch grassd_3
 x 1
 y 20
 end
-arch grassd_m10
-x 1
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 21
 end
-arch floor_grit2
+arch pathway_edge5
+x 1
+y 21
+end
+arch floor_grit1
 x 1
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 x 1
 y 22
 end
@@ -392,25 +487,36 @@ end
 arch wall_stone_1
 x 2
 end
-arch shop_floor
-x 2
-y 1
-end
-arch potion_generic
-layer 4
-value 99
-level 15
-sp 3
-identified 1
-unpaid 1
+arch bridge_wood_NS.101
 x 2
 y 1
 end
 arch shop_floor
+msg
+Welcome to the
+endmsg
+name Stonehaven Merchandise
+x 2
+y 1
+end
+arch bridge_wood_NS.101
 x 2
 y 2
 end
 arch shop_floor
+msg
+Welcome to the
+endmsg
+name Stonehaven Merchandise
+x 2
+y 2
+end
+arch bridge_wood_NS.101
+x 2
+y 3
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 3
 end
@@ -420,11 +526,12 @@ unpaid 1
 x 2
 y 3
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 2
 y 4
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 4
 end
@@ -434,7 +541,12 @@ unpaid 1
 x 2
 y 4
 end
+arch bridge_wood_NS.101
+x 2
+y 5
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 5
 end
@@ -444,7 +556,12 @@ unpaid 1
 x 2
 y 5
 end
+arch bridge_wood_NS.101
+x 2
+y 6
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 6
 end
@@ -454,11 +571,12 @@ unpaid 1
 x 2
 y 6
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 2
 y 7
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 7
 end
@@ -468,7 +586,12 @@ unpaid 1
 x 2
 y 7
 end
+arch bridge_wood_NS.101
+x 2
+y 8
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 8
 end
@@ -478,7 +601,12 @@ unpaid 1
 x 2
 y 8
 end
+arch bridge_wood_NS.101
+x 2
+y 9
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 9
 end
@@ -488,11 +616,12 @@ unpaid 1
 x 2
 y 9
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 2
 y 10
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 10
 end
@@ -502,83 +631,110 @@ unpaid 1
 x 2
 y 10
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 2
 y 11
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 2
+y 11
+end
+arch bridge_wood_NS.101
+x 2
+y 12
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 12
 end
 arch t_dagger
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 10
+unpaid 1
 x 2
 y 12
 end
-arch light1
+arch bridge_wood_NS.101
 x 2
 y 13
 end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 13
 end
 arch t_star
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 10
+unpaid 1
 x 2
 y 13
 end
+arch bridge_wood_NS.101
+x 2
+y 14
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 14
 end
 arch arrow
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 25
+unpaid 1
 x 2
 y 14
 end
+arch bridge_wood_NS.101
+x 2
+y 15
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 15
 end
 arch bolt
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 25
+unpaid 1
 x 2
 y 15
 end
-arch light1
+arch bridge_wood_NS.101
 x 2
 y 16
 end
 arch shop_floor
+name Stonehaven Merchandise
 x 2
 y 16
 end
 arch sstone
 layer 4
-unpaid 1
+nrof 500
 identified 1
-nrof 25
+unpaid 1
 x 2
 y 16
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 2
 y 17
 end
-arch floor_ostone15
+arch shop_floor
+name Stonehaven Merchandise
+x 2
+y 17
+end
+arch bridge_wood_NS.101
 x 2
 y 18
 end
@@ -590,31 +746,35 @@ arch grassd_2
 x 2
 y 19
 end
-arch floor_grit2
+arch grassd_2
 x 2
 y 20
 end
-arch grassd_m10
-x 2
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 21
 end
-arch floor_grit2
+arch pathway_edge9
+x 2
+y 21
+end
+arch floor_grit1
 x 2
 y 22
 end
-arch grassd_m7
+arch pathway_edge1
 x 2
 y 22
 end
-arch grassd_4
+arch floor_grit1
 x 2
 y 23
 end
 arch plant17
+x 2
+y 23
+end
+arch pathway_edge12
 x 2
 y 23
 end
@@ -624,19 +784,40 @@ end
 arch wall_stone_1
 x 3
 end
-arch shop_floor
-x 3
-y 1
-end
-arch light1
+arch bridge_wood_NS.101
 x 3
 y 1
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 3
+y 1
+end
+arch potion_generic
+layer 4
+unpaid 1
+identified 1
+value 20
+level 15
+sp 3
+x 3
+y 1
+end
+arch bridge_wood_NS.101
 x 3
 y 2
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 3
+y 2
+end
+arch bridge_wood_NS.101
+x 3
+y 3
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 3
 end
@@ -646,11 +827,12 @@ unpaid 1
 x 3
 y 3
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 4
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 4
 end
@@ -660,7 +842,12 @@ unpaid 1
 x 3
 y 4
 end
+arch bridge_wood_NS.101
+x 3
+y 5
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 5
 end
@@ -670,7 +857,12 @@ unpaid 1
 x 3
 y 5
 end
+arch bridge_wood_NS.101
+x 3
+y 6
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 6
 end
@@ -680,11 +872,12 @@ unpaid 1
 x 3
 y 6
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 7
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 7
 end
@@ -694,7 +887,12 @@ unpaid 1
 x 3
 y 7
 end
+arch bridge_wood_NS.101
+x 3
+y 8
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 8
 end
@@ -704,7 +902,12 @@ unpaid 1
 x 3
 y 8
 end
+arch bridge_wood_NS.101
+x 3
+y 9
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 9
 end
@@ -714,11 +917,12 @@ unpaid 1
 x 3
 y 9
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 10
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 10
 end
@@ -728,11 +932,21 @@ unpaid 1
 x 3
 y 10
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 11
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 3
+y 11
+end
+arch bridge_wood_NS.101
+x 3
+y 12
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 12
 end
@@ -742,11 +956,12 @@ unpaid 1
 x 3
 y 12
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 13
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 13
 end
@@ -756,7 +971,12 @@ unpaid 1
 x 3
 y 13
 end
+arch bridge_wood_NS.101
+x 3
+y 14
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 14
 end
@@ -766,7 +986,12 @@ unpaid 1
 x 3
 y 14
 end
+arch bridge_wood_NS.101
+x 3
+y 15
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 15
 end
@@ -776,11 +1001,12 @@ unpaid 1
 x 3
 y 15
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 16
 end
-arch light1
+arch shop_floor
+name Stonehaven Merchandise
 x 3
 y 16
 end
@@ -792,11 +1018,16 @@ nrof 5
 x 3
 y 16
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 3
 y 17
 end
-arch floor_ostone15
+arch shop_floor
+name Stonehaven Merchandise
+x 3
+y 17
+end
+arch bridge_wood_NS.101
 x 3
 y 18
 end
@@ -812,27 +1043,27 @@ arch plant17
 x 3
 y 19
 end
-arch floor_grit2
+arch grassd_3
 x 3
 y 20
 end
-arch grassd_m10
-x 3
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 21
 end
-arch floor_grit2
+arch pathway_edge5
+x 3
+y 21
+end
+arch floor_grit1
 x 3
 y 22
 end
-arch grassd_m7
+arch floor_grit1
 x 3
-y 22
+y 23
 end
-arch grassd_8
+arch pathway_edge10
 x 3
 y 23
 end
@@ -842,19 +1073,30 @@ end
 arch wall_stone_1
 x 4
 end
-arch shop_floor
-x 4
-y 1
-end
-arch light1
+arch bridge_wood_NS.101
 x 4
 y 1
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 4
+y 1
+end
+arch bridge_wood_NS.101
 x 4
 y 2
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 4
+y 2
+end
+arch bridge_wood_NS.101
+x 4
+y 3
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 3
 end
@@ -864,7 +1106,12 @@ unpaid 1
 x 4
 y 3
 end
+arch bridge_wood_NS.101
+x 4
+y 4
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 4
 end
@@ -874,7 +1121,12 @@ unpaid 1
 x 4
 y 4
 end
+arch bridge_wood_NS.101
+x 4
+y 5
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 5
 end
@@ -884,7 +1136,12 @@ unpaid 1
 x 4
 y 5
 end
+arch bridge_wood_NS.101
+x 4
+y 6
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 6
 end
@@ -894,7 +1151,12 @@ unpaid 1
 x 4
 y 6
 end
+arch bridge_wood_NS.101
+x 4
+y 7
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 7
 end
@@ -904,7 +1166,12 @@ unpaid 1
 x 4
 y 7
 end
+arch bridge_wood_NS.101
+x 4
+y 8
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 8
 end
@@ -914,7 +1181,12 @@ unpaid 1
 x 4
 y 8
 end
+arch bridge_wood_NS.101
+x 4
+y 9
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 9
 end
@@ -924,7 +1196,12 @@ unpaid 1
 x 4
 y 9
 end
+arch bridge_wood_NS.101
+x 4
+y 10
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 10
 end
@@ -934,11 +1211,21 @@ unpaid 1
 x 4
 y 10
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 4
 y 11
 end
 arch shop_floor
+name Stonehaven Merchandise
+x 4
+y 11
+end
+arch bridge_wood_NS.101
+x 4
+y 12
+end
+arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 12
 end
@@ -948,7 +1235,12 @@ unpaid 1
 x 4
 y 12
 end
+arch bridge_wood_NS.101
+x 4
+y 13
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 13
 end
@@ -958,7 +1250,12 @@ unpaid 1
 x 4
 y 13
 end
+arch bridge_wood_NS.101
+x 4
+y 14
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 14
 end
@@ -968,7 +1265,12 @@ unpaid 1
 x 4
 y 14
 end
+arch bridge_wood_NS.101
+x 4
+y 15
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 15
 end
@@ -978,7 +1280,12 @@ unpaid 1
 x 4
 y 15
 end
+arch bridge_wood_NS.101
+x 4
+y 16
+end
 arch shop_floor
+name Stonehaven Merchandise
 x 4
 y 16
 end
@@ -988,11 +1295,16 @@ unpaid 1
 x 4
 y 16
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 4
 y 17
 end
-arch floor_ostone15
+arch shop_floor
+name Stonehaven Merchandise
+x 4
+y 17
+end
+arch bridge_wood_NS.101
 x 4
 y 18
 end
@@ -1004,27 +1316,35 @@ arch grassd_3
 x 4
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 4
 y 20
 end
-arch grassd_m10
+arch pathway_edge13
 x 4
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 4
 y 21
 end
-arch floor_grit2
+arch pathway_edge2
+x 4
+y 21
+end
+arch floor_grit1
 x 4
 y 22
 end
-arch grassd_m7
+arch pathway_edge
 x 4
 y 22
 end
-arch grassd_7
+arch floor_grit1
+x 4
+y 23
+end
+arch pathway_edge15
 x 4
 y 23
 end
@@ -1034,7 +1354,7 @@ end
 arch wall_stone_1
 x 5
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 1
 end
@@ -1042,7 +1362,7 @@ arch wall_stone_3
 x 5
 y 1
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 2
 end
@@ -1050,7 +1370,7 @@ arch grate1_3
 x 5
 y 2
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 3
 end
@@ -1058,7 +1378,7 @@ arch grate1_3
 x 5
 y 3
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 4
 end
@@ -1066,7 +1386,7 @@ arch grate1_3
 x 5
 y 4
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 5
 end
@@ -1074,7 +1394,7 @@ arch grate1_3
 x 5
 y 5
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 6
 end
@@ -1082,7 +1402,7 @@ arch grate1_3
 x 5
 y 6
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 7
 end
@@ -1090,7 +1410,7 @@ arch grate1_3
 x 5
 y 7
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 8
 end
@@ -1098,7 +1418,7 @@ arch grate1_3
 x 5
 y 8
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 9
 end
@@ -1106,7 +1426,7 @@ arch grate1_3
 x 5
 y 9
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 10
 end
@@ -1114,7 +1434,7 @@ arch grate1_3
 x 5
 y 10
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 11
 end
@@ -1122,7 +1442,7 @@ arch grate1_3
 x 5
 y 11
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 12
 end
@@ -1130,7 +1450,7 @@ arch grate1_3
 x 5
 y 12
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 13
 end
@@ -1138,7 +1458,7 @@ arch grate1_3
 x 5
 y 13
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 14
 end
@@ -1146,7 +1466,7 @@ arch grate1_3
 x 5
 y 14
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 15
 end
@@ -1154,7 +1474,7 @@ arch grate1_3
 x 5
 y 15
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 16
 end
@@ -1162,7 +1482,7 @@ arch grate1_3
 x 5
 y 16
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 17
 end
@@ -1170,7 +1490,7 @@ arch grate1_3
 x 5
 y 17
 end
-arch floor_ostone15
+arch bridge_wood_NS.101
 x 5
 y 18
 end
@@ -1187,23 +1507,27 @@ no_pass 0
 x 5
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 5
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 5
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 5
 y 21
 end
-arch floor_grit2
+arch pathway_edge
+x 5
+y 21
+end
+arch floor_grit1
 x 5
 y 22
 end
-arch grassd_m7
+arch pathway_edge15
 x 5
 y 22
 end
@@ -1310,6 +1634,7 @@ end
 arch floor_wood2_l2
 no_spells 1
 no_prayers 1
+no_pass 1
 x 6
 y 14
 end
@@ -1329,11 +1654,11 @@ y 15
 arch smith
 name Lathair
 type 83
-animatioevel 30
+animation weapon_smith
+level 30
 direction 3
 face weapon_smith.141
 arch event_obj
-name Lua
 subtype 13
 race lathair.lua
 end
@@ -1367,23 +1692,23 @@ arch grassd_2
 x 6
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 6
 y 20
 end
-arch grassd_m10
+arch pathway_edge9
 x 6
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 6
 y 21
 end
-arch floor_grit2
+arch pathway_edge10
 x 6
-y 22
+y 21
 end
-arch grassd_m7
+arch grassd_2
 x 6
 y 22
 end
@@ -1416,10 +1741,6 @@ end
 arch floor_wood2_l2
 no_spells 1
 no_prayers 1
-x 7
-y 3
-end
-arch light4
 x 7
 y 3
 end
@@ -1495,10 +1816,6 @@ no_prayers 1
 x 7
 y 15
 end
-arch light4
-x 7
-y 15
-end
 arch floor_wood2_l2
 no_spells 1
 no_prayers 1
@@ -1525,23 +1842,27 @@ arch grassd_7
 x 7
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 7
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 7
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 7
 y 21
 end
-arch floor_grit2
+arch pathway_edge1
+x 7
+y 21
+end
+arch floor_grit1
 x 7
 y 22
 end
-arch grassd_m7
+arch pathway_edge12
 x 7
 y 22
 end
@@ -1708,29 +2029,29 @@ arch spawn_point
 x 8
 y 19
 arch guard
-name Stonehaven Castle Guard
-type 83
-level 25
+name Johannes
 direction 4
+level 25
+type 83
 end
 end
-arch floor_grit2
+arch floor_grit1
 x 8
 y 20
 end
-arch grassd_m10
+arch pathway_edge9
 x 8
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 8
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 8
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 x 8
 y 22
 end
@@ -1745,6 +2066,10 @@ arch plant17
 x 9
 end
 arch grassd_6
+x 9
+y 1
+end
+arch plant8
 x 9
 y 1
 end
@@ -1770,7 +2095,7 @@ arch grassd_6
 x 9
 y 4
 end
-arch grassd_1
+arch grassd_6
 x 9
 y 5
 end
@@ -1782,7 +2107,7 @@ arch grassd_2
 x 9
 y 7
 end
-arch grassd_6
+arch floor_grit1
 x 9
 y 8
 end
@@ -1791,16 +2116,24 @@ direction 7
 x 9
 y 8
 end
-arch grassd_8
+arch pathway_edge13
+x 9
+y 8
+end
+arch floor_grit1
 x 9
 y 9
 end
-arch grassd_6
+arch floor_grit1
 x 9
 y 10
 end
 arch lantern2_magic.131
 direction 7
+x 9
+y 10
+end
+arch pathway_edge12
 x 9
 y 10
 end
@@ -1820,7 +2153,6 @@ random_move 1
 item_race 0
 item_level 5
 arch event_obj
-name Lua
 subtype 13
 race scripts/taleus.lua
 end
@@ -1867,19 +2199,35 @@ arch grassd_3
 x 9
 y 15
 end
+arch plant8
+x 9
+y 15
+end
 arch grassd_8
 x 9
 y 16
 end
-arch grassd_6
+arch floor_grit1
 x 9
 y 17
 end
-arch grassd_5
+arch pathway_edge13
+x 9
+y 17
+end
+arch floor_grit1
 x 9
 y 18
 end
-arch grassd_7
+arch pathway_edge12
+x 9
+y 18
+end
+arch floor_grit1
+x 9
+y 19
+end
+arch pathway_edge13
 x 9
 y 19
 end
@@ -1888,27 +2236,31 @@ direction 3
 x 9
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 9
 y 20
 end
-arch grassd_m10
+arch pathway_edge2
 x 9
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 9
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 9
 y 22
 end
-arch grassd_m7
+arch pathway_edge1
 x 9
 y 22
 end
-arch grassd_2
+arch floor_grit1
+x 9
+y 23
+end
+arch pathway_edge12
 x 9
 y 23
 end
@@ -1921,470 +2273,454 @@ direction 3
 x 9
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 end
-arch grassd_m9
+arch pathway_edge11
 x 10
 end
-arch floor_grit2
-x 10
-y 1
-end
-arch grassd_m9
+arch floor_grit1
 x 10
 y 1
 end
-arch floor_grit2
+arch pathway_edge7
+x 10
+y 1
+end
+arch floor_grit1
 x 10
 y 2
 end
-arch grassd_m9
+arch pathway_edge11
 x 10
 y 2
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 3
 end
-arch grassd_m9
+arch pathway_edge7
 x 10
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 4
 end
-arch grassd_m9
+arch pathway_edge7
 x 10
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 5
 end
-arch grassd_m9
+arch pathway_edge11
 x 10
 y 5
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 6
 end
-arch grassd_m9
+arch pathway_edge7
 x 10
 y 6
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 7
 end
-arch grassd_m9
+arch pathway_edge11
 x 10
 y 7
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 8
 end
-arch grassd_m9
+arch pathway_edge2
 x 10
 y 8
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 9
 end
-arch grassd_m9
-x 10
-y 9
-end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 10
 end
-arch grassd_m9
+arch pathway_edge1
 x 10
 y 10
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 11
 end
-arch grassd_m9
+arch pathway_edge7
 x 10
 y 11
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 12
 end
-arch grassd_m9
+arch pathway_edge11
 x 10
 y 12
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 13
 end
-arch grassd_m9
+arch pathway_edge12
 x 10
 y 13
 end
-arch floor_grit2
+arch grassd_2
 x 10
 y 14
 end
-arch grassd_m9
-x 10
-y 14
-end
-arch floor_grit2
+arch grassd_2
 x 10
 y 15
 end
-arch grassd_m9
-x 10
-y 15
-end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 16
 end
-arch grassd_m9
+arch pathway_edge13
 x 10
 y 16
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 17
 end
-arch grassd_m9
+arch pathway_edge2
 x 10
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 18
 end
-arch grassd_m9
-x 10
-y 18
-end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 19
 end
-arch grassd_m9
+arch pathway_edge2
 x 10
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 20
 end
-arch grassd_m13
-x 10
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 22
 end
-arch grassd_m14
-x 10
-y 22
-end
-arch floor_grit2
+arch floor_grit1
 x 10
 y 23
 end
-arch grassd_m9
+arch pathway_edge1
 x 10
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 1
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 2
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 5
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 6
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 7
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 8
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 9
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 10
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 11
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 12
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 13
 end
-arch floor_grit2
+arch pathway_edge1
+x 11
+y 13
+end
+arch floor_grit1
 x 11
 y 14
 end
-arch floor_grit2
+arch pathway_edge11
+x 11
+y 14
+end
+arch floor_grit1
 x 11
 y 15
 end
-arch floor_grit2
+arch pathway_edge7
+x 11
+y 15
+end
+arch floor_grit1
 x 11
 y 16
 end
-arch floor_grit2
+arch pathway_edge2
+x 11
+y 16
+end
+arch floor_grit1
 x 11
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 18
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 22
 end
-arch floor_grit2
+arch floor_grit1
 x 11
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 end
-arch floor_grit2
-x 12
-y 1
-end
-arch grassd_m8
+arch floor_grit1
 x 12
 y 1
 end
-arch floor_grit2
+arch pathway_edge4
+x 12
+y 1
+end
+arch floor_grit1
 x 12
 y 2
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 2
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 3
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 4
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 5
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 5
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 6
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 6
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 7
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 7
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 8
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 8
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 9
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 9
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 10
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 10
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 11
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 11
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 12
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 12
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 13
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 13
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 14
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 14
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 15
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 15
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 16
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 16
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 17
 end
-arch grassd_m8
+arch pathway_edge8
 x 12
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 18
 end
-arch grassd_m8
+arch pathway_edge4
 x 12
 y 18
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 19
 end
-arch grassd_m8
+arch pathway_edge3
 x 12
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 20
 end
-arch grassd_m12
-x 12
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 22
 end
-arch grassd_m11
-x 12
-y 22
-end
-arch floor_grit2
+arch floor_grit1
 x 12
 y 23
 end
-arch grassd_m8
+arch pathway_edge
 x 12
 y 23
 end
@@ -2543,7 +2879,11 @@ arch wall_stone_3
 x 13
 y 18
 end
-arch grassd_8
+arch floor_grit1
+x 13
+y 19
+end
+arch pathway_edge14
 x 13
 y 19
 end
@@ -2552,32 +2892,36 @@ direction 7
 x 13
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 13
 y 20
 end
-arch grassd_m10
+arch pathway_edge3
 x 13
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 13
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 13
 y 22
 end
-arch grassd_m7
+arch pathway_edge
 x 13
 y 22
 end
-arch grassd_4
+arch floor_grit1
 x 13
 y 23
 end
 arch lantern_magic.131
 direction 7
+x 13
+y 23
+end
+arch pathway_edge15
 x 13
 y 23
 end
@@ -2737,33 +3081,37 @@ arch spawn_point
 x 14
 y 19
 arch guard
-name Stonehaven Castle Guard
-type 83
-level 25
+name Petrus
 direction 6
+level 25
+type 83
 end
 end
-arch floor_grit2
+arch floor_grit1
 x 14
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 14
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 14
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 14
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 x 14
 y 22
 end
 arch grassd_7
+x 14
+y 23
+end
+arch plant8
 x 14
 y 23
 end
@@ -2825,11 +3173,12 @@ arch spawn_point
 x 15
 y 7
 arch priest_green
-type 83
+name Beverly
 level 17
 random_move 1
 item_race 3
 item_level 3
+type 83
 end
 end
 arch floor_wood2_l2
@@ -2884,9 +3233,10 @@ arch spawn_point
 x 15
 y 14
 arch barmaid
-type 83
-level 8
+name Rosalind
 direction 4
+level 8
+type 83
 end
 end
 arch floor_wood2_l2
@@ -2935,23 +3285,23 @@ arch grassd_8
 x 15
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 15
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 15
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 15
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 15
 y 22
 end
-arch grassd_m7
+arch pathway_edge6
 x 15
 y 22
 end
@@ -3053,7 +3403,6 @@ random_move 1
 item_race 9
 item_level 1
 arch event_obj
-name Lua
 subtype 13
 race /scripts/tavern.lua
 end
@@ -3068,10 +3417,6 @@ x 16
 y 13
 end
 arch floor_wood2_l2
-x 16
-y 14
-end
-arch light9
 x 16
 y 14
 end
@@ -3112,23 +3457,23 @@ arch tree30
 x 16
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 16
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 16
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 16
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 16
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 x 16
 y 22
 end
@@ -3249,11 +3594,12 @@ arch spawn_point
 x 17
 y 15
 arch ranger
-type 83
+name Ernest
 level 15
 random_move 1
 item_race 7
 item_level 7
+type 83
 end
 end
 arch floor_wood2_l2
@@ -3272,7 +3618,7 @@ arch wall_stone_1
 x 17
 y 18
 end
-arch grassd_6
+arch floor_grit1
 x 17
 y 19
 end
@@ -3280,23 +3626,31 @@ arch lantern2_magic.131
 x 17
 y 19
 end
-arch floor_grit2
+arch pathway_edge13
+x 17
+y 19
+end
+arch floor_grit1
 x 17
 y 20
 end
-arch grassd_m10
+arch pathway_edge2
 x 17
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 17
 y 21
 end
-arch floor_grit2
+arch pathway_edge
+x 17
+y 21
+end
+arch floor_grit1
 x 17
 y 22
 end
-arch grassd_m7
+arch pathway_edge15
 x 17
 y 22
 end
@@ -3423,8 +3777,9 @@ arch spawn_point
 x 18
 y 14
 arch patron
-type 83
+name Heston
 level 6
+type 83
 end
 end
 arch floor_wood2_l2
@@ -3460,47 +3815,32 @@ arch magic_mouth
 msg
 Welcome to the Stonehaven Hotel!
 endmsg
-direction 8
-x 18
-y 18
-end
-arch magic_mouth
-msg
-Welcome to the Stonehaven Hotel!
-endmsg
-direction 2
-x 18
-y 18
-end
-arch magic_mouth
-msg
-Welcome to the Stonehaven Hotel!
-endmsg
+splitting 1
 direction 1
 x 18
 y 18
 end
-arch grassd_4
+arch floor_grit1
 x 18
 y 19
 end
-arch floor_grit2
+arch pathway_edge5
+x 18
+y 19
+end
+arch floor_grit1
 x 18
 y 20
 end
-arch grassd_m10
-x 18
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 18
 y 21
 end
-arch floor_grit2
+arch pathway_edge6
 x 18
-y 22
+y 21
 end
-arch grassd_m7
+arch grassd_2
 x 18
 y 22
 end
@@ -3536,10 +3876,6 @@ x 19
 y 3
 end
 arch floor_wood2_l2
-x 19
-y 4
-end
-arch light2
 x 19
 y 4
 end
@@ -3657,7 +3993,11 @@ arch wall_stone_1
 x 19
 y 18
 end
-arch grassd_2
+arch floor_grit1
+x 19
+y 19
+end
+arch pathway_edge14
 x 19
 y 19
 end
@@ -3665,23 +4005,27 @@ arch lantern2_magic.131
 x 19
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 19
 y 20
 end
-arch grassd_m10
+arch pathway_edge3
 x 19
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 19
 y 21
 end
-arch floor_grit2
+arch pathway_edge1
+x 19
+y 21
+end
+arch floor_grit1
 x 19
 y 22
 end
-arch grassd_m7
+arch pathway_edge12
 x 19
 y 22
 end
@@ -3698,11 +4042,12 @@ end
 arch spawn_point
 x 20
 arch peasant
-type 83
+name Half-Pint
 level 13
 random_move 1
 item_race 2
 item_level 2
+type 83
 end
 end
 arch floor_wood2_l2
@@ -3797,10 +4142,6 @@ arch floor_wood2_l2
 x 20
 y 14
 end
-arch light9
-x 20
-y 14
-end
 arch floor_wood2_l2
 x 20
 y 15
@@ -3834,23 +4175,23 @@ arch plant_flower5
 x 20
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 20
 y 20
 end
-arch grassd_m10
+arch pathway_edge9
 x 20
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 20
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 20
 y 22
 end
-arch grassd_m7
+arch pathway_edge6
 x 20
 y 22
 end
@@ -3882,10 +4223,6 @@ x 21
 y 3
 end
 arch floor_wood2_l2
-x 21
-y 4
-end
-arch light2
 x 21
 y 4
 end
@@ -4003,23 +4340,23 @@ no_pass 0
 x 21
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 21
 y 20
 end
-arch grassd_m10
+arch pathway_edge9
 x 21
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 21
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 21
 y 22
 end
-arch grassd_m7
+arch pathway_edge10
 x 21
 y 22
 end
@@ -4160,10 +4497,10 @@ arch spawn_point
 x 22
 y 16
 arch peasant
-type 83
+name Carthson
 level 6
+type 83
 arch event_obj
-name Lua
 subtype 13
 race scripts/lost_booze.lua
 end
@@ -4193,27 +4530,31 @@ arch plant17
 x 22
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 22
 y 20
 end
-arch grassd_m10
+arch pathway_edge5
 x 22
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 22
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 22
 y 22
 end
-arch grassd_m7
+arch pathway_edge1
 x 22
 y 22
 end
-arch grassd_5
+arch floor_grit1
+x 22
+y 23
+end
+arch pathway_edge12
 x 22
 y 23
 end
@@ -4306,10 +4647,6 @@ arch floor_wood2_l2
 x 23
 y 14
 end
-arch light9
-x 23
-y 14
-end
 arch chair1_111
 x 23
 y 14
@@ -4347,31 +4684,35 @@ arch grassd_2
 x 23
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 23
 y 20
 end
-arch grassd_m10
+arch pathway_edge9
 x 23
 y 20
 end
-arch floor_grit2
+arch floor_grit1
 x 23
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 23
 y 22
 end
-arch grassd_m7
+arch pathway_edge
 x 23
 y 22
 end
-arch grassd_7
+arch floor_grit1
 x 23
 y 23
 end
 arch plant_flower7
+x 23
+y 23
+end
+arch pathway_edge15
 x 23
 y 23
 end
