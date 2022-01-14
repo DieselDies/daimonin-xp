@@ -508,7 +508,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
 
         /* Check that where has enough space for what. */
         /* TODO: If nrof > 1 perhaps split what to fit? */
-        else if (where->weight_limit < where->carrying + weight)
+        if (where->weight_limit < where->carrying + weight)
         {
             if (pl)
             {
