@@ -29,6 +29,7 @@
 
 static struct method_decl Game_methods[] =
 {
+    {"CreateObject",     Game_CreateObject},
     {"EnumerateCoins",   Game_EnumerateCoins},
     {"FindPlayer",       Game_FindPlayer},
     {"GetSkillNr",       Game_GetSkillNr},
@@ -772,6 +773,49 @@ static int Game_LoadObject(lua_State *L)
         return luaL_error(L, "game:LoadObject(): Could not create object!");
 
     return push_object(L, &GameObject, ob);
+}
+
+/*****************************************************************************/
+/* Name   : Game_CreateObject                                                */
+/* Lua    : game:CreateObject(archname, identified, number, value)           */
+/* Info   : Creates an object from archname.                                 */
+/*          identified is either game.IDENTIFIED or game.UNIDENTIFIED        */
+/*          number is the number of objects to create in a stack             */
+/*          If value is >= 0 it will be used as the new object's value,      */
+/*          otherwise the value will be taken from the arch.                 */
+/*****************************************************************************/
+static int Game_CreateObject(lua_State *L)
+{
+    object_t *myob;
+    int         value = -1, id = 0, nrof = 1;
+    char *archname;
+    lua_object *self;
+
+    get_lua_args(L, "Gs|iii", &self, &archname, &id, &nrof, &value);
+
+    myob = hooks->arch_to_object(hooks->find_archetype(archname));
+
+    if (!myob)
+    {
+        return luaL_error(L, "game:CreateObject(): Can't find archetype '%s'", STRING_SAFE(archname));
+    }
+
+    if (value != -1) /* -1 means, we use original value */
+    {
+        myob->value = value;
+    }
+
+    if (id)
+    {
+        THING_IDENTIFY(myob);
+    }
+
+    if (nrof > 1)
+    {
+        myob->nrof = nrof;
+    }
+
+    return push_object(L, &GameObject, myob);
 }
 
 /*****************************************************************************/
