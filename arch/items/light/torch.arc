@@ -28,4 +28,5 @@ subtype 2
 material 144
 weight 425
 nrof 1
+identified 1
 end
