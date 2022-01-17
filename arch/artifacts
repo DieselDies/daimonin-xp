@@ -422,8 +422,9 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_silver_s.101
-item_quality 100
-item_condition 100
+item_quality 4
+item_condition 4
+material_real 65
 type 117
 end
 #
@@ -435,8 +436,9 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_silver_l.101
-item_quality 100
-item_condition 100
+item_quality 9
+item_condition 9
+material_real 65
 weight 350
 value 150
 type 117
@@ -452,8 +454,9 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_silver_h.101
-item_quality 100
-item_condition 100
+item_quality 15
+item_condition 15
+material_real 65
 value 250
 weight 750
 type 117
@@ -3067,6 +3070,18 @@ value 170
 sp 2
 end
 #
+# Tradeskill items
+#
+Allowed anvil_111
+artifact anvil_portable
+def_arch anvil_111
+editor 3:/scenery/tools
+Object
+food 15
+value 200000
+weight 20000
+no_pick 0
+end
 #
 # SPECIAL AREA 
 # All items with <Allowed none> are excluded from masking

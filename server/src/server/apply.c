@@ -39,6 +39,7 @@ static void ApplyFood(object_t *op, object_t *tmp);
 static void ApplyPoison(object_t *op, object_t *tmp);
 static void ApplyLightRefill(object_t *who, object_t *op);
 static void ApplyPowerCrystal(object_t *op, object_t *crystal);
+static void ApplyAnvil(object_t *op, object_t *anv);
 
 static void ApplyPotion(object_t *op, object_t *tmp)
 {
@@ -1664,6 +1665,11 @@ int apply_object(object_t *who, object_t *what, int aflag)
         r = 1;
         break;
 
+        case ANVIL:
+            ApplyAnvil(who, what);
+            r = 16;
+            break;
+
         default: /* Now we can put scripts even on NON-applyable items */
         if (trigger_object_plugin_event(EVENT_APPLY, what, who, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
         {
@@ -2620,4 +2626,99 @@ static void ApplyPowerCrystal(object_t *op, object_t *crystal)
     crystal->speed = (float) crystal->stats.sp / (float) crystal->stats.maxsp;
     update_ob_speed(crystal);
     OBJECT_UPDATE_UPD(crystal, UPD_ANIMSPEED);
+}
+
+static void ApplyAnvil(object_t *op, object_t *anv)
+{
+    object_t *nug;
+    object_t *item = NULL;
+    object_t *this, *next;
+    msp_t *msp;
+    char *anv_name;
+    char *item_name;
+#if 0
+    char *nug_name;
+#endif
+    uint8 repair_amt;
+    uint8 orig_quality;
+    char *amount;
+
+    if (op->type != PLAYER)
+    {
+        return;
+    }
+
+    anv_name = query_name(anv, op, ARTICLE_DEFINITE, 0);
+
+    if (anv->env)
+    {
+        ndi(NDI_UNIQUE, 0, op, "You can't use %s while it's in your inventory.", anv_name);
+        return;
+    }
+
+    msp = MSP_KNOWN(anv);
+
+    FOREACH_OBJECT_IN_MSP(this, msp, next)
+    {
+        if ((IS_ARMOR(this) || IS_WEAPON(this) || IS_ARROW(this) || IS_DEVICE(this)) &&
+            this->item_condition < this->item_quality)
+        {
+            item = this;
+            orig_quality = item->item_quality;
+            break;
+        }
+    }
+
+    if (!item)
+    {
+        ndi(NDI_UNIQUE, 0, op, "You need to place a damaged item on %s to repair it.", anv_name);
+        return;
+    }
+
+    item_name = query_name(item, op, ARTICLE_POSSESSIVE, 0);
+
+    if ((nug = find_marked_object(op)) == NULL)
+    {
+        ndi(NDI_UNIQUE, 0, op, "You need to ~M~ark a material with which to repair %s.", item_name);
+        return;
+    }
+
+#if 0
+    nug_name = query_name(nug, op, ARTICLE_POSSESSIVE, 0);
+
+    // Check the repair object is in the same material group as the item
+    if ((nug->material_real - 1) / 64 != (item->material_real - 1) / 64)
+    {
+        ndi(NDI_UNIQUE, 0, op, "%s is not the right material to repair %s.", nug_name, item_name);
+        return;
+    }
+#endif
+
+    repair_amt = RANDOM_ROLL((uint8)(0.5 * nug->item_condition), nug->item_condition);
+    material_repair_item(item, repair_amt);
+
+    // Negative food means infinite anvil. If food goes down to 0, destroy the anvil.
+    if (anv->stats.food > 0 && --anv->stats.food == 0)
+    {
+        ndi(NDI_UNIQUE, 0, op, "%s shatters as it repairs its last item.", query_name(anv, op, ARTICLE_DEFINITE, 0));
+        remove_ob(anv);
+    }
+
+    if (item->item_condition == item->item_quality)
+    {
+        amount = "fully";
+    }
+    else
+    {
+        amount = "partially";
+    }
+
+    decrease_ob_nr(nug, 1);
+    ndi(NDI_UNIQUE, 0, op, "You %s repaired %s.", amount, item_name);
+
+    // material_repair_item has a chance to permanently damage an item if its condition falls too low.
+    if (orig_quality != item->item_quality)
+    {
+        ndi(NDI_UNIQUE, 0, op, "But no matter how hard you try, %s doesn't feel quite like it used to.", item_name);
+    }
 }

@@ -79,7 +79,7 @@ extern void             remove_light_source_list(map_t *map);
 /* material.c */
 extern void             material_attack_damage(object_t *op, int num, int chance, int base);
 extern sint64           material_repair_cost(object_t *item, object_t *owner);
-extern void             material_repair_item(object_t *item, int skill_value);
+extern void             material_repair_item(object_t *item, uint8 amount);
 /* mempool.c */
 extern uint32           nearest_pow_two_exp(uint32 n);
 extern void             init_mempools();

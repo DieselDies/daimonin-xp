@@ -1064,7 +1064,7 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
 }
 
 /* repair the item */
-void material_repair_item(object_t *item, int skill_value)
+void material_repair_item(object_t *item, uint8 amount)
 {
 
     if(!item->item_quality || item->item_quality <= item->item_condition)
@@ -1089,5 +1089,17 @@ void material_repair_item(object_t *item, int skill_value)
 
         item->item_quality--;
     }
-    item->item_condition = item->item_quality; /* finally repair the shit */
+
+    if (amount < 0)
+    {
+        item->item_condition = item->item_quality;
+    }
+    else
+    {
+        item->item_condition += amount;
+        if (item->item_condition > item->item_quality)
+        {
+            item->item_condition = item->item_quality;
+        }
+    }
 }
