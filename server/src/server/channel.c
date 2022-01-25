@@ -1346,7 +1346,7 @@ int check_channel_mute(struct player_channel *cpl)
     }
     else /* no old mute - lets check for new*/
     {
-        if(cpl->mute_freq<=pticks) /* can we do a shout class communication ?*/
+        if(cpl->mute_freq <= pticks || cpl->pl->gmaster_mode & GMASTER_MODE_GM) /* can we do a shout class communication ?*/
         {
             /* yes, all fine */
             cpl->mute_freq=pticks+MUTE_FREQ_SHOUT;
