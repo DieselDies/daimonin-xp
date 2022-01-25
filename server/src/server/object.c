@@ -604,6 +604,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
 
     /* Ensure mode is either 1 or -1 */
     mode = (mode >= 0) ? 1 : -1;
+    weight *= mode;
 
     /* Loop through the ancestors (envs) of op, adjusting their carrying and
      * notifying clients as necessary. */
@@ -615,13 +616,6 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
             break;
         }
 
-        /* We ALWAYS multiply mode on a per-item basis because otherwise if
-         * the previous value of where had a damage_round_tag it would still be
-         * added to the carrying of the player. It's always safe to set weigh
-         * to the appropriate type because the +- operation doesn't change at
-         * all in this function. */
-        weight *= mode;
-
         if (where->type == CONTAINER)
         {
             where->carrying += weight;
@@ -632,7 +626,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
                 weight = where->damage_round_tag;
                 where->damage_round_tag = (uint32)((float)where->carrying *
                                                    where->weapon_speed);
-                weight = (mode < 0)
+                weight = (mode > 0)
                          ? weight - where->damage_round_tag
                          : where->damage_round_tag - weight;
             }
@@ -1413,6 +1407,7 @@ static void RemoveFromEnv(object_t *op)
     if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
     {
         RegrowBurdenTree(op, op->nrof, -1);
+        fix_player_weight(is_player_inv(op->env));
     }
 
     /* Sort out the revised object chain. */
