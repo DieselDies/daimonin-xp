@@ -542,8 +542,8 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
     }
 
     force->speed_left = -1 - SP_level_strength_adjust(op, caster, spell_type) * 0.1f;
-
     force = check_obj_stat_buffs(force, target);
+    SET_FLAG(force, FLAG_IS_USED_UP);
 
     if (!is_refresh)
     {
