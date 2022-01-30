@@ -165,6 +165,7 @@ object_t *find_arrow(object_t *op, const char *type)
 object_t *create_missile(object_t * const owner, const object_t * const bow, object_t * const missile, const int dir)
 {
     object_t * const arrow = missile;
+    sint8 mob_dex;
 
     set_owner(arrow, owner);
     SET_ANIMATION(arrow, (NUM_ANIMATIONS(arrow) / NUM_FACINGS(arrow)) * dir);
@@ -214,10 +215,20 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
     else /* its a mob or other "living" threaded object_t */
     {
         arrow->level = owner->level;
+
+        if (arrow->level >= MAX_STAT - 10)
+        {
+            mob_dex = MAX_STAT;
+        }
+        else
+        {
+            mob_dex = arrow->level + 10;
+        }
+
         /* for mobs we simply get the mob level for the dmg adjustment AND, to cover the stats increase
          * of players, we use the level+10 (to avoid negative values) as stat bonus! */
         arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
-                                                stat_bonus[arrow->level+10])/10.0f);
+                                                stat_bonus[mob_dex])/10.0f);
     }
 
     if (arrow->stats.dam < 0)
