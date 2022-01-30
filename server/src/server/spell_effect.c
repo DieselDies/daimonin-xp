@@ -530,7 +530,7 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
               msg_flag = 0;
               ndi(NDI_UNIQUE, 0, tmp, "You don't grow stronger but the spell is refreshed.");
               if (op->type == PLAYER && op != tmp)
-                  ndi(NDI_UNIQUE, 0, op, "%s don't grow stronger but the spell is refreshed.",
+                  ndi(NDI_UNIQUE, 0, op, "%s doesn't grow stronger but the spell is refreshed.",
                                        tmp->name ? tmp->name : "someone");
           }
 
@@ -540,7 +540,10 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
 
           break;
     }
+
     force->speed_left = -1 - SP_level_strength_adjust(op, caster, spell_type) * 0.1f;
+
+    force = check_obj_stat_buffs(force, target);
 
     if (!is_refresh)
     {

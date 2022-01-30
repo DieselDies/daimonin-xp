@@ -144,6 +144,8 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             force->stats.Pow = MIN(tmp->stats.Pow, tmp->stats.Pow * bonus);
             force->stats.Cha = MIN(tmp->stats.Cha, tmp->stats.Cha * bonus);
 
+            force = check_obj_stat_buffs(force, op);
+
             /* kick the force in, and apply it to player */
             force->speed_left = -1;
             force = insert_ob_in_ob(force, op);
