@@ -2272,7 +2272,7 @@ void fix_monster(object_t *op)
     FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
     {
         /* handle forces */
-        if(tmp->type == FORCE)
+        if(tmp->type == FORCE && QUERY_FLAG(tmp, FLAG_APPLIED))
         {
             if(tmp->subtype == SUBTYPE_FORCE_FEAR)
             {
