@@ -731,7 +731,7 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
                  */
                 FOREACH_OBJECT_IN_OBJECT(tmp3, history, next)
                 {
-                    if(CONTR(tmp3->enemy)->group_id == g_id)
+                    if(CONTR(tmp3->enemy) && CONTR(tmp3->enemy)->group_id == g_id)
                     {
                         g_dmg+=tmp3->stats.hp;
                         CONTR(tmp3->enemy)->exp_calc_tag = exp_calc_tag;
