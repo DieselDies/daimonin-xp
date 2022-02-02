@@ -56,7 +56,7 @@ function topicSmithRepair()
         linkstring = linkstring .. " (".. items[i].item_condition .. "/" ..
                      items[i].item_quality .. "): " ..
                      player:ShowCost(repairCost(items[i]), game.COSTSTRING_SHORT)
-        ib:AddLink(linkstring, "itemfix ".. i)
+        ib:AddLink(linkstring, "itemfix " .. i)
         flag = true
     end
 
@@ -78,7 +78,7 @@ function topicSmithItemFix(what)
     elseif what == "all" then
         items = getItemsToRepair()
     elseif num ~= nil then
-        o = player:GetEquipment(num)
+        o = getItemsToRepair[num]
     end
 
     if table.getn(items) > 0 then
@@ -139,7 +139,7 @@ function topicSmithFix(what)
             return
         end
 
-        o = player:GetEquipment(num)
+        o = getItemsToRepair()[num]
     end
 
     ib:SetTitle("Pay and Repair")
