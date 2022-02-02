@@ -382,7 +382,8 @@ void move_gate(object_t *op)
                 sint8 i = overlay_find_free(msp, this, 1, OVERLAY_3X3, 0);
 
                 /* If there is a free spot, move the object someplace */
-                if (i != -1)
+                // Unless the object has already been removed (e.g. killed by gate damage)
+                if (i != -1 && !QUERY_FLAG(this, FLAG_REMOVED))
                 {
                     remove_ob(this);
                     move_check_off(this, NULL, MOVE_FLAG_VANISHED);
