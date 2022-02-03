@@ -1932,6 +1932,12 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
              *bounty; // if so, whose bounty?
     sint8     loot;   // is there any loot?
 
+    if (!victim)
+    {
+        LOG(llevBug, "KillMonster(): Attempted to kill NULL monster.");
+        return;
+    }
+
     /* aggroless kill (eg, script mob:Kill()) -- force empty corpse */
     if (!killer)
     {
@@ -1940,10 +1946,9 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
         bounty = NULL;
         loot = (!QUERY_FLAG(victim, FLAG_NO_DROP)) ? 1 : 0;
     }
-    /* player kill */
-    else if (pl)
+    else
     {
-        if (killer_owner != killer)
+        if (killer_owner && killer_owner != killer)
         {
             killer_owner->skillgroup = killer->skillgroup;
         }
@@ -1964,7 +1969,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
             }
         }
 
-        loot = (!QUERY_FLAG(victim, FLAG_NO_DROP)) ? 1 : 0;
+        loot = (bounty && !QUERY_FLAG(victim, FLAG_NO_DROP)) ? 1 : 0;
 
         /* Players on quests get quest items delivered straight to
          * their inv. */
@@ -1974,32 +1979,28 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
             {
                 remove_ob(this);
 
-                if (pl->group_id <= 0)
+                if (pl)
                 {
-                    insert_quest_item(this, pl->ob); /* single player */
-                }
-                else
-                {
-                    object_t *member;
-
-                    for (member = pl->group_leader; member; member = CONTR(member)->group_next)
+                    if (pl->group_id <= 0)
                     {
-                        /* check for out of (kill) range */
-                        if(!(CONTR(member)->group_mask & GROUP_BIT_NOQUEST))
+                        insert_quest_item(this, pl->ob); /* single player */
+                    }
+                    else
+                    {
+                        object_t *member;
+
+                        for (member = pl->group_leader; member; member = CONTR(member)->group_next)
                         {
-                           insert_quest_item(this, member); /* give it to member */
+                            /* check for out of (kill) range */
+                            if (!(CONTR(member)->group_mask & GROUP_BIT_NOQUEST))
+                            {
+                                insert_quest_item(this, member); /* give it to member */
+                            }
                         }
                     }
                 }
             }
         }
-    }
-    /* mob/npc kill - force a droped corpse without items */
-    else
-    {
-        corpse = victim;
-        bounty = NULL;
-        loot = 0;
     }
 
     /* Unless victim is on a map he won't drop under any circumstances. */
