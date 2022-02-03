@@ -78,7 +78,7 @@ function topicSmithItemFix(what)
     elseif what == "all" then
         items = getItemsToRepair()
     elseif num ~= nil then
-        o = getItemsToRepair[num]
+        o = getItemsToRepair()[num]
     end
 
     if table.getn(items) > 0 then
