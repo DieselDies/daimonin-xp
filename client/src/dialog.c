@@ -215,7 +215,7 @@ _option             opt[]                           =
 ******************************************************************/
 static char        *skill_tab[]                     =
     {
-        "Agility", "Mental", "Magic", "Person", "Physique", "Wisdom", "Misc", 0
+        "Agility", "Person", "Mental", "Physical", "Magic", "Wisdom", "Misc", 0
     };
 #define SKILL_TAB_SIZE (sizeof(skill_tab)/sizeof(char*))
 
