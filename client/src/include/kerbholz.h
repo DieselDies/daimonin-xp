@@ -34,7 +34,7 @@ typedef struct kills_list
     unsigned int session;
 } _kills_list;
 
-#define NROF_KILL_MESSAGES 16
+#define NROF_KILL_MESSAGES 17
 extern const char *kill_messages[];
 
 int addKill(char *name);
