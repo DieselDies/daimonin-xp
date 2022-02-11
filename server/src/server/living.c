@@ -1765,6 +1765,7 @@ void fix_player(object_t *op)
 
             /* the damage bonus of rings and stuff are added AFTER dmg adjustment! */
             f = (float) (pl->equipment[PLAYER_EQUIP_BOW]->item_condition) / 100.0f;
+            f *= (float)(pl->equipment[PLAYER_EQUIP_BOW]->item_quality) / 100.0f;
             pl->dist_dps = (int)((float)pl->dist_dps * f)+ pl->dam_bonus;
             if(pl->dist_dps < 0)
                 pl->dist_dps = 0;
@@ -1859,6 +1860,8 @@ void fix_player(object_t *op)
     else /* weapon in hand */
     {
         f = (float) (pl->equipment[PLAYER_EQUIP_WEAPON1]->item_condition) / 100.0f;
+        f *= (float)(pl->equipment[PLAYER_EQUIP_WEAPON1]->item_quality) / 100.0f;
+
         /* ouch - weapon without the skill applied... */
         if (!pl->skill_ptr[pl->set_skill_weapon])
         {

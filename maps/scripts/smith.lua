@@ -5,7 +5,7 @@ local function getItemsToRepair()
     for i = 0, game.EQUIP_MAX - 1 do
         item = player:GetEquipment(i)
 
-        if item ~= nil and item.item_quality > 0 and item.item_condition < item.item_quality then
+        if item ~= nil and item.item_quality > 0 and item.item_condition < 100 then
             table.insert(items, item)
         end
     end
@@ -30,15 +30,14 @@ function topicSmithRepair()
     ib:SetTitle("Repair my Equipment")
     ib:SetMsg("Let me check your equipment...\nPerhaps an item needs a fix.\nI will tell you how much each will cost.")
     local o = player:FindMarkedObject()
-    if o ~= nil and o.item_quality > 0 and o.item_condition < o.item_quality then
+    if o ~= nil and o.item_quality > 0 and o.item_condition < 100 then
         local linkstring = "~*M*~ " .. o:GetName()
 
         if string.len(linkstring) >= 48 then
             linkstring = string.sub(linkstring, 1, 41) .. "..."
         end
 
-        linkstring = linkstring .. " (".. o.item_condition .. "/" ..
-                     o.item_quality .. "): " ..
+        linkstring = linkstring .. " (".. o.item_condition .. "\%): " ..
                      player:ShowCost(repairCost(o), game.COSTSTRING_SHORT)
         ib:AddLink(linkstring, "itemfix ".. -1)
         flag = true
@@ -53,10 +52,9 @@ function topicSmithRepair()
             linkstring = string.sub(linkstring, 1, 41) .. "..."
         end
 
-        linkstring = linkstring .. " (".. items[i].item_condition .. "/" ..
-                     items[i].item_quality .. "): " ..
+        linkstring = linkstring .. " (".. items[i].item_condition .. "\%): " ..
                      player:ShowCost(repairCost(items[i]), game.COSTSTRING_SHORT)
-        ib:AddLink(linkstring, "itemfix " .. i)
+        ib:AddLink(linkstring, "itemfix ".. i)
         flag = true
     end
 
@@ -78,7 +76,7 @@ function topicSmithItemFix(what)
     elseif what == "all" then
         items = getItemsToRepair()
     elseif num ~= nil then
-        o = getItemsToRepair()[num]
+        o = player:GetEquipment(num)
     end
 
     if table.getn(items) > 0 then
@@ -100,7 +98,7 @@ function topicSmithItemFix(what)
         topicSmithRepair()
     else
         ib:SetTitle("Repairing")
-        if o.item_quality > 0 and o.item_condition < o.item_quality then
+        if o.item_quality > 0 and o.item_condition < 100 then
             ib:SetMsg("Will cost you " ..
                       player:ShowCost(repairCost(o), game.COSTSTRING_SHORT) ..
                       ".\n\n")
@@ -114,7 +112,7 @@ function topicSmithItemFix(what)
                 icontitle = string.sub(icontitle, 1, 41) .. "..."
             end
 
-            ib:AddIcon(icontitle, o:GetFace(), 'Condition: ~'.. o.item_condition .. '~    Quality: ~' ..o.item_quality .. '~')
+            ib:AddIcon(icontitle, o:GetFace(), 'Condition: ~'.. o.item_condition .. '\%~')
             ib:SetAccept("Repair", "fix " .. what)
             ib:SetDecline(nil, "repair") 
         else
@@ -139,7 +137,7 @@ function topicSmithFix(what)
             return
         end
 
-        o = getItemsToRepair()[num]
+        o = player:GetEquipment(num)
     end
 
     ib:SetTitle("Pay and Repair")
@@ -170,7 +168,7 @@ function topicSmithFix(what)
         ib:SetMsg("Hm, where is the item??")
         ib:SetButton("Back", "repair") 
     else
-        if o.item_quality > 0 and o.item_condition < o.item_quality then
+        if o.item_quality > 0 and o.item_condition < 100 then
             local qua = o.item_quality
             if player:PayAmount(repairCost(o)) == 1 then
                 o:Repair()
@@ -194,7 +192,7 @@ function topicSmithFix(what)
             icontitle = string.sub(icontitle, 1, 41) .. "..."
         end
 
-        ib:AddIcon(icontitle, o:GetFace(), 'Condition: ~'.. o.item_condition .. '~    Quality: ~' .. o.item_quality .. '~')
+        ib:AddIcon(icontitle, o:GetFace(), 'Condition: ~'.. o.item_condition .. '\%~')
 
         ib:SetButton("Back", "repair") 
     end

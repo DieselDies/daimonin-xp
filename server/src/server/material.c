@@ -1044,7 +1044,7 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
     double tmp;
     sint64 costs=0;
 
-    if(item->value && item->item_quality && item->item_quality > item->item_condition)
+    if(item->value && item->item_quality && item->item_condition < 100)
     {
         sint64 value = item->value;
         /* this is a problem.. we assume, that costs (as 64 bit value) will be covered
@@ -1056,7 +1056,7 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
             value = (sint64) item->item_quality;
 
         tmp = (double) value / (double)item->item_quality; /* how much cost is 1 point of quality */
-        tmp *= (double)item->item_quality - (double)item->item_condition; /* number of condition we miss */
+        tmp *= (double)(100 - item->item_condition); /* number of condition we miss */
         costs = (sint64) tmp;
     }
 
@@ -1066,40 +1066,16 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
 /* repair the item */
 void material_repair_item(object_t *item, uint8 amount)
 {
-
-    if(!item->item_quality || item->item_quality <= item->item_condition)
-        return;
-
-    /* skill_value will determinate the quality OF the repair source */
-
-    /* lose a quality point if the repair is heavy */
-    if(item->item_quality/5 <= item->item_quality - item->item_condition && !(RANDOM()%3))
-    {
-        /* adjust item value because we lose quality */
-        if(item->value < (sint64)(item->item_quality*10000))
-        {
-            /* float to cover small changes in the value */
-            float tmp = ((float)item->value) / (float)item->item_quality;
-            item->value -= (sint64) tmp;
-        }
-        else
-        {
-            item->value -= (item->value / (sint64) item->item_quality);
-        }
-
-        item->item_quality--;
-    }
-
     if (amount < 0)
     {
-        item->item_condition = item->item_quality;
+        item->item_condition = 100;
     }
     else
     {
         item->item_condition += amount;
-        if (item->item_condition > item->item_quality)
+        if (item->item_condition > 100)
         {
-            item->item_condition = item->item_quality;
+            item->item_condition = 100;
         }
     }
 }
