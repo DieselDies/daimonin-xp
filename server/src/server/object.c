@@ -3679,11 +3679,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             sprintf(strchr(cp, '\0'), " (~no-drop~)");
         }
 
-        if (QUERY_FLAG(what, FLAG_ONE_DROP))
-        {
-            sprintf(strchr(cp, '\0'), " (~one-drop~)");
-        }
-        else if (QUERY_FLAG(what, FLAG_QUEST_ITEM))
+        if (QUERY_FLAG(what, FLAG_QUEST_ITEM))
         {
             sprintf(strchr(cp, '\0'), " (~quest~)");
         }

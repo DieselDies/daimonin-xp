@@ -133,6 +133,7 @@ static inline object_t *add_one_drop_quest_item(object_t *target, object_t *obj)
         THING_IDENTIFY(obj);
     }
 
+    CLEAR_FLAG(obj, FLAG_ONE_DROP);
     qt = add_quest_item(target, obj);
 
     return qt;
