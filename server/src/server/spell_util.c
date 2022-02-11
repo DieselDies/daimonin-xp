@@ -273,7 +273,7 @@ spell spells[NROFREALSPELLS]          =
     },
     {"hallowed ground",             SPELL_TYPE_PRIEST, 50,
     5, 35, 3, 6,3, 1.0,
-    0,       0,     0,      0,
+    30,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
     PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
@@ -450,6 +450,26 @@ void do_forget_spell(object_t *op, int spell)
         }
     }
     LOG(llevBug, "BUG: do_forget_spell(): couldn't find spell %d\n", spell);
+}
+
+void SP_stat_adjust(object_t *caster, int spell, float *value)
+{
+    stat_t dmg_mult_stat = SPELL_STAT_BASE;
+    stat_t dmg_add_stat = SPELL_STAT_BASE;
+
+    if (spells[spell].type == SPELL_TYPE_WIZARD)
+    {
+        dmg_mult_stat = caster->stats.Pow;
+        dmg_add_stat = caster->stats.Int;
+    }
+    else if (spells[spell].type == SPELL_TYPE_PRIEST)
+    {
+        dmg_mult_stat = caster->stats.Wis;
+        dmg_add_stat = caster->stats.Cha;
+    }
+
+    *value *= 1.0f + (float)MAX(0, dmg_mult_stat - SPELL_STAT_BASE) / (float)SPELL_MULT_DIV;
+    *value += dmg_add_stat - SPELL_STAT_BASE;
 }
 
 /*
@@ -940,7 +960,10 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 
     set_owner(tmp, op);
     tmp->level = casting_level(caster, type);
+
     tmp_dam = (float)SP_lvl_dam_adjust(tmp->level, type, spells[type].bdam);
+    SP_stat_adjust(caster, type, &tmp_dam);
+   
     /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
     tmp->stats.dam = (int)(tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
     tmp->stats.hp = spells[type].bdur;
@@ -994,7 +1017,7 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic)
 {
     object_t *tmp, *env;
-    float    tmp_dam;
+    float     tmp_dam;
 
     if (at == NULL)
         return 0;
@@ -1006,7 +1029,10 @@ int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, arche
     if (tmp == NULL)
         return 0;
     tmp->stats.sp = type;
+
     tmp_dam = (float) SP_lvl_dam_adjust(level, type, spells[type].bdam);
+    SP_stat_adjust(caster, type, &tmp_dam);
+
     /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
     tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
     tmp->stats.hp = spells[type].bdur + SP_level_strength_adjust(op, caster, type);
@@ -1078,10 +1104,10 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
 
         /* for b4, most cone effects have a fixed strength, means ldur = 0 */
         tmp->stats.hp = strength + (SP_level_strength_adjust(op, caster, spell_type) / 5);
-        /* for b4, we grap the damage from the spell def table - in that way we can use the
-         * arch "firebreath" for different spells with different settings
-         */
+
         tmp_dam = (float) SP_lvl_dam_adjust(level, spell_type, spells[spell_type].bdam);
+        SP_stat_adjust(caster, spell_type, &tmp_dam);
+
         /* lets check the originator of the spell (player, mob) has bonus/malus from spell path */
         tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
 
@@ -1785,50 +1811,6 @@ int can_see_monsterP(map_t *m, int x, int y, int dir)
     return can_see_monsterP(m, x, y, reduction_dir[dir][0])
          | can_see_monsterP(m, x, y, reduction_dir[dir][1])
          | can_see_monsterP(m, x, y, reduction_dir[dir][2]);
-}
-
-/* peterm:  */
-
-/*  peterm:  the following defines the parameters for all the
-spells.
-    bdam:  base damage or hp of spell or summoned monster
-  bdur:  base duration of spell or base range
-  ldam:  levels you need over the min for the spell to gain one dam
-  ldur:  levels you need over the min for the spell to gain one dur
-*/
-
-
-/*  The following adjustments to spell strength are done in the
-philosophy that the longer one knows a spell, the better one
-should get at it.  So the more experience levels you are above
-the minimum for knowing a spell, the more effective it becomes.
-most of the following adjustments are for damage only, some are
-for turning undead and whatnot.
-
-  The following functions assume that casting the spell is not
-denied.  Denied spells have an undefined path level modifier.
-There wouldn't be a meaningful result anyway.
-
-  The arrays are defined in spells.h*/
-
-/* July 1995 - I changed the next 3 functions slightly by replacing
- * the casters level (op->level) with the skill level (SK_level(op))
- * instead for when we have compiled with ALLOW_SKILLS - b.t.
- */
-/* now based on caster's level instead of on op's level and caster's    *
- * path modifiers.  --DAMN                      */
-
-int SP_level_dam_adjust(object_t *op, object_t *caster, int spell_type)
-{
-    int level   = casting_level(caster, spell_type);
-    int adj     = (level - spells[spell_type].level);
-    if (adj < 0)
-        adj = 0;
-    if (spells[spell_type].ldam)
-        adj /= spells[spell_type].ldam;
-    else
-        adj = 0;
-    return adj;
 }
 
 /* July 1995 - changed slightly (SK_level) for ALLOW_SKILLS - b.t. */

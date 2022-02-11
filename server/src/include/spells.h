@@ -66,6 +66,9 @@
 #define SPELL_ACTIVE 1
 #define SPELL_DEACTIVE 0
 
+#define SPELL_STAT_BASE 15
+#define SPELL_MULT_DIV 60
+
 typedef struct spell_struct
 {
     char   *name;   /* name of this spell */

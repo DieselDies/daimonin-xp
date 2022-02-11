@@ -222,8 +222,9 @@ int perceive_self(object_t *op)
 
 int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 {
-    int     heal = 0,
-            success = 0;
+    float     heal_tmp = 0;
+    sint16    heal;
+    uint8     success = 0;
     object_t *sparkly;
     object_t *sparkly_at;
 
@@ -242,10 +243,12 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
         case SP_MINOR_HEAL:
           success = 1;
 
-          heal = RANDOM_ROLL(level / 2, (level + 3) / 4 * 3) + 5;
+          heal_tmp = RANDOM_ROLL(level / 2, (level + 3) / 4 * 3) + 5;
+          SP_stat_adjust(op, spell_type, &heal_tmp);
 
           /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-          heal = (int)(heal * (double)(PATH_DMG_MULT(op, find_spell(spell_type))));
+          heal = heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type)));
+
           if (op->type == PLAYER)
           {
               if (heal > 0)
@@ -381,6 +384,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 {
     object_t *trap;
     object_t *sparkly;
+    float tmp_dam;
     char msg[SMALL_BUF];
     const char *god;
     int i;
@@ -419,7 +423,11 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->y = op->y + OVERLAY_Y(i);
         trap->subtype = SUBTYPE_TRAP_HALLOWED_GROUND;
         SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
-        trap->stats.dam = (int)(PATH_DMG_MULT(op, find_spell(spell_type)) * LEVEL_DAMAGE(level));
+
+        tmp_dam = SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
+        SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
+        trap->stats.dam = tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type));
+
         insert_ob_in_map(trap, op->map, NULL, 0);
 
         sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_AVATAR, SOUND_SPELL);
