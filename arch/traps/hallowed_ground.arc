@@ -16,7 +16,7 @@ walk_on 1
 attack_godpower 100
 is_animated 1
 sys_object 0
-food 13
+food 20
 dam 15
 cha 20
 end
