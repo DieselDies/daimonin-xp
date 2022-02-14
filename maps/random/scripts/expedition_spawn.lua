@@ -26,45 +26,19 @@ local tier = data.tier
 require("/random/scripts/buff_mob")
 
 if spawn.name == "spawn point" then
-    event.returnvalue = 1
     for obj in obj_inventory(spawn) do
         if obj.type == game.TYPE_SPAWN_POINT_MOB then
             buff_mob(obj, tier)
         end
     end
 
-    local speed_old = spawn.speed
-    local lg_old = spawn.last_grace
-
-    if spawn.name == "spawn point" then
-        spawn.name = "spawn point (updated)"
-
-        local map = spawn.map
-        local x = spawn.x
-        local y = spawn.y
-
-        event.returnvalue = 1
-
-        -- Dunno why, but the mob has to be re-placed upon the map.
-        npc:SetPosition(map, x, y)
-
-        -- Give the spawn point time to spawn the mob.
-        coroutine.yield(0.05)
-
-        -- Delete the spawn point - It is no longer needed as more will be created as needed.
-        spawn:Remove()
-
-        npc:Fix()
-        return
-    end
-
+    spawn.name = "spawn point (updated)"
     spawn.speed = 1
     spawn.last_grace = 1
 
-    coroutine.yield(0.5)
-
-    if game:IsValid(spawn) then
-        spawn.speed = speed_old
-        spawn.last_grace = lg_old
-    end
+    event.returnvalue = 1
+    return
+else
+    -- Disable the spawn point
+    spawn.speed = 0
 end

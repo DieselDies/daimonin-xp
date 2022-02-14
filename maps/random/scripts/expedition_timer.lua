@@ -15,9 +15,9 @@ local rdg_setup_ds = DataStore("random_dungeon_setup")
 rdg_setup_ds:SetPersistence(false)
 local mapset = rdg_setup_ds:Get(me.name)
 local players = {}
-local highest_group_tier = 0
+local highest_group_tier = 1
 local highest_player_level = 1
-local solo_tier = 0
+local solo_tier = 1
 
 local function fail(msg)
     game:Log(game.LOG_INFO, msg)
@@ -33,8 +33,8 @@ end
 for obj in map_objects(me.map, me.x, me.y) do
     if obj.type == game.TYPE_PLAYER then
         local pds = DataStore("random_dungeons", obj)
-        local group_tier = pds:Get("group_tier") or 0
-        local solo_tier = pds:Get("solo_tier") or 0
+        local group_tier = pds:Get("group_tier") or 1
+        solo_tier = pds:Get("solo_tier") or 1
         table.insert(players, obj)
 
         if group_tier > highest_group_tier then
@@ -58,12 +58,14 @@ if table.getn(players) == 0 then
     return
 end
 
-local mod_tier = 0
+local mod_tier
 
 if table.getn(players) == 1 then
     mod_tier = solo_tier
+    game:Log(game.LOG_INFO, "Prepare to load random dungeon (solo) at tier: " .. mod_tier)
 else
     mod_tier = highest_group_tier
+    game:Log(game.LOG_INFO, "Prepare to load random dungeon (group) at tier: " .. mod_tier)
 end
 
 local base_difficulties = 30
@@ -76,6 +78,7 @@ for i = 1, diff_attempts do
     if math.random() <= diff_buff_odds then
         mod_tier = mod_tier - 2
         base_tier = base_tier + 1
+        game:Log(game.LOG_INFO, "Raised base tier to " .. base_tier)
     end
 end
 
@@ -112,7 +115,7 @@ if map ~= nil then
         player:SetPosition(map, start_x, start_y)
     end
 
-    game:Log(game.LOG_INFO, "Loading expedition instance: " .. table.getn(players) .. 
+    game:Log(game.LOG_INFO, "Loaded expedition instance: " .. table.getn(players) .. 
     " players. Base tier: " .. base_tier .. " Tier mod: " .. mod_tier)
 
     gds:Set(tostring(seed), {tier = mod_tier, exit = me.title, players = player_names})
