@@ -7,14 +7,16 @@ end
 
 function GenerateEdges(out, data)
     out = out or {}
+    local width = math.floor(data.width)
+    local height = math.floor(data.height)
 
     local verts =
     {
-        {x = 0, y = data.height},
-        {x = data.width, y = data.height},
-        {x = data.width, y = 0},
-        {x = 0, y = 0},
-        {x = 0, y = data.height},
+        {x = math.floor(0.15 * data.width), y = math.floor(0.85 * data.height)},
+        {x = math.floor(0.85 * data.width), y = math.floor(0.85 * data.height)},
+        {x = math.floor(0.85 * data.width), y = math.floor(0.15 * data.height)},
+        {x = math.floor(0.15 * data.width), y = math.floor(0.15 * data.height)},
+        {x = math.floor(0.15 * data.width), y = math.floor(0.85 * data.height)},
     }
 
     -- plot a line connecting each sample point 
