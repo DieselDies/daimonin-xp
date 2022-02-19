@@ -38,4 +38,4 @@ local e_map, e_x, e_y = string.match(data.exit, "(.-) (%d-),(%d+)")
 local exit = game:LoadObject("arch exit\nslaying " .. e_map .. "\nhp " ..
     e_x .. "\nsp " .. e_y .. "\nwalk_on 0\nend")
 
-exit:SetPosition(npc.map, npc.x, npc.y + 1, game.OVERLAY_RANDOM)
+exit:SetPosition(npc.owner.map, npc.owner.x, npc.owner.y, game.OVERLAY_FIXED)
