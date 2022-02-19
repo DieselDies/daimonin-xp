@@ -2373,7 +2373,6 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
         }
     }
 
-    set_material_real:
     /* adjust quality - use material default value or quality adjustment */
     if (change_arch->quality != -1)
         op->item_quality = change_arch->quality;

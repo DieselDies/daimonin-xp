@@ -243,11 +243,11 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
         case SP_MINOR_HEAL:
           success = 1;
 
-          heal_tmp = RANDOM_ROLL(level / 2, (level + 3) / 4 * 3) + 5;
+          heal_tmp = (float)(RANDOM_ROLL(level / 2, (level + 3) / 4 * 3) + 5);
           SP_stat_adjust(op, spell_type, &heal_tmp);
 
           /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-          heal = heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type)));
+          heal = (sint16)(heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type))));
 
           if (op->type == PLAYER)
           {
@@ -424,9 +424,9 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->subtype = SUBTYPE_TRAP_HALLOWED_GROUND;
         SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
 
-        tmp_dam = SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
+        tmp_dam = (float)SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
         SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
-        trap->stats.dam = tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type));
+        trap->stats.dam = (sint16)(tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
 
         insert_ob_in_map(trap, op->map, NULL, 0);
 

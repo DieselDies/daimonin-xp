@@ -39,7 +39,7 @@ int             account_update(Account *ac, object_t *op);
 Account        *find_account(char *acname);
 Account        *find_account_hash(const char *acname);
 /* commands.c */
-CommArray_s    *find_command(char *cmd, player_t *pl);
+CommArray_s    *find_command(char *cmd, player_t *pl, CommArray_s *csp);
 CommArray_s    *find_command_element(char *cmd, CommArray_s *commarray, int commsize);
 void            process_command_queue(NewSocket *ns, player_t *pl);
 void            cs_cmd_ping(char *buf, int len, NewSocket *ns);

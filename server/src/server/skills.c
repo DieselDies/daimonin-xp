@@ -411,7 +411,7 @@ int rage(object_t *op, int dir, int level)
         force = arch_to_object(archetype_global._rage_effect);
     }
 
-    force->stats.hp -= level / 16.5f;
+    force->stats.hp -= (sint32)(level / 16.5f);
     force->weapon_speed -= level / 220.0f;
 
     SET_FLAG(force, FLAG_APPLIED);

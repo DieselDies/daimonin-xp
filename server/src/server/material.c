@@ -978,7 +978,7 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
         {
             if (item->type == ARROW)
             {
-                int lost = 0.5f / item->item_quality * item->nrof + RANDOM_ROLL(-5, 5);
+                int lost = (int)(0.5f / item->item_quality * item->nrof + RANDOM_ROLL(-5, 5));
                 char *waswere = "were";
 
                 if (lost <= 0)

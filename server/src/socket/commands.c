@@ -304,15 +304,10 @@ void init_commands()
 /* Finds cmd if it exists for pl (determined by gmaster_mode).
  * If so, the particular command element is returned. Otherwise, NULL is
  * returned. */
-CommArray_s *find_command(char *cmd, player_t *pl)
+CommArray_s *find_command(char *cmd, player_t *pl, CommArray_s *csp)
 {
-    CommArray_s *csp,
-                 plugin_csp;
-
-    if (find_plugin_command(cmd, (pl) ? pl->ob : NULL, &plugin_csp))
+    if (find_plugin_command(cmd, (pl) ? pl->ob : NULL, csp))
     {
-        csp = &plugin_csp;
-
         return csp;
     }
     else if((csp = find_command_element(cmd, Commands, CommandsSize)))
@@ -459,7 +454,7 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
     player_t          *pl;
     object_t          *ob;
     char            *cp;
-    CommArray_s     *csp;
+    CommArray_s     *csp = NULL;
     struct channels *channel=NULL;
     char             ch_buf[512];  /* Player cmds max 250 chars, so should be enough */
 
@@ -494,7 +489,7 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
     }
 
     /* Find the command. */
-    if (!(csp = find_command(buf, pl)))
+    if (!(csp = find_command(buf, pl, csp)))
     {
         ndi(NDI_UNIQUE, 0, ob, "'/%s' is not a valid command.", buf);
         return;

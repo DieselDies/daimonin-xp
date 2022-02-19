@@ -336,7 +336,7 @@ struct plugin_hooklist
     map_t *(*map_save)(map_t *);
     void (*map_transfer_apartment_items)(map_t *, map_t *, sint16, sint16);
     sint64 (*material_repair_cost)(object_t *, object_t *);
-    void (*material_repair_item)(object_t *, int);
+    void (*material_repair_item)(object_t *, uint8);
     sint8 (*move_ob)(object_t *, sint8, object_t *);
     void (*msp_rebuild_slices_with)(msp_t *, object_t *);
     void (*msp_rebuild_slices_without)(msp_t *, object_t *);
