@@ -3231,17 +3231,12 @@ void buff_fix_stats(object_t *item)
     }
 
     // Make sure the player notices the change if they're wearing the item.
-    if (QUERY_FLAG(item, FLAG_APPLIED))
+    if (item->env && QUERY_FLAG(item, FLAG_APPLIED))
     {
         // The item will have been unapplied by this point.
         //apply_object(item->env, item, AP_APPLY);
         // Only items in the root of players' inventories can be applied.
         FIX_PLAYER(item->env, "buff applied");
-    }
-
-    if (buffs == 0)
-    {
-        item->buffed = 0;
     }
 }
 

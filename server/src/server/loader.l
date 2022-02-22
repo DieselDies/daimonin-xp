@@ -198,6 +198,11 @@ WS    [ \t]*{NL}?
 
                         if(object_initializers[tmp->type] != NULL)
                             object_initializers[tmp->type](tmp);
+
+                        if (op->buffed && op->inv)
+                        {
+                            buff_fix_stats(op);
+                        }
                     }
                 }
             }
