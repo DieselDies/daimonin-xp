@@ -2243,7 +2243,6 @@ void fix_monster(object_t *op)
     sint16    adjthacm;
     int wc_mali=0, ac_mali=0, snare_penalty=0, slow_penalty=0;
     object_t *base, *tmp, *next, *spawn_info=NULL, *bow=NULL, *wc_tmp;
-    float   tmp_add;
 
     if (op->head) /* don't adjust tails or player - only single objects or heads */
         return;
@@ -2343,7 +2342,7 @@ void fix_monster(object_t *op)
     }
 
     /* pre adjust */
-    op->stats.maxhp = (base->stats.maxhp * (op->level + 3) + (op->level / 2) * base->stats.maxhp) / 10;
+    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10;
     if(op->stats.maxhp <= 0)
         op->stats.maxhp = 1;
     op->stats.maxsp = base->stats.maxsp * (op->level + 1);
@@ -2456,33 +2455,8 @@ void fix_monster(object_t *op)
     }
 
     /* post adjust */
-    if ((tmp_add = LEVEL_DAMAGE(op->level / 3) - 0.75f) < 0)
-        tmp_add = 0;
-    op->stats.dam = (sint16)(((float)op->stats.dam *
-        ((LEVEL_DAMAGE(op->level) + tmp_add) *
-        (0.925f + 0.05f * ((float)op->level * 0.1f)))) * 0.1f);
+    op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level + 4);
 
-    /* this will add an special decrease in power to mobs from level 1 to 5 */
-    if(op->level <= 5)
-    {
-        /* this should range from 0.8xx to near 1.0 */
-        float d = 1.0f - ( (0.35f/5.0f) * (float)(6-op->level));
-
-        op->stats.dam = (int) ((float)op->stats.dam * d);
-        if(op->stats.dam < 1)
-            op->stats.dam = 1;
-
-        op->stats.maxhp = (int) ((float)op->stats.maxhp * d);
-        if(op->stats.maxhp < 1)
-            op->stats.maxhp = 1;
-
-        /* cap the pools to <=max */
-        if (op->stats.hp > op->stats.maxhp)
-            op->stats.hp = op->stats.maxhp;
-
-
-
-    }
     /* Set up AI in op->custom_attrset */
     if (!MOB_DATA(op))
     {
