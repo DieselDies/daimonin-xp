@@ -2663,7 +2663,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
         if ((IS_ARMOR(this) || IS_WEAPON(this) || IS_ARROW(this) || IS_DEVICE(this)) &&
-            this->item_condition < this->item_quality)
+            this->item_condition < 100)
         {
             item = this;
             orig_quality = item->item_quality;
