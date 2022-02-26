@@ -11,7 +11,7 @@ weapon_speed 4.0
 face skill.101
 inv_face sk_022.101
 attack_impact 100
-dam 38
+dam 27
 item_quality 100
 item_condition 100
 nrof 1
