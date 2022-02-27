@@ -277,6 +277,10 @@ struct player_t
     int                 last_gen_sp;
     int                 last_gen_grace;
 
+    sint32              reserved_hp; // Amount of HP reserved from skill/spell effects. This reduces "effective max HP"
+    sint16              reserved_sp;
+    sint16              reserved_grace;
+
     int                 reg_hp_num;                 /* thats how much every reg tick we get in points */
     int                 reg_sp_num;
     int                 reg_grace_num;

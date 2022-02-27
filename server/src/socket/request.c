@@ -306,11 +306,11 @@ void esrv_update_stats(player_t *pl)
 
         /* these will update too when we are in a group */
         AddIfIntFlag(pl->last_stats.hp, pl->ob->stats.hp, group_update, GROUP_UPDATE_HP, CS_STAT_HP);
-        AddIfIntFlag(pl->last_stats.maxhp, pl->ob->stats.maxhp, group_update, GROUP_UPDATE_MAXHP, CS_STAT_MAXHP);
+        AddIfIntFlag(pl->last_stats.maxhp, pl->ob->stats.maxhp + pl->reserved_hp, group_update, GROUP_UPDATE_MAXHP, CS_STAT_MAXHP);
         AddIfShortFlag(pl->last_stats.sp, pl->ob->stats.sp, group_update, GROUP_UPDATE_SP, CS_STAT_SP);
-        AddIfShortFlag(pl->last_stats.maxsp, pl->ob->stats.maxsp, group_update, GROUP_UPDATE_MAXSP, CS_STAT_MAXSP);
+        AddIfShortFlag(pl->last_stats.maxsp, pl->ob->stats.maxsp + pl->reserved_sp, group_update, GROUP_UPDATE_MAXSP, CS_STAT_MAXSP);
         AddIfShortFlag(pl->last_stats.grace, pl->ob->stats.grace, group_update, GROUP_UPDATE_GRACE, CS_STAT_GRACE);
-        AddIfShortFlag(pl->last_stats.maxgrace, pl->ob->stats.maxgrace, group_update, GROUP_UPDATE_MAXGRACE,CS_STAT_MAXGRACE);
+        AddIfShortFlag(pl->last_stats.maxgrace, pl->ob->stats.maxgrace + pl->reserved_grace, group_update, GROUP_UPDATE_MAXGRACE,CS_STAT_MAXGRACE);
         AddIfCharFlag(pl->last_level, pl->ob->level, group_update, GROUP_UPDATE_LEVEL, CS_STAT_LEVEL);
     }
 

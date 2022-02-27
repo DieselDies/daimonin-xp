@@ -392,19 +392,20 @@
 #define SUBTYPE_CONN_SENSOR_XOR         3 /* XOR */
 
 /* sub tpye defines for fast force identification */
-#define SUBTYPE_FORCE_NORMAL    0
-#define SUBTYPE_FORCE_DEPLETE   1
-#define SUBTYPE_FORCE_DRAIN     2
-#define SUBTYPE_FORCE_SLOWED    3
-#define SUBTYPE_FORCE_FEAR      4
-#define SUBTYPE_FORCE_SNARE     5
-#define SUBTYPE_FORCE_PARALYZE  6
-#define SUBTYPE_FORCE_CONFUSED  7
-#define SUBTYPE_FORCE_BLIND     8
-#define SUBTYPE_FORCE_POISON    9
-#define SUBTYPE_FORCE_DEATHSICK 10
-#define SUBTYPE_FORCE_POTION    11
-#define SUBTYPE_FORCE_DOT       12 // For DOT effects other than poison
+#define SUBTYPE_FORCE_NORMAL      0
+#define SUBTYPE_FORCE_DEPLETE     1
+#define SUBTYPE_FORCE_DRAIN       2
+#define SUBTYPE_FORCE_SLOWED      3
+#define SUBTYPE_FORCE_FEAR        4
+#define SUBTYPE_FORCE_SNARE       5
+#define SUBTYPE_FORCE_PARALYZE    6
+#define SUBTYPE_FORCE_CONFUSED    7
+#define SUBTYPE_FORCE_BLIND       8
+#define SUBTYPE_FORCE_POISON      9
+#define SUBTYPE_FORCE_DEATHSICK   10
+#define SUBTYPE_FORCE_POTION      11
+#define SUBTYPE_FORCE_DOT         12 // For DOT effects other than poison
+#define SUBTYPE_FORCE_RESERVATION 13
 
 #define SUBTYPE_TRAP_HALLOWED_GROUND 1
 #define SUBTYPE_TRAP_NO_SHOW 128

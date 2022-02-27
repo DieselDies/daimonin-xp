@@ -1010,6 +1010,7 @@ void fix_player(object_t *op)
     pl->quest_one_drop = pl->quests_done = pl->quests_type_kill = pl->quests_type_normal = NULL;
     pl->wc_bonus = pl->dam_bonus = pl->spell_fumble = pl->exp_bonus = pl->encumbrance = 0;
     pl->set_skill_weapon = pl->set_skill_archery = NO_SKILL_READY;
+    pl->reserved_hp = pl->reserved_sp = pl->reserved_grace = 0;
     /* the default skill groups for non guild players */
     /* FIXME: We should just read the guild_force arch defaults here. */
     /* As this is a default, only give 50% of the exp that you would actually
@@ -1579,12 +1580,24 @@ void fix_player(object_t *op)
                             ac += (tmp->stats.ac + tmp->magic);
                         if (tmp->weapon_speed)
                             weapon_speed_mod += tmp->weapon_speed;
-                        if (tmp->stats.maxhp && tmp->type != TYPE_AGE_FORCE)
-                            op->stats.maxhp += tmp->stats.maxhp;
-                        if (tmp->stats.maxsp && tmp->type != TYPE_AGE_FORCE)
-                            op->stats.maxsp += tmp->stats.maxsp;
-                        if (tmp->stats.maxgrace && tmp->type != TYPE_AGE_FORCE)
-                            op->stats.maxgrace += tmp->stats.maxgrace;
+                        if (tmp->subtype == SUBTYPE_FORCE_RESERVATION)
+                        {
+                            pl->reserved_hp += tmp->stats.hp;
+                            op->stats.maxhp -= tmp->stats.hp;
+                            pl->reserved_sp += tmp->stats.sp;
+                            op->stats.maxsp -= tmp->stats.sp;
+                            pl->reserved_grace += tmp->stats.grace;
+                            op->stats.maxgrace -= tmp->stats.grace;
+                        }
+                        else
+                        {
+                            if (tmp->stats.maxhp && tmp->type != TYPE_AGE_FORCE)
+                                op->stats.maxhp += tmp->stats.maxhp;
+                            if (tmp->stats.maxsp && tmp->type != TYPE_AGE_FORCE)
+                                op->stats.maxsp += tmp->stats.maxsp;
+                            if (tmp->stats.maxgrace && tmp->type != TYPE_AGE_FORCE)
+                                op->stats.maxgrace += tmp->stats.maxgrace;
+                        }
                     }
                     goto fix_player_jump_resi;
 

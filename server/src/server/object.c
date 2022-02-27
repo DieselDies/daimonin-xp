@@ -1799,7 +1799,8 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
 static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *detail)
 {
     object_t *victim = pl->ob,
-             *thing;
+             *thing,
+             *reservation;
     msp_t    *msp = MSP_KNOWN(victim);
     uint8     i;
 
@@ -1870,6 +1871,11 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
      * apple he won't keep redying in his apt. */
     remove_food_force(victim);
     pl->food_status = 0;
+
+    if ((reservation = present_arch_in_ob(archetype_global._rage_effect, victim)) != NULL)
+    {
+        remove_ob(reservation);
+    }
 
     /* Cure victim of all poison, disease, and other ailments and replenish
      * his hinds to max. */

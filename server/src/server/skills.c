@@ -404,6 +404,7 @@ int rage(object_t *op, int dir, int level)
 
     if (force != NULL)
     {
+        remove_ob(force);
         return 0;
     }
     else
@@ -411,8 +412,8 @@ int rage(object_t *op, int dir, int level)
         force = arch_to_object(archetype_global._rage_effect);
     }
 
-    force->stats.hp -= (sint32)(level / 16.5f);
-    force->weapon_speed -= level / 220.0f;
+    force->stats.hp *= level;
+    force->weapon_speed -= level / 165.0f;
 
     SET_FLAG(force, FLAG_APPLIED);
     insert_ob_in_ob(force, op);

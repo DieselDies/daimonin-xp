@@ -404,7 +404,6 @@ int do_skill(object_t *op, int dir, char *string)
             {
                 success = rage(op, dir, op->chosen_skill->level);
             }
-            success = rage(op, dir, op->chosen_skill->level);
           break;
         default:
           LOG(llevDebug, "%s attempted to use unknown skill: %d\n", STRING_OBJ_NAME(op), op->chosen_skill->stats.sp);
