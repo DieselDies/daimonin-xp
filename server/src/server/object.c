@@ -67,7 +67,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode);
 static void RemoveFromEnv(object_t *op);
 static void RemoveFromMap(object_t *op, msp_t *msp);
 static void Copy(object_t *from, object_t *to);
-static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *detail);
+static int  KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *headline, const char *detail);
 static void KillMonster(object_t *victim, object_t *killer, object_t *killer_owner);
 
 /* find_dir_2(delta-x,delta-y) will return a direction in which
@@ -1639,7 +1639,7 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
      *
      * Note that because we just returned unpaid items this means that even if
      * the script did save victim's life he still lost his shopping. Tough. */
-    if (trigger_object_plugin_event(EVENT_DEATH, victim, killer, killer_owner, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0))
     {
         if (OBJECT_VALID(victim, tag))
         {
@@ -1760,25 +1760,11 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
             }
         }
 
-#ifdef USE_CHANNELS
-        /* Shout it. This is great for social interaction between players as
-         * well as a source of amusement. A privacy-enabled player will not
-         * have their death reported. */
-        /* TODO: A muted player will also not be reported and rapid multiple
-         * deaths will earn automute. Same as any form of spam. */
-        if (!CONTR(victim)->privacy)
-        {
-            struct channels *channel = findGlobalChannelFromName(NULL, "general", 1);
-
-            if (channel)
-            {
-                sendChannelMessage(NULL, channel, gbuf);
-            }
-        }
-#endif
-
         /* When a player is killed he really just respaWns. */
-        KillPlayer(pl, killer, killer_owner, detail);
+        if (KillPlayer(pl, killer, killer_owner, headline, detail))
+        {
+            return victim;
+        }
     }
     else if (victim->type == MONSTER)
     {
@@ -1796,19 +1782,22 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
     return NULL;
 }
 
-static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *detail)
+static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *headline, const char *detail)
 {
     object_t *victim = pl->ob,
              *thing,
              *reservation;
     msp_t    *msp = MSP_KNOWN(victim);
     uint8     i;
+    int       waspvp = 0;
 
     /* STEP 1: Player death is penalised with stat and exp loss when victim is
      * main level 3 or higher. */
     /* TODO: Needs tidyup. */
     if (victim->level >= MAX(3, ABS(settings.stat_loss) / 5))
     {
+        sint32 exp;
+
         /* Stat loss may not apply depending on server settings. */
         if (settings.stat_loss)
         {
@@ -1863,7 +1852,11 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
         }
 
         /* Exp loss is handled elsewhere. */
-        apply_death_exp_penalty(victim);
+        if ((exp = exp_death_penalty(pl)) > 0)
+        {
+            ndi(NDI_UNIQUE, 0, victim, "You lose ~%d~ exp across skills!",
+                exp);
+        }
     }
 
     /* STEP 2: Reset victim's health. */
@@ -1915,6 +1908,7 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
         {
             increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
             increment_pvp_counter(killer_owner, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
+            waspvp = 1;
         }
         else
         {
@@ -1922,10 +1916,30 @@ static void KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, c
         }
     }
 
+    /* Way back when the server used to announce player deaths. Some players
+     * would suicide repeatedly and rapidly for the spam. This is a simple way
+     * to avoid that. Note that this prevents the script running at all; so no
+     * spam but no other effects either (eg, stats gathering). Another way
+     * might be to pass the ticks to the script and let it sort things out.
+     *
+     * -- Smacky 20190218 */
+    if (pl->last_death_tick == 0 ||
+        pl->last_death_tick + pticks_second * 90 >= ROUND_TAG)
+    {
+        if (plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_death,
+            headline, victim, killer, (killer_owner != killer) ? killer_owner : NULL, detail, waspvp, pl->last_death_tick))
+        {
+            return 1;
+        }
+    }
+
+    pl->last_death_tick = ROUND_TAG;
+
     /* STEP 4: Respawn victim. */
     (void)enter_map_by_name(victim, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
     play_sound_player_only(pl, SOUND_PLAYER_DIES, SOUND_NORMAL, 0, 0);
     FIX_PLAYER(victim, "kill_object()");
+    return 0;
 }
 
 static void KillMonster(object_t *victim, object_t *killer, object_t *killer_owner)
@@ -2627,19 +2641,23 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     }
 
     /* For event objects set the new env's event flags. */
-    if (op->type == TYPE_EVENT_OBJECT &&
-        op->subtype)
+    if (op->type == TYPE_EVENT_OBJECT)
     {
-        where->event_flags |= (1U << (op->subtype - 1));
+        if (op->subtype > 1)
+        {
+            where->event_flags |= PLUGIN_EVENT_FLAG(op->subtype);
+        }
     }
     /* For normal or item quest triggers being inserted into a container set
      * the container's event flag. */
-    else if (op->type == TYPE_QUEST_TRIGGER &&
-             (op->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
-              op->subtype == SUBTYPE_QUEST_TRIGGER_ITEM) &&
-             where->type == CONTAINER)
+    else if (op->type == TYPE_QUEST_TRIGGER)
     {
-        where->event_flags |= EVENT_FLAG_SPECIAL_QUEST;
+        if ((op->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
+             op->subtype == SUBTYPE_QUEST_TRIGGER_ITEM) &&
+             where->type == CONTAINER)
+        {
+            where->event_flags |= PLUGIN_EVENT_FLAG(PLUGIN_EVENT_SPECIAL_QUEST);
+        }
     }
 
     update_ob_speed(op);
@@ -3545,14 +3563,55 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         }
     }
 
+    /* Special cases. */
     if (what->type == PLAYER)
     {
-        sprintf(strchr(cp, '\0'), "|%s|", STRING_OBJ_NAME(what));
+        player_t * pl = CONTR(what);
+
+        sprintf(strchr(cp, '\0'), "|%s", STRING_OBJ_NAME(what));
+
+        if (what->title)
+        {
+            sprintf(strchr(cp, '\0'), " %s", what->title);
+        }
+
+        if ((pl->gmaster_mode & GMASTER_MODE_SA))
+        {
+            sprintf(strchr(cp, '\0'), "[%s]", "SA");
+        }
+        else if ((pl->gmaster_mode & GMASTER_MODE_MM))
+        {
+            sprintf(strchr(cp, '\0'), "[%s]", "MM");
+        }
+        else if ((pl->gmaster_mode & GMASTER_MODE_MW))
+        {
+            sprintf(strchr(cp, '\0'), "[%s]", "MW");
+        }
+        else if ((pl->gmaster_mode & GMASTER_MODE_GM))
+        {
+            sprintf(strchr(cp, '\0'), "[%s]", "GN");
+        }
+        else if ((pl->gmaster_mode & GMASTER_MODE_VOL))
+        {
+            sprintf(strchr(cp, '\0'), "[%s]", "VOL");
+        }
+
+        sprintf(strchr(cp, '\0'), "|");
+        return cp;
     }
-    else
+    else if (what->type == TYPE_QUEST_TRIGGER)
     {
-        sprintf(strchr(cp, '\0'), "%s", STRING_OBJ_NAME(what));
+        sprintf(strchr(cp, '\0'), "~'%s'~", STRING_OBJ_NAME(what));
+        return cp;
     }
+    else if (what->type == TYPE_SKILL ||
+        what->type == TYPE_SKILLGROUP)
+    {
+        sprintf(strchr(cp, '\0'), "~%s~", STRING_OBJ_NAME(what));
+        return cp;
+    }
+
+    sprintf(strchr(cp, '\0'), "%s", STRING_OBJ_NAME(what));
 
     if (QUERY_FLAG(what, FLAG_IDENTIFIED))
     {
@@ -3595,7 +3654,6 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             sprintf(strchr(cp, '\0'), " (lvl %d)", what->level);
             break;
 
-            case PLAYER:
             case MONSTER:
             case TYPE_BASE_INFO:
             if (what->title)
@@ -3782,7 +3840,6 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
                 sprintf(strchr(cp, '\0'), " (ready)");
             }
             break;
-            case TYPE_SKILL:
             default:
             sprintf(strchr(cp, '\0'), " (applied)");
         }

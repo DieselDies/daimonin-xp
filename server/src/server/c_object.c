@@ -307,7 +307,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
     *buf_out='\0';
     if(op)
     {
-        if (trigger_object_plugin_event(EVENT_EXAMINE, tmp, op, NULL, NULL, 0, 0, 0, 0, NULL))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_EXAMINE, tmp, op, NULL, NULL, 0, 0, 0))
         {
             return NULL;
         }

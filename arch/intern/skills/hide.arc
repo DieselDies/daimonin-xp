@@ -1,5 +1,6 @@
 Object skill_hide
 name Hide In Shadows
+is_named 1
 food 11
 run_away 10
 speed 2.5

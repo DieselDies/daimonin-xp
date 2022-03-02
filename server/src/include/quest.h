@@ -44,7 +44,6 @@ extern void set_quest_status(object_t *trigger, int q_status, int q_type);
 extern int quest_get_active_status(player_t *pl, object_t *trigger);
 extern int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, char *vim);
 extern void check_kill_quest_event(object_t *pl, object_t *op);
-extern void check_cont_quest_event(object_t *pl, object_t *op);
 extern uint32 get_nrof_quest_item(const object_t *target, const char *aname, const char *name, const char *title);
 extern int quest_count_pending(const object_t *pl);
 extern object_t *quest_find_name(const object_t *pl, const char *name);

@@ -584,7 +584,6 @@ extern sint8 move_check_on(object_t *who, object_t *originator, uint8 flags);
 extern int   teleport(object_t *teleporter, object_t *user);
 extern int   push_roll_object(object_t * const op, int dir, const int flag);
 extern int   missile_reflection_adjust(object_t *op, int flag);
-extern uint8 leave_map(player_t *pl, map_t *newmap);
 extern sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, uint32 iflags);
 extern sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, sint16 x, sint16 y, uint32 mflags);
 extern sint8 enter_map_by_exit(object_t *who, object_t *exit_ob);

@@ -30,13 +30,13 @@
 #include <global.h>
 #include <plugproto.h>
 
+static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response);
 void (*registerHooksFunc)(struct plugin_hooklist *hooks);
 
 struct plugin_hooklist  hooklist    =
 {
     /* FUNCTIONS */
     /* A */
-    add_exp,
     add_pet,
     add_quest_containers,
     add_quest_trigger,
@@ -66,6 +66,7 @@ struct plugin_hooklist  hooklist    =
     enumerate_coins,
     esrv_send_or_del_item,
     esrv_update_item,
+    exp_adjust,
     /* F */
     find_animation,
     find_archetype,
@@ -163,6 +164,7 @@ struct plugin_hooklist  hooklist    =
     shstr_find,
     shstr_free,
     signal_connection,
+    sparkly_create,
     spring_trap,
     strdup_local,
     sum_weight,
@@ -189,9 +191,9 @@ struct plugin_hooklist  hooklist    =
     behaviourclasses,
     brightness,
     coins_arch,
+    exp_threshold,
     &global_instance_id,
     &new_faces,
-    new_levels,
     &pticks,
     &pticks_second,
     &settings,
@@ -200,119 +202,158 @@ struct plugin_hooklist  hooklist    =
     &tadtick,
 };
 
-CFPlugin                PlugList[PLUGINS_MAX_NROF];
+CFPlugin                PlugList[PLUGIN_MAX];
 int                     PlugNR      = 0;
 
-/* get_event_object()
- * browse through the event_obj chain of the given object the
- * get a inserted script object from it.
- * 1: object
- * 2: EVENT_NR
- * return: script object matching EVENT_NR */
-/* for this first implementation we simply browse
- * through the inventory of object op and stop
- * when we find a script object from type event_nr. */
-object_t *get_event_object(object_t *op, int event_nr)
+int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3)
 {
-    register object_t *tmp,
-                    *next;
+    object_t *this,
+             *next;
+    object_t *event = NULL;
 
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
+    /* eventnr must be one of the object events. For troubleshooting, etc,
+     * particular events can be disabled by commenting out the relevsnt clauses
+     * below. When new events are added in plugin.h this test must also be
+     * updated. */
+    if (!(eventnr == PLUGIN_EVENT_OBJECT_APPLY ||
+          eventnr == PLUGIN_EVENT_OBJECT_ATTACK ||
+          eventnr == PLUGIN_EVENT_OBJECT_DEATH ||
+          eventnr == PLUGIN_EVENT_OBJECT_DROP ||
+          eventnr == PLUGIN_EVENT_OBJECT_PICKUP ||
+          eventnr == PLUGIN_EVENT_OBJECT_SAY ||
+          eventnr == PLUGIN_EVENT_OBJECT_STOP ||
+          eventnr == PLUGIN_EVENT_OBJECT_TIME ||
+          eventnr == PLUGIN_EVENT_OBJECT_THROW ||
+          eventnr == PLUGIN_EVENT_OBJECT_TRIGGER ||
+          eventnr == PLUGIN_EVENT_OBJECT_CLOSE ||
+          eventnr == PLUGIN_EVENT_OBJECT_EXAMINE ||
+          eventnr == PLUGIN_EVENT_OBJECT_TALK ||
+          eventnr == PLUGIN_EVENT_OBJECT_KNOWLEDGE))
     {
-        if (tmp->type == TYPE_EVENT_OBJECT && tmp->subtype == event_nr)
-            return tmp;
+        return 0;
     }
-    return tmp;
+
+    /* Must be a me object with the appropriate event flag. */
+    if (!me ||
+        !(me->event_flags & PLUGIN_EVENT_FLAG(eventnr)))
+    {
+        return 0;
+    }
+
+    /* Currently just browse me->inv for the first appropriate event object. */
+    /* TODO: This is a poor approach for several reasons. */
+    FOREACH_OBJECT_IN_OBJECT(this, me, next)
+    {
+        if (this->type == TYPE_EVENT_OBJECT &&
+            this->subtype == eventnr)
+        {
+            break;
+        }
+    }
+
+    /* No appropriate event object? Always a problem. */
+    if (!(event = this))
+    {
+        LOG(llevMapbug, "MAPBUG:: %s[%d] @ %s %d %d with %d event flag but no event object!\n",
+            STRING_OBJ_NAME(me), TAG(me), STRING_MAP_PATH(me->map), me->x,
+            me->y, eventnr);
+        return 0;
+    }
+
+    /* Avoid double triggers and infinite loops. Currently only enabled for SAY
+     * and TRIGGER events, as those are the ones we have experienced problems
+     * with. */
+    /* UPDATE: Used to test for a MULTIPLE_TRIGGERS flag before aborting.
+     * However, this was only used in one case (a TRIGGER when updating a mob's
+     * knowledge). So I just added a KNOWLEDGE event which inherently can be
+     * triggered multiple times.
+     *
+     * -- Smacky 20160617 */
+    if (eventnr == PLUGIN_EVENT_OBJECT_SAY ||
+        eventnr == PLUGIN_EVENT_OBJECT_TRIGGER)
+    {
+        if (event->damage_round_tag == ROUND_TAG)
+        {
+            LOG(llevInfo, "ABORTING: Event called twice in the same tick!\n");
+            return 0;
+        }
+
+        event->damage_round_tag = ROUND_TAG;
+    }
+
+    return TriggerPlugin(event->name, event->race, event->slaying, eventnr, me, activator, other, msg, parm1, parm2, parm3, NULL);
 }
 
-int trigger_object_plugin_event(
-        int event_type,
-        object_t *const me, object_t *const activator, object_t *const other,
-        const char *msg,
-        int *parm1, int *parm2, int *parm3,
-        int flags, char *file)
+int plugin_trigger_behaviour_event(shstr_t * pluginname, shstr_t * filename, shstr_t * options, object_t * me, move_response * response)
 {
-    CFParm  CFP;
-    object_t *event_obj = NULL;
-    int plugin;
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_BEHAVIOUR, me, NULL, NULL, NULL, 0, 0, 0, response);
+}
 
-    // If we are trying to run a script directly from server code, an event object is not needed.
-    if (!file)
+int plugin_trigger_player_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2)
+{
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_PLAYER, me, activator, other, msg, parm1, parm2, 0, NULL);
+}
+
+int plugin_trigger_help_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, shstr_t *msg)
+{
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_HELP, me, me, NULL, msg, 0, 0, 0, NULL);
+}
+
+static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response)
+{
+    int       pluginnr;
+    CFParm    CFP;
+    int       returnvalue;
+
+    /* pluginname is the name of the plugin so make sure it's valid. */
+    if ((pluginnr = findPlugin(pluginname)) < 0)
     {
-        if(me == NULL || !(me->event_flags & EVENT_FLAG(event_type)))
+        object_t *env;
+
+        for (env = me; env->env; env = env->env)
         {
-            return 0;
         }
 
-        if((event_obj = get_event_object(me, event_type)) == NULL)
-        {
-            LOG(llevBug, "BUG: object with event flag and no event object: %s\n", STRING_OBJ_NAME(me));
-            me->event_flags &= ~(1 << event_type);
-            return 0;
-        }
+        LOG(llevMapbug, "MAPBUG:: %s[%d] @ %s %d %d references unknown plugin (%s)!\n",
+            STRING_OBJ_NAME(me), TAG(me), STRING_MAP_PATH(env->map), env,
+            env, pluginname);
+        return 0;
     }
 
+    /* This info is always good to see in the logs. */
+    LOG(llevInfo, "Plugin:%s(%d) event:%d file:%s options:%s me:%s[%d] activator:%s[%d] other:%s[%d] text:%s p1:%d p2:%d p3:%d\n",
+        pluginname, pluginnr, eventnr, filename, options,
+        STRING_OBJ_NAME(me), TAG(me), STRING_OBJ_NAME(activator), TAG(activator), STRING_OBJ_NAME(other), TAG(other),
+        STRING_SAFE(msg), parm1, parm2, parm3);
 
-    /* Avoid double triggers and infinite loops */
-    /* Currently only enabled for SAY and TRIGGER events, as
-     * those are the ones we have experienced problems with */
-    if(event_type == EVENT_SAY || event_type == EVENT_TRIGGER)
-    {
-        if (event_obj)
-        {
-            if(event_obj->damage_round_tag == pticks && !flags & EVENT_MULTIPLE_TRIGGERS)
-            {
-                LOG(llevDebug, "trigger_object_plugin_event(): event object (type %d) for %s called twice the same round\n", event_type, STRING_OBJ_NAME(me));
-                return 0;
-            }
-            event_obj->damage_round_tag = pticks;
-        }
-    }
-
-    CFP.Value[0] = &event_type;
-    CFP.Value[1] = activator;
-    CFP.Value[2] = me;
+    /* TODO: This CFParm stuff is passe. I think it was being phased out (ie,
+     * hooks-> structure as opposed to the clumsy wrappers interface) and this
+     * should be continued. For now note that we have 4 more void * Values
+     * availsble and/or 15 int Types.
+     *
+     * Smacky 20160614 */
+    CFP.Value[0] = &eventnr;
+    CFP.Value[1] = me;
+    CFP.Value[2] = activator;
     CFP.Value[3] = other;
     CFP.Value[4] = (void *)msg;
-    CFP.Value[5] = parm1;
-    CFP.Value[6] = parm2;
-    CFP.Value[7] = parm3;
-    CFP.Value[8] = &flags;
-    CFP.Value[9] = (file) ? file : (char *) event_obj->race;
-    CFP.Value[10] = (event_obj) ? (char *) event_obj->slaying : NULL;
-    CFP.Value[11] = NULL;
-    CFP.Value[12] = (event_obj) ? &event_obj->magic : NULL;
-
-    /* Increment ->magic = 1. Means such scripts are logged first time only
-     * (reminder they exist). */
-    if (event_obj &&
-        event_obj->magic == 1)
-    {
-        event_obj->magic = 2;
-    }
-
-    if ((plugin = findPlugin((event_obj) ? event_obj->name : "Lua")) >= 0)
-    {
-        int returnvalue;
-
+    CFP.Value[5] = &parm1;
+    CFP.Value[6] = &parm2;
+    CFP.Value[7] = &parm3;
+    CFP.Value[9] = (char *)filename;
+    CFP.Value[10] = (char *)options;
+    CFP.Value[11] = (move_response *)response;
+    
 #ifdef TIME_SCRIPTS
-        TPR_START();
+    TPR_START();
 #endif
-        returnvalue = PlugList[plugin].eventfunc(&CFP);
+    returnvalue = PlugList[pluginnr].eventfunc(&CFP);
 #ifdef TIME_SCRIPTS
-        TPR_STOP("Script running time");
+    TPR_STOP("Script running time");
 #endif
-        /* TODO: we could really use a more efficient event interface */
-        return returnvalue;
-    }
-    else
-    {
-        LOG(llevBug, "BUG: event object with unknown plugin: %s, plugin %s\n", STRING_OBJ_NAME(me),
-            (event_obj) ? STRING_OBJ_NAME(event_obj) : "Lua");
-        me->event_flags &= ~(1 << event_type);
-    }
 
-    return 0;
+    /* TODO: we could really use a more efficient event interface */
+    return returnvalue;
 }
 
 /*****************************************************************************/
@@ -473,8 +514,6 @@ void initOnePlugin(const char *pluginfile)
         return;
     }
 
-    for (i = 0; i < NR_EVENTS; i++)
-        PlugList[PlugNR].gevent[i] = 0;
     if (PlugList[PlugNR].hookfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin hook error\n");
@@ -669,10 +708,6 @@ void initOnePlugin(const char *pluginfile)
         LOG(llevInfo, "Plugin postinit error: %s\n", dlerror());
     }
 
-    for (i = 0; i < NR_EVENTS; i++)
-    {
-        PlugList[PlugNR].gevent[i] = 0;
-    }
     if (PlugList[PlugNR].hookfunc == NULL)
     {
         LOG(llevInfo, "Plugin hook error: %s\n", dlerror());
@@ -826,21 +861,6 @@ CFParm * CFWDoLearnSpell(CFParm *PParm)
 }
 
 /*****************************************************************************/
-/* add_exp wrapper.                                                          */
-/*****************************************************************************/
-/* 0 - object to increase experience of.                                     */
-/* 1 - amount of experience to add.                                          */
-/* 2 - Skill number to add xp in                                             */
-/* 3 - impose server capv or not                                             */
-/*****************************************************************************/
-CFParm * CFWAddExp(CFParm *PParm)
-{
-    add_exp((object_t *) (PParm->Value[0]), *(int *) (PParm->Value[1]),
-             *(int *) (PParm->Value[2]), *(int *) (PParm->Value[3]));
-    return(PParm);
-}
-
-/*****************************************************************************/
 /* determine_god wrapper.                                                    */
 /*****************************************************************************/
 /* 0 - object to determine the god of.                                       */
@@ -949,62 +969,6 @@ CFParm * CFWFindMarkedObject(CFParm *PParm)
 
     return(&CFP);
 }
-
-/*****************************************************************************/
-/* The following is not really a wrapper like the others are.                */
-/* It is in fact used to allow the plugin to request the global events it    */
-/* wants to be aware of. All events can be seen as global; on the contrary,  */
-/* some events can't be used as local: for example, BORN is only global.     */
-/*****************************************************************************/
-/* 0 - Number of the event to register;                                      */
-/* 1 - String ID of the requesting plugin.                                   */
-/*****************************************************************************/
-CFParm * RegisterGlobalEvent(CFParm *PParm)
-{
-    int PNR = findPlugin((char *)(PParm->Value[1]));
-
-//#ifdef LOG_VERBOSE
-//    LOG(llevDebug, "Plugin %s (%i) registered the event %i\n", (char *) (PParm->Value[1]), PNR,
-//        *(int *) (PParm->Value[0]));
-//#endif
-//LOG(llevDebug, "Plugin %s (%i) registered the event %i\n", (char *) (PParm->Value[1]), PNR,
-//    *(int *) (PParm->Value[0]));
-    PlugList[PNR].gevent[*(int *)(PParm->Value[0])] = 1;
-
-    return NULL;
-}
-
-/*****************************************************************************/
-/* The following unregisters a global event.                                 */
-/*****************************************************************************/
-/* 0 - Number of the event to unregister;                                    */
-/* 1 - String ID of the requesting plugin.                                   */
-/*****************************************************************************/
-CFParm * UnregisterGlobalEvent(CFParm *PParm)
-{
-    int PNR = findPlugin((char *) (PParm->Value[1]));
-    PlugList[PNR].gevent[*(int *) (PParm->Value[0])] = 0;
-    return NULL;
-}
-
-/*****************************************************************************/
-/* When a specific global event occurs, this function is called.             */
-/* Concerns events: BORN, QUIT, LOGIN, LOGOUT, SHOUT for now.                */
-/*****************************************************************************/
-/*                                                                           */
-/*****************************************************************************/
-void GlobalEvent(CFParm *PParm)
-{
-    int i;
-    for (i = 0; i < PlugNR; i++)
-    {
-        if (PlugList[i].gevent[*(int *) (PParm->Value[0])] != 0)
-        {
-            (PlugList[i].eventfunc) (PParm);
-        }
-    }
-}
-
 
 /*****************************************************************************/
 /* create_object wrapper.                                                    */

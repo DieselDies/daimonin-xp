@@ -264,7 +264,6 @@ void                        process_players1(map_t *map);
 void                        process_players2(map_t *map);
 void                        clean_tmp_files(int flag);
 void                        cleanup_without_exit(void);
-void                        leave(player_t *pl, int draw_exit);
 void                        dequeue_path_requests(void);
 void                        do_specials(void);
 void                        shutdown_agent(int timer, int ret, player_t *pl, char *reason);
@@ -289,40 +288,6 @@ void                        send_link_spawn_signal(object_t *spawn, object_t *ta
 /* pets.c */
 /* player.c */
 /* plugins.c */
-object_t                     *get_event_object(object_t *op, int event_nr);
-int                         trigger_object_plugin_event(int event_type,
-                object_t *const me, object_t *const activator, object_t *const other,
-                const char *msg, int *parm1, int *parm2, int *parm3, int flags, char *file);
-int                         find_plugin_command(const char *cmd, object_t *op, CommArray_s *ret);
-void                        displayPluginsList(object_t *op);
-int                         findPlugin(const char *id);
-void                        initPlugins(void);
-void                        removeOnePlugin(const char *id);
-void                        initOnePlugin(const char *pluginfile);
-void                        removePlugins(void);
-CFParm                     *CFWCmdRSkill(CFParm *PParm);
-CFParm                     *CFWBecomeFollower(CFParm *PParm);
-CFParm                     *CFWFindPlayer(CFParm *PParm);
-CFParm                     *CFWManualApply(CFParm *PParm);
-CFParm                     *CFWCheckSpellKnown(CFParm *PParm);
-CFParm                     *CFWDoLearnSpell(CFParm *PParm);
-CFParm                     *CFWAddExp(CFParm *PParm);
-CFParm                     *CFWDetermineGod(CFParm *PParm);
-CFParm                     *CFWFindGod(CFParm *PParm);
-CFParm                     *CFWDumpObject(CFParm *PParm);
-CFParm                     *CFWLoadObject(CFParm *PParm);
-CFParm                     *CFWSendCustomCommand(CFParm *PParm);
-CFParm                     *CFWCommunicate(CFParm *PParm);
-CFParm                     *CFWFindMarkedObject(CFParm *PParm);
-CFParm                     *CFWTeleportObject(CFParm *PParm);
-CFParm                     *RegisterGlobalEvent(CFParm *PParm);
-CFParm                     *UnregisterGlobalEvent(CFParm *PParm);
-void                        GlobalEvent(CFParm *PParm);
-CFParm                     *CFWCreateObject(CFParm *PParm);
-CFParm                     *CFMapSave(CFParm *PParm);
-CFParm                     *CFMapDelete(CFParm *PParm);
-CFParm                     *CFInterface(CFParm *PParm);
-void                        send_plugin_custom_message(object_t *pl, char *buf);
 /* rune.c */
 int                         write_rune(object_t *op, int dir, int inspell, int level, char *runename);
 void                        rune_attack(object_t *op, object_t *victim);
@@ -355,7 +320,6 @@ int                         remove_trap(object_t *op, int dir, int level);
 int                         rage(object_t *op, int dir, int level);
 /* skill_util.c */
 void                        init_skills(void);
-void                        link_player_skills(player_t *pl);
 void                        validate_skills(player_t *pl);
 int                         do_skill(object_t *op, int dir, char *string);
 void                        dump_skills(void);

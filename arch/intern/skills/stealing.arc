@@ -1,5 +1,6 @@
 Object skill_stealing
 name Stealing
+is_named 1
 food 11
 run_away 0
 speed 0.1

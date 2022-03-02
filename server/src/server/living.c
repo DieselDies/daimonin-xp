@@ -932,6 +932,12 @@ void fix_player(object_t *op)
     float               f;
     msp_t               *msp;
     uint32              opflags[NUM_FLAGS_32];
+    sint32 maxhp;
+    sint32 hp;
+    sint16 maxsp;
+    sint16 sp;
+    sint16 maxgrace;
+    sint16 grace;
 
     /*LOG(llevDebug,"FIX_PLAYER called (%s} %s\n", STRING_OBJ_NAME(op), QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)?"IGNORED":"");*/
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER))
@@ -2035,68 +2041,64 @@ void fix_player(object_t *op)
     if(skill_level_max <1)
         skill_level_max=1;
     op->level = skill_level_max;
-    op->stats.maxhp += op->arch->clone.stats.maxhp + op->arch->clone.stats.maxhp; /* *3 is base */
 
-    for (i = 1; i <= op->level; i++)
-        op->stats.maxhp += pl->levhp[i];
+    /* These are base values for level 1s. */
+    maxhp = op->arch->clone.stats.maxhp * 3;
+    maxsp = op->arch->clone.stats.maxsp * 2 + 15;
+    maxgrace = op->arch->clone.stats.maxgrace * 2 + 15;
 
-    skill_level_drain = pl->skillgroup_ptr[SKILLGROUP_MAGIC]->level;
-    if(skill_level_drain > skill_level_max)
-        skill_level_drain = skill_level_max;
-    for (i = 1; i <= skill_level_drain; i++)
-        op->stats.maxsp += pl->levsp[i];
+    /* For each level up to our (drained) main we gain hp.
+     * For each level up to our magic skillgroup we gain mana.
+     * For each level up to our wisdom skillgroup we gain grace.
+     * Why start at 2? Simplicity. levhp[n], etc is only written by
+     * exp_adjust() on levelup and as levels start at 1, [1] is
+     * never written. Instead this is the base value above. */
+    for (i = 2; i <= pl->ob->level; i++)
+    {
+        maxhp += pl->levhp[i];
 
-    skill_level_drain = pl->skillgroup_ptr[SKILLGROUP_WISDOM]->level;
-    if(skill_level_drain > skill_level_max)
-        skill_level_drain = skill_level_max;
-    for (i = 1; i <= skill_level_drain; i++)
-        op->stats.maxgrace += pl->levgrace[i];
+        if (i <= pl->skillgroup_ptr[SKILLGROUP_MAGIC]->level)
+        {
+            maxsp += pl->levsp[i];
+        }
+
+        if (i <= pl->skillgroup_ptr[SKILLGROUP_WISDOM]->level)
+        {
+            maxgrace += pl->levgrace[i];
+        }
+    }
 
     /* now adjust with the % of the stats mali/boni. */
-    op->stats.maxhp = (int) ((float) op->stats.maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
-    op->stats.maxsp = (int) ((float) op->stats.maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
-    op->stats.maxgrace = (int) ((float) op->stats.maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
-
-    if (op->stats.maxhp < 1)
-        op->stats.maxhp = 1;
-    if (op->stats.maxsp < 1)
-        op->stats.maxsp = 1;
-    if (op->stats.maxgrace < 1)
-        op->stats.maxgrace = 1;
+    maxhp = (sint32)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
+    if (maxhp < 1)
+        maxhp = 1;
+    maxsp = (sint16)((float)maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
+    if (maxsp < 1)
+        maxsp = 1;
+    maxgrace = (sint16)((float)maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
+    if (maxgrace < 1)
+        maxgrace = 1;
 
     /* now we calculate the regeneration points we get every reg heart beat */
-    pl->reg_hp_num = (int) ((float)op->stats.maxhp* (float)pl->gen_hp / 1000.0f);
-    if(pl->reg_hp_num < 1)
+    pl->reg_hp_num = (int)((float)maxhp * (float)pl->gen_hp / 1000.0f);
+    if (pl->reg_hp_num < 1)
         pl->reg_hp_num = 1;
-    pl->reg_sp_num = (int) ((float)op->stats.maxsp * (float)pl->gen_sp / 1000.0f);
-    if(pl->reg_sp_num < 1)
+    pl->reg_sp_num = (int)((float)maxsp * (float)pl->gen_sp / 1000.0f);
+    if (pl->reg_sp_num < 1)
         pl->reg_sp_num = 1;
-    pl->reg_grace_num = (int) ((float)op->stats.maxgrace * (float)pl->gen_grace / 1000.0f);
-    if(pl->reg_grace_num < 1)
+    pl->reg_grace_num = (int)((float)maxgrace * (float)pl->gen_grace / 1000.0f);
+    if (pl->reg_grace_num < 1)
         pl->reg_grace_num = 1;
 
-    // LOG(llevDebug, "fix_player: REG(%s): hp:%d sp:%d grace:%d\n", STRING_OBJ_NAME(op),pl->reg_hp_num,pl->reg_sp_num,pl->reg_grace_num);
-
-    /* when this is set, this object comes fresh in game.
-     * we must adjust now hp,sp and grace with the max values.
-     * if hp/sp/grace == -1, then set it to max value.
-     * if it != 0, then leave it.
-     * in this form, we can put "hurt or wounded" objects to map.
-     */
-    if (op->stats.hp == -1)
-        op->stats.hp = op->stats.maxhp;
-    if (op->stats.sp == -1)
-        op->stats.sp = op->stats.maxsp;
-    if (op->stats.grace == -1)
-        op->stats.grace = op->stats.maxgrace;
-
-    /* cap the pools to <=max */
-    if (op->stats.hp > op->stats.maxhp)
-        op->stats.hp = op->stats.maxhp;
-    if (op->stats.sp > op->stats.maxsp)
-        op->stats.sp = op->stats.maxsp;
-    if (op->stats.grace > op->stats.maxgrace)
-        op->stats.grace = op->stats.maxgrace;
+    hp = op->stats.hp;
+    op->stats.maxhp = maxhp;
+    op->stats.hp = (hp >= 0 && hp <= maxhp) ? hp : maxhp;
+    sp = op->stats.sp;
+    op->stats.maxsp = maxsp;
+    op->stats.sp = (sp >= 0 && sp <= maxsp) ? sp : maxsp;
+    grace = op->stats.grace;
+    op->stats.maxgrace = maxgrace;
+    op->stats.grace = (grace >= 0 && grace <= maxgrace) ? grace : maxgrace;
 
     /* Calculate the spell fumble here because it is affected by int.
         read the above by temp_fumble to learn more.

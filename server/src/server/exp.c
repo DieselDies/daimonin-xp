@@ -72,7 +72,7 @@ static float LevExp[MAXMOBLEVEL + 1] =
  * even here we have around 500.000.000 max exp - thats a pretty big
  * number.
  */
-sint32 new_levels[MAXLEVEL + 2] =
+sint32 exp_threshold[MAXLEVEL + 2] =
 {
              0,
              0,       1000,       2000,       4000,       8000, // 1-5
@@ -109,8 +109,6 @@ sint32 new_levels[MAXLEVEL + 2] =
      700000000,                                                 // 111 (dummy)
 #endif
 };
-
-#define MAX_EXPERIENCE new_levels[MAXLEVEL]
 
 /* level_color[n].foo if the level threshold at which a target is colour foo to
  * a player of level n (where foo is green, blue, yellow, orange, red, or
@@ -322,404 +320,353 @@ _level_color level_color[MAXMOBLEVEL + 1] =
 #endif
 };
 
-static int AdjustExp(object_t *pl, object_t *op, int exp, int cap);
-static void AdjustLevel(object_t *who, object_t *op, int flag_msg);
-
-/* add_exp() new algorithm. Revamped experience gain/loss routine.
- * Based on the old add_exp() function - but tailored to add experience
- * to experience objects. The way this works-- the code checks the
- * current skill readied by the player (chosen_skill) and uses that to
- * identify the appropriate experience object. Then the experience in
- * the object, and the player's overall score are updated. In the case
- * of exp loss, all exp categories which have experience are equally
- * reduced. The total experience score of the player == sum of all
- * exp object experience.  - b.t. thomas@astro.psu.edu
- */
-/* The old way to determinate the right skill which is used for exp gain
- * was broken. Best way to show this is, to cast some fire balls in a mob
- * and then changing the hand weapon some times. You will get some "no
- * ready skill warnings".
- * I reworked the whole system and the both main exp gain and add functions
- * add_exp() and AdjustExp(). Its now much faster, easier and more accurate. MT
- * exp lose by dead is handled from apply_death_exp_penalty().
- */
-sint32 add_exp(object_t *op, int exp, int skill_nr, int cap)
+/* exp_adjust() adjusts pl->skill_ptr[nr], if non-NULL, by exp. It also works
+ * out if this causes level change. Adjustments are propagated through
+ * skillgroup and main, as necessary. Such level increase may increase hinds.
+ * Player notification is handled by script.
+ *
+ * mask may include:
+ *   EXP_FLAG_CAP       cap exp gain on indirect skills
+ *   EXP_FLAG_NOSCRIPT  do not run player script
+ *
+ * The cap, which should be used except for gmaster commands, limits an
+ * indirect skill to gaining no more than 25% of the current level's worth of
+ * exp or losing the same amount or enough to reduce to the levwl's threshold,
+ * whichever is lesser. Direct skills will neither gain nor lose more than 1
+ * level. */
+sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 {
-    object_t *skillgroup      = NULL;    /* the exp. object into which experience will go */
-    object_t *skill   = NULL; /* the real skill object_t */
-    /*    int del_exp=0; */
+    object_t *skill;
+    sint32    bexp;
+    object_t *drain;
+    sint32    sexp;
+    sint8     slev;
+    object_t *hi;
+    object_t *skillgroup;
+    sint32    gexp;
+    sint8     glev;
+    sint32    mexp;
+    sint8     dlev;
+    sint8     mlev;
+    uint8     hind;
 
-    /*LOG(llevBug,"ADD: add_exp() called for $d!\n", exp); */
-    /* safety */
-    if (!op)
+    /* Sanity. */
+    if (!pl ||
+        exp == 0 ||
+        nr < 0 ||
+        nr >= NROFSKILLS)
     {
-        LOG(llevBug, "BUG: add_exp() called for null object!\n");
+        LOG(llevBug, "BUG:: exp_adjust(): Sanity!\n");
         return 0;
     }
 
-    if (op->type != PLAYER)
-        return 0; /* no exp gain for mobs */
-
-
-    /* ok, we have global exp gain or drain - we must grap a skill for it! */
-    if (skill_nr == CHOSEN_SKILL_NO)
+    /* Find the object for the numbered skill of player. If this is NULL,
+     * player has no such skill, so nothing to do. */
+    if (!(skill = pl->skill_ptr[nr]))
     {
-        /* TODO: select skill */
-        LOG(llevDebug, "TODO: add_exp(): called for %s with exp %d. CHOSEN_SKILL_NO set. TODO: select skill.\n",
-            STRING_OBJ_NAME(op), exp);
-        return 0;
-    }
-    else if (skill_nr < 0 ||
-             skill_nr >= NROFSKILLS)
-    {
-        LOG(llevInfo, "INFO:: %s/add_exp(): called for %s[%d] with exp %d. No such skill (%d)!\n",
-           __FILE__, STRING_OBJ_NAME(op), TAG(op), exp, skill_nr);
+#ifdef DEBUG_EXP
+        LOG(llevDebug, "DEBUG:: exp_adjust(): %s does not have skill %d!\n",
+            pl->quick_name, nr);
+#endif
         return 0;
     }
 
-
-    /* now we grap the skill exp. object from the player shortcut ptr array */
-    skill = CONTR(op)->skill_ptr[skill_nr];
-
-    if (!skill) /* safety check */
+    /* Skill must be able to gain/lose exp (as appropriate). */
+    if (skill->last_eat == NONLEVELING ||
+        (exp > 0 &&
+            skill->stats.exp >= EXP_MAXEXP) ||
+        (exp < 0 &&
+            skill->stats.exp <= 0))
     {
-        LOG(llevInfo, "INFO:: %s:add_exp(): Player %s does not have skill %s (%d)!\n",
-            __FILE__, STRING_OBJ_NAME(op), STRING_OBJ_NAME(skill), skill_nr);
-        return 0;
-    }
-    else if (skill->last_eat == NONLEVELING)
-    {
-        LOG(llevInfo, "INFO:: %s/add_exp(): %s (%d) is a non-leveling skill!\n",
-            __FILE__, STRING_OBJ_NAME(skill), skill_nr);
-        return 0;
-    }
-
-
-    /* if we are full in this skill, then nothing is to do */
-    if (skill->level >= MAXLEVEL)
-        return 0;
-
-    CONTR(op)->update_skills = 1; /* we will sure change skill exp, mark for update */
-    skillgroup = skill->skillgroup;
-
-    if (!skillgroup)
-    {
-        LOG(llevBug, "BUG: add_exp() skill:%s - no exp_op found!!\n", STRING_OBJ_NAME(skill));
+#ifdef DEBUG_EXP
+        LOG(llevDebug, "DEBUG:: exp_adjust(): %s is trying to %s exp in %s but cannot (last_eat %d, stats.exp %d)!\n",
+            pl->quick_name, (exp > 0) ? "gain" : "lose",
+            STRING_OBJ_NAME(skill), skill->last_eat, skill->stats.exp);
+#endif
         return 0;
     }
 
-    exp = AdjustExp(op, skill, exp, cap);   /* first we see what we can add to our skill */
-
-    /* AdjustExp has adjust the skill and all skillgroup and player exp */
-    /* now lets check for level up in all categories */
-    AdjustLevel(op, skill, 1);
-    AdjustLevel(op, skillgroup, 1);
-    AdjustLevel(op, NULL, 1);
-
-    /* reset the player skillgroup to NULL */
-    /* I let this in but because we use single skill exp and skill nr now,
-     * this broken skillgroup concept can be removed
-     */
-    if (op->skillgroup)
-        op->skillgroup = NULL;
-
-    FIX_PLAYER(op, "add_exp" );
-
-     /* If ->level < ->item_level, this means sufficient exp loos to cause
-      * level loss has occurred so give the player a break and reset
-      * ->item_level, meaning he can gain script experience again. */
-    if (skill->level < skill->item_level)
+    /* Calculate bonus exp, bexp, and skill exp, sexp. */
+    if (skill->last_eat == INDIRECT)
     {
-        skill->item_level = 0;
-    }
-
-    return (sint32) exp; /* thats the real exp we have added to our skill */
-}
-
-/* AdjustExp() - make sure that we don't exceed max or min set on
- * experience
- * I use this function now as global experience add and sub routine.
- * it should only called for the skills object from players.
- * This function adds or subs the exp and updates all skill objects and
- * the player global exp.
- * You need to call AdjustLevel() after it.
- * This routine use brute force and goes through the whole inventory. We should
- * use a kind of skill container for speed this up. MT
- */
-static int AdjustExp(object_t *pl, object_t *op, int exp, int cap)
-{
-    int     i;
-    sint32  sk_exp, pl_exp;
-
-    if (exp)
-    {
-        if (op->last_eat == DIRECT)
+        if (exp > 0)
         {
-            /* add or sub the exp and cap it. it must be >=0 and <= MAX_EXPERIENCE */
-            op->stats.exp += exp;
+            bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
+            sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
+        }
+        else // if (exp < 0)
+        {
+            bexp = 0;
+            sexp = ((mask & EXP_FLAG_CAP)) ? MAX(-(skill->stats.exp - exp_threshold[skill->level]), MAX(exp, -EXP_ADJUST_CAP(skill))) : exp;
+        }
+    }
+    else // if (skill->last_eat == DIRECT)
+    {
+        if (exp > 0)
+        {
+            bexp = 0;
+            sexp = exp_threshold[skill->level + 1] - exp_threshold[skill->level];
+            skill->stats.exp = exp_threshold[skill->level];
 
-            if (op->stats.exp < 0)
+            if (!(mask & EXP_FLAG_CAP) &&
+                exp < sexp)
             {
-                exp -= op->stats.exp;
-                op->stats.exp = 0;
-            }
-            else if (op->stats.exp > (sint32)MAX_EXPERIENCE)
-            {
-                exp -= (op->stats.exp - MAX_EXPERIENCE);
-                op->stats.exp = MAX_EXPERIENCE;
+                for (slev = 2; skill->level + slev <= MAXLEVEL; slev++)
+                {
+                    sexp = exp_threshold[skill->level + slev] - exp_threshold[skill->level];
+
+                    if (exp >= sexp)
+                    {
+                        break;
+                    }
+                }
             }
         }
-        else // Indirect leveling
+        else // if (exp < 0)
         {
-            int  bonus = (exp > 0 && CONTR(pl)->exp_bonus) ? (int) (((double)exp / 100.0) * CONTR(pl)->exp_bonus) : 0,
-                 total = exp + bonus;
-            char buf[TINY_BUF];
+            bexp = 0;
+            sexp = exp_threshold[skill->level - 1] - exp_threshold[skill->level];
+            skill->stats.exp = exp_threshold[skill->level - 1];
 
-            /* General adjustments for playbalance */
-            if (cap)
+            if (!(mask & EXP_FLAG_CAP) &&
+                exp >= sexp)
             {
-                /* I set limit to 1/4 of a level - thats enormous much */
-                total = MIN(total, (new_levels[op->level + 1] - new_levels[op->level]) / 4);
-            }
-
-            /* add or sub the exp and cap it. it must be >=0 and <= MAX_EXPERIENCE */
-            op->stats.exp += total;
-
-            if (op->stats.exp < 0)
-            {
-                total -= op->stats.exp;
-                op->stats.exp = 0;
-            }
-            else if (op->stats.exp > (sint32)MAX_EXPERIENCE)
-            {
-                total -= (op->stats.exp - MAX_EXPERIENCE);
-                op->stats.exp = MAX_EXPERIENCE;
-            }
-
-            if (total < 0)
-            {
-                sprintf(buf, "You lose ~%d", 0 - total);
-            }
-            else
-            {
-                if (bonus)
+                for (slev = 2; skill->level - slev >= 1; slev++)
                 {
-                    bonus = MAX(1, (exp + bonus) - total);
-                    total -= bonus;
-                    sprintf(buf, "You gain ~%d (+%d bonus)", total, bonus);
-                }
-                else
-                {
-                    sprintf(buf, "You gain ~%d", total);
+                    sexp = exp_threshold[skill->level - slev] - exp_threshold[skill->level];
+
+                    if (exp < sexp)
+                    {
+                        break;
+                    }
                 }
             }
-
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, pl, "%s exp~ in ~%s~!",
-                buf, STRING_OBJ_NAME(op));
-            exp = total;
         }
     }
 
-    /* now we collect the exp of all skills which are in the same exp. object category */
-    sk_exp = 0;
+    /* Adjust the skill's actual exp by sexp and tweak both values if too
+     * much has been gsined/lost. */
+    skill->stats.exp += sexp;
 
-    for (i = 0; i < NROFSKILLS; i++)
+    if (skill->stats.exp < 0)
     {
-        object_t *skill = CONTR(pl)->skill_ptr[i];
+        sexp -= skill->stats.exp;
+        skill->stats.exp = 0;
+    }
+    else if (skill->stats.exp > EXP_MAXEXP)
+    {
+        sexp -= (skill->stats.exp - EXP_MAXEXP);
+        skill->stats.exp = EXP_MAXEXP;
+    }
 
-        if (skill &&
-            skill->magic == op->magic &&
-            skill->stats.exp > sk_exp)
+    slev = 0;
+
+    if (sexp > 0)
+    {
+        while (skill->level < MAXLEVEL &&
+            skill->stats.exp >= exp_threshold[skill->level + 1])
         {
-            sk_exp = skill->stats.exp;
+            skill->level++;
+            slev++;
+        }
+    }
+    else // if (sexp < 0)
+    {
+        while (skill->level > 1 &&
+            skill->stats.exp < exp_threshold[skill->level])
+        {
+            skill->level--;
+            slev--;
+        }
+
+        /* If level loss has occurred, give the player a break and reset
+         * ->item_level, meaning he can gain script experience again. */
+        if (slev < 0)
+        {
+            skill->item_level = 0;
         }
     }
 
     /* set the exp of the exp. object to our best skill of this group */
-    op->skillgroup->stats.exp = sk_exp;
-
-    /* now we collect all exp. objects exp */
-    pl_exp = 0;
-
-    for (i = 0; i < NROFSKILLGROUPS_ACTIVE; i++)
+    for (hi = NULL, nr = 0; nr < NROFSKILLS; nr++)
     {
-        if (CONTR(pl)->skillgroup_ptr[i]->stats.exp > pl_exp)
-            pl_exp = CONTR(pl)->skillgroup_ptr[i]->stats.exp;
+        object_t *this = pl->skill_ptr[nr];
+
+        if (this &&
+            this->magic == skill->magic &&
+            (!hi ||
+                this->stats.exp > hi->stats.exp))
+        {
+            hi = this;
+        }
     }
+
+    skillgroup = pl->skillgroup_ptr[skill->magic];
+    gexp = hi->stats.exp - skillgroup->stats.exp;
+    glev = hi->level - skillgroup->level;
+    skillgroup->stats.exp = hi->stats.exp;
+    skillgroup->level = hi->level;
+    pl->highest_skill[skill->magic] = hi;
 
     /* last action: set our player exp to highest group */
-    pl->stats.exp = pl_exp;
+    for (hi = NULL, nr = 0; nr < NROFSKILLGROUPS_ACTIVE; nr++)
+    {
+        object_t *this = pl->skillgroup_ptr[nr];
 
-    return exp; /* return the actual amount changed stats.exp we REALLY have added to our skill */
+        if (!hi ||
+            this->stats.exp > hi->stats.exp)
+        {
+            hi = this;
+        }
+    }
+
+    mexp = hi->stats.exp - pl->ob->stats.exp;
+    dlev = ((drain = present_arch_in_ob(archetype_global._drain, pl->ob))) ? drain->level : 0;
+    mlev = hi->level - pl->ob->level + dlev;
+    pl->ob->stats.exp = hi->stats.exp;
+    pl->ob->level = hi->level - dlev;
+
+    hind = 0;
+
+    if (glev > 0)
+    {
+        if (skillgroup->magic == SKILLGROUP_MAGIC)
+        {
+            sint16 maxsp = pl->ob->arch->clone.stats.maxsp;
+
+            if (skillgroup->level <= EXP_NOOBLEV)
+            {
+                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(maxsp / 2, maxsp);
+            }
+            else if (skillgroup->level <= EXP_VLLEV)
+            {
+                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxsp);
+            }
+            else
+            {
+                pl->levsp[skillgroup->level] = (sint8)maxsp;
+            }
+
+            hind = 1;
+        }
+        else if (skillgroup->magic == SKILLGROUP_WISDOM)
+        {
+            sint16 maxgrace = pl->ob->arch->clone.stats.maxgrace;
+
+            if (skillgroup->level <= EXP_NOOBLEV)
+            {
+                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(maxgrace / 2, maxgrace);
+            }
+            else if (skillgroup->level <= EXP_VLLEV)
+            {
+                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxgrace);
+            }
+            else
+            {
+                pl->levgrace[skillgroup->level] = (sint8)maxgrace;
+            }
+
+            hind = 1;
+        }
+    }
+
+    if (mlev > dlev)
+    {
+        sint8  rlev = pl->ob->level + dlev;
+        sint32 maxhp = pl->ob->arch->clone.stats.maxhp;
+
+        if (rlev <= EXP_NOOBLEV)
+        {
+            pl->levhp[rlev] = (sint8)RANDOM_ROLL(maxhp / 2, maxhp);
+        }
+        else if (rlev <= EXP_VLLEV)
+        {
+            pl->levhp[rlev] = (sint8)RANDOM_ROLL(1, maxhp);
+        }
+        else
+        {
+            pl->levhp[rlev] = (sint8)maxhp;
+        }
+
+        hind = 1;
+    }
+
+    /* Run the player script. */
+    if (!(mask & EXP_FLAG_NOSCRIPT))
+    {
+        char buf[MEDIUM_BUF];
+
+        sprintf(buf, "%d %d %d %d %d %d %d %d", bexp, dlev, sexp, slev, gexp, glev, mexp, mlev);
+        (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_exp,
+            buf, pl->ob, skill, skillgroup, NULL, 0, 0);
+    }
+
+    /* TODO: Old code. Remove soon. */
+    /* reset the player skillgroup to NULL */
+    /* I let this in but because we use single skill exp and skill nr now,
+     * this broken skillgroup concept can be removed */
+    if (pl->ob->skillgroup)
+        pl->ob->skillgroup = NULL;
+
+    /* Only need to go through this when we increase level such that we get a
+     * hind bonus). */
+    if (hind == 1)
+    {
+        FIX_PLAYER(pl->ob, "exp_adjust");
+    }
+
+    pl->update_skills = 1; /* we will sure change skill exp, mark for update */
+
+    /* Return the actual exp added to our skill. */
+    return sexp;
 }
 
-/* AdjustLevel() - for the new exp system. we are concerned with
- * whether the player gets more hp, sp and new levels.
- * -b.t.
- */
-static void AdjustLevel(object_t *who, object_t *op, int flag_msg)
+/* exp_death_penalty() causes pl to lose a percentage of accumulated
+ * exp (according to that skill's level) in every indirect skill.
+ *
+ * The old notes seem important:
+ *   we are now VERY friendly - but not because we want. With the
+ *   new sytem, we never lose level, just % of the exp we gained for
+ *   the next level. Why? Because dropping the level on purpose by
+ *   dying again & again will allow under some special circumstances
+ *   rich players to use exploits.
+ *
+ *   This here is newbie friendly and it allows to make the higher
+ *   level simply harder. By losing increased levels at high levels
+ *   you need at last to make recover easy. Now you will not lose much
+ *   but it will be hard in any case to get exp in high levels.
+ *   This is a just a design adjustment.
+ *
+ * TODO: This is is a slightly cumbersome function because it removes exp from
+ * multiple skills, calling exp_adjust() each time. That function then loops
+ * through all pl's skills and skillgroups to propagate the reduced figure
+ * EVERY time. */
+sint32 exp_death_penalty(player_t *pl)
 {
-    object_t *force;
-    int drain_level = 0;
+    sint16 nr;
+    sint32 lost = 0;
 
-    SET_FLAG(who, FLAG_NO_FIX_PLAYER);
-    if (!op)        /* when rolling stats */
-        op = who;
-
-    if ((force = present_arch_in_ob(archetype_global._drain, op)))
-        drain_level = force->level;
-
-    if (op->level < MAXLEVEL && op->stats.exp >= GET_LEVEL_EXP(op->level + drain_level + 1))
+    for (nr = 0; nr < NROFSKILLS; nr++)
     {
-        op->level++;
+        object_t *skill = pl->skill_ptr[nr];
+        sint32    exp;
+        float     perc;
 
-        /* show the player some effects... */
-        if (op->type == TYPE_SKILL && who && who->map)
+        if (!skill ||
+            skill->last_eat != INDIRECT ||
+            skill->stats.exp <= 0 ||
+            skill->level <= 0 ||
+            (exp = skill->stats.exp - exp_threshold[skill->level]) <= 0)
         {
-            (void)sparkly_create(archetype_global._level_up, who, -1, SOUND_LEVEL_UP, SOUND_NORMAL);
+            continue;
         }
 
-        if (op->type != TYPE_SKILLGROUP && op->type != TYPE_SKILL && who->level > 1)
-        {
-            if (who->level + drain_level > 4)
-                CONTR(who)->levhp[who->level + drain_level] = (char) ((RANDOM() % who->arch->clone.stats.maxhp) + 1);
-            else if (who->level + drain_level > 2)
-                CONTR(who)->levhp[who->level + drain_level] = (char) ((RANDOM() % (who->arch->clone.stats.maxhp / 2)) + 1)
-                                              + (who->arch->clone.stats.maxhp / 2);
-            else
-                CONTR(who)->levhp[who->level + drain_level] = (char) who->arch->clone.stats.maxhp;
-        }
-        if (op->level > 1 && op->type == TYPE_SKILLGROUP)
-        {
-            if (op->stats.Pow) /* mana */
-            {
-                if (op->level > 4)
-                    CONTR(who)->levsp[op->level] = (char) ((RANDOM() % who->arch->clone.stats.maxsp) + 1);
-                else
-                    CONTR(who)->levsp[op->level] = (char) who->arch->clone.stats.maxsp;
-            }
-            else if (op->stats.Wis) /* grace */
-            {
-                if (op->level > 4)
-                    CONTR(who)->levgrace[op->level] = (char) ((RANDOM() % who->arch->clone.stats.maxgrace) + 1);
-                else
-                    CONTR(who)->levgrace[op->level] = (char) who->arch->clone.stats.maxgrace;
-            }
-
-            if(flag_msg)
-            {
-                ndi(NDI_UNIQUE | NDI_RED, 0, who, "You are now level %d in %s based skills.",
-                              op->level, op->name);
-            }
-        }
-        else if (flag_msg && op->level > 1 && op->type == TYPE_SKILL)
-        {
-            ndi(NDI_UNIQUE | NDI_RED, 0, who, "You are now level %d in the skill %s.",
-                           op->level, op->name);
-        }
-        else if(flag_msg)
-        {
-            ndi(NDI_UNIQUE | NDI_RED, 0, who, "You are now level %d.",
-                          op->level);
-        }
-
-        AdjustLevel(who, op, flag_msg); /* To increase more levels */
-    }
-    else if (op->level > 1 && op->stats.exp < (sint32) GET_LEVEL_EXP(op->level))
-    {
-        op->level--;
-
-        if(flag_msg)
-        {
-            if (op->type == TYPE_SKILLGROUP)
-            {
-                ndi(NDI_UNIQUE | NDI_RED, 0, who, "-You are now level %d in %s based skills.",
-                              op->level, op->name);
-            }
-            else if (op->type == TYPE_SKILL)
-            {
-                ndi(NDI_UNIQUE | NDI_RED, 0, who, "-You are now level %d in the skill %s.",
-                              op->level, op->name);
-            }
-            else
-            {
-                ndi(NDI_UNIQUE | NDI_RED, 0, who, "-You are now level %d.",
-                              op->level);
-            }
-        }
-        AdjustLevel(who, op, flag_msg); /* To decrease more levels */
-    }
-    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
-}
-
-/* we are now VERY friendly - but not because we want. With the
- * new sytem, we never lose level, just % of the exp we gained for
- * the next level. Why? Because dropping the level on purpose by
- * dying again & again will allow under some special circumstances
- * rich players to use exploits.
- * This here is newbie friendly and it allows to make the higher
- * level simply harder. By losing increased levels at high levels
- * you need at last to make recover easy. Now you will not lose much
- * but it will be hard in any case to get exp in high levels.
- * This is a just a design adjustment.
- */
-void apply_death_exp_penalty(object_t *op)
-{
-    object_t *tmp,
-           *next;
-    float   loss_p;
-    long    level_exp, loss_exp;
-
-    CONTR(op)->update_skills = 1; /* we will sure change skill exp, mark for update */
-
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-    {
-        /* only adjust skills with level and a positive exp value - negative exp has special meaning */
-        if (tmp->type == TYPE_SKILL && tmp->level && tmp->last_eat == INDIRECT)
-        {
-            /* first, lets check there are exp we can drain. */
-            level_exp = tmp->stats.exp - new_levels[tmp->level];
-            if (level_exp < 0) /* just a sanity check */
-                LOG(llevBug, " DEATH_EXP: Skill %s (%d %d) for player %s -> less exp as level need!\n", STRING_OBJ_NAME(tmp),
-                    tmp->level, tmp->stats.exp, STRING_OBJ_NAME(op));
-            if (!level_exp)
-                continue;
-
-            if (tmp->level < 2)
-            {
-                loss_exp = level_exp - (int) ((float) level_exp * 0.9);
-            }
-            else if (tmp->level < 3)
-            {
-                loss_exp = level_exp - (int) ((float) level_exp * 0.85);
-            }
-            else
-            {
-                loss_p = 0.927f - (((float) tmp->level / 5.0f) * 0.00337f);
-                loss_exp = (new_levels[tmp->level + 1] - new_levels[tmp->level])
-                         - (int) ((float) (new_levels[tmp->level + 1] - new_levels[tmp->level]) * loss_p);
-            }
-
-            if (loss_exp < 0)
-                loss_exp = 0;
-            if (loss_exp > level_exp)
-                loss_exp = level_exp;
-
-            /* again some sanity checks */
-            if (loss_exp > 0)
-            {
-                AdjustExp(op, tmp, -loss_exp, 1);
-                AdjustLevel(op, tmp, 0);
-            }
-        }
+        perc = 0.927f - ((float)skill->level / 5.0f) * 0.00337f;
+        exp = MAX(1, exp - (sint32)((float)exp * perc));
+        lost -= exp_adjust(pl, nr, -exp, EXP_FLAG_CAP | EXP_FLAG_NOSCRIPT);
     }
 
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-    {
-        if (tmp->type == TYPE_SKILLGROUP && tmp->stats.exp)
-            AdjustLevel(op, tmp, 0); /* adjust exp objects levels */
-    }
-    AdjustLevel(op, NULL, 0);        /* and at last adjust the player level */
+    return lost;
 }
 
 /* i reworked this...
@@ -868,7 +815,7 @@ int calc_skill_exp(object_t *who, object_t *op, float mod, int level, int *real)
             *real = op_exp;
     }
     /*LOG(llevNoLog,"real exp = %d\n",op_exp);*/
-    tmp = ((float) (new_levels[who_lvl + 1] - new_levels[who_lvl]) * 0.1f) * max_mul;
+    tmp = ((float) (exp_threshold[who_lvl + 1] - exp_threshold[who_lvl]) * 0.1f) * max_mul;
     if ((float) op_exp > tmp)
     {
         /*LOG(llevNoLog,"exp to high(%d)! adjusted to: %d",op_exp, (int)tmp);*/

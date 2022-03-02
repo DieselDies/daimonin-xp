@@ -695,8 +695,6 @@ typedef struct view_msp_t        view_msp_t;
 #define GET_INV_ANIMATION(ob,anim) (animations[ob->inv_animation_id].faces[anim])
 #define GET_INV_ANIM_ID(ob) (ob->inv_animation_id)
 
-#define GET_LEVEL_EXP(_level_) new_levels[_level_]
-
 #define RESTING_DEFAULT_SEC_TIMER 7    /* start rapid regeneration x second after sitting down */
 #define REG_DEFAULT_SEC_TIMER 10       /* reg normal over the time all x seconds some points */
 
@@ -758,12 +756,6 @@ typedef enum
 #define COSTSTRING_SHORT  0
 #define COSTSTRING_FULL   1
 #define COSTSTRING_APPROX 2
-
-/* Those are used by plugin events (argument fixthem) */
-#define EVENT_MULTIPLE_TRIGGERS  4 // Allow multiple event triggers per round
-#define SCRIPT_FIX_ACTIVATOR     2
-#define SCRIPT_FIX_ALL           1
-#define SCRIPT_FIX_NOTHING       0
 
 #define NUM_COLORS          13
 
@@ -1442,6 +1434,14 @@ EXTERN struct shstr_constants
     shstr_t *bind_mappath;
     shstr_t *nopass;
     shstr_t *beacon_default;
+    shstr_t *plugin_name;
+    shstr_t *plugin_script_player_login;
+    shstr_t *plugin_script_player_quest;
+    shstr_t *plugin_script_player_onedrop;
+    shstr_t *plugin_script_player_exp;
+    shstr_t *plugin_script_player_death;
+    shstr_t *plugin_script_player_logout;
+    shstr_t *plugin_script_help;
 } shstr_cons;
 
 EXTERN Animations              *animations;

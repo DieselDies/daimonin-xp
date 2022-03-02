@@ -1,5 +1,6 @@
 Object skill_lockpick
 name Pick Locks
+is_named 1
 food 11
 run_away 50
 speed 1.5

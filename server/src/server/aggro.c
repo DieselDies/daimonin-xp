@@ -334,7 +334,7 @@ static int give_default_guild_exp(player_t *pl, int base_exp)
     {
         e1 = (int) ((float) base_exp * 0.55f);
         e1 = exp_from_base_skill(pl, e1, skill->stats.sp);
-        add_exp(pl->ob, e1, skill->stats.sp, 1);
+        exp_adjust(pl, skill->stats.sp, e1, EXP_FLAG_CAP);
     }
 
     if (pl->base_skill_group[1] >= 0 &&
@@ -343,7 +343,7 @@ static int give_default_guild_exp(player_t *pl, int base_exp)
     {
         e2 = (int) ((float) base_exp * 0.30f);
         e2 = exp_from_base_skill(pl, e2, skill->stats.sp);
-        add_exp(pl->ob, e2, skill->stats.sp, 1);
+        exp_adjust(pl, skill->stats.sp, e2, EXP_FLAG_CAP);
     }
 
     if (pl->base_skill_group[2] >= 0 &&
@@ -352,7 +352,7 @@ static int give_default_guild_exp(player_t *pl, int base_exp)
     {
         e3 = (int) ((float) base_exp * 0.15f);
         e3 = exp_from_base_skill(pl, e3, skill->stats.sp);
-        add_exp(pl->ob, e3, skill->stats.sp, 1);
+        exp_adjust(pl, skill->stats.sp, e3, EXP_FLAG_CAP);
     }
 
     if (e1 > 0 || e2 > 0 || e3 > 0)
@@ -396,7 +396,7 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int base)
     {
         e1 = calc_skill_exp(hitter, victim, 1.0f, pl->skill_ptr[s1]->level, &exp);
         e1 = exp_from_base_skill(pl, e1, s1);
-        (void)add_exp(hitter, e1, s1, 1);
+        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
 #ifdef DEBUG_AGGRO
         LOG(llevNoLog,".. 100%% to skill %s (%d)\n", STRING_SAFE(pl->skill_ptr[s1]->name), e1);
 #endif
@@ -407,8 +407,8 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int base)
         e1 = exp_from_base_skill(pl, e1, s1);
         e2 = calc_skill_exp(hitter, victim, 0.35f, pl->skill_ptr[s2]->level, &exp);
         e2 = exp_from_base_skill(pl, e2, s2);
-        (void)add_exp(hitter, e1, s1, 1);
-        (void)add_exp(hitter, e2, s2, 1);
+        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
+        (void)exp_adjust(pl, s2, e2, EXP_FLAG_CAP);
 
 #ifdef DEBUG_AGGRO
         LOG(llevNoLog,".. 65%% to skill %s (%d), 35%% to %s (%d)\n",
@@ -425,9 +425,9 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int base)
         e2 = exp_from_base_skill(pl, e2, s2);
         e3 = calc_skill_exp(hitter, victim, 0.30f, pl->skill_ptr[s3]->level, &exp);
         e3 = exp_from_base_skill(pl, e3, s3);
-        (void)add_exp(hitter, e1, s1, 1);
-        (void)add_exp(hitter, e2, s2, 1);
-        (void)add_exp(hitter, e3, s3, 1);
+        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
+        (void)exp_adjust(pl, s2, e2, EXP_FLAG_CAP);
+        (void)exp_adjust(pl, s3, e3, EXP_FLAG_CAP);
 
 #ifdef DEBUG_AGGRO
         LOG(llevNoLog,".. 50%% to skill %s (%d), 30%% to %s (%d), 20%% to %s (%d)\n",

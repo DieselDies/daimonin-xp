@@ -35,7 +35,7 @@ static struct method_decl Game_methods[] =
     {"GetSkillNr",       Game_GetSkillNr},
     {"GetSpellNr",       Game_GetSpellNr},
     {"GetTimeAndDate",   Game_GetTimeAndDate},
-    {"GlobalMessage",    Game_GlobalMessage},
+    {"GlobalMessage",    Game_Write}, // deprecated, use game:Write()
     {"IsValid",          Game_IsValid},
     {"LoadObject",       Game_LoadObject},
     {"LocateBeacon",     Game_LocateBeacon},
@@ -43,7 +43,9 @@ static struct method_decl Game_methods[] =
     {"MatchString",      Game_MatchString},
     {"PrintTimeAndDate", Game_PrintTimeAndDate},
     {"ReadyMap",         Game_ReadyMap},
+    {"ServerTickDiff",   Game_ServerTickDiff},
     {"UpgradeApartment", Game_UpgradeApartment},
+    {"Write",            Game_Write},
 
     {NULL, NULL}
 };
@@ -124,7 +126,7 @@ static struct constant_decl preset_game_constants[] =
     {"CLONE_WITH_INVENTORY",    MODE_INVENTORY},
     {"CLONE_WITHOUT_INVENTORY", MODE_NO_INVENTORY},
 
-    /* colours (newclient.h) */
+    /* colours (newclient.h) -- deprecated, use NDI_COLR_* */
     {"COLOR_WHITE",   NDI_WHITE},
     {"COLOR_ORANGE",  NDI_ORANGE},
     {"COLOR_NAVY",    NDI_NAVY},
@@ -138,9 +140,25 @@ static struct constant_decl preset_game_constants[] =
     {"COLOR_YELLOW",  NDI_YELLOW},
     {"COLOR_DK_NAVY", NDI_DK_NAVY},
 
-    /* message modes (newclient.h) */
+    /* message modes (newclient.h) -- deprecated, use NDI_FLAG_* */
     {"VIM_MSG",      NDI_VIM},
-    {"UNIQUE_MSG",   NDI_UNIQUE},
+    {"UNIQUE_MSG",   NDI_UNIQUE}, // deprecated, scripts needn't worry about this
+
+    /* ndi colours and flags (newclient.h) -- TODO: Coming soon */
+    {"NDI_COLR_WHITE",   NDI_WHITE},
+    {"NDI_COLR_ORANGE",  NDI_ORANGE},
+    {"NDI_COLR_NAVY",    NDI_NAVY},
+    {"NDI_COLR_RED",     NDI_RED},
+    {"NDI_COLR_GREEN",   NDI_GREEN},
+    {"NDI_COLR_BLUE",    NDI_BLUE},
+    {"NDI_COLR_GREY",    NDI_GREY},
+    {"NDI_COLR_BROWN",   NDI_BROWN},
+    {"NDI_COLR_PURPLE",  NDI_PURPLE},
+    {"NDI_COLR_FLESH",   NDI_FLESH},
+    {"NDI_COLR_YELLOW",  NDI_YELLOW},
+    {"NDI_COLR_DK_NAVY", NDI_DK_NAVY},
+    {"NDI_FLAG_GSAY",    NDI_GSAY},
+    {"NDI_FLAG_VIM",     NDI_VIM},
 
     /* equipment slots of the player->equipment array (player.h) */
     {"EQUIP_MAIL",     PLAYER_EQUIP_MAIL},
@@ -997,6 +1015,39 @@ static int Game_IsValid(lua_State *L)
 }
 
 /*****************************************************************************/
+/* Name   : Game_ServerTickDiff                                              */
+/* Lua    : game:ServerTickDiff(mytick)                                      */
+/* Info   : Returns the difference between mytick and the current server     */
+/*          tick. Actually, two values are returned. Firstly, the precise    */
+/*          difference in ticks. Secondly, the approximate difference in     */
+/*          seconds (always a whole number, rounded up to the nearest        */
+/*          second). Positive returns mean mytick is less than the current   */
+/*          server tick (that is, the time has passed). Negative means mytick*/
+/*          is greater (the time is yet to pass).                            */
+/*****************************************************************************/
+static int Game_ServerTickDiff(lua_State * L)
+{
+    lua_object * self;
+    sint32      mytick;
+    sint32      tdiff;
+    sint32      sdiff;
+
+    get_lua_args(L, "Gi", &self, &mytick);
+    tdiff = (sint32)ROUND_TAG - MAX(0, mytick);
+    sdiff = ABS(tdiff) / *hooks->pticks_second;
+
+    if (ABS(tdiff) % *hooks->pticks_second > 0)
+    {
+        sdiff += 1;
+    }
+
+    sdiff *= SGN(tdiff);
+    lua_pushnumber(L, tdiff);
+    lua_pushnumber(L, sdiff);
+    return 2;
+}
+
+/*****************************************************************************/
 /* Name   : Game_LocateBeacon                                                */
 /* Lua    : game:LocateBeacon(name)                                          */
 /* Info   : Locates the named beacon if it is in memory. Returns nil         */
@@ -1170,26 +1221,37 @@ static int Game_GetTimeAndDate(lua_State *L)
 }
 
 /*****************************************************************************/
-/* Name   : GameObject_GlobalMessage                                         */
-/* Lua    : game:GlobalMessage(message, color)                               */
-/* Info   : Writes a message to every online player.                         */
-/*          color should be one of the game.COLOR_xxx constants.             */
-/*          default color is red.                                            */
+/* Name   : Game_Write                                                       */
+/* Lua    : game:Write(message, ndif)                                        */
+/* Info   : Writes a message to all players currently online.                */
+/*          ndif should be zero or one game.NDI_COLR_* and/or zero or more   */
+/*          game.NDI_FLAG_*. The default ndif is game.NDI_COLR_RED.          */
+/*          game.NDI_FLAG_GSAY is illegal and causes an error.               */
+/*          game.NDI_FLAG_VIM should be used *very* sparingly, if at all.    */
+/* Note   : The Lua language cannot do bitwise operations but it is fine to  */
+/*          add the ndif values.                                             */
 /*****************************************************************************/
-static int Game_GlobalMessage(lua_State *L)
+static int Game_Write(lua_State *L)
 {
-    char       *message;
-    int         color = NDI_RED;
     lua_object *self;
+    char       *message;
+    int         ndif = NDI_RED;
 
-    get_lua_args(L, "Gs|i", &self, &message, &color);
+    get_lua_args(L, "Gs|i", &self, &message, &ndif);
 
     /* No point mucking about with an empty message. */
-    if (*message)
+    if (*message == '\0')
     {
-        hooks->ndi(NDI_PLAYER | NDI_UNIQUE | NDI_ALL | color, 5, NULL,
-                      "%s", message);
+        return 0;
     }
+
+    if ((ndif & NDI_GSAY))
+    {
+        luaL_error(L, "game:Write() cannot be called with game.NDI_FLAG_GSAY!");
+        return 0;
+    }
+
+    hooks->ndi(ndif | NDI_UNIQUE | NDI_ALL, 5, NULL, "%s", message);
 
     return 0;
 }

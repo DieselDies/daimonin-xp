@@ -105,8 +105,21 @@ int container_link(player_t *const pl, object_t *const sack)
     * here we kick in the check for quest item given for container access-
     * = container (apply) event.
     */
-    if(sack->event_flags & EVENT_FLAG_SPECIAL_QUEST)
-        check_cont_quest_event(pl->ob, sack);
+    if ((sack->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_SPECIAL_QUEST)))
+    {
+        object_t *this,
+                 *next;
+
+        FOREACH_OBJECT_IN_OBJECT(this, sack, next)
+        {
+            if (this->type == TYPE_QUEST_TRIGGER &&
+                (this->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
+                 this->subtype == SUBTYPE_QUEST_TRIGGER_ITEM))
+            {
+                insert_quest_item(this, pl->ob);
+            }
+        }
+    }
 
     pl->container = sack;
     pl->container_count = sack->count;

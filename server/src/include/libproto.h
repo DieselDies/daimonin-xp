@@ -48,10 +48,6 @@ extern int              get_button_value(object_t *button);
 extern sint32           check_inv(object_t *entity, object_t *checker);
 extern void             verify_button_links(map_t *map);
 /* exp.c */
-extern sint32           add_exp(object_t *op, int exp, int skill_nr, int cap);
-extern void             apply_death_exp_penalty(object_t *op);
-extern float            calc_level_difference(int who_lvl, int op_lvl);
-extern int              calc_skill_exp(object_t *who, object_t *op, float mod, int level, int *real);
 /* food.c */
 extern void             remove_food_force(object_t *op);
 extern void             food_force_reg(object_t *op);

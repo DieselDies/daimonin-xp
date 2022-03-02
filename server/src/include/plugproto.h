@@ -40,11 +40,8 @@ f_plugin HookList[NR_OF_HOOKS] =
     CFWCheckSpellKnown,
     CFWLoadObject,
     CFWDumpObject,
-    CFWAddExp,
     CFWDetermineGod,
-    CFWFindGod,
-    RegisterGlobalEvent,
-    UnregisterGlobalEvent
+    CFWFindGod
 };
 
 #endif /* ifndef __PLUGPROTO_H */

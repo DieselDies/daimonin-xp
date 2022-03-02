@@ -152,6 +152,14 @@ static void init_strings()
     shstr_cons.nopass = shstr_add_string(RECLAIM_NOPASS);
 
     shstr_cons.beacon_default = shstr_add_string("beacon");
+    shstr_cons.plugin_name = shstr_add_string(PLUGIN_NAME);
+    shstr_cons.plugin_script_player_login = shstr_add_string(PLUGIN_SCRIPT_PLAYER_LOGIN);
+    shstr_cons.plugin_script_player_quest = shstr_add_string(PLUGIN_SCRIPT_PLAYER_QUEST);
+    shstr_cons.plugin_script_player_onedrop = shstr_add_string(PLUGIN_SCRIPT_PLAYER_ONEDROP);
+    shstr_cons.plugin_script_player_exp = shstr_add_string(PLUGIN_SCRIPT_PLAYER_EXP);
+    shstr_cons.plugin_script_player_death = shstr_add_string(PLUGIN_SCRIPT_PLAYER_DEATH);
+    shstr_cons.plugin_script_player_logout = shstr_add_string(PLUGIN_SCRIPT_PLAYER_LOGOUT);
+    shstr_cons.plugin_script_help = shstr_add_string(PLUGIN_SCRIPT_HELP);
 }
 
 void free_strings(void)

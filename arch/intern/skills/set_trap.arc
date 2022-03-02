@@ -1,5 +1,6 @@
 Object skill_set_trap
 name Set Traps
+is_named 1
 food 11
 run_away 1
 speed 0.5

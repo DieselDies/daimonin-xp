@@ -829,6 +829,7 @@
 #define ST_PLAYING              0x20
 #define ST_ZOMBIE               0x40
 #define ST_DEAD                 0x80
+#define ST_KICKED               0x100
 
 #ifdef SERVER_SEND_FACES
 # define BLANK_FACE_NAME         "blank.111"

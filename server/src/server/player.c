@@ -97,48 +97,84 @@ void display_motd(object_t *op)
 #endif
 }
 
-void free_player(player_t *pl)
+uint8 player_leave_map(player_t *pl, map_t *nm)
 {
-    /* first, we removing the player from map or whatever */
-    LOG(llevDebug, "FREE_PLAYER(%s): state:%d\n", STRING_OBJ_NAME(pl->ob), pl->state);
-    if (pl->ob)
+    object_t *who = pl->ob;
+    map_t *om = who->map;
+    uint8     r = MOVE_RETURN_SUCCESS;
+
+    if (!QUERY_FLAG(who, FLAG_REMOVED))
     {
-        SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
-
-        container_unlink(pl, NULL);
-
-        /* remove the player from global gmaster lists */
-        if(pl->gmaster_mode != GMASTER_MODE_NO)
-            remove_gmaster_list(pl);
-
-        /* remove player from party */
-        if(pl->group_id > 0)
-            party_remove_member(pl, 1);
-
-        activelist_remove(pl->ob);
-        if (!QUERY_FLAG(pl->ob, FLAG_REMOVED))
-        {
-            remove_ob(pl->ob);
-            move_check_off(pl->ob, NULL, MOVE_FLAG_VANISHED);
-        }
+        remove_ob(who);
+        r = move_check_off(who, NULL, MOVE_FLAG_VANISHED);
     }
-    /* Free pet links - moved that before remove from active list */
-    while(pl->pets)
-        objectlink_unlink(&pl->pets, NULL, pl->pets);
 
-    /* this is needed so we don't destroy the player queue inside the
-     * main loop. The socket loop can handle it nicely but the player
-     * loop not - with this simple trick we avoid alot work.
-     * Remember: at this point our player object is saved and removed from the game
-     * only for the player loop and the socket its still present.
-     */
+    if (om &&
+        om != nm)
+    {
+        PLAYER_SAVE(pl, om, nm);
+    }
+
+    return r;
+}
+
+void player_leave_game(player_t *pl)
+{
+    char buf[MEDIUM_BUF];
+
+    sprintf(buf, "LOGOUT: IP >%s< Account >%s< Player >%s<!\n",
+        pl->socket.ip_host, pl->account_name, STRING_OBJ_NAME(pl->ob));
+    LOG(llevInfo, "%s", buf);
+
+    if (clogfile != tlogfile)
+    {
+        CHATLOG("%s", buf);
+    }
+
+    SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
+    container_unlink(pl, NULL);
+
+    /* remove the player from global gmaster lists */
+    if (pl->gmaster_mode != GMASTER_MODE_NO)
+    {
+        remove_gmaster_list(pl);
+    }
+
+    /* remove player from party */
+    if ((pl->group_id > 0))
+    {
+        party_remove_member(pl, TRUE);
+    }
+
+    terminate_all_pets(pl->ob);
+
+    //    /* Free pet links - moved that before remove from active list */
+    //    while(pl->pets)
+    //        objectlink_unlink(&pl->pets, NULL, pl->pets);
+
+    activelist_remove(pl->ob);
 
 #ifdef USE_CHANNELS
     /* remove player from ALL channels before player gets destroyed */
     leaveAllChannels(pl);
 #endif
 
-    if((pl->state & ST_ZOMBIE) && !(pl->state & ST_DEAD))
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_logout,
+        NULL, pl->ob, NULL, NULL, NULL, ((pl->state & ST_KICKED)) ? 1 : 0, 0);
+}
+
+void player_free(player_t *pl)
+{
+    pl->ob->type = DEAD_OBJECT; /* To avoid problems with inventory window */
+
+    /* TODO: Not entirely sure what this is. I'm not sure what relationship
+     * ->state is to ->socket.status. I ASSUME the former is for core use and
+     * the latter for socket use.. But equally they may just represent
+     * different generations of code.
+     *
+     * -- Smacky 20160626 */
+    if ((pl->state & ST_ZOMBIE) &&
+        !(pl->state & ST_DEAD))
     {
         pl->state &= ~ST_PLAYING;
         pl->state |= ST_DEAD;
@@ -147,26 +183,40 @@ void free_player(player_t *pl)
         insert_ob_in_ob(pl->ob, &void_container); /* Avoid gc of the player object_t */
         return;
     }
+
     /* Now remove from list of players */
     if (pl->prev)
+    {
         pl->prev->next = pl->next;
+    }
     else
+    {
         first_player = pl->next;
+    }
 
     if (pl->next)
+    {
         pl->next->prev = pl->prev;
+    }
     else
+    {
         last_player = pl->prev;
+    }
+        
     player_active--;
 
 
-    if(pl->socket.status != Ns_Disabled)
+    if (pl->socket.status != Ns_Disabled)
+    {
         free_newsocket(&pl->socket);
+    }
 
     if (pl->ob)
     {
         if (!QUERY_FLAG(pl->ob, FLAG_REMOVED))
+        {
             remove_ob(pl->ob);
+        }
 
         /* Force an out-of-loop gc to delete the player object NOW */
         object_gc();
@@ -552,38 +602,6 @@ void reset_instance_data(player_t *pl)
         pl->instance_flags = 0;
         pl->instance_num = MAP_INSTANCE_NUM_INVALID;
         SHSTR_FREE(pl->instance_name);
-    }
-}
-
-/* kick_player(NULL) global kicks *all* players.
- * kick_player(player) kicks the specific player.
- */
-void kick_player(player_t *pl)
-{
-    player_t *tmp;
-
-    for (tmp = first_player; tmp; tmp = tmp->next)
-    {
-        if (!pl ||
-            tmp == pl)
-        {
-            /* Save the player. */
-            PLAYER_SAVE(tmp);
-
-            /* Kick the player. */
-            activelist_remove(tmp->ob);
-            /* remove_ob(tmp->ob); */
-            move_check_off(tmp->ob, NULL, MOVE_FLAG_VANISHED);
-            tmp->ob->direction = 0;
-            LOG(llevInfo, "%s is kicked out of the game.\n",
-                STRING_OBJ_NAME(tmp->ob));
-            container_unlink(tmp, NULL);
-            tmp->socket.status = Ns_Dead;
-
-            /* Just one player to kick? Leave now that it's done. */
-            if (pl)
-                return;
-        }
     }
 }
 

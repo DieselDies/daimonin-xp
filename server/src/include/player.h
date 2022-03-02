@@ -85,12 +85,26 @@ enum
 
 /* Macro to save the player file and the instance or unique map he is on. This
  * goes some way to preventing item duping. */
-#define PLAYER_SAVE(_PL_) \
-    (void)player_save((_PL_)->ob); \
-    if ((_PL_)->ob->map && \
-        ((_PL_)->ob->map->status & (MAP_STATUS_INSTANCE | MAP_STATUS_UNIQUE))) \
+/* This is an anti-duping measure: when a player leaves an instance or
+ * unique map, save the player file. The map is then also saved below,
+ * meaning that the two object list should not get out of sync. Also,
+ * save on logout always. */
+/* When there are still players or (TODO) permanently loading mobs on
+ * the map, mark it as still in memory. */
+#define PLAYER_SAVE(_PL_, _OLD_, _NEW_) \
+    if ((_NEW_) == NULL || \
+        (((_OLD_)->status & (MAP_STATUS_INSTANCE | MAP_STATUS_UNIQUE)))) \
+     { \
+        (void)player_save((_PL_)->ob); \
+    } \
+    if (((_OLD_)->status & MAP_STATUS_MULTI) || \
+        map_save((_OLD_))) \
     { \
-        (void)map_save((_PL_)->ob->map); \
+        if ((_OLD_)->player_first || \
+            (_OLD_)->perm_load) \
+        { \
+            (_OLD_)->in_memory = MAP_MEMORY_ACTIVE; \
+        } \
     }
 
 /* slowly reworking this struct - some old values in - MT2003 */
@@ -326,6 +340,7 @@ struct player_t
     unsigned char       last_level;        /* client data: level player */
 
     uint32              last_save_tick;
+    uint32              last_death_tick;
 
 #ifdef USE_CHANNELS
     struct player_channel  *channels;      /*channels player is 'on' */
@@ -348,7 +363,9 @@ struct player_t
 extern player_t *find_player(char *plname);
 extern player_t *find_player_hash(const char *plname);
 extern void      display_motd(object_t *op);
-extern void      free_player(player_t *pl);
+uint8            player_leave_map(player_t * pl, map_t * newmap);
+void             player_leave_game(player_t * pl);
+void             player_free(player_t * pl);
 extern void      destroy_player_struct(player_t *pl);
 extern object_t *get_nearest_player(object_t *mon);
 extern int       path_to_player(object_t *mon, object_t *pl, int mindiff);
@@ -359,7 +376,6 @@ extern void      do_some_living(object_t *op);
 extern void      cast_dust(object_t *op, object_t *throw_ob, int dir);
 extern int       stand_near_hostile(object_t *who);
 extern void      reset_instance_data(player_t *pl);
-extern void      kick_player(player_t *pl);
 extern char     *get_online_players_info(player_t *who, player_t *diff, uint8 force);
 extern void      increment_pvp_counter(object_t *op, int counter);
 extern int       command_pvp_stats(object_t *op, char *params);

@@ -1,5 +1,6 @@
 Object skill_rage
 name Rage
+is_named 1
 food 8
 run_away 0
 speed 1.0

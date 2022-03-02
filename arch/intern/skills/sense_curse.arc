@@ -1,5 +1,6 @@
 Object skill_sense_curse
 name Sense Curse
+is_named 1
 food 11
 run_away 10
 speed 1.0

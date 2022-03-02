@@ -24,6 +24,7 @@
 */
 #include <global.h>
 
+static void FixInventory(player_t *pl);
 
 /* we save the current player status to file */
 int player_save(object_t *op)
@@ -67,8 +68,10 @@ int player_save(object_t *op)
     fprintf(fp, "account %s\n", pl->account_name);
 
     /* save player state without the dynamic/session set one if there is something */
-    if((tmp = (pl->state&~(ST_PLAYING|ST_ZOMBIE|ST_DEAD))))
-        fprintf(fp, "state %d\n",  tmp);
+    if ((tmp = (pl->state & ~(ST_PLAYING | ST_ZOMBIE | ST_DEAD | ST_KICKED))))
+    {
+        fprintf(fp, "state %d\n", tmp);
+    }
 
     fprintf(fp, "guild_updated %d\n", pl->guild_updated);
 
@@ -226,34 +229,6 @@ static int spell_sort(const char *a1, const char *a2)
 }
 #endif
 
-/* helper function to reorder the reverse loaded
- * player inventory. This will recursive reorder
- * the container inventories.
- */
-static void reorder_inventory(object_t *op)
-{
-    object_t *tmp, *tmp2;
-
-    tmp2 = op->inv->below;
-    op->inv->above = NULL;
-    op->inv->below = NULL;
-
-    if (op->inv->inv)
-        reorder_inventory(op->inv);
-
-    for (; tmp2;)
-    {
-        tmp = tmp2;
-        tmp2 = tmp->below; /* save the following element */
-        tmp->above = NULL;
-        tmp->below = op->inv; /* resort it like in insert_ob_in_ob() */
-        tmp->below->above = tmp;
-        op->inv = tmp;
-        if (tmp->inv)
-            reorder_inventory(tmp);
-    }
-}
-
 /* Helper function for player_load() and player_create()
  * get a player object and set neutral base values,
  * so the the player is virtual "valid"
@@ -327,7 +302,6 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     int         i, value;
     time_t      elapsed_save_time   = 0;
     struct stat statbuf;
-    object_t     *tmp, *tmp2;
     int         mode_id = GMASTER_MODE_NO;
 #ifdef USE_CHANNELS
     int     with_channels = 0;
@@ -626,58 +600,8 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
         /* do some stuff here is needed */
     }
 
-    /* at this moment, the inventory is reverse loaded.
-     * Lets exchange it here.
-     * Caution: We do it on the hard way here without
-     * calling remove/insert again.
-     */
-    if (op->inv)
-    {
-        tmp2 = op->inv->below;
-        op->inv->above = NULL;
-        op->inv->below = NULL;
-
-        if (op->inv->inv)
-            reorder_inventory(op->inv);
-
-        for (; tmp2;)
-        {
-            tmp = tmp2;
-            tmp2 = tmp->below; /* save the following element */
-            tmp->above = NULL;
-            tmp->below = op->inv; /* resort it like in insert_ob_in_ob() */
-            tmp->below->above = tmp;
-            op->inv = tmp;
-            if (tmp->inv)
-                reorder_inventory(tmp);
-        }
-    }
-
+    FixInventory(pl);
     op->carrying = sum_weight(op); /* sanity calc for inventory weight of loaded players */
-
-    link_player_skills(pl); /* link all exp group & skill objects to the player */
-
-    /* A little hack to remove guild forces from players which were created before new
-     * guild system, which may cause bugs with backwards-incompatibility. This
-     * code and pl->guild_updated should be removed when we have another player wipe.
-     */
-    if (!pl->guild_updated)
-    {
-        object_t *obj;
-        archetype_t *arch;
-
-        while (obj = present_arch_in_ob(archetype_global._guild_force, op))
-            if (obj)
-                remove_ob(obj);
-
-        arch = archetype_global._guild_force;
-        obj = arch_to_object(arch);
-        pl->guild_force = insert_ob_in_ob(obj, pl->ob);
-
-        pl->guild_updated = 1;
-        LOG(llevInfo, "INFO:: %s/player_load(): Guild forces removed and replaced for the new guild system for %s.\n",
-            __FILE__, STRING_OBJ_NAME(op));
-    }
 
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
     pl->last_save_tick = ROUND_TAG;
@@ -725,14 +649,6 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     send_skilllist_cmd(pl, -1, SPLIST_MODE_ADD);
     LOS_SET_TARGET(pl, op, LOS_TARGET_SELF, 0);
 
-    /* If pl is new, announce the newpl login to all players else if the pl has not requested privacy, announce the login to all players. */
-    if (!pl->privacy)
-    {
-        ndi(NDI_UNIQUE | NDI_ALL, 0, NULL, "%s has entered the game%s.",
-            QUERY_SHORT_NAME(pl->ob, NULL),
-            ((pl->state & ST_BORN)) ? " for the first time" : "");
-    }
-
     /* lets check we had saved last time in a gmaster mode.
      * if so, check the setting is still allowed and if so,
      * set the player to it.
@@ -771,7 +687,8 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     }
 #endif
 
-    /* if we add more BORN, "first time used / first time loaded" stuff, do it before this line */
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_login,
+        NULL, op, NULL, NULL, NULL, ((pl->state & ST_BORN)) ? 1 : 0, 0);
     pl->state &= ~ST_BORN;
     (void)enter_map_by_name(op, pl->maplevel, pl->orig_map, pl->map_x, pl->map_y, pl->status);
 
@@ -781,54 +698,201 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     }
 
     FIX_PLAYER(op ,"check login - first fix");
-
-    /* Extra info for VOLs, GMs, and SAs (if any are online), but not if pl is
-     * a privacy-seeking SA*/
-    if ((gmaster_list_VOL ||
-         gmaster_list_GM ||
-         gmaster_list_SA) &&
-        !((pl->gmaster_mode & GMASTER_MODE_SA) &&
-          pl->privacy))
-    {
-        char        buf[MEDIUM_BUF];
-        objectlink_t *ol;
-
-        buf[0] = '\0';
-
-        /* There is no privacy from VOLs, GMs, and SA */
-        if (pl->privacy)
-        {
-            sprintf(buf, "|%s| has entered the game (~privacy mode~).\n",
-                pl->quick_name);
-        }
-
-        sprintf(strchr(buf, '\0'), "  ~IP~: %s.\n", pl->socket.ip_host);
-        sprintf(strchr(buf, '\0'), "  ~Account~: %s.\n", pl->account_name);
-        sprintf(strchr(buf, '\0'), "Players now playing: %d.", player_active);
-
-        for (ol = gmaster_list_VOL; ol; ol = ol->next)
-        {
-            ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-        }
-
-        for (ol = gmaster_list_GM; ol; ol = ol->next)
-        {
-            ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-        }
-
-        for (ol = gmaster_list_SA; ol; ol = ol->next)
-        {
-            ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-        }
-    }
-
-    /* Report any scheduled shutdown to the new player. */
     shutdown_agent(-1, SERVER_EXIT_NORMAL, pl, NULL);
-
     (void)get_online_players_info(NULL, pl, 1);
 
     return ADDME_MSG_OK;
 }
+
+/* helper function to reorder the reverse loaded
+ * player inventory. This will recursive reorder
+ * the container inventories.
+ */
+static void reorder_inventory(object_t * op)
+{
+    object_t * tmp, *tmp2;
+    
+    tmp2 = op->inv->below;
+    op->inv->above = NULL;
+    op->inv->below = NULL;
+
+    if (op->inv->inv)
+        reorder_inventory(op->inv);
+
+    for (; tmp2;)
+    {
+        tmp = tmp2;
+        tmp2 = tmp->below; /* save the following element */
+        tmp->above = NULL;
+        tmp->below = op->inv; /* resort it like in insert_ob_in_ob() */
+        tmp->below->above = tmp;
+        op->inv = tmp;
+        if (tmp->inv)
+            reorder_inventory(tmp);
+    }
+}
+
+static void FixInventory(player_t * pl)
+{
+    object_t *who = pl->ob;
+    object_t *this,
+             *next;
+    int       i;
+
+    /* TODO: This should be unnecessary: inf order should be irrelevant
+     * server-side, sorting done by player preference client-side.
+     *
+     * -- Smacky 20160612 */
+    /* at this moment, the inventory is reverse loaded.
+     * Lets exchange it here.
+     * Caution: We do it on the hard way here without
+     * calling remove/insert again.
+     */
+    if (who->inv)
+    {
+        object_t *tmp,
+                 *tmp2 = who->inv->below;
+
+        who->inv->above = NULL;
+        who->inv->below = NULL;
+
+        if (who->inv->inv)
+            reorder_inventory(who->inv);
+
+        for (; tmp2;)
+        {
+            tmp = tmp2;
+            tmp2 = tmp->below; /* save the following element */
+            tmp->above = NULL;
+            tmp->below = who->inv; /* resort it like in insert_ob_in_ob() */
+            tmp->below->above = tmp;
+            who->inv = tmp;
+            if (tmp->inv)
+                reorder_inventory(tmp);
+        }
+    }
+
+#ifdef DEBUG_SKILL_UTIL
+    LOG(llevInfo, "Linking skills and skillgroups to player %s...\n",
+        STRING_OBJ_NAME(pl->ob));
+#endif
+
+    /* Browse the player inv and for all TYPE_SKILLGROUP and TYPE_SKILL
+     * objects ensure the arch is in the relevant server list. If it is, make
+     * sure the object mirrors the arch -- except exp and level -- and put the
+     * object in the player pointer shorttcut arrays. If it is not, throw it
+     * away. */
+    FOREACH_OBJECT_IN_OBJECT(this, pl->ob, next)
+    {
+        if (this->type == TYPE_SKILLGROUP)
+        {
+#ifdef DEBUG_SKILL_UTIL
+            LOG(llevInfo, "  Found skillgroup %s with exp=%d, level=%d: ",
+                STRING_OBJ_NAME(this), this->stats.exp, this->level);
+#endif
+
+            for (i = 0; i < NROFSKILLGROUPS; i++)
+            {
+                if (skillgroups[i] == this->arch)
+                {
+#if 0
+                    int exp = this->stats.exp,
+                    level = this->level;
+
+                    copy_object(&skillgroups[i]->clone, this);
+                    this->stats.exp = exp;
+                    this->level = level;
+#endif
+                    CLEAR_FLAG(this, FLAG_APPLIED);
+#ifdef DEBUG_SKILL_UTIL
+                    LOG(llevInfo, "OK!\n");
+#endif
+                    pl->skillgroup_ptr[i] = this;
+                    break;
+                }
+            }
+
+            if (i == NROFSKILLGROUPS)
+            {
+#ifdef DEBUG_SKILL_UTIL
+                LOG(llevInfo, "REMOVED (not in server list)!\n");
+#endif
+                remove_ob(this);
+            }
+        }
+        else if (this->type == TYPE_SKILL)
+        {
+#ifdef DEBUG_SKILL_UTIL
+            LOG(llevInfo, "  Found skill %s with exp=%d, level=%d: ",
+                STRING_OBJ_NAME(this), this->stats.exp, this->level);
+#endif
+            for (i = 0; i < NROFSKILLS; i++)
+            {
+                if (skills[i] == this->arch)
+                {
+#if 0
+                    int exp = this->stats.exp,
+                    level = this->level,
+                    item_level = this->item_level;
+
+                    copy_object(&skills[i]->clone, this);
+                    this->stats.exp = exp;
+                    this->level = level;
+                    this->item_level = item_level;
+#endif
+                    CLEAR_FLAG(this, FLAG_APPLIED);
+#ifdef DEBUG_SKILL_UTIL
+                    LOG(llevInfo, "OK!\n");
+#endif
+                    pl->skill_ptr[i] = this;
+                    break;
+                }
+            }
+
+            if (i == NROFSKILLS)
+            {
+#ifdef DEBUG_SKILL_UTIL
+                LOG(llevInfo, "REMOVED (not in server list)!\n");
+#endif
+                remove_ob(this);
+            }
+        }
+    }
+
+    /* These values control when the client is notified of a skill change (see
+     * send_skilllist_cmd()). Set to 0 now so that the first subsequent change
+     * (because level starts at 1) will notify the client. */
+    for (i = 0; i < NROFSKILLS; i++)
+    {
+        pl->skill_level[i] = pl->skill_exp[i] = 0;
+    }
+
+    /* A little hack to remove guild forces from players which were created before new
+     * guild system, which may cause bugs with backwards-incompatibility. This
+     * code and pl->guild_updated should be removed when we have another player wipe.
+     */
+    if (!pl->guild_updated)
+    {
+        object_t * obj;
+        archetype_t * arch;
+
+        while (obj = present_arch_in_ob(archetype_global._guild_force, who))
+        {
+            if (obj)
+            {
+                remove_ob(obj);
+            }
+        }
+
+        arch = archetype_global._guild_force;
+        obj = arch_to_object(arch);
+        pl->guild_force = insert_ob_in_ob(obj, pl->ob);
+
+        pl->guild_updated = 1;
+        LOG(llevInfo, "INFO:: %s/player_load(): Guild forces removed and replaced for the new guild system for %s.\n",
+            __FILE__, STRING_OBJ_NAME(who));
+    }
+ }
 
 /* we create player >name< with a template player arch object and some setup values
  * It will return at success in pl_ret a pointer to that pl objectz.

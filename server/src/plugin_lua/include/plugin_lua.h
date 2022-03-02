@@ -134,11 +134,6 @@ extern MODULEAPI CFParm    *postinitPlugin(CFParm *PParm);
 extern MODULEAPI CFParm    *removePlugin(CFParm *PParm);
 extern MODULEAPI int        getPluginProperty(CFParm *PParm, CommArray_s *RTNCmd);
 
-/* attacks with a "scripted" weapon. HandleEvent is used for all other events*/
-extern MODULEAPI int        HandleUseWeaponEvent(CFParm *CFP);
-extern MODULEAPI int        HandleEvent(CFParm *CFP);
-extern MODULEAPI int        HandleGlobalEvent(CFParm *CFP);
-
 /* Called to start the Lua interpreter. */
 extern MODULEAPI void       init_Daimonin_Lua();
 
@@ -224,7 +219,7 @@ struct lua_context
 
     shstr_t              *options;          /* Options from event object_t */
     shstr_t              *file;             /* Script file (normalized) */
-    int                 parm1, parm2, parm3, parm4;  /* Parameters from event */
+    int                 parm1, parm2, parm3;  /* Parameters from event */
     int                 returnvalue;              /* Return value from script */
     move_response      *move_response;    /* For AI move behaviours */
 };

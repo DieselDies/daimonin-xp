@@ -39,6 +39,7 @@ static struct method_decl GameObject_methods[] =
     {"AddQuest",               (lua_CFunction) GameObject_AddQuest},
     {"AddQuestItem",           (lua_CFunction) GameObject_AddQuestItem},
     {"AddQuestTarget",         (lua_CFunction) GameObject_AddQuestTarget},
+    {"AddSparkly",             (lua_CFunction) GameObject_AddSparkly},
     {"AdjustLightSource",      (lua_CFunction) GameObject_AdjustLightSource},
     {"Apply",                  (lua_CFunction) GameObject_Apply},
     {"CastSpell",              (lua_CFunction) GameObject_CastSpell},
@@ -94,6 +95,7 @@ static struct method_decl GameObject_methods[] =
     {"GetPets",                (lua_CFunction) GameObject_GetPets},
     {"GetPlayerInfo",          (lua_CFunction) GameObject_GetPlayerInfo},
     {"GetPlayerWeightLimit",   (lua_CFunction) GameObject_GetPlayerWeightLimit},
+    {"GetPrivacy",             (lua_CFunction) GameObject_GetPrivacy},
     {"GetQuest",               (lua_CFunction) GameObject_GetQuest},
     {"GetRepairCost",          (lua_CFunction) GameObject_GetRepairCost},
     {"GetSkill",               (lua_CFunction) GameObject_GetSkill},
@@ -1471,78 +1473,28 @@ static int GameObject_SetSkill(lua_State *L)
                 level = exp = 0;
             }
 
-            /* If ->last_eat == INDIRECT, it is levelled indirectly
-             * (accumulates experience which causes level gain/loss when it
-             * crosses certain thresholds). */
-            if (skill->last_eat == INDIRECT)
+            /* If ->item_level == ->level, this means it has already gained
+             * some experience via a script this level so the player will
+             * have to go back to normal grinding for experience until next
+             * level. This prevents scripts being exploited too much to
+             * gain mega-levels. Return 4, skill, 0, 0. */
+            if (skill->item_level == skill->level &&
+                (level > 0 || (level == 0 && exp > 0)))
             {
-                /* If ->item_level == ->level, this means it has already gained
-                 * some experience via a script this level so the player will
-                 * have to go back to normal grinding for experience until next
-                 * level. This prevents scripts being exploited too much to
-                 * gain mega-levels. Return 4, skill, 0, 0. */
-                if (skill->item_level == skill->level &&
-                    (level > 0 || (level == 0 && exp > 0)))
-                {
-                    failure = 4;
-                    level = exp = 0;
-                }
-                else
-                {
-                    /* Exp loss is limited to 1 point below the threshold for
-                     * the current level, and gain to the threshold for the
-                     * next level. */
-                    int lo = (hooks->new_levels[skill->level] - 1) - skill->stats.exp,
-                        hi = hooks->new_levels[skill->level + 1] - skill->stats.exp;
-
-                    if (level > 0)
-                    {
-                        exp = hi;
-                    }
-                    else if (level < 0)
-                    {
-                        exp = lo;
-                    }
-                    else
-                    {
-                        exp = MAX(lo, MIN(exp, hi));
-                    }
-
-                    level = skill->level;
-                    exp = hooks->add_exp(WHO, exp, nr, 0);
-                    level = skill->level - level;
-
-                    if (exp >= 1)
-                    {
-                        skill->item_level = skill->level;
-                    }
-                }
+                failure = 4;
+                level = exp = 0;
             }
-            /* If ->last_eat == DIRECT, it is levelled directly (does not
-             * accumulate experience in the normal way but gains/loses levels
-             * directly). */
-            else if (skill->last_eat == DIRECT)
+            else if (skill->last_eat == INDIRECT ||
+                skill->last_eat == DIRECT)
             {
-                /* Exp loss is forced to the threshold for the previous level,
-                 * and gain to the threshold for the next level. */
-                int lo = skill->stats.exp - hooks->new_levels[skill->level - 1],
-                    hi = hooks->new_levels[skill->level + 1] - skill->stats.exp;
-
-                if (level > 0 ||
-                    exp > 0)
-                {
-                    exp = hi;
-                }
-                else if (level < 0 ||
-                         exp < 0)
-                {
-                    exp = lo;
-                }
-
                 level = skill->level;
-                (void)hooks->add_exp(WHO, exp, nr, 0);
+                exp = hooks->exp_adjust(pl, nr, exp, EXP_FLAG_CAP);
                 level = skill->level - level;
-                exp = 0;
+
+                if (exp >= 1)
+                {
+                    skill->item_level = skill->level;
+                }
             }
             else
             {
@@ -2129,23 +2081,31 @@ static int GameObject_ChannelMsg(lua_State *L)
     if (*message)
     {
         char buf[SMALL_BUF];
+        /* FIXME: Was ECC_UNDERLINE but the client draws the underline too low
+         * which obscures the next line of text.
+         *
+         * --- Smacky 20190224 */
+        /* Should be replaced with either ECC_UNDERLINE or maybe "<u>" after transition 
+         * to the Unity client, as it displays text formatting fine.
+         */
+        char c[1] = "";
 
         /* System messages don't use object's name, but are otherwise 'normal'
          * messages. */
         if (mode == 2)
         {
-            sprintf(buf, "%c|Daimonin|%c", ECC_UNDERLINE, ECC_UNDERLINE);
+            sprintf(buf, "%s|Daimonin|%s", c, c);
             mode = 0;
         }
         /* Actually this should never happen -- it's very important that
          * objects always have names (this is handled elsewhere), but JIC... */
         else if (!WHO->name)
         {
-            sprintf(buf, "%c???%c", ECC_UNDERLINE, ECC_UNDERLINE);
+            sprintf(buf, "%s|???|%s", c, c);
         }
         else
         {
-            sprintf(buf, "%c%s%c", ECC_UNDERLINE, WHO->name, ECC_UNDERLINE);
+            sprintf(buf, "%s%s%s", c, QUERY_SHORT_NAME(WHO, NULL), c);
         }
 
         if (hooks->lua_channel_message(channel, buf, message, mode) == 0)
@@ -2164,23 +2124,53 @@ static int GameObject_ChannelMsg(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_Write                                                 */
-/* Lua    : object:Write(message, color)                                     */
-/* Info   : Writes a message to a specific player.                           */
-/*          color should be one of the game.COLOR_xxx constants.             */
-/*          default color is game.COLOR_UNIQUE | game.COLOR_NAVY             */
+/* Lua    : object:Write(message, ndif)                                      */
+/* Info   : Only works for player objects. Other types generate an error.    */
+/*          Writes a message to a specific player or group.                  */
+/*          ndif should be zero or one game.NDI_COLR_* and/or zero or more   */
+/*          game.NDI_FLAG_*. The default ndif is game.NDI_COLR_WHITE.        */
+/*          As a special case, if ndif includes game.NDI_FLAG_GSAY it is sent*/
+/*          to all OTHER members of the player's group, if any, and is always*/
+/*          yellow.                                                          */
+/*          game.NDI_FLAG_VIM should be used *very* sparingly, if at all.    */
+/* Note   : The Lua language cannot do bitwise operations but it is fine to  */
+/*          add the ndif values.                                             */
 /*****************************************************************************/
 static int GameObject_Write(lua_State *L)
 {
     char       *message;
-    int         color = NDI_NAVY;
+    int         ndif = NDI_WHITE;
     lua_object *self;
 
-    get_lua_args(L, "Os|i", &self, &message, &color);
+    get_lua_args(L, "Os|i", &self, &message, &ndif);
+
+    if (WHO->type != PLAYER)
+    {
+        luaL_error(L, "object:Write() can only be called on a player!");
+        return 0;
+    }
 
     /* No point mucking about with an empty message. */
-    if (*message)
+    if (*message == '\0')
     {
-        hooks->ndi(NDI_UNIQUE | color, 0, WHO, "%s", message);
+        return 0;
+    }
+
+    if ((ndif & NDI_GSAY))
+    {
+        object_t * member;
+
+        for (member = CONTR(WHO)->group_leader; member; member = CONTR(member)->group_next)
+        {
+            if (member != WHO)
+            {
+                hooks->ndi(ndif | NDI_YELLOW | NDI_UNIQUE, 0, member, "%s", message);
+            }
+        }
+    }
+    else
+    {
+        hooks->ndi(ndif | NDI_UNIQUE, 0, WHO, "%s", message);
     }
 
     return 0;
@@ -2826,9 +2816,7 @@ static int GameObject_AddQuest(lua_State *L)
     myob->state = step_end;
     myob->item_skill = skill_lev;
     myob->item_level = lev;
-    repeats = MAX(1, repeats) - 1;
-    myob->last_eat = repeats;
-    myob->stats.food = repeats - 1;
+    myob->last_eat = myob->stats.food = MAX(0, repeats - 1);
 
     hooks->add_quest_trigger(WHO, myob);
 
@@ -4839,6 +4827,75 @@ static int GameObject_SetPersonalLight(lua_State *L)
     hooks->set_personal_light(CONTR(WHO), value);
     lua_pushnumber(L, CONTR(WHO)->personal_light);
 
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_GetPrivacy                                            */
+/* Lua    : object:GetPrivacy()                                              */
+/* Info   : Queries a player's privacy setting.                              */
+/* Arg    : -                                                                */
+/* Error  : object is not a player.                                          */
+/* Return : The player's privacy setting (true or false).                    */
+/* Note   : There is intentionally no SetPrivacy().                          */
+/*****************************************************************************/
+static int GameObject_GetPrivacy(lua_State * L)
+{
+    lua_object * self;
+
+    get_lua_args(L, "O", &self);
+
+    if (WHO->type != PLAYER)
+    {
+        return luaL_error(L, "object:GetPrivacy() can only be called on a player!");
+    }
+
+    lua_pushboolean(L, CONTR(WHO)->privacy);
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_AddSparkly                                            */
+/* Lua    : object:AddSparkly(arch_id, s)                                    */
+/* Info   : Associates a sparkly with object.                                */
+/* Arg    : arch_id is the name of the arch to use as the sparkly.           */
+/*          s is the time (in seconds, may be fractional) for the sparkly to */
+/*          last. This time is converted to server ticks (the exchange rate  */
+/*          may change) so may not be 100% exact. If unspecified (or <= 0),  */
+/*          the arch default is used.                                        */
+/* Error  : arch_id does not refer to an archetype or is not a sparkly       */
+/*          archetype.                                                       */
+/* Return : The newly created sparkly object (which may be nil under certain */
+/*          circumstances).                                                  0*/
+/* Note   : Sparklies in general, and therefore the Lua UI to that system,   */
+/*          suffers from several substantial problems and is easily broken.  */
+/*          There will be fairly major update at some point.                 */
+/*****************************************************************************/
+static int GameObject_AddSparkly(lua_State * L)
+{
+    lua_object  *self;
+    char        *arch_id;
+    float        s = 0;
+    archetype_t *at;
+    sint16       t;
+    object_t    *sparkly;
+    
+    get_lua_args(L, "Os|f", &self, &arch_id, &s);
+
+    if (!(at = hooks->find_archetype(arch_id)))
+    {
+        return luaL_error(L, "object:AddSparkly(): Couldn't find archetype '%s'!",
+            arch_id);
+    }
+    else if (at->clone.type != TYPE_SPARKLY)
+    {
+        return luaL_error(L, "object:AddSparkly(): Archetype '%s' is not a sparkly!",
+            arch_id);
+    }
+
+    t = (s <= 0) ? 0 : (sint16)((float)*hooks->pticks_second * s);
+    sparkly = hooks->sparkly_create(at, WHO, t, -1, 0);
+    push_object(L, &GameObject, sparkly);
     return 1;
 }
 

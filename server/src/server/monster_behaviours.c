@@ -1570,10 +1570,10 @@ void ai_move_towards_waypoint(object_t *op, struct mob_behaviour_param *params, 
                 if (rv.distance <= (unsigned int) wp->stats.grace)
                 {
                     /* Trigger plugin event as soon as we reach the waypoint */
-                    if(MOB_PATHDATA(op)->goal_delay_counter == 0)
-                        trigger_object_plugin_event(EVENT_TRIGGER,
-                                wp, op, NULL,
-                                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL);
+                    if (MOB_PATHDATA(op)->goal_delay_counter == 0)
+                    {
+                        (void)plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, wp, op, NULL, NULL, 0, 0, 0);
+                    }
 
                     /* Should we wait a little while? */
                     if (MOB_PATHDATA(op)->goal_delay_counter < wp->stats.wc)
@@ -1794,21 +1794,11 @@ void ai_stay_near_home(object_t *op, struct mob_behaviour_param *params, move_re
 /* AI <-> plugin interface for movement behaviours */
 void ai_plugin_move(object_t *op, struct mob_behaviour_param *params, move_response *response)
 {
-#ifdef PLUGINS
-    CFParm  CFP;
-    int     ev = EVENT_AI_BEHAVIOUR;
-    CFP.Value[0] = &ev;  /* Event type */
-    CFP.Value[1] = NULL; /* Activator */
-    CFP.Value[2] = op;   /* Me */
-    CFP.Value[3] = NULL; /* Other */
-    CFP.Value[4] = NULL; /* Message */
-    CFP.Value[5] = CFP.Value[6] = CFP.Value[7] = CFP.Value[8] = NULL;
-    CFP.Value[9] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_BEHAVIOUR);
-    CFP.Value[10] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_OPTIONS);
-    CFP.Value[11] = (void *) response;
-    CFP.Value[12] = NULL;
-    PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_PLUGIN))].eventfunc (&CFP);
-#endif
+    const char *pstr = AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_PLUGIN),
+               *fstr = AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_BEHAVIOUR),
+               *ostr = AIPARAM_STRING(AIPARAM_PLUGIN_MOVE_OPTIONS);
+
+    (void)plugin_trigger_behaviour_event(pstr, fstr, ostr, op, response);
 }
 
 /*
@@ -2333,21 +2323,11 @@ void ai_choose_enemy(object_t *op, struct mob_behaviour_param *params)
 /* AI <-> plugin interface for processes */
 void ai_plugin_process(object_t *op, struct mob_behaviour_param *params)
 {
-#ifdef PLUGINS
-    CFParm  CFP;
-    int     ev = EVENT_AI_BEHAVIOUR;
-    CFP.Value[0] = &ev;  /* Event type */
-    CFP.Value[1] = NULL; /* Activator */
-    CFP.Value[2] = op;   /* Me */
-    CFP.Value[3] = NULL; /* Other */
-    CFP.Value[4] = NULL; /* Message */
-    CFP.Value[5] = CFP.Value[6] = CFP.Value[7] = CFP.Value[8] = NULL;
-    CFP.Value[9] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR);   /* file */
-    CFP.Value[10] = (char *)AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
-    CFP.Value[11] = NULL;
-    CFP.Value[12] = NULL;
-    PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN))].eventfunc (&CFP);
-#endif
+    const char *pstr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN),
+               *fstr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR),
+               *ostr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
+
+    (void)plugin_trigger_behaviour_event(pstr, fstr, ostr, op, NULL);
 }
 
 /*
@@ -2750,22 +2730,9 @@ int ai_heal_friend(object_t *op, struct mob_behaviour_param *params)
 /* AI <-> plugin interface for actions */
 int ai_plugin_action(object_t *op, struct mob_behaviour_param *params)
 {
-    int ret = 0;
-#ifdef PLUGINS
-    CFParm  CFP;
-    int     ev = EVENT_AI_BEHAVIOUR;
-    CFP.Value[0] = &ev;  /* Event type */
-    CFP.Value[1] = NULL; /* Activator */
-    CFP.Value[2] = op;   /* Me */
-    CFP.Value[3] = NULL; /* Other */
-    CFP.Value[4] = NULL; /* Message */
-    CFP.Value[5] = CFP.Value[6] = CFP.Value[7] = CFP.Value[8] = NULL;
-    CFP.Value[9] = (char *) AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR);   /* file */
-    CFP.Value[10] = (char *) AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
-    CFP.Value[11] = NULL;
-    CFP.Value[12] = NULL;
-    ret = PlugList[findPlugin(AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN))].eventfunc (&CFP);
-#endif
+    const char *pstr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_PLUGIN),
+               *fstr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_BEHAVIOUR),
+               *ostr = AIPARAM_STRING(AIPARAM_PLUGIN_PROCESS_OPTIONS);
 
-    return ret;
+    return plugin_trigger_behaviour_event(pstr, fstr, ostr, op, NULL);
 }

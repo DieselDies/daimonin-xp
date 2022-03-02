@@ -1159,13 +1159,7 @@ int command_help(object_t *op, char *params)
     /* Main help page */
     if (!params)
     {
-        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, "/help",
-                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
-
-        //char buf[MEDIUM_BUF];
-
-        //sprintf(buf, "%s/index", HELPDIR);
-        //show_help(buf, pl);
+        plugin_trigger_help_event(shstr_cons.plugin_name, shstr_cons.plugin_script_help, NULL, op, "/help");
 
         return 0;
     }
@@ -1188,14 +1182,12 @@ int command_help(object_t *op, char *params)
     if (readbuf)
     {
         sprintf(scriptbuf, "/help %s", readbuf);
-        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, scriptbuf,
-                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
+        plugin_trigger_help_event(shstr_cons.plugin_name, shstr_cons.plugin_script_help, NULL, op, scriptbuf);
         return 0;
     }
     else
     {
-        trigger_object_plugin_event(EVENT_TALK, op, op, NULL, "/help",
-                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, "/lua/help/help.lua");
+        plugin_trigger_help_event(shstr_cons.plugin_name, shstr_cons.plugin_script_help, NULL, op, "/help");
         return 0;
     }
 

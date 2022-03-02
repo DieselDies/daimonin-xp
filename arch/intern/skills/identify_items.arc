@@ -1,5 +1,6 @@
 Object skill_identify
 name Identify Items
+is_named 1
 food 11
 run_away 1
 speed 1.0

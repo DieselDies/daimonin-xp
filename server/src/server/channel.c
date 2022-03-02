@@ -818,7 +818,8 @@ void addDefaultChannels(player_t *pl)
     loginAddPlayerToChannel(pl,"Quest",0,0);
     loginAddPlayerToChannel(pl,"General",0,0);
     loginAddPlayerToChannel(pl,"Help",0,0);
-    pl->channel_count=3;
+    loginAddPlayerToChannel(pl, "PA", 0, 0);
+    pl->channel_count=4;
     return;
 }
 /**
@@ -886,6 +887,7 @@ void load_channels(void)
         final_addChannel("General", 'g', -1, 1, 1, GMASTER_MODE_NO);
         final_addChannel("Help", 'h', 4, 1, 1, GMASTER_MODE_NO);
         final_addChannel("Quest", 'q', 5, 1, 1, GMASTER_MODE_NO);
+        final_addChannel("PA", 'p', 7, 1, 1, GMASTER_MODE_NO);
 
         return;
     }

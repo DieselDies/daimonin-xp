@@ -77,6 +77,7 @@ struct mempool *pool_luacontext;
  *   movement responses.
  */
 
+static int RunLuaScript(struct lua_context *context);
 static int  Event_isValid(lua_object *obj);
 
 static struct attribute_decl    Event_attributes[]  =
@@ -89,7 +90,6 @@ static struct attribute_decl    Event_attributes[]  =
     {"parameter1", FIELDTYPE_SINT32, offsetof(struct lua_context, parm1), 0, 0},
     {"parameter2", FIELDTYPE_SINT32, offsetof(struct lua_context, parm2), 0, 0},
     {"parameter3", FIELDTYPE_SINT32, offsetof(struct lua_context, parm3), 0, 0},
-    {"parameter4", FIELDTYPE_SINT32, offsetof(struct lua_context, parm4), 0, 0},
     {"returnvalue", FIELDTYPE_SINT32, offsetof(struct lua_context, returnvalue), 0, 0},
     {NULL, 0, 0, 0, 0}
 };
@@ -336,38 +336,10 @@ void lua_context_remove(struct lua_context *context)
     context->next = context->prev = NULL;
 }
 
-void detach_lua_context(struct lua_context *context, int resume_time)
-{
-#if PLUGIN_LLEV > 1
-    LOG(llevDebug, "LUA - Detaching context (%s)\n", context->file);
-#endif
-    context->resume_time = resume_time;
-    if(first_context == NULL)
-    {
-        /* Register for global tick events */
-        CFParm CFP;
-        int evt = EVENT_CLOCK;
-        CFP.Value[0] = (void *)(&evt);
-        CFP.Value[1] = (void *)PLUGIN_NAME;
-        (PlugHooks[HOOK_REGISTEREVENT])(&CFP);
-    }
-
-    lua_context_insert(context);
-}
-
 void terminate_lua_context(struct lua_context *context)
 {
     if(context->prev || context->next || first_context == context) {
         lua_context_remove(context);
-        if(first_context == NULL)
-        {
-            /* Unregister for global tick events */
-            CFParm CFP;
-            int evt = EVENT_CLOCK;
-            CFP.Value[0] = (void *)(&evt);
-            CFP.Value[1] = (void *)PLUGIN_NAME;
-            (PlugHooks[HOOK_UNREGISTEREVENT])(&CFP);
-        }
     }
 
     /* Get rid of the thread object, which should leave the thread for gc */
@@ -397,7 +369,7 @@ void resume_detached_contexts()
             lua_State *L = context->state;
             int res;
 #if PLUGIN_LLEV > 1
-    LOG(llevDebug, "LUA - Resuming detached script: %s\n", context->file);
+    LOG(llevDebug, "LUA - Resuming detached script: %s[%d]\n", context->file, context->tag);
 #endif
             res = lua_resume(L, 0);
 
@@ -420,7 +392,7 @@ void resume_detached_contexts()
 
             if(context->resume_time < 0) {
 #if PLUGIN_LLEV > 2
-                LOG(llevDebug, "LUA - Terminating context (%s)\n", context->file);
+                LOG(llevDebug, "LUA - Terminating context (%s[%d])\n", context->file, context->tag);
 #endif
                 terminate_lua_context(context);
             }
@@ -482,135 +454,104 @@ MODULEAPI void registerHooks(struct plugin_hooklist *hooklist)
 /*****************************************************************************/
 MODULEAPI int triggerEvent(CFParm *PParm)
 {
-    int eventcode;
-    int result = 0;
+    int eventcode = *(int *)(PParm->Value[0]);;
+    struct lua_context *context;
+    int                 ret;
 
-    eventcode = *(int *) (PParm->Value[0]);
-    switch (eventcode)
+    if (eventcode == PLUGIN_EVENT_SPECIAL_DETACHED)
     {
-        case EVENT_NONE:
-          LOG(llevBug, "LUA - Warning - EVENT_NONE requested\n");
-          break;
-        case EVENT_ATTACK:
-        case EVENT_APPLY:
-        case EVENT_DEATH:
-        case EVENT_DROP:
-        case EVENT_PICKUP:
-        case EVENT_SAY:
-        case EVENT_TALK:
-        case EVENT_STOP:
-        case EVENT_TELL:
-        case EVENT_TIME:
-        case EVENT_THROW:
-        case EVENT_TRIGGER:
-        case EVENT_CLOSE:
-        case EVENT_EXAMINE:
-        case EVENT_AI_BEHAVIOUR:
-          result = HandleEvent(PParm);
-          break;
-        case EVENT_BORN:
-        case EVENT_CRASH:
-        case EVENT_LOGIN:
-        case EVENT_LOGOUT:
-        case EVENT_REMOVE:
-        case EVENT_SHOUT:
-        case EVENT_MAPENTER:
-        case EVENT_MAPLEAVE:
-        case EVENT_CLOCK:
-        case EVENT_MAPRESET:
-          result = HandleGlobalEvent(PParm);
-          break;
+        resume_detached_contexts();
+        return 0;
     }
 
-    return result;
-}
+    context = get_poolchunk(pool_luacontext);
+    memset(context, 0, sizeof(struct lua_context));
+    context->tag = ++lua_context_tag_counter;
+    context->resume_time = -1;
+    context->state = lua_newthread(global_state);
+    context->threadidx = luaL_ref(global_state, LUA_REGISTRYINDEX);
 
-/*****************************************************************************/
-/* Handles standard global events.                                            */
-/*****************************************************************************/
-MODULEAPI int HandleGlobalEvent(CFParm *PParm)
-{
-    CFParm parm;
-
-    switch(*(int *)(PParm->Value[0]))
+    if (PParm->Value[1])
     {
-        case EVENT_CLOCK:
-            resume_detached_contexts();
-            break;
+        context->self = (object_t *)(PParm->Value[1]);
+        context->self_tag = context->self->count;
+    }
 
-        case EVENT_LOGOUT:
-            memcpy(&parm, PParm, sizeof(parm));
-            parm.Value[9] = "/lua/event_logout.lua";
-            HandleEvent(&parm);
-            break;
+    if (PParm->Value[2])
+    {
+        context->activator = (object_t *)(PParm->Value[2]);
+        context->activator_tag = context->activator->count;
 
-        default:
-            LOG(llevBug, "Unimplemented for now\n");
-            break;
-#if 0
-        case EVENT_CRASH:
-            LOG(llevBug, "Unimplemented for now\n");
-            break;
-        case EVENT_BORN:
-            StackActivator[StackPosition] = (object_t *)(PParm->Value[1]);
-            /*LOG(llevDebug, "Event BORN generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
-            RunLua   Script("python/python_born.py");
-            break;
-        case EVENT_LOGIN:
-            StackActivator[StackPosition] = ((player_t *)(PParm->Value[1]))->ob;
-            StackWho[StackPosition] = ((player_t *)(PParm->Value[1]))->ob;
-            StackText[StackPosition] = (char *)(PParm->Value[2]);
-            /*LOG(llevDebug, "Event LOGIN generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
-            /*LOG(llevDebug, "IP is %s\n", (char *)(PParm->Value[2])); */
-            RunLua   Script("python/python_login.py");
-            break;
-        case EVENT_LOGOUT:
-            StackActivator[StackPosition] = ((player_t *)(PParm->Value[1]))->ob;
-            StackWho[StackPosition] = ((player_t *)(PParm->Value[1]))->ob;
-            StackText[StackPosition] = (char *)(PParm->Value[2]);
-            /*LOG(llevDebug, "Event LOGOUT generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
-            RunLua   Script("python/python_logout.py");
-            break;
-        case EVENT_REMOVE:
-            StackActivator[StackPosition] = (object_t *)(PParm->Value[1]);
-            /*LOG(llevDebug, "Event REMOVE generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
+    }
 
-            RunLua   Script("python/python_remove.py");
-            break;
-        case EVENT_SHOUT:
-            StackActivator[StackPosition] = (object_t *)(PParm->Value[1]);
-            StackText[StackPosition] = (char *)(PParm->Value[2]);
-            /*LOG(llevDebug, "Event SHOUT generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
+    if (PParm->Value[3])
+    {
+        context->other = (object_t *)(PParm->Value[3]);
+        context->other_tag = context->other->count;
+    }
 
-            /*LOG(llevDebug, "Message shout is %s\n",StackText[StackPosition]); */
-            RunLua   Script("python/python_shout.py");
-            break;
-        case EVENT_MAPENTER:
-            StackActivator[StackPosition] = (object_t *)(PParm->Value[1]);
-            /*LOG(llevDebug, "Event MAPENTER generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
+    if (PParm->Value[4])
+    {
+        context->text = hooks->shstr_add_string((const char *)(PParm->Value[4]));
+    }
 
-            RunLua   Script("python/python_mapenter.py");
-            break;
-        case EVENT_MAPLEAVE:
-            StackActivator[StackPosition] = (object_t *)(PParm->Value[1]);
-            /*LOG(llevDebug, "Event MAPLEAVE generated by %s\n",STRING_OBJ_NAME(StackActivator[StackPosition])); */
+    context->parm1 = *(int *)(PParm->Value[5]);
+    context->parm2 = *(int *)(PParm->Value[6]);
+    context->parm3 = *(int *)(PParm->Value[7]);
 
-            RunLua   Script("python/python_mapleave.py");
-            break;
-        case EVENT_CLOCK:
-            /* LOG(llevDebug, "Event CLOCK generated\n"); */
-            RunLua   Script("python/python_clock.py");
-            break;
-        case EVENT_MAPRESET:
-            StackText[StackPosition] = (char *)(PParm->Value[1]);/* Map name/path */
-            LOG(llevDebug, "Event MAPRESET generated by %s\n", StackText[StackPosition]);
+    if (PParm->Value[10])
+    {
+        context->options = hooks->shstr_add_string((const char *)(PParm->Value[10]));
+    }
 
-            RunLua   Script("python/python_mapreset.py");
-            break;
+    if (PParm->Value[11])
+    {
+        context->move_response = (move_response *)(PParm->Value[11]);
+    }
+
+    /* TODO: I think this is in the wrong place. It should be done ion
+     * plugin_trigger_object_event(), not in a specific PlugList[].eventfunc().
+     *
+     * -- Smacky 20160608 */
+    /* Try to normalize file name if needed */
+    if (((const char *)PParm->Value[9])[0] == '/')
+        context->file = hooks->shstr_add_string((const char *)(PParm->Value[9]));
+    else
+    {
+        /* We need a base path. */
+        char buf[HUGE_BUF];
+        object_t * outermost = context->self;
+        while (outermost && outermost->env)
+            outermost = outermost->env;
+        if (outermost == NULL || outermost->map == NULL || outermost->map->path == NULL)
+        {
+            LOG(llevBug, "LUA: script path %s of %s in container %s is relative but no map is available for path reference\n", (const char *)(PParm->Value[9]), STRING_OBJ_NAME(context->self), STRING_OBJ_NAME(outermost));
+            context->file = NULL;
+            terminate_lua_context(context);
+            return 0;
+        }
+        hooks->normalize_path(outermost->map->orig_path, (const char *)(PParm->Value[9]), buf);
+        context->file = hooks->shstr_add_string(buf);
+#ifdef PLUGIN_LUA_DEBUG
+            LOG(llevDebug, "LUA: normalized script path: %s[%d]\n", context->file, context->tag);
 #endif
     }
 
-    return 0;
+    ret = context->returnvalue;
+    
+    if (context->resume_time == -1) {
+#ifdef PLUGIN_LUA_DEBUG
+        LOG(llevDebug, "LUA - done and terminated, returncode: %d\n", ret);
+#endif
+        terminate_lua_context(context);
+    }
+    else {
+#ifdef PLUGIN_LUA_DEBUG
+            LOG(llevDebug, "LUA - backgrounded\n");
+#endif
+    }
+
+    return ret;
 }
 
 /********************************************************************/
@@ -665,7 +606,13 @@ static int RunLuaScript(struct lua_context *context)
         {
             /* Handle scripts that just wants to yield, not end */
             if(lua_isnumber(L, -1) || lua_isstring(L, -1))
-                detach_lua_context(context, (int)(lua_tonumber(L, -1) * (lua_Number)(1000000 / MAX_TIME)));
+            {
+#ifdef PLUGIN_LUA_DEBUG
+                LOG(llevDebug, "LUA - Detaching context (%s[%d])\n", context->file, context->tag);
+#endif
+                context->resume_time = (int)(lua_tonumber(L, -1) * (lua_Number)(1000000 / MAX_TIME));
+                lua_context_insert(context);
+            }
 
             return 0;
         }
@@ -678,154 +625,6 @@ static int RunLuaScript(struct lua_context *context)
                 lua_typename(L, lua_type(L, -1)));
 
     return -1;
-}
-
-/*****************************************************************************/
-/* Handles standard local events.                                            */
-/*****************************************************************************/
-MODULEAPI int HandleEvent(CFParm *PParm)
-{
-    struct lua_context *context;
-    int                 ret, res;
-
-    /* Depending on PLUGIN_LLEV (global.h), log a line of script status info,
-     * EXCEPT WHEN event_obj->magic >= 2 (by default it is 0). */
-#if PLUGIN_LLEV > 0 && PLUGIN_LLEV < 3 
-    if (!PParm->Value[12] ||
-        *(sint8 *)PParm->Value[12] <= 1) // event_obj->magic
-    {
-#endif
-#if PLUGIN_LLEV > 0
-        LOG(llevInfo, "LUA - event:%d file:>%s< o1:>%s< o2:>%s< o3:>%s< text:>%s< i1:%d i2:%d i3:%d i4:%d\n",
-        *(int*)PParm->Value[0],
-        (char *)PParm->Value[9],
-        STRING_OBJ_NAME((object_t *) PParm->Value[1]),
-        STRING_OBJ_NAME((object_t *) PParm->Value[2]),
-        STRING_OBJ_NAME((object_t *) PParm->Value[3]),
-        STRING_SAFE(      (char *) PParm->Value[4]),
-        PParm->Value[5] ? *(int *) PParm->Value[5] : 0,
-        PParm->Value[6] ? *(int *) PParm->Value[6] : 0,
-        PParm->Value[7] ? *(int *) PParm->Value[7] : 0,
-        PParm->Value[8] ? *(int *) PParm->Value[8] : 0);
-#endif
-#if PLUGIN_LLEV > 0 && PLUGIN_LLEV < 3 
-    }
-#endif
-
-    if(PParm->Value[9] == NULL)
-    {
-        LOG(llevBug, "LUA - event triggered without script path");
-        return 0;
-    }
-
-    context = get_poolchunk(pool_luacontext);
-
-    context->tag = ++lua_context_tag_counter;
-    context->next = context->prev = NULL;
-    context->resume_time = -1;
-    context->state = lua_newthread(global_state);
-    context->threadidx = luaL_ref(global_state, LUA_REGISTRYINDEX);
-
-    /* And all the event parameters */
-    context->activator = (object_t *) (PParm->Value[1]);
-    context->activator_tag = context->activator ? context->activator->count : 0;
-    context->self = (object_t *) (PParm->Value[2]);
-    context->self_tag = context->self ? context->self->count : 0;
-    context->other = (object_t *) (PParm->Value[3]);
-    context->other_tag = context->other ? context->other->count : 0;
-    context->text = PParm->Value[4] ? hooks->shstr_add_string((const char *) (PParm->Value[4])) : NULL;
-    context->parm1 = PParm->Value[5] ? *(int *) (PParm->Value[5]) : 0;
-    context->parm2 = PParm->Value[6] ? *(int *) (PParm->Value[6]) : 0;
-    context->parm3 = PParm->Value[7] ? *(int *) (PParm->Value[7]) : 0;
-    context->parm4 = PParm->Value[8] ? *(int *) (PParm->Value[8]) : 0;
-    context->options = PParm->Value[10] ? hooks->shstr_add_string((const char *) (PParm->Value[10])) : NULL;
-    context->returnvalue = 0;
-
-    /* Try to normalize file name if needed */
-    if(((const char *)PParm->Value[9])[0] == '/')
-        context->file = hooks->shstr_add_string((const char *) (PParm->Value[9]));
-    else
-    {
-        /* We need a base path. */
-        char buf[HUGE_BUF];
-        object_t *outermost = context->self;
-        while(outermost && outermost->env)
-            outermost = outermost->env;
-        if(outermost == NULL || outermost->map == NULL || outermost->map->path == NULL)
-        {
-            LOG(llevBug, "LUA: script path %s of %s in container %s is relative but no map is available for path reference\n", (const char *) (PParm->Value[9]), STRING_OBJ_NAME(context->self), STRING_OBJ_NAME(outermost));
-            context->file = NULL;
-            terminate_lua_context(context);
-            return 0;
-        }
-        hooks->normalize_path(outermost->map->orig_path, (const char *) (PParm->Value[9]), buf);
-        context->file = hooks->shstr_add_string(buf);
-#if PLUGIN_LLEV > 1
-        LOG(llevDebug, "LUA: normalized script path: %s\n", context->file);
-#endif
-    }
-
-
-    if(*(int *)PParm->Value[0] == EVENT_AI_BEHAVIOUR)
-        context->move_response = PParm->Value[11];
-    else
-        context->move_response = NULL;
-
-
-    res = RunLuaScript(context);
-
-    if (res)
-    {
-#if PLUGIN_LLEV > 2
-        LOG(llevDebug, "LUA - Terminating context due to runtime error (%s)\n", context->file);
-#endif
-        terminate_lua_context(context);
-        return 0;
-    }
-
-    if (context->parm4 == SCRIPT_FIX_ALL)
-    {
-        if (context->other && context->other->type == PLAYER &&
-                QUERY_FLAG(context->other, FLAG_FIX_PLAYER))
-        {
-            CLEAR_FLAG(context->other, FLAG_FIX_PLAYER);
-            hooks->FIX_PLAYER(context->other, "LUA: script fix - other");
-        }
-        if (context->self && context->self->type == PLAYER &&
-                QUERY_FLAG(context->self, FLAG_FIX_PLAYER))
-        {
-            CLEAR_FLAG(context->self, FLAG_FIX_PLAYER);
-            hooks->FIX_PLAYER(context->self, "LUA: script fix - self");
-        }
-        if (context->activator && context->activator->type == PLAYER &&
-                QUERY_FLAG(context->activator, FLAG_FIX_PLAYER))
-        {
-            CLEAR_FLAG(context->activator, FLAG_FIX_PLAYER);
-            hooks->FIX_PLAYER(context->activator, "LUA: script fix - activator");
-        }
-    }
-    else if (context->parm4 == SCRIPT_FIX_ACTIVATOR &&
-            context->activator && context->activator->type == PLAYER &&
-            QUERY_FLAG(context->activator, FLAG_FIX_PLAYER))
-    {
-        CLEAR_FLAG(context->activator, FLAG_FIX_PLAYER);
-        hooks->FIX_PLAYER(context->activator, "LUA: script fix - activator2");
-    }
-
-    ret = context->returnvalue;
-
-    if(context->resume_time == -1) {
-#if PLUGIN_LLEV > 1
-        LOG(llevDebug, "LUA - done and terminated, returncode: %d\n", ret);
-#endif
-        terminate_lua_context(context);
-    } else {
-#if PLUGIN_LLEV > 1
-        LOG(llevDebug, "LUA - backgrounded\n");
-#endif
-    }
-
-    return ret;
 }
 
 /*****************************************************************************/
@@ -976,50 +775,9 @@ MODULEAPI CFParm * postinitPlugin(CFParm *PParm)
     (void) GETTIMEOFDAY(&new_time);
     */
     CFParm CFP;
-    int i;
 
     LOG(llevSystem, "LUA - Start postinitPlugin.\n");
     CFP.Value[1] = (void *)PLUGIN_NAME;
-
-    /* Register for logout events (needed by the datastore system) */
-    i = EVENT_LOGOUT;
-    CFP.Value[0] = (void *)(&i);
-    (PlugHooks[HOOK_REGISTEREVENT])(&CFP);
-
-    /*
-       i = EVENT_BORN;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_CRASH;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_LOGIN;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_LOGOUT;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_REMOVE;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_SHOUT;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_MAPENTER;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-       i = EVENT_MAPLEAVE;
-       GCFP.Value[0] = (void *)(&i);
-       (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-    */
-    /*    i = EVENT_CLOCK; */
-    /*    GCFP.Value[0] = (void *)(&i); */
-    /*    (PlugHooks[HOOK_REGISTEREVENT])(&GCFP); */
-    /*
-        i = EVENT_MAPRESET;
-        GCFP.Value[0] = (void *)(&i);
-        (PlugHooks[HOOK_REGISTEREVENT])(&GCFP);
-    */
     return NULL;
 }
 

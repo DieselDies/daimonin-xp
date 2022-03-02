@@ -1,5 +1,6 @@
 Object skill_karate
 name Karate
+is_named 1
 food 11
 run_away 0
 speed 1.0

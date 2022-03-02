@@ -36,7 +36,6 @@ static int  Game_FindPlayer(lua_State *L);
 static int  Game_GetSpellNr(lua_State *L);
 static int  Game_GetSkillNr(lua_State *L);
 static int  Game_GetTimeAndDate(lua_State *L);
-static int  Game_GlobalMessage(lua_State *L);
 static int  Game_IsValid(lua_State *L);
 static int  Game_LoadObject(lua_State *L);
 static int  Game_LocateBeacon(lua_State *L);
@@ -44,6 +43,8 @@ static int  Game_Log(lua_State *L);
 static int  Game_MatchString(lua_State *L);
 static int  Game_PrintTimeAndDate(lua_State *L);
 static int  Game_ReadyMap(lua_State *L);
+static int  Game_ServerTickDiff(lua_State *L);
 static int  Game_UpgradeApartment(lua_State *L);
+static int  Game_Write(lua_State *L);
 
 #endif /* ifndef__DAIMONIN_GAME_H */

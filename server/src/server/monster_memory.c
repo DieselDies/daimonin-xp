@@ -201,11 +201,13 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, rv_
     }
 
     /* Trigger a script event, possibly overriding the registration */
-    if(trigger_object_plugin_event(EVENT_TRIGGER,
-                npc, other, NULL,
-                NULL, &friendship, &attraction, NULL,
-                SCRIPT_FIX_NOTHING | EVENT_MULTIPLE_TRIGGERS, NULL))
+    /* TODO: This  is (currently) the *only* place where multiple triggers per
+     * tick are allowed. I can imagine future similar knowledge updating
+     * scripts working in a similar way and*/
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_KNOWLEDGE, npc, other, NULL, NULL, friendship, attraction, 0))
+    {
         return NULL;
+    }
 
     /* Initialize the known_obj at last */
     known = get_poolchunk(pool_mob_knownobj);

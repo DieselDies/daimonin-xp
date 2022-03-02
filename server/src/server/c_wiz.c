@@ -69,7 +69,6 @@ int command_kick(object_t *op, char *params)
     player_t     *pl;
     const char *kicker_name,
                *kickee_name;
-    char        buf[MEDIUM_BUF];
     int         ticks;
 
     if (!op)
@@ -99,7 +98,8 @@ int command_kick(object_t *op, char *params)
     kickee_name = STRING_OBJ_NAME(pl->ob);
 
     /* Get kickhappy. */
-    kick_player(pl);
+    pl->socket.status = Ns_Dead;
+    pl->state |= ST_KICKED;
 
     /* Hopefully impossible. */
     if ((pl = find_player(params)))
@@ -111,14 +111,6 @@ int command_kick(object_t *op, char *params)
 
         return COMMANDS_RTN_VAL_ERROR;
     }
-
-    /* Log it and tell everyone so justice is seen to be done, or at least we
-     * all get a good laugh. */
-    sprintf(buf, "KICK: Player %s has been kicked by %s",
-            kickee_name, kicker_name);
-    LOG(llevInfo, "%s\n", buf);
-    ndi(NDI_UNIQUE | NDI_ALL, 5, op, "%s is kicked out of the game.",
-                  kickee_name);
 
     /* we kicked player params succesfull.
      * Now we give him a 1min temp ban, so he can
@@ -1121,10 +1113,10 @@ static int AddExp(object_t *op, char *params, const char *command)
             return COMMANDS_RTN_VAL_OK;
         }
 
-        exp = new_levels[level] - skill->stats.exp;
+        exp = exp_threshold[level] - skill->stats.exp;
     }
 
-    (void)add_exp(pl->ob, exp, snr, 0);
+    (void)exp_adjust(pl, snr, exp, EXP_FLAG_NOSCRIPT);
 
     return COMMANDS_RTN_VAL_OK;
 }
@@ -1628,7 +1620,8 @@ static int BanAdd(object_t *op, ENUM_BAN_TYPE ban_type, char *str, int s)
         if ((tmp == COMMANDS_RTN_VAL_SYNTAX) || (tmp == COMMANDS_RTN_VAL_ERROR))
             return tmp;
 
-        kick_player(pl);
+        pl->socket.status = Ns_Dead;
+        pl->state |= ST_KICKED;
     }
     else if (ban_type == BANTYPE_ACCOUNT)
     {
@@ -1649,10 +1642,13 @@ static int BanAdd(object_t *op, ENUM_BAN_TYPE ban_type, char *str, int s)
                 if(ac->level[i])
                 {
                     if ((pl = find_player(ac->charname[i])))
-                        // {}
-                        kick_player(pl);
+                    {
+                        pl->socket.status = Ns_Dead;
+                        pl->state |= ST_KICKED;
                         /* We can't kick the player; if there is more than 1 player
                          * on this IP, and we kick them both, we crash the server! */
+                         /* TODO: Not sure if the above is true or outdated! */
+                    }
                 }
             }
         }
@@ -1667,7 +1663,10 @@ static int BanAdd(object_t *op, ENUM_BAN_TYPE ban_type, char *str, int s)
             return tmp;
 
         if ((pl = find_player(str)))
-            kick_player(pl);
+        {
+            pl->socket.status = Ns_Dead;
+            pl->state |= ST_KICKED;
+        }
     }
     else /* ban_type == BANTYPE_IP */
     {
@@ -1722,10 +1721,13 @@ static int BanAdd(object_t *op, ENUM_BAN_TYPE ban_type, char *str, int s)
             pl = CONTR(ol->objlink.ob);
 
             if (pl)
-                // {}
-                kick_player(pl);
+            {
+                pl->socket.status = Ns_Dead;
+                pl->state |= ST_KICKED;
                 /* We can't kick the player; if there is more than 1 player
                  * on this IP, and we kick them both, we crash the server! */
+                 /* TODO: Not sure if the above is true or outdated! */
+            }
         }
 
         /* Now clear out our temporary list */

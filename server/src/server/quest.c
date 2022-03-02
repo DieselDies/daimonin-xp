@@ -59,18 +59,19 @@ static object_t *find_quest_item(object_t *who, object_t *item)
 /* check the player we can drop a one-drop quest trigger item */
 static inline object_t *find_one_drop_quest_item(object_t *target, object_t *obj)
 {
-    object_t *tmp;
+    object_t *this;
     object_t *next;
 
-    /* if we have a "fake" one drop item, we check the normal inventory it is there */
-    if(!QUERY_FLAG(obj, FLAG_ONE_DROP))
-        return find_quest_item(target, obj);
-
-    FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(target)->quest_one_drop, next)
+    FOREACH_OBJECT_IN_OBJECT(this, CONTR(target)->quest_one_drop, next)
     {
         /* the race to arch compare is needed for faked items and to hold comp. to beta 3 and lower */
-        if (tmp->slaying == obj->slaying && tmp->name == obj->name && tmp->race == obj->arch->name && tmp->title == obj->title)
-            return tmp;
+        if (this->slaying == obj->slaying &&
+            this->name == obj->name &&
+            this->race == obj->arch->name &&
+            this->title == obj->title)
+        {
+            return this;
+        }
     }
 
     return NULL;
@@ -142,38 +143,58 @@ static inline object_t *add_one_drop_quest_item(object_t *target, object_t *obj)
 void insert_quest_item(object_t *quest_trigger, object_t *target)
 {
     if (!target || target->type != PLAYER)
+    {
         return;
+    }
 
     /* its a one drop - it triggers when the drop chance is not set or triggers */
-    if (QUERY_FLAG(quest_trigger, FLAG_ONE_DROP)
-            && (!quest_trigger->last_grace || !(RANDOM() % (quest_trigger->last_grace+1)))) /* marks one drop quest items */
+    if (QUERY_FLAG(quest_trigger, FLAG_ONE_DROP) &&
+        (!quest_trigger->last_grace || 
+         !(RANDOM() % (quest_trigger->last_grace+1)))) /* marks one drop quest items */
     {
-        int tmp_lev = 0;
-
-        if (quest_trigger->item_skill)
-            tmp_lev = CONTR(target)->skillgroup_ptr[quest_trigger->item_skill-1]->level; /* use player struct shortcut ptrs */
-        else
-            tmp_lev = target->level;
-
-        if(quest_trigger->item_level <= tmp_lev)
+        if ((quest_trigger->item_skill >= 1 &&
+             quest_trigger->item_level <= CONTR(target)->skillgroup_ptr[quest_trigger->item_skill - 1]->level) ||
+            (quest_trigger->item_skill == 0 &&
+             quest_trigger->item_level <= target->level))
         {
-            object_t *tmp,
-                   *next;
+            object_t *this;
+            object_t *next;
 
-            FOREACH_OBJECT_IN_OBJECT(tmp, quest_trigger, next)
+            FOREACH_OBJECT_IN_OBJECT(this, quest_trigger, next)
             {
-                if(!find_one_drop_quest_item(target, tmp))
-                {
-                    object_t *qt = add_one_drop_quest_item(target, tmp);
+                uint8 realonedrop = QUERY_FLAG(this, FLAG_ONE_DROP);
 
-                    if (qt)
+                /* if we have a "fake" one drop item, we check the normal inventory it is there */
+                if ((!realonedrop &&
+                     !find_quest_item(target, this)) ||
+                     (realonedrop &&
+                      !find_one_drop_quest_item(target, this)))
+                {
+                    object_t *qi;
+
+                    /* only mark the item as "real" one drop if it has the flag */
+                    if (realonedrop)
                     {
-                        ndi(NDI_UNIQUE | NDI_NAVY | NDI_VIM, 0, target, "You found the %s drop %s!",
-                            (QUERY_FLAG(qt, FLAG_ONE_DROP)) ? "one" : "special",
-                            query_name(qt, target, ARTICLE_NONE, 0));
-                        play_sound_player_only(CONTR(target), SOUND_LEVEL_UP,
-                            SOUND_NORMAL, 0, 0);
+                        qi = get_object();
+                        copy_object_data(this, qi); /* copy without put on active list */
+                        /* just to be on the secure side ... */
+                        qi->speed = 0.0f;
+                        CLEAR_FLAG(qi, FLAG_ANIMATE);
+                        CLEAR_FLAG(qi, FLAG_SENTIENT);
+                        THING_IDENTIFY(qi);
+                        /* we are storing the arch name of quest dummy items in race */
+                        SHSTR_FREE_AND_ADD_STRING(qi->race, this->arch->name);
+                        THING_IDENTIFY(this);
+                        (void)insert_ob_in_ob(qi, CONTR(target)->quest_one_drop); /* dummy copy in quest container */
                     }
+
+                    /* real object to player */
+                    qi = get_object();
+                    copy_object(this, qi);
+                    THING_IDENTIFY(qi);
+                    (void)insert_ob_in_ob(qi, target);
+                    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_onedrop,
+                        NULL, target, qi, NULL, NULL, 0, 0);
                 }
             }
         }
@@ -185,23 +206,27 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
         if ((quest = find_quest_trigger(target, quest_trigger)) &&
             quest->magic != (sint8)quest_trigger->last_heal)
         {
-            object_t *tmp,
-                   *next;
-            char    buf[MEDIUM_BUF] = "";
+            object_t *this;
+            object_t *next;
+            char      buf[MEDIUM_BUF] = "";
 
             quest->magic = (sint8)quest_trigger->last_heal;
 
-            if(quest_trigger->msg)
-                ndi(NDI_UNIQUE | NDI_ORANGE, 0, target, "%s",
-                              quest_trigger->msg);
-
-            FOREACH_OBJECT_IN_OBJECT(tmp, quest, next)
+            if (quest_trigger->msg)
             {
-                if(!find_quest_item(target, tmp))
+                ndi(NDI_UNIQUE | NDI_ORANGE, 0, target, "%s", quest_trigger->msg);
+            }
+
+            FOREACH_OBJECT_IN_OBJECT(this, quest, next)
+            {
+                if(!find_quest_item(target, this))
                 {
-                    add_quest_item(target, tmp);
-                    sprintf(buf, "You found the quest item %s!\n",
-                        query_name(tmp, target, ARTICLE_NONE, 0));
+                    object_t *qi = get_object();
+
+                    copy_object(this, qi);
+                    THING_IDENTIFY(qi);
+                    (void)insert_ob_in_ob(qi, target);
+                    sprintf(buf, "You found the quest item %s~\n", query_name(this, target, ARTICLE_NONE, 0));
                 }
             }
             
@@ -384,6 +409,8 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
 
         remove_ob_inv(trigger); /* clear quest data inventory before we neutralize */
         insert_ob_in_ob(trigger, CONTR(who)->quests_done);
+        (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_quest,
+            NULL, who, trigger, NULL, NULL, 0, 0);
     }
     else if (trigger->stats.food < trigger->last_eat)
     {
@@ -416,9 +443,13 @@ void set_quest_status(object_t *trigger, int q_status, int q_type)
         }
 
         insert_ob_in_ob(trigger, CONTR(who)->quests_done);
+        (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_quest,
+            NULL, who, trigger, NULL, NULL, 0, 0);
     }
     else
+    {
         add_quest_trigger(who, trigger);
+    }
 }
 
 /* Checks the active status of trigger for pl, returning the appropriate
@@ -456,13 +487,7 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
      * must be unkown. */
     else
     {
-        /* If there are missing quest containers, add them. */
-        if (!pl->quests_done ||
-            !pl->quests_type_normal ||
-            !pl->quests_type_kill)
-        {
-            add_quest_containers(pl->ob);
-        }
+        add_quest_containers(pl->ob);
 
         if (pl->quests_done != trigger->env &&
             pl->quests_type_normal != trigger->env &&
@@ -682,8 +707,7 @@ void check_kill_quest_event(object_t *pl, object_t *op)
     object_t *tmp,
            *next;
 
-    if (!CONTR(pl)->quests_type_kill)
-        add_quest_containers(pl);
+    add_quest_containers(pl);
 
     /* browse the quest triggers */
     FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
@@ -756,24 +780,6 @@ void check_kill_quest_event(object_t *pl, object_t *op)
                 }
             }
         }
-    }
-}
-
-/* We have a container with a quest_trigger type container in it.
- * Its automatically given and/or looking for a quest_trigger of
- * the player
- */
-void check_cont_quest_event(object_t *pl, object_t *sack)
-{
-    object_t *tmp,
-           *next;
-
-    /* lets browse the inventory of the container for quest_trigger object_t */
-    FOREACH_OBJECT_IN_OBJECT(tmp, sack, next)
-    {
-        if(tmp->type ==TYPE_QUEST_TRIGGER && (tmp->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
-                    tmp->subtype == SUBTYPE_QUEST_TRIGGER_ITEM))
-            insert_quest_item(tmp, pl);
     }
 }
 

@@ -519,8 +519,7 @@ static inline object_t * fix_stopped_missile(object_t *op)
     if (op->type != ARROW)
         return op;
 
-    trigger_object_plugin_event(EVENT_STOP,
-        op, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL);
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, NULL, NULL, NULL, 0, 0, 0);
 
     /* restore original values */
     op->last_sp = op->stats.sp;
@@ -594,8 +593,7 @@ void stop_missile(object_t *op)
         remove_ob(payload);
         move_check_off(payload, NULL, MOVE_FLAG_VANISHED);
 
-        trigger_object_plugin_event(EVENT_STOP,
-            payload, NULL, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_ALL, NULL);
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, payload, NULL, NULL, NULL, 0, 0, 0);
 
         /* please note that the throw system >=B4 has no support for throw potions because
          * we apply now the throw items (which will invoke the potions...)
@@ -817,8 +815,7 @@ void stop_missile(object_t *op)
 //    }
 //
 //    /* Gecko: Had to make sure the thrown object inherited event objects */
-//    if(trigger_object_plugin_event(EVENT_THROW, toss_item, thrower, NULL,
-//        NULL, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
+//    if(plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_THROW, toss_item, thrower, NULL, NULL, 0, 0, 0))
 //        return ticks; /* TODO: needs testing */
 //
 //    throw_ob->speed = 1.0f;

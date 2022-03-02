@@ -181,7 +181,10 @@ void process_players1(map_t *map)
         if ((pl->last_save_tick + AUTOSAVE) < ROUND_TAG &&
             (pl->state & ST_PLAYING)) // don't save when player is logging in
         {
-            PLAYER_SAVE(pl);
+            map_t *om = pl->ob->map,
+                  *nm = NULL;
+
+            PLAYER_SAVE(pl, om, nm);
         }
     }
 }
@@ -561,54 +564,6 @@ void cleanup_without_exit(void)
     /* free_all_srv_files(); */
 }
 
-void leave(player_t *pl, int draw_exit)
-{
-    if (pl != NULL)
-    {
-        char buf[MEDIUM_BUF];
-
-        /* We do this so that the socket handling routine can do the final
-         * cleanup.  We also leave that loop to actually handle the freeing
-         * of the data.
-         */
-
-#ifdef PLUGINS
-        int     evtid;
-        CFParm  CFP;
-        evtid = EVENT_LOGOUT;
-        CFP.Value[0] = (void *) (&evtid);
-        CFP.Value[1] = (void *) (pl->ob);
-        CFP.Value[2] = CFP.Value[3] = CFP.Value[4] = NULL;
-        CFP.Value[5] = (void *) (&draw_exit);
-        CFP.Value[6] = CFP.Value[7] = CFP.Value[8] =
-            CFP.Value[9] = CFP.Value[10] = NULL;
-        CFP.Value[11] = (void *) (pl);
-        CFP.Value[12] = NULL;
-        GlobalEvent(&CFP);
-#endif
-
-        /* be sure we have closed container when we leave */
-        container_unlink(pl, NULL);
-
-        pl->socket.status = Ns_Dead;
-        sprintf(buf, "LOGOUT: IP >%s< Account >%s< Player >%s<!\n",
-                pl->socket.ip_host, pl->account_name, STRING_OBJ_NAME(pl->ob));
-        LOG(llevInfo, "%s", buf);
-
-        if (clogfile != tlogfile)
-        {
-            CHATLOG("%s", buf);
-        }
-
-        if (pl->ob->map)
-        {
-            pl->ob->map = NULL;
-        }
-        pl->ob->type = DEAD_OBJECT; /* To avoid problems with inventory window */
-    }
-}
-
-
 void dequeue_path_requests()
 {
 #ifdef LEFTOVER_CPU_FOR_PATHFINDING
@@ -795,11 +750,18 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
          * m`essages above can be broadcast. */
         else if (t_tot <= -3)
         {
+            player_t *tmp;
+
             LOG(llevSystem, "\n\nSERVER %s by %s -- %s\n",
                 (status == SERVER_EXIT_RESTART) ? "RESTART" : "SHUTDOWN",
                 (name[0]) ? name : "no-one",
                 (buf[0]) ? buf : "no reason specified!");
-            kick_player(NULL);
+            
+            for (tmp = first_player; tmp; tmp = tmp->next)
+            {
+                tmp->socket.status = Ns_Dead;
+            }
+
             cleanup_without_exit();
             exit(status);
 
@@ -944,7 +906,8 @@ static void traverse_player_stats(char* start_dir)
                     /* ........... */
 
                     /* lets remove the player and its objects and enviroment */
-                    free_player(pl);
+                    player_leave_game(pl);
+                    player_free(pl);
                     chdir(cwd);
                 }
             }
@@ -1087,13 +1050,10 @@ void iterate_main_loop()
     timeout.tv_usec=0;
     doeric_server(SOCKET_UPDATE_PLAYER|SOCKET_UPDATE_CLIENT, &timeout);
 
-#ifdef PLUGINS
     /* This is where detached lua scripts get reactivated */
-    /* GROS : Here we handle the CLOCK global event */
-    evtid = EVENT_CLOCK;
-    CFP.Value[0] = (void *) (&evtid);
-    GlobalEvent(&CFP);
-#endif
+    evtid = PLUGIN_EVENT_SPECIAL_DETACHED;
+    CFP.Value[0] = &evtid;
+    (void)PlugList[findPlugin(PLUGIN_NAME)].eventfunc(&CFP);
 
     do_specials();              /* Routines called from time to time. */
 

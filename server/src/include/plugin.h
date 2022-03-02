@@ -65,79 +65,91 @@
 #include <dirent.h>
 #endif
 
-/*****************************************************************************/
-/* Event ID codes. I sorted them to present local events first, but it is    */
-/* just a 'cosmetic' thing.                                                  */
-/*****************************************************************************/
-/*****************************************************************************/
-/* Local events. Those are always linked to a specific object.               */
-/*****************************************************************************/
-#define EVENT_NONE     0  /* No event. This exists only to reserve the "0".  */
-#define EVENT_APPLY    1  /* Object applied-unapplied.                       */
-#define EVENT_ATTACK   2  /* Monster attacked or Scripted Weapon used.       */
-#define EVENT_DEATH    3  /* Player or monster dead.                         */
-#define EVENT_DROP     4  /* Object dropped on the floor.                    */
-#define EVENT_PICKUP   5  /* Object picked up.                               */
-#define EVENT_SAY      6  /* Someone speaks.                                 */
-#define EVENT_STOP     7  /* Thrown object stopped.                          */
-#define EVENT_TIME     8  /* Triggered each time the object can react/move.  */
-#define EVENT_THROW    9  /* Object is thrown.                               */
-#define EVENT_TRIGGER  10 /* Button pushed, lever pulled, etc.               */
-#define EVENT_CLOSE    11 /* Container closed.                               */
-#define EVENT_EXAMINE  12 /* Object was examined                             */
-#define EVENT_TALK     13  /* Talk event for npc interface system            */
+#define PLUGIN_MAX 32
+#define PLUGIN_NAME "Lua"
 
-/* AI events don't use event objects, but are still linked to a mob object_t */
-#define EVENT_AI_BEHAVIOUR 14 /* Behaviour event for the AI system           */
+/* There are max 32 events (actually 31 as 0 means none). Within this number, 1
+ * and above are object events and 31 and below are special events. Between
+ * these (15-26 at time of writing) are free numbers which may be allocated as
+ * previously indicated in future.
+ *
+ * Object events are the familiar event types (APPLY, TALK, etc) which mappers
+ * may attach to various game objects to trigger an arbitrary script in
+ * response to some defined circumstance. Note that because the numbers are
+ * referred to by maps, the order below must be preserved (TODO: well it is
+ * possible to make some changes with a little care -- and such will probably
+ * be done in future -- but it's not entirely trivial).
+ * 
+ * TODO: KNOWLEDGE is likely to become  part of a special event in future.
+ *
+ * Special events are inherently more difficult to generically define.
+ *
+ * HELP events are special events in response to the /help command.
+ *
+ * PLAYER events are triggered when a player has reached some milestone or
+ * other (such as death or completing a quest). Unlike object events, the
+ * 'type' depends on context, and therefore which fixed script is run (see
+ * below) and with which parameters.
+ *
+ * BEHAVIOUR events are triggered by the AI system. (TODO: More)
+ * 
+ * DETACHED events are in fact not even real event numbers, in the sense that no
+ * object actually has this event. Rather, every tick the server triggers such
+ * an event which does no more than browse through the list of scripts which
+ * have yielded on a previous tick, continuing those as appropriate. TODO:
+ * Remove -- This is just a 'convenience' to fit in with the ecidting plugin
+ * system.
+ *
+ * QUEST events are not even real 'plugin' events. They are not associated with
+ * a plugin or script but simply mark a container as carrying a quest trigger.
+ * */
+#define PLUGIN_EVENT_NONE              0  // no event (exists only to reserve the "0")
+#define PLUGIN_EVENT_OBJECT_APPLY      1  // object applied/unapplied
+#define PLUGIN_EVENT_OBJECT_ATTACK     2  // monster attacked
+#define PLUGIN_EVENT_OBJECT_DEATH      3  // monster killad
+#define PLUGIN_EVENT_OBJECT_DROP       4  // object dropped on the floor
+#define PLUGIN_EVENT_OBJECT_PICKUP     5  // object picked up
+#define PLUGIN_EVENT_OBJECT_SAY        6  // object in range of a say
+#define PLUGIN_EVENT_OBJECT_STOP       7  // thrown object stopped
+#define PLUGIN_EVENT_OBJECT_TIME       8  // DO NOT USE
+#define PLUGIN_EVENT_OBJECT_THROW      9  // object is thrown
+#define PLUGIN_EVENT_OBJECT_TRIGGER    10 // button pushed, lever pulled, etc
+#define PLUGIN_EVENT_OBJECT_CLOSE      11 // container closed
+#define PLUGIN_EVENT_OBJECT_EXAMINE    12 // object was examined
+#define PLUGIN_EVENT_OBJECT_TALK       13 // talk event for npc interface system
+#define PLUGIN_EVENT_OBJECT_KNOWLEDGE  14 // monster gains knowledge of object
+/* 15 is free. */
+/* 16 is free. */
+/* 17 is free. */
+/* 18 is free. */
+/* 19 is free. */
+/* 20 is free. */
+/* 21 is free. */
+/* 22 is free. */
+/* 23 is free. */
+/* 24 is free. */
+/* 25 is free. */
+/* 26 is free. */
+#define PLUGIN_EVENT_SPECIAL_HELP      27
+#define PLUGIN_EVENT_SPECIAL_PLAYER    28
+#define PLUGIN_EVENT_SPECIAL_BEHAVIOUR 29
+#define PLUGIN_EVENT_SPECIAL_QUEST     30
+#define PLUGIN_EVENT_SPECIAL_DETACHED  31
 
-#define NR_LOCAL_EVENTS 15
-#define NR_EVENTS 28
+#define PLUGIN_EVENT_FLAG(_N_) (1 << ((_N_) - 1))
 
-#define EVENT_FLAG(x) (1 << (x - 1))
+/* PLUGIN_SCRIPT_PLAYER_* are the various scripts run by a PLAYER special
+ * event. */
+#define PLUGIN_SCRIPT_PLAYER_LOGIN   "/lua/player/login.lua"
+#define PLUGIN_SCRIPT_PLAYER_QUEST   "/lua/player/quest.lua"
+#define PLUGIN_SCRIPT_PLAYER_ONEDROP "/lua/player/onedrop.lua"
+#define PLUGIN_SCRIPT_PLAYER_LEVELUP "/lua/player/levelup.lua"
+#define PLUGIN_SCRIPT_PLAYER_EXP     "/lua/player/exp.lua"
+#define PLUGIN_SCRIPT_PLAYER_DEATH   "/lua/player/death.lua"
+#define PLUGIN_SCRIPT_PLAYER_LOGOUT  "/lua/player/logout.lua"
 
-#define EVENT_FLAG_NONE     0
-#define EVENT_FLAG_APPLY    EVENT_FLAG(EVENT_APPLY)
-#define EVENT_FLAG_ATTACK   EVENT_FLAG(EVENT_ATTACK)
-#define EVENT_FLAG_DEATH    EVENT_FLAG(EVENT_DEATH)
-#define EVENT_FLAG_DROP     EVENT_FLAG(EVENT_DROP)
-#define EVENT_FLAG_PICKUP   EVENT_FLAG(EVENT_PICKUP)
-#define EVENT_FLAG_SAY      EVENT_FLAG(EVENT_SAY)
-#define EVENT_FLAG_STOP     EVENT_FLAG(EVENT_STOP)
-#define EVENT_FLAG_TIME     EVENT_FLAG(EVENT_TIME)
-#define EVENT_FLAG_THROW    EVENT_FLAG(EVENT_THROW)
-#define EVENT_FLAG_TRIGGER  EVENT_FLAG(EVENT_TRIGGER)
-#define EVENT_FLAG_CLOSE    EVENT_FLAG(EVENT_CLOSE)
-#define EVENT_FLAG_EXAMIN   EVENT_FLAG(EVENT_EXAMINE)
-#define EVENT_FLAG_TALK     EVENT_FLAG(EVENT_TALK)
-
-/* special flag for quest_triggers - internal use */
-#define EVENT_FLAG_SPECIAL_QUEST    EVENT_FLAG(NR_LOCAL_EVENTS)
-
-/*****************************************************************************/
-/* Global events. Those are never linked to a specific object.               */
-/*****************************************************************************/
-/* i really dislike this system - scripts/events attached to object is
- * something complete different as attaching a script or event global.
- * The events above are attached to the object - the events below are
- * attached to THE ENGINE. There is no reason to add and bulk the objects
- * with it.
- */
-/* dont use this events until this line gets removed!! */
-/* Gecko: :-P */
-
-#define EVENT_CLOCK    15 /* Global time event.                              */
-#define EVENT_CRASH    16 /* Triggered when the server crashes. Not recursive*/
-#define EVENT_GDEATH   17 /* Global Death event                              */
-#define EVENT_GKILL    18 /* Triggered when anything got killed by anyone.   */
-#define EVENT_LOGIN    19 /* Player login.                                   */
-#define EVENT_LOGOUT   20 /* Player logout.                                  */
-#define EVENT_MAPENTER 21 /* A player entered a map.                         */
-#define EVENT_MAPLEAVE 22 /* A player left a map.                            */
-#define EVENT_MAPRESET 23 /* A map is resetting.                             */
-#define EVENT_REMOVE   24 /* A Player character has been removed.            */
-#define EVENT_SHOUT    25 /* A player 'shout' something.                     */
-#define EVENT_TELL     26 /* A player 'tell' something.                      */
-#define EVENT_BORN     27 /* A new character has been created.               */
+/* PLUGIN_SCRIPT_HELP is the base script run by the HELP special event. */
+#define PLUGIN_SCRIPT_HELP  "/lua/help/help.lua"
 
 /*****************************************************************************/
 /* Hook codes. A hook is a function pointer passed from the server to the    */
@@ -165,11 +177,8 @@ enum
     HOOK_CHECKFORSPELL,
     HOOK_LOADOBJECT,
     HOOK_DUMPOBJECT,
-    HOOK_ADDEXP,
     HOOK_DETERMINEGOD,
     HOOK_FINDGOD,
-    HOOK_REGISTEREVENT,
-    HOOK_UNREGISTEREVENT,
 
     NR_OF_HOOKS
 };
@@ -220,7 +229,6 @@ typedef struct _CFPlugin
     LIBPTRTYPE        libptr;             /* Pointer to the plugin library     */
     shstr_t             *id;                /* Plugin identification string      */
     shstr_t             *fullname;          /* Plugin full name                  */
-    int               gevent[NR_EVENTS];  /* Global events registered          */
 } CFPlugin;
 
 /* Test of a new, more efficient hook system */
@@ -234,7 +242,6 @@ struct plugin_hooklist
 {
     /* FUNCTIONS */
     /* A */
-    sint32 (*add_exp)(object_t *, int, int, int);
     int (*add_pet)(object_t *, object_t *, int);
     void (*add_quest_containers)(object_t *);
     void (*add_quest_trigger)(object_t *, object_t *);
@@ -267,6 +274,7 @@ struct plugin_hooklist
     int (*enumerate_coins)(sint64, struct moneyblock_t *);
     void (*esrv_send_or_del_item)(object_t *);
     void (*esrv_update_item)(uint16, object_t *);
+    sint32 (*exp_adjust)(player_t *, sint16, sint32, uint8);
     /* F */
     int (*find_animation)(char *);
     archetype_t *(*find_archetype)(const char *);
@@ -377,6 +385,7 @@ struct plugin_hooklist
     shstr_t *(*shstr_find)(const char *);
     void (*shstr_free)(const char *);
     void (*signal_connection)(object_t *, object_t *, object_t *, map_t *);
+    object_t *(*sparkly_create)(archetype_t *, object_t *, sint16, sint16, uint8);
     void (*spring_trap)(object_t *, object_t *);
     char *(*strdup_local)(const char *);
     sint32 (*sum_weight)(object_t *);
@@ -403,9 +412,9 @@ struct plugin_hooklist
     struct behaviourclass_decl *behaviourclasses;
     uint16 *brightness;
     archetype_t **coins_arch;
+    sint32 *exp_threshold;
     long *global_instance_id;
     New_Face **new_faces;
-    sint32 *new_levels;
     uint32 *pticks;
     uint32 *pticks_second;
     settings_t *settings;
@@ -430,10 +439,41 @@ extern MODULEAPI CFParm    *registerHook(CFParm *PParm);
 extern MODULEAPI CFParm    *triggerEvent(CFParm *PParm);
 */
 
-/* Table of all loaded plugins */
-#define    PLUGINS_MAX_NROF 32
-
-extern CFPlugin             PlugList[PLUGINS_MAX_NROF];
+extern CFPlugin             PlugList[PLUGIN_MAX];
 extern int                  PlugNR;
+
+extern int       plugin_trigger_object_event(int eventnr, object_t * me, object_t * activator, object_t * other, shstr_t * msg, int parm1, int parm2, int parm3);
+extern int       plugin_trigger_behaviour_event(shstr_t * pluginname, shstr_t * filename, shstr_t * options, object_t * me, move_response * response);
+extern int       plugin_trigger_player_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2);
+extern int       plugin_trigger_help_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, shstr_t *msg);
+extern int       find_plugin_command(const char *cmd, object_t * op, CommArray_s * ret);
+extern void      displayPluginsList(object_t * op);
+extern int       findPlugin(const char *id);
+extern void      initPlugins(void);
+extern void      removeOnePlugin(const char *id);
+extern void      initOnePlugin(const char *pluginfile);
+extern void      removePlugins(void);
+extern CFParm * CFWCmdRSkill(CFParm * PParm);
+extern CFParm * CFWBecomeFollower(CFParm * PParm);
+extern CFParm * CFWFindPlayer(CFParm * PParm);
+extern CFParm * CFWManualApply(CFParm * PParm);
+extern CFParm * CFWCheckSpellKnown(CFParm * PParm);
+extern CFParm * CFWDoLearnSpell(CFParm * PParm);
+extern CFParm * CFWDoLearnSkill(CFParm * PParm);
+extern CFParm * CFWUpdateSpeed(CFParm * PParm);
+extern CFParm * CFWDetermineGod(CFParm * PParm);
+extern CFParm * CFWFindGod(CFParm * PParm);
+extern CFParm * CFWDumpObject(CFParm * PParm);
+extern CFParm * CFWLoadObject(CFParm * PParm);
+extern CFParm * CFWSendCustomCommand(CFParm * PParm);
+extern CFParm * CFWCommunicate(CFParm * PParm);
+extern CFParm * CFWFindMarkedObject(CFParm * PParm);
+extern CFParm * CFWIdentifyObject(CFParm * PParm);
+extern CFParm * CFWTeleportObject(CFParm * PParm);
+extern CFParm * CFWCreateObject(CFParm * PParm);
+extern CFParm * CFMapSave(CFParm * PParm);
+extern CFParm * CFMapDelete(CFParm * PParm);
+extern CFParm * CFInterface(CFParm * PParm);
+extern void      send_plugin_custom_message(object_t * pl, char *buf);
 
 #endif /* ifndef __PLUGIN_H */

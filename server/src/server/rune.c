@@ -316,10 +316,10 @@ void spring_trap(object_t *trap, object_t *victim)
         return;
 
     /* Event trigger and quick exit */
-    if(trigger_object_plugin_event(EVENT_TRIGGER,
-                trap, victim, NULL,
-                NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0))
+    {
         return;
+    }
 
     if (victim && victim->type == PLAYER && trap->msg)
         ndi(NDI_UNIQUE, 0, victim, "%s", trap->msg);

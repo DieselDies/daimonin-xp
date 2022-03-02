@@ -1,5 +1,6 @@
 Object skill_jumping
 name Jumping
+is_named 1
 food 11
 run_away 5
 speed 2.5

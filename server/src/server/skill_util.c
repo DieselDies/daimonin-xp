@@ -139,113 +139,6 @@ void init_skills(void)
     }
 }
 
-/* link_player_skills() - linking skills with experience objects
- * and creating a linked list of skills for later fast access.
- * adjusting exp when needed.
- */
-void link_player_skills(player_t *pl)
-{
-    object_t *this,
-           *next;
-    int     i;
-
-#ifdef DEBUG_SKILL_UTIL
-    LOG(llevInfo, "Linking skills and skillgroups to player %s...\n",
-        STRING_OBJ_NAME(pl->ob));
-#endif
-
-    /* Browse the player inv and for all TYPE_SKILLGROUP and TYPE_SKILL
-     * objects ensure the arch is in the relevant server list. If it is, make
-     * sure the object mirrors the arch -- except exp and level -- and put the
-     * object in the player pointer shorttcut arrays. If it is not, throw it
-     * away. */
-    FOREACH_OBJECT_IN_OBJECT(this, pl->ob, next)
-    {
-        if (this->type == TYPE_SKILLGROUP)
-        {
-#ifdef DEBUG_SKILL_UTIL
-            LOG(llevInfo, "  Found skillgroup %s with exp=%d, level=%d: ",
-                STRING_OBJ_NAME(this), this->stats.exp, this->level);
-#endif
-
-            for (i = 0; i < NROFSKILLGROUPS; i++)
-            {
-                if (skillgroups[i] == this->arch)
-                {
-#if 0
-                    int exp = this->stats.exp,
-                        level = this->level;
-
-                    copy_object(&skillgroups[i]->clone, this);
-                    this->stats.exp = exp;
-                    this->level = level;
-#endif
-                    CLEAR_FLAG(this, FLAG_APPLIED);
-#ifdef DEBUG_SKILL_UTIL
-                    LOG(llevInfo, "OK!\n");
-#endif
-                    pl->skillgroup_ptr[i] = this;
-                    break;
-                }
-            }
-
-            if (i == NROFSKILLGROUPS)
-            {
-#ifdef DEBUG_SKILL_UTIL
-                LOG(llevInfo, "REMOVED (not in server list)!\n");
-#endif
-                remove_ob(this);
-            }
-        }
-        else if (this->type == TYPE_SKILL)
-        {
-#ifdef DEBUG_SKILL_UTIL
-            LOG(llevInfo, "  Found skill %s with exp=%d, level=%d: ",
-                STRING_OBJ_NAME(this), this->stats.exp, this->level);
-#endif
-
-            for (i = 0; i < NROFSKILLS; i++)
-            {
-                if (skills[i] == this->arch)
-                {
-#if 0
-                    int exp = this->stats.exp,
-                        level = this->level,
-                        item_level = this->item_level;
-
-                    copy_object(&skills[i]->clone, this);
-                    this->stats.exp = exp;
-                    this->level = level;
-                    this->item_level = item_level;
-#endif
-                    CLEAR_FLAG(this, FLAG_APPLIED);
-#ifdef DEBUG_SKILL_UTIL
-                    LOG(llevInfo, "OK!\n");
-#endif
-                    pl->skill_ptr[i] = this;
-                    break;
-                }
-            }
-
-            if (i == NROFSKILLS)
-            {
-#ifdef DEBUG_SKILL_UTIL
-                LOG(llevInfo, "REMOVED (not in server list)!\n");
-#endif
-                remove_ob(this);
-            }
-        }
-    }
-
-    /* These values control when the client is notified of a skill change (see
-     * send_skilllist_cmd()). Set to 0 now so that the first subsequent change
-     * (because level starts at 1) will notify the client. */
-    for (i = 0; i < NROFSKILLS; i++)
-    {
-        pl->skill_level[i] = pl->skill_exp[i] = 0;
-    }
-}
-
 /* Ensures the player has all the required skillgroup objects and that the
  * shortcut pointers point to objects actually in his inv. Also calculates the
  * best skill/skillgroup. */
@@ -428,7 +321,9 @@ int do_skill(object_t *op, int dir, char *string)
      */
 
     if (success && skills[skill]->clone.magic < NROFSKILLGROUPS_ACTIVE)
-        add_exp(op, success, op->chosen_skill->stats.sp, 1);
+    {
+        exp_adjust(CONTR(op), op->chosen_skill->stats.sp, success, EXP_FLAG_CAP);
+    }
 
     return success;
 }
@@ -679,7 +574,7 @@ int unlearn_skill(object_t *op, int skillnr)
         return 0;
     }
 
-    (void)add_exp(op, -skill->stats.exp, skillnr, 0);
+    (void)exp_adjust(pl, skillnr, skill->stats.exp, EXP_FLAG_NOSCRIPT);
     pl->skill_ptr[skill->stats.sp] = NULL;
     remove_ob(skill);
     ndi(NDI_UNIQUE, 0, op, "Removed skill!");

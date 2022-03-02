@@ -626,45 +626,6 @@ int missile_reflection_adjust(object_t *op, int flag)
     return 1; /* go on with reflection/direction */
 }
 
-/* All this really is is a glorified remove_object that also updates
- * the counts on the map if needed. newmap is the map pl is going to, or NULL
- * if pl is logging out. */
-uint8 leave_map(player_t *pl, map_t *newmap)
-{
-    map_t *oldmap = pl->ob->map;
-    uint8      r;
-
-    remove_ob(pl->ob); /* TODO: hmm... never drop inv here? */
-    r = move_check_off(pl->ob, NULL, MOVE_FLAG_VANISHED);
-
-    if (oldmap &&
-        oldmap != newmap)
-    {
-        /* This is an anti-duping measure: when a player leaves an instance or
-         * unique map, save the player file. The map is then also saved below,
-         * meaning that the two object list should not get out of sync. */
-        if (newmap &&
-            ((oldmap->status & (MAP_STATUS_INSTANCE | MAP_STATUS_UNIQUE))))
-        {
-            (void)player_save(pl->ob);
-        }
-
-        if ((oldmap->status & MAP_STATUS_MULTI) ||
-            map_save(oldmap))
-        {
-            /* When there are still players or (TODO) permanently loading mobs on
-             * the map, mark it as still in memory. */
-            if (oldmap->player_first ||
-                oldmap->perm_load)
-            {
-                oldmap->in_memory = MAP_MEMORY_ACTIVE;
-            }
-        }
-    }
-
-    return r;
-}
-
 sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, uint32 iflags)
 {
     sint8   i;
@@ -706,7 +667,7 @@ sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, u
     {
         if (pl)
         {
-            if (leave_map(pl, msp->map) == MOVE_RETURN_DESTROYED)
+            if (player_leave_map(pl, msp->map) == MOVE_RETURN_DESTROYED)
             {
                 return MOVE_RETURN_DESTROYED;
             }
@@ -934,7 +895,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
     who = (who->head) ? who->head : who;
 
     /* Event trigger and quick exit */
-    if (trigger_object_plugin_event(EVENT_TRIGGER, exit_ob, who, NULL, NULL, NULL, NULL, NULL, SCRIPT_FIX_NOTHING, NULL))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, exit_ob, who, NULL, NULL, 0, 0, 0))
     {
         return MOVE_RETURN_INSERTION_FAILED;
     }

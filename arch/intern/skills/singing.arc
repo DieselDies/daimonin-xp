@@ -1,5 +1,6 @@
 Object skill_singing
 name Singing
+is_named 1
 food 11
 run_away 1
 speed 2.0

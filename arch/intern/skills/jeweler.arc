@@ -1,5 +1,6 @@
 Object skill_jeweler
 name Jeweler Lore
+is_named 1
 food 10
 run_away 0
 speed 0.0

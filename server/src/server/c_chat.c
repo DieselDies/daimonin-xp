@@ -253,11 +253,6 @@ int command_gsay(object_t *op, char *params)
 #ifndef USE_CHANNELS
 int command_shout(object_t *op, char *params)
 {
-#ifdef PLUGINS
-    int     evtid;
-    CFParm  CFP;
-#endif
-
     if(!check_mute(op, MUTE_MODE_SHOUT))
         return 0;
 
@@ -270,16 +265,6 @@ int command_shout(object_t *op, char *params)
 
     ndi(NDI_SHOUT | NDI_PLAYER | NDI_UNIQUE | NDI_ALL | NDI_ORANGE, 1, NULL, "%s shouts: %s",
         QUERY_SHORT_NAME(op, NULL), params);
-
-#ifdef PLUGINS
-    /* GROS : Here we handle the SHOUT global event */
-    evtid = EVENT_SHOUT;
-    CFP.Value[0] = (void *) (&evtid);
-    CFP.Value[1] = (void *) (op);
-    CFP.Value[2] = (void *) (params);
-    CFP.Value[12] = NULL;
-    GlobalEvent(&CFP);
-#endif
 
     return 0;
 }

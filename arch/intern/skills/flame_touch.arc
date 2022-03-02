@@ -1,5 +1,6 @@
 Object skill_flame_touch
 name Flame Touch
+is_named 1
 food 11
 run_away 0
 speed 1.0

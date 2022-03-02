@@ -30,15 +30,12 @@
  * which drops the ->msg as default answer. I don't think so, lets use
  * scripts for it.
  * Return 1 or 0 according to event.returnvalue. I am not sure why we even have
- * this func. Why not simply call trigger_object_plugin_event() directly below?
+ * this func. Why not simply call plugin_trigger_object_event() directly below?
  * -- Smacky 20090403
  */
 static int talk_to_object(object_t *op, object_t *npc, char *txt)
 {
-    return (trigger_object_plugin_event(EVENT_SAY,
-                                        npc, op, NULL, txt,
-                                        NULL, NULL, NULL,
-                                        SCRIPT_FIX_ACTIVATOR, NULL));
+    return (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, npc, op, NULL, txt, 0, 0, 0));
 }
 
 /* This function is not to understimate when player talk alot
@@ -95,7 +92,7 @@ void communicate(object_t *op, char *txt)
     {
         /* If script returns 1, the say is not passed on.
          * This simulates the player whispering to something in his inv. */
-        if (trigger_object_plugin_event(EVENT_SAY, npc, op, NULL, txt, NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, npc, op, NULL, txt, 0, 0, 0))
         {
             return;
         }
@@ -189,11 +186,9 @@ void talk_to_npc(player_t *pl, char *topic)
 
     /* If we have a marked, talkable object in the inventory, talk to it. */
     if ((t_obj = find_marked_object(pl->ob)) &&
-       (t_obj->event_flags & EVENT_FLAG_TALK))
+        (t_obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
     {
-        trigger_object_plugin_event(EVENT_TALK, t_obj, pl->ob, NULL, topic,
-                                    NULL, NULL, NULL, SCRIPT_FIX_ACTIVATOR, NULL);
-
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, t_obj, pl->ob, NULL, topic, 0, 0, 0);
         return;
     }
 
@@ -229,11 +224,9 @@ void talk_to_npc(player_t *pl, char *topic)
                 /* Is it visible to the player? */
                 if (!(pl->los_array[x][y] & (LOS_FLAG_BLOCKED | LOS_FLAG_OUT_OF_MAP)))
                 {
-                    if (t_obj->event_flags & EVENT_FLAG_TALK)
+                    if ((t_obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
                     {
-                        trigger_object_plugin_event(EVENT_TALK, t_obj, pl->ob,
-                                                    NULL, topic, NULL, NULL,
-                                                    NULL, SCRIPT_FIX_ACTIVATOR, NULL);
+                        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, t_obj, pl->ob, NULL, topic, 0, 0, 0);
                     }
                     else
                     {

@@ -456,67 +456,10 @@ static int socket_prepare_commands(NewSocket *ns) // use this for debugging
  */
 void remove_ns_dead_player(player_t *pl)
 {
-    LOG(llevInfo, "remove_ns_dead_player(%s): state:%d gmaster:%d\n",
-        STRING_OBJ_NAME(pl->ob),pl->state, pl->gmaster_mode);
-
-    if (!(pl->state & ST_DEAD))
-    {
-        /* remove the player from global gmaster lists */
-        if (pl->gmaster_mode != GMASTER_MODE_NO)
-        {
-            remove_gmaster_list(pl);
-        }
-
-        /* remove player from party */
-        if (pl->group_id > 0)
-        {
-            party_remove_member(pl, 1);
-        }
-
-        /* TODO: Use channels. */
-        if (gmaster_list_VOL ||
-            gmaster_list_GM ||
-            gmaster_list_SA)
-        {
-            objectlink_t *ol;
-            char        buf[SMALL_BUF];
-
-            sprintf(buf, "%s leaves the game (%d still playing).",
-                QUERY_SHORT_NAME(pl->ob, NULL), player_active - 1);
-
-            for (ol = gmaster_list_VOL; ol; ol = ol->next)
-            {
-                ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-            }
-
-            for (ol = gmaster_list_GM; ol; ol = ol->next)
-            {
-                ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-            }
-
-            for (ol = gmaster_list_SA; ol; ol = ol->next)
-            {
-                ndi(NDI_UNIQUE, 0, ol->objlink.ob, "%s", buf);
-            }
-        }
-
-        container_unlink(pl, NULL);
-
-        if (!QUERY_FLAG(pl->ob, FLAG_REMOVED))
-        {
-            terminate_all_pets(pl->ob);
-            activelist_remove(pl->ob);
-            (void)leave_map(pl, NULL);
-        }
-
-        player_save(pl->ob);
-        LOG(llevDebug, "remove_ns_dead_player(): %s leaving\n", STRING_OBJ_NAME(pl->ob));
-        leave(pl, 1);
-    }
-
-    /* TODO: IDK if this is at all necessary. */
+    (void)player_leave_map(pl, NULL);
+    player_leave_game(pl);
     pl->socket.status = Ns_Dead;
-    free_player(pl); /* we *,must* do this here and not in the memory pool - it needs to be a syncron action */
+    player_free(pl); /* we *,must* do this here and not in the memory pool - it needs to be a syncron action */
     (void)get_online_players_info(NULL, pl, 1);
 }
 

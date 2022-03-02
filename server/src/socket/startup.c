@@ -277,7 +277,7 @@ static void CreateClientsettings_t(void)
 
     for (i = 0; i <= MAXLEVEL; i++)
     {
-        sprintf(buf, "%x\n", new_levels[i]);
+        sprintf(buf, "%x\n", exp_threshold[i]);
         fputs(buf, fset_create);
     }
 
