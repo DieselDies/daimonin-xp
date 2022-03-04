@@ -297,9 +297,11 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
 
 char *examine(object_t *op, object_t *tmp, int flag)
 {
-    char    *buf_out = global_string_buf4096;
-    char    buf[LARGE_BUF];
-    int     i;
+    char     *buf_out = global_string_buf4096;
+    msp_t    *msp = MSP_KNOWN(tmp);
+    object_t *shop;
+    char     buf[LARGE_BUF];
+    int      i;
 
     if (tmp == NULL)
         return NULL;
@@ -311,6 +313,14 @@ char *examine(object_t *op, object_t *tmp, int flag)
         {
             return NULL;
         }
+    }
+
+    MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
+
+    // If the shop floor is identified, identify any items atop it.
+    if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED))
+    {
+        THING_IDENTIFY(tmp);
     }
 
     *buf='\0';
@@ -577,9 +587,6 @@ char *examine(object_t *op, object_t *tmp, int flag)
 
         if (tmp->type != MONEY)
         {
-            msp_t *msp = MSP_KNOWN(op);
-            object_t *shop;
-
             MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
 
             if (shop)
