@@ -1560,6 +1560,16 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
         return NULL;
     }
 
+    msp_t *msp = MSP_KNOWN(what);
+    object_t *shop;
+    MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
+
+    // If the shop floor is identified, identify any items atop it.
+    if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED) && QUERY_FLAG(what, FLAG_UNPAID)
+    {
+        THING_IDENTIFY(what);
+    }
+
     /* When what is loot we go through a special process. */
     if (what->type == LOOT)
     {

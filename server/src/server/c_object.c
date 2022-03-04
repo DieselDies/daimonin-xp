@@ -318,7 +318,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
     MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
 
     // If the shop floor is identified, identify any items atop it.
-    if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED))
+    if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED) && QUERY_FLAG(tmp, FLAG_UNPAID)
     {
         THING_IDENTIFY(tmp);
     }
