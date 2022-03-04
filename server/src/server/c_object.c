@@ -298,7 +298,7 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
 char *examine(object_t *op, object_t *tmp, int flag)
 {
     char     *buf_out = global_string_buf4096;
-    msp_t    *msp = MSP_KNOWN(tmp);
+    msp_t    *msp;
     object_t *shop;
     char     buf[LARGE_BUF];
     int      i;
@@ -315,12 +315,16 @@ char *examine(object_t *op, object_t *tmp, int flag)
         }
     }
 
-    MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
-
-    // If the shop floor is identified, identify any items atop it.
-    if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED) && QUERY_FLAG(tmp, FLAG_UNPAID)
+    if (tmp->map)
     {
-        THING_IDENTIFY(tmp);
+        msp = MSP_KNOWN(tmp);
+        MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
+
+        // If the shop floor is identified, identify any items atop it.
+        if (shop && QUERY_FLAG(shop, FLAG_IDENTIFIED) && QUERY_FLAG(tmp, FLAG_UNPAID))
+        {
+            THING_IDENTIFY(tmp);
+        }
     }
 
     *buf='\0';
