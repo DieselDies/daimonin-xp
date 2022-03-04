@@ -689,9 +689,6 @@ float calc_level_difference(int who_lvl, int op_lvl)
         LOG(llevBug, "Calc_level:: Level out of range! (%d - %d)\n", who_lvl, op_lvl);
         return 0.0f;
     }
-    if (op_lvl < level_color[who_lvl].green) /* grey */
-        return 0.0f;
-
 
     if (who_lvl > op_lvl) /* op is perhaps yellow, blue or green */
     {

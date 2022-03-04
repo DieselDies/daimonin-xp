@@ -143,7 +143,7 @@ void player_leave_game(player_t *pl)
     /* remove player from party */
     if ((pl->group_id > 0))
     {
-        party_remove_member(pl, 1;
+        party_remove_member(pl, 1);
     }
 
     terminate_all_pets(pl->ob);
