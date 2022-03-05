@@ -591,6 +591,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
 
         if (tmp->type != MONEY)
         {
+            msp = MSP_KNOWN(op);
             MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
 
             if (shop)
