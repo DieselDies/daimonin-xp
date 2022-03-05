@@ -537,6 +537,17 @@ MODULEAPI int triggerEvent(CFParm *PParm)
 #endif
     }
 
+    ret = RunLuaScript(context);
+
+    if (ret)
+    {
+#ifdef PLUGIN_LUA_DEBUG
+        LOG(llevDebug, "LUA - Terminating context due to runtime error (%s)\n", context->file);
+#endif
+        terminate_lua_context(context);
+        return 0;
+    }
+
     ret = context->returnvalue;
     
     if (context->resume_time == -1) {
