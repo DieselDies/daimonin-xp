@@ -1929,7 +1929,7 @@ void fix_player(object_t *op)
         if (pl->equipment[j])
         {
             tmp = pl->equipment[j];
-            f = (float) tmp->item_condition / 100.0f;
+            f = (float) tmp->item_quality / 100.0f * (float) tmp->item_condition / 100.0f;
 
             /* calculate resistance and attacks */
             for (i = 0; i < NROFATTACKS; i++)

@@ -390,7 +390,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
         {
             int tmp_flag = 0;
 
-            sprintf(buf, "Qua: %d Con: %d.\n", tmp->item_quality, tmp->item_condition);
+            sprintf(buf, "Qua: %d%% Con: %d%%.\n", tmp->item_quality, tmp->item_condition);
             strcat(buf_out, buf);
 
             if (QUERY_FLAG(tmp, FLAG_PROOF_PHYSICAL))
@@ -452,7 +452,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
     {
         if (tmp->item_quality)
         {
-            sprintf(buf, "Qua: ?? Con: %d.\n", tmp->item_condition);
+            sprintf(buf, "Qua: ?? Con: %d%%.\n", tmp->item_condition);
             strcat(buf_out, buf);
         }
         buf[0] = '\0';
