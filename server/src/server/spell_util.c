@@ -457,6 +457,11 @@ void SP_stat_adjust(object_t *caster, int spell, float *value)
     stat_t dmg_mult_stat = SPELL_STAT_BASE;
     stat_t dmg_add_stat = SPELL_STAT_BASE;
 
+    if (caster->type != PLAYER)
+    {
+        return;
+    }
+
     if (spells[spell].type == SPELL_TYPE_WIZARD)
     {
         dmg_mult_stat = caster->stats.Pow;

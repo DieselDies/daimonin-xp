@@ -417,12 +417,26 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
             return 0;
         }
 
+        if (present_arch(trap->arch, op->map, op->x + OVERLAY_X(i), op->y + OVERLAY_Y(i)))
+        {
+            continue;
+        }
+
         SHSTR_FREE_AND_ADD_STRING(trap->msg, msg);
         trap->layer = MSP_SLAYER_SYSTEM;
         trap->x = op->x + OVERLAY_X(i);
         trap->y = op->y + OVERLAY_Y(i);
         trap->subtype = SUBTYPE_TRAP_HALLOWED_GROUND;
+        trap->owner = op;
+        trap->owner_count = op->count;
         SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
+
+        if (op->type == PLAYER)
+        {
+            // used as a backup to ensure that if a player logs out, their traps don't become "neutral" and
+            // spring on innocent players.
+            SET_FLAG(trap, FLAG_IS_MAGICAL);
+        }
 
         tmp_dam = (float)SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
         SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
@@ -446,28 +460,32 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
  */
 int spring_hallowed_ground(object_t *op, object_t *trap)
 {
-    player_t *pl;
-    object_t *group;
-
-    if (!op || !trap || op->type != PLAYER || !(pl = CONTR(op)))
-    {
-        return 0;
-    }
-
-    if (!strcmp(op->name, trap->race))
+    if (!op || !trap)
     {
         return 1;
     }
 
-    // Fellow party-members are allowed to tread here
-    for (group = pl->group_leader; group; group = CONTR(group)->group_next)
+    if (OBJECT_VALID(trap->owner, trap->owner_count))
     {
-        if (!strcmp(group->name, trap->race))
+        // covers mob vs. player and PvP-checking
+        if (get_friendship(trap->owner, op) >= FRIENDSHIP_NEUTRAL)
+        {
+            return 1;
+        }
+    }
+    else
+    {
+        // Trap's owner logged out, so don't let their traps affect players
+        if (QUERY_FLAG(trap, FLAG_IS_MAGICAL) &&
+            op->type == PLAYER)
         {
             return 1;
         }
     }
 
+    // Reset food and state since they will now be used for the animation.
+    trap->stats.food = trap->arch->clone.stats.food;
+    trap->state = 0;
     return 0;
 }
 
