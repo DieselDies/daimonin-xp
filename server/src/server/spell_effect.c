@@ -387,8 +387,8 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
     float tmp_dam;
     char msg[SMALL_BUF];
     const char *god;
-    int i;
-    int nr;
+    map_t *tmp_map;
+    int i, nr, success = 0;
 
     god = determine_god(op);
     sprintf(msg, "You have tread upon hallowed ground! %s smites you for your heresy!", god ? god : "A God");
@@ -436,14 +436,27 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
             // used as a backup to ensure that if a player logs out, their traps don't become "neutral" and
             // spring on innocent players.
             SET_FLAG(trap, FLAG_IS_MAGICAL);
+
+            trap->chosen_skill = CONTR(op)->skill_ptr[SK_DIVINE_PRAYERS];
         }
 
         tmp_dam = (float)SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
         SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
         trap->stats.dam = (sint16)(tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
 
-        insert_ob_in_map(trap, op->map, NULL, 0);
+        // Ensure this tile is valid prior to trying to place an object there
+        tmp_map = op->map;
+        if (MSP_GET(tmp_map, trap->x, trap->y) == NULL)
+        {
+            continue;
+        }
 
+        insert_ob_in_map(trap, tmp_map, NULL, 0);
+        success = 1;
+    }
+
+    if (success)
+    {
         sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_AVATAR, SOUND_SPELL);
 
         if (sparkly)
