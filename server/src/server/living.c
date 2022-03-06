@@ -1589,11 +1589,8 @@ void fix_player(object_t *op)
                         if (tmp->subtype == SUBTYPE_FORCE_RESERVATION)
                         {
                             pl->reserved_hp += tmp->stats.hp;
-                            op->stats.maxhp -= tmp->stats.hp;
                             pl->reserved_sp += tmp->stats.sp;
-                            op->stats.maxsp -= tmp->stats.sp;
                             pl->reserved_grace += tmp->stats.grace;
-                            op->stats.maxgrace -= tmp->stats.grace;
                         }
                         else
                         {
@@ -2070,12 +2067,15 @@ void fix_player(object_t *op)
 
     /* now adjust with the % of the stats mali/boni. */
     maxhp = (sint32)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
+    maxhp -= pl->reserved_hp;
     if (maxhp < 1)
         maxhp = 1;
     maxsp = (sint16)((float)maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
+    maxsp -= pl->reserved_sp;
     if (maxsp < 1)
         maxsp = 1;
     maxgrace = (sint16)((float)maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
+    maxgrace -= pl->reserved_grace;
     if (maxgrace < 1)
         maxgrace = 1;
 
