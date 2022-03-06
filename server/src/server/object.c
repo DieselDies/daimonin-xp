@@ -2683,7 +2683,6 @@ object_t *present_arch(archetype_t *at, map_t *m, sint16 x, sint16 y)
 
     if (!msp)
     {
-        LOG(llevBug, "BUG:: %s/present_arch(): outside map!\n", __FILE__);
         return NULL;
     }
 
