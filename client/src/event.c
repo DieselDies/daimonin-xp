@@ -1269,9 +1269,14 @@ static void key_string_event(SDL_KeyboardEvent *key)
                 else
                 {
                     for (i = InputCount; i >= CurrentCursorPos; i--)
-                        InputString[i + 1] = InputString[i];
-                    InputString[CurrentCursorPos++] = c;
-                    InputString[++InputCount] = 0;
+                    {
+                        if (strlen(InputString) < MAX_INPUT_STRING)
+                        {
+                            InputString[i + 1] = InputString[i];
+                            InputString[CurrentCursorPos++] = c;
+                            InputString[++InputCount] = 0;
+                        }
+                    }
                 }
             }
             break;
