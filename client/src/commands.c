@@ -843,6 +843,12 @@ void TargetObject(char *data, int len)
     cpl.target_color = *data++;
     cpl.target_code = *data++;
     strcpy(cpl.target_name, (const char *)data);
+
+    if (!cpl.target_code)
+    {
+        set_map_ext(-1, -1, -1, FFLAG_PROBE, -1);
+    }
+
     map_udate_flag = 2;
     map_redraw_flag = 1;
 #if 0

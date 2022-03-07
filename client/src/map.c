@@ -266,6 +266,25 @@ void set_map_ext(int x, int y, int layer, int ext, int probe)
 {
 //    register struct MapCell                    *map;
     int             xreal, yreal;
+    static sint16 px = -1, py = -1, pl = -1;
+
+    if (ext & FFLAG_PROBE)
+    {
+        if (px != -1 && py != -1 && pl != -1)
+        {
+            the_map.cells[px][py].ext[pl] &= ~FFLAG_PROBE;
+        }
+
+        if (x == -1 || y == -1 || layer == -1)
+        {
+            the_map.cells[px][py].ext[pl] &= ~FFLAG_PROBE;
+            return;
+        }
+
+        px = x;
+        py = y;
+        pl = layer;
+    }
 
     the_map.cells[x][y].ext[layer] = ext;
     if (probe != -1)

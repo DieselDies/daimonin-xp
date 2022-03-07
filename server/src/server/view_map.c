@@ -820,16 +820,7 @@ void draw_client_map2(player_t *pl)
             if (view_msp->fflag[MSP_CLAYER_UNDER] != flag_under ||
                 view_msp->ff_probe[MSP_CLAYER_UNDER] != probe_under)
             {
-                /* This was changed in r7818/7819 to a test on flag_under
-                 * which fixes the 'ghost target' bug. In itself this probably
-                 * is correct but unfortunately the 0.10.z client also tests
-                 * face meaning that a sc mismatch here means targeting does
-                 * not loop but gets stuck on the last map object. Tweaking the
-                 * client code too should fix this but while 0.10.7 is in
-i                * development it is easiest to leave the 'ghost target' bug in
-                 * and at least have targeting looping (and no, testing both
-                 * face and flag does not work). */
-                if (face_under)
+                if (flag_under)
                 {
                     ext_flag |= EXT_FLAG_FLAGS_UNDER;
                 }
@@ -875,16 +866,7 @@ i                * development it is easiest to leave the 'ghost target' bug in
             if (view_msp->fflag[MSP_CLAYER_OVER] != flag_over ||
                 view_msp->ff_probe[MSP_CLAYER_OVER] != probe_over)
             {
-                /* This was changed in r7818/7819 to a test on flag_over
-                 * which fixes the 'ghost target' bug. In itself this probably
-                 * is correct but unfortunately the 0.10.z client also tests
-                 * face meaning that a sc mismatch here means targeting does
-                 * not loop but gets stuck on the last map object. Tweaking the
-                 * client code too should fix this but while 0.10.7 is in
-i                * development it is easiest to leave the 'ghost target' bug in
-                 * and at least have targeting looping (and no, testing both
-                 * face and flag does not work). */
-                if (face_over)
+                if (flag_over)
                 {
                     ext_flag |= EXT_FLAG_FLAGS_OVER;
                 }
