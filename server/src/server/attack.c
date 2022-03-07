@@ -237,25 +237,6 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* so we do one swing */
     }
 
-    /* Force player to face enemy */
-    if (hitter->type == PLAYER)
-    {
-        rv_t   dir;
-        if(RV_GET_OBJ_TO_OBJ(hitter, target, &dir, RV_FLAG_DIAGONAL_D))
-        {
-            if (hitter->head)
-            {
-                hitter->head->anim_enemy_dir = dir.direction;
-                hitter->head->facing = dir.direction;
-            }
-            else
-            {
-                hitter->anim_enemy_dir = dir.direction;
-                hitter->facing = dir.direction;
-            }
-        }
-    }
-
     /* don't get in hp recovery mode when something is hitting you */
     if(target->type == PLAYER)
         CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;

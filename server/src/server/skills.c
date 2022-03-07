@@ -26,6 +26,34 @@
 #include "global.h"
 
 static object_t *IsValidTarget(object_t *what, object_t*who);
+static object_t *TargetInDirection(object_t *op, int dir);
+
+static object_t *TargetInDirection(object_t *op, int dir)
+{
+    map_t    *m = op->map;
+    sint16    x = op->x + OVERLAY_X(dir),
+              y = op->y + OVERLAY_Y(dir);
+    msp_t    *msp = MSP_GET2(m, x, y);
+    object_t *this,
+             *next;
+
+    if (!msp)
+    {
+        return NULL;
+    }
+
+    FOREACH_OBJECT_IN_MSP(this, msp, next)
+    {
+        object_t *head = (this->head) ? this->head : this;
+
+        if (IsValidTarget(head, op))
+        {
+            return head;
+        }
+    }
+
+    return NULL;
+}
 
 /* attack_melee_weapon() - this handles melee weapon attacks -b.t.
  * For now we are just checking to see if we have a ready weapon here.
@@ -107,27 +135,7 @@ int skill_attack(object_t *tmp, object_t *pl, int dir, char *string)
      * Legal opponents are the same as outlined in move_player(). */
     if (!tmp)
     {
-        map_t *m = pl->map;
-        sint16     x = pl->x + OVERLAY_X(dir),
-                   y = pl->y + OVERLAY_Y(dir);
-        msp_t  *msp = MSP_GET2(m, x, y);
-        object_t    *this,
-                  *next;
-
-        if (!msp)
-        {
-            return 0;
-        }
-
-        FOREACH_OBJECT_IN_MSP(this, msp, next)
-        {
-            object_t *head = (this->head) ? this->head : this;
-
-            if ((tmp = IsValidTarget(head, pl)))
-            {
-                break;
-            }
-        }
+        tmp = TargetInDirection(pl, dir);
     }
     else
     {
@@ -168,8 +176,10 @@ static object_t *IsValidTarget(object_t *what, object_t*who)
 
 int do_skill_attack(object_t *tmp, object_t *op, char *string)
 {
-    int     success;
-    float   ticks = 0.0f;
+    int       hits = 0;
+    float     ticks = 0.0f;
+    int       i;
+    object_t *targets[3] = { NULL, tmp, NULL };
 
     if (op->type == PLAYER)
     {
@@ -198,23 +208,67 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
         {
             change_skill(op, CONTR(op)->set_skill_weapon);
         }
+
+        // Face the target.
+        rv_t dir;
+        if (RV_GET_OBJ_TO_OBJ(op, targets[1], &dir, RV_FLAG_DIAGONAL_D))
+        {
+            if (op->head)
+            {
+                op->head->anim_enemy_dir = dir.direction;
+                op->head->facing = dir.direction;
+            }
+            else
+            {
+                op->anim_enemy_dir = dir.direction;
+                op->facing = dir.direction;
+            }
+        }
+
+        // Polearm weapons hit the targeted foe (or direction), plus 1 on either side of it
+        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE && 
+            op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
+            CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
+        {
+            int tmp_dir = dir.direction;
+
+            tmp_dir--;
+            while (tmp_dir < 1)
+            {
+                tmp_dir += 8;
+            }
+
+            targets[0] = TargetInDirection(op, tmp_dir);
+
+            tmp_dir += 2;
+            while (tmp_dir > 8)
+            {
+                tmp_dir -= 8;
+            }
+
+            targets[2] = TargetInDirection(op, tmp_dir);
+        }
     }
 
-    success = attack_ob(tmp, op, NULL);
-
-    /* print appropriate  messages to the player */
-    if (success &&
-        string)
+    for (i = 0; i < 3; i++)
     {
-        if (op->type == PLAYER)
-         {
-            ndi(NDI_UNIQUE, 0, op, "You %s %s!",
-                string, QUERY_SHORT_NAME(tmp, op));
-        }
-        else if (tmp->type == PLAYER)
-        {          
-            ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
-                QUERY_SHORT_NAME(op, tmp), string);
+        /* print appropriate  messages to the player */
+        if (targets[i] &&
+            attack_ob(targets[i], op, NULL) &&
+            string)
+        {
+            if (op->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, op, "You %s %s!",
+                    string, QUERY_SHORT_NAME(tmp, op));
+            }
+            else if (tmp->type == PLAYER)
+            {
+                ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
+                    QUERY_SHORT_NAME(op, tmp), string);
+            }
+
+            hits++;
         }
     }
 
@@ -225,7 +279,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
         set_action_time(op, ticks);
     }
 
-    return success;
+    return hits;
 }
 
 
