@@ -1616,7 +1616,7 @@ void show_quickslots(int x, int y)
                             && my < y + quickslots_pos[i][qsy] + 33
                             && GetMouseState(&mx,&my,QUICKSLOT_ID))
                     {
-                        sprintf(buf,"%s (q/c: %d/%d)",tmp->s_name, tmp->item_qua, tmp->item_con);
+                        sprintf(buf,"%s (Condition:%d%%)",tmp->s_name, tmp->item_con);
                         show_tooltip(mx, my, buf);
                     }
                 }
@@ -1684,7 +1684,7 @@ void widget_quickslots(int x, int y)
                             && my < y + quickslots_pos[i][qsy] + 33
                             && GetMouseState(&mx,&my,QUICKSLOT_ID))
                     {
-                        sprintf(buf,"%s (QC: %d/%d)",tmp->s_name, tmp->item_qua, tmp->item_con);
+                        sprintf(buf,"%s (Condition:%d%%)",tmp->s_name, tmp->item_con);
                         show_tooltip(mx, my, buf);
                     }
                 }
@@ -1722,7 +1722,7 @@ void widget_quickslots_mouse_event(int x, int y, int MEvent)
             {
                 // Moving a spell from one quickslot to another
                 if (draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT_SPELL ||
-                    draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT_SKILL || 
+                    draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT_SKILL ||
                     draggingInvItem(DRAG_GET_STATUS) == DRAG_QUICKSLOT)
                 {
                     quickslot_swap(ind, cpl.win_quick_tag);

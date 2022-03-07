@@ -94,7 +94,7 @@ char * show_input_string(char *text, struct _font *font, int wlen)
 {
     register int i, j,len;
 
-    static char buf[MAX_INPUT_STR];
+    static char buf[MAX_INPUT_STRING];
     strcpy(buf, text);
 
     len = strlen(buf);
@@ -162,7 +162,7 @@ int read_substr_char(char *srcstr, char *desstr, int *sz, char ct)
  */
 char *get_parameter_string(char *data, int *pos, int maxlen)
 {
-    char *start_ptr, *end_ptr;
+    char *start_ptr, *end_ptr = NULL;
     static char buf[4096];
     int done=0;
     int offset=0, cpysize=0;

@@ -24,8 +24,6 @@
 #ifndef __MISC_H
 #define __MISC_H
 
-#define MAX_INPUT_STR 256
-
 void                    FreeMemory(void **p);
 char                    *show_input_string(char *text, _font *font, int wlen);
 int                     read_substr_char(char *srcstr, char *desstr, int *sz, char ct);

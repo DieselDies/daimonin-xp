@@ -114,7 +114,7 @@
 #define MAP_MAX_SIZE    17
 
 /* Careful when changing this, should be no need */
-#define MAX_INPUT_STRING 256                /* max. string len in input string*/
+#define MAX_INPUT_STRING 250                /* max. string len in input string*/
 #define MAX_HISTORY_LINES 20                           /* max input history lines */
 
 /* The numbers of our dark levels */

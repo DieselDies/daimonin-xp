@@ -117,12 +117,8 @@ static void show_inventory_item_stats(item *tmp, int x, int y)
         string_blt(ScreenSurface, &font_small, "not identified", x + 23, y - 14, COLOR_RED, NULL, NULL);
     else
     {
-        string_blt(ScreenSurface, &font_small, "con: ", x + 23, y - 14, COLOR_HGOLD, NULL, NULL);
-        sprintf(buf, "%d", tmp->item_qua);
-        string_blt(ScreenSurface, &font_small, buf, x + 57 - string_width(&font_small, buf), y - 14,
-                  COLOR_HGOLD, NULL, NULL);
-        sprintf(buf, "(%d)", tmp->item_con);
-        string_blt(ScreenSurface, &font_small, buf, x + 60, y - 14, COLOR_HGOLD, NULL, NULL);
+        sprintf(buf, "Condition: %d%%", tmp->item_con);
+        string_blt(ScreenSurface, &font_small, buf, x + 23, y - 14, COLOR_HGOLD, NULL, NULL);
 
         if (tmp->item_level)
         {
@@ -703,16 +699,16 @@ uint8 blt_inv_item_centered(item *tmp, int x, int y)
     if (options.showqc)
     {
         box.w=2;
-        box.h=(int) (((double) tmp->item_con / (double) tmp->item_qua)*30);
+        box.h=(int) (((double) tmp->item_con / 100.0)*30);
         if (box.h>30)
             box.h = 30;
         box.x=x + 30;
         box.y=y+ (31 - box.h);
 
 
-         if (tmp->item_con < tmp->item_qua)
+         if (tmp->item_con < 100)
         {
-            itemdmg_percent = (int) (((double) tmp->item_con / (double) tmp->item_qua)*100);
+            itemdmg_percent = tmp->item_con / 100;
             if (itemdmg_percent >= options.itemdmg_limit_orange)
                 SDL_FillRect(ScreenSurface,&box,SDL_MapRGB(ScreenSurface->format,255,255,0));
             else if (itemdmg_percent >= options.itemdmg_limit_red)
