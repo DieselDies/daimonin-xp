@@ -646,12 +646,10 @@ local function topic_questComplete()
             ib:AddIcon("Fanrir's Ring", "ring_tin.101", "Fanrir has also given you a ring", 1)
             qb:Finish(3, "10 copper coins")
             player:AddMoney(10, 0, 0, 0)
-            local ring = player:CreateObjectInsideEx("ring_generic", game.IDENTIFIED)
+            local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 3\nitem_level 5\nend")
             assert(ring, "Could not create ring!")
-            ring.name = "Fanrir's Ring"
-            ring.damage = 3
-            ring.item_level = 5
             ring:MakeEgo(game.EGOITEM_MODE_UNBOUND)
+            ring:InsertInside(player)
         end
 
         if questnr ~= 0 then
