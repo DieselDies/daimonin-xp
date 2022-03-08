@@ -1593,6 +1593,7 @@ int main(int argc, char *argv[])
 {
     char            buf[256];
     int             x, y;
+    _BLTFX          bmbltfx;
     int             drag;
     uint32          anim_tick;
     Uint32          videoflags;
@@ -2064,7 +2065,6 @@ int main(int argc, char *argv[])
 
             for (i = 0; i < MAX_NROF_VIM; i++)
             {
-                _BLTFX bmbltfx;
                 int    bmoff;
 
                 if (!vim[i].active)
