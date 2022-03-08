@@ -2099,11 +2099,14 @@ static void ShowGUIFurniture(uint16 x, uint16 y)
                     }
                 }
 
-                strcpy(btn, normalize_string(btn));
-
-                for (c = 0; *(btn + c); c++)
+                if (*btn)
                 {
-                    *(btn + c) = tolower(*(btn + c));
+                    strcpy(btn, normalize_string(btn));
+
+                    for (c = 0; *(btn + c); c++)
+                    {
+                        *(btn + c) = tolower(*(btn + c));
+                    }
                 }
 
                 if (string_width_offset(&font_medium, btn, &len,
