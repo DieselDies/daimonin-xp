@@ -267,17 +267,28 @@ void set_map_ext(int x, int y, int layer, int ext, int probe)
 //    register struct MapCell                    *map;
     int             xreal, yreal;
     static sint16 px = -1, py = -1, pl = -1;
+    uint8 i;
 
     if (ext & FFLAG_PROBE)
     {
         if (px != -1 && py != -1 && pl != -1)
         {
-            the_map.cells[px][py].ext[pl] &= ~FFLAG_PROBE;
+            for (i = 0; i < MAXFACES; i++)
+            {
+                the_map.cells[px][py].ext[i] &= ~FFLAG_PROBE;
+                the_map.cells[px][py].probe[i] = 0;
+
+                
+            }
         }
 
         if (x == -1 || y == -1 || layer == -1)
         {
-            the_map.cells[px][py].ext[pl] &= ~FFLAG_PROBE;
+            for (i = 0; i < MAXFACES; i++)
+            {
+                the_map.cells[px][py].ext[i] &= ~FFLAG_PROBE;
+                the_map.cells[px][py].probe[i] = 0;
+            }
             return;
         }
 
@@ -824,7 +835,7 @@ void map_draw_map(void)
                                 }
                                 else if ((map->ext[k] & FFLAG_PROBE))
                                 {
-                                    if (face_sprite)
+                                    if (face_sprite && cpl.target_code)
                                     {
                                         t = k;
                                         t_bar = (sint32)((double)right /
