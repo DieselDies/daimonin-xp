@@ -1389,6 +1389,7 @@ EXTERN int                      global_race_counter; /* global race counter */
 
 
 EXTERN struct timeval           last_time;        /* Used for main loop timing */
+EXTERN float                    global_exp_bonus; // Percentage multiplier for bonus EXP for all players
 
 /* constant shared string pointers */
 EXTERN struct shstr_constants

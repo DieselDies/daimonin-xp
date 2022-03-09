@@ -192,6 +192,7 @@ CommArray_s CommandsGM[] =
     {"gmasterfile",    command_gmasterfile,    0.0f, 1, CHANNEL_NAME_GM},
     {"stats",          command_stats,          0.0f, 1, NULL},
     {"invisibility",   command_invisibility,   0.0f, 1, NULL},
+    {"bonus",          command_bonus,          0.0f, 1, CHANNEL_NAME_GM},
 };
 
 CommArray_s CommandsMW[] =

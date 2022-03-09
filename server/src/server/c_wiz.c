@@ -2634,3 +2634,19 @@ int command_password(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_OK;
 }
+
+int command_bonus(object_t *op, char *params)
+{
+    int bonus = 0;
+
+    // Accepts either 0 params or 1 param.
+    if (params &&
+        sscanf(params, "%d", &bonus) > 1)
+    {
+        return COMMANDS_RTN_VAL_SYNTAX;
+    }
+
+    global_exp_bonus = (float)bonus / 100.0f;
+
+    return COMMANDS_RTN_VAL_OK;
+}

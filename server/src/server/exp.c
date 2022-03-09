@@ -320,6 +320,8 @@ _level_color level_color[MAXMOBLEVEL + 1] =
 #endif
 };
 
+float global_exp_bonus = 0.0;
+
 /* exp_adjust() adjusts pl->skill_ptr[nr], if non-NULL, by exp. It also works
  * out if this causes level change. Adjustments are propagated through
  * skillgroup and main, as necessary. Such level increase may increase hinds.
@@ -392,6 +394,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         if (exp > 0)
         {
             bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
+            bexp = global_exp_bonus ? (sint32)(exp * global_exp_bonus) : bexp;
             sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
         }
         else // if (exp < 0)

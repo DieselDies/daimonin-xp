@@ -204,6 +204,7 @@ int                         command_invisibility(object_t *op, char *params);
 int                         command_dm_dev(object_t *op, char *params);
 int                         command_dm_light(object_t *op, char *params);
 int                         command_password(object_t *op, char *params);
+int                         command_bonus(object_t *op, char *params);
 /* commands.c */
 void                        init_commands(void);
 /* container.c */
