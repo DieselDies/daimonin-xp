@@ -7,6 +7,8 @@ msg
 You have tread upon hallowed ground! A God smites you for your heresy!
 endmsg
 animation hallowed_ground
+race 2
+slaying HALLOWED_GROUND
 level 1
 anim_speed 1
 sys_object 1
@@ -18,6 +20,7 @@ is_animated 1
 sys_object 0
 is_used_up 1
 speed 0.125
+use_dmg_info 1
 food 20
 dam 15
 cha 20

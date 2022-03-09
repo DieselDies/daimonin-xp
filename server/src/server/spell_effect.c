@@ -429,7 +429,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
         trap->subtype = SUBTYPE_TRAP_HALLOWED_GROUND;
         trap->owner = op;
         trap->owner_count = op->count;
-        SHSTR_FREE_AND_ADD_REF(trap->race, op->name);
+        SHSTR_FREE_AND_ADD_REF(trap->egoname, op->name);
 
         if (op->type == PLAYER)
         {

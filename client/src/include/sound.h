@@ -167,6 +167,7 @@ typedef enum _spell_sound_id
     SOUND_MAGIC_WALL,
     SOUND_MAGIC_WALL2,
     SOUND_MAGIC_WOUND,
+    SOUND_MAGIC_HALLOWED_GROUND,
     SPELL_SOUND_MAX
 }   _spell_sound_id;
 
