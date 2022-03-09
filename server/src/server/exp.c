@@ -746,7 +746,8 @@ float calc_level_difference(int who_lvl, int op_lvl)
         }
     }
 
-    return tmp;
+    // Don't take EXP from players for killing.
+    return (tmp >= 0) ? tmp : 0;
 }
 
 /* calc_skill_exp() - calculates amount of experience can be gained for
