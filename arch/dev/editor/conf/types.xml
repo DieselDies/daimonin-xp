@@ -4661,16 +4661,21 @@
     if it doesn't contain a spell. This should be set in reasonable
     relation to the rune's level.
   </attribute>
+  <attribute arch="race" editor="sound type" type="list_soundtype">
+    Choose the type of sound you want the trap to play when triggered.
+  </attribute>
+  <attribute arch="slaying" editor="sound" type="string">
+    Enter the sound for the chosen sound type you want the trap to play
+    when triggered.
+    You will need to check documentation for valid sound names. Here is a brief selection...
+    Normal: level_up, ob_explode, door_open, gate_close, clock.
+    Magic: default, acid, bomb, fireball1, manaball.
+    Client: warn_food, warn_drain, warn_hp2, heartbeat.
+  </attribute>
 <section name="spellcraft">
   <attribute arch="sp" editor="spell" type="spell">
     The selected &lt;spell&gt; defines the spell in the rune, if any.
     (Many runes and all traps do direct damage).
-  </attribute>
-  <attribute arch="slaying" editor="spell name" type="string">
-    Name of the spell in the rune, if any. Slaying is optional,
-    but if present, overrides the &lt;spell&gt; setting.
-
-    For a summoning rune, set &lt;spell name&gt; to "summon evil monster".
   </attribute>
   <attribute arch="maxsp" editor="invoke direction" type="list_direction">
     If set, the rune will cast it's containing spell (if any) in

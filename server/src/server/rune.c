@@ -283,7 +283,6 @@ void set_traped_flag(object_t *op)
 
 void spring_trap(object_t *trap, object_t *victim)
 {
-    int     spell_in_rune;
     object_t *env;
     tag_t   trap_tag    = trap->count;
 
@@ -296,14 +295,6 @@ void spring_trap(object_t *trap, object_t *victim)
     if (trap->subtype == SUBTYPE_TRAP_HALLOWED_GROUND && spring_hallowed_ground(victim, trap))
     {
         return;
-    }
-
-    /* get the spell number from the name in the slaying field, and set
-     * that as the spell to be cast.
-    */
-    if (trap->slaying && (spell_in_rune = look_up_spell_by_name(NULL, trap->slaying)) != -1)
-    {
-        trap->stats.sp = spell_in_rune;
     }
 
     /* Only entities can trigger runes that don't cast spells, as
