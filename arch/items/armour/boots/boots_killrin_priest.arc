@@ -27,7 +27,6 @@ stealth 1
 path_denied 4
 material_real 0
 item_quality 90
-item_condition 90
 resist_poison 10
 resist_lifesteal 10
 resist_death 10

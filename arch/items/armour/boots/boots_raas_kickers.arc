@@ -9,7 +9,6 @@ str 3
 maxhp -50
 material_real 76
 item_quality 90
-item_condition 90
 resist_impact 14
 resist_slash 14
 resist_cleave 14

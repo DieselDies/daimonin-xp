@@ -13,7 +13,6 @@ value 45000
 item_level 100
 material_real 647
 item_quality 90
-item_condition 90
 ego 1
 is_named 1
 face amulet_health.101

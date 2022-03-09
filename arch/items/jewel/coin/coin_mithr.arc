@@ -8,7 +8,6 @@ can_stack 1
 nrof 1
 type 36
 item_quality 100
-item_condition 100
 material 256
 material_real 514
 value 10000000

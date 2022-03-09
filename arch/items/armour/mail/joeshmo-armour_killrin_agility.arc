@@ -17,7 +17,6 @@ dex 10
 dam 20
 maxhp 100
 item_quality 90
-item_condition 90
 resist_impact 60
 resist_slash 60
 resist_cleave 60

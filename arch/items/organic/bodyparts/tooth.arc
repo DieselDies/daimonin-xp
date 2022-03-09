@@ -3,7 +3,6 @@ name tooth
 layer 3
 face tooth.101
 item_quality 100
-item_condition 100
 identified 1
 can_stack 1
 nrof 1

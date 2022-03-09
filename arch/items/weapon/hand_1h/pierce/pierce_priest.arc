@@ -7,7 +7,6 @@ wc 420
 item_level 90
 item_skill 6
 item_quality 85
-item_condition 85
 attack_pierce 1
 layer 3
 face pierce_priest.101

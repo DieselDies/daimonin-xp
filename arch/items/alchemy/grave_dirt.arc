@@ -3,7 +3,6 @@ title of graveyard dirt
 name pile
 nrof 1
 item_quality 100
-item_condition 100
 face dirt.101
 layer 3
 can_stack 1

@@ -8,7 +8,6 @@ pow 2
 maxhp -25
 maxsp 25
 item_quality 100
-item_condition 100
 resist_fire -25
 can_reflect_missile 1
 is_named 1

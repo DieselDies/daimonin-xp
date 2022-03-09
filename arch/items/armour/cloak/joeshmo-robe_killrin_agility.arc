@@ -17,7 +17,6 @@ maxhp 50
 material 256
 material_real 0
 item_quality 90
-item_condition 90
 resist_impact 10
 resist_slash 10
 resist_cleave 10

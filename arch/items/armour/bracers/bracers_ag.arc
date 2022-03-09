@@ -6,7 +6,6 @@ dam 10
 material 1024
 material_real 645
 item_quality 90
-item_condition 90
 is_named 1
 name ninja bracers
 layer 3

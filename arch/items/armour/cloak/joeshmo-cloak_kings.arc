@@ -7,7 +7,6 @@ can_reflect_castable 1
 material 128
 material_real 462
 item_quality 89
-item_condition 89
 resist_impact 10
 resist_slash 10
 resist_cleave 10

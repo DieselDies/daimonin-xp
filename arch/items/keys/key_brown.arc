@@ -3,7 +3,6 @@ layer 3
 name key
 race keys
 item_quality 100
-item_condition 100
 slaying set_individual_value
 face key_brown.111
 type 21

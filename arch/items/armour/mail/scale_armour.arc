@@ -26,7 +26,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 11
 last_heal 245
@@ -49,7 +48,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 11
 last_heal 245
@@ -72,7 +70,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 11
 last_heal 245
@@ -95,7 +92,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 11
 last_heal 245
@@ -118,7 +114,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 11
 last_heal 245
@@ -141,7 +136,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 30
 last_heal -120
@@ -164,7 +158,6 @@ layer 3
 material 256
 material_real 0
 item_quality 99
-item_condition 99
 is_magical 1
 ac 30
 last_heal -120

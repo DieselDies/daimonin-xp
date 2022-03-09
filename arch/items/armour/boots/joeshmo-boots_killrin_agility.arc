@@ -18,7 +18,6 @@ stealth 1
 material 0
 material_real -1
 item_quality 90
-item_condition 90
 resist_impact 12
 resist_slash 12
 resist_cleave 12

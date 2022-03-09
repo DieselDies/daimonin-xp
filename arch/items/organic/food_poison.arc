@@ -13,7 +13,6 @@ last_heal 6
 speed_left 0.015
 attack_poison 100
 item_quality 100
-item_condition 100
 face booze.101
 nrof 1
 type 7

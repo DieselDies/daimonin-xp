@@ -7,7 +7,6 @@ dex 1
 material 128
 material_real 459
 item_quality 90
-item_condition 90
 is_named 1
 name ninja belt
 layer 3

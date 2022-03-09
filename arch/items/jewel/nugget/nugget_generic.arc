@@ -9,7 +9,6 @@ material 1024
 can_stack 1
 material_real 641
 item_quality 100
-item_condition 100
 value 5
 weight 125
 end

@@ -2,7 +2,6 @@ Object eye_newt
 name newt's eye
 nrof 1
 item_quality 100
-item_condition 100
 face eye_newt.101
 can_stack 1
 layer 3

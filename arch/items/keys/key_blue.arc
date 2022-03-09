@@ -3,7 +3,6 @@ name key
 layer 3
 race keys
 item_quality 100
-item_condition 100
 slaying set_individual_value
 face key_blue.111
 type 21
@@ -21,7 +20,6 @@ layer 3
 race keys
 face key_wintersevent.111
 item_quality 100
-item_condition 100
 slaying 887744
 type 21
 value 100

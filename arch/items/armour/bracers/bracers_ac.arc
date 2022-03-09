@@ -33,7 +33,6 @@ material_real 72
 material 2
 weight 250
 item_quality 87
-item_condition 87
 magic 1
 nrof 1
 end

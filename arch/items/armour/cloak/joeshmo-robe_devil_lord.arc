@@ -9,7 +9,6 @@ can_see_in_dark 1
 stealth 1
 material_real 462
 item_quality 90
-item_condition 90
 resist_impact 8
 resist_slash 8
 resist_cleave 8

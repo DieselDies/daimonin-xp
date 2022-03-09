@@ -8,7 +8,6 @@ face silvercoin.101
 nrof 1
 type 36
 item_quality 100
-item_condition 100
 material 1024
 material_real 645
 value 100

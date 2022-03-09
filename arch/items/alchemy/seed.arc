@@ -2,7 +2,6 @@ Object seed_a
 name seeds
 nrof 1
 item_quality 100
-item_condition 100
 face seed_a.101
 layer 3
 type 73
@@ -16,7 +15,6 @@ name seed
 nrof 1
 can_stack 1
 item_quality 100
-item_condition 100
 face seed_b.101
 layer 3
 type 73

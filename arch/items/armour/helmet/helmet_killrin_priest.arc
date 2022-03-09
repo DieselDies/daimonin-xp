@@ -25,7 +25,6 @@ maxhp 50
 material 256
 material_real 0
 item_quality 90
-item_condition 90
 resist_poison 10
 resist_death 10
 resist_chaos -5

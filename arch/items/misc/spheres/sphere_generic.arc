@@ -6,7 +6,6 @@ type 79
 face fire_sphere.101
 can_stack 1
 item_quality 100
-item_condition 100
 material_real 129
 is_animated 1
 anim_speed 3

@@ -7,7 +7,6 @@ cha 2
 can_reflect_missile 1
 material_real 74
 item_quality 90
-item_condition 90
 resist_impact 20
 resist_slash 20
 resist_cleave 20

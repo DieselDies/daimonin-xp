@@ -7,7 +7,6 @@ ac 4
 wc 2
 maxhp 50
 item_quality 90
-item_condition 90
 resist_impact 15
 resist_slash 15
 resist_cleave 15

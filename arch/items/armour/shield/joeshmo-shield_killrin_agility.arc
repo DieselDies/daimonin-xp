@@ -17,7 +17,6 @@ path_denied 6
 material 0
 material_real -1
 item_quality 90
-item_condition 90
 resist_impact 25
 resist_slash 25
 resist_cleave 25

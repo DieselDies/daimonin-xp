@@ -8,7 +8,6 @@ item_level 90
 maxhp 25
 dam 30
 item_quality 90
-item_condition 90
 resist_impact 12
 resist_slash 12
 resist_cleave 12

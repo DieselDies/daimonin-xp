@@ -31,7 +31,6 @@ path_denied 4
 material 256
 material_real 0
 item_quality 90
-item_condition 90
 resist_poison 20
 resist_lifesteal 20
 resist_death 20

@@ -6,7 +6,6 @@ str 8
 maxhp 50
 maxgrace -100
 item_quality 90
-item_condition 90
 resist_impact 10
 resist_slash 10
 resist_cleave 10

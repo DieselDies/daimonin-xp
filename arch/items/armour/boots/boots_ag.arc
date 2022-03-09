@@ -4,7 +4,6 @@ dex 1
 material 128
 material_real 459
 item_quality 90
-item_condition 90
 resist_impact 8
 dam 5
 is_named 1

@@ -6,7 +6,6 @@ dex 1
 material 128
 material_real 459
 item_quality 90
-item_condition 90
 layer 3
 face pants_ag.101
 type 143
