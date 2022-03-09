@@ -336,6 +336,23 @@ void spring_trap(object_t *trap, object_t *victim)
 
     if (!trap->stats.sp)
     {
+        if (trap->race)
+        {
+            int soundtype = 0;
+            int soundid;
+
+            sscanf(trap->race, "%d", &soundtype);
+
+            if (trap->slaying && soundtype)
+            {
+                if ((soundid = lookup_sound(soundtype - 1, trap->slaying)) >= 0)
+                {
+                    // Use victim here because trap may be in a container
+                    play_sound_map(MSP_KNOWN(victim), soundid, soundtype - 1);
+                }
+            }
+        }
+
         rune_attack(trap, victim);
         set_traped_flag(env);
 
