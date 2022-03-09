@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE sounds SYSTEM "xml/sounds.dtd">
+<!DOCTYPE sounds SYSTEM "sounds.dtd">
 <sounds>
 <!--
 #########################################################
@@ -95,6 +95,7 @@
         <sound id="44"  name="wall"             file="magic_wall.wav" />
         <sound id="45"  name="wall2"            file="magic_walls.wav" />
         <sound id="46"  name="wound"            file="magic_wound.wav" />
+        <sound id="47"  name="hallowed_ground"  file="magic_hallowed_ground.wav" />
         <!-- Add new magic sounds below this line -->
         <!-- Add new magic sounds above this line -->
     </soundtype>
