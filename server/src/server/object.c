@@ -2643,7 +2643,7 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     /* For event objects set the new env's event flags. */
     if (op->type == TYPE_EVENT_OBJECT)
     {
-        if (op->subtype > 1)
+        if (op->subtype >= 1)
         {
             where->event_flags |= PLUGIN_EVENT_FLAG(op->subtype);
         }
