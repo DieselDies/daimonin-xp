@@ -1887,7 +1887,15 @@ int look_up_spell_by_name(object_t *op, const char *spname)
         return -1;
     }
 
-    numknown = ((gmaster_mode & GMASTER_MODE_SA)) ? NROFREALSPELLS : CONTR(op)->nrofknownspells;
+    if (!op)
+    {
+        numknown = NROFREALSPELLS;
+    }
+    else
+    {
+        numknown = ((gmaster_mode & GMASTER_MODE_SA)) ? NROFREALSPELLS : CONTR(op)->nrofknownspells;
+    }
+    
     plen = strlen(spname);
 
     for (i = 0; i < numknown; i++)
