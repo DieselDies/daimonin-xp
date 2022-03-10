@@ -98,6 +98,7 @@ SRCS = \
 	plugins.c\
 	resurrection.c\
 	rune.c\
+	sha256.c\
 	shop.c\
 	skills.c\
 	skill_util.c\
