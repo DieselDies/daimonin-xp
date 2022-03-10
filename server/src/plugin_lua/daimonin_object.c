@@ -4026,6 +4026,11 @@ static int GameObject_SendCustomCommand(lua_State *L)
 
     get_lua_args(L, "Os", &self, &customcmd);
 
+    if (WHO->type != PLAYER || !CONTR(WHO))
+    {
+        return luaL_error(L, "object:SendCustomCommand() can only be called on a player!");
+    }
+
     CFP.Value[0] = (void *) (WHO);
     CFP.Value[1] = (void *) (customcmd);
     (PlugHooks[HOOK_SENDCUSTOMCOMMAND]) (&CFP);

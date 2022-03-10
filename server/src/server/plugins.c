@@ -1016,7 +1016,10 @@ CFParm * CFWCreateObject(CFParm *PParm)
 /*****************************************************************************/
 void send_plugin_custom_message(object_t *pl, char *buf)
 {
-    /* we must add here binary_cmd! */
+    if (pl && CONTR(pl))
+    {
+        cs_cmd_generic(buf, strlen(buf), &(CONTR(pl)->socket));
+    }
 }
 
 
