@@ -2460,17 +2460,13 @@ int command_dm_light(object_t *op, char *params)
 
 int command_password(object_t *op, char *params)
 {
-    player_t          *pl;
+    player_t        *pl;
     char             name[MEDIUM_BUF],
                      pwd_old[MEDIUM_BUF],
                      pwd_new[MEDIUM_BUF],
-                     fname_old[LARGE_BUF],
-                     fname_new[LARGE_BUF],
                      buf[MEDIUM_BUF];
-    uint8            wildcard = 0;
-    shstr_t           *name_sh = NULL;
-    FILE            *fp_old,
-                    *fp_new;
+    shstr_t         *name_sh = NULL;
+    account_status   status;
     struct channels *channel;
 
     /* op must be a properly connected player. */
@@ -2493,7 +2489,7 @@ int command_password(object_t *op, char *params)
          pwd_old[0] == '*' &&
          pwd_old[1] == '\0')
     {
-         wildcard = 1;
+        pwd_old[0] = '\0';
     }
 
     /* Make sure they're all valid. */
@@ -2503,7 +2499,7 @@ int command_password(object_t *op, char *params)
 
         return COMMANDS_RTN_VAL_ERROR;
     }
-    else if (!wildcard &&
+    else if (*pwd_old &&
              !password_valid(pwd_old))
     {
         ndi(NDI_UNIQUE, 0, op, "That old password is not valid!");
@@ -2513,18 +2509,6 @@ int command_password(object_t *op, char *params)
     else if (!password_valid(pwd_new))
     {
         ndi(NDI_UNIQUE, 0, op, "That new password is not valid!");
-
-        return COMMANDS_RTN_VAL_ERROR;
-    }
-
-    /* Check that an account of the specified name exists. */
-    sprintf(fname_old, "%s/%s/%s/%s/%s.acc",
-            settings.localdir, settings.accountdir, get_subdir(name), name,
-            name);
-
-    if (access(fname_old, F_OK) == -1)
-    {
-        ndi(NDI_UNIQUE, 0, op, "No account of that name exists!");
 
         return COMMANDS_RTN_VAL_ERROR;
     }
@@ -2541,81 +2525,22 @@ int command_password(object_t *op, char *params)
         return COMMANDS_RTN_VAL_ERROR;
     }
 
-    /* Open the account file for reading. */
-    if (!(fp_old = fopen(fname_old, "r")))
+    status = account_set_password(name_sh, pwd_old, pwd_new);
+
+    switch (status)
     {
-        NDI_LOG(llevBug, NDI_UNIQUE, 0, op, "Could not open account file '%s' for reading!", fname_old);
-        SHSTR_FREE(name_sh);
-
-        return COMMANDS_RTN_VAL_ERROR;
-    }
-
-    /* Open a temp file for writing. */
-    sprintf(fname_new, "%s.tmp", fname_old);
-
-    if (!(fp_new = fopen(fname_new, "w")))
-    {
-        NDI_LOG(llevBug, NDI_UNIQUE, 0, op, "Could not open account file '%s' for writing!", fname_new);
-        SHSTR_FREE(name_sh);
-        fclose(fp_old);
-
-        return COMMANDS_RTN_VAL_ERROR;
-    }
-
-    /* Read the old file line-by-line and write to new, changing the pwd if the
-     * specified old one is correct. */
-    while (fgets(buf, MEDIUM_BUF, fp_old))
-    {
-        if (!strncmp(buf, "pwd ", 4))
-        {
-            buf[strlen(buf) - 1] = '\0'; // remove newline
-
-            if (!wildcard &&
-                strcmp(buf + 4, pwd_old))
-            {
-                ndi(NDI_UNIQUE, 0, op, "The old password you specified is incorrect!");
-                SHSTR_FREE(name_sh);
-                fclose(fp_old);
-                fclose(fp_new);
-                remove(fname_new);
-
-                return COMMANDS_RTN_VAL_ERROR;
-            }
-            else
-            {
-                fprintf(fp_new, "pwd %s\n", pwd_new);
-            }
-        }
-        else
-        {
-            fprintf(fp_new, "%s", buf);
-        }
-    }
-
-    /* Close both files. */
-    fclose(fp_old);
-    fclose(fp_new);
-
-    /* Delete the old file and rename new as old. */
-    remove(fname_old);
-    rename(fname_new, fname_old);
-
-    /* Browse onlne players for the named account, changing the pwd if the
-     * specified old one is correct. */
-    for (pl = first_player; pl; pl = pl->next)
-    {
-        Account *ac = &pl->socket.pl_account;
-
-        if (ac->name == name_sh)
-        {
-            if (wildcard ||
-                !strcmp(ac->pwd, pwd_old))
-            {
-                sprintf(ac->pwd, "%s", pwd_new);
-            }
-
-            break;
-        }
+        case ACCOUNT_STATUS_CORRUPT:
+            ndi(NDI_UNIQUE, 0, op, "The account file is corrupt!");
+            return COMMANDS_RTN_VAL_ERROR;
+        case ACCOUNT_STATUS_NOSAVE:
+            ndi(NDI_UNIQUE, 0, op, "Unable to save account file!");
+            return COMMANDS_RTN_VAL_ERROR;
+        case ACCOUNT_STATUS_UNKNOWN:
+            ndi(NDI_UNIQUE, 0, op, "That account does not exist!");
+            return COMMANDS_RTN_VAL_ERROR;
+        case ACCOUNT_STATUS_WRONGPWD:
+            ndi(NDI_UNIQUE, 0, op, "The old password you supplied is incorrect!");
+            return COMMANDS_RTN_VAL_ERROR;
     }
 
     pl = CONTR(op);

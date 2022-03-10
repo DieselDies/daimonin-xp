@@ -1532,7 +1532,7 @@ void cs_cmd_login(char *buf, int len, NewSocket *ns)
         ret = ACCOUNT_STATUS_BANNED;
 
     if(ret == ACCOUNT_STATUS_OK) /* still all ok? then load this account */
-        ret = account_load(&ns->pl_account, buf, pass);
+        ret = account_load(&ns->pl_account, buf, pass, 0);
 
     /* in any case we give now a response */
     account_send_client(ns, ret); /* can be also "sorry, no account" */

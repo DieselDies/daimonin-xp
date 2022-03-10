@@ -27,10 +27,11 @@
 #define __SOCKPROTO_H
 
 /* account.c */
+account_status  account_set_password(shstr_t *name, char *old, char *new);
 void            account_clear(Account *ac);
 account_status  account_save(Account *ac, const char *name);
 account_status  account_create(Account *ac, const char *name, char *pass);
-account_status  account_load(Account *ac, char *name, char *pass);
+account_status  account_load(Account *ac, const char *name, char *pass, int changepwd);
 void            account_create_msg(NewSocket *ns, int msg);
 void            account_send_client(NewSocket *ns, int stats);
 account_status  account_delete_player(NewSocket *ns, shstr_t *name);

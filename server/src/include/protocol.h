@@ -40,6 +40,9 @@
 #define MIN_ACCOUNT_PASSWORD    6
 #define MAX_ACCOUNT_PASSWORD    16
 
+// 32 is the size of the output of our SHA256 implementation, plus add a null
+#define SALT_LEN                32 + 1
+
 /* When reclaiming a pre-account (=B4) player, the user must enter the correct
  * password. This is a default that will be used the first time (when the
  * sever is just checking to see if the player exists to be reclaimed at all).

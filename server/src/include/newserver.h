@@ -32,6 +32,8 @@
 #ifndef __NEWSERVER_H
 #define __NEWSERVER_H
 
+#include <sha256.h>
+
 #define NUM_LOOK_OBJECTS 15
 
 /* True max is 16383 given current map compaction method */
@@ -219,7 +221,8 @@ typedef struct _account
     int         race[ACCOUNT_MAX_PLAYER];       /* race of this character (pointing to client_settings!) */
     int         gender[ACCOUNT_MAX_PLAYER];       /* gender of this character (pointing to client_settings!) */
     char        charname[ACCOUNT_MAX_PLAYER][MAX_PLAYER_NAME+1]; /* all the players this account owns. we don't use hashes */
-    char        pwd[MAX_ACCOUNT_PASSWORD+1];    /* we save here the password for writing back or changing */
+    char        pwd[2 * SIZE_OF_SHA_256_HASH + 1];    /* we save here the password for writing back or changing */
+    char        salt[SALT_LEN + 1];             // Store the salt used for password hashing
 } Account;
 
 struct view_msp_t

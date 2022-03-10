@@ -21,13 +21,106 @@
     The author can be reached via e-mail to info@daimonin.org
 */
 #include <global.h>
+#include <sha256.h>
+
+static void CreateSalt(char *buf);
+static void SaltHashConvert(char *buf, char *input, char *salt);
+
+static void CreateSalt(char *buf)
+{
+    int i;
+    int byte;
+
+    for (i = 0; i < SALT_LEN; i++)
+    {
+        // Printable characters
+        byte = RANDOM_ROLL(33, 126);
+        buf[i] = (char)byte;
+    }
+
+    buf[SALT_LEN] = '\0';
+}
+
+static void SaltHashConvert(char *buf, char *input, char *salt)
+{
+    const char *hex = "0123456789ABCDEF";
+    char hashed[SIZE_OF_SHA_256_HASH + 1] = "";
+    char *ptr = buf;
+    char i;
+
+    sprintf(buf, "%s%s", salt, input);
+    calc_sha_256(hashed, buf, strlen(buf));
+
+    for (i = 0; i < 32; i++)
+    {
+        *ptr++ = hex[((*(hashed + i)) >> 4) & 0xF];
+        *ptr++ = hex[(*(hashed + i)) & 0xF];
+    }
+
+    buf[2 * SIZE_OF_SHA_256_HASH] = '\0';
+}
+
+/* NOTE: Because we iterate through players, accounts which are logged in
+ * but not yet in-game will not be affected by this. Their playerfile will
+ * be updated, but when the account is saved it will be overwritten.
+ * This is an unfortunate limitation of our socket implementation - Until 
+ * a player is playing, their socket can be reused by others and won't be
+ * linked to the account.
+ */
+account_status account_set_password(shstr_t *name, char *old, char *new)
+{
+    Account       *ac;
+    Account        ac_tmp;
+    player_t      *pl;
+    account_status status;
+    char           hash[2 * SIZE_OF_SHA_256_HASH + 1] = "";
+
+    /* Browse online players for the named account, changing the pwd if the
+     * specified old one is correct. */
+    for (pl = first_player; pl; pl = pl->next)
+    {
+        ac = &pl->socket.pl_account;
+        if (ac->name == name)
+        {
+            // If the player isn't online, they can't change their password.
+            // So we need only handle password verification in this loop.
+            if (old && *old)
+            {
+                //calc_sha_256(hash, old, strlen(old));
+                SaltHashConvert(hash, old, ac->salt);
+            }
+            if (hash && *hash && strcmp(hash, ac->pwd))
+            {
+                return ACCOUNT_STATUS_WRONGPWD;
+            }
+
+            CreateSalt(ac->salt); // Create new salt for good measure
+            SaltHashConvert(ac->pwd, new, ac->salt);
+            return account_save(ac, ac->name);
+        }
+    }
+
+    ac_tmp.name = NULL;
+    ac_tmp.create_name = NULL;
+
+    // Player isn't online, so load their account file
+    if (!(status = account_load(&ac_tmp, name, "", 1)))
+    {
+        CreateSalt((&ac_tmp)->salt);
+        SaltHashConvert((&ac_tmp)->pwd, new, (&ac_tmp)->salt);
+        return account_save(&ac_tmp, ac_tmp.name);
+    }
+    
+    return status;
+}
 
 /* reset and clear the account data of socket ns */
 void account_clear(Account *ac)
 {
     int i;
 
-    ac->pwd[0] = 0;
+    memset(ac->pwd, 0, 2 * SIZE_OF_SHA_256_HASH + 1);
+    memset(ac->salt, 0, SALT_LEN + 1);
     SHSTR_FREE(ac->name);
     SHSTR_FREE(ac->create_name); /* sanity freeing .. should not needed */
     ac->nrof_chars = 0;
@@ -62,6 +155,7 @@ account_status account_save(Account *ac, const char *name)
         return ACCOUNT_STATUS_NOSAVE;
     }
 
+    fprintf(fp, "salt %s\n", ac->salt);
     fprintf(fp, "pwd %s\n", ac->pwd);
 
     for(i=0;i < ACCOUNT_MAX_PLAYER;i++)
@@ -95,6 +189,8 @@ account_status account_create(Account *ac, const char *name, char *pass)
 {
     FILE *fp;
     char filename[HUGE_BUF];
+    char hash[2 * SIZE_OF_SHA_256_HASH + 1];
+    char salt[SALT_LEN + 1];
 
     sprintf(filename, "%s/%s/%s/%s/%s.acc", settings.localdir, settings.accountdir, get_subdir(name), name, name);
 
@@ -114,7 +210,12 @@ account_status account_create(Account *ac, const char *name, char *pass)
         LOG(llevDebug, "Can't open account file for save (%s).\n", filename);
         return ACCOUNT_STATUS_CORRUPT;
     }
-    fprintf(fp, "pwd %s\n", pass);
+
+    CreateSalt(salt);
+    SaltHashConvert(hash, pass, salt);
+
+    fprintf(fp, "salt %s\n", salt);
+    fprintf(fp, "pwd %s\n", hash);
 
     /* this is a fresh account - no character data to write */
 
@@ -124,15 +225,18 @@ account_status account_create(Account *ac, const char *name, char *pass)
 }
 
 /* load a account file and fill up the account data */
-account_status account_load(Account *ac, char *name, char *pass)
+account_status account_load(Account *ac, const char *name, char *pass, int changepwd)
 {
     FILE        *fp;
     int         i = -1, val, ret = ACCOUNT_STATUS_OK;
     char        filename[HUGE_BUF];
-    char        buf[MEDIUM_BUF], bufall[MEDIUM_BUF];
+    char        buf[MEDIUM_BUF], bufall[LARGE_BUF];
+    char        attempt_hash[2 * SIZE_OF_SHA_256_HASH + 1] = "";
 
     sprintf(filename, "%s/%s/%s/%s/%s.acc", settings.localdir, settings.accountdir, get_subdir(name), name, name);
     LOG(llevInfo, "Login to Account: %s\n", filename);
+
+    // Always clear the account before attempting login to ensure PWD is zero'ed
     account_clear(ac);
 
     if ((fp = fopen(filename, "r")) == NULL)
@@ -140,7 +244,7 @@ account_status account_load(Account *ac, char *name, char *pass)
         return ACCOUNT_STATUS_UNKNOWN; /* unknown account */
     }
 
-    if (fgets(bufall, MEDIUM_BUF, fp) == NULL)
+    if (fgets(bufall, LARGE_BUF, fp) == NULL)
     {
         LOG(llevDebug, "\nBUG: corrupt account file %s!\n", filename);
         fclose(fp);
@@ -148,10 +252,38 @@ account_status account_load(Account *ac, char *name, char *pass)
     }
     else
     {
+        if (sscanf(bufall, "salt %s\n", buf))
+        {
+            strncpy(ac->salt, buf, SALT_LEN);
+
+            if (fgets(bufall, LARGE_BUF, fp) == NULL)
+            {
+                LOG(llevDebug, "\nBUG: corrupt account file %s!\n", filename);
+                fclose(fp);
+                return ACCOUNT_STATUS_CORRUPT;
+            }
+        }
+
         if (sscanf(bufall, "pwd %s\n", buf))
         {
+            // Only salt the PWD attempt if the salt already existed.
+            if (*(ac->salt))
+            {
+                SaltHashConvert(attempt_hash, pass, ac->salt);
+                strncpy(ac->pwd, attempt_hash, strlen(attempt_hash));
+            }
+            else
+            {
+                // Otherwise, we NOW store the salt for the next login, but for THIS login
+                // we compare the unsalted.
+                sprintf(attempt_hash, "%s", pass);
+
+                CreateSalt(ac->salt);
+                SaltHashConvert(ac->pwd, pass, ac->salt);
+            }
+
             /* thats the final check - if pwd matches we have a valid login */
-            if(strcmp(buf, crypt_string(pass)))
+            if(!changepwd && strcmp(buf, attempt_hash))
             {
                 /* TODO: enable password try handling for accounts */
                 /*
@@ -173,7 +305,6 @@ account_status account_load(Account *ac, char *name, char *pass)
                 fclose(fp);
                 return ACCOUNT_STATUS_WRONGPWD;
             }
-            strcpy(ac->pwd, buf);
         }
         else
         {

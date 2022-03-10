@@ -169,6 +169,7 @@
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">.\Debug\server/</ObjectFileName>
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'">.\ReleaseLog\server/</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\server\sha256.c" />
     <ClCompile Include="..\..\..\src\socket\account.c" />
     <ClCompile Include="..\..\..\src\socket\commands.c" />
     <ClCompile Include="..\..\..\src\socket\connect.c" />
@@ -427,6 +428,7 @@
     <ClInclude Include="..\..\..\src\include\race.h" />
     <ClInclude Include="..\..\..\src\include\re-cmp.h" />
     <ClInclude Include="..\..\..\src\include\recipe.h" />
+    <ClInclude Include="..\..\..\src\include\sha256.h" />
     <ClInclude Include="..\..\..\src\include\shstr_ng.h" />
     <ClInclude Include="..\..\..\src\include\skills.h" />
     <ClInclude Include="..\..\..\src\include\sockproto.h" />
