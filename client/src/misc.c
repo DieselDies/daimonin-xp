@@ -94,7 +94,7 @@ char * show_input_string(char *text, struct _font *font, int wlen)
 {
     register int i, j,len;
 
-    static char buf[MAX_INPUT_STRING];
+    static char buf[MAX_INPUT_STRING + 1];
     strcpy(buf, text);
 
     len = strlen(buf);
@@ -118,7 +118,7 @@ char * show_input_string(char *text, struct _font *font, int wlen)
     }
 
     len -= 25;
-    for (j = CurrentCursorPos; j <= (int) strlen(buf); j++)
+    for (j = CurrentCursorPos; j <= (int) strlen(buf) - 1; j++)
     {
         if (len + font->c[(int) (buf[j])].w + font->char_offset >= wlen)
         {

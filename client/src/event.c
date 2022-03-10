@@ -1268,14 +1268,15 @@ static void key_string_event(SDL_KeyboardEvent *key)
                     sound_play_effect(SOUNDTYPE_CLIENT, SOUND_CLICKFAIL, 0, 0, MENU_SOUND_VOL);
                 else
                 {
-                    for (i = InputCount; i >= CurrentCursorPos; i--)
+                    if (strlen(InputString) < MAX_INPUT_STRING - 1)
                     {
-                        if (strlen(InputString) < MAX_INPUT_STRING)
+                        for (i = InputCount; i >= CurrentCursorPos; i--)
                         {
                             InputString[i + 1] = InputString[i];
-                            InputString[CurrentCursorPos++] = c;
-                            InputString[++InputCount] = 0;
                         }
+
+                        InputString[CurrentCursorPos++] = c;
+                        InputString[++InputCount] = 0;
                     }
                 }
             }
