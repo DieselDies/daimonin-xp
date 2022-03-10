@@ -1048,6 +1048,7 @@ void iterate_main_loop()
      */
     timeout.tv_sec=0;
     timeout.tv_usec=0;
+
     doeric_server(SOCKET_UPDATE_PLAYER|SOCKET_UPDATE_CLIENT, &timeout);
 
     /* This is where detached lua scripts get reactivated */
@@ -1080,6 +1081,7 @@ int main(int argc, char **argv)
     atexit(removePlugins);
 #endif
     compile_info();       /* its not a bad idea to show at start whats up */
+    global_exp_bonus = 0.0f;
 
     /*STATS_EVENT(STATS_EVENT_STARTUP);*/
     GETTIMEOFDAY(&last_time); /* init our last_time = start time - and lets go! */

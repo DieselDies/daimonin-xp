@@ -320,8 +320,6 @@ _level_color level_color[MAXMOBLEVEL + 1] =
 #endif
 };
 
-float global_exp_bonus = 0.0;
-
 /* exp_adjust() adjusts pl->skill_ptr[nr], if non-NULL, by exp. It also works
  * out if this causes level change. Adjustments are propagated through
  * skillgroup and main, as necessary. Such level increase may increase hinds.
