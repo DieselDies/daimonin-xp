@@ -25,6 +25,17 @@ local ldt = event.parameter2 --  tick of player's last death
 --     return
 -- end
 
+if player_event_interrupts.death[player.name] ~= nil then
+    for _, func in pairs(player_event_interrupts.death[player.name]) do
+        -- TODO: Using hooks here can potentially complicate the system. If one script
+        -- decides the player shall die but the next decides they shall live, who takes priority?
+        if func(player, killer, killer_owner, headline, detail, waspvp, ldt) then
+            event.returnvalue = 1
+            return
+        end
+    end
+end
+
 ---------------------------------------
 -- This script can be immensely powerful. There are many, many possibilities.
 -- One important function though is to message those concerned about the

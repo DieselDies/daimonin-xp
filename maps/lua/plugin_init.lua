@@ -107,7 +107,7 @@ debug = {
             [3] = { ["key"] = "other0" },
             [4] = { ["key"] = "message0" },
             [5] = { ["key"] = "options0" },
-            [6] = { ["key"] = "parameter4" },
+            --[6] = { ["key"] = "parameter4" },
             [7] = { ["key"] = "returnvalue0" } }
         for i, v in ipairs(ev) do 
             local c1, c2 = string.match(v["key"], "(%l+)(%d+)")
@@ -514,11 +514,16 @@ require("data_store")
 -- rumours, etc). If it does not exist, provide some stubs so everything still
 -- works.
 -------------------
---if io.exists("../maps/lua/locality/init.lua") then
---    require("locality/init")
---else
+if io.exists("../maps/lua/locality/init.lua") then
+    require("locality/init")
+else
     Locality = {}
     function Locality.SpreadRumour()
         return "|[THIS SPACE INTENTIONALLY LEFT BLANK]|"
     end
---end
+end
+
+player_event_interrupts = 
+{
+    death = {},
+}
