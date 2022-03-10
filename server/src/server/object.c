@@ -1639,11 +1639,14 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
      *
      * Note that because we just returned unpaid items this means that even if
      * the script did save victim's life he still lost his shopping. Tough. */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0))
+    if (victim->type != PLAYER)
     {
-        if (OBJECT_VALID(victim, tag))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0))
         {
-            return victim;
+            if (OBJECT_VALID(victim, tag))
+            {
+                return victim;
+            }
         }
     }
 
@@ -1725,31 +1728,37 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
      * it (including how and who did it as appropriate). */
     if (victim->type == PLAYER)
     {
-        object_t *member;
-
         if (!(pl = CONTR(victim)))
         {
             return NULL;
         }
 
+        /* When a player is killed he really just respaWns. */
+        if (KillPlayer(pl, killer, killer_owner, headline, detail))
+        {
+            return victim;
+        }
+
         if (!killer)
         {
-            sprintf(buf, "~You~ %s (%s)!", headline, detail);
+            sprintf(gbuf, "~%s~ %s (%s)!", QUERY_SHORT_NAME(victim, NULL), 
+                headline, detail);
         }
         else if (killer_owner != killer)
         {
-            sprintf(buf, "~You~ %s (%s ~%s's %s~)!",
-                headline, detail, QUERY_SHORT_NAME(killer_owner, NULL),
+            sprintf(gbuf, "~%s~ %s (%s ~%s's %s~)!",
+                QUERY_SHORT_NAME(victim, NULL), headline, detail, 
+                QUERY_SHORT_NAME(killer_owner, NULL),
                 query_name(killer, NULL, ARTICLE_NONE, 1));
         }
         else
         {
-            sprintf(buf, "~You~ %s (%s ~%s~)!",
-                headline, detail, query_name(killer, NULL, ARTICLE_NONE, 1));
+            sprintf(gbuf, "~%s~ %s (%s ~%s~)!",
+                QUERY_SHORT_NAME(victim, NULL), headline, detail,
+                query_name(killer, NULL, ARTICLE_NONE, 1));
         }
 
-        ndi(NDI_WHITE, 0, victim, "%s", buf);
-        sprintf(gbuf, "~%s~ %s", QUERY_SHORT_NAME(victim, NULL), buf + 6);
+        object_t *member;
 
         /* Tell victim's group about their friend's demise. */
         for (member = pl->group_leader; member; member = CONTR(member)->group_next)
@@ -1758,12 +1767,6 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
             {
                 ndi(NDI_YELLOW, 0, member, "%s", gbuf);
             }
-        }
-
-        /* When a player is killed he really just respaWns. */
-        if (KillPlayer(pl, killer, killer_owner, headline, detail))
-        {
-            return victim;
         }
     }
     else if (victim->type == MONSTER)
@@ -1791,7 +1794,42 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     uint8     i;
     int       waspvp = 0;
 
-    /* STEP 1: Player death is penalised with stat and exp loss when victim is
+    /* STEP 1: Checking PvP status and check if the player has one last trick
+     * (a script) up their sleeve. PvP is done prior because (a) scripts need
+     * to know if a death was in PvP and (b) it facilitates cool PvP effects
+     * like adding dead players to the audience.
+     * TODO: It may be better to just move the PvP stats to the player death
+     * scripts.
+     */
+    /* If victim is on a PvP msp and he was killed by a player (or spell, pet,
+     * etc owned by a player) and killer_owner is also on a PvP msp, increment
+     * both victim's and killer_owner's PvP stats. But if no PvP player was
+     * responsible for the kill, just increment victim's temporary deaths. */
+    if ((msp->flags & MSP_FLAG_PVP))
+    {
+        if (killer &&
+            killer_owner->type == PLAYER &&
+            (MSP_KNOWN(killer_owner)->flags & MSP_FLAG_PVP))
+        {
+            increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
+            increment_pvp_counter(killer_owner, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
+            waspvp = 1;
+        }
+        else
+        {
+            increment_pvp_counter(victim, PVP_STATFLAG_DEATH_ROUND);
+        }
+    }
+
+    if (plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_death,
+        headline, victim, killer, (killer_owner != killer) ? killer_owner : NULL, detail, waspvp, pl->last_death_tick))
+    {
+        return 1;
+    }
+
+    pl->last_death_tick = ROUND_TAG;
+
+    /* STEP 2: Player death is penalised with stat and exp loss when victim is
      * main level 3 or higher. */
     /* TODO: Needs tidyup. */
     if (victim->level >= MAX(3, ABS(settings.stat_loss) / 5))
@@ -1859,7 +1897,7 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
         }
     }
 
-    /* STEP 2: Reset victim's health. */
+    /* STEP 3: Reset victim's health. */
     /* Clear out any food forces so if the player died while eating a bad
      * apple he won't keep redying in his apt. */
     remove_food_force(victim);
@@ -1893,47 +1931,6 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     victim->stats.hp = -1; // maxed by fix_player()
     victim->stats.sp = -1; // maxed by fix_player()
     victim->stats.grace = -1; // maxed by fix_player()
-
-    /* STEP 3: Do some final things before the respawning (ie, while victim is
-     * at the scene of his imminent demise). */
-    /* If victim is on a PvP msp and he was killed by a player (or spell, pet,
-     * etc owned by a player) and killer_owner is also on a PvP msp, increment
-     * both victim's and killer_owner's PvP stats. But if no PvP player was
-     * responsible for the kill, just increment victim's temporary deaths. */
-    if ((msp->flags & MSP_FLAG_PVP))
-    {
-        if (killer &&
-            killer_owner->type == PLAYER &&
-            (MSP_KNOWN(killer_owner)->flags & MSP_FLAG_PVP))
-        {
-            increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
-            increment_pvp_counter(killer_owner, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
-            waspvp = 1;
-        }
-        else
-        {
-            increment_pvp_counter(victim, PVP_STATFLAG_DEATH_ROUND);
-        }
-    }
-
-    /* Way back when the server used to announce player deaths. Some players
-     * would suicide repeatedly and rapidly for the spam. This is a simple way
-     * to avoid that. Note that this prevents the script running at all; so no
-     * spam but no other effects either (eg, stats gathering). Another way
-     * might be to pass the ticks to the script and let it sort things out.
-     *
-     * -- Smacky 20190218 */
-    if (pl->last_death_tick == 0 ||
-        pl->last_death_tick + pticks_second * 90 >= ROUND_TAG)
-    {
-        if (plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_death,
-            headline, victim, killer, (killer_owner != killer) ? killer_owner : NULL, detail, waspvp, pl->last_death_tick))
-        {
-            return 1;
-        }
-    }
-
-    pl->last_death_tick = ROUND_TAG;
 
     /* STEP 4: Respawn victim. */
     (void)enter_map_by_name(victim, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
