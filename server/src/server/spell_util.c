@@ -902,7 +902,7 @@ static sint8 Disallowed(msp_t *msp, object_t *who, int nr)
             if (msp == MSP_KNOWN(who))
             {
                 ndi(NDI_UNIQUE, 0, who, "Powerful forces prevent casting ~%s~ here!",
-                    STRING_ARCH_NAME(skills[SK_WIZARDRY_SPELLS]));
+                    skills[SK_WIZARDRY_SPELLS]->clone.name);
             }
 
             return 1;
@@ -915,7 +915,7 @@ static sint8 Disallowed(msp_t *msp, object_t *who, int nr)
             if (msp == MSP_KNOWN(who))
             {
                 ndi(NDI_UNIQUE, 0, who, "Powerful forces prevent invoking ~%s~ here!",
-                    STRING_ARCH_NAME(skills[SK_DIVINE_PRAYERS]));
+                    skills[SK_DIVINE_PRAYERS]->clone.name);
             }
 
             return 1;
