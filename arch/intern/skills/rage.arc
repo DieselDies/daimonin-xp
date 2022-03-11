@@ -5,7 +5,7 @@ food 8
 run_away 0
 speed 1.0
 msg
-temporarily allows the user to attack faster at the cost of losing life over time.
+temporarily allows the user to attack faster while reserving a portion of their health.
 endmsg
 type 43
 subtype 3
@@ -23,7 +23,7 @@ last_sp 4
 magic 3
 no_drop 1
 sp 18
-last_eat 1
+last_eat 0
 level 1
 exp 0
 end
