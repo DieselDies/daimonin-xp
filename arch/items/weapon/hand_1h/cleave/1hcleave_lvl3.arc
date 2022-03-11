@@ -6,7 +6,7 @@ attack_cleave 100
 weapon_speed 2.45
 item_level 3
 item_skill 4
-dam 37
+dam 39
 wc 14
 type 15
 subtype 3
@@ -24,7 +24,7 @@ attack_cleave 100
 weapon_speed 2.35
 item_level 3
 item_skill 4
-dam 35
+dam 37
 wc 13
 type 15
 subtype 3
@@ -42,7 +42,7 @@ attack_cleave 100
 weapon_speed 2.4
 item_level 3
 item_skill 4
-dam 36
+dam 38
 wc 13
 type 15
 subtype 3
@@ -60,7 +60,7 @@ attack_cleave 100
 weapon_speed 2.5
 item_level 3
 item_skill 4
-dam 35
+dam 37
 wc 14
 type 15
 subtype 3

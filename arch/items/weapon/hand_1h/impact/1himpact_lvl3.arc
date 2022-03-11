@@ -6,7 +6,7 @@ weapon_speed 2.5
 attack_impact 100
 item_level 3
 item_skill 4
-dam 37
+dam 39
 wc 12
 type 15
 subtype 0
@@ -24,7 +24,7 @@ weapon_speed 2.3
 attack_impact 100
 item_level 3
 item_skill 4
-dam 34
+dam 36
 wc 13
 type 15
 subtype 0
@@ -42,7 +42,7 @@ weapon_speed 2.55
 attack_impact 100
 item_level 3
 item_skill 4
-dam 39
+dam 41
 wc 12
 type 15
 subtype 0
@@ -60,7 +60,7 @@ weapon_speed 2.4
 attack_impact 100
 item_level 3
 item_skill 4
-dam 35
+dam 37
 wc 14
 type 15
 subtype 0
@@ -78,7 +78,7 @@ weapon_speed 2.45
 attack_impact 100
 item_level 3
 item_skill 4
-dam 35
+dam 37
 wc 13
 type 15
 subtype 0
@@ -96,7 +96,7 @@ weapon_speed 2.35
 attack_impact 100
 item_level 3
 item_skill 4
-dam 34
+dam 36
 wc 13
 type 15
 subtype 0
@@ -114,7 +114,7 @@ weapon_speed 2.5
 attack_impact 100
 item_level 3
 item_skill 4
-dam 37
+dam 39
 wc 14
 type 15
 subtype 0
@@ -132,7 +132,7 @@ weapon_speed 2.55
 attack_impact 100
 item_level 3
 item_skill 4
-dam 38
+dam 40
 wc 14
 type 15
 subtype 0
@@ -150,7 +150,7 @@ weapon_speed 2.5
 attack_impact 100
 item_level 3
 item_skill 4
-dam 38
+dam 40
 wc 14
 type 15
 subtype 0
@@ -168,7 +168,7 @@ weapon_speed 2.3
 attack_impact 100
 item_level 3
 item_skill 4
-dam 33
+dam 35
 wc 12
 type 15
 subtype 0

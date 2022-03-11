@@ -4,7 +4,7 @@ layer 3
 face dagger.101
 weapon_speed 1.9
 attack_pierce 100
-dam 27
+dam 29
 wc 10
 type 15
 subtype 2
@@ -20,7 +20,7 @@ layer 3
 face dagger_large.101
 weapon_speed 1.95
 attack_pierce 100
-dam 26
+dam 28
 wc 10
 type 15
 subtype 2
@@ -36,7 +36,7 @@ layer 3
 face dagger_small.101
 weapon_speed 1.85
 attack_pierce 100
-dam 25
+dam 27
 wc 10
 type 15
 subtype 2

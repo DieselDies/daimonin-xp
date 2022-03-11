@@ -4,7 +4,7 @@ layer 3
 face baselard.101
 weapon_speed 1.95
 attack_slash 100
-dam 26
+dam 28
 wc 12
 type 15
 subtype 1
@@ -20,7 +20,7 @@ layer 3
 face shortsword.101
 weapon_speed 2.05
 attack_slash 100
-dam 27
+dam 29
 wc 12
 type 15
 subtype 1
@@ -36,7 +36,7 @@ layer 3
 face tulwar.101
 weapon_speed 2.0
 attack_slash 100
-dam 26
+dam 28
 wc 13
 type 15
 subtype 1

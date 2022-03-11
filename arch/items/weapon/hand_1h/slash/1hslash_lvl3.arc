@@ -42,7 +42,7 @@ weapon_speed 2.2
 attack_slash 100
 item_level 3
 item_skill 4
-dam 32
+dam 34
 wc 14
 type 15
 subtype 1
@@ -60,7 +60,7 @@ weapon_speed 2.3
 attack_slash 100
 item_level 3
 item_skill 4
-dam 34
+dam 36
 wc 13
 type 15
 subtype 1
@@ -78,7 +78,7 @@ weapon_speed 2.15
 attack_slash 100
 item_level 3
 item_skill 4
-dam 30
+dam 32
 wc 13
 type 15
 subtype 1

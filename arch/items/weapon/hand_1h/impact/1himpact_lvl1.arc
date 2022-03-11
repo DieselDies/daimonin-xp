@@ -4,7 +4,7 @@ face club.101
 layer 3
 weapon_speed 2.35
 attack_impact 100
-dam 29
+dam 31
 wc 13
 type 15
 subtype 0
@@ -20,7 +20,7 @@ face hammer_small.101
 layer 3
 weapon_speed 2.2
 attack_impact 100
-dam 27
+dam 29
 wc 12
 type 15
 subtype 0
@@ -36,7 +36,7 @@ face mstar_small.101
 layer 3
 weapon_speed 2.3
 attack_impact 100
-dam 30
+dam 32
 wc 12
 type 15
 subtype 0
@@ -52,7 +52,7 @@ face nunchacu.101
 layer 3
 weapon_speed 2.25
 attack_impact 100
-dam 28
+dam 30
 wc 14
 type 15
 subtype 0
