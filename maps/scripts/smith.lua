@@ -19,7 +19,7 @@ local function repairCost(item)
 end
 
 function topicSmithDefault()
-    ib:AddMsg("i can repair or identify your equipment.\n\n")
+    ib:AddMsg("I can repair or identify your equipment.\n\n")
     ib:AddMsg("What would you like to do?")
     ib:AddLink("Repair my Equipment", "repair")
     ib:AddLink("Identify Items", "identify")
@@ -76,7 +76,7 @@ function topicSmithItemFix(what)
     elseif what == "all" then
         items = getItemsToRepair()
     elseif num ~= nil then
-        o = player:GetEquipment(num)
+        o = getItemsToRepair()[num]
     end
 
     if table.getn(items) > 0 then
@@ -137,7 +137,7 @@ function topicSmithFix(what)
             return
         end
 
-        o = player:GetEquipment(num)
+        o = getItemsToRepair()[num]
     end
 
     ib:SetTitle("Pay and Repair")
