@@ -8,4 +8,5 @@ no_pick 1
 type 63
 layer 4
 food -1
+value 250000
 end

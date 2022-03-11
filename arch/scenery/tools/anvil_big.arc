@@ -5,6 +5,8 @@ animation anvil_big_111
 is_turnable 1
 direction 1
 no_pick 1
-type 79
+type 63
 layer 4
+food -1
+value 250000
 end
