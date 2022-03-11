@@ -681,7 +681,7 @@ static void ApplySign(object_t *op, object_t *sign)
 
     /* sign */
     if (sign->race)
-        sscanf(sign->race, "%d", &raceval);
+        (void)sscanf(sign->race, "%d", &raceval);
     if (!QUERY_FLAG(sign, FLAG_SYS_OBJECT))
     {
         if (!sign->msg)
@@ -2666,7 +2666,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     }
 #endif
 
-    repair_amt = RANDOM_ROLL((uint8)(0.5 * nug->item_condition), nug->item_condition);
+    repair_amt = RANDOM_ROLL((uint8)(0.5 * nug->item_quality), nug->item_quality);
     material_repair_item(item, repair_amt);
 
     // Negative food means infinite anvil. If food goes down to 0, destroy the anvil.
