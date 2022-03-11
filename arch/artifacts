@@ -423,7 +423,6 @@ Object
 title of small size
 face nugget_silver_s.101
 item_quality 4
-item_condition 4
 material_real 65
 type 117
 end
@@ -437,7 +436,6 @@ Object
 title of medium size
 face nugget_silver_l.101
 item_quality 9
-item_condition 9
 material_real 65
 weight 350
 value 150
@@ -455,7 +453,6 @@ Object
 title of big size
 face nugget_silver_h.101
 item_quality 15
-item_condition 15
 material_real 65
 value 250
 weight 750
@@ -471,8 +468,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_copper_s.101
-item_quality 100
-item_condition 100
+item_quality 5
 value 75
 type 117
 material_real 643
@@ -488,8 +484,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_copper_l.101
-item_quality 100
-item_condition 100
+item_quality 10
 weight 320
 value 250
 type 117
@@ -506,8 +501,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_copper_h.101
-item_quality 100
-item_condition 100
+item_quality 16
 value 650
 weight 700
 type 117
@@ -524,8 +518,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_gold_s.101
-item_quality 100
-item_condition 100
+item_quality 6
 value 150
 type 117
 material_real 644
@@ -541,8 +534,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_gold_l.101
-item_quality 100
-item_condition 100
+item_quality 11
 weight 350
 value 400
 type 117
@@ -559,8 +551,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_gold_h.101
-item_quality 100
-item_condition 100
+item_quality 17
 value 900
 weight 750
 type 117
@@ -577,8 +568,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_silver_s.101
-item_quality 100
-item_condition 100
+item_quality 8
 value 225
 weight 200
 type 117
@@ -595,8 +585,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_silver_l.101
-item_quality 100
-item_condition 100
+item_quality 12
 weight 450
 value 750
 type 117
@@ -613,8 +602,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_silver_h.101
-item_quality 100
-item_condition 100
+item_quality 18
 value 1950
 weight 900
 type 117
@@ -630,8 +618,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_gold_s.101
-item_quality 100
-item_condition 100
+item_quality 10
 weight 200
 value 500
 type 117
@@ -648,8 +635,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_gold_l.101
-item_quality 100
-item_condition 100
+item_quality 10
 weight 700
 value 950
 type 117
@@ -666,8 +652,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_gold_h.101
-item_quality 100
-item_condition 100
+item_quality 20
 value 2400
 weight 1200
 type 117
@@ -683,8 +668,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_silver_s.101
-item_quality 100
-item_condition 100
+item_quality 12
 weight 50
 value 600
 type 117
@@ -701,8 +685,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_silver_l.101
-item_quality 100
-item_condition 100
+item_quality 16
 weight 100
 value 1150
 type 117
@@ -719,8 +702,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_silver_h.101
-item_quality 100
-item_condition 100
+item_quality 22
 value 2750
 weight 150
 type 117
@@ -737,8 +719,7 @@ editor 3:items/jewel/nuggets
 Object
 title of small size
 face nugget_mit_s.101
-item_quality 100
-item_condition 100
+item_quality 14
 weight 10
 value 1350
 type 117
@@ -756,8 +737,7 @@ editor 3:items/jewel/nuggets
 Object
 title of medium size
 face nugget_mit_l.101
-item_quality 100
-item_condition 100
+item_quality 18
 weight 20
 value 2650
 type 117
@@ -775,8 +755,7 @@ editor 3:items/jewel/nuggets
 Object
 title of big size
 face nugget_mit_h.101
-item_quality 100
-item_condition 100
+item_quality 24
 value 4250
 weight 30
 type 117
@@ -796,7 +775,6 @@ editor 3:items/jewel/gems
 Object
 title of small size
 item_quality 100
-item_condition 100
 value 110
 type 60
 material_real 130
@@ -812,7 +790,6 @@ Object
 title of medium size
 face gem_big_clear.101
 item_quality 100
-item_condition 100
 value 1100
 type 60
 material_real 130
@@ -827,7 +804,6 @@ editor 3:items/jewel/gems
 Object
 title of small size
 item_quality 100
-item_condition 100
 face gem_red.101
 value 100
 type 60
@@ -843,7 +819,6 @@ editor 3:items/jewel/gems
 Object
 title of medium size
 item_quality 100
-item_condition 100
 face gem_big_red.101
 value 1000
 type 60
@@ -859,7 +834,6 @@ editor 3:items/jewel/gems
 Object
 title of small size
 item_quality 100
-item_condition 100
 face gem_green.101
 value 95
 type 60
@@ -875,7 +849,6 @@ editor 3:items/jewel/gems
 Object
 title of medium size
 item_quality 100
-item_condition 100
 face gem_big_green.101
 value 950
 type 60
@@ -891,7 +864,6 @@ editor 3:items/jewel/gems
 Object
 title of small size
 item_quality 100
-item_condition 100
 face gem_blue.101
 value 150
 type 60
@@ -907,7 +879,6 @@ editor 3:items/jewel/gems
 Object
 title of medium size
 item_quality 100
-item_condition 100
 face gem_big_blue.101
 value 1500
 type 60
@@ -924,7 +895,6 @@ editor 3:items/jewel/gems
 Object
 title of small size
 item_quality 100
-item_condition 100
 face gem_purple.101
 value 220
 type 60
@@ -940,7 +910,6 @@ editor 3:items/jewel/gems
 Object
 title of medium size
 item_quality 100
-item_condition 100
 face gem_big_purple.101
 value 1750
 type 60
@@ -959,7 +928,6 @@ editor 3:items/jewel/jewels
 Object
 title of very poor quality
 item_quality 100
-item_condition 100
 face jewel_clear.101
 material_real 135
 value 800
@@ -977,7 +945,6 @@ Object
 title of very small size
 face jewel_clear.101
 item_quality 100
-item_condition 100
 material_real 135
 value 8000
 type 116
@@ -995,7 +962,6 @@ title of great value
 face jewel_clear.101
 material_real 135
 item_quality 100
-item_condition 100
 value 150000
 type 116
 end
@@ -1011,7 +977,6 @@ Object
 title of exceptional beauty
 face jewel_clear.101
 item_quality 100
-item_condition 100
 material_real 135
 value 250000
 type 116
@@ -1029,7 +994,6 @@ title of flawless beauty
 face jewel_clear.101
 material_real 135
 item_quality 100
-item_condition 100
 value 400000
 type 116
 end
@@ -1044,7 +1008,6 @@ editor 3:items/jewel/jewels
 Object
 title of very poor quality
 item_quality 100
-item_condition 100
 face jewel_red.101
 material_real 134
 value 600
@@ -1061,7 +1024,6 @@ editor 3:items/jewel/jewels
 Object
 title of very small size
 item_quality 100
-item_condition 100
 face jewel_red.101
 material_real 134
 value 6000
@@ -1079,7 +1041,6 @@ Object
 title of great value
 face jewel_red.101
 item_quality 100
-item_condition 100
 material_real 134
 value 120000
 type 116
@@ -1095,7 +1056,6 @@ editor 3:items/jewel/jewels
 Object
 title of exceptional beauty
 item_quality 100
-item_condition 100
 face jewel_red.101
 material_real 134
 value 220000
@@ -1112,7 +1072,6 @@ editor 3:items/jewel/jewels
 Object
 title of flawless beauty
 item_quality 100
-item_condition 100
 face jewel_red.101
 material_real 134
 value 380000
@@ -1128,7 +1087,6 @@ editor 3:items/jewel/jewels
 Object
 title of very poor quality
 item_quality 100
-item_condition 100
 face jewel_blue.101
 material_real 133
 value 500
@@ -1145,7 +1103,6 @@ Object
 title of very small size
 face jewel_blue.101
 item_quality 100
-item_condition 100
 material_real 133
 value 5000
 type 116
@@ -1161,7 +1118,6 @@ Object
 title of great value
 face jewel_blue.101
 item_quality 100
-item_condition 100
 material_real 133
 value 90000
 type 116
@@ -1176,7 +1132,6 @@ editor 3:items/jewel/jewels
 Object
 title of exceptional beauty
 item_quality 100
-item_condition 100
 face jewel_blue.101
 value 190000
 material_real 133
@@ -1193,7 +1148,6 @@ Object
 title of flawless beauty
 face jewel_blue.101
 item_quality 100
-item_condition 100
 material_real 133
 value 350000
 type 116
@@ -1208,7 +1162,6 @@ editor 3:items/jewel/jewels
 Object
 title of very poor quality
 item_quality 100
-item_condition 100
 face jewel_green.101
 material_real 132
 value 300
@@ -1224,7 +1177,6 @@ editor 3:items/jewel/jewels
 Object
 title of very small size
 item_quality 100
-item_condition 100
 face jewel_green.101
 material_real 132
 value 3000
@@ -1239,7 +1191,6 @@ def_arch jewel_generic
 editor 3:items/jewel/jewels
 Object
 item_quality 100
-item_condition 100
 title of great value
 face jewel_green.101
 material_real 132
@@ -1257,7 +1208,6 @@ Object
 title of exceptional beauty
 face jewel_green.101
 item_quality 100
-item_condition 100
 material_real 132
 value 150000
 type 116
@@ -1271,7 +1221,6 @@ def_arch jewel_generic
 editor 3:items/jewel/jewels
 Object
 item_quality 100
-item_condition 100
 title of flawless beauty
 face jewel_green.101
 material_real 132
@@ -1289,7 +1238,6 @@ editor 3:items/jewel/jewels
 Object
 title of very poor quality
 item_quality 100
-item_condition 100
 face jewel_purple.101
 material_real 139
 value 400
@@ -1305,7 +1253,6 @@ editor 3:items/jewel/jewels
 Object
 title of very small size
 item_quality 100
-item_condition 100
 face jewel_purple.101
 material_real 139
 value 4000
@@ -1320,7 +1267,6 @@ def_arch jewel_generic
 editor 3:items/jewel/jewels
 Object
 item_quality 100
-item_condition 100
 title of great value
 face jewel_purple.101
 material_real 139
@@ -1338,7 +1284,6 @@ Object
 title of exceptional beauty
 face jewel_purple.101
 item_quality 100
-item_condition 100
 material_real 139
 value 175000
 type 116
@@ -1352,7 +1297,6 @@ def_arch jewel_generic
 editor 3:items/jewel/jewels
 Object
 item_quality 100
-item_condition 100
 title of flawless beauty
 face jewel_purple.101
 material_real 139
@@ -2108,7 +2052,6 @@ item_level_art 22
 material 256
 is_named 1
 item_quality 100
-item_condition 100
 material_real 0
 face ring_silver_black.101
 inv_face ring_green_inv.101
@@ -2132,7 +2075,6 @@ is_magical 1
 title of Ice
 item_level_art 12
 item_quality 100
-item_condition 100
 material 256
 material_real 0
 is_named 1
@@ -2161,7 +2103,6 @@ editor 1:items/talisman/rings
 Object
 title of Fire
 item_quality 100
-item_condition 100
 material 256
 item_level_art 12
 is_named 1
@@ -2196,7 +2137,6 @@ title of Storm
 material 256
 item_level_art 12
 item_quality 100
-item_condition 100
 material_real 0
 is_named 1
 face ring_silver_blue.101
@@ -2229,7 +2169,6 @@ title of Greater Storm
 material 256
 item_level_art 35
 item_quality 100
-item_condition 100
 is_named 1
 material_real 0
 face ring_silver_blue.101
@@ -2266,7 +2205,6 @@ face ring_gold_white.101
 item_level_art 18
 is_named 1
 item_quality 100
-item_condition 100
 material 256
 material_real 0
 type 70
@@ -2288,7 +2226,6 @@ title of the Ghost
 face ring_gold_white.101
 item_level_art 7
 item_quality 90
-item_condition 90
 is_named 1
 material 256
 material_real 0
