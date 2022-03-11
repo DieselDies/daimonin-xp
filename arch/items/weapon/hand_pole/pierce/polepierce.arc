@@ -11,7 +11,7 @@ subtype 10
 face bill_guisarme.101
 material 18
 material_real 65
-dam 165
+dam 145
 wc 22
 ac 7
 weight 4500
@@ -31,7 +31,7 @@ subtype 10
 face guisarme.101
 material 18
 material_real 65
-dam 175
+dam 155
 wc 22
 ac 7
 weight 4500
@@ -51,7 +51,7 @@ subtype 10
 face partisan.101
 material 18
 material_real 65
-dam 170
+dam 150
 wc 23
 ac 8
 weight 4500
@@ -71,7 +71,7 @@ subtype 10
 face pike.101
 material 18
 material_real 65
-dam 155
+dam 135
 wc 20
 ac 6
 weight 4500
@@ -91,7 +91,7 @@ subtype 10
 face ranseur.101
 material 18
 material_real 65
-dam 160
+dam 140
 wc 22
 ac 6
 weight 4500

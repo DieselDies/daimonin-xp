@@ -11,7 +11,7 @@ subtype 9
 face fauchard.101
 material 18
 material_real 65
-dam 160
+dam 140
 wc 23
 ac 9
 weight 4500
@@ -31,7 +31,7 @@ last_heal 35
 face glaive.101
 material 18
 material_real 65
-dam 175
+dam 155
 wc 22
 ac 7
 weight 4500
@@ -51,7 +51,7 @@ subtype 9
 face naginata.101
 material 18
 material_real 65
-dam 175
+dam 155
 wc 23
 ac 5
 weight 4500
@@ -71,7 +71,7 @@ subtype 9
 face zuidao.101
 material 18
 material_real 65
-dam 170
+dam 150
 wc 22
 ac 8
 weight 4900
@@ -91,7 +91,7 @@ subtype 9
 face zuipudao.101
 material 18
 material_real 65
-dam 170
+dam 150
 wc 22
 ac 8
 weight 4500

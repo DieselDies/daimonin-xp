@@ -7,7 +7,7 @@ attack_impact 100
 item_level 17
 item_skill 4
 last_heal 35
-dam 165
+dam 145
 wc 23
 ac 9
 type 15
@@ -24,7 +24,7 @@ name lucern hammer
 face lucern_hammer.101
 weapon_speed 5.6
 attack_impact 100
-dam 180
+dam 160
 item_level 17
 item_skill 4
 last_heal 35

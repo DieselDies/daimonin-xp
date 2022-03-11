@@ -7,7 +7,7 @@ item_skill 4
 attack_cleave 100
 weapon_speed 5.75
 last_heal 35
-dam 165
+dam 145
 wc 22
 ac 9
 type 15
@@ -27,7 +27,7 @@ item_skill 4
 attack_cleave 100
 weapon_speed 5.45
 last_heal 35
-dam 180
+dam 160
 wc 21
 ac 9
 type 15
@@ -47,7 +47,7 @@ weapon_speed 5.6
 last_heal 35
 item_level 17
 item_skill 4
-dam 175
+dam 155
 wc 22
 ac 8
 type 15
@@ -65,7 +65,7 @@ face spetum.101
 attack_cleave 100
 weapon_speed 5.65
 last_heal 35
-dam 170
+dam 150
 item_level 17
 item_skill 4
 wc 22
@@ -87,7 +87,7 @@ item_skill 4
 attack_cleave 100
 weapon_speed 5.25
 last_heal 35
-dam 160
+dam 140
 wc 23
 ac 7
 type 15
@@ -107,7 +107,7 @@ item_level 17
 item_skill 4
 weapon_speed 5.8
 last_heal 35
-dam 190
+dam 170
 wc 22
 ac 7
 type 15
