@@ -463,6 +463,16 @@ char *examine(object_t *op, object_t *tmp, int flag)
 
     switch (tmp->type)
     {
+        case ANVIL:
+            if (tmp->stats.food == -1)
+            {
+                sprintf(buf, "It is a very sturdy anvil.\n");
+            }
+            else
+            {
+                sprintf(buf, "It looks like it can handle about %d more uses.\n", tmp->stats.food);
+            }
+            break;
         case SPELLBOOK:
           if (QUERY_FLAG(tmp, FLAG_IDENTIFIED) && tmp->stats.sp >= 0 && tmp->stats.sp <= NROFREALSPELLS)
           {

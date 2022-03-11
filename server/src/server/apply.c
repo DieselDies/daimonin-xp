@@ -2676,7 +2676,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
         remove_ob(anv);
     }
 
-    if (item->item_condition == item->item_quality)
+    if (item->item_condition == 100)
     {
         amount = "fully";
     }
