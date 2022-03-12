@@ -1683,7 +1683,7 @@ int set_ring_bonus(object_t *op, int bonus, int level)
           {
               SET_FLAG(op, FLAG_REFL_CASTABLE);
           if(bonus < 0) {
-            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = op->item_quality;
+            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
         }
           }
           else
@@ -1704,7 +1704,7 @@ int set_ring_bonus(object_t *op, int bonus, int level)
           {
               SET_FLAG(op, FLAG_REFL_MISSILE);
           if(bonus < 0) {
-            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = op->item_quality;
+            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
         }
           }
           else
@@ -2361,14 +2361,14 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             else /* exluded material table! */
             {
                 op->item_quality = m_range;
-                op->item_condition = op->item_quality;
+                op->item_condition = 100;
                 return;
             }
         }
         else /* we have material_real == 0 but we modify at last the quality! */
         {
             op->item_quality = m_range;
-            op->item_condition = op->item_quality;
+            op->item_condition = 100;
             return;
         }
     }
@@ -2386,7 +2386,7 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             op->item_quality = 100;
     }
 
-    op->item_condition = op->item_quality;
+    op->item_condition = 100;
 }
 
 /*
