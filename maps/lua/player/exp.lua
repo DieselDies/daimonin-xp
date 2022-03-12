@@ -72,12 +72,14 @@ elseif sexp < 0 then
     player:Write("You lose "..message.."in "..skill:GetName().."!", game.NDI_COLR_PURPLE)
 end
 
-if mlev > 0 then
-    player:Write("Your main level increases to ~"..tostring(player.level).."~!", game.NDI_COLR_ORANGE + game.NDI_FLAG_VIM)
-    player:AddSparkly("level_up", 2.5)
-    player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
-elseif mlev < 0 then
-    player:Write("Your main level decreases to ~"..tostring(player.level).."~!", game.NDI_COLR_PURPLE)
+if slev ~= 0 then
+    if mlev > 0 then
+        player:Write("Your main level increases to ~"..tostring(player.level + dlev).."~!", game.NDI_COLR_ORANGE + game.NDI_FLAG_VIM)
+        player:AddSparkly("level_up", 2.5)
+        player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
+    elseif mlev < 0 then
+        player:Write("Your main level decreases to ~"..tostring(player.level + dlev).."~!", game.NDI_COLR_PURPLE)
+    end
 end
 
 if mlev <= 0 then
@@ -94,4 +96,6 @@ end
 ---------------------------------------
 -- Announce on the PA channel.
 ---------------------------------------
-player:ChannelMsg("PA", "levelled up!", game.CHANNEL_MODE_EMOTE)
+if slev ~= 0 then
+    player:ChannelMsg("PA", "levelled up to level " .. mlev + dlev .. "!", game.CHANNEL_MODE_EMOTE)
+end
