@@ -531,7 +531,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
     if (glev > 0)
     {
-        if (skillgroup->magic == SKILLGROUP_MAGIC)
+        if (skillgroup->subtype == SKILLGROUP_MAGIC)
         {
             sint16 maxsp = pl->ob->arch->clone.stats.maxsp;
 
@@ -550,7 +550,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
             hind = 1;
         }
-        else if (skillgroup->magic == SKILLGROUP_WISDOM)
+        else if (skillgroup->subtype == SKILLGROUP_WISDOM)
         {
             sint16 maxgrace = pl->ob->arch->clone.stats.maxgrace;
 
