@@ -164,7 +164,7 @@ static int Map_toString(lua_State *L)
 /* Tests if a Map object is valid */
 static int Map_isValid(lua_object *obj)
 {
-    return (obj->tag == obj->data.map->tag);
+    return (obj->tag == obj->data.map->tag) && obj->data.map->spaces;
 }
 
 /* Declare the map class */

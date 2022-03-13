@@ -989,6 +989,10 @@ static int Game_GetSkillNr(lua_State *L)
 /*          (Useful for datastore and coroutine usage).                      */
 /*          This is the only lua function that doesn't generate an error if  */
 /*          given an invalid object.                                         */
+/* Note   : For maps, IsValid() checks that the map has spaces on it. If not,*/
+/*          there's nothing you can really do with scripts that won't crash  */
+/*          the server. game:ReadyMap(path, game.MAP_CHECK) can tell you if  */
+/*          the map is valid and COULD be loaded.                            */
 /*****************************************************************************/
 static int Game_IsValid(lua_State *L)
 {
