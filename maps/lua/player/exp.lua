@@ -9,6 +9,8 @@ local player = event.me -- the player whose exp changed
 local skill = event.activator -- the skill affected
 local skillgroup = event.other -- the skillgroup affected
 
+local ds = DataStore("110_list")
+
 -------------------
 -- There are 8 possibly relevant integers which the script knows about. This is
 -- too many to be passed as event.parameterNm so instead we pass them as a
@@ -72,8 +74,26 @@ elseif sexp < 0 then
     player:Write("You lose "..message.."in "..skill:GetName().."!", game.NDI_COLR_PURPLE)
 end
 
+local maxlevel_rank = 0
+
 if slev ~= 0 then
     if mlev > 0 then
+
+        -- Keep track of who makes it to 110
+        if player.level + dlev == 110 and not ds:Get(player.name) then
+            ds:Set(player.name, true)
+            local standings = ds:Get("standings")
+
+            if standings == nil then
+                standings = {}
+            end
+
+            table.insert(standings, player.name)
+            maxlevel_rank = table.getn(standings)
+            ds:Set("standings", standings)
+            DataStore.Save("110_list")
+        end
+
         player:Write("Your main level increases to ~"..tostring(player.level + dlev).."~!", game.NDI_COLR_ORANGE + game.NDI_FLAG_VIM)
         player:AddSparkly("level_up", 2.5)
         player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
@@ -98,4 +118,8 @@ end
 ---------------------------------------
 if slev ~= 0 then
     player:ChannelMsg("PA", "levelled up to level " .. player.level + dlev .. "!", game.CHANNEL_MODE_EMOTE)
+
+    if maxlevel_rank > 0 then
+        player:ChannelMsg("PA", "is the |#" .. maxlevel_rank .. "| player to reach max level!", game.CHANNEL_MODE_EMOTE)
+    end
 end
