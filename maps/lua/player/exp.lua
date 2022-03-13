@@ -97,5 +97,5 @@ end
 -- Announce on the PA channel.
 ---------------------------------------
 if slev ~= 0 then
-    player:ChannelMsg("PA", "levelled up to level " .. mlev + dlev .. "!", game.CHANNEL_MODE_EMOTE)
+    player:ChannelMsg("PA", "levelled up to level " .. player.level + dlev .. "!", game.CHANNEL_MODE_EMOTE)
 end
