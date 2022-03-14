@@ -708,7 +708,7 @@ uint8 blt_inv_item_centered(item *tmp, int x, int y)
 
          if (tmp->item_con < 100)
         {
-            itemdmg_percent = tmp->item_con / 100;
+            itemdmg_percent = tmp->item_con;
             if (itemdmg_percent >= options.itemdmg_limit_orange)
                 SDL_FillRect(ScreenSurface,&box,SDL_MapRGB(ScreenSurface->format,255,255,0));
             else if (itemdmg_percent >= options.itemdmg_limit_red)

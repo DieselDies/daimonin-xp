@@ -24,8 +24,8 @@ Extended exp display: 4
 # Inventory
 Overload warning: 85
 Show item qua/con: 1
-Item damage percent 1: 90
-Item damage percent 2: 80
+Item damage percent 1: 80
+Item damage percent 2: 50
 Playerdoll: 0
 
 # Map
