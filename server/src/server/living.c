@@ -2357,7 +2357,7 @@ void fix_monster(object_t *op)
     }
 
     /* pre adjust */
-    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10;
+    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10 - 7;
     if(op->stats.maxhp <= 0)
         op->stats.maxhp = 1;
     op->stats.maxsp = base->stats.maxsp * (op->level + 1);
@@ -2470,7 +2470,7 @@ void fix_monster(object_t *op)
     }
 
     /* post adjust */
-    op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level);
+    op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
 
     /* Set up AI in op->custom_attrset */
     if (!MOB_DATA(op))
