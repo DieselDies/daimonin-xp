@@ -1,45 +1,56 @@
--- jahrlen.lua
+-------------------------------------------------------------------------------
+-- jahrlen.lua | Event
+-- TALK on NPC at /planes/human_plane/castle/castle_040a 3 7
+--
+-- Jahrlen is a Chronomancer currently working with the Mercenary Guild in
+-- Guild Hall.
+--
+-- QUESTS
+--
+-- 1. "Rat King of the Water Well"
+-- Scenario: Jahrlen informs the player that the local water well is infested
+--           with rats, making the water unsafe to drink. In exchange for 
+--           killing the rat king, he will teach the player Probe.
+-- Type    : KILLITEM
+-- Level   : -
+-- Required: -
+-- Steps   : 1
+-- Repeats : 0
+-- Goal    : Kill the rat king and bring its tail to Jahrlen
+-- Reward  : Wizardry Spells skill and Probe spell
+-- Hidden  : No
+--
+-- 1. "Rusty Rod Retrieval"
+-- Scenario: Jahrlen's old rod was stolen by a hobgoblin, and he would like the
+--           player to retrieve it.
+-- Type    : ITEM
+-- Level   : -
+-- Required: -
+-- Steps   : 1
+-- Repeats : 0
+-- Goal    : Bring the rusty rod to Jahrlen
+-- Reward  : Magic Bullet spell
+-- Hidden  : No
+-------------------------------------------------------------------------------
+require("module/npc")
+local mnpc = ScriptContext:GetModule("npc")
+local player = ScriptContext:GetObject("player")
+local npc = ScriptContext:GetObject("npc")
+local ib = ScriptContext:GetUtility("ib")
+local qb = ScriptContext:GetUtility("qb")
 
--- Jahrlen offers quests to Wizard guild members and guildless players only:
--- 1. (Currently merged with second quest due to lack of time) Reward: wizardry skill
--- 2. Kill Rat King. Location: Rat infested well. Lvl: 2-3. Reward: probe spell.
--- 3. Retrieve Rusty Rod. Location: Beneath Guild Hall. Lvl: 4-5. Reward: Magic Bullet
+mnpc.locality = {"Guild Hall"}
 
-require("topic_list")
-require("quest_builder")
-require("interface_builder")
-if not module_guildsLOADED then
-    require("module/guilds")
-end
+local qname1 = "Rat King of the Water Well"
+local qname2 = "Rusty Rod Retrieval"
 
-local pl        = event.activator
-local me        = event.me
-local qb        = QuestBuilder()
-local ib        = InterfaceBuilder()
+qb:AddQuest(qname1, game.QUEST_KILLITEM)
+qb:AddQuest(qname2, game.QUEST_ITEM)
+qb:Build(player)
 
-local function questGoal(questnr)
-    if questnr == 1 then
-        qb:AddQuestTarget(questnr, 0, 1, "rat_d", "Rat King"):
-                AddQuestItem(1, "quest_object", "tail_rat.101", "Rat King's tail")
-    elseif questnr == 2 then
-        qb:AddQuestItem(questnr, 1, "quest_object", "rod_light.101", "Rusty Rod")
-    end
-    pl:Sound(0, 0, 2, 0)
-    pl:Write("You take the quest '"..qb:GetName(questnr).."'.", game.COLOR_NAVY)
-end
+local qstat1 = qb:GetStatus(qb:GetQuestNr(qname1))
+local qstat2 = qb:GetStatus(qb:GetQuestNr(qname2))
 
-qb:AddQuest("Rat King of the Water Well", game.QUEST_KILLITEM, nil, nil, nil,
-            nil, 1, questGoal, nil)
-qb:AddQuest("Rusty Rod Retrieval", game.QUEST_ITEM, nil, nil, nil,
-            nil, 1, questGoal, nil)
-
-local questnr = qb:Build(pl)
-local qstat_1 = qb:GetStatus(1)
-local qstat_2 = qb:GetStatus(2)
-
--- Guild checks
-local guild_tag = "Wizard"
-local guild_stat = module_guildsGetStatus(guild_tag, pl)
 -- 
 -- Helper functions
 --
@@ -47,150 +58,128 @@ local guild_stat = module_guildsGetStatus(guild_tag, pl)
 -- Helper fucntion for spell teaching
 local function teachSpell(spell)
     local skill = game:GetSkillNr("wizardry spells")
-    if pl:FindSkill(skill) == nil then
+    if player:FindSkill(skill) == nil then
         ib:AddMsg("\n\nFirst I will teach you the needed skill: ~wizardry spells~")
-        pl:AcquireSkill(skill, game.LEARN)
+        player:AcquireSkill(skill, game.LEARN)
     end
     local spellno = game:GetSpellNr(spell)
-    if pl:DoKnowSpell(spellno) then
+    if player:DoKnowSpell(spellno) then
         ib:AddMsg("\n\nYou already know the spell '^"..spell.."^'!" )
     else
-        pl:AcquireSpell(spellno, game.LEARN)
-        ib:AddMsg("\n\nYou learn the spell '^"..spell.."^'")
+        player:AcquireSpell(spellno, game.LEARN)
+        ib:AddMsg("\n\n|** Jahrlen teaches you learn the spell '^"..spell.."^'! **|")
     end
-end
-
-local function quest1_body()    
-    ib:SetTitle(qb:GetName(questnr))
-    ib:AddMsg("Yes, we could use some help.\n")
-    ib:AddMsg("\nIn the last few days we have noticed some problems with our main water source.\n")
-    ib:AddMsg("\nIt seems that rats have invaded the caverns under our water well and are making the water unsafe to " ..
-              "drink.\n")
-    ib:AddMsg("\nEnter the well and kill the Rat King!\n")
-    ib:AddMsg("\nBring me his tail as a trophy and then I will teach you the ^Probe^ spell.\n")
-    ib:AddMsg("\nThe well is located between the smithy and the shop, just east of here.")
-    ib:SetDesc("Kill the Rat King and bring me back his tail.", 0, 0, 0, 0)
-end
-
-local function quest2_body()
-    ib:SetTitle(qb:GetName(questnr))
-    ib:AddMsg("I was refurbishing a rusty old rod I found in a pile of rubbish. When it is repaired, and its magic is " ..
-              "restored, it will actually be quite valuable.\n")
-    ib:AddMsg("\nHowever, a nasty little hobgoblin by the name of ^Mahch^ crept in here late one night and stole it.\n")
-    ib:AddMsg("\nTeach him a lesson he won't forget, and I will reward you by teaching you the ^Magic Bullet^ spell.\n")
-    ib:AddMsg("\nThe guards have seen Mahch sneaking around the boxes outside the guild, but they have never been able " ..
-              "to catch him.")
-    ib:SetDesc("Do whatever it takes to get the rusty rod back from Mahch the hobgoblin. Then return the rod to me.",
-               0, 0, 0, 0)
-end
-
--- Generate a simple and generic reminder for an unfinished quest
-local function quest_reminder()
-    ib:SetTitle(qb:GetName(questnr))
-    ib:SetMsg("You haven't done as I asked. Please finish your quest then come back.")
 end
 
 --
 -- Main dialogue topics
 --
 
-function topicGreeting()
-    if guild_stat ~= game.GUILD_IN and module_guildsPlayerGuildless(pl) == false then
-        -- They are not in the guild and they are not guildless.
-            ib:SetHeader("st_001", me)
-            ib:SetMsg("I'm sorry, but I cannot teach members of your guild these spells.\n\n")
-    elseif qstat_1 == game.QSTAT_NO then
-        -- First real welcome text.
-        ib:SetHeader("st_001", me)
-        ib:SetMsg("\n\nHello! I am Jahrlen, war ^Chronomancer^ of Thraal.\n\n")
-        ib:AddMsg("I can teach you the wizardry skill and the ^Probe^ and ^Magic Bullet^ spells.\n\n")
+function mnpc.extend.Greeting()
+    ib:SetMsg("\n\nHello! I am Jahrlen, war ^Chronomancer^ of Thraal.\n\n")
+    ib:AddMsg("I have been sent here to assist the Mercenaries.")
+
+    if qstat1 == game.QSTAT_NO then
+        ib:AddMsg("\n\nI can teach you the wizardry skill and the ^Probe^ and ^Magic Bullet^ spells. ")
         ib:AddMsg("But you will have to do something for me. Are you interested?")
-        ib:AddLink("Please tell me about the quest", "explain quest")
-    elseif qstat_1 == game.QSTAT_ACTIVE then
-        ib:SetHeader("st_001", me)
-        ib:SetMsg("Please come back when you have killed the rat king.")
-    elseif qstat_1 == game.QSTAT_DONE and qstat_2 == game.QSTAT_NO then
-        ib:SetHeader("st_001", me)
-        ib:SetMsg("You have done a good job with the rats. I still have the ^Magic Bullet^ spell to teach you. If you retrieve an item I have lost, I'll teach it to you.")
-        ib:AddLink("Tell me about the quest", "explain quest")
-    elseif qstat_1 == game.QSTAT_DONE and qstat_2 == game.QSTAT_ACTIVE then
-        ib:SetHeader("st_001", me)
-        ib:SetMsg("Please come back when you have my rod.")
-    elseif qstat_1 == game.QSTAT_DONE and qstat_2 == game.QSTAT_DONE then
-        ib:SetHeader("st_001", me)
-        ib:SetMsg("Thank you for getting my rod back. I think that soon it will be as good as new again. Two weeks.\n\n")
-        ib:AddMsg("I have already taught you ^Probe^ and ^Magic Bullet^. I have nothing more for you to do.\n\n")
-        ib:AddMsg("I suggest you now go and talk to Taleus about learning archery. His old teacher Chereth, who is standing over there, might know where he is.\n\n")
-        ib:AddMsg("If you meet Taleus, tell him his ^Chronomancer^ said hello.")
-    else
-        -- We will autmatically reward or remind about the quest in the QuestComplete() function
-        topicQuestComplete()
-        return
-    end
-    
-    ib:SetTitle("Greetings!")
-end
-
--- The player asks about available quests
-function topicQuest()
-    if unfinished_q then
-        quest_reminder()
-    elseif qstat_1 == game.QSTAT_NO then
-        ib:SetHeader("st_003", me)
-        quest1_body()
-        ib:SetAccept("Accept", "accept quest")
-    elseif qstat_1 == game.QSTAT_DONE and qstat_2 == game.QSTAT_NO then
-        ib:SetHeader("st_003", me)
-        quest2_body()
-        ib:SetAccept("Accept", "accept quest")
-    else
-        topicGreeting()
-        return
+        ib:AddLink("Please tell me about the quest", "quest")
+    elseif qstat1 == game.QSTAT_ACTIVE or qstat1 == game.QSTAT_SOLVED then
+        ib:AddMsg("\n\nHow have you progressed on your quest?")
+        ib:AddLink("The Rat King is no longer", "quest complete")
+        ib:AddLink("I haven't done it yet", "quest incomplete")
     end
 end
 
--- The player wants to accept a quest. Activate the next accessible one.
--- TODO: make sure player can't have two quests active at the same time.
-function topicAccept()
-    if qstat_1 == game.QSTAT_NO then
-        ib:SetHeader("st_003", me)
-        quest1_body()
-        qb:RegisterQuest(questnr, me, ib)
-    elseif qstat_1 == game.QSTAT_DONE and qstat_2 == game.QSTAT_NO then
-        ib:SetHeader("st_003", me)
-        quest2_body()
-        qb:RegisterQuest(questnr, me, ib)
-    else
-        topicGreeting()
-        return
+function mnpc.quest.Offer(qnr)
+    if qnr ~= 0 then
+        local qname = qb:GetName(qnr)
+        ib:SetTitle(qname)
+
+        if qname == "Rat King of the Water Well" then
+            if qstat1 == game.QSTAT_NO then
+                ib:SetMsg("Yes, we could use some help.\n")
+            end
+
+            ib:AddMsg("\nIn the last few days we have noticed some problems with our main water source.\n")
+            ib:AddMsg("\nIt seems that rats have invaded the caverns under our water well and are making the water unsafe to " ..
+                    "drink.\n")
+            ib:AddMsg("\nEnter the well and kill the Rat King!\n")
+            ib:AddMsg("\nBring me his tail as a trophy and then I will teach you the ^Probe^ spell.\n")
+            ib:AddMsg("\nThe well is located between the Guild and the shop, just east of here.")
+
+            if qstat1 ~= game.QSTAT_NO then
+                ib:AddMsg("\n\nHow have you progressed on your quest?")
+                ib:AddLink("The Rat King is no longer", "quest complete")
+                ib:AddLink("I haven't done it yet", "quest incomplete")
+            end
+
+                return true
+        elseif qname == "Rusty Rod Retrieval" then
+            ib:SetMsg("I was refurbishing a rusty old rod I found in a pile of rubbish. When it is repaired, and its magic is " ..
+            "restored, it will actually be quite valuable.\n")
+            ib:AddMsg("\nHowever, a nasty little hobgoblin by the name of ^Mahch^ crept in here late one night and stole it.\n")
+            ib:AddMsg("\nTeach him a lesson he won't forget, and I will reward you by teaching you the ^Magic Bullet^ spell.\n")
+            ib:AddMsg("\nThe guards have seen Mahch sneaking around the boxes outside the guild, but they have never been able " ..
+                        "to catch him.")
+
+            if qstat2 ~= game.QSTAT_NO then
+                ib:AddMsg("\n\nHow have you progressed on your quest?")
+                ib:AddLink("I've brought you the rod", "quest complete")
+                ib:AddLink("I haven't done it yet", "quest incomplete")
+            end
+
+            return true
+        end
     end
 end
 
--- The player claims to have completed a quest. Double check and
--- possibly give out rewards
-function topicQuestComplete()
-    if unfinished_q then
-        quest_reminder()
-    elseif qstat_1 == game.QSTAT_SOLVED then
-        ib:SetHeader("st_003", me)
+function mnpc.quest.Accept(qnr)
+    local qname = qb:GetName(qnr)
+
+    if qname == qname1 then
+        ib:SetDesc("The rats in Guild Hall are making the water unsafe to drink. Jahrlen wants you to solve the problem.")
+        ib:AddDesc("\n\nKill the Rat King and bring his tail to Jahrlen.")
+
+        qb:RegisterQuest(1, npc, ib)
+        local target = qb:AddQuestTarget(1, 0, 1, "rat_d", "Rat King")
+        target:AddQuestItem(1, "quest_object", "tail_rat.101", "Rat King's tail")
+        return true
+    elseif qname == qname2 then
+        qb:RegisterQuest(2, npc, ib)
+        ib:SetDesc("Mahch the Hobgoblin has stolen Jahrlen's rusty rod. Retrieve the rod from Mahch and return it to Jahrlen.")
+        qb:AddQuestItem(2, 1, "quest_object", "rod_light.101", "Rusty Rod")
+        return true
+    end
+end
+
+function mnpc.quest.Complete(qnr)
+    local qname = qb:GetName(qnr)
+    if qname == qname1 then
         ib:SetTitle("Quest Complete")
         ib:SetMsg("Very well done. Hopefully we won't have any more rat trouble for some time.\n\n")
-        --ib:AddMsg("I'll now teach you the ~Wizardry Spells~ skill and the ^Probe^ spell")
-        teachSpell("probe") 
-        ib:SetButton("Back", "hello")
-        qb:Finish(questnr)
-        pl:Sound(0, 0, 2, 0)
-    elseif qstat_2 == game.QSTAT_SOLVED then
-        ib:SetHeader("st_003", me)
-        ib:SetTitle("Quest Complete")
-        ib:SetMsg("Great! It seems Mahch had made himself a pretty good nest down there. I'm glad you made it back okay.")
-        ib:SetButton("Back", "hello")
+
+        teachSpell("probe")
+
+        ib:AddMsg("\n\n\n\n`Hint -- Using spells`")
+        ib:AddMsg("\n\n|To use a spell, click the ~Spells~ button in the top-right of the game.\n")
+        ib:AddMsg("Find the spell you want - ~Probe~ is in the ~Spirit~ tab. Click the spell and press ~F1~ through ~F8~ " ..
+                    "to add it to your hotkeys.")
+        ib:AddMsg("\n\nClose the menu and press the ~F-key~ you assigned it to. Then, press ~Ctrl~ " ..
+                    "and use your ~Movement keys~ or ~Mouse~ to fire in a direction.")
+
+        qb:Finish(1)
+    elseif qname == qname2 then
+        ib:SetMsg("Great! It seems Mahch had made himself a pretty good nest down there. I'm glad you made it back okay.\n\n")
+
         teachSpell("magic bullet")
-        qb:Finish(questnr)
-        pl:Sound(0, 0, 2, 0)
-    else
-        topicGreeting()
-        return
+
+        ib:AddMsg("\n\n\n\n`Hint -- Using spells (reminder)`")
+        ib:AddMsg("\n\n|To use a spell, click the ~Spells~ button in the top-right of the game.\n")
+        ib:AddMsg("Find the spell you want - ~Probe~ is in the ~Spirit~ tab. Click the spell and press ~F1~ through ~F8~ " ..
+                    "to add it to your hotkeys.")
+        ib:AddMsg("\n\nClose the menu and press the ~F-key~ you assigned it to. Then, press ~Ctrl~ " ..
+                    "and use your ~Movement keys~ or ~Mouse~ to fire in a direction.")
+        qb:Finish(2)
     end
 end
 
@@ -201,7 +190,7 @@ end
 local function topChrono()
     ib:SetHeader("st_002", me)
     ib:SetTitle("Chronomancer")
-    ib:SetMsg("\n\nYes, I am a master of the chronomancers of Thraal.\n\n")
+    ib:SetMsg("\n\nYes, I am a master of the Chronomancers of Thraal.\n\n")
     ib:AddMsg("We are one of the more powerful wizard guilds. ")
     ib:AddMsg("Perhaps when you are higher in level and stronger...\n\n")
     ib:AddMsg("Hmm... If you ever meet ^Rangaron^ in your travels, tell him that Jahrlen has sent you.\n\n")
@@ -253,19 +242,11 @@ local function topMahch()
 end
 
 tl = TopicList()
-tl:AddGreeting(nil, topicGreeting)
-tl:SetDefault(topicGreeting)
 
-if guild_stat == game.GUILD_IN or module_guildsPlayerGuildless(pl) == true then
-    tl:AddTopics({"quest", "explain%s+quest"}, topicQuest)
-    tl:AddTopics({"accept", "accept%s+quest"}, topicAccept)
-    tl:AddTopics({"complete", "quest%s+complete"}, topicQuestComplete)
-
-    tl:AddTopics("chronomancer", topChrono)
-    tl:AddTopics("rangaron", topRangaron)
-    tl:AddTopics("probe", topProbe)
-    tl:AddTopics("magic%s+bullet", topMagicBullet)
-    tl:AddTopics("mahch", topMahch)
-end
+tl:AddTopics("chronomancer", topChrono)
+tl:AddTopics("rangaron", topRangaron)
+tl:AddTopics("probe", topProbe)
+tl:AddTopics("magic bullet", topMagicBullet)
+tl:AddTopics("mahch", topMahch)
 
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))

@@ -251,7 +251,6 @@ function mnpc.background.Topic(subject)
                   "desperately to survive. In recent years, however, we've turned " ..
                   "our focus to taking back our homes and destroying Moroch.")
         
-        -- TODO: Whenever races are reorganized more sensibly, ogres probably won't be "giants"
         if player.race ~= "giant" then
             ib:AddMsg("\n\nWe've managed to get help from other races, even a handful " ..
                       "of ogres. I'm not quite sure I fully trust them yet, though.")
