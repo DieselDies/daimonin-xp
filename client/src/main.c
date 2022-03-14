@@ -344,6 +344,12 @@ static void InitPhysFS(const char *argv0);
 static void ShowIntro(char *text, int progress);
 static void DeletePlayerLists(void);
 
+FILE *__cdecl __iob_func(void)
+{
+    FILE _iob[] = { *stdin, *stdout, *stderr };
+    return _iob;
+}
+
 static void DeletePlayerLists(void)
 {
     int i, ii;
@@ -437,7 +443,7 @@ void init_game_data(void)
 #ifdef DAI_DEVELOPMENT
     ShowLocalServer = 1;
 #else
-    ShowLocalServer = 0;
+    ShowLocalServer = 1;
 #endif
     SoundStatus = 1;
     MapStatusX = MAP_MAX_SIZE;
@@ -751,18 +757,17 @@ uint8 game_status_chain(void)
             {
                 textwin_showstring(COLOR_GREEN, "metaserver failed! using default list.");
             }
-
+            add_metaserver_data("Sphere Test", "40.121.214.172",
+                DEFAULT_SERVER_PORT, -1, "UNKNOWN",
+                "This server is where most people play the game.");
             if(!meta_ret)
             {
-                add_metaserver_data("Main", "188.40.40.149",
+                add_metaserver_data("Sphere Test", "40.121.214.172",
                                     DEFAULT_SERVER_PORT, -1, "UNKNOWN",
-                                    "Best for simply playing the game");
-                add_metaserver_data("Test", "62.75.168.180",
+                                    "This server is where most people play the game.");
+                add_metaserver_data("Legacy Sphere", "188.40.40.149",
                                     DEFAULT_SERVER_PORT, -1, "UNKNOWN",
-                                    "Best for testing new content (maps), both official and unofficial");
-                add_metaserver_data("Dev", "62.75.248.130",
-                                    DEFAULT_SERVER_PORT, -1, "UNKNOWN",
-                                    "Best for testing new code (features)");
+                                    "This server has slightly older features, but characters from as far back as 2010 are still here.");
             }
         }
 
@@ -796,21 +801,14 @@ uint8 game_status_chain(void)
                     break;
 
                 case 1: /* Main */
-                    strcpy(ServerName,"188.40.40.149");
+                    strcpy(ServerName,"40.121.214.172");
                     ServerPort = argServerPort;
                     GameStatus = GAME_STATUS_STARTCONNECT;
 
                     break;
 
-                case 2: /* Test */
-                    strcpy(ServerName,"62.75.168.180");
-                    ServerPort = argServerPort;
-                    GameStatus = GAME_STATUS_STARTCONNECT;
-
-                    break;
-
-                case 3: /* Dev */
-                    strcpy(ServerName,"62.75.248.130");
+                case 2: /* Legacy */
+                    strcpy(ServerName,"144.76.98.166");
                     ServerPort = argServerPort;
                     GameStatus = GAME_STATUS_STARTCONNECT;
 
@@ -1957,18 +1955,6 @@ int main(int argc, char *argv[])
         /* we count always last frame*/
         FrameCount++;
         LastTick = SDL_GetTicks();
-
-        /* Seems a fairly hideous way of doing this but this mimics the show_help_screen_new -- Smacky 20070201 */
-        if (GameStatus == GAME_STATUS_PLAY && newplayer == 1)
-        {
-            newplayer = 0;
-            textwin_showstring(COLOR_DEFAULT,
-                               "|Welcome to Daimonin, %s -- WHAT NOW?|\n"\
-                               "As this is your first time playing, you may be asking this question.\n"\
-                               "The character nearby is called ~Fanrir~. His job is to help new players get started in the game. You should talk to him. Do this by pressing the ~T key.\n"\
-                               "He will tell you how to do a lot of things and give you a lot of things to do, so pay attention to him and good luck! :)",
-                               cpl.name);
-        }
 
         if((GameStatus  >= GAME_STATUS_WAITFORPLAY) && options.sleepcounter )
         {
