@@ -2,7 +2,7 @@ arch map
 name Crew's Berthing
 msg
 Created:  2022-03-13 _person_
-Modified: 2022-03-13 _person_
+Modified: 2022-03-14 _person_
 endmsg
 width 24
 height 24
@@ -2107,6 +2107,7 @@ direction 4
 x 16
 y 7
 arch pants
+identified 1
 arch event_obj
 subtype 5
 race ship_equip.lua
@@ -2116,8 +2117,10 @@ arch coppercoin
 nrof 80
 end
 arch torch
+identified 1
 end
 arch shirt
+identified 1
 arch event_obj
 subtype 5
 race ship_equip.lua
