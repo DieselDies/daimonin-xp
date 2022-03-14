@@ -690,7 +690,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_login,
         NULL, op, NULL, NULL, NULL, ((pl->state & ST_BORN)) ? 1 : 0, 0);
     pl->state &= ~ST_BORN;
-    (void)enter_map_by_name(op, pl->maplevel, pl->orig_map, pl->map_x, pl->map_y, pl->status);
+    (void)enter_map_by_name(op, NULL, pl->orig_map, pl->map_x, pl->map_y, pl->status);
 
     if (pl->tadoffset == 0)
     {

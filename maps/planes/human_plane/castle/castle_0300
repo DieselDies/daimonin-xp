@@ -1,14 +1,15 @@
 arch map
 name Near Guild Hall
-background_music jungle1.ogg
 msg
-Created:  2004-07-08 Daimonin Map Editor
+Creator: Daimonin Map Editor
+Date:    7/8/2004
+Modified: 2022-03-13 _person_
 endmsg
 width 24
 height 24
 difficulty 1
-outdoor 1
 darkness -1
+outdoor 1
 tile_path_1 castle_0301
 tile_path_2 castle_0400
 tile_path_3 castle_030a
@@ -17,37 +18,46 @@ tile_path_5 castle_0401
 tile_path_6 castle_040a
 tile_path_7 castle_020a
 tile_path_8 castle_0201
+background_music jungle1.ogg
 end
-arch blocked
+arch earth_brown1
 end
 arch grassd_m4
 end
-arch blocked
+arch earth_brown4
 y 1
 end
-arch rock2
+arch rock_big16
+blocksview 0
 y 1
 end
-arch blocked
+arch earth_brown3
 y 2
 end
-arch blocked
+arch earth_brown4
 y 3
 end
-arch blocked
+arch rock_big16
+blocksview 0
+y 3
+end
+arch earth_brown2
 y 4
 end
 arch rock_big3
 y 4
 end
-arch blocked
+arch earth_brown2
 y 5
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+y 5
+end
+arch earth_brown4
 y 6
 end
-arch blocked
+arch earth_brown2
 y 7
 end
 arch rock_big3
@@ -56,13 +66,18 @@ end
 arch earth_brown2
 y 8
 end
+arch cave_deco_f1.101
+material 64
+no_pass 1
+y 8
+end
 arch earth_brown3
 y 9
 end
 arch water_still
 y 10
 end
-arch earth_m14
+arch water_edge_earth5
 y 10
 end
 arch water_still
@@ -74,16 +89,28 @@ end
 arch water_still
 y 13
 end
+arch water_edge_earth1
+y 13
+end
 arch water_still
+y 14
+end
+arch water_edge_earth7
 y 14
 end
 arch water_still
 y 15
 end
-arch water_still
+arch water_edge_earth11
+y 15
+end
+arch water_still_deep
 y 16
 end
-arch water_still
+arch water_edge_earth2
+y 16
+end
+arch water_still_deep
 y 17
 end
 arch water_still
@@ -92,7 +119,7 @@ end
 arch water_still
 y 19
 end
-arch earth_m15
+arch water_edge10
 y 19
 end
 arch grassd_5
@@ -110,21 +137,27 @@ end
 arch grassd_8
 y 23
 end
-arch blocked
+arch earth_brown2
 x 1
 end
-arch rock2
+arch rock_big16
+blocksview 0
 x 1
 end
-arch blocked
+arch earth_brown1
 x 1
 y 1
 end
-arch blocked
+arch earth_brown4
 x 1
 y 2
 end
-arch blocked
+arch rock_big14
+blocksview 0
+x 1
+y 2
+end
+arch earth_brown1
 x 1
 y 3
 end
@@ -132,16 +165,25 @@ arch rock_big3
 x 1
 y 3
 end
-arch blocked
+arch earth_brown4
 x 1
 y 4
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+x 1
+y 4
+end
+arch earth_brown3
 x 1
 y 5
 end
-arch blocked
+arch rock_big14
+blocksview 0
+x 1
+y 5
+end
+arch earth_brown1
 x 1
 y 6
 end
@@ -149,7 +191,11 @@ arch rock_big3
 x 1
 y 6
 end
-arch earth_brown2
+arch earth_brown1
+x 1
+y 7
+end
+arch rock2
 x 1
 y 7
 end
@@ -161,7 +207,7 @@ arch water_still
 x 1
 y 9
 end
-arch earth_m18
+arch water_edge_earth13
 x 1
 y 9
 end
@@ -169,7 +215,7 @@ arch water_still
 x 1
 y 10
 end
-arch earth_m7
+arch water_edge_earth2
 x 1
 y 10
 end
@@ -189,7 +235,7 @@ arch water_still
 x 1
 y 13
 end
-arch earth_m5
+arch water_edge
 x 1
 y 13
 end
@@ -197,7 +243,7 @@ arch water_still
 x 1
 y 14
 end
-arch earth_m13
+arch water_edge4
 x 1
 y 14
 end
@@ -205,7 +251,7 @@ arch water_still
 x 1
 y 15
 end
-arch earth_m8
+arch water_edge3
 x 1
 y 15
 end
@@ -225,7 +271,7 @@ arch water_still
 x 1
 y 19
 end
-arch earth_m11
+arch water_edge6
 x 1
 y 19
 end
@@ -245,14 +291,19 @@ arch grassd_5
 x 1
 y 23
 end
-arch blocked
+arch earth_brown4
 x 2
 end
-arch blocked
+arch earth_brown4
 x 2
 y 1
 end
-arch blocked
+arch rock_big14
+blocksview 0
+x 2
+y 1
+end
+arch earth_brown3
 x 2
 y 2
 end
@@ -260,16 +311,20 @@ arch rock_big3
 x 2
 y 2
 end
-arch blocked
+arch earth_brown4
 x 2
 y 3
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+x 2
+y 3
+end
+arch earth_brown4
 x 2
 y 4
 end
-arch blocked
+arch earth_brown2
 x 2
 y 5
 end
@@ -277,7 +332,11 @@ arch rock_big3
 x 2
 y 5
 end
-arch earth_brown4
+arch earth_brown3
+x 2
+y 6
+end
+arch rock5
 x 2
 y 6
 end
@@ -289,7 +348,7 @@ arch water_still
 x 2
 y 8
 end
-arch earth_m18
+arch water_edge_earth13
 x 2
 y 8
 end
@@ -297,7 +356,7 @@ arch water_still
 x 2
 y 9
 end
-arch earth_m7
+arch water_edge_earth2
 x 2
 y 9
 end
@@ -313,7 +372,7 @@ arch water_still
 x 2
 y 12
 end
-arch earth_m5
+arch water_edge
 x 2
 y 12
 end
@@ -321,7 +380,7 @@ arch water_still
 x 2
 y 13
 end
-arch earth_m20
+arch water_edge15
 x 2
 y 13
 end
@@ -337,7 +396,7 @@ arch water_still
 x 2
 y 15
 end
-arch earth_m19
+arch water_edge14
 x 2
 y 15
 end
@@ -345,7 +404,7 @@ arch water_still
 x 2
 y 16
 end
-arch earth_m8
+arch water_edge3
 x 2
 y 16
 end
@@ -361,7 +420,7 @@ arch water_still
 x 2
 y 19
 end
-arch earth_m15
+arch water_edge10
 x 2
 y 19
 end
@@ -385,10 +444,14 @@ arch plant6
 x 2
 y 23
 end
-arch blocked
+arch earth_brown4
 x 3
 end
-arch blocked
+arch rock_big16
+blocksview 0
+x 3
+end
+arch earth_brown2
 x 3
 y 1
 end
@@ -396,16 +459,25 @@ arch rock_big3
 x 3
 y 1
 end
-arch blocked
+arch earth_brown4
 x 3
 y 2
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+x 3
+y 2
+end
+arch earth_brown1
 x 3
 y 3
 end
-arch blocked
+arch rock_big14
+blocksview 0
+x 3
+y 3
+end
+arch earth_brown1
 x 3
 y 4
 end
@@ -417,7 +489,13 @@ arch earth_brown1
 x 3
 y 5
 end
-arch earth_brown1
+arch cave_deco_f1.101
+material 64
+no_pass 1
+x 3
+y 5
+end
+arch earth_brown4
 x 3
 y 6
 end
@@ -425,7 +503,7 @@ arch water_still
 x 3
 y 7
 end
-arch earth_m18
+arch water_edge_earth13
 x 3
 y 7
 end
@@ -433,7 +511,7 @@ arch water_still
 x 3
 y 8
 end
-arch earth_m7
+arch water_edge_earth2
 x 3
 y 8
 end
@@ -453,7 +531,7 @@ arch water_still
 x 3
 y 12
 end
-arch earth_m11
+arch water_edge10
 x 3
 y 12
 end
@@ -485,7 +563,7 @@ arch water_still
 x 3
 y 16
 end
-arch earth_m10
+arch water_edge5
 x 3
 y 16
 end
@@ -501,7 +579,7 @@ arch water_still
 x 3
 y 19
 end
-arch earth_m6
+arch water_edge1
 x 3
 y 19
 end
@@ -509,7 +587,7 @@ arch water_still
 x 3
 y 20
 end
-arch earth_m17
+arch water_edge12
 x 3
 y 20
 end
@@ -529,22 +607,26 @@ arch grassd_3
 x 3
 y 23
 end
-arch blocked
+arch earth_brown1
 x 4
 end
 arch rock_big3
 x 4
 end
-arch blocked
+arch earth_brown4
 x 4
 y 1
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+x 4
+y 1
+end
+arch earth_brown1
 x 4
 y 2
 end
-arch blocked
+arch earth_brown1
 x 4
 y 3
 end
@@ -552,7 +634,13 @@ arch rock_big3
 x 4
 y 3
 end
-arch earth_brown1
+arch earth_brown2
+x 4
+y 4
+end
+arch cave_deco_f3.101
+material 64
+no_pass 1
 x 4
 y 4
 end
@@ -564,7 +652,7 @@ arch water_still
 x 4
 y 6
 end
-arch earth_m18
+arch water_edge_earth13
 x 4
 y 6
 end
@@ -572,7 +660,7 @@ arch water_still
 x 4
 y 7
 end
-arch earth_m7
+arch water_edge_earth2
 x 4
 y 7
 end
@@ -588,10 +676,6 @@ arch water_still_deep
 x 4
 y 10
 end
-arch water_still_fmask.102
-x 4
-y 10
-end
 arch water_still
 x 4
 y 11
@@ -600,7 +684,7 @@ arch water_still
 x 4
 y 12
 end
-arch earth_m6
+arch water_edge1
 x 4
 y 12
 end
@@ -608,7 +692,7 @@ arch water_still
 x 4
 y 13
 end
-arch earth_m17
+arch water_edge12
 x 4
 y 13
 end
@@ -632,7 +716,7 @@ arch water_still
 x 4
 y 16
 end
-arch earth_m14
+arch water_edge9
 x 4
 y 16
 end
@@ -652,11 +736,7 @@ arch water_still
 x 4
 y 20
 end
-arch earth_m6
-x 4
-y 20
-end
-arch water_plant2
+arch water_edge1
 x 4
 y 20
 end
@@ -664,7 +744,7 @@ arch water_still
 x 4
 y 21
 end
-arch earth_m17
+arch water_edge12
 x 4
 y 21
 end
@@ -680,1706 +760,1248 @@ arch plant_flower7
 x 4
 y 23
 end
-arch blocked
+arch earth_brown1
 x 5
 end
-arch floor_dark1a
-no_pass 1
+arch rock_big14
+blocksview 0
+x 5
+end
+arch earth_brown3
 x 5
 y 1
 end
-arch blocked
+arch rock_big14
+blocksview 0
 x 5
-y 2
-end
-arch rock_big3
-x 5
-y 2
-end
-arch earth_brown2
-x 5
-y 3
-end
-arch earth_brown2
-x 5
-y 4
-end
-arch water_still
-x 5
-y 5
-end
-arch earth_m18
-x 5
-y 5
-end
-arch water_still
-x 5
-y 6
-end
-arch earth_m7
-x 5
-y 6
-end
-arch water_still
-x 5
-y 7
-end
-arch water_still
-x 5
-y 8
-end
-arch water_still_deep
-x 5
-y 9
-end
-arch water_still_fmask.104
-x 5
-y 9
-end
-arch water_still_deep
-x 5
-y 10
-end
-arch water_still_fmask.107
-x 5
-y 10
-end
-arch water_still_deep
-x 5
-y 11
-end
-arch water_still_fmask.108
-x 5
-y 11
-end
-arch water_still
-x 5
-y 12
-end
-arch water_still
-x 5
-y 13
-end
-arch earth_m11
-x 5
-y 13
-end
-arch grassd_6
-x 5
-y 14
-end
-arch plant_flower2
-x 5
-y 14
-end
-arch water_still
-x 5
-y 15
-end
-arch earth_m18
-x 5
-y 15
-end
-arch water_still
-x 5
-y 16
-end
-arch earth_m7
-x 5
-y 16
-end
-arch water_still
-x 5
-y 17
-end
-arch water_still_deep
-x 5
-y 18
-end
-arch water_still_fmask.104
-x 5
-y 18
-end
-arch water_still
-x 5
-y 19
-end
-arch water_still
-x 5
-y 20
-end
-arch water_still
-x 5
-y 21
-end
-arch earth_m6
-x 5
-y 21
-end
-arch water_still
-x 5
-y 22
-end
-arch earth_m17
-x 5
-y 22
-end
-arch grassd_6
-x 5
-y 23
-end
-arch floor_dark1a
-no_pass 1
-x 6
-end
-arch blocked
-x 6
-y 1
-end
-arch rock_big3
-x 6
 y 1
 end
 arch earth_brown3
-x 6
+x 5
 y 2
-end
-arch earth_brown2
-x 6
-y 3
-end
-arch water_still
-x 6
-y 4
-end
-arch earth_m18
-x 6
-y 4
-end
-arch water_still
-x 6
-y 5
-end
-arch earth_m7
-x 6
-y 5
-end
-arch water_still
-x 6
-y 6
-end
-arch water_still
-x 6
-y 7
-end
-arch water_still_deep
-x 6
-y 8
-end
-arch water_still_fmask.104
-x 6
-y 8
-end
-arch water_still
-x 6
-y 9
-end
-arch water_plant3
-x 6
-y 9
-end
-arch water_still
-x 6
-y 10
-end
-arch water_still
-x 6
-y 11
-end
-arch water_still
-x 6
-y 12
-end
-arch water_still
-x 6
-y 13
-end
-arch earth_m6
-x 6
-y 13
-end
-arch water_still
-x 6
-y 14
-end
-arch earth_m12
-x 6
-y 14
-end
-arch water_still
-x 6
-y 15
-end
-arch earth_m7
-x 6
-y 15
-end
-arch water_still
-x 6
-y 16
-end
-arch water_still
-x 6
-y 17
-end
-arch water_still_deep
-x 6
-y 18
-end
-arch water_still_fmask.105
-x 6
-y 18
-end
-arch water_still_deep
-x 6
-y 19
-end
-arch water_still_fmask.102
-x 6
-y 19
-end
-arch water_still
-x 6
-y 20
-end
-arch water_still
-x 6
-y 21
-end
-arch water_plant3
-x 6
-y 21
-end
-arch water_still
-x 6
-y 22
-end
-arch earth_m6
-x 6
-y 22
-end
-arch water_still
-x 6
-y 23
-end
-arch earth_m17
-x 6
-y 23
-end
-arch blocked
-x 7
 end
 arch rock_big3
-x 7
-end
-arch earth_brown2
-x 7
-y 1
-end
-arch earth_brown2
-x 7
+x 5
 y 2
 end
-arch water_still
-x 7
-y 3
-end
-arch earth_m18
-x 7
-y 3
-end
-arch water_still
-x 7
-y 4
-end
-arch earth_m7
-x 7
-y 4
-end
-arch water_still
-x 7
-y 5
-end
-arch water_still
-x 7
-y 6
-end
-arch water_still_deep
-x 7
-y 7
-end
-arch water_still_fmask.108
-x 7
-y 7
-end
-arch water_still
-x 7
-y 8
-end
-arch water_plant1
-x 7
-y 8
-end
-arch water_still
-x 7
-y 9
-end
-arch water_still
-x 7
-y 10
-end
-arch earth_m5
-x 7
-y 10
-end
-arch water_still
-x 7
-y 11
-end
-arch earth_m9
-x 7
-y 11
-end
-arch water_still
-x 7
-y 12
-end
-arch earth_m13
-x 7
-y 12
-end
-arch water_still
-x 7
-y 13
-end
-arch earth_m9
-x 7
-y 13
-end
-arch water_still
-x 7
-y 14
-end
-arch earth_m8
-x 7
-y 14
-end
-arch water_still
-x 7
-y 15
-end
-arch water_still
-x 7
-y 16
-end
-arch water_still_deep
-x 7
-y 17
-end
-arch water_still_fmask.104
-x 7
-y 17
-end
-arch water_still_deep
-x 7
-y 18
-end
-arch water_still_deep
-x 7
-y 19
-end
-arch water_still_deep
-x 7
-y 20
-end
-arch water_still_fmask.102
-x 7
-y 20
-end
-arch water_still
-x 7
-y 21
-end
-arch water_still
-x 7
-y 22
-end
-arch water_still
-x 7
-y 23
-end
-arch earth_m6
-x 7
-y 23
-end
 arch earth_brown3
-x 8
+x 5
+y 3
+end
+arch cave_deco_f3.101
+material 64
+no_pass 1
+x 5
+y 3
 end
 arch earth_brown1
-x 8
-y 1
-end
-arch water_still
-x 8
-y 2
-end
-arch earth_m18
-x 8
-y 2
-end
-arch water_still
-x 8
-y 3
-end
-arch earth_m7
-x 8
-y 3
-end
-arch water_still
-x 8
+x 5
 y 4
 end
 arch water_still
-x 8
+x 5
 y 5
 end
+arch water_edge_earth13
+x 5
+y 5
+end
+arch water_still
+x 5
+y 6
+end
+arch water_edge_earth2
+x 5
+y 6
+end
+arch water_still
+x 5
+y 7
+end
+arch water_still
+x 5
+y 8
+end
 arch water_still_deep
-x 8
-y 6
-end
-arch water_still_fmask.104
-x 8
-y 6
-end
-arch water_still
-x 8
-y 7
-end
-arch water_plant4
-x 8
-y 7
-end
-arch water_still
-x 8
-y 8
-end
-arch water_plant3
-x 8
-y 8
-end
-arch water_still
-x 8
+x 5
 y 9
 end
-arch earth_m5
-x 8
-y 9
-end
-arch water_still
-x 8
+arch water_still_deep
+x 5
 y 10
 end
-arch earth_m20
-x 8
-y 10
-end
-arch grassd_4
-x 8
+arch water_still_deep
+x 5
 y 11
 end
-arch grassd_3
-x 8
+arch water_still
+x 5
 y 12
 end
-arch plant17
-x 8
-y 12
-end
-arch grassd_4
-x 8
+arch water_still
+x 5
 y 13
 end
-arch water_still
-x 8
+arch water_edge6
+x 5
+y 13
+end
+arch grassd_6
+x 5
 y 14
 end
-arch earth_m14
-x 8
+arch plant_flower2
+x 5
 y 14
 end
 arch water_still
-x 8
+x 5
 y 15
 end
-arch water_lily
-x 8
+arch water_edge13
+x 5
 y 15
 end
 arch water_still
-x 8
+x 5
 y 16
 end
-arch water_lily2
-x 8
+arch water_edge2
+x 5
 y 16
 end
 arch water_still
-x 8
+x 5
 y 17
 end
 arch water_still_deep
-x 8
+x 5
 y 18
 end
-arch water_still_fmask.106
-x 8
-y 18
-end
-arch water_plant4
-x 8
-y 18
-end
-arch water_still_deep
-x 8
+arch water_still
+x 5
 y 19
 end
-arch water_plant1
-x 8
-y 19
-end
-arch water_still_deepest
-x 8
+arch water_still
+x 5
 y 20
 end
-arch water_still_deep_fmask.102
-x 8
-y 20
-end
-arch water_lily2
-x 8
-y 20
-end
-arch water_still_deep
-x 8
+arch water_still
+x 5
 y 21
 end
-arch water_still_fmask.102
-x 8
+arch water_edge1
+x 5
 y 21
 end
 arch water_still
-x 8
+x 5
 y 22
 end
-arch water_still
-x 8
+arch water_edge12
+x 5
+y 22
+end
+arch grassd_6
+x 5
 y 23
+end
+arch earth_brown2
+x 6
+end
+arch rock_big14
+blocksview 0
+x 6
+end
+arch earth_brown1
+x 6
+y 1
+end
+arch rock_big3
+x 6
+y 1
 end
 arch earth_brown4
-x 9
-end
-arch water_still
-x 9
-y 1
-end
-arch earth_m18
-x 9
-y 1
-end
-arch water_still
-x 9
+x 6
 y 2
 end
-arch earth_m7
-x 9
+arch cave_deco_f1.101
+material 64
+no_pass 1
+x 6
 y 2
 end
-arch water_still
-x 9
+arch earth_brown3
+x 6
 y 3
 end
 arch water_still
-x 9
+x 6
 y 4
 end
-arch water_still_deep
-x 9
+arch water_edge_earth13
+x 6
+y 4
+end
+arch water_still
+x 6
 y 5
 end
-arch water_still_fmask.108
-x 9
+arch water_edge_earth2
+x 6
 y 5
 end
 arch water_still
-x 9
+x 6
 y 6
 end
-arch water_still
-x 9
+arch water_still_deep
+x 6
 y 7
 end
-arch water_still
-x 9
+arch water_still_deep
+x 6
 y 8
 end
-arch earth_m5
-x 9
-y 8
-end
-arch water_still
-x 9
+arch water_still_deep
+x 6
 y 9
 end
-arch earth_m20
-x 9
-y 9
-end
-arch grassd_1
-x 9
+arch water_still_deep
+x 6
 y 10
 end
-arch plant19
-x 9
-y 10
-end
-arch grassd_2
-x 9
+arch water_still_deep
+x 6
 y 11
 end
-arch grassd_2
-x 9
+arch water_still_deep
+x 6
 y 12
 end
-arch plant_flower2
-x 9
-y 12
-end
-arch grassd_7
-x 9
+arch water_still_deep
+x 6
 y 13
 end
 arch water_still
-x 9
-y 14
-end
-arch earth_m19
-x 9
+x 6
 y 14
 end
 arch water_still
-x 9
-y 15
-end
-arch earth_m13
-x 9
+x 6
 y 15
 end
 arch water_still
-x 9
-y 16
-end
-arch earth_m8
-x 9
+x 6
 y 16
 end
 arch water_still
-x 9
+x 6
 y 17
 end
-arch water_lily
-x 9
-y 17
-end
-arch water_still
-x 9
+arch water_still_deep
+x 6
 y 18
 end
 arch water_still_deep
-x 9
+x 6
 y 19
 end
-arch water_still_fmask.105
-x 9
-y 19
-end
-arch water_lily2
-x 9
-y 19
-end
-arch water_still_deepest
-x 9
+arch water_still
+x 6
 y 20
 end
-arch water_still_deep_fmask.105
-x 9
-y 20
-end
-arch water_still_deep
-x 9
+arch water_still
+x 6
 y 21
-end
-arch water_still_deep
-x 9
-y 22
-end
-arch water_still_fmask.102
-x 9
-y 22
-end
-arch water_lily2
-x 9
-y 22
-end
-arch water_still
-x 9
-y 23
-end
-arch water_still
-x 10
-end
-arch earth_m18
-x 10
-end
-arch water_still
-x 10
-y 1
-end
-arch earth_m7
-x 10
-y 1
-end
-arch water_still
-x 10
-y 2
-end
-arch water_still
-x 10
-y 3
-end
-arch water_still_deep
-x 10
-y 4
-end
-arch water_still_fmask.104
-x 10
-y 4
-end
-arch water_still_deep
-x 10
-y 5
-end
-arch water_still_fmask.101
-x 10
-y 5
-end
-arch water_still
-x 10
-y 6
-end
-arch water_still
-x 10
-y 7
-end
-arch earth_m5
-x 10
-y 7
-end
-arch water_still
-x 10
-y 8
-end
-arch earth_m20
-x 10
-y 8
-end
-arch grassd_6
-x 10
-y 9
-end
-arch grassd_2
-x 10
-y 10
-end
-arch grassd_1
-x 10
-y 11
-end
-arch plant_flower2
-x 10
-y 11
-end
-arch grassd_2
-x 10
-y 12
-end
-arch plant_flower4
-x 10
-y 12
-end
-arch grassd_8
-x 10
-y 13
-end
-arch grassd_8
-x 10
-y 14
-end
-arch grassd_5
-x 10
-y 15
-end
-arch water_still
-x 10
-y 16
-end
-arch earth_m19
-x 10
-y 16
-end
-arch water_still
-x 10
-y 17
-end
-arch earth_m8
-x 10
-y 17
-end
-arch water_still
-x 10
-y 18
-end
-arch water_still_deep
-x 10
-y 19
-end
-arch water_still_fmask.105
-x 10
-y 19
-end
-arch water_still_deepest
-x 10
-y 20
-end
-arch water_still_deep_fmask.106
-x 10
-y 20
-end
-arch water_lily
-x 10
-y 20
-end
-arch water_still_deepest
-x 10
-y 21
-end
-arch water_still_deep_fmask.102
-x 10
-y 21
-end
-arch water_lily2
-x 10
-y 21
-end
-arch water_still_deep
-x 10
-y 22
-end
-arch water_still_deep
-x 10
-y 23
-end
-arch water_still_fmask.101
-x 10
-y 23
-end
-arch water_still
-x 11
-end
-arch earth_m7
-x 11
-end
-arch water_still
-x 11
-y 1
-end
-arch water_still
-x 11
-y 2
-end
-arch water_still_deep
-x 11
-y 3
-end
-arch water_still_fmask.104
-x 11
-y 3
-end
-arch water_still_deep
-x 11
-y 4
-end
-arch water_still_deep
-x 11
-y 5
-end
-arch water_still_fmask.101
-x 11
-y 5
-end
-arch water_still
-x 11
-y 6
-end
-arch water_still
-x 11
-y 7
-end
-arch earth_m11
-x 11
-y 7
-end
-arch grassd_2
-x 11
-y 8
-end
-arch grassd_2
-x 11
-y 9
-end
-arch grassd_4
-x 11
-y 10
-end
-arch plant17
-x 11
-y 10
-end
-arch grassd_2
-x 11
-y 11
-end
-arch grassd_2
-x 11
-y 12
-end
-arch plant19
-x 11
-y 12
-end
-arch grassd_4
-x 11
-y 13
-end
-arch grassd_6
-x 11
-y 14
-end
-arch tree_branch3
-x 11
-y 14
-end
-arch grassd_5
-x 11
-y 15
-end
-arch tree_big2
-x 11
-y 15
-end
-arch grassd_7
-x 11
-y 16
-end
-arch water_still
-x 11
-y 17
-end
-arch earth_m14
-x 11
-y 17
-end
-arch water_still
-x 11
-y 18
-end
-arch water_still_deep
-x 11
-y 19
-end
-arch water_still_fmask.105
-x 11
-y 19
-end
-arch water_lily3
-x 11
-y 19
-end
-arch water_still_deep
-x 11
-y 20
-end
-arch water_still_deepest
-x 11
-y 21
-end
-arch water_lily
-x 11
-y 21
-end
-arch water_still_deep_fmask.105
-x 11
-y 21
-end
-arch water_still_deepest
-x 11
-y 22
-end
-arch water_still_deep_fmask.102
-x 11
-y 22
-end
-arch water_still_deep
-x 11
-y 23
-end
-arch water_still_fmask.101
-x 11
-y 23
-end
-arch water_still
-x 12
-end
-arch water_still
-x 12
-y 1
-end
-arch water_still_deep
-x 12
-y 2
-end
-arch water_still_fmask.104
-x 12
-y 2
-end
-arch water_still_deep
-x 12
-y 3
-end
-arch water_still_deep
-x 12
-y 4
-end
-arch water_still_deep
-x 12
-y 5
-end
-arch water_still_fmask.101
-x 12
-y 5
-end
-arch water_still
-x 12
-y 6
-end
-arch water_still
-x 12
-y 7
-end
-arch earth_m15
-x 12
-y 7
-end
-arch grassd_7
-x 12
-y 8
-end
-arch grassd_7
-x 12
-y 9
-end
-arch plant_flower3
-x 12
-y 9
-end
-arch grassd_5
-x 12
-y 10
-end
-arch grassd_1
-x 12
-y 11
-end
-arch grassd_2
-x 12
-y 12
-end
-arch grassd_8
-x 12
-y 13
-end
-arch grassd_4
-x 12
-y 14
-end
-arch grassd_8
-x 12
-y 15
-end
-arch plant_flower2
-x 12
-y 15
-end
-arch grassd_3
-x 12
-y 16
-end
-arch plant_flower3
-x 12
-y 16
-end
-arch water_still
-x 12
-y 17
-end
-arch earth_m10
-x 12
-y 17
-end
-arch water_still
-x 12
-y 18
-end
-arch water_lily
-x 12
-y 18
-end
-arch water_still_deep
-x 12
-y 19
-end
-arch water_still_fmask.106
-x 12
-y 19
-end
-arch water_lily
-x 12
-y 19
-end
-arch water_still_deep
-x 12
-y 20
-end
-arch water_lily2
-x 12
-y 20
-end
-arch water_still_deepest
-x 12
-y 21
-end
-arch water_still_deep_fmask.105
-x 12
-y 21
-end
-arch water_still_deepest
-x 12
-y 22
-end
-arch water_still_deep_fmask.108
-x 12
-y 22
-end
-arch water_lily2
-x 12
-y 22
-end
-arch water_still_deep
-x 12
-y 23
-end
-arch water_still_fmask.101
-x 12
-y 23
-end
-arch water_still
-x 13
-end
-arch water_still_deep
-x 13
-y 1
-end
-arch water_still_fmask.104
-x 13
-y 1
-end
-arch water_still_deep
-x 13
-y 2
-end
-arch water_still_deep
-x 13
-y 3
-end
-arch water_still_deep
-x 13
-y 4
-end
-arch water_still_deep
-x 13
-y 5
-end
-arch water_still_fmask.101
-x 13
-y 5
-end
-arch water_still
-x 13
-y 6
 end
 arch water_plant3
-x 13
-y 6
-end
-arch water_still
-x 13
-y 7
-end
-arch earth_m15
-x 13
-y 7
-end
-arch grassd_6
-x 13
-y 8
-end
-arch grassd_5
-x 13
-y 9
-end
-arch tree_branch3
-x 13
-y 9
-end
-arch grassd_5
-x 13
-y 10
-end
-arch plant_flower2
-x 13
-y 10
-end
-arch grassd_7
-x 13
-y 11
-end
-arch grassd_2
-x 13
-y 12
-end
-arch tree_big4b
-x 13
-y 12
-end
-arch grassd_2
-x 13
-y 13
-end
-arch grassd_1
-x 13
-y 14
-end
-arch grassd_2
-x 13
-y 15
-end
-arch grassd_2
-x 13
-y 16
-end
-arch tree_branch1
-x 13
-y 16
-end
-arch water_still
-x 13
-y 17
-end
-arch earth_m10
-x 13
-y 17
-end
-arch water_still
-x 13
-y 18
-end
-arch water_plant3
-x 13
-y 18
-end
-arch water_still
-x 13
-y 19
-end
-arch water_lily2
-x 13
-y 19
-end
-arch water_still_deep
-x 13
-y 20
-end
-arch water_still_fmask.105
-x 13
-y 20
-end
-arch water_lily2
-x 13
-y 20
-end
-arch water_still_deepest
-x 13
+x 6
 y 21
 end
-arch water_still_deep_fmask.108
-x 13
-y 21
-end
-arch water_still_deep
-x 13
+arch water_still
+x 6
 y 22
 end
-arch water_still_deep
-x 13
-y 23
-end
-arch water_still_fmask.108
-x 13
-y 23
+arch water_edge1
+x 6
+y 22
 end
 arch water_still
-x 14
+x 6
+y 23
 end
-arch water_still_deep
-x 14
+arch water_edge12
+x 6
+y 23
+end
+arch earth_brown1
+x 7
+end
+arch rock_big3
+x 7
+end
+arch earth_brown1
+x 7
 y 1
 end
-arch water_still_fmask.105
-x 14
+arch cave_deco_f4.101
+material 64
+no_pass 1
+x 7
 y 1
 end
-arch water_still_deep
-x 14
+arch earth_brown2
+x 7
 y 2
 end
-arch water_still_deepest
-x 14
+arch water_still
+x 7
 y 3
+end
+arch water_edge_earth13
+x 7
+y 3
+end
+arch water_still
+x 7
+y 4
+end
+arch water_edge_earth2
+x 7
+y 4
+end
+arch water_still
+x 7
+y 5
+end
+arch water_still_deep
+x 7
+y 6
+end
+arch water_still_deep
+x 7
+y 7
+end
+arch water_still_deep
+x 7
+y 8
+end
+arch water_still_deep
+x 7
+y 9
+end
+arch water_still_deep
+x 7
+y 10
+end
+arch water_still_deep
+x 7
+y 11
+end
+arch water_still_deep
+x 7
+y 12
+end
+arch water_still
+x 7
+y 13
+end
+arch water_still
+x 7
+y 14
+end
+arch water_still
+x 7
+y 15
+end
+arch water_still
+x 7
+y 16
+end
+arch water_still_deep
+x 7
+y 17
+end
+arch water_still_deep
+x 7
+y 18
+end
+arch water_still_deep
+x 7
+y 19
+end
+arch water_still_deep
+x 7
+y 20
+end
+arch water_still
+x 7
+y 21
+end
+arch water_still
+x 7
+y 22
+end
+arch water_still
+x 7
+y 23
+end
+arch water_edge1
+x 7
+y 23
+end
+arch earth_brown2
+x 8
+end
+arch cave_deco_f4.101
+material 64
+no_pass 1
+x 8
+end
+arch earth_brown4
+x 8
+y 1
+end
+arch water_still
+x 8
+y 2
+end
+arch water_edge_earth13
+x 8
+y 2
+end
+arch water_still
+x 8
+y 3
+end
+arch water_edge_earth2
+x 8
+y 3
+end
+arch water_still
+x 8
+y 4
+end
+arch water_still_deep
+x 8
+y 5
+end
+arch water_still_deep
+x 8
+y 6
+end
+arch water_still_deep
+x 8
+y 7
+end
+arch water_still_deep
+x 8
+y 8
+end
+arch water_still_deep
+x 8
+y 9
+end
+arch water_still_deep
+x 8
+y 10
+end
+arch water_still_deep
+x 8
+y 11
+end
+arch water_still_deep
+x 8
+y 12
+end
+arch water_still_deep
+x 8
+y 13
+end
+arch water_still
+x 8
+y 14
+end
+arch water_still_deep_fmask.105
+x 8
+y 14
+end
+arch water_still
+x 8
+y 15
+end
+arch water_still
+x 8
+y 16
+end
+arch water_still
+x 8
+y 17
+end
+arch water_still
+x 8
+y 18
+end
+arch water_still
+x 8
+y 19
+end
+arch water_still
+x 8
+y 20
+end
+arch water_still
+x 8
+y 21
+end
+arch water_still
+x 8
+y 22
+end
+arch water_still
+x 8
+y 23
+end
+arch earth_brown2
+x 9
+end
+arch water_still
+x 9
+y 1
+end
+arch water_edge_earth13
+x 9
+y 1
+end
+arch water_still
+x 9
+y 2
+end
+arch water_edge_earth2
+x 9
+y 2
+end
+arch water_still
+x 9
+y 3
+end
+arch water_still
+x 9
+y 4
+end
+arch water_still_deep
+x 9
+y 5
+end
+arch water_still_deep
+x 9
+y 6
+end
+arch water_still_deep
+x 9
+y 7
+end
+arch water_still_deep
+x 9
+y 8
+end
+arch water_still_deep
+x 9
+y 9
+end
+arch water_still_deep
+x 9
+y 10
+end
+arch water_still_deep
+x 9
+y 11
+end
+arch water_still_deep
+x 9
+y 12
+end
+arch water_still
+x 9
+y 13
 end
 arch water_still_deep_fmask.104
-x 14
-y 3
-end
-arch water_still_deep
-x 14
-y 4
-end
-arch water_still_deep
-x 14
-y 5
-end
-arch water_still_fmask.101
-x 14
-y 5
-end
-arch water_still
-x 14
-y 6
-end
-arch water_still
-x 14
-y 7
-end
-arch earth_m11
-x 14
-y 7
-end
-arch grassd_3
-x 14
-y 8
-end
-arch plant17
-x 14
-y 8
-end
-arch grassd_4
-x 14
-y 9
-end
-arch tree_big2
-x 14
-y 9
-end
-arch grassd_5
-x 14
-y 10
-end
-arch grassd_8
-x 14
-y 11
-end
-arch plant17
-x 14
-y 11
-end
-arch grassd_8
-x 14
-y 12
-end
-arch grassd_1
-x 14
+x 9
 y 13
 end
-arch grassd_8
-x 14
+arch water_still
+x 9
 y 14
 end
-arch grassd_2
-x 14
+arch water_still
+x 9
 y 15
 end
-arch tree_big2
-x 14
-y 15
-end
-arch grassd_7
-x 14
-y 16
-end
-arch plant19
-x 14
+arch water_still
+x 9
 y 16
 end
 arch water_still
-x 14
-y 17
-end
-arch earth_m19
-x 14
+x 9
 y 17
 end
 arch water_still
-x 14
-y 18
-end
-arch earth_m8
-x 14
+x 9
 y 18
 end
 arch water_still
-x 14
+x 9
 y 19
 end
-arch water_still_deep
-x 14
+arch water_still
+x 9
 y 20
 end
-arch water_still_fmask.105
-x 14
-y 20
-end
-arch water_lily
-x 14
-y 20
-end
-arch water_still_deep
-x 14
+arch water_still
+x 9
 y 21
 end
-arch water_still_deep
-x 14
-y 22
-end
-arch water_still_fmask.101
-x 14
+arch water_still
+x 9
 y 22
 end
 arch water_still
-x 14
+x 9
 y 23
 end
 arch water_still
-x 15
+x 10
 end
-arch water_still_deep
-x 15
+arch water_edge_earth13
+x 10
+end
+arch water_still
+x 10
 y 1
 end
-arch water_still_fmask.105
-x 15
+arch water_edge_earth2
+x 10
 y 1
 end
-arch water_still_deep
-x 15
+arch water_still
+x 10
 y 2
 end
-arch water_still_deepest
-x 15
+arch water_still
+x 10
 y 3
+end
+arch water_still_deep
+x 10
+y 4
+end
+arch water_still_deep
+x 10
+y 5
+end
+arch water_still_deep
+x 10
+y 6
+end
+arch water_still_deep
+x 10
+y 7
+end
+arch water_still_deep
+x 10
+y 8
+end
+arch water_still_deep
+x 10
+y 9
+end
+arch water_still_deep
+x 10
+y 10
+end
+arch water_still_deep
+x 10
+y 11
+end
+arch water_still_deep
+x 10
+y 12
+end
+arch water_still
+x 10
+y 13
 end
 arch water_still_deep_fmask.105
-x 15
-y 3
-end
-arch water_still_deep
-x 15
-y 4
-end
-arch water_still_deep
-x 15
-y 5
-end
-arch water_still_fmask.101
-x 15
-y 5
-end
-arch water_still
-x 15
-y 6
-end
-arch water_plant2
-x 15
-y 6
-end
-arch water_still
-x 15
-y 7
-end
-arch earth_m11
-x 15
-y 7
-end
-arch grassd_6
-x 15
-y 8
-end
-arch grassd_4
-x 15
-y 9
-end
-arch grassd_3
-x 15
-y 10
-end
-arch tree_branch1
-x 15
-y 10
-end
-arch grassd_2
-x 15
-y 11
-end
-arch plant19
-x 15
-y 11
-end
-arch grassd_2
-x 15
-y 12
-end
-arch grassd_2
-x 15
+x 10
 y 13
 end
-arch grassd_1
-x 15
+arch water_still
+x 10
 y 14
 end
-arch grassd_4
-x 15
+arch water_still
+x 10
 y 15
 end
-arch grassd_8
-x 15
+arch water_still
+x 10
 y 16
 end
-arch plant_flower4
-x 15
-y 16
-end
-arch grassd_6
-x 15
+arch water_still
+x 10
 y 17
 end
 arch water_still
-x 15
-y 18
-end
-arch earth_m10
-x 15
+x 10
 y 18
 end
 arch water_still
-x 15
+x 10
 y 19
 end
-arch water_plant2
-x 15
-y 19
-end
-arch water_still_deep
-x 15
+arch water_still
+x 10
 y 20
 end
-arch water_still_fmask.105
-x 15
-y 20
-end
-arch water_still_deep
-x 15
+arch water_still
+x 10
 y 21
 end
-arch water_still_deep
-x 15
-y 22
-end
-arch water_still_fmask.101
-x 15
+arch water_still
+x 10
 y 22
 end
 arch water_still
-x 15
+x 10
 y 23
 end
 arch water_still
-x 16
+x 11
 end
-arch water_still_deep
-x 16
+arch water_edge_earth2
+x 11
+end
+arch water_still
+x 11
 y 1
 end
-arch water_still_fmask.105
-x 16
-y 1
-end
-arch water_still_deep
-x 16
+arch water_still
+x 11
 y 2
 end
-arch water_still_deepest
-x 16
+arch water_still_deep
+x 11
 y 3
+end
+arch water_still_deep
+x 11
+y 4
+end
+arch water_still_deep
+x 11
+y 5
+end
+arch water_still_deep
+x 11
+y 6
+end
+arch water_still_deep
+x 11
+y 7
+end
+arch water_still_deep
+x 11
+y 8
+end
+arch water_still_deep
+x 11
+y 9
+end
+arch water_still_deep
+x 11
+y 10
+end
+arch water_still_deep
+x 11
+y 11
+end
+arch water_still
+x 11
+y 12
+end
+arch water_still_deep_fmask.104
+x 11
+y 12
+end
+arch water_still
+x 11
+y 13
+end
+arch water_still
+x 11
+y 14
+end
+arch water_still
+x 11
+y 15
+end
+arch water_still
+x 11
+y 16
+end
+arch water_still
+x 11
+y 17
+end
+arch water_still
+x 11
+y 18
+end
+arch water_still
+x 11
+y 19
+end
+arch water_still
+x 11
+y 20
+end
+arch water_still
+x 11
+y 21
+end
+arch water_still
+x 11
+y 22
+end
+arch water_still
+x 11
+y 23
+end
+arch water_still
+x 12
+end
+arch water_still
+x 12
+y 1
+end
+arch water_still_deep
+x 12
+y 2
+end
+arch water_still_deep
+x 12
+y 3
+end
+arch water_still_deep
+x 12
+y 4
+end
+arch water_still_deep
+x 12
+y 5
+end
+arch water_still_deep
+x 12
+y 6
+end
+arch water_still_deep
+x 12
+y 7
+end
+arch water_still_deep
+x 12
+y 8
+end
+arch water_still_deep
+x 12
+y 9
+end
+arch water_still_deep
+x 12
+y 10
+end
+arch water_still_deep
+x 12
+y 11
+end
+arch water_still
+x 12
+y 12
 end
 arch water_still_deep_fmask.105
+x 12
+y 12
+end
+arch water_still
+x 12
+y 13
+end
+arch water_still
+x 12
+y 14
+end
+arch water_still
+x 12
+y 15
+end
+arch water_still
+x 12
+y 16
+end
+arch water_still
+x 12
+y 17
+end
+arch water_still
+x 12
+y 18
+end
+arch water_still
+x 12
+y 19
+end
+arch water_still
+x 12
+y 20
+end
+arch water_still
+x 12
+y 21
+end
+arch water_still
+x 12
+y 22
+end
+arch water_still
+x 12
+y 23
+end
+arch water_still
+x 13
+end
+arch water_still_deep
+x 13
+y 1
+end
+arch water_still_deep
+x 13
+y 2
+end
+arch water_still_deep
+x 13
+y 3
+end
+arch water_still_deep
+x 13
+y 4
+end
+arch water_still_deep
+x 13
+y 5
+end
+arch water_still_deep
+x 13
+y 6
+end
+arch water_still_deepest
+x 13
+y 7
+end
+arch water_still_deepest
+x 13
+y 8
+end
+arch water_still_deepest
+x 13
+y 9
+end
+arch water_still_deep
+x 13
+y 10
+end
+arch water_still_deep
+x 13
+y 11
+end
+arch water_still
+x 13
+y 12
+end
+arch water_still
+x 13
+y 13
+end
+arch water_still
+x 13
+y 14
+end
+arch water_still
+x 13
+y 15
+end
+arch water_still
+x 13
+y 16
+end
+arch water_still
+x 13
+y 17
+end
+arch water_still
+x 13
+y 18
+end
+arch water_still
+x 13
+y 19
+end
+arch water_still
+x 13
+y 20
+end
+arch water_still
+x 13
+y 21
+end
+arch water_still
+x 13
+y 22
+end
+arch water_still
+x 13
+y 23
+end
+arch water_still
+x 14
+end
+arch water_still_deep
+x 14
+y 1
+end
+arch water_still_deep
+x 14
+y 2
+end
+arch water_still_deep
+x 14
+y 3
+end
+arch water_still_deep
+x 14
+y 4
+end
+arch water_still_deep
+x 14
+y 5
+end
+arch water_still_deepest
+x 14
+y 6
+end
+arch water_still_deepest
+x 14
+y 7
+end
+arch water_still_deepest
+x 14
+y 8
+end
+arch blocked
+x 14
+y 9
+end
+arch fwall_wood1c
+x 14
+y 9
+end
+arch blocked
+x 14
+y 10
+end
+arch fwall_wood1c
+x 14
+y 10
+end
+arch blocked
+x 14
+y 11
+end
+arch fwall_wood1c
+x 14
+y 11
+end
+arch blocked
+x 14
+y 12
+end
+arch fwall_wood1c
+x 14
+y 12
+end
+arch blocked
+x 14
+y 13
+end
+arch fwall_wood1c
+x 14
+y 13
+end
+arch water_still
+x 14
+y 14
+end
+arch water_still
+x 14
+y 15
+end
+arch water_still
+x 14
+y 16
+end
+arch water_still
+x 14
+y 17
+end
+arch water_still
+x 14
+y 18
+end
+arch water_still
+x 14
+y 19
+end
+arch water_still
+x 14
+y 20
+end
+arch water_still
+x 14
+y 21
+end
+arch water_still
+x 14
+y 22
+end
+arch water_still
+x 14
+y 23
+end
+arch water_still
+x 15
+end
+arch water_still_deep
+x 15
+y 1
+end
+arch water_still_deep
+x 15
+y 2
+end
+arch water_still_deepest
+x 15
+y 3
+end
+arch water_still_deep
+x 15
+y 4
+end
+arch water_still_deep
+x 15
+y 5
+end
+arch water_still_deepest
+x 15
+y 6
+end
+arch water_still_deepest
+x 15
+y 7
+end
+arch water_still_deepest
+x 15
+y 8
+end
+arch blocked
+x 15
+y 9
+end
+arch fwall_wood1c
+x 15
+y 9
+end
+arch floor_wood1
+x 15
+y 10
+end
+arch floor_wood1
+x 15
+y 11
+end
+arch floor_wood1
+x 15
+y 12
+end
+arch blocked
+x 15
+y 13
+end
+arch fwall_wood1c
+x 15
+y 13
+end
+arch water_still
+x 15
+y 14
+end
+arch water_still
+x 15
+y 15
+end
+arch water_still
+x 15
+y 16
+end
+arch water_still
+x 15
+y 17
+end
+arch water_still
+x 15
+y 18
+end
+arch water_still
+x 15
+y 19
+end
+arch water_still
+x 15
+y 20
+end
+arch water_still
+x 15
+y 21
+end
+arch water_still
+x 15
+y 22
+end
+arch water_still
+x 15
+y 23
+end
+arch water_still
+x 16
+end
+arch water_still_deep
+x 16
+y 1
+end
+arch water_still_deep
+x 16
+y 2
+end
+arch water_still_deepest
 x 16
 y 3
 end
@@ -2387,127 +2009,137 @@ arch water_still_deepest
 x 16
 y 4
 end
-arch water_still_deep_fmask.102
-x 16
-y 4
-end
-arch water_still_deep
+arch water_still_deepest
 x 16
 y 5
 end
-arch water_still_fmask.101
-x 16
-y 5
-end
-arch water_still
+arch water_still_deepest
 x 16
 y 6
 end
-arch water_plant4
-x 16
-y 6
-end
-arch water_still
+arch water_still_deepest
 x 16
 y 7
 end
-arch earth_m15
-x 16
-y 7
-end
-arch water_plant3
-x 16
-y 7
-end
-arch grassd_5
+arch water_still_deepest
 x 16
 y 8
 end
-arch grassd_8
+arch blocked
 x 16
 y 9
 end
-arch grassd_3
+arch fwall_wood1c
+x 16
+y 9
+end
+arch floor_wood1
 x 16
 y 10
 end
-arch grassd_3
+arch door_wood1
+direction 3
+x 16
+y 10
+end
+arch floor_wood1
 x 16
 y 11
 end
-arch grassd_5
+arch wall_wood2_3
+x 16
+y 11
+end
+arch floor_wood1
 x 16
 y 12
 end
-arch grassd_7
+arch wall_wood2_3
+x 16
+y 12
+end
+arch blocked
 x 16
 y 13
 end
-arch plant_flower3
+arch fwall_wood1c
 x 16
 y 13
 end
-arch grassd_8
+arch blocked
 x 16
 y 14
 end
-arch grassd_1
+arch wall_wood2_1
+blocksview 0
+x 16
+y 14
+end
+arch water_still
 x 16
 y 15
 end
-arch tree_big3
-x 16
-y 15
-end
-arch grassd_1
+arch water_still
 x 16
 y 16
 end
-arch water_still
+arch bridge_wood_NS.101
 x 16
 y 17
 end
-arch earth_m18
+arch bridge_wood_NS.131
 x 16
 y 17
 end
-arch water_still
+arch bridge_wood_NS.101
 x 16
 y 18
 end
-arch earth_m7
+arch bridge_wood_NS.131
 x 16
 y 18
 end
-arch water_still
+arch bridge_wood_NS.101
 x 16
 y 19
 end
-arch water_plant3
+arch bridge_wood_NS.131
 x 16
 y 19
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 16
 y 20
 end
-arch water_still_fmask.105
+arch bridge_wood_NS.131
 x 16
 y 20
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 16
 y 21
 end
-arch water_still_deep
+arch bridge_wood_NS.131
+x 16
+y 21
+end
+arch bridge_wood_NS.101
 x 16
 y 22
 end
-arch water_still_fmask.101
+arch bridge_wood_NS.131
 x 16
 y 22
 end
-arch water_still
+arch lamp_pole
+x 16
+y 22
+end
+arch bridge_wood_NS.101
+x 16
+y 23
+end
+arch bridge_wood_NS.131
 x 16
 y 23
 end
@@ -2515,10 +2147,6 @@ arch water_still
 x 17
 end
 arch water_still_deep
-x 17
-y 1
-end
-arch water_still_fmask.105
 x 17
 y 1
 end
@@ -2530,10 +2158,6 @@ arch water_still_deepest
 x 17
 y 3
 end
-arch water_still_deep_fmask.106
-x 17
-y 3
-end
 arch water_still_deepest
 x 17
 y 4
@@ -2542,130 +2166,101 @@ arch water_still_deepest
 x 17
 y 5
 end
-arch water_still_deep_fmask.102
-x 17
-y 5
-end
-arch water_still
+arch water_still_deepest
 x 17
 y 6
 end
-arch water_still
+arch water_still_deepest
 x 17
 y 7
 end
-arch earth_m6
-x 17
-y 7
-end
-arch water_still
+arch water_still_deepest
 x 17
 y 8
 end
-arch earth_m12
-x 17
-y 8
-end
-arch water_still
+arch floor_wood1
 x 17
 y 9
 end
-arch earth_m17
+arch fence_01.113
 x 17
 y 9
 end
-arch grassd_6
+arch floor_wood1
 x 17
 y 10
 end
-arch tree_big4b
-x 17
-y 10
-end
-arch grassd_4
+arch floor_wood1
 x 17
 y 11
 end
-arch plant_flower4
-x 17
-y 11
-end
-arch grassd_1
+arch floor_wood1
 x 17
 y 12
 end
-arch plant17
-x 17
-y 12
-end
-arch grassd_1
+arch floor_wood1
 x 17
 y 13
 end
-arch grassd_1
+arch fence_01.153
+x 17
+y 13
+end
+arch blocked
 x 17
 y 14
 end
-arch plant_flower2
+arch wall_wood2_1
+blocksview 0
 x 17
 y 14
 end
-arch grassd_8
+arch blocked
 x 17
 y 15
 end
-arch plant17
+arch wall_wood2_1
+blocksview 0
 x 17
 y 15
 end
-arch grassd_1
+arch water_still
 x 17
 y 16
 end
-arch water_still
+arch bridge_wood_NS.101
 x 17
 y 17
 end
-arch earth_m10
+arch lamp_pole
 x 17
 y 17
 end
-arch water_still
+arch bridge_wood_NS.101
 x 17
 y 18
 end
-arch water_still
+arch bridge_wood_NS.101
 x 17
 y 19
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 17
 y 20
 end
-arch water_still_fmask.105
-x 17
-y 20
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 17
 y 21
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 17
 y 22
 end
-arch water_still_fmask.101
-x 17
-y 22
-end
-arch water_still
+arch bridge_wood_NS.101
 x 17
 y 23
 end
 arch water_still_deep
-x 18
-end
-arch water_still_fmask.103
 x 18
 end
 arch water_still_deep
@@ -2676,11 +2271,11 @@ arch water_still_deep
 x 18
 y 2
 end
-arch water_still_deep
+arch water_still_deepest
 x 18
 y 3
 end
-arch water_still_deepest
+arch water_still_deep
 x 18
 y 4
 end
@@ -2688,75 +2283,79 @@ arch water_still_deep_fmask.101
 x 18
 y 4
 end
-arch water_still_deep
+arch water_still_deepest
 x 18
 y 5
 end
-arch water_still_fmask.101
-x 18
-y 5
-end
-arch water_still
+arch water_still_deepest
 x 18
 y 6
 end
-arch water_still
+arch water_still_deepest
 x 18
 y 7
 end
-arch water_still
+arch water_still_deepest
 x 18
 y 8
 end
-arch water_still
+arch floor_wood1
 x 18
 y 9
 end
-arch earth_m6
+arch fence_01.111
 x 18
 y 9
 end
-arch water_plant2
+arch ropeladder_down
+layer 7
 x 18
 y 9
 end
-arch water_still
+arch floor_wood1
 x 18
 y 10
 end
-arch earth_m17
-x 18
-y 10
-end
-arch grassd_3
+arch floor_wood1
 x 18
 y 11
 end
-arch plant_flower2
+arch bank1.111
 x 18
 y 11
 end
-arch grassd_4
+arch floor_wood1
 x 18
 y 12
 end
-arch grassd_8
+arch floor_wood1
 x 18
 y 13
 end
-arch hole
-hp 20
-sp 13
-walk_on 1
-fly_on 1
+arch fence_01.151
 x 18
 y 13
 end
-arch grassd_7
+arch ropeladder_down
+layer 7
+x 18
+y 13
+end
+arch blocked
 x 18
 y 14
 end
-arch grassd_1
+arch wall_wood2_1
+blocksview 0
+x 18
+y 14
+end
+arch blocked
+x 18
+y 15
+end
+arch wall_wood2_1
+blocksview 0
 x 18
 y 15
 end
@@ -2764,47 +2363,31 @@ arch water_still
 x 18
 y 16
 end
-arch earth_m18
-x 18
-y 16
-end
-arch water_still
+arch bridge_wood_NS.101
 x 18
 y 17
 end
-arch earth_m7
-x 18
-y 17
-end
-arch water_still
+arch bridge_wood_NS.101
 x 18
 y 18
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 18
 y 19
 end
-arch water_still_fmask.104
-x 18
-y 19
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 18
 y 20
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 18
 y 21
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 18
 y 22
 end
-arch water_still_fmask.101
-x 18
-y 22
-end
-arch water_still
+arch bridge_wood_NS.101
 x 18
 y 23
 end
@@ -2823,15 +2406,7 @@ arch water_still_deepest
 x 19
 y 3
 end
-arch water_still_deep_fmask.104
-x 19
-y 3
-end
 arch water_still_deepest
-x 19
-y 4
-end
-arch water_still_deep_fmask.101
 x 19
 y 4
 end
@@ -2839,75 +2414,75 @@ arch water_still_deep
 x 19
 y 5
 end
-arch water_still_deep
+arch water_still_deepest
 x 19
 y 6
 end
-arch water_still_fmask.103
-x 19
-y 6
-end
-arch water_still_deep
+arch water_still_deepest
 x 19
 y 7
 end
-arch water_still_fmask.102
-x 19
-y 7
-end
-arch water_still
+arch water_still_deepest
 x 19
 y 8
 end
-arch water_still
+arch floor_wood1
 x 19
 y 9
 end
-arch water_plant4
+arch fence_01.111
 x 19
 y 9
 end
-arch water_still
+arch ropeladder_down
+layer 7
+x 19
+y 9
+end
+arch floor_wood1
 x 19
 y 10
 end
-arch earth_m6
-x 19
-y 10
-end
-arch water_plant3
-x 19
-y 10
-end
-arch water_still
+arch floor_wood1
 x 19
 y 11
 end
-arch earth_m17
+arch pillar_black1b
 x 19
 y 11
 end
-arch grassd_6
+arch floor_wood1
 x 19
 y 12
 end
-arch grassd_3
+arch floor_wood1
 x 19
 y 13
 end
-arch water_still
+arch fence_01.151
+x 19
+y 13
+end
+arch ropeladder_down
+layer 7
+x 19
+y 13
+end
+arch blocked
 x 19
 y 14
 end
-arch earth_m18
+arch wall_wood2_1
+blocksview 0
 x 19
 y 14
 end
-arch water_still
+arch blocked
 x 19
 y 15
 end
-arch earth_m16
+arch wall_wood2_1
+blocksview 0
 x 19
 y 15
 end
@@ -2915,27 +2490,23 @@ arch water_still
 x 19
 y 16
 end
-arch earth_m7
-x 19
-y 16
-end
-arch water_still
+arch bridge_wood_NS.101
 x 19
 y 17
 end
-arch water_still
+arch bridge_wood_NS.101
 x 19
 y 18
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 19
 y 19
 end
-arch water_still_fmask.105
+arch water_still_deepest
 x 19
-y 19
+y 20
 end
-arch water_still_deep
+arch bridge_wood_03
 x 19
 y 20
 end
@@ -2943,19 +2514,23 @@ arch water_still_deepest
 x 19
 y 21
 end
-arch water_still_deep_fmask.102
+arch bridge_wood_NS.131
 x 19
 y 21
 end
-arch water_still_deep
+arch water_still_deepest
 x 19
 y 22
 end
-arch water_still_deep
+arch bridge_wood_NS.131
+x 19
+y 22
+end
+arch water_still_deepest
 x 19
 y 23
 end
-arch water_still_fmask.102
+arch bridge_wood_NS.131
 x 19
 y 23
 end
@@ -2963,10 +2538,6 @@ arch water_still_deep
 x 20
 end
 arch water_still_deepest
-x 20
-y 1
-end
-arch water_still_deep_fmask.104
 x 20
 y 1
 end
@@ -2986,11 +2557,7 @@ arch water_still_deepest
 x 20
 y 5
 end
-arch water_still_deep_fmask.102
-x 20
-y 5
-end
-arch water_still_deep
+arch water_still_deepest
 x 20
 y 6
 end
@@ -3002,55 +2569,69 @@ arch water_still_deep
 x 20
 y 8
 end
-arch water_still_fmask.102
-x 20
-y 8
-end
-arch water_still
+arch floor_wood1
 x 20
 y 9
 end
-arch water_still
+arch fence_01.111
+x 20
+y 9
+end
+arch ropeladder_down
+layer 7
+x 20
+y 9
+end
+arch floor_wood1
 x 20
 y 10
 end
-arch water_still
+arch floor_wood1
 x 20
 y 11
 end
-arch earth_m6
+arch grain3.101
+no_pass 1
 x 20
 y 11
 end
-arch water_still
+arch rows
+layer 7
+x 20
+y 11
+end
+arch floor_wood1
 x 20
 y 12
 end
-arch earth_m12
-x 20
-y 12
-end
-arch water_still
+arch floor_wood1
 x 20
 y 13
 end
-arch earth_m16
+arch fence_01.151
 x 20
 y 13
 end
-arch water_still
+arch ropeladder_down
+layer 7
+x 20
+y 13
+end
+arch blocked
 x 20
 y 14
 end
-arch earth_m7
+arch wall_wood2_1
+blocksview 0
 x 20
 y 14
 end
-arch water_still
+arch blocked
 x 20
 y 15
 end
-arch water_plant1
+arch wall_wood2_1
+blocksview 0
 x 20
 y 15
 end
@@ -3058,23 +2639,15 @@ arch water_still
 x 20
 y 16
 end
-arch water_plant4
-x 20
-y 16
-end
-arch water_still
+arch bridge_wood_NS.101
 x 20
 y 17
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 20
 y 18
 end
-arch water_still_fmask.104
-x 20
-y 18
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 20
 y 19
 end
@@ -3082,34 +2655,26 @@ arch water_still_deepest
 x 20
 y 20
 end
-arch water_still_deep_fmask.104
+arch bridge_wood_EW.151
 x 20
 y 20
 end
-arch water_still_deepest
+arch water_still
 x 20
 y 21
 end
-arch water_still_deepest
+arch water_still
 x 20
 y 22
 end
-arch water_still_deep_fmask.102
-x 20
-y 22
-end
-arch water_still_deep
+arch water_still
 x 20
 y 23
 end
-arch water_still_deep
+arch water_still_deepest
 x 21
 end
 arch water_still_deepest
-x 21
-y 1
-end
-arch water_still_deep_fmask.105
 x 21
 y 1
 end
@@ -3133,10 +2698,6 @@ arch water_still_deepest
 x 21
 y 6
 end
-arch water_still_deep_fmask.102
-x 21
-y 6
-end
 arch water_still_deep
 x 21
 y 7
@@ -3145,59 +2706,77 @@ arch water_still_deep
 x 21
 y 8
 end
-arch water_still_deep
+arch floor_wood1
 x 21
 y 9
 end
-arch water_still_fmask.102
+arch fence_01.111
 x 21
 y 9
 end
-arch water_still
+arch floor_wood1
 x 21
 y 10
 end
-arch water_still
+arch floor_wood1
 x 21
 y 11
 end
-arch water_still
+arch floor_wood1
 x 21
 y 12
 end
-arch water_still
+arch spawn_point
+x 21
+y 12
+arch ship_captain
+name Captain Scott
+type 83
+end
+end
+arch floor_wood1
 x 21
 y 13
 end
-arch water_still
+arch fence_01.151
+x 21
+y 13
+end
+arch blocked
 x 21
 y 14
 end
+arch wall_wood2_1
+blocksview 0
+x 21
+y 14
+end
+arch blocked
+x 21
+y 15
+end
+arch wall_wood2_1
+blocksview 0
+x 21
+y 15
+end
 arch water_still
 x 21
-y 15
-end
-arch water_plant3
-x 21
-y 15
-end
-arch water_still_deep
-x 21
 y 16
 end
-arch water_still_fmask.104
-x 21
-y 16
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 21
 y 17
 end
-arch water_still_deep
+arch lamp_pole
+x 21
+y 17
+end
+arch bridge_wood_NS.101
 x 21
 y 18
 end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 21
 y 19
 end
@@ -3205,30 +2784,23 @@ arch water_still_deepest
 x 21
 y 20
 end
-arch water_still_deep_fmask.106
+arch bridge_wood_EW.151
 x 21
 y 20
 end
-arch water_still_deepest
+arch water_still
 x 21
 y 21
 end
-arch water_still_deepest
+arch water_still
 x 21
 y 22
 end
-arch water_still_deepest
-x 21
-y 23
-end
-arch water_still_deep_fmask.102
+arch water_still
 x 21
 y 23
 end
 arch water_still_deepest
-x 22
-end
-arch water_still_deep_fmask.107
 x 22
 end
 arch water_still_deepest
@@ -3243,15 +2815,7 @@ arch water_still_deepest
 x 22
 y 3
 end
-arch water_still_deep_fmask.107
-x 22
-y 3
-end
 arch water_still_deepest
-x 22
-y 4
-end
-arch water_still_deep_fmask.107
 x 22
 y 4
 end
@@ -3259,23 +2823,11 @@ arch water_still_deepest
 x 22
 y 5
 end
-arch water_still_deep_fmask.107
-x 22
-y 5
-end
-arch water_still_deepest
+arch water_still_deep
 x 22
 y 6
 end
-arch water_still_deep_fmask.107
-x 22
-y 6
-end
-arch water_still_deepest
-x 22
-y 7
-end
-arch water_still_deep_fmask.102
+arch water_still_deep
 x 22
 y 7
 end
@@ -3283,126 +2835,92 @@ arch water_still_deep
 x 22
 y 8
 end
-arch water_still_deep
+arch floor_wood1
 x 22
 y 9
 end
-arch water_still_deep
+arch fence_01.111
+x 22
+y 9
+end
+arch floor_wood1
 x 22
 y 10
 end
-arch water_still_fmask.103
-x 22
-y 10
-end
-arch water_still_deep
+arch floor_wood1
 x 22
 y 11
 end
-arch water_still_fmask.103
-x 22
-y 11
-end
-arch water_still_deep
+arch floor_wood1
 x 22
 y 12
 end
-arch water_still_fmask.103
-x 22
-y 12
-end
-arch water_still_deep
+arch floor_wood1
 x 22
 y 13
 end
-arch water_still_fmask.103
+arch fence_01.151
 x 22
 y 13
 end
-arch water_still_deep
+arch blocked
 x 22
 y 14
 end
-arch water_still_fmask.103
+arch wall_wood2_1
+blocksview 0
 x 22
 y 14
 end
-arch water_still_deep
+arch blocked
 x 22
 y 15
 end
-arch water_still_fmask.103
+arch wall_wood2_1
+blocksview 0
 x 22
 y 15
 end
-arch water_still_deep
+arch water_still
 x 22
 y 16
 end
-arch water_still_fmask.107
-x 22
-y 16
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 22
 y 17
 end
-arch water_still_fmask.107
-x 22
-y 17
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 22
 y 18
 end
-arch water_still_fmask.107
-x 22
-y 18
-end
-arch water_still_deep
+arch bridge_wood_NS.101
 x 22
 y 19
 end
-arch water_still_fmask.107
-x 22
-y 19
-end
-arch water_still_deep
+arch water_still_deepest
 x 22
 y 20
 end
-arch water_still_deepest
+arch bridge_wood_EW.151
+x 22
+y 20
+end
+arch water_still
 x 22
 y 21
 end
-arch water_still_deep_fmask.106
-x 22
-y 21
-end
-arch water_still_deepest
+arch water_still
 x 22
 y 22
 end
-arch water_still_deep_fmask.107
+arch water_still
 x 22
-y 22
+y 23
 end
 arch water_still_deepest
-x 22
-y 23
-end
-arch water_still_deep_fmask.107
-x 22
-y 23
-end
-arch water_still_deep
 x 23
 end
 arch water_still_deepest
-x 23
-y 1
-end
-arch water_still_deep_fmask.105
 x 23
 y 1
 end
@@ -3434,55 +2952,62 @@ arch water_still_deepest
 x 23
 y 7
 end
-arch water_still_deep_fmask.105
-x 23
-y 7
-end
 arch water_still_deepest
 x 23
 y 8
 end
-arch water_still_deep_fmask.103
-x 23
-y 8
-end
-arch water_still_deepest
+arch floor_wood1
 x 23
 y 9
 end
-arch water_still_deep_fmask.103
+arch fence_01.112
 x 23
 y 9
 end
-arch water_still_deepest
+arch box_big.101
+layer 7
+x 23
+y 9
+end
+arch floor_wood1
 x 23
 y 10
 end
-arch water_still_deep_fmask.101
+arch box_big.101
 x 23
 y 10
 end
-arch water_still_deep
+arch floor_wood1
 x 23
 y 11
 end
-arch water_still_deep
+arch floor_wood1
 x 23
 y 12
 end
-arch water_still_deep
+arch floor_wood1
 x 23
 y 13
 end
-arch water_still_deep
+arch fence_01.152
+x 23
+y 13
+end
+arch blocked
 x 23
 y 14
 end
-arch water_still_fmask.101
+arch wall_wood2_1
+blocksview 0
 x 23
 y 14
 end
-arch water_still
+arch blocked
+x 23
+y 15
+end
+arch wall_wood2_1
+blocksview 0
 x 23
 y 15
 end
@@ -3490,35 +3015,35 @@ arch water_still
 x 23
 y 16
 end
-arch water_still
+arch bridge_wood_NS.101
 x 23
 y 17
 end
-arch water_still
+arch bridge_wood_NS.101
 x 23
 y 18
 end
-arch water_still
+arch bridge_wood_NS.101
 x 23
 y 19
 end
-arch water_still_deep
+arch water_still_deepest
 x 23
 y 20
 end
-arch water_still_fmask.105
+arch bridge_wood_EW.151
 x 23
 y 20
 end
-arch water_still_deep
+arch water_still
 x 23
 y 21
 end
-arch water_still_deep
+arch water_still
 x 23
 y 22
 end
-arch water_still_deep
+arch water_still
 x 23
 y 23
 end

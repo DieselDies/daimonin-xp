@@ -3,7 +3,7 @@ name Guild Hall
 msg
 Creator: Daimonin Map Editor
 Date:    7/16/2004
-Modified: 2016-05-29 joel
+Modified: 2022-03-13 _person_
 endmsg
 width 24
 height 24
@@ -15,20 +15,22 @@ tile_path_1 castle_0400
 tile_path_2 castle_050a
 tile_path_4 castle_030a
 tile_path_5 castle_0500
+tile_path_7 castle_030b
 tile_path_8 castle_0300
 background_music ColeForeverPiano.ogg
 end
-arch water_still_deep
-end
-arch water_still_fmask.108
+arch water_still
 end
 arch water_still
+y 1
+end
+arch water_edge
 y 1
 end
 arch water_still
 y 2
 end
-arch earth_m11
+arch water_edge15
 y 2
 end
 arch grassd_7
@@ -37,16 +39,25 @@ end
 arch grassd_4
 y 4
 end
-arch grassd_3
+arch earth_brown4
 y 5
 end
-arch grassd_2
+arch pathway_edge13
+y 5
+end
+arch earth_brown4
 y 6
 end
-arch grassd_2
+arch pathway_edge11
+y 6
+end
+arch earth_brown4
 y 7
 end
 arch plant_flower5
+y 7
+end
+arch pathway_edge12
 y 7
 end
 arch grassd_7
@@ -55,19 +66,19 @@ end
 arch grassd_8
 y 9
 end
-arch grassd_1
+arch floor_sand_w3
 y 10
 end
-arch floor_flagm1
+arch pathway_edge5
+y 10
+end
+arch floor_sand_w4
 y 11
 end
-arch grassd_m10
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 y 12
 end
-arch grassd_m7
+arch pathway_edge6
 y 12
 end
 arch grassd_7
@@ -76,13 +87,13 @@ end
 arch grassd_5
 y 14
 end
-arch wall_stone_8
+arch wall_stone_round_8
 y 14
 end
 arch grassd_3
 y 15
 end
-arch wall_stone_3
+arch wall_stone_round1_3
 y 15
 end
 arch grassd_7
@@ -94,7 +105,7 @@ end
 arch grassd_2
 y 17
 end
-arch wall_stone4_w.131
+arch wall_stone_w.131
 y 17
 end
 arch grassd_7
@@ -112,7 +123,7 @@ end
 arch grassd_2
 y 20
 end
-arch wall_stone_3
+arch wall_stone_round2_3
 y 20
 end
 arch grassd_3
@@ -130,19 +141,18 @@ end
 arch water_still
 x 1
 end
+arch water_edge4
+x 1
+end
 arch water_still
 x 1
 y 1
 end
-arch water_plant3
+arch water_edge15
 x 1
 y 1
 end
-arch water_still
-x 1
-y 2
-end
-arch earth_m15
+arch grassd_2
 x 1
 y 2
 end
@@ -150,15 +160,23 @@ arch grassd_2
 x 1
 y 3
 end
+arch plant8
+x 1
+y 3
+end
 arch grassd_2
 x 1
 y 4
 end
-arch grassd_5
+arch earth_brown4
 x 1
 y 5
 end
-arch grassd_3
+arch pathway_edge9
+x 1
+y 5
+end
+arch earth_brown4
 x 1
 y 6
 end
@@ -172,7 +190,11 @@ sp 6
 x 1
 y 6
 end
-arch grassd_7
+arch earth_brown4
+x 1
+y 7
+end
+arch pathway_edge10
 x 1
 y 7
 end
@@ -184,23 +206,27 @@ arch grassd_3
 x 1
 y 9
 end
-arch grassd_4
+arch floor_sand_w3
 x 1
 y 10
 end
-arch floor_flagm1
+arch pathway_edge14
+x 1
+y 10
+end
+arch plant7
+x 1
+y 10
+end
+arch floor_sand_w3
 x 1
 y 11
 end
-arch grassd_m10
-x 1
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 1
 y 12
 end
-arch grassd_m7
+arch pathway_edge10
 x 1
 y 12
 end
@@ -208,7 +234,7 @@ arch grassd_1
 x 1
 y 13
 end
-arch plant_flower7
+arch plant8
 x 1
 y 13
 end
@@ -216,11 +242,11 @@ arch grassd_5
 x 1
 y 14
 end
-arch wall_stone_1
+arch wall_stone_round1_1
 x 1
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 1
 y 15
 end
@@ -228,7 +254,7 @@ arch candlelight4.101
 x 1
 y 15
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 1
 y 16
 end
@@ -236,7 +262,7 @@ arch keg_big.101
 x 1
 y 16
 end
-arch floor_ostone10
+arch floor_wood2_l1
 x 1
 y 17
 end
@@ -244,11 +270,7 @@ arch beer_barrel.101
 x 1
 y 17
 end
-arch light2
-x 1
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 1
 y 18
 end
@@ -256,7 +278,7 @@ arch barrel.101
 x 1
 y 18
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 1
 y 19
 end
@@ -269,11 +291,11 @@ direction 5
 x 1
 y 19
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 1
 y 20
 end
-arch wall_stone_1
+arch wall_stone_round3_1
 x 1
 y 20
 end
@@ -293,22 +315,17 @@ arch fwall_fstone2
 x 1
 y 23
 end
-arch water_still
+arch grassd_4
 x 2
 end
-arch water_still
+arch tree27
+x 2
+end
+arch grassd_3
 x 2
 y 1
 end
-arch water_still
-x 2
-y 2
-end
-arch earth_m15
-x 2
-y 2
-end
-arch water_plant2
+arch grassd_6
 x 2
 y 2
 end
@@ -328,15 +345,27 @@ arch plant_mushroom3
 x 2
 y 4
 end
-arch grassd_8
+arch earth_brown4
 x 2
 y 5
 end
-arch grassd_3
+arch pathway_edge14
+x 2
+y 5
+end
+arch earth_brown4
 x 2
 y 6
 end
-arch grassd_3
+arch pathway_edge8
+x 2
+y 6
+end
+arch earth_brown4
+x 2
+y 7
+end
+arch pathway_edge16
 x 2
 y 7
 end
@@ -352,23 +381,23 @@ arch grassd_4
 x 2
 y 10
 end
-arch tree_big3
+arch au_tree1
 x 2
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w1
 x 2
 y 11
 end
-arch grassd_m10
+arch pathway_edge9
 x 2
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 2
 y 12
 end
-arch grassd_m7
+arch pathway_edge6
 x 2
 y 12
 end
@@ -384,7 +413,7 @@ arch wall_stone_1
 x 2
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 2
 y 15
 end
@@ -420,27 +449,23 @@ slaying the Happy Noob
 end
 end
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 2
 y 16
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 2
 y 17
 end
-arch light1
-x 2
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l1
 x 2
 y 18
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 2
 y 19
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 2
 y 20
 end
@@ -464,22 +489,22 @@ arch fwall_fstone2
 x 2
 y 23
 end
-arch water_still
+arch grassd_7
 x 3
 end
-arch water_still
+arch grassd_5
 x 3
 y 1
 end
-arch water_still
+arch wall_stone_8
+x 3
+y 1
+end
+arch grassd_1
 x 3
 y 2
 end
-arch earth_m15
-x 3
-y 2
-end
-arch water_plant4
+arch wall_stone_3
 x 3
 y 2
 end
@@ -487,11 +512,15 @@ arch grassd_2
 x 3
 y 3
 end
+arch wall_stone_3
+x 3
+y 3
+end
 arch grassd_1
 x 3
 y 4
 end
-arch wall_stone_8
+arch wall_stone_3
 x 3
 y 4
 end
@@ -535,7 +564,11 @@ arch wall_stone_3
 x 3
 y 9
 end
-arch grassd_1
+arch floor_sand_w3
+x 3
+y 10
+end
+arch pathway_edge13
 x 3
 y 10
 end
@@ -543,19 +576,19 @@ arch lantern_magic.131
 x 3
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 3
 y 11
 end
-arch grassd_m10
+arch pathway_edge2
 x 3
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 3
 y 12
 end
-arch grassd_m7
+arch pathway_edge10
 x 3
 y 12
 end
@@ -567,40 +600,27 @@ arch grassd_3
 x 3
 y 14
 end
-arch wall_stone4_w.111
+arch wall_stone_w.111
 x 3
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 3
 y 15
 end
-arch light2
-x 3
-y 15
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 3
 y 16
 end
-arch bar1
-x 3
-y 16
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 3
 y 17
 end
 arch bar1
-direction 7
 x 3
 y 17
 end
-arch floor_ostone10
-x 3
-y 18
-end
-arch carpet1.131
+arch floor_wood2_l1
 x 3
 y 18
 end
@@ -609,11 +629,7 @@ direction 7
 x 3
 y 18
 end
-arch floor_ostone10
-x 3
-y 19
-end
-arch carpet1.131
+arch floor_wood2_l2
 x 3
 y 19
 end
@@ -622,7 +638,7 @@ direction 7
 x 3
 y 19
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 3
 y 20
 end
@@ -652,44 +668,83 @@ arch fwall_fstone2
 x 3
 y 23
 end
-arch water_still
+arch grassd_2
 x 4
-end
-arch water_still
-x 4
-y 1
-end
-arch water_still
-x 4
-y 2
-end
-arch earth_m11
-x 4
-y 2
 end
 arch grassd_2
 x 4
+y 1
+end
+arch wall_stone_w.111
+x 4
+y 1
+end
+arch bridge_wood_NS.101
+x 4
+y 2
+end
+arch shop_floor
+name Karamor's Supplies
+x 4
+y 2
+end
+arch sword
+unpaid 1
+identified 1
+x 4
+y 2
+end
+arch bridge_wood_NS.101
+x 4
 y 3
 end
-arch grassd_4
+arch shop_floor
+name Karamor's Supplies
 x 4
-y 4
+y 3
 end
-arch wall_stone_1
+arch axe
+unpaid 1
+identified 1
+x 4
+y 3
+end
+arch bridge_wood_NS.101
 x 4
 y 4
 end
 arch shop_floor
+name Karamor's Supplies
+x 4
+y 4
+end
+arch tanto
+unpaid 1
+identified 1
+x 4
+y 4
+end
+arch bridge_wood_NS.101
 x 4
 y 5
 end
-arch buckler
+arch shop_floor
+name Karamor's Supplies
+x 4
+y 5
+end
+arch hammer_military
 unpaid 1
 identified 1
 x 4
 y 5
 end
+arch bridge_wood_NS.101
+x 4
+y 6
+end
 arch shop_floor
+name Karamor's Supplies
 x 4
 y 6
 end
@@ -699,11 +754,12 @@ identified 1
 x 4
 y 6
 end
-arch light2
+arch bridge_wood_NS.101
 x 4
-y 6
+y 7
 end
 arch shop_floor
+name Karamor's Supplies
 x 4
 y 7
 end
@@ -713,7 +769,12 @@ identified 1
 x 4
 y 7
 end
+arch bridge_wood_NS.101
+x 4
+y 8
+end
 arch shop_floor
+name Karamor's Supplies
 x 4
 y 8
 end
@@ -723,7 +784,7 @@ identified 1
 x 4
 y 8
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 4
 y 9
 end
@@ -731,31 +792,31 @@ arch wall_stone_1
 x 4
 y 9
 end
-arch grassd_1
+arch floor_sand_w3
 x 4
 y 10
 end
-arch floor_flagm1
+arch pathway_edge9
+x 4
+y 10
+end
+arch plant8
+x 4
+y 10
+end
+arch floor_sand_w3
 x 4
 y 11
 end
-arch grassd_m10
-x 4
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w4
 x 4
 y 12
 end
-arch grassd_m7
-x 4
-y 12
-end
-arch grassd_6
+arch floor_sand_w3
 x 4
 y 13
 end
-arch plant1
+arch pathway_edge18
 x 4
 y 13
 end
@@ -767,64 +828,45 @@ arch wall_stone_1
 x 4
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 4
 y 15
 end
-arch floor_ostone10
+arch door_bar1
+direction 3
+x 4
+y 15
+end
+arch floor_wood2_l2
 x 4
 y 16
 end
 arch bar1
+direction 3
 x 4
 y 16
 end
-arch floor_ostone10
+arch candlelight4.101
+x 4
+y 16
+end
+arch floor_wood2_l2
 x 4
 y 17
 end
-arch carpet1.151
+arch bar1_flower
 x 4
 y 17
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 4
 y 18
 end
-arch carpet1
-x 4
-y 18
-end
-arch chair1_111
-direction 7
-x 4
-y 18
-end
-arch spawn_point
-x 4
-y 18
-arch mage_old
-name Jahrlen
-type 83
-title the War Chronomancer
-level 91
-direction 2
-arch event_obj
-name Lua
-subtype 13
-race guildhall/jahrlen.lua
-end
-end
-end
-arch floor_ostone10
+arch floor_wood2_l1
 x 4
 y 19
 end
-arch carpet1
-x 4
-y 19
-end
-arch floor_ostone15
+arch floor_wood2_l2
 x 4
 y 20
 end
@@ -856,90 +898,125 @@ arch fwall_fstone2
 x 4
 y 23
 end
-arch water_still
+arch grassd_4
 x 5
 end
-arch water_still
+arch grassd_6
 x 5
 y 1
 end
-arch water_plant4
+arch wall_stone_1
 x 5
 y 1
 end
-arch water_still
+arch bridge_wood_NS.101
 x 5
 y 2
 end
-arch earth_m11
+arch shop_floor
+name Karamor's Supplies
 x 5
 y 2
 end
-arch grassd_4
+arch candlelight4.101
+x 5
+y 2
+end
+arch wall_stone_3
+x 5
+y 2
+end
+arch bridge_wood_NS.101
 x 5
 y 3
 end
-arch plant_flower2
+arch shop_floor
+name Karamor's Supplies
 x 5
 y 3
 end
-arch grassd_4
+arch shoulder_leather
+identified 1
+unpaid 1
+x 5
+y 3
+end
+arch bridge_wood_NS.101
 x 5
 y 4
 end
-arch wall_stone_w.111
+arch shop_floor
+name Karamor's Supplies
 x 5
 y 4
 end
-arch shop_floor
-x 5
-y 5
-end
-arch axe
-unpaid 1
+arch coif_scale
 identified 1
+unpaid 1
 x 5
-y 5
+y 4
 end
-arch light2
+arch bridge_wood_NS.101
 x 5
 y 5
 end
 arch shop_floor
+name Karamor's Supplies
+x 5
+y 5
+end
+arch legs_leather
+identified 1
+unpaid 1
+x 5
+y 5
+end
+arch bridge_wood_NS.101
 x 5
 y 6
 end
-arch tanto
-unpaid 1
-identified 1
+arch shop_floor
+name Karamor's Supplies
 x 5
 y 6
 end
-arch shop_floor
+arch bracers_cloth
+identified 1
+unpaid 1
+x 5
+y 6
+end
+arch bridge_wood_NS.101
 x 5
 y 7
 end
-arch hammer_military
-unpaid 1
-identified 1
+arch shop_floor
+name Karamor's Supplies
 x 5
 y 7
 end
-arch shop_floor
+arch coat_mage
+identified 1
+unpaid 1
+x 5
+y 7
+end
+arch bridge_wood_NS.101
 x 5
 y 8
 end
-arch sword
+arch shop_floor
+name Karamor's Supplies
+x 5
+y 8
+end
+arch buckler
 unpaid 1
 identified 1
 x 5
 y 8
 end
-arch light2
-x 5
-y 8
-end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 5
 y 9
 end
@@ -947,27 +1024,35 @@ arch wall_stone_w.111
 x 5
 y 9
 end
-arch grassd_3
+arch floor_sand_w3
 x 5
 y 10
 end
-arch floor_flagm1
+arch pathway_edge14
+x 5
+y 10
+end
+arch plant6
+x 5
+y 10
+end
+arch floor_sand_w4
 x 5
 y 11
 end
-arch grassd_m10
-x 5
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 5
 y 12
 end
-arch grassd_m7
+arch floor_sand_w1
 x 5
-y 12
+y 13
 end
-arch grassd_7
+arch pathway_edge10
+x 5
+y 13
+end
+arch plant8
 x 5
 y 13
 end
@@ -979,66 +1064,27 @@ arch wall_stone_1
 x 5
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 5
 y 15
 end
-arch door_bar1
-direction 3
-x 5
-y 15
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 5
 y 16
 end
-arch bar1_flower
-layer 5
-x 5
-y 16
-end
-arch candlelight4.101
-x 5
-y 16
-end
-arch floor_ostone10
+arch floor_wood2_l1
 x 5
 y 17
 end
-arch carpet1.151
-x 5
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 5
 y 18
 end
-arch carpet1
-x 5
-y 18
-end
-arch table_round1
-x 5
-y 18
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 5
 y 19
 end
-arch carpet1
-x 5
-y 19
-end
-arch chair1_111
-direction 5
-x 5
-y 19
-end
-arch floor_ostone15
-x 5
-y 20
-end
-arch carpet1.111
+arch floor_wood2_l2
 x 5
 y 20
 end
@@ -1069,38 +1115,51 @@ end
 arch water_still
 x 6
 end
-arch water_plant2
+arch water_edge12
 x 6
 end
-arch water_still
+arch grassd_6
 x 6
 y 1
-end
-arch water_plant3
-x 6
-y 1
-end
-arch water_still
-x 6
-y 2
-end
-arch earth_m15
-x 6
-y 2
-end
-arch grassd_7
-x 6
-y 3
 end
 arch grassd_5
 x 6
-y 4
+y 2
 end
 arch wall_stone_1
+x 6
+y 2
+end
+arch bridge_wood_NS.101
+x 6
+y 3
+end
+arch shop_floor
+name Karamor's Supplies
+x 6
+y 3
+end
+arch sandals_cloth
+identified 1
+unpaid 1
+x 6
+y 3
+end
+arch bridge_wood_NS.101
 x 6
 y 4
 end
 arch shop_floor
+name Karamor's Supplies
+x 6
+y 4
+end
+arch bridge_wood_NS.101
+x 6
+y 5
+end
+arch shop_floor
+name Karamor's Supplies
 x 6
 y 5
 end
@@ -1111,7 +1170,12 @@ nrof 5
 x 6
 y 5
 end
+arch bridge_wood_NS.101
+x 6
+y 6
+end
 arch shop_floor
+name Karamor's Supplies
 x 6
 y 6
 end
@@ -1123,7 +1187,12 @@ value 5
 x 6
 y 6
 end
+arch bridge_wood_NS.101
+x 6
+y 7
+end
 arch shop_floor
+name Karamor's Supplies
 x 6
 y 7
 end
@@ -1133,11 +1202,16 @@ identified 1
 x 6
 y 7
 end
-arch shop_floor
+arch bridge_wood_NS.101
 x 6
 y 8
 end
-arch floor_wood3d
+arch shop_floor
+name Karamor's Supplies
+x 6
+y 8
+end
+arch bridge_wood_NS.101
 x 6
 y 9
 end
@@ -1159,23 +1233,23 @@ direction 5
 x 6
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 6
 y 11
 end
-arch grassd_m10
+arch pathway_edge9
 x 6
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 6
 y 12
 end
-arch grassd_m7
+arch floor_sand_w3
 x 6
-y 12
+y 13
 end
-arch grassd_4
+arch pathway_edge10
 x 6
 y 13
 end
@@ -1187,48 +1261,32 @@ arch wall_stone_1
 x 6
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l1
 x 6
 y 15
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 6
 y 16
 end
-arch carpet1.131
-x 6
-y 16
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 6
 y 17
 end
-arch carpet1.131
-x 6
-y 17
-end
-arch floor_ostone10
-x 6
-y 18
-end
-arch carpet1
+arch floor_wood2_l2
 x 6
 y 18
 end
 arch chair1_111
-direction 3
+direction 7
 x 6
 y 18
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 6
 y 19
 end
-arch carpet1
-x 6
-y 19
-end
-arch floor_ostone15
+arch floor_wood2_l2
 x 6
 y 20
 end
@@ -1259,46 +1317,51 @@ end
 arch water_still
 x 7
 end
-arch water_plant4
+arch water_edge6
 x 7
-end
-arch water_still
-x 7
-y 1
-end
-arch earth_m5
-x 7
-y 1
-end
-arch water_still
-x 7
-y 2
-end
-arch earth_m20
-x 7
-y 2
 end
 arch grassd_7
 x 7
-y 3
+y 1
 end
-arch plant_flower1
+arch grassd_4
 x 7
-y 3
-end
-arch grassd_2
-x 7
-y 4
+y 2
 end
 arch wall_stone_1
 x 7
+y 2
+end
+arch bridge_wood_NS.101
+x 7
+y 3
+end
+arch shop_floor
+x 7
+y 3
+end
+arch wall_stone_3
+x 7
+y 3
+end
+arch bridge_wood_NS.101
+x 7
 y 4
 end
-arch floor_wood3e
+arch shop_floor
+x 7
+y 4
+end
+arch wall_stone_3
+x 7
+y 4
+end
+arch bridge_wood_NS.101
 x 7
 y 5
 end
-arch light1
+arch shop_floor
+name Karamor's Supplies
 x 7
 y 5
 end
@@ -1306,15 +1369,25 @@ arch shop_mat
 x 7
 y 5
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 7
 y 6
 end
-arch grate1_8
+arch shop_floor
+name Karamor's Supplies
 x 7
 y 6
 end
-arch floor_wood3e
+arch grate2_8
+x 7
+y 6
+end
+arch bridge_wood_NS.101
+x 7
+y 7
+end
+arch shop_floor
+name Karamor's Supplies
 x 7
 y 7
 end
@@ -1322,7 +1395,12 @@ arch grate1_3
 x 7
 y 7
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
+x 7
+y 8
+end
+arch shop_floor
+name Karamor's Supplies
 x 7
 y 8
 end
@@ -1330,7 +1408,8 @@ arch grate1_3
 x 7
 y 8
 end
-arch floor_wood3e
+arch shop_floor
+name Karamor's Supplies
 x 7
 y 9
 end
@@ -1343,7 +1422,15 @@ layer 4
 x 7
 y 9
 end
-arch grassd_1
+arch bridge_wood_NS.101
+x 7
+y 9
+end
+arch floor_sand_w3
+x 7
+y 10
+end
+arch pathway_edge13
 x 7
 y 10
 end
@@ -1355,23 +1442,23 @@ arch lantern2_magic.131
 x 7
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 7
 y 11
 end
-arch grassd_m10
+arch pathway_edge2
 x 7
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 7
 y 12
 end
-arch grassd_m7
+arch floor_sand_w3
 x 7
-y 12
+y 13
 end
-arch grassd_1
+arch pathway_edge15
 x 7
 y 13
 end
@@ -1383,19 +1470,11 @@ arch wall_stone_1
 x 7
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 7
 y 15
 end
-arch carpet1.151
-x 7
-y 15
-end
-arch floor_ostone10
-x 7
-y 16
-end
-arch carpet1
+arch floor_wood2_l2
 x 7
 y 16
 end
@@ -1404,44 +1483,32 @@ direction 7
 x 7
 y 16
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 7
 y 17
 end
-arch carpet1
-x 7
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 7
 y 18
 end
-arch carpet1
+arch table_round1
 x 7
 y 18
+end
+arch floor_wood2_l2
+x 7
+y 19
 end
 arch chair1_111
-direction 7
-x 7
-y 18
-end
-arch floor_ostone10
+direction 5
 x 7
 y 19
 end
-arch carpet1
-x 7
-y 19
-end
-arch floor_ostone15
+arch floor_wood2_l2
 x 7
 y 20
 end
-arch carpet1.111
-x 7
-y 20
-end
-arch wall_stone_1
+arch wall_stone_w.111
 x 7
 y 20
 end
@@ -1468,14 +1535,14 @@ end
 arch water_still
 x 8
 end
-arch earth_m5
+arch water_edge6
 x 8
 end
-arch water_still
+arch grassd_6
 x 8
 y 1
 end
-arch earth_m20
+arch plant8
 x 8
 y 1
 end
@@ -1487,7 +1554,7 @@ arch grassd_1
 x 8
 y 3
 end
-arch grassd_7
+arch bridge_wood_NS.101
 x 8
 y 4
 end
@@ -1495,7 +1562,11 @@ arch wall_stone_1
 x 8
 y 4
 end
-arch floor_wood3c
+arch bridge_wood_NS.101
+x 8
+y 5
+end
+arch shop_floor
 x 8
 y 5
 end
@@ -1503,15 +1574,19 @@ arch grate1_3
 x 8
 y 5
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 8
 y 6
 end
-arch grate1_4
+arch shop_floor
 x 8
 y 6
 end
-arch floor_wood3e
+arch grate2_4
+x 8
+y 6
+end
+arch bridge_wood_NS.101
 x 8
 y 7
 end
@@ -1520,9 +1595,9 @@ x 8
 y 7
 arch tailor
 name Karamor
-type 83
 title the Shopkeeper
 level 10
+type 83
 arch event_obj
 subtype 13
 race guildhall/karamor.lua
@@ -1638,11 +1713,11 @@ end
 end
 end
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 8
 y 8
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 8
 y 9
 end
@@ -1650,31 +1725,23 @@ arch door_wood4
 x 8
 y 9
 end
-arch light1
-x 8
-y 9
-end
-arch floor_flagm1
+arch floor_sand_w1
 x 8
 y 10
 end
-arch grassd_m9
+arch pathway_edge2
 x 8
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 8
 y 11
 end
-arch grassd_m13
-x 8
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 8
 y 12
 end
-arch grassd_m7
+arch pathway_edge10
 x 8
 y 12
 end
@@ -1690,15 +1757,11 @@ arch grassd_3
 x 8
 y 14
 end
-arch wall_stone4_w.111
+arch wall_stone_w.111
 x 8
 y 14
 end
-arch floor_ostone10
-x 8
-y 15
-end
-arch carpet1.151
+arch floor_wood2_l2
 x 8
 y 15
 end
@@ -1706,15 +1769,7 @@ arch chair1_111
 x 8
 y 15
 end
-arch light2
-x 8
-y 15
-end
-arch floor_ostone10
-x 8
-y 16
-end
-arch carpet1
+arch floor_wood2_l2
 x 8
 y 16
 end
@@ -1722,44 +1777,23 @@ arch table_round1
 x 8
 y 16
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 8
 y 17
 end
-arch carpet1
-x 8
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 8
 y 18
-end
-arch carpet1
-x 8
-y 18
-end
-arch table_round1
-x 8
-y 18
-end
-arch floor_ostone10
-x 8
-y 19
-end
-arch carpet1
-x 8
-y 19
 end
 arch chair1_111
-direction 5
+x 8
+y 18
+end
+arch floor_wood2_l2
 x 8
 y 19
 end
-arch floor_ostone15
-x 8
-y 20
-end
-arch carpet1.111
+arch floor_wood2_l2
 x 8
 y 20
 end
@@ -1786,7 +1820,7 @@ end
 arch water_still
 x 9
 end
-arch earth_m20
+arch water_edge15
 x 9
 end
 arch grassd_6
@@ -1794,10 +1828,6 @@ x 9
 y 1
 end
 arch grassd_7
-x 9
-y 2
-end
-arch tree_big3
 x 9
 y 2
 end
@@ -1813,11 +1843,7 @@ arch wall_stone_1
 x 9
 y 4
 end
-arch floor_wood3c
-x 9
-y 5
-end
-arch light1
+arch bridge_wood_NS.101
 x 9
 y 5
 end
@@ -1825,11 +1851,11 @@ arch shop_mat
 x 9
 y 5
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 9
 y 6
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 9
 y 7
 end
@@ -1838,11 +1864,11 @@ direction 3
 x 9
 y 7
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 9
 y 8
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 9
 y 9
 end
@@ -1850,27 +1876,23 @@ arch wall_stone_1
 x 9
 y 9
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 9
 y 10
 end
-arch grassd_m8
+arch pathway_edge9
 x 9
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 9
 y 11
 end
-arch grassd_m12
-x 9
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 9
 y 12
 end
-arch grassd_m7
+arch pathway_edge10
 x 9
 y 12
 end
@@ -1886,19 +1908,11 @@ arch wall_stone_1
 x 9
 y 14
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 9
 y 15
 end
-arch carpet1.151
-x 9
-y 15
-end
-arch floor_ostone10
-x 9
-y 16
-end
-arch carpet1
+arch floor_wood2_l2
 x 9
 y 16
 end
@@ -1906,31 +1920,15 @@ arch chair1_111
 x 9
 y 16
 end
-arch floor_ostone10
+arch floor_wood2_l2
 x 9
 y 17
 end
-arch carpet1
-x 9
-y 17
-end
-arch floor_ostone10
+arch floor_wood2_l2
 x 9
 y 18
 end
-arch carpet1
-x 9
-y 18
-end
-arch chair1_111
-x 9
-y 18
-end
-arch floor_ostone10
-x 9
-y 19
-end
-arch carpet1
+arch floor_wood2_l2
 x 9
 y 19
 end
@@ -1938,7 +1936,7 @@ arch candlelight4.101
 x 9
 y 19
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 9
 y 20
 end
@@ -1992,23 +1990,23 @@ arch wall_stone_1
 x 10
 y 4
 end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 10
 y 5
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 10
 y 6
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 10
 y 7
 end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 10
 y 8
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 10
 y 9
 end
@@ -2016,7 +2014,11 @@ arch wall_stone_1
 x 10
 y 9
 end
-arch grassd_5
+arch floor_sand_w3
+x 10
+y 10
+end
+arch pathway_edge14
 x 10
 y 10
 end
@@ -2024,19 +2026,15 @@ arch lantern2_magic.131
 x 10
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w4
 x 10
 y 11
 end
-arch grassd_m10
-x 10
-y 11
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 10
 y 12
 end
-arch grassd_m7
+arch pathway_edge6
 x 10
 y 12
 end
@@ -2052,15 +2050,11 @@ arch grassd_1
 x 10
 y 14
 end
-arch wall_stone_1
+arch wall_stone_round2_1
 x 10
 y 14
 end
-arch floor_ostone15
-x 10
-y 15
-end
-arch wall_stone_3
+arch floor_wood2_l2
 x 10
 y 15
 end
@@ -2068,7 +2062,11 @@ arch candlelight4.101
 x 10
 y 15
 end
-arch floor_ostone15
+arch wall_stone_round3_3
+x 10
+y 15
+end
+arch floor_wood2_l2
 x 10
 y 16
 end
@@ -2076,7 +2074,7 @@ arch wall_stone_3
 x 10
 y 16
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 10
 y 17
 end
@@ -2098,7 +2096,7 @@ direction 7
 x 10
 y 17
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 10
 y 18
 end
@@ -2106,7 +2104,7 @@ arch wall_stone_3
 x 10
 y 18
 end
-arch floor_ostone15
+arch floor_wood2_l2
 x 10
 y 19
 end
@@ -2114,11 +2112,15 @@ arch wall_stone_3
 x 10
 y 19
 end
-arch floor_ostone15
+arch sign_pub_1
+x 10
+y 19
+end
+arch floor_wood2_l2
 x 10
 y 20
 end
-arch wall_stone_4
+arch wall_stone_round4
 x 10
 y 20
 end
@@ -2156,6 +2158,10 @@ arch grassd_7
 x 11
 y 2
 end
+arch plant8
+x 11
+y 2
+end
 arch grassd_5
 x 11
 y 3
@@ -2172,7 +2178,7 @@ arch wall_stone_w.111
 x 11
 y 4
 end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 11
 y 5
 end
@@ -2180,19 +2186,11 @@ arch box1.101
 x 11
 y 5
 end
-arch light2
-x 11
-y 5
-end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 11
 y 6
 end
-arch light2
-x 11
-y 6
-end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 11
 y 7
 end
@@ -2200,7 +2198,7 @@ arch pottery6.101
 x 11
 y 7
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 11
 y 8
 end
@@ -2208,11 +2206,7 @@ arch pottery5.101
 x 11
 y 8
 end
-arch light2
-x 11
-y 8
-end
-arch floor_wood3d
+arch bridge_wood_NS.101
 x 11
 y 9
 end
@@ -2224,23 +2218,31 @@ arch grassd_2
 x 11
 y 10
 end
-arch floor_flagm1
+arch plant8
+x 11
+y 10
+end
+arch floor_sand_w3
 x 11
 y 11
 end
-arch grassd_m10
+arch pathway_edge9
 x 11
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w1
 x 11
 y 12
 end
-arch grassd_m7
+arch floor_sand_w3
 x 11
-y 12
+y 13
 end
-arch grassd_6
+arch pathway_edge18
+x 11
+y 13
+end
+arch plant8
 x 11
 y 13
 end
@@ -2264,7 +2266,11 @@ face sign_pub.111
 x 11
 y 15
 end
-arch grassd_5
+arch floor_sand_w3
+x 11
+y 16
+end
+arch pathway_edge13
 x 11
 y 16
 end
@@ -2273,15 +2279,15 @@ direction 7
 x 11
 y 16
 end
-arch floor_flagm1
+arch floor_sand_w4
 x 11
 y 17
 end
-arch grass_fullmask2
+arch floor_sand_w3
 x 11
-y 17
+y 18
 end
-arch grassd_2
+arch pathway_edge12
 x 11
 y 18
 end
@@ -2291,6 +2297,10 @@ x 11
 y 18
 end
 arch grassd_1
+x 11
+y 19
+end
+arch plant8
 x 11
 y 19
 end
@@ -2340,7 +2350,7 @@ arch wall_stone_1
 x 12
 y 4
 end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 12
 y 5
 end
@@ -2348,7 +2358,7 @@ arch wall_stone_3
 x 12
 y 5
 end
-arch floor_wood3c
+arch bridge_wood_NS.101
 x 12
 y 6
 end
@@ -2356,7 +2366,7 @@ arch wall_stone_w.131
 x 12
 y 6
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 12
 y 7
 end
@@ -2364,7 +2374,7 @@ arch wall_stone_3
 x 12
 y 7
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 12
 y 8
 end
@@ -2372,7 +2382,7 @@ arch wall_stone_3
 x 12
 y 8
 end
-arch floor_wood3e
+arch bridge_wood_NS.101
 x 12
 y 9
 end
@@ -2384,67 +2394,59 @@ arch grassd_4
 x 12
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 11
 end
-arch grassd_m10
+arch pathway_edge5
 x 12
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 12
 end
-arch grassd_m14
-x 12
-y 12
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 13
 end
-arch grassd_m9
+arch pathway_edge1
 x 12
 y 13
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 14
 end
-arch grassd_m9
+arch pathway_edge7
 x 12
 y 14
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 15
 end
-arch grassd_m9
+arch pathway_edge11
 x 12
 y 15
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 16
 end
-arch grassd_m9
+arch pathway_edge2
 x 12
 y 16
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 17
 end
-arch grassd_m13
-x 12
-y 17
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 12
 y 18
 end
-arch grassd_m3
+arch pathway_edge10
 x 12
 y 18
 end
@@ -2514,6 +2516,10 @@ arch grassd_6
 x 13
 y 8
 end
+arch plant8
+x 13
+y 8
+end
 arch grassd_1
 x 13
 y 9
@@ -2522,67 +2528,55 @@ arch grassd_7
 x 13
 y 10
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 11
 end
-arch grassd_m6
+arch pathway_edge14
 x 13
 y 11
 end
-arch floor_flagm1
+arch floor_sand_w1
 x 13
 y 12
 end
-arch grassd_m8
+arch pathway_edge3
 x 13
 y 12
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 13
 end
-arch grassd_m8
-x 13
-y 13
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 14
 end
-arch grassd_m8
-x 13
-y 14
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 15
 end
-arch grassd_m8
-x 13
-y 15
-end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 16
 end
-arch grassd_m8
+arch pathway_edge8
 x 13
 y 16
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 17
 end
-arch grassd_m8
+arch pathway_edge4
 x 13
 y 17
 end
-arch floor_flagm1
+arch floor_sand_w3
 x 13
 y 18
 end
-arch grassd_m5
+arch pathway_edge16
 x 13
 y 18
 end
@@ -2672,15 +2666,19 @@ arch grassd_8
 x 14
 y 11
 end
-arch grassd_2
+arch floor_sand_w3
 x 14
 y 12
 end
-arch grassd_2
+arch pathway_edge14
+x 14
+y 12
+end
+arch floor_sand_w3
 x 14
 y 13
 end
-arch plant9
+arch pathway_edge4
 x 14
 y 13
 end
@@ -2689,15 +2687,23 @@ direction 7
 x 14
 y 13
 end
-arch grassd_2
+arch floor_sand_w3
 x 14
 y 14
 end
-arch grassd_5
+arch pathway_edge4
+x 14
+y 14
+end
+arch floor_sand_w3
 x 14
 y 15
 end
-arch plant1
+arch pathway_edge15
+x 14
+y 15
+end
+arch plant8
 x 14
 y 15
 end
@@ -3003,6 +3009,10 @@ arch plant5
 x 16
 y 7
 end
+arch plant8
+x 16
+y 7
+end
 arch grassd_5
 x 16
 y 8
@@ -3031,8 +3041,13 @@ arch spawn_point
 x 16
 y 12
 arch archer
-type 83
 level 15
+type 83
+name Saethwr
+arch event_obj
+subtype 13
+race /planes/human_plane/castle/saethwr.lua
+end
 end
 end
 arch grassd_2
@@ -3158,11 +3173,11 @@ arch grassd_1
 x 17
 y 10
 end
-arch grassd_4
+arch tree_apple
 x 17
-y 11
+y 10
 end
-arch tree_big
+arch grassd_4
 x 17
 y 11
 end
@@ -3378,6 +3393,10 @@ arch grassd_6
 x 19
 y 1
 end
+arch plant8
+x 19
+y 1
+end
 arch grassd_7
 x 19
 y 2
@@ -3493,6 +3512,10 @@ arch fwall_fstone2
 x 20
 end
 arch grassd_8
+x 20
+y 1
+end
+arch table_small1
 x 20
 y 1
 end
@@ -3623,20 +3646,73 @@ end
 arch grassd_3
 x 21
 end
-arch fwall_fstone2
+arch fwall_fstone2_w.151
 x 21
 end
 arch grassd_3
 x 21
 y 1
 end
-arch tree_big2
+arch chair1_111
 x 21
 y 1
 end
 arch grassd_8
 x 21
 y 2
+end
+arch spawn_point
+x 21
+y 2
+arch guard_pole
+msg
+Be careful beyond here. There's a lot of wild deer and bears roaming the forest...
+endmsg
+name Penhwyad
+level 15
+speed -0.062
+weapon_speed 3.0
+maxhp 150
+wis 4
+resist_impact 30
+resist_slash 30
+resist_cleave 30
+resist_pierce 30
+type 83
+arch ai_generic
+msg
+# Obliterator's AI that is well-suited
+# for most melee mobs.
+processes:
+look_for_enemy_missiles
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+avoid_line_of_fire
+# stand_still
+sleep
+# run_away_from_enemy hp_threshold=6
+move_towards_enemy
+move_towards_enemy_last_known_pos
+search_for_lost_enemy
+move_towards_waypoint
+# move_randomly xlimit=3 ylimit=3
+move_towards_home
+
+actions:
+bow_attack_enemy
+spell_attack_enemy
+melee_attack_enemy
+endmsg
+name Obli's Generic AI
+end
+arch event_obj
+subtype 13
+race /planes/human_plane/castle/penhwyad.lua
+end
+end
 end
 arch grassd_5
 x 21
@@ -3659,6 +3735,10 @@ x 21
 y 7
 end
 arch grassd_2
+x 21
+y 8
+end
+arch plant8
 x 21
 y 8
 end
@@ -3737,9 +3817,6 @@ end
 arch grassd_6
 x 22
 end
-arch fwall_fstone2
-x 22
-end
 arch grassd_8
 x 22
 y 1
@@ -3760,11 +3837,11 @@ arch plant11
 x 22
 y 4
 end
-arch grassd_5
+arch grassd_2
 x 22
 y 5
 end
-arch plant5
+arch tree_big3
 x 22
 y 5
 end
@@ -3871,18 +3948,11 @@ end
 arch grassd_7
 x 23
 end
-arch fwall_fstone2
-x 23
-end
 arch grassd_1
 x 23
 y 1
 end
 arch grassd_8
-x 23
-y 2
-end
-arch tree_big3
 x 23
 y 2
 end
@@ -3898,11 +3968,11 @@ arch grassd_3
 x 23
 y 4
 end
-arch grassd_2
+arch grassd_5
 x 23
 y 5
 end
-arch tree_big3
+arch plant5
 x 23
 y 5
 end
