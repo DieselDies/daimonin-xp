@@ -819,6 +819,17 @@ static void FreeMap(map_t *m)
                 {
                     this = (this->head) ? this->head : this;
 
+                    /* Not the most elegant way to do this, but if this were handled
+                     * elsewhere homeless mobs wouldn't work properly. This is necessary
+                     * to prevent duping mobs when they wander off their home map,
+                     * then it is reset (by command or by natural swapping)
+                     */
+                    if (this->type == SPAWN_POINT &&
+                        OBJECT_VALID(this->enemy, this->enemy_count))
+                    {
+                        remove_ob(this->enemy);
+                    }
+
                     /* this is important - we can't be sure after we removed
                      * all objects from the map, that the map structure will still
                      * stay in the memory. If not, the object GC will try - and obj->map
