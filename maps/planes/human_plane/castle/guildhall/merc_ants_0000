@@ -1,15 +1,16 @@
 arch map
 name Guild Hall - Abandoned Cellar
-background_music spokyspace.ogg
 msg
 Creator: Unknown Combat Dummy
 Date:    2005-11-28
+Modified: 2022-03-14 _person_
 endmsg
 width 24
 height 24
 difficulty 1
 darkness 3
 tile_path_1 merc_ants_0001
+background_music spokyspace.ogg
 end
 arch floor_earth1e
 x 3
@@ -352,21 +353,21 @@ x 6
 y 5
 arch ant_red
 name Ant Scout Leader
-type 83
 level 2
 exp 100
-dam 40
-maxhp 70
+dam 7
+maxhp 35
 con 3
 wis 3
 unaggressive 0
+type 83
 arch quest_trigger
-name The Mercenary Guild Quest
 msg
 With its dying gasp, the Ant Scout Leader belches Cashin's helm from between its mandibles!
 
 You retrieve the item and wipe off the ant-goo.
 endmsg
+name The Mercenary Guild Quest
 subtype 3
 end
 end
