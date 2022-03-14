@@ -2,7 +2,7 @@
 local player = event.activator
 local map = game:ReadyMap("/planes/human_plane/castle/castle_0300")
 
-player:SetPosition(map, 23, 18)
+player:SetPosition(map, 23, 18, game.OVERLAY_FIXED)
 
 require("interface_builder")
 local ib = InterfaceBuilder()
