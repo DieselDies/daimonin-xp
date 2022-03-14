@@ -1518,6 +1518,8 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
     m->in_memory = MAP_MEMORY_ACTIVE;
     fclose(fp);
 
+    check_light_source_list(m);
+
     return m;
 }
 
@@ -2551,11 +2553,6 @@ next:
         msp->move_flags = msp->floor_terrain; // FIXME
     }
 //    TPR_STOP("Load map");
-
-    /* this is the only place we can insert this because the
-    * recursive nature of LoadObjects().
-    */
-    check_light_source_list(m);
 }
 
 #define REMOVE_OBJECT(_O_, _C_) \
