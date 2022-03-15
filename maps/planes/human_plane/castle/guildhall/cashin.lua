@@ -129,6 +129,7 @@ function mnpc.quest.Offer(qnr)
                 ib:SetMsg("I have nothing for you at the moment.\n")
                 ib:AddMsg("\nThe guild values experience. Come back later.")
             else
+		if qb:GetStatus(qnr) == game.QSTAT_NO then
                 ib:SetMsg("Before you can join the guild I have a small " ..
                             "task for you.\n")
                 ib:AddMsg("\nWe have had a problem with giant ants for " ..
@@ -168,6 +169,11 @@ function mnpc.quest.Offer(qnr)
                                     "about eating food to recover health.")
                     end
                 end
+                else
+	            ib:SetMsg("How has your quest been progressing?")
+		    ib:AddLink("I slew the ant and recovered your helm", "quest complete")
+		    ib:AddLink("Slow, but I'm working in it", "quest incomplete")
+		end
             end
             return true
         end
@@ -209,7 +215,6 @@ function mnpc.quest.Complete(qnr)
         ib:AddIcon("Cashin's old helm", "helm_leather.101",
                     "It will protect you well, as it did me.")
 
-        qb:Finish(qnr, "Cashin's old helm")
         local helm = player:CreateObjectInside("helm_leather", game.IDENTIFIED)
         assert(helm, "Could not create helm!")
         helm.name = "Cashin's old helm"
