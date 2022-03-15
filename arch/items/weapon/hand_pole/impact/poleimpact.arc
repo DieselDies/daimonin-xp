@@ -2,7 +2,7 @@ Object bec_de_corbin
 layer 3
 name bec de corbin
 face bec_de_corbin.101
-weapon_speed 5.8
+weapon_speed 4.8
 attack_impact 100
 item_level 17
 item_skill 4
@@ -22,7 +22,7 @@ Object lucern_hammer
 layer 3
 name lucern hammer
 face lucern_hammer.101
-weapon_speed 5.6
+weapon_speed 4.6
 attack_impact 100
 dam 160
 item_level 17

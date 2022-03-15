@@ -1,7 +1,7 @@
 Object fauchard
 name fauchard
 layer 3
-weapon_speed 5.45
+weapon_speed 4.45
 attack_slash 100
 type 15
 item_level 17
@@ -21,7 +21,7 @@ end
 Object glaive
 name glaive
 layer 3
-weapon_speed 5.5
+weapon_speed 4.5
 attack_slash 100
 type 15
 subtype 9
@@ -41,7 +41,7 @@ end
 Object naginata
 name naginata
 layer 3
-weapon_speed 5.4
+weapon_speed 4.4
 item_level 17
 item_skill 4
 last_heal 35
@@ -61,7 +61,7 @@ end
 Object zuidao
 name zui-dao
 layer 3
-weapon_speed 5.3
+weapon_speed 4.3
 item_level 17
 item_skill 4
 last_heal 35
@@ -81,7 +81,7 @@ end
 Object zuipudao
 name zui-pudao
 layer 3
-weapon_speed 5.3
+weapon_speed 4.3
 item_level 17
 item_skill 4
 last_heal 35

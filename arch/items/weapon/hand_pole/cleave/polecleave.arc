@@ -5,7 +5,7 @@ face bardiche.101
 item_level 17
 item_skill 4
 attack_cleave 100
-weapon_speed 5.75
+weapon_speed 4.75
 last_heal 35
 dam 145
 wc 22
@@ -25,7 +25,7 @@ face fuji.101
 item_level 17
 item_skill 4
 attack_cleave 100
-weapon_speed 5.45
+weapon_speed 4.45
 last_heal 35
 dam 160
 wc 21
@@ -43,7 +43,7 @@ name halberd
 layer 3
 face halberd.101
 attack_cleave 100
-weapon_speed 5.6
+weapon_speed 4.6
 last_heal 35
 item_level 17
 item_skill 4
@@ -63,7 +63,7 @@ name spetum
 layer 3
 face spetum.101
 attack_cleave 100
-weapon_speed 5.65
+weapon_speed 4.65
 last_heal 35
 dam 150
 item_level 17
@@ -85,7 +85,7 @@ face taiji.101
 item_level 17
 item_skill 4
 attack_cleave 100
-weapon_speed 5.25
+weapon_speed 4.25
 last_heal 35
 dam 140
 wc 23
@@ -105,7 +105,7 @@ face voulge.101
 attack_cleave 100
 item_level 17
 item_skill 4
-weapon_speed 5.8
+weapon_speed 4.8
 last_heal 35
 dam 170
 wc 22

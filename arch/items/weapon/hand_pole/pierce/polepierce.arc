@@ -1,7 +1,7 @@
 Object bill_guisarme
 name bill-guisarme
 layer 3
-weapon_speed 5.35
+weapon_speed 4.35
 attack_pierce 100
 type 15
 item_level 17
@@ -21,7 +21,7 @@ end
 Object guisarme
 name guisarme
 layer 3
-weapon_speed 5.4
+weapon_speed 4.4
 attack_pierce 100
 type 15
 item_level 17
@@ -41,7 +41,7 @@ end
 Object partisan
 name partisan
 layer 3
-weapon_speed 5.45
+weapon_speed 4.45
 attack_pierce 100
 type 15
 item_level 17
@@ -61,7 +61,7 @@ end
 Object pike
 name pike
 layer 3
-weapon_speed 5.3
+weapon_speed 4.3
 attack_pierce 100
 item_level 17
 item_skill 4
@@ -81,7 +81,7 @@ end
 Object ranseur
 name ranseur
 layer 3
-weapon_speed 5.3
+weapon_speed 4.3
 item_level 17
 item_skill 4
 last_heal 35
