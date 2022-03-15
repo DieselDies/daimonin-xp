@@ -1,7 +1,7 @@
 Object skill_pierce_weapon
 name Pierce Weapons
 is_named 1
-food 11
+food 0
 run_away 0
 speed 1.0
 msg
