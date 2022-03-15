@@ -2,7 +2,7 @@ Object other_world
 name Other
 face other_world.151
 race demon
-randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d4;loot_melee&d4
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d4;loot_melee&d2
 type 80
 mpart_id 3
 layer 6

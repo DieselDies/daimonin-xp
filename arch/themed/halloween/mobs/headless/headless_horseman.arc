@@ -2,7 +2,7 @@ Object headless_horseman
 name Headless Horseman
 face headless_horseman.251
 race orc
-randomitems loot;wealth_normal&D65;loot_base&D17;loot_magic&d27;loot_melee&d19
+randomitems loot;wealth_normal&D65;loot_base&D17;loot_magic&d27;loot_melee&d12
 type 80
 layer 6
 direction 5

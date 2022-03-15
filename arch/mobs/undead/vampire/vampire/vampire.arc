@@ -2,7 +2,7 @@ Object vampire
 name Vampire
 face vampire.151
 race undead
-randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d12
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6
 identified 1

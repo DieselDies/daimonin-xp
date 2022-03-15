@@ -2,7 +2,7 @@ Object orc_berserker
 name Orc Berserker
 face orc_berserker.151
 race orc
-randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d11
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6
 identified 1

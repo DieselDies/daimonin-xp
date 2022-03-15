@@ -2,7 +2,7 @@ Object ant_red
 name Red Ant
 face ant_red.151
 race insect
-randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d43;loot_melee&d11
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d43;loot_melee&d7
 type 80
 layer 6
 identified 1

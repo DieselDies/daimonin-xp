@@ -2,7 +2,7 @@ Object dragon_black
 name Black Dragon 
 face dragon_blk.151
 race dragon
-randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d14;loot_melee&d12
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d14;loot_melee&d8
 type 80
 mpart_id 3
 layer 6

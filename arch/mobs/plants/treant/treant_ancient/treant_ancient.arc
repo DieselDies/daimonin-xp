@@ -2,7 +2,7 @@ Object treant_ancient
 name Ancient Treant
 face treant_ancient.251
 race tree
-randomitems loot;wealth_rich&D65;loot_base&D34;loot_magic&d17;loot_melee&d12
+randomitems loot;wealth_rich&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6
 identified 1

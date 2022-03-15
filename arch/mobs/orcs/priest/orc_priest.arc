@@ -2,7 +2,7 @@ Object orc_priest
 name Orc Priest
 face orc_priest.151
 race orc
-randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d24
+randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d15
 type 80
 layer 6
 identified 1

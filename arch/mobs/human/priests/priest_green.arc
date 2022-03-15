@@ -2,7 +2,7 @@ Object priest_green
 name Priest
 race human
 face priest_green.151
-randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d12
+randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6
 identified 1

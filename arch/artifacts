@@ -3254,7 +3254,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 15
+chance 85
 difficulty 5
 artifact 1_boots_0_strength-item
 editor 2:items/armour/boots
@@ -3269,7 +3269,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 22
+chance 78
 difficulty 10
 artifact 2_boots_1_strength-item
 editor 2:items/armour/boots
@@ -3284,7 +3284,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 30
+chance 70
 difficulty 20
 artifact 3_boots_2_strength-item
 editor 2:items/armour/boots
@@ -3299,7 +3299,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 37
+chance 63
 difficulty 35
 artifact 4_boots_3_strength-item
 editor 2:items/armour/boots
@@ -3314,7 +3314,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 45
+chance 55
 difficulty 55
 artifact 5_boots_4_strength-item
 editor 2:items/armour/boots
@@ -3329,7 +3329,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 52
+chance 48
 difficulty 70
 artifact 6_boots_5_strength-item
 editor 2:items/armour/boots
@@ -3344,7 +3344,7 @@ end
 #
 Allowed combat_boots, fencing_boots, fighting_boots, kicking_boots, leggings_plate, spiked_boots
 def_arch low_boots
-chance 60
+chance 40
 difficulty 100
 artifact 7_boots_6_strength-item
 editor 2:items/armour/boots
@@ -3359,7 +3359,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 15
+chance 85
 difficulty 5
 artifact 8_boots_0_dexterity-item
 editor 2:items/armour/boots
@@ -3374,7 +3374,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 22
+chance 78
 difficulty 10
 artifact 9_boots_1_dexterity-item
 editor 2:items/armour/boots
@@ -3389,7 +3389,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 30
+chance 70
 difficulty 20
 artifact 10_boots_2_dexterity-item
 editor 2:items/armour/boots
@@ -3404,7 +3404,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 37
+chance 63
 difficulty 35
 artifact 11_boots_3_dexterity-item
 editor 2:items/armour/boots
@@ -3419,7 +3419,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 45
+chance 55
 difficulty 55
 artifact 12_boots_4_dexterity-item
 editor 2:items/armour/boots
@@ -3434,7 +3434,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 52
+chance 48
 difficulty 70
 artifact 13_boots_5_dexterity-item
 editor 2:items/armour/boots
@@ -3449,7 +3449,7 @@ end
 #
 Allowed fencing_boots, high_boots, kicking_boots, leggings_chain, leggings_scale, leggings_leather, low_boots, sandals
 def_arch low_boots
-chance 60
+chance 40
 difficulty 100
 artifact 14_boots_6_dexterity-item
 editor 2:items/armour/boots
@@ -3464,7 +3464,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 15
+chance 85
 difficulty 5
 artifact 15_boots_0_power-item
 editor 2:items/armour/boots
@@ -3479,7 +3479,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 22
+chance 78
 difficulty 10
 artifact 16_boots_1_power-item
 editor 2:items/armour/boots
@@ -3494,7 +3494,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 30
+chance 70
 difficulty 20
 artifact 17_boots_2_power-item
 editor 2:items/armour/boots
@@ -3509,7 +3509,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 37
+chance 63
 difficulty 35
 artifact 18_boots_3_power-item
 editor 2:items/armour/boots
@@ -3524,7 +3524,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 45
+chance 55
 difficulty 55
 artifact 19_boots_4_power-item
 editor 2:items/armour/boots
@@ -3539,7 +3539,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 52
+chance 48
 difficulty 70
 artifact 20_boots_5_power-item
 editor 2:items/armour/boots
@@ -3554,7 +3554,7 @@ end
 #
 Allowed sandals, sandals_cloth
 def_arch low_boots
-chance 60
+chance 40
 difficulty 100
 artifact 21_boots_6_power-item
 editor 2:items/armour/boots
@@ -3569,7 +3569,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 11
+chance 89
 difficulty 5
 artifact 22_boots_0_defense-item
 editor 2:items/armour/boots
@@ -3584,7 +3584,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 18
+chance 82
 difficulty 10
 artifact 23_boots_1_defense-item
 editor 2:items/armour/boots
@@ -3599,7 +3599,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 26
+chance 74
 difficulty 20
 artifact 24_boots_2_defense-item
 editor 2:items/armour/boots
@@ -3614,7 +3614,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 33
+chance 67
 difficulty 35
 artifact 25_boots_3_defense-item
 editor 2:items/armour/boots
@@ -3629,7 +3629,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 41
+chance 59
 difficulty 55
 artifact 26_boots_4_defense-item
 editor 2:items/armour/boots
@@ -3644,7 +3644,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 48
+chance 52
 difficulty 70
 artifact 27_boots_5_defense-item
 editor 2:items/armour/boots
@@ -3659,7 +3659,7 @@ end
 #
 Allowed combat_boots, high_boots, leggings_plate
 def_arch low_boots
-chance 56
+chance 44
 difficulty 100
 artifact 28_boots_6_defense-item
 editor 2:items/armour/boots
@@ -3676,7 +3676,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 15
+chance 85
 difficulty 5
 artifact 29_bracers_0_strength-item
 editor 2:items/armour/bracers
@@ -3691,7 +3691,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 22
+chance 78
 difficulty 10
 artifact 30_bracers_1_strength-item
 editor 2:items/armour/bracers
@@ -3706,7 +3706,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 30
+chance 70
 difficulty 20
 artifact 31_bracers_2_strength-item
 editor 2:items/armour/bracers
@@ -3721,7 +3721,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 37
+chance 63
 difficulty 35
 artifact 32_bracers_3_strength-item
 editor 2:items/armour/bracers
@@ -3736,7 +3736,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 45
+chance 55
 difficulty 55
 artifact 33_bracers_4_strength-item
 editor 2:items/armour/bracers
@@ -3751,7 +3751,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 52
+chance 48
 difficulty 70
 artifact 34_bracers_5_strength-item
 editor 2:items/armour/bracers
@@ -3766,7 +3766,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 60
+chance 40
 difficulty 100
 artifact 35_bracers_6_strength-item
 editor 2:items/armour/bracers
@@ -3781,7 +3781,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 15
+chance 85
 difficulty 5
 artifact 36_bracers_0_constitution-item
 editor 2:items/armour/bracers
@@ -3796,7 +3796,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 22
+chance 78
 difficulty 10
 artifact 37_bracers_1_constitution-item
 editor 2:items/armour/bracers
@@ -3811,7 +3811,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 30
+chance 70
 difficulty 20
 artifact 38_bracers_2_constitution-item
 editor 2:items/armour/bracers
@@ -3826,7 +3826,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 37
+chance 63
 difficulty 35
 artifact 39_bracers_3_constitution-item
 editor 2:items/armour/bracers
@@ -3841,7 +3841,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 45
+chance 55
 difficulty 55
 artifact 40_bracers_4_constitution-item
 editor 2:items/armour/bracers
@@ -3856,7 +3856,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 52
+chance 48
 difficulty 70
 artifact 41_bracers_5_constitution-item
 editor 2:items/armour/bracers
@@ -3871,7 +3871,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 60
+chance 40
 difficulty 100
 artifact 42_bracers_6_constitution-item
 editor 2:items/armour/bracers
@@ -3886,7 +3886,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 15
+chance 85
 difficulty 5
 artifact 43_bracers_0_power-item
 editor 2:items/armour/bracers
@@ -3901,7 +3901,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 22
+chance 78
 difficulty 10
 artifact 44_bracers_1_power-item
 editor 2:items/armour/bracers
@@ -3916,7 +3916,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 30
+chance 70
 difficulty 20
 artifact 45_bracers_2_power-item
 editor 2:items/armour/bracers
@@ -3931,7 +3931,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 37
+chance 63
 difficulty 35
 artifact 46_bracers_3_power-item
 editor 2:items/armour/bracers
@@ -3946,7 +3946,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 45
+chance 55
 difficulty 55
 artifact 47_bracers_4_power-item
 editor 2:items/armour/bracers
@@ -3961,7 +3961,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 52
+chance 48
 difficulty 70
 artifact 48_bracers_5_power-item
 editor 2:items/armour/bracers
@@ -3976,7 +3976,7 @@ end
 #
 Allowed bracers_cloth
 def_arch bracers_ac
-chance 60
+chance 40
 difficulty 100
 artifact 49_bracers_6_power-item
 editor 2:items/armour/bracers
@@ -3991,7 +3991,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 15
+chance 85
 difficulty 5
 artifact 50_bracers_0_charisma-item
 editor 2:items/armour/bracers
@@ -4006,7 +4006,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 22
+chance 78
 difficulty 10
 artifact 51_bracers_1_charisma-item
 editor 2:items/armour/bracers
@@ -4021,7 +4021,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 30
+chance 70
 difficulty 20
 artifact 52_bracers_2_charisma-item
 editor 2:items/armour/bracers
@@ -4036,7 +4036,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 37
+chance 63
 difficulty 35
 artifact 53_bracers_3_charisma-item
 editor 2:items/armour/bracers
@@ -4051,7 +4051,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 45
+chance 55
 difficulty 55
 artifact 54_bracers_4_charisma-item
 editor 2:items/armour/bracers
@@ -4066,7 +4066,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 52
+chance 48
 difficulty 70
 artifact 55_bracers_5_charisma-item
 editor 2:items/armour/bracers
@@ -4081,7 +4081,7 @@ end
 #
 Allowed bracers_leather
 def_arch bracers_ac
-chance 60
+chance 40
 difficulty 100
 artifact 56_bracers_6_charisma-item
 editor 2:items/armour/bracers
@@ -4096,7 +4096,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 22
+chance 78
 difficulty 5
 artifact 57_bracers_0_damage-item
 editor 2:items/armour/bracers
@@ -4111,7 +4111,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 30
+chance 70
 difficulty 10
 artifact 58_bracers_1_damage-item
 editor 2:items/armour/bracers
@@ -4126,7 +4126,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 37
+chance 63
 difficulty 20
 artifact 59_bracers_2_damage-item
 editor 2:items/armour/bracers
@@ -4141,7 +4141,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 45
+chance 55
 difficulty 35
 artifact 60_bracers_3_damage-item
 editor 2:items/armour/bracers
@@ -4156,7 +4156,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 52
+chance 48
 difficulty 55
 artifact 61_bracers_4_damage-item
 editor 2:items/armour/bracers
@@ -4171,7 +4171,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 60
+chance 40
 difficulty 70
 artifact 62_bracers_5_damage-item
 editor 2:items/armour/bracers
@@ -4186,7 +4186,7 @@ end
 #
 Allowed bracers_ac
 def_arch bracers_ac
-chance 67
+chance 33
 difficulty 100
 artifact 63_bracers_6_damage-item
 editor 2:items/armour/bracers
@@ -4201,7 +4201,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 11
+chance 89
 difficulty 5
 artifact 64_bracers_0_defense-item
 editor 2:items/armour/bracers
@@ -4216,7 +4216,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 18
+chance 82
 difficulty 10
 artifact 65_bracers_1_defense-item
 editor 2:items/armour/bracers
@@ -4231,7 +4231,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 26
+chance 74
 difficulty 20
 artifact 66_bracers_2_defense-item
 editor 2:items/armour/bracers
@@ -4246,7 +4246,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 33
+chance 67
 difficulty 35
 artifact 67_bracers_3_defense-item
 editor 2:items/armour/bracers
@@ -4261,7 +4261,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 41
+chance 59
 difficulty 55
 artifact 68_bracers_4_defense-item
 editor 2:items/armour/bracers
@@ -4276,7 +4276,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 48
+chance 52
 difficulty 70
 artifact 69_bracers_5_defense-item
 editor 2:items/armour/bracers
@@ -4291,7 +4291,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 56
+chance 44
 difficulty 100
 artifact 70_bracers_6_defense-item
 editor 2:items/armour/bracers
@@ -4306,7 +4306,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 11
+chance 89
 difficulty 5
 artifact 71_bracers_0_precision-item
 editor 2:items/armour/bracers
@@ -4321,7 +4321,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 18
+chance 82
 difficulty 10
 artifact 72_bracers_1_precision-item
 editor 2:items/armour/bracers
@@ -4336,7 +4336,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 26
+chance 74
 difficulty 20
 artifact 73_bracers_2_precision-item
 editor 2:items/armour/bracers
@@ -4351,7 +4351,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 33
+chance 67
 difficulty 35
 artifact 74_bracers_3_precision-item
 editor 2:items/armour/bracers
@@ -4366,7 +4366,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 41
+chance 59
 difficulty 55
 artifact 75_bracers_4_precision-item
 editor 2:items/armour/bracers
@@ -4381,7 +4381,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 48
+chance 52
 difficulty 70
 artifact 76_bracers_5_precision-item
 editor 2:items/armour/bracers
@@ -4396,7 +4396,7 @@ end
 #
 Allowed bracers_ac, bracers_leather
 def_arch bracers_ac
-chance 56
+chance 44
 difficulty 100
 artifact 77_bracers_6_precision-item
 editor 2:items/armour/bracers
@@ -4413,7 +4413,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 78_cloak_0_strength-item
 editor 2:items/armour/cloak
@@ -4428,7 +4428,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 79_cloak_1_strength-item
 editor 2:items/armour/cloak
@@ -4443,7 +4443,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 80_cloak_2_strength-item
 editor 2:items/armour/cloak
@@ -4458,7 +4458,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 81_cloak_3_strength-item
 editor 2:items/armour/cloak
@@ -4473,7 +4473,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 82_cloak_4_strength-item
 editor 2:items/armour/cloak
@@ -4488,7 +4488,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 83_cloak_5_strength-item
 editor 2:items/armour/cloak
@@ -4503,7 +4503,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 84_cloak_6_strength-item
 editor 2:items/armour/cloak
@@ -4518,7 +4518,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 85_cloak_0_dexterity-item
 editor 2:items/armour/cloak
@@ -4533,7 +4533,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 86_cloak_1_dexterity-item
 editor 2:items/armour/cloak
@@ -4548,7 +4548,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 87_cloak_2_dexterity-item
 editor 2:items/armour/cloak
@@ -4563,7 +4563,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 88_cloak_3_dexterity-item
 editor 2:items/armour/cloak
@@ -4578,7 +4578,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 89_cloak_4_dexterity-item
 editor 2:items/armour/cloak
@@ -4593,7 +4593,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 90_cloak_5_dexterity-item
 editor 2:items/armour/cloak
@@ -4608,7 +4608,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 91_cloak_6_dexterity-item
 editor 2:items/armour/cloak
@@ -4623,7 +4623,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 92_cloak_0_constitution-item
 editor 2:items/armour/cloak
@@ -4638,7 +4638,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 93_cloak_1_constitution-item
 editor 2:items/armour/cloak
@@ -4653,7 +4653,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 94_cloak_2_constitution-item
 editor 2:items/armour/cloak
@@ -4668,7 +4668,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 95_cloak_3_constitution-item
 editor 2:items/armour/cloak
@@ -4683,7 +4683,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 96_cloak_4_constitution-item
 editor 2:items/armour/cloak
@@ -4698,7 +4698,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 97_cloak_5_constitution-item
 editor 2:items/armour/cloak
@@ -4713,7 +4713,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 98_cloak_6_constitution-item
 editor 2:items/armour/cloak
@@ -4728,7 +4728,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 99_cloak_0_intelligence-item
 editor 2:items/armour/cloak
@@ -4743,7 +4743,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 100_cloak_1_intelligence-item
 editor 2:items/armour/cloak
@@ -4758,7 +4758,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 101_cloak_2_intelligence-item
 editor 2:items/armour/cloak
@@ -4773,7 +4773,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 102_cloak_3_intelligence-item
 editor 2:items/armour/cloak
@@ -4788,7 +4788,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 103_cloak_4_intelligence-item
 editor 2:items/armour/cloak
@@ -4803,7 +4803,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 104_cloak_5_intelligence-item
 editor 2:items/armour/cloak
@@ -4818,7 +4818,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 105_cloak_6_intelligence-item
 editor 2:items/armour/cloak
@@ -4833,7 +4833,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 106_cloak_0_wisdom-item
 editor 2:items/armour/cloak
@@ -4848,7 +4848,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 107_cloak_1_wisdom-item
 editor 2:items/armour/cloak
@@ -4863,7 +4863,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 108_cloak_2_wisdom-item
 editor 2:items/armour/cloak
@@ -4878,7 +4878,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 109_cloak_3_wisdom-item
 editor 2:items/armour/cloak
@@ -4893,7 +4893,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 110_cloak_4_wisdom-item
 editor 2:items/armour/cloak
@@ -4908,7 +4908,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 111_cloak_5_wisdom-item
 editor 2:items/armour/cloak
@@ -4923,7 +4923,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 112_cloak_6_wisdom-item
 editor 2:items/armour/cloak
@@ -4938,7 +4938,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 113_cloak_0_power-item
 editor 2:items/armour/cloak
@@ -4953,7 +4953,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 114_cloak_1_power-item
 editor 2:items/armour/cloak
@@ -4968,7 +4968,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 115_cloak_2_power-item
 editor 2:items/armour/cloak
@@ -4983,7 +4983,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 116_cloak_3_power-item
 editor 2:items/armour/cloak
@@ -4998,7 +4998,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 117_cloak_4_power-item
 editor 2:items/armour/cloak
@@ -5013,7 +5013,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 118_cloak_5_power-item
 editor 2:items/armour/cloak
@@ -5028,7 +5028,7 @@ end
 #
 Allowed robe
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 119_cloak_6_power-item
 editor 2:items/armour/cloak
@@ -5043,7 +5043,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 15
+chance 85
 difficulty 5
 artifact 120_cloak_0_charisma-item
 editor 2:items/armour/cloak
@@ -5058,7 +5058,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 22
+chance 78
 difficulty 10
 artifact 121_cloak_1_charisma-item
 editor 2:items/armour/cloak
@@ -5073,7 +5073,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 30
+chance 70
 difficulty 20
 artifact 122_cloak_2_charisma-item
 editor 2:items/armour/cloak
@@ -5088,7 +5088,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 37
+chance 63
 difficulty 35
 artifact 123_cloak_3_charisma-item
 editor 2:items/armour/cloak
@@ -5103,7 +5103,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 45
+chance 55
 difficulty 55
 artifact 124_cloak_4_charisma-item
 editor 2:items/armour/cloak
@@ -5118,7 +5118,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 52
+chance 48
 difficulty 70
 artifact 125_cloak_5_charisma-item
 editor 2:items/armour/cloak
@@ -5133,7 +5133,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 60
+chance 40
 difficulty 100
 artifact 126_cloak_6_charisma-item
 editor 2:items/armour/cloak
@@ -5148,7 +5148,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 11
+chance 89
 difficulty 5
 artifact 127_cloak_0_defense-item
 editor 2:items/armour/cloak
@@ -5163,7 +5163,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 18
+chance 82
 difficulty 10
 artifact 128_cloak_1_defense-item
 editor 2:items/armour/cloak
@@ -5178,7 +5178,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 26
+chance 74
 difficulty 20
 artifact 129_cloak_2_defense-item
 editor 2:items/armour/cloak
@@ -5193,7 +5193,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 33
+chance 67
 difficulty 35
 artifact 130_cloak_3_defense-item
 editor 2:items/armour/cloak
@@ -5208,7 +5208,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 41
+chance 59
 difficulty 55
 artifact 131_cloak_4_defense-item
 editor 2:items/armour/cloak
@@ -5223,7 +5223,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 48
+chance 52
 difficulty 70
 artifact 132_cloak_5_defense-item
 editor 2:items/armour/cloak
@@ -5238,7 +5238,7 @@ end
 #
 Allowed cape
 def_arch cloak
-chance 56
+chance 44
 difficulty 100
 artifact 133_cloak_6_defense-item
 editor 2:items/armour/cloak
@@ -5253,7 +5253,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 22
+chance 78
 difficulty 5
 artifact 134_cloak_0_health-item
 editor 2:items/armour/cloak
@@ -5268,7 +5268,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 30
+chance 70
 difficulty 10
 artifact 135_cloak_1_health-item
 editor 2:items/armour/cloak
@@ -5283,7 +5283,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 37
+chance 63
 difficulty 20
 artifact 136_cloak_2_health-item
 editor 2:items/armour/cloak
@@ -5298,7 +5298,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 45
+chance 55
 difficulty 35
 artifact 137_cloak_3_health-item
 editor 2:items/armour/cloak
@@ -5313,7 +5313,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 52
+chance 48
 difficulty 55
 artifact 138_cloak_4_health-item
 editor 2:items/armour/cloak
@@ -5328,7 +5328,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 60
+chance 40
 difficulty 70
 artifact 139_cloak_5_health-item
 editor 2:items/armour/cloak
@@ -5343,7 +5343,7 @@ end
 #
 Allowed cloak
 def_arch cloak
-chance 67
+chance 33
 difficulty 100
 artifact 140_cloak_6_health-item
 editor 2:items/armour/cloak
@@ -5360,7 +5360,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 15
+chance 85
 difficulty 5
 artifact 141_girdle_0_strength-item
 editor 2:items/armour/girdle
@@ -5375,7 +5375,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 22
+chance 78
 difficulty 10
 artifact 142_girdle_1_strength-item
 editor 2:items/armour/girdle
@@ -5390,7 +5390,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 30
+chance 70
 difficulty 20
 artifact 143_girdle_2_strength-item
 editor 2:items/armour/girdle
@@ -5405,7 +5405,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 37
+chance 63
 difficulty 35
 artifact 144_girdle_3_strength-item
 editor 2:items/armour/girdle
@@ -5420,7 +5420,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 45
+chance 55
 difficulty 55
 artifact 145_girdle_4_strength-item
 editor 2:items/armour/girdle
@@ -5435,7 +5435,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 52
+chance 48
 difficulty 70
 artifact 146_girdle_5_strength-item
 editor 2:items/armour/girdle
@@ -5450,7 +5450,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 60
+chance 40
 difficulty 100
 artifact 147_girdle_6_strength-item
 editor 2:items/armour/girdle
@@ -5465,7 +5465,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 15
+chance 85
 difficulty 5
 artifact 148_girdle_0_dexterity-item
 editor 2:items/armour/girdle
@@ -5480,7 +5480,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 22
+chance 78
 difficulty 10
 artifact 149_girdle_1_dexterity-item
 editor 2:items/armour/girdle
@@ -5495,7 +5495,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 30
+chance 70
 difficulty 20
 artifact 150_girdle_2_dexterity-item
 editor 2:items/armour/girdle
@@ -5510,7 +5510,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 37
+chance 63
 difficulty 35
 artifact 151_girdle_3_dexterity-item
 editor 2:items/armour/girdle
@@ -5525,7 +5525,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 45
+chance 55
 difficulty 55
 artifact 152_girdle_4_dexterity-item
 editor 2:items/armour/girdle
@@ -5540,7 +5540,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 52
+chance 48
 difficulty 70
 artifact 153_girdle_5_dexterity-item
 editor 2:items/armour/girdle
@@ -5555,7 +5555,7 @@ end
 #
 Allowed girdle
 def_arch girdle
-chance 60
+chance 40
 difficulty 100
 artifact 154_girdle_6_dexterity-item
 editor 2:items/armour/girdle
@@ -5570,7 +5570,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 15
+chance 85
 difficulty 5
 artifact 155_girdle_0_constitution-item
 editor 2:items/armour/girdle
@@ -5585,7 +5585,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 22
+chance 78
 difficulty 10
 artifact 156_girdle_1_constitution-item
 editor 2:items/armour/girdle
@@ -5600,7 +5600,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 30
+chance 70
 difficulty 20
 artifact 157_girdle_2_constitution-item
 editor 2:items/armour/girdle
@@ -5615,7 +5615,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 37
+chance 63
 difficulty 35
 artifact 158_girdle_3_constitution-item
 editor 2:items/armour/girdle
@@ -5630,7 +5630,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 45
+chance 55
 difficulty 55
 artifact 159_girdle_4_constitution-item
 editor 2:items/armour/girdle
@@ -5645,7 +5645,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 52
+chance 48
 difficulty 70
 artifact 160_girdle_5_constitution-item
 editor 2:items/armour/girdle
@@ -5660,7 +5660,7 @@ end
 #
 Allowed belt
 def_arch girdle
-chance 60
+chance 40
 difficulty 100
 artifact 161_girdle_6_constitution-item
 editor 2:items/armour/girdle
@@ -5675,7 +5675,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 15
+chance 85
 difficulty 5
 artifact 162_girdle_0_wisdom-item
 editor 2:items/armour/girdle
@@ -5690,7 +5690,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 22
+chance 78
 difficulty 10
 artifact 163_girdle_1_wisdom-item
 editor 2:items/armour/girdle
@@ -5705,7 +5705,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 30
+chance 70
 difficulty 20
 artifact 164_girdle_2_wisdom-item
 editor 2:items/armour/girdle
@@ -5720,7 +5720,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 37
+chance 63
 difficulty 35
 artifact 165_girdle_3_wisdom-item
 editor 2:items/armour/girdle
@@ -5735,7 +5735,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 45
+chance 55
 difficulty 55
 artifact 166_girdle_4_wisdom-item
 editor 2:items/armour/girdle
@@ -5750,7 +5750,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 52
+chance 48
 difficulty 70
 artifact 167_girdle_5_wisdom-item
 editor 2:items/armour/girdle
@@ -5765,7 +5765,7 @@ end
 #
 Allowed girdle, girdle_cloth
 def_arch girdle
-chance 60
+chance 40
 difficulty 100
 artifact 168_girdle_6_wisdom-item
 editor 2:items/armour/girdle
@@ -5780,7 +5780,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 15
+chance 85
 difficulty 5
 artifact 169_girdle_0_power-item
 editor 2:items/armour/girdle
@@ -5795,7 +5795,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 22
+chance 78
 difficulty 10
 artifact 170_girdle_1_power-item
 editor 2:items/armour/girdle
@@ -5810,7 +5810,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 30
+chance 70
 difficulty 20
 artifact 171_girdle_2_power-item
 editor 2:items/armour/girdle
@@ -5825,7 +5825,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 37
+chance 63
 difficulty 35
 artifact 172_girdle_3_power-item
 editor 2:items/armour/girdle
@@ -5840,7 +5840,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 45
+chance 55
 difficulty 55
 artifact 173_girdle_4_power-item
 editor 2:items/armour/girdle
@@ -5855,7 +5855,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 52
+chance 48
 difficulty 70
 artifact 174_girdle_5_power-item
 editor 2:items/armour/girdle
@@ -5870,7 +5870,7 @@ end
 #
 Allowed girdle_cloth
 def_arch girdle
-chance 60
+chance 40
 difficulty 100
 artifact 175_girdle_6_power-item
 editor 2:items/armour/girdle
@@ -5885,7 +5885,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 22
+chance 78
 difficulty 5
 artifact 176_girdle_0_health-item
 editor 2:items/armour/girdle
@@ -5900,7 +5900,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 30
+chance 70
 difficulty 10
 artifact 177_girdle_1_health-item
 editor 2:items/armour/girdle
@@ -5915,7 +5915,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 37
+chance 63
 difficulty 20
 artifact 178_girdle_2_health-item
 editor 2:items/armour/girdle
@@ -5930,7 +5930,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 45
+chance 55
 difficulty 35
 artifact 179_girdle_3_health-item
 editor 2:items/armour/girdle
@@ -5945,7 +5945,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 52
+chance 48
 difficulty 55
 artifact 180_girdle_4_health-item
 editor 2:items/armour/girdle
@@ -5960,7 +5960,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 60
+chance 40
 difficulty 70
 artifact 181_girdle_5_health-item
 editor 2:items/armour/girdle
@@ -5975,7 +5975,7 @@ end
 #
 Allowed belt, girdle
 def_arch girdle
-chance 67
+chance 33
 difficulty 100
 artifact 182_girdle_6_health-item
 editor 2:items/armour/girdle
@@ -5992,7 +5992,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 15
+chance 85
 difficulty 5
 artifact 183_gauntlets_0_strength-item
 editor 2:items/armour/gauntlet
@@ -6007,7 +6007,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 22
+chance 78
 difficulty 10
 artifact 184_gauntlets_1_strength-item
 editor 2:items/armour/gauntlet
@@ -6022,7 +6022,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 30
+chance 70
 difficulty 20
 artifact 185_gauntlets_2_strength-item
 editor 2:items/armour/gauntlet
@@ -6037,7 +6037,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 37
+chance 63
 difficulty 35
 artifact 186_gauntlets_3_strength-item
 editor 2:items/armour/gauntlet
@@ -6052,7 +6052,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 45
+chance 55
 difficulty 55
 artifact 187_gauntlets_4_strength-item
 editor 2:items/armour/gauntlet
@@ -6067,7 +6067,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 52
+chance 48
 difficulty 70
 artifact 188_gauntlets_5_strength-item
 editor 2:items/armour/gauntlet
@@ -6082,7 +6082,7 @@ end
 #
 Allowed gauntlets, gauntlets_plate
 def_arch gloves
-chance 60
+chance 40
 difficulty 100
 artifact 189_gauntlets_6_strength-item
 editor 2:items/armour/gauntlet
@@ -6097,7 +6097,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 15
+chance 85
 difficulty 5
 artifact 190_gauntlets_0_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6112,7 +6112,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 22
+chance 78
 difficulty 10
 artifact 191_gauntlets_1_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6127,7 +6127,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 30
+chance 70
 difficulty 20
 artifact 192_gauntlets_2_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6142,7 +6142,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 37
+chance 63
 difficulty 35
 artifact 193_gauntlets_3_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6157,7 +6157,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 45
+chance 55
 difficulty 55
 artifact 194_gauntlets_4_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6172,7 +6172,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 52
+chance 48
 difficulty 70
 artifact 195_gauntlets_5_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6187,7 +6187,7 @@ end
 #
 Allowed gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 60
+chance 40
 difficulty 100
 artifact 196_gauntlets_6_dexterity-item
 editor 2:items/armour/gauntlet
@@ -6202,7 +6202,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 15
+chance 85
 difficulty 5
 artifact 197_gauntlets_0_power-item
 editor 2:items/armour/gauntlet
@@ -6217,7 +6217,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 22
+chance 78
 difficulty 10
 artifact 198_gauntlets_1_power-item
 editor 2:items/armour/gauntlet
@@ -6232,7 +6232,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 30
+chance 70
 difficulty 20
 artifact 199_gauntlets_2_power-item
 editor 2:items/armour/gauntlet
@@ -6247,7 +6247,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 37
+chance 63
 difficulty 35
 artifact 200_gauntlets_3_power-item
 editor 2:items/armour/gauntlet
@@ -6262,7 +6262,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 45
+chance 55
 difficulty 55
 artifact 201_gauntlets_4_power-item
 editor 2:items/armour/gauntlet
@@ -6277,7 +6277,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 52
+chance 48
 difficulty 70
 artifact 202_gauntlets_5_power-item
 editor 2:items/armour/gauntlet
@@ -6292,7 +6292,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 60
+chance 40
 difficulty 100
 artifact 203_gauntlets_6_power-item
 editor 2:items/armour/gauntlet
@@ -6307,7 +6307,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 15
+chance 85
 difficulty 5
 artifact 204_gauntlets_0_charisma-item
 editor 2:items/armour/gauntlet
@@ -6322,7 +6322,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 22
+chance 78
 difficulty 10
 artifact 205_gauntlets_1_charisma-item
 editor 2:items/armour/gauntlet
@@ -6337,7 +6337,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 30
+chance 70
 difficulty 20
 artifact 206_gauntlets_2_charisma-item
 editor 2:items/armour/gauntlet
@@ -6352,7 +6352,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 37
+chance 63
 difficulty 35
 artifact 207_gauntlets_3_charisma-item
 editor 2:items/armour/gauntlet
@@ -6367,7 +6367,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 45
+chance 55
 difficulty 55
 artifact 208_gauntlets_4_charisma-item
 editor 2:items/armour/gauntlet
@@ -6382,7 +6382,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 52
+chance 48
 difficulty 70
 artifact 209_gauntlets_5_charisma-item
 editor 2:items/armour/gauntlet
@@ -6397,7 +6397,7 @@ end
 #
 Allowed gloves_cloth
 def_arch gloves
-chance 60
+chance 40
 difficulty 100
 artifact 210_gauntlets_6_charisma-item
 editor 2:items/armour/gauntlet
@@ -6412,7 +6412,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 22
+chance 78
 difficulty 5
 artifact 211_gauntlets_0_damage-item
 editor 2:items/armour/gauntlet
@@ -6427,7 +6427,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 30
+chance 70
 difficulty 10
 artifact 212_gauntlets_1_damage-item
 editor 2:items/armour/gauntlet
@@ -6442,7 +6442,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 37
+chance 63
 difficulty 20
 artifact 213_gauntlets_2_damage-item
 editor 2:items/armour/gauntlet
@@ -6457,7 +6457,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 45
+chance 55
 difficulty 35
 artifact 214_gauntlets_3_damage-item
 editor 2:items/armour/gauntlet
@@ -6472,7 +6472,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 52
+chance 48
 difficulty 55
 artifact 215_gauntlets_4_damage-item
 editor 2:items/armour/gauntlet
@@ -6487,7 +6487,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 60
+chance 40
 difficulty 70
 artifact 216_gauntlets_5_damage-item
 editor 2:items/armour/gauntlet
@@ -6502,7 +6502,7 @@ end
 #
 Allowed gauntlets_plate
 def_arch gloves
-chance 67
+chance 33
 difficulty 100
 artifact 217_gauntlets_6_damage-item
 editor 2:items/armour/gauntlet
@@ -6517,7 +6517,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 11
+chance 89
 difficulty 5
 artifact 218_gauntlets_0_precision-item
 editor 2:items/armour/gauntlet
@@ -6532,7 +6532,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 18
+chance 82
 difficulty 10
 artifact 219_gauntlets_1_precision-item
 editor 2:items/armour/gauntlet
@@ -6547,7 +6547,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 26
+chance 74
 difficulty 20
 artifact 220_gauntlets_2_precision-item
 editor 2:items/armour/gauntlet
@@ -6562,7 +6562,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 33
+chance 67
 difficulty 35
 artifact 221_gauntlets_3_precision-item
 editor 2:items/armour/gauntlet
@@ -6577,7 +6577,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 41
+chance 59
 difficulty 55
 artifact 222_gauntlets_4_precision-item
 editor 2:items/armour/gauntlet
@@ -6592,7 +6592,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 48
+chance 52
 difficulty 70
 artifact 223_gauntlets_5_precision-item
 editor 2:items/armour/gauntlet
@@ -6607,7 +6607,7 @@ end
 #
 Allowed gauntlets, gauntlets_leather, gauntlets_scale, gloves
 def_arch gloves
-chance 56
+chance 44
 difficulty 100
 artifact 224_gauntlets_6_precision-item
 editor 2:items/armour/gauntlet
@@ -6624,7 +6624,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 15
+chance 85
 difficulty 5
 artifact 225_helm_0_strength-item
 editor 2:items/armour/helmet
@@ -6639,7 +6639,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 10
 artifact 226_helm_1_strength-item
 editor 2:items/armour/helmet
@@ -6654,7 +6654,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 20
 artifact 227_helm_2_strength-item
 editor 2:items/armour/helmet
@@ -6669,7 +6669,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 35
 artifact 228_helm_3_strength-item
 editor 2:items/armour/helmet
@@ -6684,7 +6684,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 55
 artifact 229_helm_4_strength-item
 editor 2:items/armour/helmet
@@ -6699,7 +6699,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 70
 artifact 230_helm_5_strength-item
 editor 2:items/armour/helmet
@@ -6714,7 +6714,7 @@ end
 #
 Allowed helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_iron, helm_plate, helm_war
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 100
 artifact 231_helm_6_strength-item
 editor 2:items/armour/helmet
@@ -6729,7 +6729,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 15
+chance 85
 difficulty 5
 artifact 232_helm_0_constitution-item
 editor 2:items/armour/helmet
@@ -6744,7 +6744,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 10
 artifact 233_helm_1_constitution-item
 editor 2:items/armour/helmet
@@ -6759,7 +6759,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 20
 artifact 234_helm_2_constitution-item
 editor 2:items/armour/helmet
@@ -6774,7 +6774,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 35
 artifact 235_helm_3_constitution-item
 editor 2:items/armour/helmet
@@ -6789,7 +6789,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 55
 artifact 236_helm_4_constitution-item
 editor 2:items/armour/helmet
@@ -6804,7 +6804,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 70
 artifact 237_helm_5_constitution-item
 editor 2:items/armour/helmet
@@ -6819,7 +6819,7 @@ end
 #
 Allowed crown_generic, helm_battle, helm_bronze, helm_samurai, helm_field, full_helmet, helm_guard, helm_horned, helm_iron, helm_plate, helm_war, mask_lizard
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 100
 artifact 238_helm_6_constitution-item
 editor 2:items/armour/helmet
@@ -6834,7 +6834,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 15
+chance 85
 difficulty 5
 artifact 239_helm_0_intelligence-item
 editor 2:items/armour/helmet
@@ -6849,7 +6849,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 10
 artifact 240_helm_1_intelligence-item
 editor 2:items/armour/helmet
@@ -6864,7 +6864,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 20
 artifact 241_helm_2_intelligence-item
 editor 2:items/armour/helmet
@@ -6879,7 +6879,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 35
 artifact 242_helm_3_intelligence-item
 editor 2:items/armour/helmet
@@ -6894,7 +6894,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 55
 artifact 243_helm_4_intelligence-item
 editor 2:items/armour/helmet
@@ -6909,7 +6909,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 70
 artifact 244_helm_5_intelligence-item
 editor 2:items/armour/helmet
@@ -6924,7 +6924,7 @@ end
 #
 Allowed hat_blue, hat_feather, hat_witch, mask_lizard
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 100
 artifact 245_helm_6_intelligence-item
 editor 2:items/armour/helmet
@@ -6939,7 +6939,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 15
+chance 85
 difficulty 5
 artifact 246_helm_0_wisdom-item
 editor 2:items/armour/helmet
@@ -6954,7 +6954,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 10
 artifact 247_helm_1_wisdom-item
 editor 2:items/armour/helmet
@@ -6969,7 +6969,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 20
 artifact 248_helm_2_wisdom-item
 editor 2:items/armour/helmet
@@ -6984,7 +6984,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 35
 artifact 249_helm_3_wisdom-item
 editor 2:items/armour/helmet
@@ -6999,7 +6999,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 55
 artifact 250_helm_4_wisdom-item
 editor 2:items/armour/helmet
@@ -7014,7 +7014,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 70
 artifact 251_helm_5_wisdom-item
 editor 2:items/armour/helmet
@@ -7029,7 +7029,7 @@ end
 #
 Allowed hat_feather, hat_witch, helm_samurai, helm_horned, mask_skeleton
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 100
 artifact 252_helm_6_wisdom-item
 editor 2:items/armour/helmet
@@ -7044,7 +7044,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 15
+chance 85
 difficulty 5
 artifact 253_helm_0_charisma-item
 editor 2:items/armour/helmet
@@ -7059,7 +7059,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 10
 artifact 254_helm_1_charisma-item
 editor 2:items/armour/helmet
@@ -7074,7 +7074,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 20
 artifact 255_helm_2_charisma-item
 editor 2:items/armour/helmet
@@ -7089,7 +7089,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 35
 artifact 256_helm_3_charisma-item
 editor 2:items/armour/helmet
@@ -7104,7 +7104,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 55
 artifact 257_helm_4_charisma-item
 editor 2:items/armour/helmet
@@ -7119,7 +7119,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 70
 artifact 258_helm_5_charisma-item
 editor 2:items/armour/helmet
@@ -7134,7 +7134,7 @@ end
 #
 Allowed crown_generic, hat_blue, hat_feather
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 100
 artifact 259_helm_6_charisma-item
 editor 2:items/armour/helmet
@@ -7149,7 +7149,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 11
+chance 89
 difficulty 5
 artifact 260_helm_0_defense-item
 editor 2:items/armour/helmet
@@ -7164,7 +7164,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 18
+chance 82
 difficulty 10
 artifact 261_helm_1_defense-item
 editor 2:items/armour/helmet
@@ -7179,7 +7179,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 26
+chance 74
 difficulty 20
 artifact 262_helm_2_defense-item
 editor 2:items/armour/helmet
@@ -7194,7 +7194,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 33
+chance 67
 difficulty 35
 artifact 263_helm_3_defense-item
 editor 2:items/armour/helmet
@@ -7209,7 +7209,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 41
+chance 59
 difficulty 55
 artifact 264_helm_4_defense-item
 editor 2:items/armour/helmet
@@ -7224,7 +7224,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 48
+chance 52
 difficulty 70
 artifact 265_helm_5_defense-item
 editor 2:items/armour/helmet
@@ -7239,7 +7239,7 @@ end
 #
 Allowed coif_chain, coif_scale, hat_blue, helm_battle, helm_leather
 def_arch helm_bronze
-chance 56
+chance 44
 difficulty 100
 artifact 266_helm_6_defense-item
 editor 2:items/armour/helmet
@@ -7254,7 +7254,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 22
+chance 78
 difficulty 5
 artifact 267_helm_0_health-item
 editor 2:items/armour/helmet
@@ -7269,7 +7269,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 30
+chance 70
 difficulty 10
 artifact 268_helm_1_health-item
 editor 2:items/armour/helmet
@@ -7284,7 +7284,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 37
+chance 63
 difficulty 20
 artifact 269_helm_2_health-item
 editor 2:items/armour/helmet
@@ -7299,7 +7299,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 45
+chance 55
 difficulty 35
 artifact 270_helm_3_health-item
 editor 2:items/armour/helmet
@@ -7314,7 +7314,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 52
+chance 48
 difficulty 55
 artifact 271_helm_4_health-item
 editor 2:items/armour/helmet
@@ -7329,7 +7329,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 60
+chance 40
 difficulty 70
 artifact 272_helm_5_health-item
 editor 2:items/armour/helmet
@@ -7344,7 +7344,7 @@ end
 #
 Allowed helm_battle, helm_samurai, helm_war, mask_lizard
 def_arch helm_bronze
-chance 67
+chance 33
 difficulty 100
 artifact 273_helm_6_health-item
 editor 2:items/armour/helmet
@@ -7361,7 +7361,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 15
+chance 85
 difficulty 5
 artifact 274_legs_0_dexterity-item
 editor 2:items/armour/legs
@@ -7376,7 +7376,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 22
+chance 78
 difficulty 10
 artifact 275_legs_1_dexterity-item
 editor 2:items/armour/legs
@@ -7391,7 +7391,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 30
+chance 70
 difficulty 20
 artifact 276_legs_2_dexterity-item
 editor 2:items/armour/legs
@@ -7406,7 +7406,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 37
+chance 63
 difficulty 35
 artifact 277_legs_3_dexterity-item
 editor 2:items/armour/legs
@@ -7421,7 +7421,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 45
+chance 55
 difficulty 55
 artifact 278_legs_4_dexterity-item
 editor 2:items/armour/legs
@@ -7436,7 +7436,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 52
+chance 48
 difficulty 70
 artifact 279_legs_5_dexterity-item
 editor 2:items/armour/legs
@@ -7451,7 +7451,7 @@ end
 #
 Allowed legs_chain, legs_leather
 def_arch legs_chain
-chance 60
+chance 40
 difficulty 100
 artifact 280_legs_6_dexterity-item
 editor 2:items/armour/legs
@@ -7466,7 +7466,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 15
+chance 85
 difficulty 5
 artifact 281_legs_0_power-item
 editor 2:items/armour/legs
@@ -7481,7 +7481,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 22
+chance 78
 difficulty 10
 artifact 282_legs_1_power-item
 editor 2:items/armour/legs
@@ -7496,7 +7496,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 30
+chance 70
 difficulty 20
 artifact 283_legs_2_power-item
 editor 2:items/armour/legs
@@ -7511,7 +7511,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 37
+chance 63
 difficulty 35
 artifact 284_legs_3_power-item
 editor 2:items/armour/legs
@@ -7526,7 +7526,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 45
+chance 55
 difficulty 55
 artifact 285_legs_4_power-item
 editor 2:items/armour/legs
@@ -7541,7 +7541,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 52
+chance 48
 difficulty 70
 artifact 286_legs_5_power-item
 editor 2:items/armour/legs
@@ -7556,7 +7556,7 @@ end
 #
 Allowed pants
 def_arch legs_chain
-chance 60
+chance 40
 difficulty 100
 artifact 287_legs_6_power-item
 editor 2:items/armour/legs
@@ -7571,7 +7571,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 11
+chance 89
 difficulty 5
 artifact 288_legs_0_defense-item
 editor 2:items/armour/legs
@@ -7586,7 +7586,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 18
+chance 82
 difficulty 10
 artifact 289_legs_1_defense-item
 editor 2:items/armour/legs
@@ -7601,7 +7601,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 26
+chance 74
 difficulty 20
 artifact 290_legs_2_defense-item
 editor 2:items/armour/legs
@@ -7616,7 +7616,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 33
+chance 67
 difficulty 35
 artifact 291_legs_3_defense-item
 editor 2:items/armour/legs
@@ -7631,7 +7631,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 41
+chance 59
 difficulty 55
 artifact 292_legs_4_defense-item
 editor 2:items/armour/legs
@@ -7646,7 +7646,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 48
+chance 52
 difficulty 70
 artifact 293_legs_5_defense-item
 editor 2:items/armour/legs
@@ -7661,7 +7661,7 @@ end
 #
 Allowed legs_frozenice, legs_plate
 def_arch legs_chain
-chance 56
+chance 44
 difficulty 100
 artifact 294_legs_6_defense-item
 editor 2:items/armour/legs
@@ -7678,7 +7678,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 15
+chance 85
 difficulty 5
 artifact 295_shield_0_strength-item
 editor 2:items/armour/shield
@@ -7693,7 +7693,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 22
+chance 78
 difficulty 10
 artifact 296_shield_1_strength-item
 editor 2:items/armour/shield
@@ -7708,7 +7708,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 30
+chance 70
 difficulty 20
 artifact 297_shield_2_strength-item
 editor 2:items/armour/shield
@@ -7723,7 +7723,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 37
+chance 63
 difficulty 35
 artifact 298_shield_3_strength-item
 editor 2:items/armour/shield
@@ -7738,7 +7738,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 45
+chance 55
 difficulty 55
 artifact 299_shield_4_strength-item
 editor 2:items/armour/shield
@@ -7753,7 +7753,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 52
+chance 48
 difficulty 70
 artifact 300_shield_5_strength-item
 editor 2:items/armour/shield
@@ -7768,7 +7768,7 @@ end
 #
 Allowed shield_war, shield_battle, shield_heater, shield_high, shield_kite
 def_arch blade_stopper
-chance 60
+chance 40
 difficulty 100
 artifact 301_shield_6_strength-item
 editor 2:items/armour/shield
@@ -7783,7 +7783,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 15
+chance 85
 difficulty 5
 artifact 302_shield_0_dexterity-item
 editor 2:items/armour/shield
@@ -7798,7 +7798,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 22
+chance 78
 difficulty 10
 artifact 303_shield_1_dexterity-item
 editor 2:items/armour/shield
@@ -7813,7 +7813,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 30
+chance 70
 difficulty 20
 artifact 304_shield_2_dexterity-item
 editor 2:items/armour/shield
@@ -7828,7 +7828,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 37
+chance 63
 difficulty 35
 artifact 305_shield_3_dexterity-item
 editor 2:items/armour/shield
@@ -7843,7 +7843,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 45
+chance 55
 difficulty 55
 artifact 306_shield_4_dexterity-item
 editor 2:items/armour/shield
@@ -7858,7 +7858,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 52
+chance 48
 difficulty 70
 artifact 307_shield_5_dexterity-item
 editor 2:items/armour/shield
@@ -7873,7 +7873,7 @@ end
 #
 Allowed shield_defender, shield_protector, blade_stopper, buckler, shield_round
 def_arch blade_stopper
-chance 60
+chance 40
 difficulty 100
 artifact 308_shield_6_dexterity-item
 editor 2:items/armour/shield
@@ -7888,7 +7888,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 15
+chance 85
 difficulty 5
 artifact 309_shield_0_power-item
 editor 2:items/armour/shield
@@ -7903,7 +7903,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 22
+chance 78
 difficulty 10
 artifact 310_shield_1_power-item
 editor 2:items/armour/shield
@@ -7918,7 +7918,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 30
+chance 70
 difficulty 20
 artifact 311_shield_2_power-item
 editor 2:items/armour/shield
@@ -7933,7 +7933,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 37
+chance 63
 difficulty 35
 artifact 312_shield_3_power-item
 editor 2:items/armour/shield
@@ -7948,7 +7948,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 45
+chance 55
 difficulty 55
 artifact 313_shield_4_power-item
 editor 2:items/armour/shield
@@ -7963,7 +7963,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 52
+chance 48
 difficulty 70
 artifact 314_shield_5_power-item
 editor 2:items/armour/shield
@@ -7978,7 +7978,7 @@ end
 #
 Allowed net_cloth, shield_demon, shield_skull
 def_arch blade_stopper
-chance 60
+chance 40
 difficulty 100
 artifact 315_shield_6_power-item
 editor 2:items/armour/shield
@@ -7993,7 +7993,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 11
+chance 89
 difficulty 5
 artifact 316_shield_0_defense-item
 editor 2:items/armour/shield
@@ -8008,7 +8008,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 18
+chance 82
 difficulty 10
 artifact 317_shield_1_defense-item
 editor 2:items/armour/shield
@@ -8023,7 +8023,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 26
+chance 74
 difficulty 20
 artifact 318_shield_2_defense-item
 editor 2:items/armour/shield
@@ -8038,7 +8038,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 33
+chance 67
 difficulty 35
 artifact 319_shield_3_defense-item
 editor 2:items/armour/shield
@@ -8053,7 +8053,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 41
+chance 59
 difficulty 55
 artifact 320_shield_4_defense-item
 editor 2:items/armour/shield
@@ -8068,7 +8068,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 48
+chance 52
 difficulty 70
 artifact 321_shield_5_defense-item
 editor 2:items/armour/shield
@@ -8083,7 +8083,7 @@ end
 #
 Allowed !ball_and_chain
 def_arch blade_stopper
-chance 56
+chance 44
 difficulty 100
 artifact 322_shield_6_defense-item
 editor 2:items/armour/shield
@@ -8098,7 +8098,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 11
+chance 89
 difficulty 5
 artifact 323_shield_0_precision-item
 editor 2:items/armour/shield
@@ -8113,7 +8113,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 18
+chance 82
 difficulty 10
 artifact 324_shield_1_precision-item
 editor 2:items/armour/shield
@@ -8128,7 +8128,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 26
+chance 74
 difficulty 20
 artifact 325_shield_2_precision-item
 editor 2:items/armour/shield
@@ -8143,7 +8143,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 33
+chance 67
 difficulty 35
 artifact 326_shield_3_precision-item
 editor 2:items/armour/shield
@@ -8158,7 +8158,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 41
+chance 59
 difficulty 55
 artifact 327_shield_4_precision-item
 editor 2:items/armour/shield
@@ -8173,7 +8173,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 48
+chance 52
 difficulty 70
 artifact 328_shield_5_precision-item
 editor 2:items/armour/shield
@@ -8188,7 +8188,7 @@ end
 #
 Allowed ball_and_chain, shield_eye, shield_skull
 def_arch blade_stopper
-chance 56
+chance 44
 difficulty 100
 artifact 329_shield_6_precision-item
 editor 2:items/armour/shield
@@ -8205,7 +8205,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 15
+chance 85
 difficulty 5
 artifact 330_shoulders_0_strength-item
 editor 2:items/armour/shoulders
@@ -8220,7 +8220,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 22
+chance 78
 difficulty 10
 artifact 331_shoulders_1_strength-item
 editor 2:items/armour/shoulders
@@ -8235,7 +8235,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 30
+chance 70
 difficulty 20
 artifact 332_shoulders_2_strength-item
 editor 2:items/armour/shoulders
@@ -8250,7 +8250,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 37
+chance 63
 difficulty 35
 artifact 333_shoulders_3_strength-item
 editor 2:items/armour/shoulders
@@ -8265,7 +8265,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 45
+chance 55
 difficulty 55
 artifact 334_shoulders_4_strength-item
 editor 2:items/armour/shoulders
@@ -8280,7 +8280,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 52
+chance 48
 difficulty 70
 artifact 335_shoulders_5_strength-item
 editor 2:items/armour/shoulders
@@ -8295,7 +8295,7 @@ end
 #
 Allowed shoulder_plate, shoulder_frozenice, shoulder_scale
 def_arch shoulder_cloth
-chance 60
+chance 40
 difficulty 100
 artifact 336_shoulders_6_strength-item
 editor 2:items/armour/shoulders
@@ -8310,7 +8310,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 15
+chance 85
 difficulty 5
 artifact 337_shoulders_0_power-item
 editor 2:items/armour/shoulders
@@ -8325,7 +8325,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 22
+chance 78
 difficulty 10
 artifact 338_shoulders_1_power-item
 editor 2:items/armour/shoulders
@@ -8340,7 +8340,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 30
+chance 70
 difficulty 20
 artifact 339_shoulders_2_power-item
 editor 2:items/armour/shoulders
@@ -8355,7 +8355,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 37
+chance 63
 difficulty 35
 artifact 340_shoulders_3_power-item
 editor 2:items/armour/shoulders
@@ -8370,7 +8370,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 45
+chance 55
 difficulty 55
 artifact 341_shoulders_4_power-item
 editor 2:items/armour/shoulders
@@ -8385,7 +8385,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 52
+chance 48
 difficulty 70
 artifact 342_shoulders_5_power-item
 editor 2:items/armour/shoulders
@@ -8400,7 +8400,7 @@ end
 #
 Allowed shoulder_cloth
 def_arch shoulder_cloth
-chance 60
+chance 40
 difficulty 100
 artifact 343_shoulders_6_power-item
 editor 2:items/armour/shoulders
@@ -8415,7 +8415,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 15
+chance 85
 difficulty 5
 artifact 344_shoulders_0_charisma-item
 editor 2:items/armour/shoulders
@@ -8430,7 +8430,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 22
+chance 78
 difficulty 10
 artifact 345_shoulders_1_charisma-item
 editor 2:items/armour/shoulders
@@ -8445,7 +8445,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 30
+chance 70
 difficulty 20
 artifact 346_shoulders_2_charisma-item
 editor 2:items/armour/shoulders
@@ -8460,7 +8460,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 37
+chance 63
 difficulty 35
 artifact 347_shoulders_3_charisma-item
 editor 2:items/armour/shoulders
@@ -8475,7 +8475,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 45
+chance 55
 difficulty 55
 artifact 348_shoulders_4_charisma-item
 editor 2:items/armour/shoulders
@@ -8490,7 +8490,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 52
+chance 48
 difficulty 70
 artifact 349_shoulders_5_charisma-item
 editor 2:items/armour/shoulders
@@ -8505,7 +8505,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 60
+chance 40
 difficulty 100
 artifact 350_shoulders_6_charisma-item
 editor 2:items/armour/shoulders
@@ -8520,7 +8520,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 22
+chance 78
 difficulty 5
 artifact 351_shoulders_0_health-item
 editor 2:items/armour/shoulders
@@ -8535,7 +8535,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 30
+chance 70
 difficulty 10
 artifact 352_shoulders_1_health-item
 editor 2:items/armour/shoulders
@@ -8550,7 +8550,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 37
+chance 63
 difficulty 20
 artifact 353_shoulders_2_health-item
 editor 2:items/armour/shoulders
@@ -8565,7 +8565,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 45
+chance 55
 difficulty 35
 artifact 354_shoulders_3_health-item
 editor 2:items/armour/shoulders
@@ -8580,7 +8580,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 52
+chance 48
 difficulty 55
 artifact 355_shoulders_4_health-item
 editor 2:items/armour/shoulders
@@ -8595,7 +8595,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 60
+chance 40
 difficulty 70
 artifact 356_shoulders_5_health-item
 editor 2:items/armour/shoulders
@@ -8610,7 +8610,7 @@ end
 #
 Allowed none
 def_arch shoulder_cloth
-chance 67
+chance 33
 difficulty 100
 artifact 357_shoulders_6_health-item
 editor 2:items/armour/shoulders
@@ -8627,7 +8627,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 358_mail_0_strength-item
 editor 2:items/armour/mail
@@ -8642,7 +8642,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 359_mail_1_strength-item
 editor 2:items/armour/mail
@@ -8657,7 +8657,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 360_mail_2_strength-item
 editor 2:items/armour/mail
@@ -8672,7 +8672,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 361_mail_3_strength-item
 editor 2:items/armour/mail
@@ -8687,7 +8687,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 362_mail_4_strength-item
 editor 2:items/armour/mail
@@ -8702,7 +8702,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 363_mail_5_strength-item
 editor 2:items/armour/mail
@@ -8717,7 +8717,7 @@ end
 #
 Allowed bplate_mail, breastplate, brigandine, crystal_mail, maximillian_mail, demon_plate_mail, plate_field, plate_full, plate_mail, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail5, dragon_plate_armour
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 364_mail_6_strength-item
 editor 2:items/armour/mail
@@ -8732,7 +8732,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 365_mail_0_dexterity-item
 editor 2:items/armour/mail
@@ -8747,7 +8747,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 366_mail_1_dexterity-item
 editor 2:items/armour/mail
@@ -8762,7 +8762,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 367_mail_2_dexterity-item
 editor 2:items/armour/mail
@@ -8777,7 +8777,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 368_mail_3_dexterity-item
 editor 2:items/armour/mail
@@ -8792,7 +8792,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 369_mail_4_dexterity-item
 editor 2:items/armour/mail
@@ -8807,7 +8807,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 370_mail_5_dexterity-item
 editor 2:items/armour/mail
@@ -8822,7 +8822,7 @@ end
 #
 Allowed banded_mail, brigandine, chain_hauberk, chain_mail, chitin_mail, lamellar_mail, leather_armour, leather_cuirass, padded_armour, padded_cloth, leather_spiked, leather_studded, ring_mail, maximillian_mail, mithril_armour, mithril_coat, mithril_ring, dragon_ring_mail, scale_armour, dragon_scale_mail1, dragon_scale_mail2, scale_mail, plate_scale_armour, dragon_chain_armour, splint_mail
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 371_mail_6_dexterity-item
 editor 2:items/armour/mail
@@ -8837,7 +8837,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 372_mail_0_constitution-item
 editor 2:items/armour/mail
@@ -8852,7 +8852,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 373_mail_1_constitution-item
 editor 2:items/armour/mail
@@ -8867,7 +8867,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 374_mail_2_constitution-item
 editor 2:items/armour/mail
@@ -8882,7 +8882,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 375_mail_3_constitution-item
 editor 2:items/armour/mail
@@ -8897,7 +8897,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 376_mail_4_constitution-item
 editor 2:items/armour/mail
@@ -8912,7 +8912,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 377_mail_5_constitution-item
 editor 2:items/armour/mail
@@ -8927,7 +8927,7 @@ end
 #
 Allowed banded_mail, bone_armour, bplate_mail, chain_hauberk, chitin_mail, padded_cloth, coat_expensive, coat_simple, crystal_mail, leather_armour, dragon_ring_mail, demon_plate_mail, plate_field, plate_full, platemail_frozenice, dragon_scale_mail1, dragon_scale_mail3
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 378_mail_6_constitution-item
 editor 2:items/armour/mail
@@ -8942,7 +8942,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 379_mail_0_intelligence-item
 editor 2:items/armour/mail
@@ -8957,7 +8957,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 380_mail_1_intelligence-item
 editor 2:items/armour/mail
@@ -8972,7 +8972,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 381_mail_2_intelligence-item
 editor 2:items/armour/mail
@@ -8987,7 +8987,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 382_mail_3_intelligence-item
 editor 2:items/armour/mail
@@ -9002,7 +9002,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 383_mail_4_intelligence-item
 editor 2:items/armour/mail
@@ -9017,7 +9017,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 384_mail_5_intelligence-item
 editor 2:items/armour/mail
@@ -9032,7 +9032,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, mithril_armour, mithril_coat, mithril_ring, dragon_scale_mail6
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 385_mail_6_intelligence-item
 editor 2:items/armour/mail
@@ -9047,7 +9047,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 386_mail_0_wisdom-item
 editor 2:items/armour/mail
@@ -9062,7 +9062,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 387_mail_1_wisdom-item
 editor 2:items/armour/mail
@@ -9077,7 +9077,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 388_mail_2_wisdom-item
 editor 2:items/armour/mail
@@ -9092,7 +9092,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 389_mail_3_wisdom-item
 editor 2:items/armour/mail
@@ -9107,7 +9107,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 390_mail_4_wisdom-item
 editor 2:items/armour/mail
@@ -9122,7 +9122,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 391_mail_5_wisdom-item
 editor 2:items/armour/mail
@@ -9137,7 +9137,7 @@ end
 #
 Allowed bone_armour, crystal_mail, coat_expensive, dress_midnight, maximillian_mail, panoply_mail, scale_armour, dragon_scale_mail4
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 392_mail_6_wisdom-item
 editor 2:items/armour/mail
@@ -9152,7 +9152,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 393_mail_0_power-item
 editor 2:items/armour/mail
@@ -9167,7 +9167,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 394_mail_1_power-item
 editor 2:items/armour/mail
@@ -9182,7 +9182,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 395_mail_2_power-item
 editor 2:items/armour/mail
@@ -9197,7 +9197,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 396_mail_3_power-item
 editor 2:items/armour/mail
@@ -9212,7 +9212,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 397_mail_4_power-item
 editor 2:items/armour/mail
@@ -9227,7 +9227,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 398_mail_5_power-item
 editor 2:items/armour/mail
@@ -9242,7 +9242,7 @@ end
 #
 Allowed armour_cloth, dress, dress_evening_blue, dress_evening_red, dress_midnight, coat, coat_expensive, coat_simple, coat_mage, padded_cloth, dragon_scale_mail6, dragon_scale_mail7
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 399_mail_6_power-item
 editor 2:items/armour/mail
@@ -9257,7 +9257,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 15
+chance 85
 difficulty 5
 artifact 400_mail_0_charisma-item
 editor 2:items/armour/mail
@@ -9272,7 +9272,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 22
+chance 78
 difficulty 10
 artifact 401_mail_1_charisma-item
 editor 2:items/armour/mail
@@ -9287,7 +9287,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 30
+chance 70
 difficulty 20
 artifact 402_mail_2_charisma-item
 editor 2:items/armour/mail
@@ -9302,7 +9302,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 37
+chance 63
 difficulty 35
 artifact 403_mail_3_charisma-item
 editor 2:items/armour/mail
@@ -9317,7 +9317,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 45
+chance 55
 difficulty 55
 artifact 404_mail_4_charisma-item
 editor 2:items/armour/mail
@@ -9332,7 +9332,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 52
+chance 48
 difficulty 70
 artifact 405_mail_5_charisma-item
 editor 2:items/armour/mail
@@ -9347,7 +9347,7 @@ end
 #
 Allowed coat, coat_expensive, dress_evening_blue, dress_evening_red, dress_midnight
 def_arch dress
-chance 60
+chance 40
 difficulty 100
 artifact 406_mail_6_charisma-item
 editor 2:items/armour/mail
@@ -9362,7 +9362,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 11
+chance 89
 difficulty 5
 artifact 407_mail_0_defense-item
 editor 2:items/armour/mail
@@ -9377,7 +9377,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 18
+chance 82
 difficulty 10
 artifact 408_mail_1_defense-item
 editor 2:items/armour/mail
@@ -9392,7 +9392,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 26
+chance 74
 difficulty 20
 artifact 409_mail_2_defense-item
 editor 2:items/armour/mail
@@ -9407,7 +9407,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 33
+chance 67
 difficulty 35
 artifact 410_mail_3_defense-item
 editor 2:items/armour/mail
@@ -9422,7 +9422,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 41
+chance 59
 difficulty 55
 artifact 411_mail_4_defense-item
 editor 2:items/armour/mail
@@ -9437,7 +9437,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 48
+chance 52
 difficulty 70
 artifact 412_mail_5_defense-item
 editor 2:items/armour/mail
@@ -9452,7 +9452,7 @@ end
 #
 Allowed !shirt, !dress_midnight, !dress_evening_red, !dress_evening_blue, !dress, !coat, !coat_simple, !coat_expensive
 def_arch dress
-chance 56
+chance 44
 difficulty 100
 artifact 413_mail_6_defense-item
 editor 2:items/armour/mail
@@ -9467,7 +9467,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 22
+chance 78
 difficulty 5
 artifact 414_mail_0_health-item
 editor 2:items/armour/mail
@@ -9482,7 +9482,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 30
+chance 70
 difficulty 10
 artifact 415_mail_1_health-item
 editor 2:items/armour/mail
@@ -9497,7 +9497,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 37
+chance 63
 difficulty 20
 artifact 416_mail_2_health-item
 editor 2:items/armour/mail
@@ -9512,7 +9512,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 45
+chance 55
 difficulty 35
 artifact 417_mail_3_health-item
 editor 2:items/armour/mail
@@ -9527,7 +9527,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 52
+chance 48
 difficulty 55
 artifact 418_mail_4_health-item
 editor 2:items/armour/mail
@@ -9542,7 +9542,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 60
+chance 40
 difficulty 70
 artifact 419_mail_5_health-item
 editor 2:items/armour/mail
@@ -9557,7 +9557,7 @@ end
 #
 Allowed chitin_mail, crystal_mail, dragon_scale_mail3
 def_arch dress
-chance 67
+chance 33
 difficulty 100
 artifact 420_mail_6_health-item
 editor 2:items/armour/mail
@@ -9574,7 +9574,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 421_weapon_0_strength-item
 editor 2:items/weapon
@@ -9589,7 +9589,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 422_weapon_1_strength-item
 editor 2:items/weapon
@@ -9604,7 +9604,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 423_weapon_2_strength-item
 editor 2:items/weapon
@@ -9619,7 +9619,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 424_weapon_3_strength-item
 editor 2:items/weapon
@@ -9634,7 +9634,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 425_weapon_4_strength-item
 editor 2:items/weapon
@@ -9649,7 +9649,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 426_weapon_5_strength-item
 editor 2:items/weapon
@@ -9664,7 +9664,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 427_weapon_6_strength-item
 editor 2:items/weapon
@@ -9679,7 +9679,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 428_weapon_0_dexterity-item
 editor 2:items/weapon
@@ -9694,7 +9694,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 429_weapon_1_dexterity-item
 editor 2:items/weapon
@@ -9709,7 +9709,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 430_weapon_2_dexterity-item
 editor 2:items/weapon
@@ -9724,7 +9724,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 431_weapon_3_dexterity-item
 editor 2:items/weapon
@@ -9739,7 +9739,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 432_weapon_4_dexterity-item
 editor 2:items/weapon
@@ -9754,7 +9754,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 433_weapon_5_dexterity-item
 editor 2:items/weapon
@@ -9769,7 +9769,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 434_weapon_6_dexterity-item
 editor 2:items/weapon
@@ -9784,7 +9784,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 435_weapon_0_constitution-item
 editor 2:items/weapon
@@ -9799,7 +9799,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 436_weapon_1_constitution-item
 editor 2:items/weapon
@@ -9814,7 +9814,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 437_weapon_2_constitution-item
 editor 2:items/weapon
@@ -9829,7 +9829,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 438_weapon_3_constitution-item
 editor 2:items/weapon
@@ -9844,7 +9844,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 439_weapon_4_constitution-item
 editor 2:items/weapon
@@ -9859,7 +9859,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 440_weapon_5_constitution-item
 editor 2:items/weapon
@@ -9874,7 +9874,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 441_weapon_6_constitution-item
 editor 2:items/weapon
@@ -9889,7 +9889,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 442_weapon_0_intelligence-item
 editor 2:items/weapon
@@ -9904,7 +9904,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 443_weapon_1_intelligence-item
 editor 2:items/weapon
@@ -9919,7 +9919,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 444_weapon_2_intelligence-item
 editor 2:items/weapon
@@ -9934,7 +9934,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 445_weapon_3_intelligence-item
 editor 2:items/weapon
@@ -9949,7 +9949,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 446_weapon_4_intelligence-item
 editor 2:items/weapon
@@ -9964,7 +9964,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 447_weapon_5_intelligence-item
 editor 2:items/weapon
@@ -9979,7 +9979,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 448_weapon_6_intelligence-item
 editor 2:items/weapon
@@ -9994,7 +9994,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 449_weapon_0_wisdom-item
 editor 2:items/weapon
@@ -10009,7 +10009,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 450_weapon_1_wisdom-item
 editor 2:items/weapon
@@ -10024,7 +10024,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 451_weapon_2_wisdom-item
 editor 2:items/weapon
@@ -10039,7 +10039,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 452_weapon_3_wisdom-item
 editor 2:items/weapon
@@ -10054,7 +10054,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 453_weapon_4_wisdom-item
 editor 2:items/weapon
@@ -10069,7 +10069,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 454_weapon_5_wisdom-item
 editor 2:items/weapon
@@ -10084,7 +10084,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 455_weapon_6_wisdom-item
 editor 2:items/weapon
@@ -10099,7 +10099,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 456_weapon_0_power-item
 editor 2:items/weapon
@@ -10114,7 +10114,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 457_weapon_1_power-item
 editor 2:items/weapon
@@ -10129,7 +10129,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 458_weapon_2_power-item
 editor 2:items/weapon
@@ -10144,7 +10144,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 459_weapon_3_power-item
 editor 2:items/weapon
@@ -10159,7 +10159,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 460_weapon_4_power-item
 editor 2:items/weapon
@@ -10174,7 +10174,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 461_weapon_5_power-item
 editor 2:items/weapon
@@ -10189,7 +10189,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 462_weapon_6_power-item
 editor 2:items/weapon
@@ -10204,7 +10204,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 15
+chance 85
 difficulty 5
 artifact 463_weapon_0_charisma-item
 editor 2:items/weapon
@@ -10219,7 +10219,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 10
 artifact 464_weapon_1_charisma-item
 editor 2:items/weapon
@@ -10234,7 +10234,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 20
 artifact 465_weapon_2_charisma-item
 editor 2:items/weapon
@@ -10249,7 +10249,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 35
 artifact 466_weapon_3_charisma-item
 editor 2:items/weapon
@@ -10264,7 +10264,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 55
 artifact 467_weapon_4_charisma-item
 editor 2:items/weapon
@@ -10279,7 +10279,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 70
 artifact 468_weapon_5_charisma-item
 editor 2:items/weapon
@@ -10294,7 +10294,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 100
 artifact 469_weapon_6_charisma-item
 editor 2:items/weapon
@@ -10309,7 +10309,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 5
 artifact 470_weapon_0_damage-item
 editor 2:items/weapon
@@ -10324,7 +10324,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 10
 artifact 471_weapon_1_damage-item
 editor 2:items/weapon
@@ -10339,7 +10339,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 20
 artifact 472_weapon_2_damage-item
 editor 2:items/weapon
@@ -10354,7 +10354,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 35
 artifact 473_weapon_3_damage-item
 editor 2:items/weapon
@@ -10369,7 +10369,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 55
 artifact 474_weapon_4_damage-item
 editor 2:items/weapon
@@ -10384,7 +10384,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 70
 artifact 475_weapon_5_damage-item
 editor 2:items/weapon
@@ -10399,7 +10399,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 67
+chance 33
 difficulty 100
 artifact 476_weapon_6_damage-item
 editor 2:items/weapon
@@ -10414,7 +10414,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 11
+chance 89
 difficulty 5
 artifact 477_weapon_0_defense-item
 editor 2:items/weapon
@@ -10429,7 +10429,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 18
+chance 82
 difficulty 10
 artifact 478_weapon_1_defense-item
 editor 2:items/weapon
@@ -10444,7 +10444,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 26
+chance 74
 difficulty 20
 artifact 479_weapon_2_defense-item
 editor 2:items/weapon
@@ -10459,7 +10459,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 33
+chance 67
 difficulty 35
 artifact 480_weapon_3_defense-item
 editor 2:items/weapon
@@ -10474,7 +10474,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 41
+chance 59
 difficulty 55
 artifact 481_weapon_4_defense-item
 editor 2:items/weapon
@@ -10489,7 +10489,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 48
+chance 52
 difficulty 70
 artifact 482_weapon_5_defense-item
 editor 2:items/weapon
@@ -10504,7 +10504,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 56
+chance 44
 difficulty 100
 artifact 483_weapon_6_defense-item
 editor 2:items/weapon
@@ -10519,7 +10519,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 11
+chance 89
 difficulty 5
 artifact 484_weapon_0_precision-item
 editor 2:items/weapon
@@ -10534,7 +10534,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 18
+chance 82
 difficulty 10
 artifact 485_weapon_1_precision-item
 editor 2:items/weapon
@@ -10549,7 +10549,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 26
+chance 74
 difficulty 20
 artifact 486_weapon_2_precision-item
 editor 2:items/weapon
@@ -10564,7 +10564,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 33
+chance 67
 difficulty 35
 artifact 487_weapon_3_precision-item
 editor 2:items/weapon
@@ -10579,7 +10579,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 41
+chance 59
 difficulty 55
 artifact 488_weapon_4_precision-item
 editor 2:items/weapon
@@ -10594,7 +10594,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 48
+chance 52
 difficulty 70
 artifact 489_weapon_5_precision-item
 editor 2:items/weapon
@@ -10609,7 +10609,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 56
+chance 44
 difficulty 100
 artifact 490_weapon_6_precision-item
 editor 2:items/weapon
@@ -10624,7 +10624,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 5
 artifact 491_weapon_0_fire-item
 editor 2:items/weapon
@@ -10639,7 +10639,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 10
 artifact 492_weapon_1_fire-item
 editor 2:items/weapon
@@ -10654,7 +10654,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 20
 artifact 493_weapon_2_fire-item
 editor 2:items/weapon
@@ -10669,7 +10669,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 35
 artifact 494_weapon_3_fire-item
 editor 2:items/weapon
@@ -10684,7 +10684,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 55
 artifact 495_weapon_4_fire-item
 editor 2:items/weapon
@@ -10699,7 +10699,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 70
 artifact 496_weapon_5_fire-item
 editor 2:items/weapon
@@ -10714,7 +10714,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 67
+chance 33
 difficulty 100
 artifact 497_weapon_6_fire-item
 editor 2:items/weapon
@@ -10729,7 +10729,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 5
 artifact 498_weapon_0_cold-item
 editor 2:items/weapon
@@ -10744,7 +10744,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 10
 artifact 499_weapon_1_cold-item
 editor 2:items/weapon
@@ -10759,7 +10759,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 20
 artifact 500_weapon_2_cold-item
 editor 2:items/weapon
@@ -10774,7 +10774,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 35
 artifact 501_weapon_3_cold-item
 editor 2:items/weapon
@@ -10789,7 +10789,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 55
 artifact 502_weapon_4_cold-item
 editor 2:items/weapon
@@ -10804,7 +10804,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 70
 artifact 503_weapon_5_cold-item
 editor 2:items/weapon
@@ -10819,7 +10819,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 67
+chance 33
 difficulty 100
 artifact 504_weapon_6_cold-item
 editor 2:items/weapon
@@ -10834,7 +10834,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 22
+chance 78
 difficulty 5
 artifact 505_weapon_0_electricity-item
 editor 2:items/weapon
@@ -10849,7 +10849,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 30
+chance 70
 difficulty 10
 artifact 506_weapon_1_electricity-item
 editor 2:items/weapon
@@ -10864,7 +10864,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 37
+chance 63
 difficulty 20
 artifact 507_weapon_2_electricity-item
 editor 2:items/weapon
@@ -10879,7 +10879,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 45
+chance 55
 difficulty 35
 artifact 508_weapon_3_electricity-item
 editor 2:items/weapon
@@ -10894,7 +10894,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 52
+chance 48
 difficulty 55
 artifact 509_weapon_4_electricity-item
 editor 2:items/weapon
@@ -10909,7 +10909,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 60
+chance 40
 difficulty 70
 artifact 510_weapon_5_electricity-item
 editor 2:items/weapon
@@ -10924,7 +10924,7 @@ end
 #
 Allowed all
 def_arch sword
-chance 67
+chance 33
 difficulty 100
 artifact 511_weapon_6_electricity-item
 editor 2:items/weapon

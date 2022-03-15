@@ -2,7 +2,7 @@ Object drow_annihilator
 name Drow Annihilator
 face drow_annihilator.151
 race drow
-randomitems spells_wizard;loot;wealth_normal&D65;loot_base&D34;loot_magic&d8;loot_melee&d20
+randomitems spells_wizard;loot;wealth_normal&D65;loot_base&D34;loot_magic&d8;loot_melee&d13
 type 80
 layer 6
 identified 1

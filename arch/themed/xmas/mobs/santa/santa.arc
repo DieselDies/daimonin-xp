@@ -2,7 +2,7 @@ Object santa
 name Santa
 face santa.151
 race human
-randomitems loot;wealth_normal&D65;loot_base&D17;loot_magic&d27;loot_melee&d22
+randomitems loot;wealth_normal&D65;loot_base&D17;loot_magic&d27;loot_melee&d14
 type 80
 layer 6
 direction 5

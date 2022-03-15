@@ -1806,12 +1806,12 @@ treasureone armour_mail
   more
   arch mithril_armour
     difficulty 34
-    chance 4
+    chance 8
     quality_range 7
   more
   arch mithril_coat
     difficulty 49
-    chance 4
+    chance 8
     quality_range 7
   more
   arch mithril_ring
@@ -3514,6 +3514,7 @@ treasureone loot_base
 end
 #
 treasureone loot_misc
+  artifact_chance 20
   list armour_misc
     chance 65
   more
@@ -3522,6 +3523,7 @@ treasureone loot_misc
 end
 #
 treasureone loot_melee
+  artifact_chance 20
   list armour_misc
     chance 65
   more
