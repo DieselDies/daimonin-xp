@@ -1901,7 +1901,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                    tmp->type == WAND ||
                    tmp->type == BOW ||
                    (tmp->type == ARROW &&
-                    what->subtype > 127))) ||
+                    (what->type != ARROW || what->subtype <= 127)))) ||
                   tmp->type == what->type) &&
                 apply_equipment(who, tmp, AP_UNAPPLY) != 0)
             {
