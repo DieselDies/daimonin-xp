@@ -3585,7 +3585,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_GM))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "GN");
+            sprintf(strchr(cp, '\0'), "[%s]", "GM");
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_VOL))
         {
