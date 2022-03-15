@@ -142,7 +142,7 @@ int skill_attack(object_t *tmp, object_t *pl, int dir, char *string)
         tmp = IsValidTarget(tmp, pl);
     }
 
-    if (tmp && get_friendship(pl, tmp) < FRIENDSHIP_HELP)
+    if (!tmp || (tmp && get_friendship(pl, tmp) < FRIENDSHIP_HELP))
     {
         return do_skill_attack(tmp, pl, string);
     }
@@ -211,26 +211,42 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
 
         // Face the target.
         rv_t dir;
-        if (RV_GET_OBJ_TO_OBJ(op, targets[1], &dir, RV_FLAG_DIAGONAL_D))
+        int tmp_dir;
+        
+        if (!targets[1])
         {
-            if (op->head)
-            {
-                op->head->anim_enemy_dir = dir.direction;
-                op->head->facing = dir.direction;
-            }
-            else
-            {
-                op->anim_enemy_dir = dir.direction;
-                op->facing = dir.direction;
-            }
+            tmp_dir = op->facing;
         }
+        else
+        {
+            if (targets[1] && RV_GET_OBJ_TO_OBJ(op, targets[1], &dir, RV_FLAG_DIAGONAL_D))
+            {
+                if (op->head)
+                {
+                    op->head->anim_enemy_dir = dir.direction;
+                    op->head->facing = dir.direction;
+                }
+                else
+                {
+                    op->anim_enemy_dir = dir.direction;
+                    op->facing = dir.direction;
+                }
+            }
+
+            tmp_dir = dir.direction;
+        }
+        
 
         // Polearm weapons hit the targeted foe (or direction), plus 1 on either side of it
         if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE && 
             op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
             CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
         {
-            int tmp_dir = dir.direction;
+            if (!targets[1])
+            {
+                // Manually used the skill in a direction, but no mob in that direction.
+                targets[1] = TargetInDirection(op, tmp_dir);
+            }
 
             tmp_dir--;
             while (tmp_dir < 1)
@@ -254,20 +270,21 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     {
         /* print appropriate  messages to the player */
         if (targets[i] &&
-            attack_ob(targets[i], op, NULL) &&
-            string)
+            attack_ob(targets[i], op, NULL))
         {
-            if (op->type == PLAYER)
+            if (string)
             {
-                ndi(NDI_UNIQUE, 0, op, "You %s %s!",
-                    string, QUERY_SHORT_NAME(tmp, op));
+                if (op->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, op, "You %s %s!",
+                        string, QUERY_SHORT_NAME(tmp, op));
+                }
+                else if (tmp->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
+                        QUERY_SHORT_NAME(op, tmp), string);
+                }
             }
-            else if (tmp->type == PLAYER)
-            {
-                ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
-                    QUERY_SHORT_NAME(op, tmp), string);
-            }
-
             hits++;
         }
     }
@@ -276,6 +293,14 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     if (op->type == PLAYER)
     {
         ticks = ABS(CONTR(op)->ob->weapon_speed);
+
+        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
+            op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
+            CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
+        {
+            ticks += 3 * hits * WEAPON_SWING_TIME;
+        }
+
         set_action_time(op, ticks);
     }
 

@@ -350,9 +350,13 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     sint8     mlev;
     uint8     hind;
 
+    if (exp == 0)
+    {
+        return 0;
+    }
+
     /* Sanity. */
     if (!pl ||
-        exp == 0 ||
         nr < 0 ||
         nr >= NROFSKILLS)
     {
@@ -537,7 +541,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
             if (skillgroup->level <= EXP_NOOBLEV)
             {
-                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(maxsp / 2, maxsp);
+                pl->levsp[skillgroup->level] = (sint8)maxsp;
             }
             else if (skillgroup->level <= EXP_VLLEV)
             {
@@ -545,7 +549,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
             }
             else
             {
-                pl->levsp[skillgroup->level] = (sint8)maxsp;
+                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(maxsp / 2, maxsp);
             }
 
             hind = 1;
@@ -556,7 +560,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
             if (skillgroup->level <= EXP_NOOBLEV)
             {
-                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(maxgrace / 2, maxgrace);
+                pl->levgrace[skillgroup->level] = (sint8)maxgrace;
             }
             else if (skillgroup->level <= EXP_VLLEV)
             {
@@ -564,7 +568,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
             }
             else
             {
-                pl->levgrace[skillgroup->level] = (sint8)maxgrace;
+                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(maxgrace / 2, maxgrace);
             }
 
             hind = 1;
@@ -578,7 +582,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
         if (rlev <= EXP_NOOBLEV)
         {
-            pl->levhp[rlev] = (sint8)RANDOM_ROLL(maxhp / 2, maxhp);
+            pl->levhp[rlev] = (sint8)maxhp;
         }
         else if (rlev <= EXP_VLLEV)
         {
@@ -586,7 +590,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         }
         else
         {
-            pl->levhp[rlev] = (sint8)maxhp;
+            pl->levhp[rlev] = (sint8)RANDOM_ROLL(maxhp / 2, maxhp);
         }
 
         hind = 1;
