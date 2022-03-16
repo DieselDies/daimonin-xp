@@ -373,7 +373,7 @@ layer 3
 face shield_holy.101
 ac 14
 item_level 28
-item_skill 5
+item_skill 6
 resist_impact 9
 resist_cleave 14
 resist_pierce 14
