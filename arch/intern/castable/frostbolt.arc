@@ -14,6 +14,7 @@ speed 1.0
 is_animated 1
 is_turnable 1
 is_missile 1
+is_named 1
 no_pick 1
 last_heal 12
 use_dmg_info 1

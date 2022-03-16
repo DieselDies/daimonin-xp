@@ -12,6 +12,7 @@ terrain_flag 32767
 last_sp 12
 speed 1.0
 is_animated 1
+is_named 1
 is_turnable 1
 is_missile 1
 no_pick 1

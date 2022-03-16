@@ -10,6 +10,7 @@ no_save 1
 glow_radius 1
 face fire.101
 animation firebreath
+is_named 1
 is_animated 1
 anim_speed 1
 speed 1.0

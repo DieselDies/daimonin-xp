@@ -10,6 +10,7 @@ glow_radius 1
 face icestorm.101
 animation icestorm
 is_animated 1
+is_named 1
 anim_speed 3
 terrain_flag 32767
 attack_cold 100
