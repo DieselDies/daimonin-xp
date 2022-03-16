@@ -189,7 +189,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     if (GetAttackMode(&target, &hitter, &env_attack))
         goto error;
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hitter, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hit_obj, NULL, 0, 0, 0))
         goto error;
 
     if(!hit_obj)
@@ -1407,7 +1407,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
     owner = op->owner;
     owner_tag = op->owner_count;
 
-    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, op, owner, NULL, 0, 0, 0))
+    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, owner, op, NULL, 0, 0, 0))
     {
         /*LOG(llevNoLog, "hit: %s (%d %d)\n", hitter->name, op->stats.dam, op->stats.wc);*/
         hit_something = attack_ob(victim, owner, op);
