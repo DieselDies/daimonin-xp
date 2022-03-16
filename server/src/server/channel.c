@@ -887,7 +887,7 @@ void load_channels(void)
         final_addChannel("General", 'g', -1, 1, 1, GMASTER_MODE_NO);
         final_addChannel("Help", 'h', 4, 1, 1, GMASTER_MODE_NO);
         final_addChannel("Quest", 'q', 5, 1, 1, GMASTER_MODE_NO);
-        final_addChannel("PA", 'p', 7, 1, 1, GMASTER_MODE_NO);
+        final_addChannel("PA", 'p', 7, 111, 1, GMASTER_MODE_NO);
 
         return;
     }
