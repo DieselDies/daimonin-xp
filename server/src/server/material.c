@@ -366,16 +366,16 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     /* ORGANIC (321) */
     {"organic ",       100,80,       0,0,0,      M_ORGANIC,       RACE_TYPE_NONE}, /* 321 used for misc organics */
     {"dragon ",      50,96,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 322 */
-    {"chitin "              , 50,40,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 323 */
-    {"scale "               , 50,50,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 324 */
-    {"white dragonscale "   , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 325 */
-    {"blue dragonscale "    , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 326 */
-    {"red dragonscale "     , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 327 */
-    {"yellow dragonscale "  , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 328 */
-    {"grey dragonscale "    , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 329 */
-    {"black dragonscale "   , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 330 */
-    {"orange dragonscale "  , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 331 */
-    {"green dragonscale "   , 10,100,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 332 */
+    {"chitin "              , 50,45,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE}, /* 323 */
+    {"scale "               , 50,55,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 324 */
+    {"white dragonscale "   , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 325 */
+    {"blue dragonscale "    , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 326 */
+    {"red dragonscale "     , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 327 */
+    {"yellow dragonscale "  , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 328 */
+    {"grey dragonscale "    , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 329 */
+    {"black dragonscale "   , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 330 */
+    {"orange dragonscale "  , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 331 */
+    {"green dragonscale "   , 10,65,       0,0,0,      M_ORGANIC,         RACE_TYPE_NONE},/* 332 */
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -559,9 +559,9 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* ADAMANT (= magic metals) (513) */
-    {"magic silk ",  1,99,       0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
-    {"mithril ",     1,99,       0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
-    {"adamant ",     10,99,      0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
+    {"magic silk ",  1,65,       0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
+    {"mithril ",     1,65,       0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
+    {"adamant ",     10,65,      0,0,0,      M_ADAMANT,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
@@ -756,22 +756,23 @@ material_real_struct    material_real[NROFMATERIALS *NROFMATERIALS_REAL + 1]    
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     /* Bone (705) */
-    {"",            100,80,       0,0,0,      M_BONE,         RACE_TYPE_NONE}, /* for misc bones*/
-    {"human ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"elven ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"dwarven ",    100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"rat ",        100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"cat ",        100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"dog ",        100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"kobold ",     100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"ogre ",       100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"orc ",        100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"gnoll ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"giant ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"troll ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"minotaur ",   100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"dragon ",     100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
-    {"demon ",      100,80,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"",            100,40,       0,0,0,      M_BONE,         RACE_TYPE_NONE}, /* for misc bones*/
+    {"human ",      100,43,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"elven ",      100,46,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"dwarven ",    100,49,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"rat ",        100,52,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"cat ",        100,55,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"dog ",        100,58,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"kobold ",     100,61,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"ogre ",       100,64,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"orc ",        100,67,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"gnoll ",      100,70,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"giant ",      100,73,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"troll ",      100,76,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"minotaur ",   100,79,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"dragon ",     100,82,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+    {"demon ",      100,85,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
+
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
     {"", 0,0,       0,0,0,      M_NONE,         RACE_TYPE_NONE},
