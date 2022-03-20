@@ -1,3 +1,42 @@
+
+
+local function reforgeable(item)
+    local types = 
+    {
+        [game.TYPE_ARROW] = true,
+        [game.TYPE_BOW] = true,
+        [game.TYPE_WEAPON] = true,
+        [game.TYPE_ARMOUR] = true,
+        [game.TYPE_SHIELD] = true,
+        [game.TYPE_HELMET] = true,
+        [game.TYPE_SHOULDER] = true,
+        [game.TYPE_LEGS] = true,
+        [game.TYPE_AMULET] = true,
+        [game.TYPE_RING] = true,
+        [game.TYPE_CLOAK] = true,
+        [game.TYPE_BOOTS] = true,
+        [game.TYPE_GLOVES] = true,
+        [game.TYPE_BRACERS] = true,
+        [game.TYPE_GIRDLE] = true,
+    }
+
+    if item.item_quality >= 85 or not types[item.type] then
+        return false
+    end
+
+    return true
+end
+
+local function reforgeCost(item)
+    -- These items shouldn't show up often.
+    if item.item_quality < 40 then
+        return 1000
+    end
+
+    local base = math.floor(item.item_quality / 10)
+    return 250 * math.pow(10, base - 4)
+end
+
 local function getItemsToRepair()
     local items = {}
     local item = nil
@@ -19,10 +58,12 @@ local function repairCost(item)
 end
 
 function topicSmithDefault()
-    ib:AddMsg("I can repair or identify your equipment.\n\n")
+    ib:AddMsg("I can repair or identify your equipment. I can also reforge it, retaining the magical properties " .. 
+                "while improving the material quality.\n\n")
     ib:AddMsg("What would you like to do?")
-    ib:AddLink("Repair my Equipment", "repair")
-    ib:AddLink("Identify Items", "identify")
+    ib:AddLink("Repair my equipment", "repair")
+    ib:AddLink("Reforge my equipment", "reforge")
+    ib:AddLink("Identify items", "identify")
 end
 
 function topicSmithRepair()
@@ -280,12 +321,58 @@ function topicSmithCast(what)
     ib:SetButton("Back", "identify") 
 end
 
+function topicSmithReforge(confirm)
+    local item = player:FindMarkedObject()
+
+    ib:SetTitle("Reforge equipment")
+
+    if confirm == "confirm" then
+        if item then
+            if reforgeable(item) then
+                if player:PayAmount(reforgeCost(item)) == 1 then
+                    ib:SetMsg("\n\n|** " .. npc:GetName() .. " takes your ~" .. item.name .. "~ and begins to work on it. **|")
+
+                    item.item_quality = item.item_quality + 1
+
+                    if item.f_applied then
+                        player:Fix()
+                    end
+
+                    ib:AddMsg("\n\nHere you are! Your " .. item.name .. " is now at ~" .. item.item_quality .. "%~ quality.")
+                else
+                    ib:SetMsg("You don't have enough money!")
+                end
+            else
+                ib:SetMsg("I can't reforge that item, I'm afraid.")
+            end
+        else
+            ib:SetMsg("Which item did you want me to reforge? You haven't given me an item!")
+        end
+    else
+        ib:SetMsg("I can reforge your equipment, retaining the magical properties while improving material quality.")
+
+        if item then
+            if reforgeable(item) then
+                ib:AddMsg("\n\nI can reforge ~" .. item:GetName(player) .. "~ to raise its quality by ~1%~ for a price of ~" .. 
+                            player:ShowCost(reforgeCost(item), game.COSTSTRING_SHORT) .. "~.")
+                ib:AddLink("Reforge my " .. item.name, "confirm reforge")
+            else
+                ib:AddMsg("\n\nI can't reforge that item, I'm afraid.")
+            end
+        else
+            ib:AddMsg("\n\nWhich item would you like me to reforge? ~M~ark the item in your inventory.")
+        end
+    end
+end
+
 function SmithAddTopics(tl)
     tl:AddTopics("detect (.*)", topicSmithDetect) 
     tl:AddTopics("cast (.*)", topicSmithCast) 
     tl:AddTopics("repair", topicSmithRepair) 
     tl:AddTopics("itemfix (.*)", topicSmithItemFix) 
     tl:AddTopics("fix (.*)", topicSmithFix)
-    tl:AddTopics("identify", topicSmithIdentify) 
+    tl:AddTopics("identify", topicSmithIdentify)
+    tl:AddTopics("reforge", topicSmithReforge)
+    tl:AddTopics("(confirm) reforge", topicSmithReforge)
     return tl
 end
