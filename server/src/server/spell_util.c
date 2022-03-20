@@ -473,8 +473,8 @@ void SP_stat_adjust(object_t *caster, int spell, float *value)
         dmg_add_stat = caster->stats.Cha;
     }
 
-    *value *= 1.0f + (float)MAX(0, dmg_mult_stat - SPELL_STAT_BASE) / (float)SPELL_MULT_DIV;
     *value += dmg_add_stat - SPELL_STAT_BASE;
+    *value *= 1.0f + (float)MAX(0, dmg_mult_stat - SPELL_STAT_BASE) / (float)SPELL_MULT_DIV;
 }
 
 /*

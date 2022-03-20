@@ -2013,6 +2013,8 @@ void fix_player(object_t *op)
      * -- _people_ 20160601
      */
     pl->weight_limit = op->weight_limit + 5000 * op->stats.Str - 10;
+    pl->gen_sp += MAX(op->stats.Int - 15, 0) / 2;
+    pl->gen_grace += MAX(op->stats.Cha - 15, 0) / 2;
 
     /* we calculate this: we get weight_limit - ENCUMBRANCE_LIMIT %. Thats around 35% of the
     * value ATM. Thats our base. Then we check how much of this last 35% we really carry. Thats
