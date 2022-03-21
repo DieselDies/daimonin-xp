@@ -20,11 +20,23 @@ local function reforgeable(item)
         [game.TYPE_GIRDLE] = true,
     }
 
-    if item.item_quality >= 85 or not types[item.type] then
+    if item.f_is_named then
+        return false
+    end
+
+    if not types[item.type] then
+        return false
+    end
+
+    if item.item_quality >= 85 then
         return false
     end
 
     return true
+end
+
+local function starts(str, check)
+    return string.sub(str, 1, string.len(check)) == check
 end
 
 local function reforgeCost(item)
@@ -33,8 +45,41 @@ local function reforgeCost(item)
         return 1000
     end
 
+    local tier = 0
+
+    if item.title ~= nil then
+        if starts(item.title, "of inferior") then
+            tier = 1
+        elseif starts(item.title, "of lesser") then
+            tier = 2
+        elseif starts(item.title, "of small") then
+            tier = 3
+        elseif starts(item.title, "of medium") then
+            tier = 4
+        elseif starts(item.title, "of large") then
+            tier = 5
+        elseif starts(item.title, "of greater") then
+            tier = 6
+        elseif starts(item.title, "of superior") then
+            tier = 7
+        end
+    end
+
+    local clone = game:CreateObject(item:GetArchName())
+    local level = clone.item_level
+    if level == 0 then
+        level = 1
+    end
+
     local base = math.floor(item.item_quality / 10)
-    return 250 * math.pow(10, base - 4)
+    local mod = math.pow(10, base - 4) / 6
+    local cost = mod * math.pow(level / 10, 3) + mod * math.pow(tier, 3) + 15
+
+    if item.type == game.TYPE_ARMOUR or item.type == game.TYPE_WEAPON then
+        cost = cost * 2
+    end
+
+    return cost
 end
 
 local function getItemsToRepair()
