@@ -20,10 +20,6 @@ local function reforgeable(item)
         [game.TYPE_GIRDLE] = true,
     }
 
-    if item.f_is_named then
-        return false
-    end
-
     if not types[item.type] then
         return false
     end
@@ -71,11 +67,20 @@ local function reforgeCost(item)
         level = 1
     end
 
+    if item.f_is_named then
+        tier = 7
+        level = item.item_level
+    end
+
     local base = math.floor(item.item_quality / 10)
     local mod = math.pow(10, base - 4) / 6
     local cost = mod * math.pow(level / 10, 3) + mod * math.pow(tier, 3) + 15
 
     if item.type == game.TYPE_ARMOUR or item.type == game.TYPE_WEAPON then
+        cost = cost * 2
+    end
+
+    if item.f_is_named then
         cost = cost * 2
     end
 
