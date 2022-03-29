@@ -11294,3 +11294,5253 @@ type 15
 value 7200
 end
 #
+Allowed all
+def_arch helm_bronze
+chance 78
+difficulty 5
+artifact 511_helm_0_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 34
+value 1500
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 70
+difficulty 10
+artifact 512_helm_1_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 34
+value 2350
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 63
+difficulty 20
+artifact 513_helm_2_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 34
+value 3200
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 55
+difficulty 35
+artifact 514_helm_3_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 34
+value 4050
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 48
+difficulty 55
+artifact 515_helm_4_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 34
+value 4900
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 40
+difficulty 70
+artifact 516_helm_5_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 34
+value 5750
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 33
+difficulty 100
+artifact 517_helm_6_fire_resistance-item
+editor 2:items/armour/helmet
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 34
+value 6600
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 78
+difficulty 5
+artifact 518_helm_0_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 34
+value 1500
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 70
+difficulty 10
+artifact 519_helm_1_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 34
+value 2350
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 63
+difficulty 20
+artifact 520_helm_2_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 34
+value 3200
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 55
+difficulty 35
+artifact 521_helm_3_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 34
+value 4050
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 48
+difficulty 55
+artifact 522_helm_4_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 34
+value 4900
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 40
+difficulty 70
+artifact 523_helm_5_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 34
+value 5750
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 33
+difficulty 100
+artifact 524_helm_6_cold_resistance-item
+editor 2:items/armour/helmet
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 34
+value 6600
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 78
+difficulty 5
+artifact 525_helm_0_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 34
+value 1100
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 70
+difficulty 10
+artifact 526_helm_1_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 34
+value 1950
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 63
+difficulty 20
+artifact 527_helm_2_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 34
+value 2800
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 55
+difficulty 35
+artifact 528_helm_3_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 34
+value 3650
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 48
+difficulty 55
+artifact 529_helm_4_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 34
+value 4500
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 40
+difficulty 70
+artifact 530_helm_5_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 34
+value 5350
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 33
+difficulty 100
+artifact 531_helm_6_electricity_resistance-item
+editor 2:items/armour/helmet
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 34
+value 6200
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 78
+difficulty 5
+artifact 532_helm_0_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 34
+value 1500
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 70
+difficulty 10
+artifact 533_helm_1_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 34
+value 2450
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 63
+difficulty 20
+artifact 534_helm_2_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 34
+value 3400
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 55
+difficulty 35
+artifact 535_helm_3_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 34
+value 4350
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 48
+difficulty 55
+artifact 536_helm_4_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 34
+value 5300
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 40
+difficulty 70
+artifact 537_helm_5_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 34
+value 6250
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 33
+difficulty 100
+artifact 538_helm_6_poison_resistance-item
+editor 2:items/armour/helmet
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 34
+value 7200
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 78
+difficulty 5
+artifact 539_helm_0_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 34
+value 1500
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 70
+difficulty 10
+artifact 540_helm_1_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 34
+value 2350
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 63
+difficulty 20
+artifact 541_helm_2_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 34
+value 3200
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 55
+difficulty 35
+artifact 542_helm_3_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 34
+value 4050
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 48
+difficulty 55
+artifact 543_helm_4_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 34
+value 4900
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 40
+difficulty 70
+artifact 544_helm_5_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 34
+value 5750
+end
+#
+Allowed all
+def_arch helm_bronze
+chance 33
+difficulty 100
+artifact 545_helm_6_acid_resistance-item
+editor 2:items/armour/helmet
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 34
+value 6600
+end
+#
+Allowed all
+def_arch cloak
+chance 78
+difficulty 5
+artifact 546_cloak_0_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 10
+artifact 547_cloak_1_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 87
+value 2350
+end
+#
+Allowed all
+def_arch cloak
+chance 63
+difficulty 20
+artifact 548_cloak_2_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 87
+value 3200
+end
+#
+Allowed all
+def_arch cloak
+chance 55
+difficulty 35
+artifact 549_cloak_3_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 87
+value 4050
+end
+#
+Allowed all
+def_arch cloak
+chance 48
+difficulty 55
+artifact 550_cloak_4_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 87
+value 4900
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 70
+artifact 551_cloak_5_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 87
+value 5750
+end
+#
+Allowed all
+def_arch cloak
+chance 33
+difficulty 100
+artifact 552_cloak_6_fire_resistance-item
+editor 2:items/armour/cloak
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 87
+value 6600
+end
+#
+Allowed all
+def_arch cloak
+chance 78
+difficulty 5
+artifact 553_cloak_0_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 10
+artifact 554_cloak_1_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 87
+value 2350
+end
+#
+Allowed all
+def_arch cloak
+chance 63
+difficulty 20
+artifact 555_cloak_2_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 87
+value 3200
+end
+#
+Allowed all
+def_arch cloak
+chance 55
+difficulty 35
+artifact 556_cloak_3_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 87
+value 4050
+end
+#
+Allowed all
+def_arch cloak
+chance 48
+difficulty 55
+artifact 557_cloak_4_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 87
+value 4900
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 70
+artifact 558_cloak_5_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 87
+value 5750
+end
+#
+Allowed all
+def_arch cloak
+chance 33
+difficulty 100
+artifact 559_cloak_6_cold_resistance-item
+editor 2:items/armour/cloak
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 87
+value 6600
+end
+#
+Allowed all
+def_arch cloak
+chance 78
+difficulty 5
+artifact 560_cloak_0_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 87
+value 1100
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 10
+artifact 561_cloak_1_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 87
+value 1950
+end
+#
+Allowed all
+def_arch cloak
+chance 63
+difficulty 20
+artifact 562_cloak_2_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 87
+value 2800
+end
+#
+Allowed all
+def_arch cloak
+chance 55
+difficulty 35
+artifact 563_cloak_3_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 87
+value 3650
+end
+#
+Allowed all
+def_arch cloak
+chance 48
+difficulty 55
+artifact 564_cloak_4_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 87
+value 4500
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 70
+artifact 565_cloak_5_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 87
+value 5350
+end
+#
+Allowed all
+def_arch cloak
+chance 33
+difficulty 100
+artifact 566_cloak_6_electricity_resistance-item
+editor 2:items/armour/cloak
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 87
+value 6200
+end
+#
+Allowed all
+def_arch cloak
+chance 78
+difficulty 5
+artifact 567_cloak_0_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 10
+artifact 568_cloak_1_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 87
+value 2450
+end
+#
+Allowed all
+def_arch cloak
+chance 63
+difficulty 20
+artifact 569_cloak_2_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 87
+value 3400
+end
+#
+Allowed all
+def_arch cloak
+chance 55
+difficulty 35
+artifact 570_cloak_3_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 87
+value 4350
+end
+#
+Allowed all
+def_arch cloak
+chance 48
+difficulty 55
+artifact 571_cloak_4_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 87
+value 5300
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 70
+artifact 572_cloak_5_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 87
+value 6250
+end
+#
+Allowed all
+def_arch cloak
+chance 33
+difficulty 100
+artifact 573_cloak_6_poison_resistance-item
+editor 2:items/armour/cloak
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 87
+value 7200
+end
+#
+Allowed all
+def_arch cloak
+chance 78
+difficulty 5
+artifact 574_cloak_0_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 10
+artifact 575_cloak_1_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 87
+value 2350
+end
+#
+Allowed all
+def_arch cloak
+chance 63
+difficulty 20
+artifact 576_cloak_2_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 87
+value 3200
+end
+#
+Allowed all
+def_arch cloak
+chance 55
+difficulty 35
+artifact 577_cloak_3_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 87
+value 4050
+end
+#
+Allowed all
+def_arch cloak
+chance 48
+difficulty 55
+artifact 578_cloak_4_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 87
+value 4900
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 70
+artifact 579_cloak_5_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 87
+value 5750
+end
+#
+Allowed all
+def_arch cloak
+chance 33
+difficulty 100
+artifact 580_cloak_6_acid_resistance-item
+editor 2:items/armour/cloak
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 87
+value 6600
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 78
+difficulty 5
+artifact 581_bracers_0_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 10
+artifact 582_bracers_1_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 104
+value 2350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 63
+difficulty 20
+artifact 583_bracers_2_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 104
+value 3200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 55
+difficulty 35
+artifact 584_bracers_3_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 104
+value 4050
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 48
+difficulty 55
+artifact 585_bracers_4_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 104
+value 4900
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 70
+artifact 586_bracers_5_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 104
+value 5750
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 33
+difficulty 100
+artifact 587_bracers_6_fire_resistance-item
+editor 2:items/armour/bracers
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 104
+value 6600
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 78
+difficulty 5
+artifact 588_bracers_0_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 10
+artifact 589_bracers_1_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 104
+value 2350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 63
+difficulty 20
+artifact 590_bracers_2_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 104
+value 3200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 55
+difficulty 35
+artifact 591_bracers_3_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 104
+value 4050
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 48
+difficulty 55
+artifact 592_bracers_4_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 104
+value 4900
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 70
+artifact 593_bracers_5_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 104
+value 5750
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 33
+difficulty 100
+artifact 594_bracers_6_cold_resistance-item
+editor 2:items/armour/bracers
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 104
+value 6600
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 78
+difficulty 5
+artifact 595_bracers_0_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 104
+value 1100
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 10
+artifact 596_bracers_1_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 104
+value 1950
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 63
+difficulty 20
+artifact 597_bracers_2_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 104
+value 2800
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 55
+difficulty 35
+artifact 598_bracers_3_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 104
+value 3650
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 48
+difficulty 55
+artifact 599_bracers_4_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 104
+value 4500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 70
+artifact 600_bracers_5_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 104
+value 5350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 33
+difficulty 100
+artifact 601_bracers_6_electricity_resistance-item
+editor 2:items/armour/bracers
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 104
+value 6200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 78
+difficulty 5
+artifact 602_bracers_0_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 10
+artifact 603_bracers_1_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 104
+value 2450
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 63
+difficulty 20
+artifact 604_bracers_2_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 104
+value 3400
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 55
+difficulty 35
+artifact 605_bracers_3_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 104
+value 4350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 48
+difficulty 55
+artifact 606_bracers_4_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 104
+value 5300
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 70
+artifact 607_bracers_5_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 104
+value 6250
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 33
+difficulty 100
+artifact 608_bracers_6_poison_resistance-item
+editor 2:items/armour/bracers
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 104
+value 7200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 78
+difficulty 5
+artifact 609_bracers_0_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 10
+artifact 610_bracers_1_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 104
+value 2350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 63
+difficulty 20
+artifact 611_bracers_2_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 104
+value 3200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 55
+difficulty 35
+artifact 612_bracers_3_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 104
+value 4050
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 48
+difficulty 55
+artifact 613_bracers_4_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 104
+value 4900
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 70
+artifact 614_bracers_5_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 104
+value 5750
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 33
+difficulty 100
+artifact 615_bracers_6_acid_resistance-item
+editor 2:items/armour/bracers
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 104
+value 6600
+end
+#
+Allowed all
+def_arch dress
+chance 78
+difficulty 5
+artifact 616_mail_0_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 16
+value 1500
+end
+#
+Allowed all
+def_arch dress
+chance 70
+difficulty 10
+artifact 617_mail_1_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 16
+value 2350
+end
+#
+Allowed all
+def_arch dress
+chance 63
+difficulty 20
+artifact 618_mail_2_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 16
+value 3200
+end
+#
+Allowed all
+def_arch dress
+chance 55
+difficulty 35
+artifact 619_mail_3_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 16
+value 4050
+end
+#
+Allowed all
+def_arch dress
+chance 48
+difficulty 55
+artifact 620_mail_4_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 16
+value 4900
+end
+#
+Allowed all
+def_arch dress
+chance 40
+difficulty 70
+artifact 621_mail_5_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 16
+value 5750
+end
+#
+Allowed all
+def_arch dress
+chance 33
+difficulty 100
+artifact 622_mail_6_fire_resistance-item
+editor 2:items/armour/mail
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 16
+value 6600
+end
+#
+Allowed all
+def_arch dress
+chance 78
+difficulty 5
+artifact 623_mail_0_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 16
+value 1500
+end
+#
+Allowed all
+def_arch dress
+chance 70
+difficulty 10
+artifact 624_mail_1_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 16
+value 2350
+end
+#
+Allowed all
+def_arch dress
+chance 63
+difficulty 20
+artifact 625_mail_2_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 16
+value 3200
+end
+#
+Allowed all
+def_arch dress
+chance 55
+difficulty 35
+artifact 626_mail_3_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 16
+value 4050
+end
+#
+Allowed all
+def_arch dress
+chance 48
+difficulty 55
+artifact 627_mail_4_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 16
+value 4900
+end
+#
+Allowed all
+def_arch dress
+chance 40
+difficulty 70
+artifact 628_mail_5_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 16
+value 5750
+end
+#
+Allowed all
+def_arch dress
+chance 33
+difficulty 100
+artifact 629_mail_6_cold_resistance-item
+editor 2:items/armour/mail
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 16
+value 6600
+end
+#
+Allowed all
+def_arch dress
+chance 78
+difficulty 5
+artifact 630_mail_0_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 16
+value 1100
+end
+#
+Allowed all
+def_arch dress
+chance 70
+difficulty 10
+artifact 631_mail_1_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 16
+value 1950
+end
+#
+Allowed all
+def_arch dress
+chance 63
+difficulty 20
+artifact 632_mail_2_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 16
+value 2800
+end
+#
+Allowed all
+def_arch dress
+chance 55
+difficulty 35
+artifact 633_mail_3_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 16
+value 3650
+end
+#
+Allowed all
+def_arch dress
+chance 48
+difficulty 55
+artifact 634_mail_4_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 16
+value 4500
+end
+#
+Allowed all
+def_arch dress
+chance 40
+difficulty 70
+artifact 635_mail_5_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 16
+value 5350
+end
+#
+Allowed all
+def_arch dress
+chance 33
+difficulty 100
+artifact 636_mail_6_electricity_resistance-item
+editor 2:items/armour/mail
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 16
+value 6200
+end
+#
+Allowed all
+def_arch dress
+chance 78
+difficulty 5
+artifact 637_mail_0_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 16
+value 1500
+end
+#
+Allowed all
+def_arch dress
+chance 70
+difficulty 10
+artifact 638_mail_1_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 16
+value 2450
+end
+#
+Allowed all
+def_arch dress
+chance 63
+difficulty 20
+artifact 639_mail_2_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 16
+value 3400
+end
+#
+Allowed all
+def_arch dress
+chance 55
+difficulty 35
+artifact 640_mail_3_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 16
+value 4350
+end
+#
+Allowed all
+def_arch dress
+chance 48
+difficulty 55
+artifact 641_mail_4_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 16
+value 5300
+end
+#
+Allowed all
+def_arch dress
+chance 40
+difficulty 70
+artifact 642_mail_5_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 16
+value 6250
+end
+#
+Allowed all
+def_arch dress
+chance 33
+difficulty 100
+artifact 643_mail_6_poison_resistance-item
+editor 2:items/armour/mail
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 16
+value 7200
+end
+#
+Allowed all
+def_arch dress
+chance 78
+difficulty 5
+artifact 644_mail_0_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 16
+value 1500
+end
+#
+Allowed all
+def_arch dress
+chance 70
+difficulty 10
+artifact 645_mail_1_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 16
+value 2350
+end
+#
+Allowed all
+def_arch dress
+chance 63
+difficulty 20
+artifact 646_mail_2_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 16
+value 3200
+end
+#
+Allowed all
+def_arch dress
+chance 55
+difficulty 35
+artifact 647_mail_3_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 16
+value 4050
+end
+#
+Allowed all
+def_arch dress
+chance 48
+difficulty 55
+artifact 648_mail_4_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 16
+value 4900
+end
+#
+Allowed all
+def_arch dress
+chance 40
+difficulty 70
+artifact 649_mail_5_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 16
+value 5750
+end
+#
+Allowed all
+def_arch dress
+chance 33
+difficulty 100
+artifact 650_mail_6_acid_resistance-item
+editor 2:items/armour/mail
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 16
+value 6600
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 78
+difficulty 5
+artifact 651_shoulders_0_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 142
+value 1500
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 70
+difficulty 10
+artifact 652_shoulders_1_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 142
+value 2350
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 63
+difficulty 20
+artifact 653_shoulders_2_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 142
+value 3200
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 55
+difficulty 35
+artifact 654_shoulders_3_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 142
+value 4050
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 48
+difficulty 55
+artifact 655_shoulders_4_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 142
+value 4900
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 40
+difficulty 70
+artifact 656_shoulders_5_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 142
+value 5750
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 33
+difficulty 100
+artifact 657_shoulders_6_fire_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 142
+value 6600
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 78
+difficulty 5
+artifact 658_shoulders_0_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 142
+value 1500
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 70
+difficulty 10
+artifact 659_shoulders_1_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 142
+value 2350
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 63
+difficulty 20
+artifact 660_shoulders_2_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 142
+value 3200
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 55
+difficulty 35
+artifact 661_shoulders_3_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 142
+value 4050
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 48
+difficulty 55
+artifact 662_shoulders_4_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 142
+value 4900
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 40
+difficulty 70
+artifact 663_shoulders_5_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 142
+value 5750
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 33
+difficulty 100
+artifact 664_shoulders_6_cold_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 142
+value 6600
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 78
+difficulty 5
+artifact 665_shoulders_0_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 142
+value 1100
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 70
+difficulty 10
+artifact 666_shoulders_1_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 142
+value 1950
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 63
+difficulty 20
+artifact 667_shoulders_2_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 142
+value 2800
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 55
+difficulty 35
+artifact 668_shoulders_3_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 142
+value 3650
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 48
+difficulty 55
+artifact 669_shoulders_4_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 142
+value 4500
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 40
+difficulty 70
+artifact 670_shoulders_5_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 142
+value 5350
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 33
+difficulty 100
+artifact 671_shoulders_6_electricity_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 142
+value 6200
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 78
+difficulty 5
+artifact 672_shoulders_0_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 142
+value 1500
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 70
+difficulty 10
+artifact 673_shoulders_1_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 142
+value 2450
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 63
+difficulty 20
+artifact 674_shoulders_2_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 142
+value 3400
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 55
+difficulty 35
+artifact 675_shoulders_3_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 142
+value 4350
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 48
+difficulty 55
+artifact 676_shoulders_4_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 142
+value 5300
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 40
+difficulty 70
+artifact 677_shoulders_5_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 142
+value 6250
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 33
+difficulty 100
+artifact 678_shoulders_6_poison_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 142
+value 7200
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 78
+difficulty 5
+artifact 679_shoulders_0_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 142
+value 1500
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 70
+difficulty 10
+artifact 680_shoulders_1_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 142
+value 2350
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 63
+difficulty 20
+artifact 681_shoulders_2_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 142
+value 3200
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 55
+difficulty 35
+artifact 682_shoulders_3_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 142
+value 4050
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 48
+difficulty 55
+artifact 683_shoulders_4_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 142
+value 4900
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 40
+difficulty 70
+artifact 684_shoulders_5_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 142
+value 5750
+end
+#
+Allowed all
+def_arch shoulder_cloth
+chance 33
+difficulty 100
+artifact 685_shoulders_6_acid_resistance-item
+editor 2:items/armour/shoulders
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 142
+value 6600
+end
+#
+Allowed all
+def_arch girdle
+chance 78
+difficulty 5
+artifact 686_girdle_0_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 113
+value 1500
+end
+#
+Allowed all
+def_arch girdle
+chance 70
+difficulty 10
+artifact 687_girdle_1_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 113
+value 2350
+end
+#
+Allowed all
+def_arch girdle
+chance 63
+difficulty 20
+artifact 688_girdle_2_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 113
+value 3200
+end
+#
+Allowed all
+def_arch girdle
+chance 55
+difficulty 35
+artifact 689_girdle_3_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 113
+value 4050
+end
+#
+Allowed all
+def_arch girdle
+chance 48
+difficulty 55
+artifact 690_girdle_4_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 113
+value 4900
+end
+#
+Allowed all
+def_arch girdle
+chance 40
+difficulty 70
+artifact 691_girdle_5_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 113
+value 5750
+end
+#
+Allowed all
+def_arch girdle
+chance 33
+difficulty 100
+artifact 692_girdle_6_fire_resistance-item
+editor 2:items/armour/girdle
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 113
+value 6600
+end
+#
+Allowed all
+def_arch girdle
+chance 78
+difficulty 5
+artifact 693_girdle_0_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 113
+value 1500
+end
+#
+Allowed all
+def_arch girdle
+chance 70
+difficulty 10
+artifact 694_girdle_1_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 113
+value 2350
+end
+#
+Allowed all
+def_arch girdle
+chance 63
+difficulty 20
+artifact 695_girdle_2_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 113
+value 3200
+end
+#
+Allowed all
+def_arch girdle
+chance 55
+difficulty 35
+artifact 696_girdle_3_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 113
+value 4050
+end
+#
+Allowed all
+def_arch girdle
+chance 48
+difficulty 55
+artifact 697_girdle_4_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 113
+value 4900
+end
+#
+Allowed all
+def_arch girdle
+chance 40
+difficulty 70
+artifact 698_girdle_5_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 113
+value 5750
+end
+#
+Allowed all
+def_arch girdle
+chance 33
+difficulty 100
+artifact 699_girdle_6_cold_resistance-item
+editor 2:items/armour/girdle
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 113
+value 6600
+end
+#
+Allowed all
+def_arch girdle
+chance 78
+difficulty 5
+artifact 700_girdle_0_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 113
+value 1100
+end
+#
+Allowed all
+def_arch girdle
+chance 70
+difficulty 10
+artifact 701_girdle_1_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 113
+value 1950
+end
+#
+Allowed all
+def_arch girdle
+chance 63
+difficulty 20
+artifact 702_girdle_2_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 113
+value 2800
+end
+#
+Allowed all
+def_arch girdle
+chance 55
+difficulty 35
+artifact 703_girdle_3_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 113
+value 3650
+end
+#
+Allowed all
+def_arch girdle
+chance 48
+difficulty 55
+artifact 704_girdle_4_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 113
+value 4500
+end
+#
+Allowed all
+def_arch girdle
+chance 40
+difficulty 70
+artifact 705_girdle_5_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 113
+value 5350
+end
+#
+Allowed all
+def_arch girdle
+chance 33
+difficulty 100
+artifact 706_girdle_6_electricity_resistance-item
+editor 2:items/armour/girdle
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 113
+value 6200
+end
+#
+Allowed all
+def_arch girdle
+chance 78
+difficulty 5
+artifact 707_girdle_0_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 113
+value 1500
+end
+#
+Allowed all
+def_arch girdle
+chance 70
+difficulty 10
+artifact 708_girdle_1_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 113
+value 2450
+end
+#
+Allowed all
+def_arch girdle
+chance 63
+difficulty 20
+artifact 709_girdle_2_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 113
+value 3400
+end
+#
+Allowed all
+def_arch girdle
+chance 55
+difficulty 35
+artifact 710_girdle_3_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 113
+value 4350
+end
+#
+Allowed all
+def_arch girdle
+chance 48
+difficulty 55
+artifact 711_girdle_4_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 113
+value 5300
+end
+#
+Allowed all
+def_arch girdle
+chance 40
+difficulty 70
+artifact 712_girdle_5_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 113
+value 6250
+end
+#
+Allowed all
+def_arch girdle
+chance 33
+difficulty 100
+artifact 713_girdle_6_poison_resistance-item
+editor 2:items/armour/girdle
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 113
+value 7200
+end
+#
+Allowed all
+def_arch girdle
+chance 78
+difficulty 5
+artifact 714_girdle_0_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 113
+value 1500
+end
+#
+Allowed all
+def_arch girdle
+chance 70
+difficulty 10
+artifact 715_girdle_1_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 113
+value 2350
+end
+#
+Allowed all
+def_arch girdle
+chance 63
+difficulty 20
+artifact 716_girdle_2_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 113
+value 3200
+end
+#
+Allowed all
+def_arch girdle
+chance 55
+difficulty 35
+artifact 717_girdle_3_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 113
+value 4050
+end
+#
+Allowed all
+def_arch girdle
+chance 48
+difficulty 55
+artifact 718_girdle_4_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 113
+value 4900
+end
+#
+Allowed all
+def_arch girdle
+chance 40
+difficulty 70
+artifact 719_girdle_5_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 113
+value 5750
+end
+#
+Allowed all
+def_arch girdle
+chance 33
+difficulty 100
+artifact 720_girdle_6_acid_resistance-item
+editor 2:items/armour/girdle
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 113
+value 6600
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 78
+difficulty 5
+artifact 721_shield_0_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 10
+artifact 722_shield_1_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 33
+value 2350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 63
+difficulty 20
+artifact 723_shield_2_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 33
+value 3200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 55
+difficulty 35
+artifact 724_shield_3_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 33
+value 4050
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 48
+difficulty 55
+artifact 725_shield_4_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 33
+value 4900
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 70
+artifact 726_shield_5_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 33
+value 5750
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 33
+difficulty 100
+artifact 727_shield_6_fire_resistance-item
+editor 2:items/armour/shield
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 33
+value 6600
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 78
+difficulty 5
+artifact 728_shield_0_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 10
+artifact 729_shield_1_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 33
+value 2350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 63
+difficulty 20
+artifact 730_shield_2_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 33
+value 3200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 55
+difficulty 35
+artifact 731_shield_3_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 33
+value 4050
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 48
+difficulty 55
+artifact 732_shield_4_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 33
+value 4900
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 70
+artifact 733_shield_5_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 33
+value 5750
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 33
+difficulty 100
+artifact 734_shield_6_cold_resistance-item
+editor 2:items/armour/shield
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 33
+value 6600
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 78
+difficulty 5
+artifact 735_shield_0_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 33
+value 1100
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 10
+artifact 736_shield_1_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 33
+value 1950
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 63
+difficulty 20
+artifact 737_shield_2_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 33
+value 2800
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 55
+difficulty 35
+artifact 738_shield_3_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 33
+value 3650
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 48
+difficulty 55
+artifact 739_shield_4_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 33
+value 4500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 70
+artifact 740_shield_5_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 33
+value 5350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 33
+difficulty 100
+artifact 741_shield_6_electricity_resistance-item
+editor 2:items/armour/shield
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 33
+value 6200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 78
+difficulty 5
+artifact 742_shield_0_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 10
+artifact 743_shield_1_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 33
+value 2450
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 63
+difficulty 20
+artifact 744_shield_2_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 33
+value 3400
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 55
+difficulty 35
+artifact 745_shield_3_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 33
+value 4350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 48
+difficulty 55
+artifact 746_shield_4_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 33
+value 5300
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 70
+artifact 747_shield_5_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 33
+value 6250
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 33
+difficulty 100
+artifact 748_shield_6_poison_resistance-item
+editor 2:items/armour/shield
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 33
+value 7200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 78
+difficulty 5
+artifact 749_shield_0_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 10
+artifact 750_shield_1_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 33
+value 2350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 63
+difficulty 20
+artifact 751_shield_2_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 33
+value 3200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 55
+difficulty 35
+artifact 752_shield_3_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 33
+value 4050
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 48
+difficulty 55
+artifact 753_shield_4_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 33
+value 4900
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 70
+artifact 754_shield_5_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 33
+value 5750
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 33
+difficulty 100
+artifact 755_shield_6_acid_resistance-item
+editor 2:items/armour/shield
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 33
+value 6600
+end
+#
+Allowed all
+def_arch legs_chain
+chance 78
+difficulty 5
+artifact 756_legs_0_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 143
+value 1500
+end
+#
+Allowed all
+def_arch legs_chain
+chance 70
+difficulty 10
+artifact 757_legs_1_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 143
+value 2350
+end
+#
+Allowed all
+def_arch legs_chain
+chance 63
+difficulty 20
+artifact 758_legs_2_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 143
+value 3200
+end
+#
+Allowed all
+def_arch legs_chain
+chance 55
+difficulty 35
+artifact 759_legs_3_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 143
+value 4050
+end
+#
+Allowed all
+def_arch legs_chain
+chance 48
+difficulty 55
+artifact 760_legs_4_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 143
+value 4900
+end
+#
+Allowed all
+def_arch legs_chain
+chance 40
+difficulty 70
+artifact 761_legs_5_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 143
+value 5750
+end
+#
+Allowed all
+def_arch legs_chain
+chance 33
+difficulty 100
+artifact 762_legs_6_fire_resistance-item
+editor 2:items/armour/legs
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 143
+value 6600
+end
+#
+Allowed all
+def_arch legs_chain
+chance 78
+difficulty 5
+artifact 763_legs_0_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 143
+value 1500
+end
+#
+Allowed all
+def_arch legs_chain
+chance 70
+difficulty 10
+artifact 764_legs_1_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 143
+value 2350
+end
+#
+Allowed all
+def_arch legs_chain
+chance 63
+difficulty 20
+artifact 765_legs_2_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 143
+value 3200
+end
+#
+Allowed all
+def_arch legs_chain
+chance 55
+difficulty 35
+artifact 766_legs_3_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 143
+value 4050
+end
+#
+Allowed all
+def_arch legs_chain
+chance 48
+difficulty 55
+artifact 767_legs_4_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 143
+value 4900
+end
+#
+Allowed all
+def_arch legs_chain
+chance 40
+difficulty 70
+artifact 768_legs_5_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 143
+value 5750
+end
+#
+Allowed all
+def_arch legs_chain
+chance 33
+difficulty 100
+artifact 769_legs_6_cold_resistance-item
+editor 2:items/armour/legs
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 143
+value 6600
+end
+#
+Allowed all
+def_arch legs_chain
+chance 78
+difficulty 5
+artifact 770_legs_0_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 143
+value 1100
+end
+#
+Allowed all
+def_arch legs_chain
+chance 70
+difficulty 10
+artifact 771_legs_1_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 143
+value 1950
+end
+#
+Allowed all
+def_arch legs_chain
+chance 63
+difficulty 20
+artifact 772_legs_2_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 143
+value 2800
+end
+#
+Allowed all
+def_arch legs_chain
+chance 55
+difficulty 35
+artifact 773_legs_3_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 143
+value 3650
+end
+#
+Allowed all
+def_arch legs_chain
+chance 48
+difficulty 55
+artifact 774_legs_4_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 143
+value 4500
+end
+#
+Allowed all
+def_arch legs_chain
+chance 40
+difficulty 70
+artifact 775_legs_5_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 143
+value 5350
+end
+#
+Allowed all
+def_arch legs_chain
+chance 33
+difficulty 100
+artifact 776_legs_6_electricity_resistance-item
+editor 2:items/armour/legs
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 143
+value 6200
+end
+#
+Allowed all
+def_arch legs_chain
+chance 78
+difficulty 5
+artifact 777_legs_0_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 143
+value 1500
+end
+#
+Allowed all
+def_arch legs_chain
+chance 70
+difficulty 10
+artifact 778_legs_1_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 143
+value 2450
+end
+#
+Allowed all
+def_arch legs_chain
+chance 63
+difficulty 20
+artifact 779_legs_2_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 143
+value 3400
+end
+#
+Allowed all
+def_arch legs_chain
+chance 55
+difficulty 35
+artifact 780_legs_3_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 143
+value 4350
+end
+#
+Allowed all
+def_arch legs_chain
+chance 48
+difficulty 55
+artifact 781_legs_4_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 143
+value 5300
+end
+#
+Allowed all
+def_arch legs_chain
+chance 40
+difficulty 70
+artifact 782_legs_5_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 143
+value 6250
+end
+#
+Allowed all
+def_arch legs_chain
+chance 33
+difficulty 100
+artifact 783_legs_6_poison_resistance-item
+editor 2:items/armour/legs
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 143
+value 7200
+end
+#
+Allowed all
+def_arch legs_chain
+chance 78
+difficulty 5
+artifact 784_legs_0_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 143
+value 1500
+end
+#
+Allowed all
+def_arch legs_chain
+chance 70
+difficulty 10
+artifact 785_legs_1_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 143
+value 2350
+end
+#
+Allowed all
+def_arch legs_chain
+chance 63
+difficulty 20
+artifact 786_legs_2_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 143
+value 3200
+end
+#
+Allowed all
+def_arch legs_chain
+chance 55
+difficulty 35
+artifact 787_legs_3_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 143
+value 4050
+end
+#
+Allowed all
+def_arch legs_chain
+chance 48
+difficulty 55
+artifact 788_legs_4_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 143
+value 4900
+end
+#
+Allowed all
+def_arch legs_chain
+chance 40
+difficulty 70
+artifact 789_legs_5_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 143
+value 5750
+end
+#
+Allowed all
+def_arch legs_chain
+chance 33
+difficulty 100
+artifact 790_legs_6_acid_resistance-item
+editor 2:items/armour/legs
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 143
+value 6600
+end
+#
+Allowed all
+def_arch low_boots
+chance 78
+difficulty 5
+artifact 791_boots_0_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 99
+value 1500
+end
+#
+Allowed all
+def_arch low_boots
+chance 70
+difficulty 10
+artifact 792_boots_1_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 99
+value 2350
+end
+#
+Allowed all
+def_arch low_boots
+chance 63
+difficulty 20
+artifact 793_boots_2_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 99
+value 3200
+end
+#
+Allowed all
+def_arch low_boots
+chance 55
+difficulty 35
+artifact 794_boots_3_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 99
+value 4050
+end
+#
+Allowed all
+def_arch low_boots
+chance 48
+difficulty 55
+artifact 795_boots_4_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 99
+value 4900
+end
+#
+Allowed all
+def_arch low_boots
+chance 40
+difficulty 70
+artifact 796_boots_5_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 99
+value 5750
+end
+#
+Allowed all
+def_arch low_boots
+chance 33
+difficulty 100
+artifact 797_boots_6_fire_resistance-item
+editor 2:items/armour/boots
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 99
+value 6600
+end
+#
+Allowed all
+def_arch low_boots
+chance 78
+difficulty 5
+artifact 798_boots_0_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 99
+value 1500
+end
+#
+Allowed all
+def_arch low_boots
+chance 70
+difficulty 10
+artifact 799_boots_1_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 99
+value 2350
+end
+#
+Allowed all
+def_arch low_boots
+chance 63
+difficulty 20
+artifact 800_boots_2_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 99
+value 3200
+end
+#
+Allowed all
+def_arch low_boots
+chance 55
+difficulty 35
+artifact 801_boots_3_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 99
+value 4050
+end
+#
+Allowed all
+def_arch low_boots
+chance 48
+difficulty 55
+artifact 802_boots_4_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 99
+value 4900
+end
+#
+Allowed all
+def_arch low_boots
+chance 40
+difficulty 70
+artifact 803_boots_5_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 99
+value 5750
+end
+#
+Allowed all
+def_arch low_boots
+chance 33
+difficulty 100
+artifact 804_boots_6_cold_resistance-item
+editor 2:items/armour/boots
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 99
+value 6600
+end
+#
+Allowed all
+def_arch low_boots
+chance 78
+difficulty 5
+artifact 805_boots_0_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 99
+value 1100
+end
+#
+Allowed all
+def_arch low_boots
+chance 70
+difficulty 10
+artifact 806_boots_1_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 99
+value 1950
+end
+#
+Allowed all
+def_arch low_boots
+chance 63
+difficulty 20
+artifact 807_boots_2_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 99
+value 2800
+end
+#
+Allowed all
+def_arch low_boots
+chance 55
+difficulty 35
+artifact 808_boots_3_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 99
+value 3650
+end
+#
+Allowed all
+def_arch low_boots
+chance 48
+difficulty 55
+artifact 809_boots_4_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 99
+value 4500
+end
+#
+Allowed all
+def_arch low_boots
+chance 40
+difficulty 70
+artifact 810_boots_5_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 99
+value 5350
+end
+#
+Allowed all
+def_arch low_boots
+chance 33
+difficulty 100
+artifact 811_boots_6_electricity_resistance-item
+editor 2:items/armour/boots
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 99
+value 6200
+end
+#
+Allowed all
+def_arch low_boots
+chance 78
+difficulty 5
+artifact 812_boots_0_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 99
+value 1500
+end
+#
+Allowed all
+def_arch low_boots
+chance 70
+difficulty 10
+artifact 813_boots_1_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 99
+value 2450
+end
+#
+Allowed all
+def_arch low_boots
+chance 63
+difficulty 20
+artifact 814_boots_2_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 99
+value 3400
+end
+#
+Allowed all
+def_arch low_boots
+chance 55
+difficulty 35
+artifact 815_boots_3_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 99
+value 4350
+end
+#
+Allowed all
+def_arch low_boots
+chance 48
+difficulty 55
+artifact 816_boots_4_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 99
+value 5300
+end
+#
+Allowed all
+def_arch low_boots
+chance 40
+difficulty 70
+artifact 817_boots_5_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 99
+value 6250
+end
+#
+Allowed all
+def_arch low_boots
+chance 33
+difficulty 100
+artifact 818_boots_6_poison_resistance-item
+editor 2:items/armour/boots
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 99
+value 7200
+end
+#
+Allowed all
+def_arch low_boots
+chance 78
+difficulty 5
+artifact 819_boots_0_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 99
+value 1500
+end
+#
+Allowed all
+def_arch low_boots
+chance 70
+difficulty 10
+artifact 820_boots_1_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 99
+value 2350
+end
+#
+Allowed all
+def_arch low_boots
+chance 63
+difficulty 20
+artifact 821_boots_2_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 99
+value 3200
+end
+#
+Allowed all
+def_arch low_boots
+chance 55
+difficulty 35
+artifact 822_boots_3_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 99
+value 4050
+end
+#
+Allowed all
+def_arch low_boots
+chance 48
+difficulty 55
+artifact 823_boots_4_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 99
+value 4900
+end
+#
+Allowed all
+def_arch low_boots
+chance 40
+difficulty 70
+artifact 824_boots_5_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 99
+value 5750
+end
+#
+Allowed all
+def_arch low_boots
+chance 33
+difficulty 100
+artifact 825_boots_6_acid_resistance-item
+editor 2:items/armour/boots
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 99
+value 6600
+end
+#
+Allowed all
+def_arch gloves
+chance 78
+difficulty 5
+artifact 826_gauntlets_0_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of inferior fire resistance
+resist_fire 5
+is_magical 1
+item_level_art 4
+type 100
+value 1500
+end
+#
+Allowed all
+def_arch gloves
+chance 70
+difficulty 10
+artifact 827_gauntlets_1_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of lesser fire resistance
+resist_fire 10
+is_magical 1
+item_level_art 8
+type 100
+value 2350
+end
+#
+Allowed all
+def_arch gloves
+chance 63
+difficulty 20
+artifact 828_gauntlets_2_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of small fire resistance
+resist_fire 15
+is_magical 1
+item_level_art 16
+type 100
+value 3200
+end
+#
+Allowed all
+def_arch gloves
+chance 55
+difficulty 35
+artifact 829_gauntlets_3_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of medium fire resistance
+resist_fire 20
+is_magical 1
+item_level_art 28
+type 100
+value 4050
+end
+#
+Allowed all
+def_arch gloves
+chance 48
+difficulty 55
+artifact 830_gauntlets_4_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of large fire resistance
+resist_fire 25
+is_magical 1
+item_level_art 44
+type 100
+value 4900
+end
+#
+Allowed all
+def_arch gloves
+chance 40
+difficulty 70
+artifact 831_gauntlets_5_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of greater fire resistance
+resist_fire 30
+is_magical 1
+item_level_art 56
+type 100
+value 5750
+end
+#
+Allowed all
+def_arch gloves
+chance 33
+difficulty 100
+artifact 832_gauntlets_6_fire_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of superior fire resistance
+resist_fire 35
+is_magical 1
+item_level_art 80
+type 100
+value 6600
+end
+#
+Allowed all
+def_arch gloves
+chance 78
+difficulty 5
+artifact 833_gauntlets_0_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of inferior cold resistance
+resist_cold 5
+is_magical 1
+item_level_art 4
+type 100
+value 1500
+end
+#
+Allowed all
+def_arch gloves
+chance 70
+difficulty 10
+artifact 834_gauntlets_1_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of lesser cold resistance
+resist_cold 10
+is_magical 1
+item_level_art 8
+type 100
+value 2350
+end
+#
+Allowed all
+def_arch gloves
+chance 63
+difficulty 20
+artifact 835_gauntlets_2_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of small cold resistance
+resist_cold 15
+is_magical 1
+item_level_art 16
+type 100
+value 3200
+end
+#
+Allowed all
+def_arch gloves
+chance 55
+difficulty 35
+artifact 836_gauntlets_3_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of medium cold resistance
+resist_cold 20
+is_magical 1
+item_level_art 28
+type 100
+value 4050
+end
+#
+Allowed all
+def_arch gloves
+chance 48
+difficulty 55
+artifact 837_gauntlets_4_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of large cold resistance
+resist_cold 25
+is_magical 1
+item_level_art 44
+type 100
+value 4900
+end
+#
+Allowed all
+def_arch gloves
+chance 40
+difficulty 70
+artifact 838_gauntlets_5_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of greater cold resistance
+resist_cold 30
+is_magical 1
+item_level_art 56
+type 100
+value 5750
+end
+#
+Allowed all
+def_arch gloves
+chance 33
+difficulty 100
+artifact 839_gauntlets_6_cold_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of superior cold resistance
+resist_cold 35
+is_magical 1
+item_level_art 80
+type 100
+value 6600
+end
+#
+Allowed all
+def_arch gloves
+chance 78
+difficulty 5
+artifact 840_gauntlets_0_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of inferior electricity resistance
+resist_electricity 5
+is_magical 1
+item_level_art 4
+type 100
+value 1100
+end
+#
+Allowed all
+def_arch gloves
+chance 70
+difficulty 10
+artifact 841_gauntlets_1_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of lesser electricity resistance
+resist_electricity 10
+is_magical 1
+item_level_art 8
+type 100
+value 1950
+end
+#
+Allowed all
+def_arch gloves
+chance 63
+difficulty 20
+artifact 842_gauntlets_2_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of small electricity resistance
+resist_electricity 15
+is_magical 1
+item_level_art 16
+type 100
+value 2800
+end
+#
+Allowed all
+def_arch gloves
+chance 55
+difficulty 35
+artifact 843_gauntlets_3_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of medium electricity resistance
+resist_electricity 20
+is_magical 1
+item_level_art 28
+type 100
+value 3650
+end
+#
+Allowed all
+def_arch gloves
+chance 48
+difficulty 55
+artifact 844_gauntlets_4_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of large electricity resistance
+resist_electricity 25
+is_magical 1
+item_level_art 44
+type 100
+value 4500
+end
+#
+Allowed all
+def_arch gloves
+chance 40
+difficulty 70
+artifact 845_gauntlets_5_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of greater electricity resistance
+resist_electricity 30
+is_magical 1
+item_level_art 56
+type 100
+value 5350
+end
+#
+Allowed all
+def_arch gloves
+chance 33
+difficulty 100
+artifact 846_gauntlets_6_electricity_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of superior electricity resistance
+resist_electricity 35
+is_magical 1
+item_level_art 80
+type 100
+value 6200
+end
+#
+Allowed all
+def_arch gloves
+chance 78
+difficulty 5
+artifact 847_gauntlets_0_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of inferior poison resistance
+resist_poison 5
+is_magical 1
+item_level_art 4
+type 100
+value 1500
+end
+#
+Allowed all
+def_arch gloves
+chance 70
+difficulty 10
+artifact 848_gauntlets_1_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of lesser poison resistance
+resist_poison 10
+is_magical 1
+item_level_art 8
+type 100
+value 2450
+end
+#
+Allowed all
+def_arch gloves
+chance 63
+difficulty 20
+artifact 849_gauntlets_2_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of small poison resistance
+resist_poison 15
+is_magical 1
+item_level_art 16
+type 100
+value 3400
+end
+#
+Allowed all
+def_arch gloves
+chance 55
+difficulty 35
+artifact 850_gauntlets_3_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of medium poison resistance
+resist_poison 20
+is_magical 1
+item_level_art 28
+type 100
+value 4350
+end
+#
+Allowed all
+def_arch gloves
+chance 48
+difficulty 55
+artifact 851_gauntlets_4_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of large poison resistance
+resist_poison 25
+is_magical 1
+item_level_art 44
+type 100
+value 5300
+end
+#
+Allowed all
+def_arch gloves
+chance 40
+difficulty 70
+artifact 852_gauntlets_5_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of greater poison resistance
+resist_poison 30
+is_magical 1
+item_level_art 56
+type 100
+value 6250
+end
+#
+Allowed all
+def_arch gloves
+chance 33
+difficulty 100
+artifact 853_gauntlets_6_poison_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of superior poison resistance
+resist_poison 35
+is_magical 1
+item_level_art 80
+type 100
+value 7200
+end
+#
+Allowed all
+def_arch gloves
+chance 78
+difficulty 5
+artifact 854_gauntlets_0_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of inferior acid resistance
+resist_acid 5
+is_magical 1
+item_level_art 4
+type 100
+value 1500
+end
+#
+Allowed all
+def_arch gloves
+chance 70
+difficulty 10
+artifact 855_gauntlets_1_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of lesser acid resistance
+resist_acid 10
+is_magical 1
+item_level_art 8
+type 100
+value 2350
+end
+#
+Allowed all
+def_arch gloves
+chance 63
+difficulty 20
+artifact 856_gauntlets_2_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of small acid resistance
+resist_acid 15
+is_magical 1
+item_level_art 16
+type 100
+value 3200
+end
+#
+Allowed all
+def_arch gloves
+chance 55
+difficulty 35
+artifact 857_gauntlets_3_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of medium acid resistance
+resist_acid 20
+is_magical 1
+item_level_art 28
+type 100
+value 4050
+end
+#
+Allowed all
+def_arch gloves
+chance 48
+difficulty 55
+artifact 858_gauntlets_4_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of large acid resistance
+resist_acid 25
+is_magical 1
+item_level_art 44
+type 100
+value 4900
+end
+#
+Allowed all
+def_arch gloves
+chance 40
+difficulty 70
+artifact 859_gauntlets_5_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of greater acid resistance
+resist_acid 30
+is_magical 1
+item_level_art 56
+type 100
+value 5750
+end
+#
+Allowed all
+def_arch gloves
+chance 33
+difficulty 100
+artifact 860_gauntlets_6_acid_resistance-item
+editor 2:items/armour/gauntlet
+Object
+title of superior acid resistance
+resist_acid 35
+is_magical 1
+item_level_art 80
+type 100
+value 6600
+end
+#
