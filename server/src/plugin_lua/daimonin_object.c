@@ -1473,6 +1473,7 @@ static int GameObject_SetSkill(lua_State *L)
                 level = exp = 0;
             }
 
+#if 0
             /* If ->item_level == ->level, this means it has already gained
              * some experience via a script this level so the player will
              * have to go back to normal grinding for experience until next
@@ -1487,9 +1488,9 @@ static int GameObject_SetSkill(lua_State *L)
             else if (skill->last_eat == INDIRECT ||
                 skill->last_eat == DIRECT)
             {
-                level = skill->level;
+                level = skill->level + level;
                 exp = hooks->exp_adjust(pl, nr, exp, EXP_FLAG_CAP);
-                level = skill->level - level;
+                level = skill->level;
 
                 if (exp >= 1)
                 {
@@ -1503,6 +1504,15 @@ static int GameObject_SetSkill(lua_State *L)
                 luaL_error(L, "object:SetSkill(): Bad skill!");
                 return 0;
             }
+#else
+            level = skill->level + level;
+            exp = hooks->exp_adjust(pl, nr, exp, EXP_FLAG_CAP);
+
+            if (exp >= 1)
+            {
+                skill->item_level = skill->level;
+            }
+#endif
         }
     }
 
