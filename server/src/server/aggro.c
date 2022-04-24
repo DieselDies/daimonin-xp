@@ -198,14 +198,6 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
     if(!history)
         history = insert_ob_in_ob(arch_to_object(archetype_global._aggro_history), target);
 
-    /*
-     *    TODO: hitter != NULL & hitter_owner != NULL
-     *  thats means pet/golem and its owner.
-     *  ATM we should have one ptr NULL.
-     *  In any case, we use the owner.
-     */
-    if(hitter && hitter_owner)
-        LOG(llevDebug,"TODO: hitter %s and owner %s passed aggro_update_check. Pet aggro handling not finished...\n", STRING_OBJ_NAME(hitter), STRING_OBJ_NAME(hitter_owner));
     if(hitter_owner)
         hitter=hitter_owner; /* TODO: change when we do pet/owner handling */
 
