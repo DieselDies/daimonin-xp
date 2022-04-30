@@ -1459,12 +1459,12 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
     }
 
     m->map_tag = ++global_map_tag;    /* every map has an unique tag */
-    LOG(llevInfo, "INFO:: %s:LoadMap(): Loading map >%s< >%s< as %s... ",
+    LOG(llevInfo, "INFO:: %s:LoadMap(): Loading map >%s< >%s< as %s... \n",
         __FILE__, STRING_MAP_PATH(m), STRING_MAP_ORIG_PATH(m),
         (flags & MAP_STATUS_UNIQUE)
         ? "unique" : ((flags & MAP_STATUS_INSTANCE) ? "instance" : "multi"));
 #ifdef DEBUG_MAP
-    LOG(llevInfo, "Header... ");
+    LOG(llevInfo, "Header... \n");
 #endif
 
     if (LoadMapHeader(fp, m, flags))
@@ -1486,7 +1486,7 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
     {
         if (reference)
         {
-            LOG(llevInfo, "Reference %s... ", reference);
+            LOG(llevInfo, "Reference %s... \n", reference);
             SHSTR_FREE_AND_ADD_REF(m->reference, reference);
         }
         else
@@ -1497,12 +1497,12 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
     }
 
 #ifdef DEBUG_MAP
-    LOG(llevInfo, "Allocate... ");
+    LOG(llevInfo, "Allocate... \n");
 #endif
     m->in_memory = MAP_MEMORY_LOADING;
     AllocateMap(m);
 #ifdef DEBUG_MAP
-    LOG(llevInfo, "Objects... ");
+    LOG(llevInfo, "Objects... \n");
 #endif
     LoadObjects(m, fp, flags & (MAP_STATUS_STYLE | MAP_STATUS_ORIGINAL));
 
@@ -1550,9 +1550,9 @@ static map_t *LoadTemporaryMap(map_t *m)
     }
     else
     {
-        LOG(llevInfo, "INFO:: Loading temporary map >%s<... ", STRING_MAP_TMPNAME(m));
+        LOG(llevInfo, "INFO:: Loading temporary map >%s<... \n", STRING_MAP_TMPNAME(m));
 #ifdef DEBUG_MAP
-        LOG(llevInfo, "Header... ");
+        LOG(llevInfo, "Header... \n");
 #endif
 
         if (LoadMapHeader(fp, m, MAP_STATUS_MULTI)) /* /tmp map = always normal multi maps */
@@ -1578,16 +1578,16 @@ static map_t *LoadTemporaryMap(map_t *m)
     else
     {
 #ifdef DEBUG_MAP
-        LOG(llevInfo, "Allocate... ");
+        LOG(llevInfo, "Allocate... \n");
 #endif
         m->in_memory = MAP_MEMORY_LOADING;
         AllocateMap(m);
 #ifdef DEBUG_MAP
-        LOG(llevInfo, "Objects... ");
+        LOG(llevInfo, "Objects... \n");
 #endif
         LoadObjects(m, fp, MAP_STATUS_MULTI);
 #ifdef DEBUG_MAP
-        LOG(llevInfo, "Clean... ");
+        LOG(llevInfo, "Clean... \n");
 #endif
         clean_tmp_map(m);
 
