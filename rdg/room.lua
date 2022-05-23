@@ -53,7 +53,7 @@ function Room:AddCorridor(corr)
 end
 
 function Room:Generate(template)
-
+    
     if self.prefab then
         return
     end
@@ -75,7 +75,7 @@ function Room:Generate(template)
         table.insert(self.edge, delaunay.Point(edge_end.x - edge_xoff, edge_end.y))
         table.insert(self.edge, delaunay.Point(edge_end.x, edge_end.y - edge_yoff))
     end
-
+    
     for _, point in ipairs(self.edge) do
         tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
         tile.wall = true

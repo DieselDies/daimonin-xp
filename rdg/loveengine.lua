@@ -1,47 +1,76 @@
+-- Make sure the shared library can be found through package.cpath before loading the module.
+-- For example, if you put it in the LÖVE save directory, you could do something like this:
+local lib_path = "./packages"
+local extension = jit.os == "Windows" and "dll" or jit.os == "Linux" and "so" or jit.os == "OSX" and "dylib"
+package.cpath = string.format("%s;%s/?.%s", package.cpath, lib_path, extension)
 
-require("tools.deepcopy")
+local imgui = require "cimgui" -- cimgui is the folder containing the Lua module (the "src" folder in the github repository)
 
-local run_time
-local framebuffer
+Widgets = {}
 
-function love.load()
-    love.window.setMode(800, 600)
-    run_time = 0
-    framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
+local dungeon
+
+function table.pack(...)
+	return { n = select("#", ...), ... }
 end
 
-function love.update(delta)
-    if love.seed == nil then
-        run_time = run_time + delta
+local function create_framebuffer()
+	framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
+end
 
-        if run_time >= 1 then
-            run_time = 0
-            love.current_seed = os.time()
-            love.dungeon = CreateDungeon(love.current_seed, love.template, 1)
-        end
-    else
-        if love.dungeon == nil then
-            love.current_seed = love.seed
-            love.dungeon = CreateDungeon(love.current_seed, love.template, 1)
+-- Redirect print() to the imgui console
+function print(...)
+    local text = ""
+	local arg = table.pack(...)
+    if arg.n >= 1 then
+        text = tostring(arg[1])
+        for i=2,arg.n do
+            text = text .. "\t" .. tostring(arg[i])
         end
     end
+    Widgets["main console"]:Message(text)
+end
 
-    if love.dungeon ~= nil then
-        love.graphics.setCanvas(framebuffer)
-        love.graphics.clear(0, 0, 0)
-        love.dungeon:Draw({"grid"})
-        love.graphics.setCanvas()
-    end
+function love.setDungeon(new_dungeon)
+	dungeon = new_dungeon
+end
+
+function love.load()
+	imgui.love.Init()
+    love.window.setMode(1920, 1080)
+    create_framebuffer()
 end
 
 function love.draw()
+	love.graphics.setCanvas()
     love.graphics.setColor(255, 255, 255)
-    love.graphics.draw(framebuffer, 0, 0)
+
+	if dungeon then
+		dungeon:Draw(Widgets["quickbar"]:GetMapModes())
+		love.graphics.setColor(255, 255, 255)
+	end
+
+	imgui.ShowDemoWindow()
+
     love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 3)
 
-    if love.dungeon ~= nil then
-        love.capture(love.dungeon.seed)
-    end
+	for _, widget in pairs(Widgets) do
+		widget:Draw()
+	end
+
+	imgui.Render()
+	imgui.love.RenderDrawLists()
+end
+
+function love.update(dt)
+	for name, task in pairs(AsyncTasks) do
+		if coroutine.status(task) ~= "dead" then
+			coroutine.resume(task)
+		end
+	end
+
+    imgui.love.Update(dt)
+    imgui.NewFrame()
 end
 
 function love.capture(name)
@@ -60,134 +89,89 @@ function love.setSeed(seed)
     love.seed = seed
 end
 
-local utf8 = require("utf8")
+--------------------------------------------------
+-- Love boilerplate overrides
+--------------------------------------------------
 
-local function error_printer(msg, layer)
-	print((debug.traceback("Error: " .. tostring(msg), 1+(layer or 1)):gsub("\n[^\n]+$", "")))
+love.mousemoved = function(x, y, ...)
+    imgui.love.MouseMoved(x, y)
+    if not imgui.love.GetWantCaptureMouse() then
+        -- your code here
+    end
 end
 
-function love.errorhandler(msg)
-	msg = tostring(msg)
+love.mousepressed = function(x, y, button, ...)
+    imgui.love.MousePressed(button)
+    if not imgui.love.GetWantCaptureMouse() then
+        -- your code here 
+    end
+end
 
-	error_printer(msg, 2)
+love.mousereleased = function(x, y, button, ...)
+    imgui.love.MouseReleased(button)
+    if not imgui.love.GetWantCaptureMouse() then
+        -- your code here 
+    end
+end
 
-	if not love.window or not love.graphics or not love.event then
-		return
-	end
+love.wheelmoved = function(x, y)
+    imgui.love.WheelMoved(x, y)
+    if not imgui.love.GetWantCaptureMouse() then
+        -- your code here 
+    end
+end
 
-	if not love.graphics.isCreated() or not love.window.isOpen() then
-		local success, status = pcall(love.window.setMode, 800, 600)
-		if not success or not status then
-			return
-		end
-	end
+love.keypressed = function(key, ...)
+    imgui.love.KeyPressed(key)
+    if not imgui.love.GetWantCaptureKeyboard() then
+        -- your code here 
+    end
+end
 
-	-- Reset state.
-	if love.mouse then
-		love.mouse.setVisible(true)
-		love.mouse.setGrabbed(false)
-		love.mouse.setRelativeMode(false)
-		if love.mouse.isCursorSupported() then
-			love.mouse.setCursor()
-		end
-	end
-	if love.joystick then
-		-- Stop all joystick vibrations.
-		for i,v in ipairs(love.joystick.getJoysticks()) do
-			v:setVibration()
-		end
-	end
-	if love.audio then love.audio.stop() end
+love.keyreleased = function(key, ...)
+    imgui.love.KeyReleased(key)
+    if not imgui.love.GetWantCaptureKeyboard() then
+        -- your code here 
+    end
+end
 
-	love.graphics.reset()
-	local font = love.graphics.setNewFont(14)
+love.textinput = function(t)
+    imgui.love.TextInput(t)
+    if not imgui.love.GetWantCaptureKeyboard() then
+        -- your code here 
+    end
+end
 
-	love.graphics.setColor(1, 1, 1, 1)
+love.quit = function()
+    return imgui.love.Shutdown()
+end
 
-	local trace = debug.traceback()
+-- for gamepad support also add the following:
 
-	love.graphics.origin()
+love.joystickadded = function(joystick)
+    imgui.love.JoystickAdded(joystick)
+    -- your code here 
+end
 
-	local sanitizedmsg = {}
-	for char in msg:gmatch(utf8.charpattern) do
-		table.insert(sanitizedmsg, char)
-	end
-	sanitizedmsg = table.concat(sanitizedmsg)
+love.joystickremoved = function(joystick)
+    imgui.love.JoystickRemoved()
+    -- your code here 
+end
 
-	local err = {}
+love.gamepadpressed = function(joystick, button)
+    imgui.love.GamepadPressed(button)
+    -- your code here 
+end
 
-	table.insert(err, "Error\n")
-    table.insert(err, "Seed: " .. love.current_seed)
-	table.insert(err, sanitizedmsg)
+love.gamepadreleased = function(joystick, button)
+    imgui.love.GamepadReleased(button)
+    -- your code here 
+end
 
-	if #sanitizedmsg ~= #msg then
-		table.insert(err, "Invalid UTF-8 string in error message.")
-	end
+-- choose threshold for considering analog controllers active, defaults to 0 if unspecified
+local threshold = 0.2 
 
-	table.insert(err, "\n")
-
-	for l in trace:gmatch("(.-)\n") do
-		if not l:match("boot.lua") then
-			l = l:gsub("stack traceback:", "Traceback\n")
-			table.insert(err, l)
-		end
-	end
-
-	local p = table.concat(err, "\n")
-
-	p = p:gsub("\t", "")
-	p = p:gsub("%[string \"(.-)\"%]", "%1")
-
-	local function draw()
-		local pos = 70
-		love.graphics.clear(89/255, 157/255, 220/255)
-		love.graphics.printf(p, pos, pos, love.graphics.getWidth() - pos)
-		love.graphics.present()
-	end
-
-	local fullErrorText = p
-	local function copyToClipboard()
-		if not love.system then return end
-		love.system.setClipboardText(fullErrorText)
-		p = p .. "\nCopied to clipboard!"
-		draw()
-	end
-
-	if love.system then
-		p = p .. "\n\nPress Ctrl+C or tap to copy this error"
-	end
-
-	return function()
-		love.event.pump()
-
-		for e, a, b, c in love.event.poll() do
-			if e == "quit" then
-				return 1
-			elseif e == "keypressed" and a == "escape" then
-				return 1
-			elseif e == "keypressed" and a == "c" and love.keyboard.isDown("lctrl", "rctrl") then
-				copyToClipboard()
-			elseif e == "touchpressed" then
-				local name = love.window.getTitle()
-				if #name == 0 or name == "Untitled" then name = "Game" end
-				local buttons = {"OK", "Cancel"}
-				if love.system then
-					buttons[3] = "Copy to clipboard"
-				end
-				local pressed = love.window.showMessageBox("Quit "..name.."?", "", buttons)
-				if pressed == 1 then
-					return 1
-				elseif pressed == 3 then
-					copyToClipboard()
-				end
-			end
-		end
-
-		draw()
-
-		if love.timer then
-			love.timer.sleep(0.1)
-		end
-	end
-
+love.gamepadaxis = function(joystick, axis, value)
+    imgui.love.GamepadAxis(axis, value, threshold)
+    -- your code here 
 end

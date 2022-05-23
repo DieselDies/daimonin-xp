@@ -70,6 +70,12 @@ require("tools.table_getrandom")
 require("54compat")
 require("dungeon")
 
+function YieldIfVisual()
+    if love ~= nil then
+        coroutine.yield()
+    end
+end
+
 function CreateDungeon(seed, template, difficulty)
     local dungeon
     local complete = false
@@ -89,14 +95,14 @@ function CreateDungeon(seed, template, difficulty)
         dungeon:SelectEndpoints()
         dungeon:AddBiomes()
         dungeon:OutlineRooms()
-
+        
         local rooms = dungeon:SelectPrefabRooms(project)
 
         if rooms == nil then
             print("Dungeon generation failed: Required prefab room missing.")
             return nil
         end
-
+        
         complete = dungeon:SubstitutePrefabRooms(rooms)
 
         if not complete then
@@ -128,30 +134,63 @@ function CreateDungeon(seed, template, difficulty)
     return dungeon
 end
 
-if daemon then
-    require("daemon")
-    DaemonLoop(dspath, mappath, project)
-else
-    local dungeon = nil
-    require("exports." .. project .. ".dungeon")
+local function wait_for_dungeon()
+    local d = nil
+    local last_attempt = 0
+    local now
 
-    if love == nil then
-        for i = 1, nrof_dungeons do
-            while dungeon == nil do
-                dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
-            end
+    while not d do
+        now = os.time()
 
-            dungeon:Export(mappath)
-            dungeon:UpdateDungeonList(dspath)
-            dungeon = nil
+        -- Only attempt generation if it has been >1 second since last attempt
+        if now - last_attempt >= 1 then
+            d = CreateDungeon(os.time(), dungeon_template, 1)
+        end
+
+        -- Try again next update
+        if not d then
+            last_attempt = os.time()
+            coroutine.yield()
         end
     end
 
-    if love ~= nil then
-        require("visual.dungeon")
-        require("loveengine")
-        love.setTemplate(dungeon_template)
-        love.setProject(project)
-        love.setSeed(test_seed)
+    Widgets["main console"]:Message("Success.")    
+
+    love.setDungeon(d)
+end
+
+if love ~= nil then
+    require("visual.dungeon")
+    require("loveengine")
+    require("visual.ui.console")
+    require("visual.ui.quickbar")
+
+    AsyncTasks = {}
+
+    local console = Console("Debugging", 0, -1, nil, 200)
+    Widgets["main console"] = console
+    Widgets["quickbar"] = Quickbar(1000, 20)
+
+    Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
+
+else
+    if daemon then
+        require("daemon")
+        DaemonLoop(dspath, mappath, project)
+    else
+        local dungeon = nil
+        require("exports." .. project .. ".dungeon")
+
+        if love == nil then
+            for i = 1, nrof_dungeons do
+                while dungeon == nil do
+                    dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
+                end
+
+                dungeon:Export(mappath)
+                dungeon:UpdateDungeonList(dspath)
+                dungeon = nil
+            end
+        end
     end
 end

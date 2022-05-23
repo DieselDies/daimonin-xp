@@ -1,8 +1,8 @@
-if love ~= nil then
-    function love.conf(t)
-        t.console = true
-    end
-end
+-- if love ~= nil then
+--     function love.conf(t)
+--         t.console = true
+--     end
+-- end
 
 RDG = 
 {

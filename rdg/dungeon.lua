@@ -99,7 +99,7 @@ end
 function Dungeon:SeparateRooms()
     local collision = true
 
-    for n = 1, 500 do
+    for n = 1, 100 do
         for _, room in ipairs(self.rooms) do
             room:Separate(self.rooms, self.separation_magnitude_x, self.separation_magnitude_y)
 
@@ -117,6 +117,8 @@ function Dungeon:SeparateRooms()
                 room.pos.y = self.grid.height - room.height - 1
             end
         end
+
+        YieldIfVisual()
     end
 end
 
@@ -443,7 +445,7 @@ function Dungeon:ProcessCorridors()
         local room1 = self.rooms[p1.roomid]
         local room2 = self.rooms[p2.roomid]
         -- TODO: Replace with something more useful like biome-dependent sizes
-        local width = table.getrandom(self.corridortemplates).radius
+        local width = math.random(self.corridor_size[1], self.corridor_size[2])
         local conn1 = room1:GetConnectionPoints(room2, width)
         local conn2 = room2:GetConnectionPoints(room1, width)
         

@@ -17,16 +17,7 @@ return
     decor_density = 0.05,
     mob_density = 0.02,
     mob_cluster_size = {3, 6},
-
-    corridortemplates = 
-    {
-        -- {
-        --     radius = 4,
-        -- },
-        {
-            radius = 6,
-        },
-    },
+    corridor_size = {5, 7},
 
     tilesets =
     {

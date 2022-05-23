@@ -47,10 +47,7 @@ function Dungeon:Draw(what)
                     self.nodes[edge:to()].x, self.nodes[edge:to()].y)
             end
         elseif what[i] == "corridors" then
-            love.graphics.setColor(table.unpack(RDG.Colors.CONNECTION))
-            for _, corr in ipairs(self.corridors) do
-                love.graphics.line(corr.edge.p1.x, corr.edge.p1.y, corr.edge.p2.x, corr.edge.p2.y)
-            end
+            -- Not implemented.
         end
     end
 end
