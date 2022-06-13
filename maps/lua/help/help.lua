@@ -43,6 +43,7 @@ tl = TopicList()
 require("help/basics")
 require("help/chat")
 require("help/groups")
+require("help/client")
 
 local function topic_help_main()
     ib:SetHeader("st_001", "")
@@ -53,6 +54,8 @@ local function topic_help_main()
     ib:AddLink("The basics", "/help basics")
     ib:AddLink("Chat", "/help chat")
     ib:AddLink("Groups", "/help groups")
+    ib:AddLink("Client", "/help client")
+    ib:SetLHSButton("Help", "/help")
 end
 
 tl:SetDefault(topic_help_main)
