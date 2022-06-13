@@ -12,6 +12,8 @@
 --     - SENTInce (standard topics)
 --   - First steps (i.e. talk to Fanrir, go into cellar, etc.)
 --   - Combat
+--   - Controls
+--   - Keybindings
 -- Chat
 --   - Overview
 --   - /channel command
@@ -24,6 +26,9 @@
 --     - /leave command
 --     - /gsay command
 --     - Other group commands which are never used
+-- Client
+--   - Widgets
+--   - Keybindings (same as "basics/keybindings")
 -- Commands
 --   - Dynamically-generated list of commands
 -------------------
