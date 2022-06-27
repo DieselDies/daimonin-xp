@@ -426,11 +426,6 @@ void draw_client_map2(player_t *pl)
                 msp->flooding_brightness + brightness[pl->personal_light] :
                 MSP_GET_REAL_BRIGHTNESS(msp);
 
-            if (msp->x == 17 && msp->y == 0 && !strcmp(msp->map->path, "/planes/human_plane/castle/castle_030a"))
-            {
-                //LOG(llevInfo, "RENDER TEST TILE: %d\n", d);
-            }
-
             if (d <= 0) /* tile is not normal visible */
             {
                 /* (xray) or (infravision with entity on a tile)? */
