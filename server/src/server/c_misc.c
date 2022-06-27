@@ -77,25 +77,6 @@ int command_motd(object_t *op, char *params)
     return 0;
 }
 
-int command_bug(object_t *op, char *params)
-{
-    char buf[MEDIUM_BUF];
-
-    if (!params)
-        return 1;
-
-    strcpy(buf, op->name);
-    strcat(buf, " bug-reports: ");
-    strncat(buf, ++params, MEDIUM_BUF - strlen(buf));
-    buf[MEDIUM_BUF - 1] = '\0';
-    bug_report(buf);
-    ndi(NDI_ALL | NDI_UNIQUE, 1, NULL, "%s", buf);
-    ndi(NDI_UNIQUE, 0, op, "OK, thanks!");
-
-    return 0;
-}
-
-
 /*
  * count_active() returns the number of objects on the list of active objects.
  */
@@ -945,72 +926,6 @@ int command_dumpallmaps(object_t *op, char *params)
     dump_all_maps();
 
     return 0;
-}
-#endif
-
-void bug_report(char *reportstring)
-{
-    /*
-     FILE * fp;
-     if((fp = fopen( BUG_LOG , "a")) != NULL){
-         fprintf(fp,"%s\n", reportstring);
-         fclose(fp);
-     } else {
-         perror(BUG_LOG);
-     }
-     */
-}
-
-/*
- * Actual commands.
- * Those should be in small separate files (c_object.c, c_wiz.c, cmove.c,...)
- */
-
-#if 0
-static void help_topics(object_t *op, int what)
-{
-    DIR            *dirp;
-    struct dirent  *de;
-    char            filename[MEDIUM_BUF], line[80];
-    int             namelen, linelen = 0;
-
-    switch (what)
-    {
-        case 1:
-          sprintf(filename, "%s/wizhelp", HELPDIR);
-          ndi(NDI_UNIQUE | NDI_NAVY, 0, op, "\nWiz commands:");
-          break;
-        case 3:
-          sprintf(filename, "%s/help", HELPDIR);
-          ndi(NDI_UNIQUE | NDI_NAVY, 0, op, "Topics:");
-          break;
-        default:
-          sprintf(filename, "%s/commands", HELPDIR);
-          ndi(NDI_UNIQUE | NDI_NAVY, 0, op, "Commands:");
-          break;
-    }
-    if (!(dirp = opendir(filename)))
-        return;
-
-    line[0] = '\0';
-    for (de = readdir(dirp); de; de = readdir(dirp))
-    {
-        namelen = NAMLEN(de);
-        if (!strcmp(de->d_name, "CVS") || (*de->d_name == '.'))
-            continue;
-        linelen += namelen + 1;
-        if (linelen > 42)
-        {
-            ndi(NDI_UNIQUE, 0, op, "%s", line);
-            sprintf(line, " %s", de->d_name);
-            linelen = namelen + 1;
-            continue;
-        }
-        strcat(line, " ");
-        strcat(line, de->d_name);
-    }
-    ndi(NDI_UNIQUE, 0, op, "%s", line);
-    closedir(dirp);
 }
 #endif
 

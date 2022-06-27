@@ -83,45 +83,6 @@ void cast_magic_storm(object_t *op, object_t *tmp, int lvl)
     insert_ob_in_map(tmp, op->map, op, 0);
 }
 
-int recharge(object_t *op)
-{
-    object_t *wand,
-           *next;
-
-    FOREACH_OBJECT_IN_OBJECT(wand, op, next)
-    {
-        if (wand->type == WAND &&
-            QUERY_FLAG(wand, FLAG_APPLIED))
-        {
-            if (!(RANDOM_ROLL(0, 3)))
-            {
-                ndi(NDI_UNIQUE, 0, op, "%s vibrates violently, then explodes!",
-                    QUERY_SHORT_NAME(wand, op));
-                play_sound_map(MSP_KNOWN(op), SOUND_OB_EXPLODE, SOUND_NORMAL);
-                remove_ob(wand);
-            }
-            else
-            {
-                ndi(NDI_UNIQUE, 0, op, "%s glows with power.",
-                    QUERY_SHORT_NAME(wand, op));
-                wand->stats.food += RANDOM_ROLL(1, spells[wand->stats.sp].charges);
-
-                if (wand->arch &&
-                    QUERY_FLAG(&wand->arch->clone, FLAG_ANIMATE))
-                {
-                    SET_FLAG(wand, FLAG_ANIMATE);
-                    wand->speed = wand->arch->clone.speed;
-                    update_ob_speed(wand);
-                }
-            }
-
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
 int probe(object_t *op)
 {
     msp_t *msp = MSP_KNOWN(op);

@@ -126,12 +126,6 @@ void version(object_t *op)
 }
 #endif
 
-/* here we hook in to crypt the password - this feature is disabled atm */
-char * crypt_string(char *str)
-{
-    return str;
-}
-
 /* generate a unique instance map ID */
 int get_new_instance_num(void)
 {

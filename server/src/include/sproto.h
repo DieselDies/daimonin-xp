@@ -37,7 +37,7 @@ void                        apply_light(object_t *who, object_t *op);
 int                         attack_ob(object_t *op, object_t *hitter, object_t *hit_obj);
 int                         damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack);
 sint32                      hit_map(object_t *hitter, msp_t *msp);
-object_t                     *hit_with_arrow(object_t *op, object_t *victim);
+object_t                   *hit_with_arrow(object_t *op, object_t *victim);
 void                        snare_player(object_t *op, object_t *hitter, int dam);
 void                        poison_player(object_t *op, object_t *hitter, float dam);
 void                        slow_player(object_t *op, object_t *hitter, int dam);
@@ -119,7 +119,6 @@ int                         command_think(object_t *op, char *params);
 int                         command_me(object_t *op, char *params);
 /* c_misc.c */
 int                         command_motd(object_t *op, char *params);
-int                         command_bug(object_t *op, char *params);
 void                        malloc_info(object_t *op);
 int                         command_who(object_t *op, char *params);
 int                         command_malloc(object_t *op, char *params);
@@ -137,11 +136,10 @@ int                         command_setmaplight(object_t *op, char *params);
 int                         command_dumpmap(object_t *op, char *params);
 int                         command_dumpallmaps(object_t *op, char *params);
 #endif
-void                        bug_report(char *reportstring);
 int                         command_resting(object_t *op, char *params);
 int                         command_help(object_t *op, char *params);
 int                         command_privacy(object_t *op, char *params);
-char                        *get_subdir(const char *name);
+char                       *get_subdir(const char *name);
 int                         command_stuck(object_t *op, char *params);
 /* c_move.c */
 int                         command_push_object (object_t *op, char *params);
@@ -155,7 +153,7 @@ void                        generate_ext_title(player_t *pl);
 /* c_object.c */
 int                         command_uskill(object_t *pl, char *params);
 int                         command_rskill(object_t *pl, char *params);
-object_t                     *find_marked_object(object_t *op);
+object_t                   *find_marked_object(object_t *op);
 char                       *examine_monster(object_t *op, object_t *tmp, char *buf, int flag);
 char                       *examine(object_t *op, object_t *tmp, int flag);
 /* c_party.c */
@@ -214,14 +212,14 @@ int                         container_trap(object_t *const op, object_t *const c
 /* disease.c */
 int                         move_disease(object_t *disease);
 int                         remove_symptoms(object_t *disease);
-object_t                     *find_symptom(object_t *disease);
+object_t                   *find_symptom(object_t *disease);
 int                         check_infection(object_t *disease);
 int                         infect_object(object_t *victim, object_t *disease, int force);
 int                         do_symptoms(object_t *disease);
 int                         grant_immunity(object_t *disease);
 int                         move_symptom(object_t *symptom);
 int                         check_physically_infect(object_t *victim, object_t *hitter);
-object_t                     *find_disease(object_t *victim);
+object_t                   *find_disease(object_t *victim);
 int                         cure_disease(object_t *sufferer, object_t *caster);
 int                         reduce_symptoms(object_t *sufferer, int reduction);
 /* egitem.c */
@@ -259,7 +257,6 @@ addme_login_msg             player_load(NewSocket *ns, const char *name);
 addme_login_msg             player_create(NewSocket *ns,player_t **pl_ret,char *name,int race,int gender,int skill_nr);
 void                        player_addme_failed(NewSocket *ns, int error_msg);
 /* main.c */
-char                       *crypt_string(char *str);
 int                         get_new_instance_num(void);
 void                        process_players1(map_t *map);
 void                        process_players2(map_t *map);
@@ -309,7 +306,7 @@ uint8                       shop_checkout(object_t *op, object_t *this);
 void                        shop_return_unpaid(object_t *who, msp_t *msp);
 int                         get_money_from_string(char *text, struct moneyblock_t *money);
 int                         enumerate_coins(sint64 value, struct moneyblock_t *money);
-object_t                     *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
+object_t                   *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
 /* skills.c */
 int                         attack_melee_weapon(object_t *op, int dir, char *string);
 int                         attack_hth(object_t *pl, int dir, char *string);
@@ -336,7 +333,6 @@ int                         check_skill_action_time(object_t *op, object_t *skil
 void                        prayer_failure(object_t *op, int failure, int power);
 void                        cast_mana_storm(object_t *op, int lvl);
 void                        cast_magic_storm(object_t *op, object_t *tmp, int lvl);
-int                         recharge(object_t *op);
 int                         probe(object_t *op);
 int                         cast_invisible(object_t *op, object_t *caster, int spell_type);
 int                         perceive_self(object_t *op);
@@ -344,7 +340,6 @@ int                         cast_heal(object_t *op, int level, object_t *target,
 int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
-int                         remove_curse(object_t *op, object_t *target, int type, SpellTypeFrom src);
 object_t                     *cure_what_ails_you(object_t *op, uint8 st1);
 int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
 void                        check_fired_arch(object_t *op);
@@ -365,7 +360,6 @@ int                         cast_cone(object_t *op, object_t *caster, int dir, i
 void                        check_cone_push(object_t *op);
 void                        cone_drop(object_t *op);
 void                        move_cone(object_t *op);
-void                        explosion(object_t *op);
 void                        forklightning(object_t *op, object_t *tmp);
 int                         reflwall(msp_t *msp, object_t *sp_op);
 void                        move_bolt(object_t *op);
@@ -379,7 +373,6 @@ int                         SP_level_spellpoint_cost(object_t *op, object_t *cas
 int                         SP_lvl_dam_adjust(int level, int spell_type, int base_dam);
 void                        SP_stat_adjust(object_t *caster, int spell, float *value);
 int                         look_up_spell_by_name(object_t *op, const char *spname);
-void                        shuffle_attack(object_t *op, int change_face);
 /* stats.c */
 void                        stats_event(stats_event_type type, ...);
 /* time.c */

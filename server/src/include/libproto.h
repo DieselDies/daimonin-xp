@@ -53,8 +53,8 @@ extern void             remove_food_force(object_t *op);
 extern void             food_force_reg(object_t *op);
 extern void             create_food_buf_force(object_t *who, object_t *food, object_t *force);
 /* guild.c */
-extern object_t          *guild_get(player_t *pl, char *name);
-extern object_t          *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s2_group, int s2_value, int s3_group, int s3_value);
+extern object_t        *guild_get(player_t *pl, char *name);
+extern object_t        *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s2_group, int s2_value, int s3_group, int s3_value);
 extern void             guild_leave(player_t *pl);
 /* holy.c */
 /* image.c */
@@ -91,8 +91,8 @@ extern void             dump_mempool_statistics(object_t *op, int *sum_used, int
 /* missile.c */
 extern float            do_throw(object_t *op, int dir);
 extern float            fire_bow(object_t *op, int dir);
-extern object_t          *find_arrow(object_t *op, const char *type);
-extern object_t          *create_missile(object_t * const owner, const object_t * const bow, object_t *const missile, const int dir);
+extern object_t        *find_arrow(object_t *op, const char *type);
+extern object_t        *create_missile(object_t * const owner, const object_t * const bow, object_t *const missile, const int dir);
 extern void             move_missile(object_t *op);
 extern void             stop_missile(object_t *op);
 /* object.c */
@@ -102,9 +102,9 @@ extern char            *strtoktolin(const char *buf1, const char *buf2);
 extern int              book_overflow(const char *buf1, const char *buf2, int booksize);
 extern void             init_readable(void);
 extern void             change_book(object_t *book, int msgtype);
-extern object_t          *get_random_mon(int level);
+extern object_t        *get_random_mon(int level);
 extern char            *mon_desc(object_t *mon);
-extern object_t          *get_next_mon(object_t *tmp);
+extern object_t        *get_next_mon(object_t *tmp);
 extern char            *mon_info_msg(int level, int booksize);
 extern char            *artifact_msg(int level, int booksize);
 extern char            *spellpath_msg(int level, int booksize);
@@ -120,12 +120,12 @@ extern recipelist      *get_formulalist(int i);
 extern void             init_formulae(void);
 extern void             check_formulae(void);
 extern void             dump_alchemy(void);
-extern archetype_t       *find_treasure_by_name(treasure_t *t, char *name, int depth);
+extern archetype_t     *find_treasure_by_name(treasure_t *t, char *name, int depth);
 extern sint64           find_ingred_cost(const char *name);
 extern void             dump_alchemy_costs(void);
 extern const char      *ingred_name(const char *name);
 extern int              strtoint(const char *buf);
-extern artifact_t        *locate_recipe_artifact(recipe *rp);
+extern artifact_t      *locate_recipe_artifact(recipe *rp);
 extern int              numb_ingred(const char *buf);
 extern recipelist      *get_random_recipelist(void);
 extern recipe          *get_random_recipe(recipelist *rpl);
@@ -134,11 +134,10 @@ extern void             free_all_recipes(void);
 /* treasure.c */
 /* utils.c */
 extern int              look_up_spell_name(const char *spname);
-extern racelink_t        *find_racelink(const char *name);
+extern racelink_t      *find_racelink(const char *name);
 extern char            *cleanup_string(char *ustring);
 extern char            *get_token(char *string, char *token, uint8 qflag);
 extern int              buf_overflow(const char *buf1, const char *buf2, int bufsize);
-extern void             bitstostring(long bits, int num, char *str);
 extern int              clipped_percent(int a, int b);
 extern void             NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob, char *format, ...) DAI_GNUC_PRINTF(5, 6);
 /* view_map.c */
