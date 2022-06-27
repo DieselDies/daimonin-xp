@@ -432,10 +432,6 @@
 					>
 				</File>
 				<File
-					RelativePath="..\..\..\src\server\re-cmp.c"
-					>
-				</File>
-				<File
 					RelativePath="..\..\..\src\server\readable.c"
 					>
 				</File>
@@ -1399,10 +1395,6 @@
 			</File>
 			<File
 				RelativePath="..\..\..\src\include\race.h"
-				>
-			</File>
-			<File
-				RelativePath="..\..\..\src\include\re-cmp.h"
 				>
 			</File>
 			<File

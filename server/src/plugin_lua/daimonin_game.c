@@ -40,7 +40,6 @@ static struct method_decl Game_methods[] =
     {"LoadObject",       Game_LoadObject},
     {"LocateBeacon",     Game_LocateBeacon},
     {"Log",              Game_Log},
-    {"MatchString",      Game_MatchString},
     {"PrintTimeAndDate", Game_PrintTimeAndDate},
     {"ReadyMap",         Game_ReadyMap},
     {"ServerTickDiff",   Game_ServerTickDiff},
@@ -834,25 +833,6 @@ static int Game_CreateObject(lua_State *L)
     }
 
     return push_object(L, &GameObject, myob);
-}
-
-/*****************************************************************************/
-/* Name   : Game_MatchString                                                 */
-/* Lua    : game:MatchString(firststr, secondstr)                            */
-/* Info   : Case insensitive string comparision. Returns 1 if the two        */
-/*          strings are the same, or 0 if they differ.                       */
-/*          secondstring can contain regular expressions.                    */
-/*****************************************************************************/
-static int Game_MatchString(lua_State *L)
-{
-    char   *premiere;
-    char   *seconde;
-    lua_object *self;
-
-    get_lua_args(L, "Gss", &self, &premiere, &seconde);
-
-    lua_pushboolean(L, (hooks->re_cmp(premiere, seconde) != NULL));
-    return 1;
 }
 
 /*****************************************************************************/

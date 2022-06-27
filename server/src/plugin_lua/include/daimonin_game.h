@@ -40,7 +40,6 @@ static int  Game_IsValid(lua_State *L);
 static int  Game_LoadObject(lua_State *L);
 static int  Game_LocateBeacon(lua_State *L);
 static int  Game_Log(lua_State *L);
-static int  Game_MatchString(lua_State *L);
 static int  Game_PrintTimeAndDate(lua_State *L);
 static int  Game_ReadyMap(lua_State *L);
 static int  Game_ServerTickDiff(lua_State *L);

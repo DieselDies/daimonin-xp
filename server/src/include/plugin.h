@@ -369,7 +369,6 @@ struct plugin_hooklist
     object_t *(*quest_find_name)(const object_t *, const char *);
     int (*quest_get_active_status)(player_t *, object_t *);
     /* R */
-    char *(*re_cmp)(char *, char *);
     map_t *(*ready_map_name)(shstr_t *, shstr_t *, uint32, shstr_t *);
     void  (*reload_behaviours)(object_t *);
     void (*remove_ob)(object_t *);

@@ -96,8 +96,6 @@ extern object_t          *create_missile(object_t * const owner, const object_t 
 extern void             move_missile(object_t *op);
 extern void             stop_missile(object_t *op);
 /* object.c */
-/* re-cmp.c */
-extern char            *re_cmp(char *str, char *regexp);
 /* readable.c */
 extern int              nstrtok(const char *buf1, const char *buf2);
 extern char            *strtoktolin(const char *buf1, const char *buf2);

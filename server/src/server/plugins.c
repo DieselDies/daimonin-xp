@@ -148,7 +148,6 @@ struct plugin_hooklist  hooklist    =
     quest_find_name,
     quest_get_active_status,
     /* R */
-    re_cmp,
     ready_map_name,
     reload_behaviours,
     remove_ob,

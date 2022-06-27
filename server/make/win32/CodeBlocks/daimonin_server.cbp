@@ -145,9 +145,6 @@
 		<Unit filename="..\..\..\src\server\quest.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\..\src\server\re-cmp.c">
-			<Option compilerVar="CC" />
-		</Unit>
 		<Unit filename="..\..\..\src\server\readable.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -217,7 +214,6 @@
 		<Unit filename="..\..\..\src\include\protocol.h" />
 		<Unit filename="..\..\..\src\include\quest.h" />
 		<Unit filename="..\..\..\src\include\race.h" />
-		<Unit filename="..\..\..\src\include\re-cmp.h" />
 		<Unit filename="..\..\..\src\include\recipe.h" />
 		<Unit filename="..\..\..\src\include\sha256.h" />
 		<Unit filename="..\..\..\src\include\shstr_ng.h" />

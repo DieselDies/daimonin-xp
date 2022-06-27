@@ -184,7 +184,7 @@ function QuestBuilder:GetQuestNr(name)
         assert(self.total >= 1, "No quests in qb table!")
 
         for i, v in ipairs(self) do
-            if game:MatchString(v.name, name) then
+            if string.lower(v.name) == string.lower(name) then
                 if v.qm:GetStatus() == game.QSTAT_DISALLOW then
                     nr = 0 - i
                 else

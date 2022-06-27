@@ -19,14 +19,14 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -207,7 +207,6 @@
     <ClCompile Include="..\..\..\src\server\missile.c" />
     <ClCompile Include="..\..\..\src\server\object.c" />
     <ClCompile Include="..\..\..\src\server\quest.c" />
-    <ClCompile Include="..\..\..\src\server\re-cmp.c" />
     <ClCompile Include="..\..\..\src\server\readable.c" />
     <ClCompile Include="..\..\..\src\server\recipe.c" />
     <ClCompile Include="..\..\..\src\server\shstr_ng.c" />
@@ -426,7 +425,6 @@
     <ClInclude Include="..\..\..\src\include\protocol.h" />
     <ClInclude Include="..\..\..\src\include\quest.h" />
     <ClInclude Include="..\..\..\src\include\race.h" />
-    <ClInclude Include="..\..\..\src\include\re-cmp.h" />
     <ClInclude Include="..\..\..\src\include\recipe.h" />
     <ClInclude Include="..\..\..\src\include\sha256.h" />
     <ClInclude Include="..\..\..\src\include\shstr_ng.h" />
