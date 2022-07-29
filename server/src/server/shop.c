@@ -375,13 +375,13 @@ uint8 shop_checkout(object_t *op, object_t *this)
 
     /* Always report success in these cases even though we are not actually
      * making a purchase. */
-    if (!this ||
-        QUERY_FLAG(this, FLAG_SYS_OBJECT))
+    if (!this)
     {
         return 1;
     }
 
-    if (QUERY_FLAG(this, FLAG_UNPAID))
+    if (QUERY_FLAG(this, FLAG_UNPAID) &&
+        !QUERY_FLAG(this, FLAG_SYS_OBJECT))
     {
         sint64 price = query_cost(this, op, F_BUY);
 
@@ -408,10 +408,17 @@ uint8 shop_checkout(object_t *op, object_t *this)
     /* Recursively go through EVERY item in the inv, no matter how deeply
      * buried in closed containers. TODO: In future we can modify this function
      * to perhaps allow a chance for shoplifting. */
-    if (success &&
-        (success = shop_checkout(op, this->inv)))
+    if (success)
     {
-        success = shop_checkout(op, this->below);
+        if (!QUERY_FLAG(this, FLAG_SYS_OBJECT))
+        {
+            success = shop_checkout(op, this->inv);
+        }
+
+        if (success)
+        {
+            success = shop_checkout(op, this->below);
+        }
     }
 
     return success;
