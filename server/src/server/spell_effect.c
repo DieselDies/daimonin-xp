@@ -184,7 +184,7 @@ int perceive_self(object_t *op)
 int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 {
     float     heal_tmp = 0;
-    sint16    heal;
+    sint16    heal = 0;
     uint8     success = 0;
     object_t *sparkly;
     object_t *sparkly_at;
