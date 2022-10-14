@@ -527,7 +527,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
     mexp = hi->stats.exp - pl->ob->stats.exp;
     dlev = ((drain = present_arch_in_ob(archetype_global._drain, pl->ob))) ? drain->level : 0;
-    mlev = hi->level - pl->ob->level + dlev;
+    mlev = hi->level - pl->ob->level - dlev;
     pl->ob->stats.exp = hi->stats.exp;
     pl->ob->level = hi->level - dlev;
 
