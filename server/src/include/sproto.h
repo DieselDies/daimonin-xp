@@ -330,7 +330,6 @@ sint8                       change_skill(object_t *who, sint16 nr);
 void                        set_action_time(object_t *op, float ticks);
 int                         check_skill_action_time(object_t *op, object_t *skill);
 /* spell_effect.c */
-void                        prayer_failure(object_t *op, int failure, int power);
 void                        cast_mana_storm(object_t *op, int lvl);
 void                        cast_magic_storm(object_t *op, object_t *tmp, int lvl);
 int                         probe(object_t *op);

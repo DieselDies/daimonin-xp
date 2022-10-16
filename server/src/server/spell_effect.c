@@ -29,38 +29,6 @@
 
 #include <global.h>
 
-/* Oct 95 - hacked on this to bring in cosmetic differences for MULTIPLE_GOD hack -b.t. */
-
-void prayer_failure(object_t *op, int failure, int power)
-{
-    const char *godname;
-
-    if ((godname = determine_god(op)) == shstr_cons.none)
-        godname = "Your spirit";
-
-    if (failure <= -20 && failure > -40) /* wonder */
-    {
-        ndi(NDI_UNIQUE, 0, op, "%s gives a sign to renew your faith.", godname);
-        cast_cone(op, op, 0, 10, SP_WOW, spellarch[SP_WOW], SK_level(op), 0);
-    }
-    else if (failure <= -40 && failure > -60) /* confusion */
-    {
-        ndi(NDI_UNIQUE, 0, op, "Your diety touches your mind!");
-        confuse_player(op, op, 160);
-    }
-    else if (failure <= -60 && failure > -150) /* paralysis */
-    {
-        ndi(NDI_UNIQUE, 0, op, "%s requires you to pray NOW.", godname);
-        ndi(NDI_UNIQUE, 0, op, "You comply, ignoring all else.");
-        paralyze_player(op, op, 99);
-    }
-    else if (failure <= -150) /* blast the immediate area */
-    {
-        ndi(NDI_UNIQUE, 0, op, "%s smites you!", godname);
-        cast_magic_storm(op, get_archetype("god_power"), power);
-    }
-}
-
 /* Should really just replace all calls to cast_mana_storm to call
  * cast_magic_storm directly. */
 void cast_mana_storm(object_t *op, int lvl)

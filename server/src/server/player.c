@@ -131,7 +131,11 @@ void player_leave_game(player_t *pl)
         CHATLOG("%s", buf);
     }
 
-    SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
+    if (pl->ob)
+    {
+        SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
+    }
+
     container_unlink(pl, NULL);
 
     /* remove the player from global gmaster lists */

@@ -38,7 +38,11 @@ static artifactlist_t * get_empty_artifactlist(void)
     artifactlist_t   *tl  = (artifactlist_t *) malloc(sizeof(artifactlist_t));
 
     if (tl == NULL)
+    {
         LOG(llevError, "ERROR: get_empty_artifactlist(): OOM!\n");
+        return NULL;
+    }
+
     memset(tl, 0, sizeof(artifactlist_t));
 
     return tl;
@@ -52,7 +56,11 @@ static artifact_t * get_empty_artifact(void)
     artifact_t   *t   = (artifact_t *) malloc(sizeof(artifact_t));
 
     if (t == NULL)
+    {
         LOG(llevError, "ERROR: get_empty_artifact(): OOM!\n");
+        return NULL;
+    }
+
     memset(t, 0, sizeof(artifact_t));
 
     return t;
@@ -223,7 +231,10 @@ static void init_artifacts(FILE *fp)
 
             /* now store the parse text in the artifacts list entry */
             if ((art->parse_text = malloc(lcount)) == NULL)
+            {
                 LOG(llevError, "ERROR: Init_Artifacts: out of memory in ->parse_text (size %d)\n", lcount);
+                return;
+            }
 
             memcpy(art->parse_text, buf_text, lcount);
 
@@ -260,13 +271,24 @@ static void init_artifacts(FILE *fp)
             editor_flag = 1;
             if(!strncmp(cp+7,"2:",2)) /* mask only */
                 /* Do nothing */;
-            else if(!strcmp(cp+7,"0") || !strncmp(cp+7,"1:",2) || !strncmp(cp+7,"3:",2)) /* use def arch def_at */
+            else if (!strcmp(cp + 7, "0") || !strncmp(cp + 7, "1:", 2) || !strncmp(cp + 7, "3:", 2)) /* use def arch def_at */
+            {
+                if (!art)
+                {
+                    LOG(llevError, "\nERROR: Premature editor line in artifact file: %s\n", cp);
+                    return;
+                }
                 art->flags |= ARTIFACT_FLAG_HAS_DEF_ARCH;
+            }
             else
+            {
                 LOG(llevError, "\nERROR: Invalid editor line in artifact file: %s\n", cp);
+            }
         }
         else
+        {
             LOG(llevBug, "\nBUG: Unknown line in artifact file: %s\n", buf);
+        }
     }
 }
 

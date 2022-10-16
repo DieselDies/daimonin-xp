@@ -523,6 +523,12 @@ map_t *map_save(map_t *m)
     char    filename[MAXPATHLEN];
     int     i;
 
+    if (!m)
+    {
+        LOG(llevBug, "BUG:: Tried to save NULL map!\n");
+        return NULL;
+    }
+
     /* if we don't do this, we leave the light mask part
      * on a possible tiled map and when we reload, the area
      * will be set with wrong light values. */
@@ -765,7 +771,7 @@ map_t *map_save(map_t *m)
     }
 
     fclose(fp);
-    chmod(filename, SAVE_MODE);
+    (void)chmod(filename, SAVE_MODE);
 
     return m;
 }
@@ -776,7 +782,7 @@ static void FreeMap(map_t *m)
 {
     int i;
 
-    if (!m->in_memory)
+    if (!m || !m->in_memory)
     {
         LOG(llevBug, "BUG:: %s/FreeMap(): Trying to free freed map.\n",
             __FILE__);
@@ -1317,7 +1323,7 @@ map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
          * if called without orig_path_sh, we only check it in memory OR in tmp.
          * if we are here its not there or its not an multi map. */
         if (!orig_path_sh &&
-            *path_sh == '/')
+            (path_sh && *path_sh == '/'))
         {
             return  NULL;
         }
@@ -1365,7 +1371,7 @@ map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
 static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference)
 {
     FILE      *fp;
-    map_t *m;
+    map_t     *m;
     char       pathname[MEDIUM_BUF];
 
     flags &= ~MAP_STATUS_ORIGINAL;
@@ -3116,7 +3122,7 @@ void read_map_log(void)
         /* Lock is left over from the lock items - we just toss it now.
          * We use it twice - second one is from encounter, but as we
          * don't care about the value, this works fine. */
-        sscanf(cp1, "%d:%d:%d:%d:%d:%d\n",
+        (void)sscanf(cp1, "%d:%d:%d:%d:%d:%d\n",
                &MAP_RESET_TIMEOUT(m), &lock, &lock, &difficulty, &do_los, &darkness);
 
         m->in_memory = MAP_MEMORY_SWAPPED;
@@ -3611,8 +3617,13 @@ static uint32 IsBlocked(msp_t *msp, object_t *what);
 void msp_rebuild_slices_without(msp_t *msp, object_t *op)
 {
     msp_slayer_t  s = op->layer - MSP_SLAYER_UNSLICED - 1;
-    object_t     *this,
+    object_t     *this = NULL,
                  *next;
+
+    if (!msp)
+    {
+        return;
+    }
 
     if (!IS_GMASTER_INVIS(op))
     {
