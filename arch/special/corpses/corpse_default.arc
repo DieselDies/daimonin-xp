@@ -16,4 +16,5 @@ speed 0.01
 identified 1
 no_pick 1
 invulnerable 1
+glow_radius 1
 end

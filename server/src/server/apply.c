@@ -489,6 +489,19 @@ static void ApplyContainer(object_t *op, object_t *sack)
         ndi(NDI_UNIQUE, 0, op, "You open %s.",
             query_name(sack, op, ARTICLE_DEFINITE, 0));
         SET_FLAG(sack, FLAG_BEEN_APPLIED);
+
+        if (sack->subtype & SUBTYPE_CONTAINER_CORPSE)
+        {
+            msp_t *msp = (sack->map) ? MSP_KNOWN(sack) : NULL;
+
+            if (msp &&
+                sack->glow_radius)
+            {
+                adjust_light_source(msp, -(sack->glow_radius));
+                sack->glow_radius = 0;
+            }
+        }
+
         container_link(CONTR(op), sack);
     }
     else/* sack is in players inventory */
