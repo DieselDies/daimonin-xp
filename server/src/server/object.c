@@ -3542,6 +3542,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         /* add the item race name */
         if ((what->type != PLAYER &&
              what->type != MONSTER &&
+             what->type != SPAWN_POINT_MOB &&
              what->type != TYPE_BASE_INFO) &&
             (prefix = item_race_table[what->item_race].name) != "")
         {
