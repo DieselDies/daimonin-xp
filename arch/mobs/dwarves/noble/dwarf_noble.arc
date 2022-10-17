@@ -1,7 +1,7 @@
 Object dwarf_noble
 name Dwarf Noble
 face dwarf_noble.151
-race dwarf
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6

@@ -1,6 +1,6 @@
 Object chef
 name Chef
-race human
+race humanoid
 face chef.131
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

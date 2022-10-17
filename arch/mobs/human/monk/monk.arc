@@ -1,6 +1,6 @@
 Object monk
 name Monk
-race human
+race humanoid
 face monk.151
 type 80
 layer 6

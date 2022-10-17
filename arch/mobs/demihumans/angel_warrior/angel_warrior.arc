@@ -1,7 +1,7 @@
 Object angel_warrior
 name Angel Warrior
 face angel_warrior.211
-race angel
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d12;loot_melee&d8
 type 80
 layer 6

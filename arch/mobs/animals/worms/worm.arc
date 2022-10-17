@@ -1,7 +1,7 @@
 Object worm
 name Big Worm
 face worm.151
-race worm
+race amphibian
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

@@ -1,7 +1,7 @@
 Object kobold_shaman
 name Kobold Shaman
 face kobold_shaman.151
-race kobold
+race humanoid
 randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6

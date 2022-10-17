@@ -1,7 +1,7 @@
 Object druj_skull
 name Skull Druj
 face druj_skull.151
-race druj
+race undead
 randomitems spells_demilich;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d8
 type 80
 layer 6

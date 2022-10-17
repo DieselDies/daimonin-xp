@@ -1,7 +1,7 @@
 Object pudding_blue
 name Blue Pudding
 face pudding_blue.111
-race slime
+race amoeboid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d35;loot_melee&d7
 type 80
 layer 6

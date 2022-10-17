@@ -1,6 +1,6 @@
 Object blob_poison
 name Poison Blob
-race slime
+race amoeboid
 face blob_poison.111
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d35;loot_melee&d7
 type 80

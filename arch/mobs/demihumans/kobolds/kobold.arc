@@ -1,7 +1,7 @@
 Object kobold
 name Kobold
 face kobold.151
-race kobold
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d24;loot_melee&d8
 type 80
 layer 6

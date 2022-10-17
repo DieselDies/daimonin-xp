@@ -1,7 +1,7 @@
 Object tabernacle_avatar
 name Avatar of the Tabernacle
 face dummy.111
-race avatar
+race deity
 type 80
 layer 6
 direction 5

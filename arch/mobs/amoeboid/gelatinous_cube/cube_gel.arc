@@ -1,6 +1,6 @@
 Object cube_gel
 name Gelatinous Cube
-race slime
+race amoeboid
 face gel_cube.111
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d35;loot_melee&d7
 type 80

@@ -1,7 +1,7 @@
 Object skel_mage
 name Skeleton Mage
 face skel_mage.151
-race skeleton
+race undead
 randomitems spells_wizard;loot;wealth_normal&D65;loot_base&D34;loot_magic&d7;loot_melee&d16
 type 80
 layer 6

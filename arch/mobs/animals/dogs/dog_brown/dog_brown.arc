@@ -1,7 +1,7 @@
 Object dog_brown
 name Doggie
 face dog_brown.151
-race dog
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

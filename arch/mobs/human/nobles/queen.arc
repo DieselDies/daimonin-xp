@@ -1,6 +1,6 @@
 Object queen
 name Queen
-race human
+race humanoid
 face queen.151
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

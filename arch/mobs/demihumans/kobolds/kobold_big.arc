@@ -1,7 +1,7 @@
 Object kobold_big
 name Big Kobold
 face kobold_big.151
-race kobold
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6

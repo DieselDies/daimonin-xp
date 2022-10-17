@@ -52,4 +52,5 @@ animation patron
 is_animated 1
 anim_speed 4
 no_pick 1
+race humanoid
 end

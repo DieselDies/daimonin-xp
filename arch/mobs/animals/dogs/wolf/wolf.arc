@@ -1,7 +1,7 @@
 Object wolf
 name Wolf
 face wolf.151
-race dog
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

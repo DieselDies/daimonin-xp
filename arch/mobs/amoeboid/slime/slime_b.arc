@@ -1,7 +1,7 @@
 Object slime_b
 name Slime
 face slime_b.111
-race slime
+race amoeboid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d28
 type 80
 layer 6

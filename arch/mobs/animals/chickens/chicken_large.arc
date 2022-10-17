@@ -1,7 +1,7 @@
 Object chicken_large
 name Chicken
 face chicken_large.151
-race chicken
+race avian
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

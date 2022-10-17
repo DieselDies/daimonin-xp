@@ -1,6 +1,6 @@
 Object snowman_evil2
 name Big Snowman
-race snowcreature
+race golem
 face snowman_evil2.151
 randomitems loot&s2;wealth_normal&D65;loot_base&D17,s2;loot_magic&d27,s2;loot_melee&d14,s2
 type 80

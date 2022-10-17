@@ -1,7 +1,7 @@
 Object barrow_wight
 name Barrow Wight
 face barrow_wight.151
-race lich
+race undead
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

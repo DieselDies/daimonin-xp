@@ -1,7 +1,7 @@
 Object orc_warrior
 name Orc Warrior
 face orc_warrior.151
-race orc
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6

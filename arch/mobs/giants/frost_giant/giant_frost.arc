@@ -1,6 +1,6 @@
 Object giant_frost
 name Frost Giant
-race giant
+race humanoid
 face frost_giant.353
 randomitems loot&s2;wealth_normal&D65;loot_base&D17,s2;loot_magic&d10,s2;loot_melee&d7,s2
 type 80

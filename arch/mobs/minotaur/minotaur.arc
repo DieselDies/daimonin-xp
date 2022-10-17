@@ -1,7 +1,7 @@
 Object minotaur
 name Minotaur
 face minotaur.151
-race minotaur
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6

@@ -1,7 +1,7 @@
 Object elven_merchant
 face elven_merchant.131
 name Elven Merchant
-race elf
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d7
 type 80
 layer 6

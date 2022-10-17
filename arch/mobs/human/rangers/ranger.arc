@@ -1,6 +1,6 @@
 Object ranger
 name Ranger
-race human
+race humanoid
 face ranger.151
 randomitems skill_bow;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

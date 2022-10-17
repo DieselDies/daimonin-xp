@@ -1,7 +1,7 @@
 Object kobold_fighter
 name Kobold Fighter
 face kobold_fighter.151
-race kobold
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6

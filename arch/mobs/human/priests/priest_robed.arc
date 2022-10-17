@@ -1,6 +1,6 @@
 Object priest_robed
 name Robed Priest
-race human
+race humanoid
 face priest_robed.131
 randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

@@ -1,6 +1,6 @@
 Object giant_fire
 name Fire Giant
-race giant
+race humanoid
 face giant_fire.151
 randomitems loot&s1;wealth_normal&D65;loot_base&D17,s1;loot_magic&d10,s1;loot_melee&d7,s1
 type 80

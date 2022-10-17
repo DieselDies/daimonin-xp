@@ -1,7 +1,7 @@
 Object drow_guard
 name Drow Guard
 face drow_guard.151
-race drow
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d7
 type 80
 layer 6

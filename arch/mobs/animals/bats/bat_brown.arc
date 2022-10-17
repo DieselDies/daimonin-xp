@@ -1,7 +1,7 @@
 Object brnbat
 name Brown Bat
 face brnbat.151
-race animal
+race avian
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

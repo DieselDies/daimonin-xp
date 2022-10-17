@@ -1,7 +1,7 @@
 Object pudding_black
 name Black Pudding
 face pudding_black.111
-race slime
+race amoeboid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d35;loot_melee&d7
 type 80
 layer 6

@@ -1,7 +1,7 @@
 Object rat_a
 name Big Rat
 face rat_a.151
-race rat
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6
@@ -50,7 +50,7 @@ end
 Object rat_b
 name Big Rat
 face rat_b.151
-race rat
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6
@@ -99,7 +99,7 @@ end
 Object rat_c
 name Big Rat
 face rat_c.151
-race rat
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6
@@ -148,7 +148,7 @@ end
 Object rat_d
 name Big Rat
 face rat_d.151
-race rat
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6

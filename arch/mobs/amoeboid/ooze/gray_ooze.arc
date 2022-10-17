@@ -1,6 +1,6 @@
 Object gray_ooze
 name Gray Ooze
-race slime
+race amoeboid
 face gray_ooze.111
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d35;loot_melee&d7
 type 80

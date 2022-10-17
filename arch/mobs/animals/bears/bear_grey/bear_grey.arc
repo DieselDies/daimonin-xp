@@ -1,7 +1,7 @@
 Object bear_grey
 name Grey Bear
 face bear_grey.151
-race bear
+race mammal
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

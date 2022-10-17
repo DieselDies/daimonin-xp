@@ -1,7 +1,7 @@
 Object worm_purple
 name Purple Worm
 face worm_purple.151
-race worm
+race amphibian
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 mpart_id 3
 type 80

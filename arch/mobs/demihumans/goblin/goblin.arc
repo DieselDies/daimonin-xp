@@ -1,7 +1,7 @@
 Object goblin
 name Goblin
 face goblin.151
-race goblin
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

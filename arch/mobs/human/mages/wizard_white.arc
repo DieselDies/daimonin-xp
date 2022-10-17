@@ -1,6 +1,6 @@
 Object wizard_white
 name Wizard
-race human
+race humanoid
 face wizard.151
 randomitems spells_mage;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d10
 type 80

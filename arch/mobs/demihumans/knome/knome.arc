@@ -1,7 +1,7 @@
 Object knome
 name Knome
 face knome.331
-race knome
+race humanoid
 randomitems loot;wealth_normal&D65;loot_melee&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

@@ -1,6 +1,6 @@
 Object archer
 name Archer
-race human
+race humanoid
 face archer.151
 randomitems skill_bow;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

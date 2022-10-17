@@ -1,7 +1,7 @@
 Object dwarf_fighter
 name Dwarf Fighter
 face dwarf_fighter.131
-race dwarf
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6

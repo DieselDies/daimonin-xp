@@ -1,6 +1,6 @@
 Object rooster
 name Rooster
-race chicken
+race avian
 face rooster.121
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

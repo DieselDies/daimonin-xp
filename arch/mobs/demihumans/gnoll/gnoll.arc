@@ -1,7 +1,7 @@
 Object gnoll
 name Gnoll
 face gnoll.151
-race gnoll
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d12;loot_melee&d8
 type 80
 layer 6

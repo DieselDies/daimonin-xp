@@ -1,6 +1,6 @@
 Object traveller_parka
 name Traveller
-race human
+race humanoid
 face traveller_parka.151
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80

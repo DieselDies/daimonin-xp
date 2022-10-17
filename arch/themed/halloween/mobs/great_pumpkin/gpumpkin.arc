@@ -1,6 +1,6 @@
 Object g_pumpkin
 name Evil Pumpkin
-race pumpkin
+race plant
 face great_pumpkin.151
 randomitems loot;wealth_normal&D65;loot_base&D17;loot_magic&d27;loot_melee&d14
 type 80

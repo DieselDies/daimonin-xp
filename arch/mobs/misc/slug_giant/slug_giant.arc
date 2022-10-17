@@ -1,7 +1,7 @@
 Object slug_giant
 name Giant Slug
 face slug_giant.151
-race slug
+race amphibian
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d24;loot_melee&d8
 type 80
 layer 6

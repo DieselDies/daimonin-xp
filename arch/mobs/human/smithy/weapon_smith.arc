@@ -1,7 +1,7 @@
 Object weapon_smith
 name Weapon Smith
 face weapon_smith.141
-race human
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
 type 80
 layer 6

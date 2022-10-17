@@ -1,7 +1,7 @@
 Object cyclops
 name Cyclops
 face cyclops.151
-race giant
+race humanoid
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d7
 type 80
 layer 6

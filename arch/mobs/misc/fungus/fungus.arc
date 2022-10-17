@@ -1,7 +1,7 @@
 Object fungus
 name Giant Fungus
 face fungus.131
-race mushroom
+race plant
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
 type 80
 layer 6
