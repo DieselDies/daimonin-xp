@@ -1947,11 +1947,10 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
             set_magic(difficulty, op, max_magic, fix_magic, chance_magic, flags);
         if (a_chance != 0)
         {
-            int tmp = (RANDOM() % 100) + 1;
             if ((!was_magic && !(RANDOM() % CHANCE_FOR_ARTIFACT))
                  || op->type == HORN
                  || difficulty >= 999
-                 || tmp <= (a_chance==ART_CHANCE_UNSET?4:a_chance) )
+                 || ((RANDOM() % 100) + 1) <= (a_chance==ART_CHANCE_UNSET?4:a_chance) )
                 retval = generate_artifact(op, difficulty, t_style, a_chance);
         }
     }
