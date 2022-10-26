@@ -262,10 +262,10 @@ WS    [ \t]*{NL}?
                             }
                         }
             }
-^race{S}        {
+^race{S}            {
                         SHSTR_FREE_AND_ADD_STRING(op->race,yval());
                     }
-^slaying{S}        {
+^slaying{S}         {
                         SHSTR_FREE_AND_ADD_STRING(op->slaying, yval());
                     }
 
@@ -746,7 +746,9 @@ op->oz= op->z;
 ^is_blind{S}        SET_OR_CLEAR_FLAG(op, FLAG_BLIND, IVAL);
 ^can_see_in_dark{S}    SET_OR_CLEAR_FLAG(op, FLAG_SEE_IN_DARK, IVAL);
 ^is_cauldron{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_CAULDRON, IVAL);
-^randomitems{S}        op->randomitems = link_treasurelists(yval(), OBJLNK_FLAG_REF);
+^randomitems{S}        op->randomitems = link_treasurelists(NULL, yval(), OBJLNK_FLAG_REF);
+^\+randomitems{S}      op->randomitems = link_treasurelists(op->randomitems, yval(), OBJLNK_FLAG_REF);
+^masks{S}              op->masks = load_mask_list(yval());
 ^is_dust{S}        SET_OR_CLEAR_FLAG(op, FLAG_DUST, IVAL);
 ^no_steal{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_STEAL, IVAL);
 ^one_hit{S}        SET_OR_CLEAR_FLAG(op, FLAG_ONE_HIT, IVAL);
@@ -1552,28 +1554,32 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     save_long(buf, "glow_radius", op->glow_radius);
 
   if (op->randomitems!=op2->randomitems)
-   {
+  {
         strcpy(buf2, "randomitems ");
 
-        /* special case: randomitems was set to null by "none" */
-        if(!op->randomitems)
+        append_treasure_string(op, buf2);
+        strcat(buf,buf2);
+        strcat(buf,"\n");
+  }
+
+  if (op->masks!=op2->masks)
+   {
+        strcpy(buf2, "masks ");
+
+        /* special case: masks was set to null by "none" */
+        if(!op->masks)
             strcat(buf2, "none\n");
         else /* we have different lists - generate the "list1;list2;list3" string */
         {
-            objectlink_t *ol = op->randomitems;
-            if(ol->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
-                strcat(buf2,ol->parmlink.tl_tweak->name); /* save name and '&' tail */
-            else
-                strcat(buf2,ol->objlink.tl->listname); /* clean default list name */
-            ol=ol->next;
+            objectlink_t *ol = op->masks;
+            
+            strcat(buf2,ol->objlink.art->name);
+            ol = ol->next;
 
             for(;ol;ol=ol->next)
             {
                 strcat(buf2,";");
-                if(ol->parmlink.tl_tweak)
-                    strcat(buf2,ol->parmlink.tl_tweak->name);
-                else
-                    strcat(buf2,ol->objlink.tl->listname);
+                strcat(buf2,ol->objlink.art->name);
             }
 
             strcat(buf,buf2);

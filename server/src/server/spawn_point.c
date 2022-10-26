@@ -103,19 +103,9 @@ static void Autogen(object_t *monster, sint16 diff)
     // but some of it is useful for command_spawn(), so has been separated out
     adjust_monster(monster);
 
-    if (monster->randomitems)
+    if (monster->randomitems && monster->masks)
     {
-        /* Treasure used to be calculated according to map difficulty when
-         * mob level was 0. However, this makes little sense as mob's must
-         * have (and all do in their arch) positive level.
-         *
-         * The calculation in the fourth param, while unnecessary if
-         * relative level was set (it was basically already done above) is
-         * for mob's where relative level was not set.
-         * -- Smacky 20101222 */
-        create_treasure_list(monster->randomitems, monster, 0,
-                             MAX(1, MIN(monster->level, MAXMOBLEVEL)),
-                             ART_CHANCE_UNSET, 0);
+        monster->randomitems = branch_treasurelist(monster->randomitems);
     }
 
     SETUP_MOB_DATA(monster);
@@ -164,15 +154,16 @@ void adjust_monster(object_t *monster)
  */
 void spawn_point(object_t *op)
 {
-    msp_t    *msp;
-    uint8     oflags;
-    sint8     i;
-    sint16    b;
-    int       rmt,
-              tag;
-    object_t *this,
-             *mob,
-             *next;
+    msp_t        *msp;
+    uint8         oflags;
+    sint8         i;
+    sint16        b;
+    int           rmt,
+                  tag;
+    object_t     *this,
+                 *mob,
+                 *next;
+    objectlink_t *mask;
 
     if (!op->map)
     {
@@ -323,6 +314,14 @@ void spawn_point(object_t *op)
         this->map = op->map;
         this->x = msp->x + this->arch->clone.x + OVERLAY_X(i);
         this->y = msp->y + this->arch->clone.y + OVERLAY_Y(i);
+    }
+
+    mask = mob->masks = op->masks;
+
+    while (mask)
+    {
+        give_artifact_abilities(mob, mask->objlink.art);
+        mask = mask->next;
     }
 
     Autogen(mob, op->map->difficulty);

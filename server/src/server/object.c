@@ -1941,13 +1941,13 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
 
 static void KillMonster(object_t *victim, object_t *killer, object_t *killer_owner)
 {
-    object_t *this,
-             *next;
-    player_t *pl = (killer_owner &&
-                    killer_owner->type == PLAYER) ? CONTR(killer_owner) : NULL;
-    object_t *corpse, // is there a corpse?
-             *bounty; // if so, whose bounty?
-    sint8     loot;   // is there any loot?
+    object_t     *this,
+                 *next;
+    player_t     *pl = (killer_owner &&
+                        killer_owner->type == PLAYER) ? CONTR(killer_owner) : NULL;
+    object_t     *corpse, // is there a corpse?
+                 *bounty; // if so, whose bounty?
+    sint8         loot;   // is there any loot?
 
     if (!victim)
     {
@@ -2080,6 +2080,10 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
          * one or straight onto the floor). */
         if (loot)
         {
+            create_treasure_list(victim->randomitems, victim, 0,
+                MAX(1, MIN(victim->level, MAXMOBLEVEL)),
+                ART_CHANCE_UNSET, 0);
+
             FOREACH_OBJECT_IN_OBJECT(this, victim, next)
             {
                 if (!QUERY_FLAG(this, FLAG_NO_DROP) &&

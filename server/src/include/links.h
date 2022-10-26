@@ -32,6 +32,7 @@
 #define OBJLNK_FLAG_TL      (1 << 2)
 #define OBJLNK_FLAG_GM      (1 << 3)
 #define OBJLNK_FLAG_BAN     (1 << 4)
+#define OBJLNK_FLAG_MASK    (1 << 5)
 
 /* The use of _STATIC and _REF defines how we handle instancing & freeing.
  * Example: When we loading the base arches, we
@@ -66,11 +67,12 @@ struct objectlink_t
 {
     union
     {
-        objectlink_t               *link;
-        object_t                     *ob;
-        treasurelist_t  *tl;
-        struct _gmaster_struct       *gm;
-        ban_t           *ban;
+        objectlink_t           *link;
+        object_t               *ob;
+        treasurelist_t         *tl;
+        struct _gmaster_struct *gm;
+        ban_t                  *ban;
+        artifact_t             *art;
     } objlink;
 
     objectlink_t               *prev;

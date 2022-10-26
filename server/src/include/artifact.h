@@ -61,5 +61,6 @@ extern void            give_artifact_abilities(object_t *op, artifact_t *art);
 extern int             generate_artifact(object_t *op, int difficulty, int t_style, int a_chance);
 extern void            free_artifactlist(artifactlist_t *al);
 extern int             legal_artifact_combination(object_t *op, artifact_t *art);
+extern objectlink_t   *load_mask_list(char *masks);
 
 #endif /* ifndef __ARTIFACT_H */

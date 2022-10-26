@@ -166,8 +166,9 @@ struct object_t
     /* here starts copy_object() releated data */
 
     /* these are some internals */
-    archetype_t   *arch;           /* Pointer to archetype */
+    archetype_t    *arch;           /* Pointer to archetype */
     objectlink_t   *randomitems;    /* thats now a linked list of treasurelist */
+    objectlink_t   *masks;          // Masks applied to objects, such as artifact masks or monster modifiers
 
     /* we can remove chosen_skill & skillgroup by drop here a uint8 with a list of skill
      * numbers. Mobs has no skill and player can grap it from player struct. For exp,

@@ -669,7 +669,7 @@ static inline void parse_tlist_parm(tlist_tweak *tweak, char *parm)
  * argument.
  * Return: objectlink_t * to list of treasurelist
  */
-objectlink_t * link_treasurelists(char *liststring, uint32 flags)
+objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32 flags)
 {
     char               *tmp, *parm;
     const char         *name;
@@ -756,7 +756,83 @@ objectlink_t * link_treasurelists(char *liststring, uint32 flags)
     }
     while (tmp);
 
+    if (base)
+    {
+        list->next = base;
+        base->prev = list;
+    }
+
     return list_start;
+}
+
+objectlink_t *branch_treasurelist(objectlink_t *tl)
+{
+    objectlink_t *list = NULL,
+                 *list_start = NULL,
+                 *new;
+    tlist_tweak *tweak = NULL;
+
+    for (list = tl; list; list = list->next)
+    {
+        if (!list_start)
+        {
+            new = list_start = objectlink_get(OBJLNK_FLAG_TL);
+            new->flags |= OBJLNK_FLAG_STATIC;
+            new->ref_count++;
+        }
+        else
+        {
+            new->next = objectlink_get(OBJLNK_FLAG_TL);
+            new->next->prev = new;
+            new = new->next;
+        }
+
+        new->objlink = list->objlink;
+
+        if (list->parmlink.tl_tweak)
+        {
+            new->parmlink.tl_tweak = (tlist_tweak *)get_poolchunk(pool_tlist_tweak);
+            memcpy(&(new->parmlink), &(list->parmlink), sizeof(list->parmlink));
+            new->parmlink.tl_tweak->name = shstr_add_string(list->parmlink.tl_tweak->name);
+        }
+    }
+
+    return list_start;
+}
+
+void append_treasure_string(const object_t *op, char *buf)
+{
+    if (!op->randomitems)
+    {
+        strcat(buf, "none\n");
+    }
+    else /* we have different lists - generate the "list1;list2;list3" string */
+    {
+        objectlink_t *ol = op->randomitems;
+        if (ol->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
+        {
+            strcat(buf, ol->parmlink.tl_tweak->name); /* save name and '&' tail */
+        }
+        else
+        {
+            strcat(buf, ol->objlink.tl->listname); /* clean default list name */
+        }
+            
+        ol = ol->next;
+
+        for (; ol; ol = ol->next)
+        {
+            strcat(buf, ";");
+            if (ol->parmlink.tl_tweak)
+            {
+                strcat(buf, ol->parmlink.tl_tweak->name);
+            }
+            else
+            {
+                strcat(buf, ol->objlink.tl->listname);
+            }
+        }
+    }
 }
 
 /* unlink a treasure list.
@@ -1871,10 +1947,11 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
             set_magic(difficulty, op, max_magic, fix_magic, chance_magic, flags);
         if (a_chance != 0)
         {
+            int tmp = (RANDOM() % 100) + 1;
             if ((!was_magic && !(RANDOM() % CHANCE_FOR_ARTIFACT))
                  || op->type == HORN
                  || difficulty >= 999
-                 || ((RANDOM() % 100) + 1) <= (a_chance==ART_CHANCE_UNSET?4:a_chance) )
+                 || tmp <= (a_chance==ART_CHANCE_UNSET?4:a_chance) )
                 retval = generate_artifact(op, difficulty, t_style, a_chance);
         }
     }

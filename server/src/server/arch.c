@@ -328,7 +328,7 @@ void second_arch_pass(FILE *fp_start)
         else if (!strcmp("randomitems", variable))
         {
             if (at)
-                at->clone.randomitems = link_treasurelists(argument, OBJLNK_FLAG_STATIC);
+                at->clone.randomitems = link_treasurelists(NULL, argument, OBJLNK_FLAG_STATIC);
         }
     }
 }

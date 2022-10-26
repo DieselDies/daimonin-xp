@@ -347,7 +347,7 @@ void second_artifact_pass(FILE *fp)
         {
             if (at->clone.randomitems)
                 unlink_treasurelists(at->clone.randomitems, 1);
-            at->clone.randomitems = link_treasurelists(argument, OBJLNK_FLAG_STATIC);
+            at->clone.randomitems = link_treasurelists(NULL, argument, OBJLNK_FLAG_STATIC);
         }
     }
 }
@@ -577,8 +577,10 @@ void add_artifact_archetype_type(void)
 void give_artifact_abilities(object_t *op, artifact_t *art)
 {
     sint64 tmp_value   = op->value;
+    char treasure[HUGE_BUF] = "";
 
     op->value = 0;
+
     if (!load_object(art->parse_text, op, NULL, LO_MEMORYMODE, 0))
         LOG(llevError, "ERROR: give_artifact_abilities(): load_object() error (ob: %s art: %s).\n", op->name, art->name);
 
@@ -801,6 +803,62 @@ void dump_artifacts()
         }
     }
     LOG(llevInfo, "\n");
+}
+
+objectlink_t *load_mask_list(char *masks)
+{
+    char *tmp;
+    const char *name;
+    artifact_t *art;
+    objectlink_t *list = NULL, *list_start = NULL;
+
+    do
+    {
+        if ((tmp = strchr(masks, ';')))
+        {
+            *tmp = 0;
+        }
+
+        if (!(name = shstr_find(masks)))
+        {
+            LOG(llevInfo, "BUG: load_mask_list(): Object mask >%s< not found\n", masks);
+        }
+        else
+        {
+            if (name != shstr_cons.none)
+            {
+                art = find_artifact(name);
+                if (!art)
+                {
+                    LOG(llevInfo, "BUG: load_mask_list(): Object mask >%s< not found\n", masks);
+                }
+                else
+                {
+                    if (list)
+                    {
+                        list->next = objectlink_get(OBJLNK_FLAG_MASK);
+                        list->next->prev = list;
+                        list = list->next;
+                    }
+                    else
+                    {
+                        list_start = list = objectlink_get(OBJLNK_FLAG_MASK);
+                        list->flags |= OBJLNK_FLAG_REF;
+                        list->ref_count++;
+                    }
+
+                    list->objlink.art = art;
+                }
+            }
+        }
+
+        if (tmp)
+        {
+            masks = tmp + 1;
+        }
+    } while (tmp);
+
+    return list_start;
 }
 
 /*** end of artifact.c ***/
