@@ -1369,6 +1369,7 @@ treasureone weapon_pierce_1h
   more
   arch pierce_priest
     chance 10
+    difficulty 80
     material_quality 37
     material_range 48	
 end
@@ -1502,6 +1503,7 @@ treasureone weapon_start
   more
   arch impact_priest
     chance 10
+    difficulty 80
     material_quality 37
     material_range 48	
   more
@@ -1585,6 +1587,7 @@ treasureone weapon_start
   more
   arch slash_priest
     chance 10
+    difficulty 80
     material_quality 37
     material_range 48	
   more
@@ -1635,6 +1638,7 @@ treasureone weapon_start
   more
   arch cleave_priest
     chance 10
+    difficulty 80
     material_quality 37
     material_range 48	
 end
