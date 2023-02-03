@@ -1674,9 +1674,11 @@ void cs_cmd_addme(char *buf, int len, NewSocket *ns)
  */
 void cs_cmd_newchar(char *buf, int len, NewSocket *ns)
 {
-    int     gender, race, skill_nr, ret = ADDME_MSG_OK;
-    shstr_t  *pass;
-    char    filename[MEDIUM_BUF];
+    int      gender, race, skill_nr, ret = ADDME_MSG_OK;
+    shstr_t *pass;
+    char     filename[MEDIUM_BUF];
+    char     i;
+    char     newchar_index = ACCOUNT_MAX_PLAYER - 1;
 
     /* if the cmd isn't perfect, kill the socket. */
     if (ns->pl_account.nrof_chars == ACCOUNT_MAX_PLAYER ||
@@ -1829,11 +1831,20 @@ void cs_cmd_newchar(char *buf, int len, NewSocket *ns)
 
     if(ret == ADDME_MSG_OK)
     {
+        for (i = 0; i < ns->pl_account.nrof_chars; i++)
+        {
+            if (ns->pl_account.level[i] == 0)
+            {
+                newchar_index = i;
+                break;
+            }
+        }
+
         /* character is valid, created and saved - now update our account data */
-        ns->pl_account.level[ns->pl_account.nrof_chars] = 1; /* we always start with level 1 */
-        ns->pl_account.race[ns->pl_account.nrof_chars] = race;
-        ns->pl_account.gender[ns->pl_account.nrof_chars] = gender;
-        strcpy(ns->pl_account.charname[ns->pl_account.nrof_chars], buf);
+        ns->pl_account.level[newchar_index] = 1; /* we always start with level 1 */
+        ns->pl_account.race[newchar_index] = race;
+        ns->pl_account.gender[newchar_index] = gender;
+        strcpy(ns->pl_account.charname[newchar_index], buf);
         ns->pl_account.nrof_chars += 1;
 
         /* to ensure valid accounts we save it now */
