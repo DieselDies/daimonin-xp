@@ -2842,7 +2842,14 @@ static void SaveObjects(map_t *m, FILE *fp)
                             }
                             else
                             {
-                                make_mob_homeless(head->enemy);
+                                /* Some spawn points may be susceptible to duplicating mobs if
+                                 * the map is swapped while the mob is outside of its spawn 
+                                 * map. This may happen with waypoints, or possibly for boss
+                                 * monsters which are fought on a large, multi-map arena. */
+                                if (!QUERY_FLAG(head, FLAG_IS_MAGICAL))
+                                {
+                                    make_mob_homeless(head->enemy);
+                                }
                             }
                         }
                     }
