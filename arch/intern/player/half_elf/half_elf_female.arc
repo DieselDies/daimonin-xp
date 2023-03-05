@@ -11,7 +11,7 @@ direction 5
 terrain_flag 1
 container 100000
 weapon_speed 3.5
-speed 0.95
+speed 0.15
 face half_elf_female.151
 animation half_elf_female
 is_animated 1

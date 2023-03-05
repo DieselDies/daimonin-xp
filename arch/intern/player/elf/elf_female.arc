@@ -11,7 +11,7 @@ identified 1
 is_neutral 1
 container 105000
 weapon_speed 3.5
-speed 0.95
+speed 0.15
 terrain_flag 1
 animation elf_female
 is_animated 1

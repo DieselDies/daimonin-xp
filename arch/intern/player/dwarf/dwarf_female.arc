@@ -11,7 +11,7 @@ direction 5
 terrain_flag 1
 weapon_speed 3.5
 container 110000
-speed 0.95
+speed 0.15
 face dwarf_female.151
 animation dwarf_female
 is_animated 1
