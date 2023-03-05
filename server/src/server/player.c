@@ -363,6 +363,11 @@ int move_player(object_t * const op, int dir, const int flag)
         QUERY_FLAG(op,FLAG_PARALYZED) || QUERY_FLAG(op,FLAG_ROOTED))
         return -1;
 
+    if (op->speed_left <= 0)
+    {
+        return -1;
+    }
+
     if ((dir = absdir(dir)))
         op->facing = dir;
     if (QUERY_FLAG(op, FLAG_CONFUSED) && dir)
@@ -391,6 +396,8 @@ int move_player(object_t * const op, int dir, const int flag)
 
         animate_object(op, 0);
     }
+
+    op->speed_left -= 0.1f;
 
     return dir;
 }

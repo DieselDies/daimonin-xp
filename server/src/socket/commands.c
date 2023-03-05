@@ -364,8 +364,7 @@ void process_command_queue(NewSocket *ns, player_t *pl)
     if (ns->status != Ns_Playing ||
         !pl ||
         !(pl->state & ST_PLAYING) ||
-        !pl->ob ||
-        pl->ob->speed_left < 0.0)
+        !pl->ob)
     {
         return;
     }
@@ -405,8 +404,7 @@ void process_command_queue(NewSocket *ns, player_t *pl)
                 ns->status != Ns_Playing ||
                 !pl ||
                 !(pl->state & ST_PLAYING) ||
-                !pl->ob ||
-                pl->ob->speed_left < 0.0)
+                !pl->ob)
             {
                 return;
             }

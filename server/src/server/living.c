@@ -792,6 +792,7 @@ static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
 static inline void set_speed_encumbrance(object_t *op, player_t *pl)
 {
     int tmp_speed_enc = pl->speed_enc;
+    float speed_factor = 0.0f;
 
     /* calculate the increase/decrease multiplier */
     pl->speed_enc = 1000 - (pl->speed_enc_base + pl->speed_reduce_from_disease);
@@ -799,8 +800,6 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
     /* now... if we carry more as weight_linit-encumbrance limit (aka around 65%) then we have a speed decrease */
     if(op->carrying > (sint32) (pl->weight_limit - pl->speed_enc_limit))
     {
-        float speed_factor;
-
         /* the * 1.15f is the trick. We add 15% because we don't want 0% speed (rooted) */
         speed_factor = (float)(op->carrying - (sint32) (pl->weight_limit - pl->speed_enc_limit))
             / ((float)pl->speed_enc_limit * 1.15f);
@@ -828,17 +827,21 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
 
     /* now we have ->speed filled with our base speed and speed_enc with % of speed we are allowed */
     op->speed = op->arch->clone.speed * (((float)pl->speed_enc) / 1000.0f);
-
-    /*LOG(llevDebug, "SPEED - FIX_PLAYER(%s): enc=%d%% speed = %f\n", STRING_OBJ_NAME(op), pl->speed_enc, op->speed);*/
+    op->speed += pl->speed_bonus * 0.0875f * pl->speed_enc / 1000.0f;
 
     /* lets have a fair min. speed.
     * When we have added smooth scrolling, the whole
     * handling will change so or so. MT-06.2005
     */
-    if (op->speed < 0.15f)
-        op->speed = 0.15f; /* ouch */
-    else if (op->speed > 1.0f)
-        op->speed = 1.0f;
+    if (op->speed < 0.05f)
+        op->speed = 0.05f; /* ouch */
+    else if (op->speed > 1.5f)
+        op->speed = 1.5f;
+    
+    if (op->speed > op->arch->clone.speed)
+    {
+        pl->speed_enc += (int)((1.0f - speed_factor) * op->speed / op->arch->clone.speed * 100);
+    }
     update_ob_speed(op);
 }
 
@@ -1003,6 +1006,7 @@ void fix_player(object_t *op)
 
     pl->speed_enc_base = pl->speed_reduce_from_disease = 0;
     pl->speed_enc = pl->dist_dps = pl->dist_wc = -1;
+    pl->speed_bonus = 0;
     pl->dist_action_time = 0;
     op->stats.Str = pl->orig_stats.Str;
     op->stats.Dex = pl->orig_stats.Dex;
@@ -1489,6 +1493,8 @@ void fix_player(object_t *op)
                       pl->dam_bonus += (tmp->stats.dam + tmp->magic);
                   if (tmp->stats.ac)
                       ac += (tmp->stats.ac + tmp->magic);
+                  if (tmp->stats.exp)
+                      pl->speed_bonus += tmp->stats.exp;
                   break;
 
                   /* more exotic stuff! */

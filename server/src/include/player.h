@@ -203,7 +203,7 @@ struct player_t
     int                 dist_last_action_time;
 
     int                    carrying_last;            /* determinate we have to rebuild speed */
-
+    uint8               speed_bonus;
     int                 dam_bonus;                /* damage bonus from equipment (additional to the weapons) */
     int                    wc_bonus;
     int                 dps;                    /* damge per second value from fix_player() for client and info */

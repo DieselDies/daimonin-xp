@@ -355,7 +355,7 @@ static void process_map_events(map_t *map)
             /* PLAYER swings - monster swing will be done implicit in process_object() */
         }
 
-        if (op->speed_left > 0)
+        if (op->type != PLAYER && op->speed_left > 0)
         {
             --op->speed_left;
             process_object(op);
