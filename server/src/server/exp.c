@@ -606,6 +606,13 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
             buf, pl->ob, skill, skillgroup, NULL, 0, 0);
     }
 
+    if (slev)
+    {
+        pl->ob->stats.hp = pl->ob->stats.maxhp + pl->levhp[pl->ob->level + dlev];
+        pl->ob->stats.sp = pl->ob->stats.maxsp + pl->levsp[pl->ob->level + dlev];
+        pl->ob->stats.grace = pl->ob->stats.maxgrace + pl->levgrace[pl->ob->level + dlev];
+    }
+
     /* TODO: Old code. Remove soon. */
     /* reset the player skillgroup to NULL */
     /* I let this in but because we use single skill exp and skill nr now,
