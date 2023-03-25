@@ -51,7 +51,7 @@ static void ActiveProcessUsedUp(object_t *what)
          * we delete the bounty marker (->slaying) and reseting the counter.
          * Now other people can access the corpse for stuff which are leaved
          * here perhaps. */
-        if (what->slaying)
+        if (what->slaying && what->subtype == SUBTYPE_CONTAINER_CORPSE_player)
         {
             SHSTR_FREE(what->slaying);
             what->stats.food = what->arch->clone.stats.food;

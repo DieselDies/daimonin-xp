@@ -765,6 +765,8 @@ void set_action_time(object_t *op, float t)
      * to do this, we make it negative if the last value sent was positive, and the client uses ABS on it */
     if (CONTR(op)->last_action_timer > 0)
         CONTR(op)->action_timer *= -1;
+
+    CONTR(op)->last_skill_tick = ROUND_TAG;
 }
 
 /* player only: we check the action time for a skill.

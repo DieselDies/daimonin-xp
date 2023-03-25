@@ -276,9 +276,15 @@ spell spells[NROFREALSPELLS]          =
     30,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
+    PATH_ABJURATION, "meffect_purple",SPELL_ACTIVE
+    },
+    { "summon skeleton fighter",    SPELL_TYPE_PRIEST, 30,
+    5, 30, 0, 10,3, 1.0,
+    0,       10,     0,      2,
+    0, 0, 0, 0, SOUND_MAGIC_STAT,
+    SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
     PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
     },
-
 };
 
 const char   *spellpathnames[NRSPELLPATHS]    =
@@ -869,10 +875,14 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         success = fire_bolt(op,caster,dir,type,!ability);
         break;
 
+        case SP_SUMMON_SKELETON_WARRIOR:
+            success = cast_summon_skeleton_warrior(op, casting_level(caster, type), type);
+            break;
+
         case SP_HALLOWED_GROUND:
-        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = cast_hallowed_ground(op, casting_level(caster, type), type);
-        break;
+            play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+            success = cast_hallowed_ground(op, casting_level(caster, type), type);
+            break;
 
         default:
         LOG(llevBug, "BUG: cast_spell() has invalid spell nr. %d\n", type);
@@ -1461,8 +1471,8 @@ void move_bolt(object_t *op)
         w = MSP_IS_RESTRICTED(msp);
         r = reflwall(msp, op);
 
-        if (w ||
-            r)
+        if (MSP_IS_RESTRICTED(msp) ||
+            msp_check_reflect(msp, FLAG_REFL_CASTABLE))
         {
             /* We're about to bounce */
             if (!QUERY_FLAG(op, FLAG_REFLECTING))

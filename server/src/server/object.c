@@ -2046,7 +2046,6 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                     }
                     else
                     {
-                        corpse->stats.maxhp = pl->group_id;
                         corpse->subtype = SUBTYPE_CONTAINER_CORPSE_group;
                     }
                 }
@@ -2114,6 +2113,23 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                         this->x = victim->x;
                         this->y = victim->y;
                         insert_ob_in_map(this, victim->map, NULL, 0);
+                    }
+                }
+            }
+
+            if (pl && pl->group_leader && corpse)
+            {
+                object_t *corpse_copy;
+                player_t *party;
+                for (party = CONTR(pl->group_leader); party; party = party->group_next ? CONTR(party->group_next) : NULL)
+                {
+                    if (party != pl && ROUND_TAG - party->last_skill_tick < 7 * pticks_second)
+                    {
+                        corpse_copy = clone_object(corpse, corpse->type, 0);
+                        corpse_copy->x = corpse->x;
+                        corpse_copy->y = corpse->y;
+                        SHSTR_FREE_AND_ADD_REF(corpse_copy->slaying, party->ob->name);
+                        insert_ob_in_map(corpse_copy, corpse->map, NULL, 0);
                     }
                 }
             }
@@ -3686,38 +3702,20 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
 
     if (what->type == CONTAINER)
     {
-        if (what->subtype >= SUBTYPE_CONTAINER_NORMAL_group)
+        if (what->subtype == SUBTYPE_CONTAINER_CORPSE_player ||
+            what->subtype == SUBTYPE_CONTAINER_CORPSE_group)
         {
-            if (what->subtype == SUBTYPE_CONTAINER_CORPSE_group)
+            if (what->slaying)
             {
-                if (!who ||
-                    CONTR(who)->group_id <= 0)
-                {
-                    sprintf(strchr(cp, '\0'), " (bounty of some group)");
-                }
-                else if (CONTR(who)->group_id == what->stats.maxhp)
-                {
-                    sprintf(strchr(cp, '\0'), " (bounty of your group%s)",
-                        (QUERY_FLAG(what, FLAG_BEEN_APPLIED)) ? ", SEARCHED" : "");
-                }
+                sprintf(strchr(cp, '\0'), " (bounty of %s%s)",
+                    what->slaying,
+                    ((who &&
+                        who->name == what->slaying) &&
+                        QUERY_FLAG(what, FLAG_BEEN_APPLIED)) ? ", SEARCHED" : "");
             }
-        }
-        else if (what->subtype >= SUBTYPE_CONTAINER_NORMAL_player)
-        {
-            if (what->subtype == SUBTYPE_CONTAINER_CORPSE_player)
+            else if (QUERY_FLAG(what, FLAG_BEEN_APPLIED))
             {
-                if (what->slaying)
-                {
-                    sprintf(strchr(cp, '\0'), " (bounty of %s%s)",
-                        what->slaying,
-                        ((who &&
-                          who->name == what->slaying) &&
-                          QUERY_FLAG(what, FLAG_BEEN_APPLIED)) ? ", SEARCHED" : "");
-                }
-                else if (QUERY_FLAG(what, FLAG_BEEN_APPLIED))
-                {
-                    sprintf(strchr(cp, '\0'), " (SEARCHED)");
-                }
+                sprintf(strchr(cp, '\0'), " (SEARCHED)");
             }
         }
     }

@@ -256,6 +256,19 @@ static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
             continue;
         }
 
+        // Corpses in parties are now duplicated. This will prevent players
+        // from seeing other party members' corpses. Note that the corpse 
+        // opening code is our guarantee that players won't steal teammates' 
+        // loot, this is purely a convenience to make looting easier.
+        if (this->type == CONTAINER &&
+            this->subtype == SUBTYPE_CONTAINER_CORPSE_group &&
+            pl->ob &&
+            this->slaying != pl->ob->name &&
+            !(pl->gmaster_mode & GMASTER_MODE_SA))
+        {
+            continue;
+        }
+
         if (this->env ||
                  ++start >= ns->look_position) // skip already sent items
         {

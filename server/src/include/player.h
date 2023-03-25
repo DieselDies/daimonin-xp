@@ -341,6 +341,7 @@ struct player_t
 
     uint32              last_save_tick;
     uint32              last_death_tick;
+    uint32              last_skill_tick;
 
 #ifdef USE_CHANNELS
     struct player_channel  *channels;      /*channels player is 'on' */
