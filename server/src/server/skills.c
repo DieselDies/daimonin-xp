@@ -179,6 +179,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     int       hits = 0;
     float     ticks = 0.0f;
     int       i;
+    uint8     weapon_type = 0; // used to store weapon type in case the weapon is destroyed
     object_t *targets[3] = { NULL, tmp, NULL };
 
     if (op->type == PLAYER)
@@ -207,6 +208,11 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
              && (!op->chosen_skill || op->chosen_skill->stats.sp != CONTR(op)->set_skill_weapon))
         {
             change_skill(op, CONTR(op)->set_skill_weapon);
+        }
+
+        if (CONTR(op)->selected_weapon)
+        {
+            weapon_type = CONTR(op)->selected_weapon->subtype;
         }
 
         // Face the target.
@@ -296,7 +302,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
 
         if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
             op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
-            CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
+            weapon_type >= WEAP_POLE_IMPACT)
         {
             ticks += 3 * hits * WEAPON_SWING_TIME;
         }
