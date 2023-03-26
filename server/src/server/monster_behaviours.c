@@ -201,6 +201,40 @@ int estimate_combat_strength(object_t *op, object_t *other)
     return MAX(0, cs);
 }
 
+// NOTE: This has no preference in the case of 2 mobs being equal friendship
+object_t *get_mob_best_friend(object_t *mob, struct mob_known_obj *known)
+{
+    object_t *best = NULL;
+    tag_t best_count = 0;
+    int best_friendship = 0;
+    struct mob_known_obj *this;
+
+    if (MOB_DATA(mob) == NULL)
+    {
+        return NULL;
+    }
+
+    for (this = MOB_DATA(mob)->known_mobs; this; this = this->next)
+    {
+        if (this->friendship > best_friendship)
+        {
+            best = this->obj;
+            known = this;
+            best_count = this->obj_count;
+            best_friendship = this->friendship;
+        }
+    }
+
+    if (OBJECT_VALID(best, best_count))
+    {
+        return best;
+    }
+    else
+    {
+        return NULL;
+    }
+}
+
 /** Give the relative perceived combat strength between
  * op and other in percent.
  * @return around 100 - matching combat strength,
@@ -1402,6 +1436,39 @@ void ai_move_towards_enemy(object_t *op, struct mob_behaviour_param *params, mov
     response->type = MOVE_RESPONSE_OBJECT;
     response->data.target.obj = op->enemy;
     response->data.target.obj_count = op->enemy_count;
+}
+
+void ai_move_towards_best_friend(object_t *op, struct mob_behaviour_param *params, move_response *response)
+{
+    rv_t *rv;
+    struct mob_known_obj *best_knowledge = NULL;
+    object_t *best = get_mob_best_friend(op, best_knowledge);
+    long ignore_sight = params[AIPARAM_MOVE_TOWARDS_BEST_FRIEND_IGNORE_LOS].intvalue;
+
+    if (!best || (!ignore_sight && !mob_can_see_obj(op, best, best_knowledge)))
+    {
+        return;
+    }
+
+    rv = get_known_obj_rv(op, best_knowledge, MAX_KNOWN_OBJ_RV_AGE);
+    if (rv == NULL)
+    {
+        return;
+    }
+
+    op->anim_enemy_dir = rv->direction;
+
+    if (rv->distance <= 1)
+    {
+        /* Stay where we are */
+        response->type = MOVE_RESPONSE_DIR;
+        response->data.direction = 0;
+        return;
+    }
+
+    response->type = MOVE_RESPONSE_OBJECT;
+    response->data.target.obj = best;
+    response->data.target.obj_count = best->count;
 }
 
 void ai_keep_distance_to_enemy(object_t *op, struct mob_behaviour_param *params, move_response *response)

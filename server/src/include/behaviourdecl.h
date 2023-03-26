@@ -191,6 +191,12 @@ BehaviourClass(MOVES,
     /** Move towards the current enemy if any */
     Behaviour(MOVE_TOWARDS_ENEMY, ai_move_towards_enemy, NIL)
 
+    /** Move towards the mob's highest-friendship object */
+    Behaviour(MOVE_TOWARDS_BEST_FRIEND, ai_move_towards_best_friend, 
+        /** Whether the mob must be able to see its best friend (0 = no, 1 = yes) */
+        Parameter(MOVE_TOWARDS_BEST_FRIEND, IGNORE_LOS, INTEGER, OPTIONAL, 1)
+    )
+
     /** Move towards the current enemy's last known position if the current position is unknown. */
     Behaviour(MOVE_TOWARDS_ENEMY_LAST_KNOWN_POS, ai_move_towards_enemy_last_known_pos, NIL)
 
