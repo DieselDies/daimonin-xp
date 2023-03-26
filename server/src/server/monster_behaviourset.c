@@ -492,6 +492,7 @@ static int parse_behaviour_parameters(object_t *op, const char *start, const cha
 {
     char                        namebuf[256], valuebuf[256], *ptr;
     struct mob_behaviour_param *param;
+    struct mob_behaviour_param *last;
     struct behaviourparam_decl *paramdecl;
     unsigned int                i;
 
@@ -548,8 +549,10 @@ static int parse_behaviour_parameters(object_t *op, const char *start, const cha
         {
             if (paramdecl->attribs & AI_MULTI_PARAM)
             {
-                param->next = get_poolchunk(pool_mob_behaviourparam);
-                param = param->next;
+                for (last = param; last && last->next; last = last->next){}
+
+                last->next = get_poolchunk(pool_mob_behaviourparam);
+                param = last->next;
                 param->next = NULL;
                 param->stringvalue = NULL;
                 param->intvalue = 0;
