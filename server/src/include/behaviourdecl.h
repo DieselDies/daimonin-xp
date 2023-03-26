@@ -103,8 +103,6 @@ BehaviourClass(PROCESSES,
         Parameter(ATTRACTION, CURSED, INTEGER, OPTIONAL, 0)
         /** Attraction towards cursed objects of a specific type */
         Parameter(ATTRACTION, CURSEDTYPE, TYPEINT, MULTI | OPTIONAL, "X:0")
-        /** Attraction towards objects with a glow_radius */
-        Parameter(ATTRACTION, GLOWRADIUS, TYPEINT, MULTI | OPTIONAL, "X:0")
         /** Attraction towards any player */
         Parameter(ATTRACTION, PLAYER, INTEGER, OPTIONAL, 0)
     )
@@ -223,6 +221,15 @@ BehaviourClass(MOVES,
     Behaviour(RUN_AWAY_FROM_ENEMY, ai_run_away_from_enemy,
         /** Become scared if current_hp < HP_THRESHOLD % of max_hp */
         Parameter(RUN_AWAY_FROM_ENEMY, HP_THRESHOLD, INTEGER, OPTIONAL, 10)
+    )
+
+    /** Restricts movement from tiles which have more light or darkness
+     * than LIGHT_THRESHOLD or DARK_THRESHOLD */
+    Behaviour(AVOID_LUMINANCE, ai_avoid_luminance,
+        /** Minimum light level for the mob to run away */
+        Parameter(AVOID_LUMINANCE, LIGHT_THRESHOLD, INTEGER, OPTIONAL, 3)
+        /** Minimum dark level for the mob to run away */
+        Parameter(AVOID_LUMINANCE, DARK_THRESHOLD, INTEGER, OPTIONAL, 3)
     )
     
     /** Runs away from the most repulsive object if scared. */

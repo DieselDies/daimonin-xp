@@ -387,19 +387,6 @@ int get_npc_object_attraction(object_t *op, object_t *other)
         }
     }
 
-    /* Glowing items attitude */
-    if (attractions[AIPARAM_ATTRACTION_GLOWRADIUS].flags & AI_PARAM_PRESENT)
-    {
-        for (tmp = &attractions[AIPARAM_ATTRACTION_GLOWRADIUS]; tmp != NULL;
-            tmp = tmp->next)
-        {
-            if (other->glow_radius == atoi(tmp->stringvalue))
-            {
-                attraction += tmp->intvalue;
-            }
-        }
-    }
-
     /* Player attitude */
     if(attractions[AIPARAM_ATTRACTION_PLAYER].flags & AI_PARAM_PRESENT)
         if(other->type == PLAYER)
@@ -1816,6 +1803,50 @@ void ai_run_away_from_repulsive_object(object_t *op, struct mob_behaviour_param 
         if (!rv || (int)rv->distance > AIPARAM_INT(AIPARAM_RUN_AWAY_FROM_REPULSIVE_OBJECT_DISTANCE_THRESHOLD))
             if (!(RANDOM() % 4))
                 CLEAR_FLAG(op, FLAG_SCARED);
+    }
+}
+
+/*
+ * Restrict movement to only tiles more luminous than DARK_THRESHOLD
+ * but less luminous than LIGHT_THRESHOLD (both optional)
+ */
+void ai_avoid_luminance(object_t *op, struct mob_behaviour_param *params, move_response *response)
+{
+    int dark_threshold = -1000;
+    int light_threshold = 1000;
+    msp_t *msp = MSP_KNOWN(op);
+    msp_t *msp2;
+    sint16 x, y;
+    char i;
+
+    if (AIPARAM_PRESENT(AIPARAM_AVOID_LUMINANCE_DARK_THRESHOLD))
+    {
+        dark_threshold = AIPARAM_INT(AIPARAM_AVOID_LUMINANCE_DARK_THRESHOLD);
+    }
+
+    if (AIPARAM_PRESENT(AIPARAM_AVOID_LUMINANCE_LIGHT_THRESHOLD))
+    {
+        light_threshold = AIPARAM_INT(AIPARAM_AVOID_LUMINANCE_LIGHT_THRESHOLD);
+    }
+
+    for (i = 0; i < OVERLAY_3X3; i++)
+    {
+        x = msp->x + OVERLAY_X(i);
+        y = msp->y + OVERLAY_Y(i);
+        msp2 = MSP_GET2(msp->map, x, y);
+        int b = MSP_GET_REAL_BRIGHTNESS(msp2);
+
+        if (MSP_GET_REAL_BRIGHTNESS(msp2) >= light_threshold &&
+            MSP_GET_REAL_BRIGHTNESS(msp2) > MSP_GET_REAL_BRIGHTNESS(msp))
+        {
+            response->forbidden |= (1 << i);
+        }
+
+        if (MSP_GET_REAL_BRIGHTNESS(msp2) <= dark_threshold &&
+            MSP_GET_REAL_BRIGHTNESS(msp2) < MSP_GET_REAL_BRIGHTNESS(msp))
+        {
+            response->forbidden |= (1 << i);
+        }
     }
 }
 
