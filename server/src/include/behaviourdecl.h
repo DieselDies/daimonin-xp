@@ -103,6 +103,8 @@ BehaviourClass(PROCESSES,
         Parameter(ATTRACTION, CURSED, INTEGER, OPTIONAL, 0)
         /** Attraction towards cursed objects of a specific type */
         Parameter(ATTRACTION, CURSEDTYPE, TYPEINT, MULTI | OPTIONAL, "X:0")
+        /** Attraction towards objects with a glow_radius */
+        Parameter(ATTRACTION, GLOWRADIUS, TYPEINT, MULTI | OPTIONAL, "X:0")
         /** Attraction towards any player */
         Parameter(ATTRACTION, PLAYER, INTEGER, OPTIONAL, 0)
     )

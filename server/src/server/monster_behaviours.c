@@ -353,6 +353,19 @@ int get_npc_object_attraction(object_t *op, object_t *other)
         }
     }
 
+    /* Glowing items attitude */
+    if (attractions[AIPARAM_ATTRACTION_GLOWRADIUS].flags & AI_PARAM_PRESENT)
+    {
+        for (tmp = &attractions[AIPARAM_ATTRACTION_GLOWRADIUS]; tmp != NULL;
+            tmp = tmp->next)
+        {
+            if (other->glow_radius == atoi(tmp->stringvalue))
+            {
+                attraction += tmp->intvalue;
+            }
+        }
+    }
+
     /* Player attitude */
     if(attractions[AIPARAM_ATTRACTION_PLAYER].flags & AI_PARAM_PRESENT)
         if(other->type == PLAYER)
