@@ -395,6 +395,7 @@ int command_party_deny(object_t *pl, char *params)
     /* ndi(NDI_UNIQUE, 0,pl, "You denied the invite."); */
     activator->group_id = 0;
     SHSTR_FREE(activator->group_invite_name);
+    activator->group_leader = NULL;
 
     return 0;
 }
