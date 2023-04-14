@@ -60,7 +60,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
 {
     sint32 ok = 0;
 
-    if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
+    if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE) || QUERY_FLAG(what, FLAG_IDENTIFIED))
     {
         return NULL;
     }
