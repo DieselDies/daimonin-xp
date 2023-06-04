@@ -4,6 +4,9 @@ local lib_path = "./packages"
 local extension = jit.os == "Windows" and "dll" or jit.os == "Linux" and "so" or jit.os == "OSX" and "dylib"
 package.cpath = string.format("%s;%s/?.%s", package.cpath, lib_path, extension)
 
+-- TODO: A different version of the cimgui libs are used for my
+-- Asahi Linux arm64 setup, so eventually the cimgui lib should be selected
+-- based on architecture and OS.
 local imgui = require "cimgui" -- cimgui is the folder containing the Lua module (the "src" folder in the github repository)
 
 Widgets = {}

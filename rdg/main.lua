@@ -66,9 +66,12 @@ end
 
 assert(project, "Project folder must be defined!")
 
+require("arch_parser")
 require("tools.table_getrandom")
 require("54compat")
 require("dungeon")
+
+Archetypes = parse_archetypes("../arch/archetypes")
 
 function YieldIfVisual()
     if love ~= nil then
@@ -134,10 +137,35 @@ function CreateDungeon(seed, template, difficulty)
     return dungeon
 end
 
+function dump(o)
+    local ffi = require("ffi")
+    if type(o) == 'table' then
+       local s = '{ '
+       for k,v in pairs(o) do
+          if type(k) ~= 'number' then k = '"'..k..'"' end
+          if type(v) == "cdata" then
+            if string.find(tostring(v), "<char %[%d*%]>") ~= nil then
+                s = s .. '[' .. k .. '] = "' .. ffi.string(v) .. '",'
+            else
+                s = s .. '[' .. k .. '] = ' .. v[0] .. ','
+            end
+          else
+            s = s .. '['..k..'] = ' .. dump(v) .. ','
+          end
+
+       end
+       return s .. '} '
+    else
+       return tostring(o)
+    end
+ end
+
 local function wait_for_dungeon()
     local d = nil
     local last_attempt = 0
     local now
+
+    print(dump(Widgets["quickbar"].template))
 
     while not d do
         now = os.time()
@@ -154,7 +182,7 @@ local function wait_for_dungeon()
         end
     end
 
-    Widgets["main console"]:Message("Success.")    
+    Widgets["main console"]:Message("Success.")
 
     love.setDungeon(d)
 end
@@ -164,12 +192,14 @@ if love ~= nil then
     require("loveengine")
     require("visual.ui.console")
     require("visual.ui.quickbar")
+    require("visual.ui.mob_creator")
 
     AsyncTasks = {}
 
     local console = Console("Debugging", 0, -1, nil, 200)
     Widgets["main console"] = console
     Widgets["quickbar"] = Quickbar(1000, 20)
+    Widgets["mob creator"] = MobCreator(1000, 20)
 
     Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
 

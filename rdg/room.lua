@@ -116,7 +116,7 @@ function Room:Separate(others, x_magnitude, y_magnitude)
     local y_force = 0
 
     for _, room in ipairs(others) do
-        if room ~= this then
+        if room ~= self then
             local dist = self:GetCenter():dist(room:GetCenter())
 
             -- concentric rooms will give infinity otherwise
@@ -192,8 +192,6 @@ function Room:OpenCorridors()
         local index2 = nil
 
         for index, pt in pairs(self.edge) do
-            local pt_tmp = delaunay.Point(pt.x + self.pos.x, pt.y + self.pos.y)
-
             if conn1 == delaunay.Point(pt.x + self.pos.x, pt.y + self.pos.y) then
                 index1 = index
             end
@@ -242,8 +240,6 @@ function Room:OpenCorridors()
 end
 
 function Room:GetConnectionPoints(other, width)
-    local other_pt = {}
-
     if self.prefab then
         if not self.connector then
             print("Prefab room without connector.")
@@ -330,8 +326,8 @@ function Room:CheckCompatibleNeighbors(roomid, adj_list, offset, roomlist)
 
     local matches = 0
 
-    for cid, node in pairs(self.connector.nodes) do
-        for adj_id, adj in pairs(adj_list:enumerate()) do
+    for _, node in pairs(self.connector.nodes) do
+        for _, adj in pairs(adj_list:enumerate()) do
             local other = nil
             if adj:from() == roomid then
                 other = adj:to()

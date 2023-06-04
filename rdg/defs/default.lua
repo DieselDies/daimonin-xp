@@ -142,78 +142,166 @@ return
     {
         order = 
         {
+            "entries",
             "template",
         },
         type = "set",
+        entries = {},
         template = 
         {
-            type = "string",
-            tooltip = "temp"
-            --type = "set",
-        }
+            order = 
+            {
+                "name",
+                "shape",
+                "floors",
+                "walls",
+                "prefabs",
+                "monsters",
+            },
+            name =
+            {
+                type = "string",
+                tooltip = "Name of this tileset (only used for organization purposes)"
+            },
+            shape = 
+            {
+                type = "selection",
+                default = "rectangle",
+                tooltip = "The shape for the walls of rooms in this tileset.",
+                options = 
+                {
+                    "rectangle",
+                    "circle",
+                    "ellipse",
+                },
+                extras =
+                {
+                    rectangle = 
+                    {
+                        order = {},
+                    },
+                    circle = 
+                    {
+                        order =
+                        {
+                            "radius_factor",
+                            "samples",
+                            "noise_weight",
+                        },
+                        radius_factor =
+                        {
+                            type = "float",
+                            tooltip = "Size of the room's walls relative to the size of the rectangle containing the room",
+                            default = 0.9,
+                            min = 0,
+                            max = 1
+                        },
+                        samples =
+                        {
+                            type = "int range",
+                            tooltip = "Number of points to connect around the room to form walls",
+                            default = 9,
+                            min = 3,
+                            max = 20
+                        },
+                        noise_weight =
+                        {
+                            type = "int range",
+                            tooltip = "Irregularity of the room's walls",
+                            default = 6,
+                            min = 3,
+                            max = 20
+                        },
+                    },
+                    ellipse =
+                    {
+                        order =
+                        {
+                            "radius_factor",
+                            "samples",
+                            "noise_weight",
+                            "focus_weight",
+                        },
+                        radius_factor =
+                        {
+                            type = "float",
+                            tooltip = "Size of the room's walls relative to the size of the rectangle containing the room",
+                            default = 0.9,
+                            min = 0,
+                            max = 1
+                        },
+                        samples =
+                        {
+                            type = "int range",
+                            tooltip = "Number of points to connect around the room to form walls",
+                            default = 9,
+                            min = 3,
+                            max = 20
+                        },
+                        noise_weight =
+                        {
+                            type = "int range",
+                            tooltip = "Irregularity of the room's walls",
+                            default = 6,
+                            min = 3,
+                            max = 20
+                        },
+                        focus_weight =
+                        {
+                            type = "float",
+                            tooltip = "Elongation of the ellipse",
+                            default = 0.7,
+                            min = 0,
+                            max = 1
+                        },
+                    },
+                },
+            },
+            floors =
+            {
+                type = "distribution",
+                tooltip = "Type the arch of the desired floor tile in the box, then click \"Add\".\n" ..
+                    "Adjust the sliders to set the desired density of each floor tile.",
+                default = 0.0,
+                min = 0,
+                max = 1
+            },
+            floordecor =
+            {
+                type = "distribution",
+                tooltip = "Type the arch of the desired floor decoration in the box, then click \"Add\".\n" ..
+                    "Adjust the sliders to set the desired density of each floor decoration.",
+                default = 0.0,
+                min = 0,
+                max = 1
+            },
+            walls =
+            {
+                type = "distribution",
+                tooltip = "Type the arch of the desired wall in the box, then click \"Add\".\n" ..
+                    "Adjust the sliders to set the desired density of each wall.",
+                default = 0.0,
+                min = 0,
+                max = 1
+            },
+            prefabs =
+            {
+                type = "distribution",
+                tooltip = "Type the file name of the desired prefab room in the box, then click \"Add\".\n" ..
+                    "Adjust the sliders to set the desired probability of each room being generated.",
+                default = 0.0,
+                min = 0,
+                max = 1
+            },
+            monsters =
+            {
+                type = "monster distribution",
+                tooltip = "TODO when this is implemented",
+                objtype = 80,
+                default = 0.0,
+                min = 0,
+                max = 1,
+            }
+        },
     },
-
-    -- tilesets.
-    -- {
-    --     {
-    --         template = 
-    --         {
-    --             shape = "rectangle",
-    --             edge_data = {},
-    --         },
-    --         prefabs =
-    --         {
-    --             -- ["caverns_v"] = 1,
-    --         },
-    --         floors = 
-    --         {
-    --             ["floor_fs_grey1b"] = 1,
-    --         },
-    --         walls =
-    --         {
-    --             ["fwall_fstone2"] = 1,
-    --         },
-    --         monsters = 
-    --         {
-    --             [{
-    --                 arch = "salamand",
-    --             }] = 0.3,
-    --             [{
-    --                 arch = "lavagolem",
-    --             }] = 0.3,
-    --             [{
-    --                 arch = "raas",
-    --             }] = 0.2,
-    --             [{
-    --                 arch = "wyvern",
-    --                 maxhp = {80, 90},
-    --                 exp = 60,
-    --                 randomitems =
-    --                 {
-    --                     "spells_fire;loot;wealth_rich&D20;wealth_special&D10;loot_base&D35;loot_magic&d14;loot_melee&d12",
-    --                 },
-    --             }] = 0.1,
-    --             [{
-    --                 arch = "dragon_red",
-    --                 exp = 60,
-    --                 randomitems = "spells_fire;loot;wealth_rich&D50;loot_base&D34;loot_magic&d17;loot_melee&d12",
-    --                 maxhp = 100,
-    --             }] = 0.1,
-    --         },
-    --         bosses =
-    --         {
-    --             [{
-    --                 arch = "dragon_skeletal",
-    --                 exp = 80,
-    --                 reg_f = 1,
-    --                 randomitems = "spells_fire;loot;wealth_rich&D50;loot_base&D34;loot_magic&d17;loot_melee&d12",
-    --                 maxhp = 180,
-    --                 dam = 100,
-
-    --             }] = 1,
-    --         },
-    --         floordecor =
-    --         {
-    --         },
-    --     },
 }
