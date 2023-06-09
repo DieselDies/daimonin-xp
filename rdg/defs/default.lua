@@ -166,6 +166,7 @@ return
             shape = 
             {
                 type = "selection",
+                name = "shape",
                 default = "rectangle",
                 tooltip = "The shape for the walls of rooms in this tileset.",
                 options = 
@@ -296,7 +297,8 @@ return
             monsters =
             {
                 type = "monster distribution",
-                tooltip = "TODO when this is implemented",
+                tooltip = "Select a monster (designed in the Mob Creator window) from the dropdown.\n" ..
+                    "Adjust the sliders to set the desired probability of each monster being generated.",
                 objtype = 80,
                 default = 0.0,
                 min = 0,

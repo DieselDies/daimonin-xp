@@ -30,7 +30,7 @@ function Quickbar.new(width, height)
         finalgraph = ffi.new("bool[1]"),
         --corridors = ffi.new("bool[1]"),
     }
-    self.template = Template("defs.default")
+    self.template = OpenProject.generation
 
     return self
 end

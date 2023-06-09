@@ -21,6 +21,8 @@ local function create_framebuffer()
 	framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
 end
 
+local print_old = print
+
 -- Redirect print() to the imgui console
 function print(...)
     local text = ""
@@ -32,6 +34,7 @@ function print(...)
         end
     end
     Widgets["main console"]:Message(text)
+    print_old(text)
 end
 
 function love.setDungeon(new_dungeon)

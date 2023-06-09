@@ -2,8 +2,6 @@
 -- This program can either be run via the Love game engine, which provides
 -- graphics libraries which can be used to generate a visual representation
 -- of dungeons for debugging purposes.
--- If 'love' is not defined, define a stub so that the love.* functions
--- can be defined without Love being present.
 --------------------------------------------------
 
 print(_VERSION)
@@ -137,35 +135,10 @@ function CreateDungeon(seed, template, difficulty)
     return dungeon
 end
 
-function dump(o)
-    local ffi = require("ffi")
-    if type(o) == 'table' then
-       local s = '{ '
-       for k,v in pairs(o) do
-          if type(k) ~= 'number' then k = '"'..k..'"' end
-          if type(v) == "cdata" then
-            if string.find(tostring(v), "<char %[%d*%]>") ~= nil then
-                s = s .. '[' .. k .. '] = "' .. ffi.string(v) .. '",'
-            else
-                s = s .. '[' .. k .. '] = ' .. v[0] .. ','
-            end
-          else
-            s = s .. '['..k..'] = ' .. dump(v) .. ','
-          end
-
-       end
-       return s .. '} '
-    else
-       return tostring(o)
-    end
- end
-
 local function wait_for_dungeon()
     local d = nil
     local last_attempt = 0
     local now
-
-    print(dump(Widgets["quickbar"].template))
 
     while not d do
         now = os.time()
@@ -193,13 +166,19 @@ if love ~= nil then
     require("visual.ui.console")
     require("visual.ui.quickbar")
     require("visual.ui.mob_creator")
+    require("visual.ui.menu")
+    require("visual.ui.save")
+    require("serializer.project")
 
     AsyncTasks = {}
+    OpenProject = Project()
 
     local console = Console("Debugging", 0, -1, nil, 200)
     Widgets["main console"] = console
     Widgets["quickbar"] = Quickbar(1000, 20)
     Widgets["mob creator"] = MobCreator(1000, 20)
+    Widgets["main menu"] = MainMenu()
+    Widgets["save"] = SaveDialog()
 
     Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
 

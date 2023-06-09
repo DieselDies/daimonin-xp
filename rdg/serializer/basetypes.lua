@@ -2,7 +2,7 @@ local imgui = require("cimgui")
 local ffi = require("ffi")
 local tooltip = require("visual.ui.tooltip")
 
-local function process_object(base, object)
+local function process_object(base, object, parent)
     for _, k in pairs(object.order) do
         local v = object[k]
 
@@ -10,7 +10,7 @@ local function process_object(base, object)
             Template.setups[v.type](base, k, v)
 
             if Template.handlers[v.type] ~= nil then
-                Template.handlers[v.type](base[k], k, v)
+                Template.handlers[v.type](base[k], k, v, parent)
             end
         end
 
@@ -20,10 +20,33 @@ local function process_object(base, object)
     end
 end
 
+local function load_object(base, obj, def)
+    for k, v in pairs(obj) do
+        if def[k] then
+            if Template.loaders[def[k].type] ~= nil then
+                if Template.setups[def[k].type] ~= nil then
+                    Template.setups[def[k].type](base, k, def[k])
+                end
+
+                Template.loaders[def[k].type](base[k], v, def[k])
+            else
+                print("Missing loader for '" .. def[k].type .. "' in " .. k)
+            end
+        else
+            print("Extraneous key '" .. k .. "' in object")
+        end
+    end
+end
+
 local function setup_int(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("int[1]")
+    end
+
+    if data ~= nil then        
         base[name][0] = data.default
+    else
+        base[name][0] = 0
     end
 end
 
@@ -40,12 +63,22 @@ local function process_int(ref, name, data)
     ref[0] = math.floor(ref[0] / inc + 0.5) * inc
 end
 
+local function load_int(base, obj, def)
+    base[0] = obj
+end
+
 local function setup_int_range(base, name, data)
     if base[name] == nil then
         base[name] = {}
+    end
+
+    if not base[name].min then
         base[name].min = ffi.new("int[1]")
-        base[name].max = ffi.new("int[1]")
         base[name].min[0] = data.default
+    end
+
+    if not base[name].max then
+        base[name].max = ffi.new("int[1]")
         base[name].max[0] = data.default
     end
 end
@@ -54,14 +87,28 @@ local function process_int_range(ref, name, data)
     imgui.DragIntRange2(name, ref.min, ref.max, 0.05, data.min, data.max, "Min: %d", "Max: %d")
 end
 
-local function setup_float(base, name, data)
-    if base[name] == nil then
-        base[name] = ffi.new("float[1]")
-        base[name][0] = data.default
+local function load_int_range(base, obj, def)
+    for k, v in pairs(obj) do
+        if k == "min" then
+            base[k][0] = v
+        elseif k == "max" then
+            base[k][0] = v
+        end
     end
 end
 
--- temporarily made non-local for project-specific handlers to use
+local function setup_float(base, name, data)
+    if base[name] == nil then
+        base[name] = ffi.new("float[1]")
+        if data ~= nil then
+            base[name][0] = data.default
+        else
+            base[name][0] = 0.0
+        end
+    end
+end
+
+-- temporarily (?) made non-local for project-specific handlers to use
 function process_float(ref, name, data)
     local min = ffi.new("float[1]")
     local max = ffi.new("float[1]")
@@ -69,6 +116,10 @@ function process_float(ref, name, data)
     max[0] = data.max
 
     imgui.SliderScalar(name, imgui.ImGuiDataType_Float, ref, min, max, "%.3f")
+end
+
+local function load_float(base, obj, def)
+    base[0] = obj
 end
 
 local function setup_string(base, name, data)
@@ -81,9 +132,8 @@ local function process_string(ref, name)
     imgui.InputText(name, ref, 128)
 end
 
--- TODO: Find a clean way to make this work across all projects
-local function process_int_input(ref, name)
-    imgui.InputText(name, ref, 128, imgui.ImGuiInputTextFlags_CharsDecimal)
+local function load_string(base, obj, def)
+    ffi.copy(base, obj)
 end
 
 local function setup_set(base, name, data)
@@ -110,7 +160,7 @@ local function process_set(ref, name, data)
             end
 
             if imgui.TreeNodeEx_Str(set_name) then
-                process_object(ref.entries[k], data.template)
+                process_object(ref.entries[k], data.template, ref.entries[k])
                 imgui.TreePop()
             end
         end
@@ -119,31 +169,70 @@ local function process_set(ref, name, data)
     end
 end
 
+local function load_set(base, obj, def)
+    for k, v in pairs(obj) do
+        if k == "entries" then
+            base[k] = {}
+
+            for k2, v2 in pairs(v) do
+                base[k][k2] = {}
+                load_object(base[k][k2], v2, def.template)
+            end
+        end
+    end
+end
+
 local function setup_selection(base, name, data)
     if base[name] == nil then
-        base[name] = ffi.new("char[128]")
-        ffi.copy(base[name], data.default)
+        base[name] = {}
+        base[name].selected = ffi.new("char[128]")
+        ffi.copy(base[name].selected, data.default)
     end
 end
 
 local function process_selection(ref, name, data, parent)
-    if imgui.BeginCombo(name, ref) then
+    if imgui.BeginCombo(name, ref.selected) then
         for _, v in pairs(data.options) do
             local selected = false
             
-            if ffi.string(ref) == v then
+            if ffi.string(ref.selected) == v then
                 selected = true
             end
 
             if imgui.Selectable_Bool(v, selected) then
-                ffi.copy(ref, v)
+                ffi.copy(ref.selected, v)
             end
         end
 
         imgui.EndCombo()
     end
 
-    process_object(parent, data.extras[ffi.string(ref)])
+    process_object(ref, data.extras[ffi.string(ref.selected)], ref.selected)
+end
+
+local function load_selection(base, obj, def)
+    -- Do a first pass to ensure base.selected is set properly.
+    for k, v in pairs(obj) do
+        if k == def.name then
+            setup_string(base, k)
+            load_string(base.selected, v, def)
+            break
+        end
+    end
+
+    for k, v in pairs(obj) do
+        if k ~= def.name then
+            for k2, v2 in pairs(def.extras[ffi.string(base.selected)]) do
+                if v2.type ~= nil and k2 == k then
+                    if Template.setups[v2.type] ~= nil then
+                        Template.setups[v2.type](base, k, v2)
+                    end
+
+                    Template.loaders[v2.type](base[k], v, v2)
+                end
+            end
+        end
+    end
 end
 
 local function setup_distribution(base, name, data)
@@ -172,7 +261,7 @@ local function process_distribution(ref, name, data)
         local num_elements = 0
 
         for k, v in pairs(ref) do
-            if k ~= "temp" then
+            if k ~= "_temp" then
                 process_float(ref[k], k, data)
 
                 if ref[k][0] < 0 then
@@ -198,12 +287,18 @@ local function process_distribution(ref, name, data)
     end
 end
 
+local function load_distribution(base, obj, def)
+    for k, v in pairs(obj) do
+        base[k] = ffi.new("float[1]")
+        base[k][0] = v
+    end
+end
+
 return function(template)
     template.setups["int"] = setup_int
     template.setups["int range"] = setup_int_range
     template.setups["float"] = setup_float
     template.setups["string"] = setup_string
-    --setups["int input"] = setup_string
     template.setups["set"] = setup_set
     template.setups["selection"] = setup_selection
     template.setups["distribution"] = setup_distribution
@@ -212,8 +307,15 @@ return function(template)
     template.handlers["int range"] = process_int_range
     template.handlers["float"] = process_float
     template.handlers["string"] = process_string
-    --handlers["int input"] = process_int_input
     template.handlers["set"] = process_set
     template.handlers["selection"] = process_selection
     template.handlers["distribution"] = process_distribution
+    template.loaders["object"] = load_object
+    template.loaders["int range"] = load_int_range
+    template.loaders["string"] = load_string
+    template.loaders["int"] = load_int
+    template.loaders["float"] = load_float
+    template.loaders["set"] = load_set
+    template.loaders["distribution"] = load_distribution
+    template.loaders["selection"] = load_selection
 end
