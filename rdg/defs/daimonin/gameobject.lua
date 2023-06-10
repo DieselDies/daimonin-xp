@@ -6,7 +6,7 @@ local tooltip = require("visual.ui.tooltip")
 local function setup_monster_distribution(base, name, data)
     if base[name] == nil then
         base[name] = {}
-        base[name].temp = ffi.new("char[4096]")
+        base[name]._temp = ffi.new("char[4096]")
     end
 end
 
@@ -19,18 +19,18 @@ local function process_monster_distribution(ref, name, data)
         -- TODO: Use a "project" design pattern which houses this data
         -- rather than binding it to the UI
         local monsters = Widgets["mob creator"].template.monsters.entries
-        if imgui.BeginCombo(name, ref.temp) then
+        if imgui.BeginCombo(name, ref._temp) then
             if monsters ~= nil and monsters ~= {} then
                 for index, definition in pairs(monsters) do
                     local selected = false
                     
-                    if ffi.string(ref.temp) == v then
+                    if ffi.string(ref._temp) == v then
                         selected = true
                     end
         
                     local entry = "<" .. tostring(index) .. "> " .. ffi.string(definition.name) .. "###" .. index
                     if imgui.Selectable_Bool(entry, selected) then
-                        ffi.copy(ref.temp, entry)
+                        ffi.copy(ref._temp, entry)
                     end
                 end
             end
@@ -40,10 +40,10 @@ local function process_monster_distribution(ref, name, data)
 
         imgui.SameLine()
 
-        if imgui.Button("Add") and ref.temp[0] ~= 0 then
-            ref[ffi.string(ref.temp)] = ffi.new("float[1]")
-            ref[ffi.string(ref.temp)][0] = 0.0
-            ref.temp[0] = 0
+        if imgui.Button("Add") and ref._temp[0] ~= 0 then
+            ref[ffi.string(ref._temp)] = ffi.new("float[1]")
+            ref[ffi.string(ref._temp)][0] = 0.0
+            ref._temp[0] = 0
         end
 
         local total = 0

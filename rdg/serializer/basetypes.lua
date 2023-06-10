@@ -238,7 +238,7 @@ end
 local function setup_distribution(base, name, data)
     if base[name] == nil then
         base[name] = {}
-        base[name].temp = ffi.new("char[128]")
+        base[name]._temp = ffi.new("char[128]")
     end
 end
 
@@ -248,13 +248,13 @@ local function process_distribution(ref, name, data)
             tooltip(data.tooltip)
         end
 
-        imgui.InputText(name, ref.temp, 128)
+        imgui.InputText(name, ref._temp, 128)
         imgui.SameLine()
 
         if imgui.Button("Add") then
-            ref[ffi.string(ref.temp)] = ffi.new("float[1]")
-            ref[ffi.string(ref.temp)][0] = 0.0
-            ref.temp[0] = 0
+            ref[ffi.string(ref._temp)] = ffi.new("float[1]")
+            ref[ffi.string(ref._temp)][0] = 0.0
+            ref._temp[0] = 0
         end
 
         local total = 0
