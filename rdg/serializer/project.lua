@@ -47,7 +47,8 @@ function Project:Save(filename)
         return
     end
 
-    local file = io.open(filename, "w")
-    file:write(self.generation:Save())
-    file:close()
+    local file = io.open(filename, "wb")
+    io.output(file)
+    io.write(self.generation:Save())
+    io.close(file)
 end
