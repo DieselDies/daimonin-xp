@@ -34,6 +34,7 @@ return
             arch = 
             {
                 type = "archetype",
+                default = "<none>",
                 objtype = 80,
                 tooltip = "The arch of the monster."
             },

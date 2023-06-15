@@ -43,7 +43,7 @@ local function setup_int(base, name, data)
         base[name] = ffi.new("int[1]")
     end
 
-    if data ~= nil then        
+    if data ~= nil then
         base[name][0] = data.default
     else
         base[name][0] = 0
@@ -122,7 +122,7 @@ local function load_float(base, obj, def)
     base[0] = obj
 end
 
-local function setup_string(base, name, data)
+function setup_string(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("char[128]")
     end
@@ -132,7 +132,7 @@ local function process_string(ref, name)
     imgui.InputText(name, ref, 128)
 end
 
-local function load_string(base, obj, def)
+function load_string(base, obj, def)
     ffi.copy(base, obj)
 end
 
@@ -213,7 +213,7 @@ end
 local function load_selection(base, obj, def)
     -- Do a first pass to ensure base.selected is set properly.
     for k, v in pairs(obj) do
-        if k == def.name then
+        if k == "selected" then
             setup_string(base, k)
             load_string(base.selected, v, def)
             break

@@ -30,9 +30,9 @@ function Template:Draw()
     self.handlers["object"](self, self._definition)
 end
 
-function Template:Save()
-    local savestring = "return\n"
-    local tabcount = 0
+function Template:Save(descriptor)
+    local savestring = descriptor .. " = \n    "
+    local tabcount = 1
 
     local function dump(object)
         -- Don't change indentation if there's nothing in this table.
@@ -51,7 +51,7 @@ function Template:Save()
             savestring = savestring .. "{},\n"
         end
         
-        for k, v in pairs(object) do   
+        for k, v in pairs(object) do
             if string.sub(k, 1, 1) ~= "_" then
                 for i = 1, tabcount do
                     savestring = savestring .. "    "
@@ -87,12 +87,8 @@ function Template:Save()
     return savestring
 end
 
-function Template:Load(filename)
-    if not filename then
-        return
-    end
-
-    local data = assert(loadfile(filename))()
+function Template:Load(data)
+    assert(data and type(data) == "table", "Invalid format for template data")
 
     self.loaders["object"](self, data, self._definition)
 end

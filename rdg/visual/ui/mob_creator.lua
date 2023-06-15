@@ -19,7 +19,7 @@ function MobCreator.new(width, height)
     self.width = width or love.graphics.getWidth()
     self.height = height or love.graphics.getHeight()
 
-    self.template = Template("defs.monster")
+    self.template = OpenProject.monsters
 
     return self
 end
@@ -30,9 +30,6 @@ function MobCreator:Draw()
     imgui.Begin("Monsters")
     imgui.PushTextWrapPos(0)
 
-    if imgui.Button("Update") then
-
-    end
     self.template:Draw()
 
     imgui.End()

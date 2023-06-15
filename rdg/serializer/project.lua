@@ -15,7 +15,7 @@ function Project.new()
     self.__index = self
 
     self.generation = Template("defs.default")
-    self.monsters = Template("defs.default")
+    self.monsters = Template("defs.monster")
     self.filename = nil
 
     return self
@@ -27,7 +27,10 @@ function Project:Load(filename)
         return
     end
 
-    self.generation:Load(filename)
+    local data = assert(loadfile(filename))()
+
+    self.generation:Load(data.generation)
+    self.monsters:Load(data.monsters)
     self.filename = filename
 end
 
@@ -49,6 +52,11 @@ function Project:Save(filename)
 
     local file = io.open(filename, "wb")
     io.output(file)
-    io.write(self.generation:Save())
+    io.write("return\n{\n    ")
+    io.write(self.generation:Save("generation"))
+    io.write(",\n    ")
+    print("=====")
+    io.write(self.monsters:Save("monsters"))
+    io.write(",\n}\n")
     io.close(file)
 end
