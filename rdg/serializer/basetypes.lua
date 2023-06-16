@@ -1,6 +1,15 @@
 local imgui = require("cimgui")
 local ffi = require("ffi")
 local tooltip = require("visual.ui.tooltip")
+tabcount = 1
+
+function tab(str)
+    for i = 1, tabcount do
+        str = str .. "    "
+    end
+
+    return str
+end
 
 local function process_object(base, object, parent)
     for _, k in pairs(object.order) do
@@ -38,22 +47,43 @@ local function load_object(base, obj, def)
     end
 end
 
+local function save_object(str, obj, def)
+    for k, v in pairs(obj) do
+        if type(k) ~= "string" or
+            (type(k) == "string" and string.sub(k, 1, 1) ~= "_") then
+            if def[k] then
+                if Template.savers[def[k].type] ~= nil then
+                    tabcount = tabcount + 1
+                    str = Template.savers[def[k].type](str, v, k, def[k])
+                    tabcount = tabcount - 1
+                else
+                    print("Missing saver for '" .. def[k].type .. "' in " .. k)
+                end
+            else
+                print("Extraneous key '" .. k .. "' in object")
+            end
+        end
+    end
+
+    return str
+end
+
 local function setup_int(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("int[1]")
-    end
 
-    if data ~= nil then
-        base[name][0] = data.default
-    else
-        base[name][0] = 0
+        if data ~= nil then
+            base[name][0] = data.default
+        else
+            base[name][0] = 0
+        end
     end
 end
 
 local function process_int(ref, name, data)
     local min = ffi.new("int[1]")
     local max = ffi.new("int[1]")
-    local inc = data.increment
+    local inc = data.increment or 1
     min[0] = data.min
     max[0] = data.max
 
@@ -65,6 +95,14 @@ end
 
 local function load_int(base, obj, def)
     base[0] = obj
+end
+
+local function save_int(str, obj, key)
+    str = tab(str)
+
+    str = str .. "[\"" .. tostring(key) .. "\"] = " .. tostring(obj[0]) .. ",\n"
+
+    return str
 end
 
 local function setup_int_range(base, name, data)
@@ -88,13 +126,23 @@ local function process_int_range(ref, name, data)
 end
 
 local function load_int_range(base, obj, def)
-    for k, v in pairs(obj) do
-        if k == "min" then
-            base[k][0] = v
-        elseif k == "max" then
-            base[k][0] = v
-        end
+    if base["min"] == nil then
+        base["min"] = ffi.new("int[1]")
+        base["min"] = obj[1]
     end
+
+    if base["max"] == nil then
+        base["max"] = ffi.new("int[1]")
+        base["max"] = obj[2]
+    end
+end
+
+local function save_int_range(str, obj, key)
+    str = tab(str)
+    str = str .. "[\"" .. key .. "\"] = {" .. tostring(obj.min[0]) ..
+        ", " .. tostring(obj.max[0]) .. "},\n"
+
+    return str
 end
 
 local function setup_float(base, name, data)
@@ -122,6 +170,13 @@ local function load_float(base, obj, def)
     base[0] = obj
 end
 
+local function save_float(str, obj, key)
+    str = tab(str)
+    str = str .. "[\"" .. key .. "\"] = " .. tostring(obj[0]) .. ",\n"
+
+    return str
+end
+
 function setup_string(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("char[128]")
@@ -136,6 +191,13 @@ function load_string(base, obj, def)
     ffi.copy(base, obj)
 end
 
+local function save_string(str, obj, key)
+    str = tab(str)
+    str = str .. "[\"" .. key .. "\"] = \"" .. ffi.string(obj) .. "\",\n"
+
+    return str
+end
+
 local function setup_set(base, name, data)
     if base[name] == nil then
         base[name] = {}
@@ -144,23 +206,19 @@ end
 
 local function process_set(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if ref.entries == nil then
-            ref.entries = {}
-        end
-
         if imgui.Button("Add") then
-            table.insert(ref.entries, {})
+            table.insert(ref, {})
         end
 
-        for k, v in pairs(ref.entries) do
-            local set_name = tostring(k)
+        for i = 1, table.getn(ref) do
+            local set_name = tostring(i)
 
-            if v.name ~= nil and v.name[0] ~= nil then
-                set_name = "<" .. tostring(k) .. "> " .. ffi.string(v.name) .. "###" .. set_name
+            if ref[i].name ~= nil and ref[i].name[0] ~= nil then
+                set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "###" .. set_name
             end
 
             if imgui.TreeNodeEx_Str(set_name) then
-                process_object(ref.entries[k], data.template, ref.entries[k])
+                process_object(ref[i], data.template, ref[i])
                 imgui.TreePop()
             end
         end
@@ -170,59 +228,74 @@ local function process_set(ref, name, data)
 end
 
 local function load_set(base, obj, def)
-    for k, v in pairs(obj) do
-        if k == "entries" then
-            base[k] = {}
-
-            for k2, v2 in pairs(v) do
-                base[k][k2] = {}
-                load_object(base[k][k2], v2, def.template)
-            end
-        end
+    for i = 1, table.getn(obj) do
+        base[i] = {}
+        load_object(base[i], obj[i], def.template)
     end
+end
+
+local function save_set(str, obj, key, def)
+    str = tab(str)
+    str = str .. "[\"" .. key .. "\"] = \n"
+    str = tab(str) .. "{\n"
+
+    for i = 1, table.getn(obj) do
+        tabcount = tabcount + 1
+        str = tab(str) .. "[" .. tostring(i) .. "] = \n"
+        str = tab(str) .. "{\n"
+        str = save_object(str, obj[i], def.template)
+        str = tab(str) .. "},\n"
+        tabcount = tabcount - 1
+    end
+
+    str = tab(str) .. "},\n"
+
+    return str
 end
 
 local function setup_selection(base, name, data)
     if base[name] == nil then
         base[name] = {}
-        base[name].selected = ffi.new("char[128]")
-        ffi.copy(base[name].selected, data.default)
+        base[name][name] = ffi.new("char[128]")
+        ffi.copy(base[name][name], data.default)
     end
 end
 
 local function process_selection(ref, name, data, parent)
-    if imgui.BeginCombo(name, ref.selected) then
+    if imgui.BeginCombo(name, ref[name]) then
         for _, v in pairs(data.options) do
             local selected = false
             
-            if ffi.string(ref.selected) == v then
+            if ffi.string(ref[name]) == v then
                 selected = true
             end
 
             if imgui.Selectable_Bool(v, selected) then
-                ffi.copy(ref.selected, v)
+                ffi.copy(ref[name], v)
             end
         end
 
         imgui.EndCombo()
     end
 
-    process_object(ref, data.extras[ffi.string(ref.selected)], ref.selected)
+    process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
 end
 
 local function load_selection(base, obj, def)
-    -- Do a first pass to ensure base.selected is set properly.
+    local name = def.name
+
+    -- Do a first pass to ensure base[name] is set properly.
     for k, v in pairs(obj) do
-        if k == "selected" then
+        if k == name then
             setup_string(base, k)
-            load_string(base.selected, v, def)
+            load_string(base[name], v, def)
             break
         end
     end
 
     for k, v in pairs(obj) do
         if k ~= def.name then
-            for k2, v2 in pairs(def.extras[ffi.string(base.selected)]) do
+            for k2, v2 in pairs(def.extras[ffi.string(base[name])]) do
                 if v2.type ~= nil and k2 == k then
                     if Template.setups[v2.type] ~= nil then
                         Template.setups[v2.type](base, k, v2)
@@ -233,6 +306,26 @@ local function load_selection(base, obj, def)
             end
         end
     end
+end
+
+local function save_selection(str, obj, key, def)
+    str = tab(str) .. "[\"" .. key .. "\"] =\n"
+    str = tab(str) .. "{\n"
+    tabcount = tabcount + 1
+    str = tab(str) .. "[\"" .. def.name .. "\"] = \"" .. ffi.string(obj[key]) .. "\",\n"
+
+    for k, v in pairs(def.extras[ffi.string(obj[key])]) do
+        if obj[k] ~= nil then
+            str = tab(str) .. "{\n"
+            str = Template.savers[v.type](str, obj, k, v)
+            str = tab(str) .. "},\n"
+        end
+    end
+
+    tabcount = tabcount - 1
+    str = tab(str) .. "},\n"
+
+    return str
 end
 
 local function setup_distribution(base, name, data)
@@ -294,6 +387,23 @@ local function load_distribution(base, obj, def)
     end
 end
 
+local function save_distribution(str, obj, key)
+    str = tab(str) .. "[\"" .. key .. "\"] = \n"
+    str = tab(str) .. "{\n"
+    tabcount = tabcount + 1
+
+    for k, v in pairs(obj) do
+        if type(k) == "string" and string.sub(k, 1, 1) ~= "_" then
+            str = tab(str) .. "[\"" .. k .. "\"] = " .. tostring(v[0]) .. ",\n"
+        end
+    end
+
+    tabcount = tabcount - 1
+    str = tab(str) .. "},\n"
+
+    return str
+end
+
 return function(template)
     template.setups["int"] = setup_int
     template.setups["int range"] = setup_int_range
@@ -318,4 +428,12 @@ return function(template)
     template.loaders["set"] = load_set
     template.loaders["distribution"] = load_distribution
     template.loaders["selection"] = load_selection
+    template.savers["object"] = save_object
+    template.savers["int"] = save_int
+    template.savers["int range"] = save_int_range
+    template.savers["float"] = save_float
+    template.savers["string"] = save_string
+    template.savers["set"] = save_set
+    template.savers["selection"] = save_selection
+    template.savers["distribution"] = save_distribution
 end

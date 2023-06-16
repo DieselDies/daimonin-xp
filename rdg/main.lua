@@ -9,7 +9,7 @@ print(_VERSION)
 local test_seed
 local test_seed_mod
 local dungeon_template
-local project
+local format
 local nrof_dungeons
 local difficulty
 local mappath
@@ -23,8 +23,8 @@ for n = 1, #arg do
     if not dungeon_template then
         _, _, dungeon_template = string.find(arg[n], "--template=(%g+)")
     end
-    if not project then
-        _, _, project = string.find(arg[n], "--project=(%w+)")
+    if not format then
+        _, _, format = string.find(arg[n], "--format=(%w+)")
     end
     if not nrof_dungeons then
         _, _, nrof_dungeons = string.find(arg[n], "--nrof=(%d+)")
@@ -62,7 +62,7 @@ if not daemon then
     assert(dungeon_template, "Dungeon template must be defined!")
 end
 
-assert(project, "Project folder must be defined!")
+assert(format, "Map format name must be defined!")
 
 require("arch_parser")
 require("tools.table_getrandom")
@@ -97,7 +97,7 @@ function CreateDungeon(seed, template, difficulty)
         dungeon:AddBiomes()
         dungeon:OutlineRooms()
         
-        local rooms = dungeon:SelectPrefabRooms(project)
+        local rooms = dungeon:SelectPrefabRooms(format)
 
         if rooms == nil then
             print("Dungeon generation failed: Required prefab room missing.")
@@ -180,15 +180,19 @@ if love ~= nil then
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
 
-    Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
+    local conversion = function() OpenProject:Convert(format) end
+
+    Widgets["quickbar"]:AddButton("Generate", conversion, true)
+    --Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
+
 
 else
     if daemon then
         require("daemon")
-        DaemonLoop(dspath, mappath, project)
+        DaemonLoop(dspath, mappath, format)
     else
         local dungeon = nil
-        require("exports." .. project .. ".dungeon")
+        require("exports." .. format .. ".dungeon")
 
         if love == nil then
             for i = 1, nrof_dungeons do

@@ -6,6 +6,7 @@ Template.__index = Template
 Template.handlers = {}
 Template.setups = {}
 Template.loaders = {}
+Template.savers = {}
 
 setmetatable(Template,
 {
@@ -34,55 +35,9 @@ function Template:Save(descriptor)
     local savestring = descriptor .. " = \n    "
     local tabcount = 1
 
-    local function dump(object)
-        -- Don't change indentation if there's nothing in this table.
-        local empty = true
-        for k in pairs(object) do
-            if string.sub(k, 1, 1) ~= "_" then
-                empty = false
-                break
-            end
-        end
-
-        if not empty then
-            savestring = savestring .. "{\n"
-            tabcount = tabcount + 1
-        else
-            savestring = savestring .. "{},\n"
-        end
-        
-        for k, v in pairs(object) do
-            if string.sub(k, 1, 1) ~= "_" then
-                for i = 1, tabcount do
-                    savestring = savestring .. "    "
-                end
-
-                if type(k) ~= 'number' then k = '"'..k..'"' end
-    
-                if type(v) == "cdata" then
-                    if string.find(tostring(v), "<char %[%d*%]>") ~= nil then
-                        savestring = savestring .. '[' .. k .. '] = "' .. ffi.string(v) .. '",\n'
-                    else
-                        savestring = savestring .. '[' .. k .. '] = ' .. v[0] .. ',\n'
-                    end
-                else
-                    savestring = savestring .. '['..k..'] = '
-                    dump(v)
-                end
-            end
-        end
-
-        if not empty then
-            tabcount = tabcount - 1
-            for i = 1, tabcount do
-                savestring = savestring .. "    "
-            end
-            savestring = savestring .. "},\n"
-        end
-    end
-
-    dump(self)
-    savestring = savestring:sub(1, -3)
+    savestring = savestring .. "{\n"
+    savestring = self.savers["object"](savestring, self, self._definition)
+    savestring = savestring .. "    },\n"
     
     return savestring
 end

@@ -142,11 +142,9 @@ return
     {
         order = 
         {
-            "entries",
             "template",
         },
         type = "set",
-        entries = {},
         template = 
         {
             order = 
@@ -199,7 +197,7 @@ return
                         },
                         samples =
                         {
-                            type = "int range",
+                            type = "int",
                             tooltip = "Number of points to connect around the room to form walls",
                             default = 9,
                             min = 3,
@@ -207,7 +205,7 @@ return
                         },
                         noise_weight =
                         {
-                            type = "int range",
+                            type = "int",
                             tooltip = "Irregularity of the room's walls",
                             default = 6,
                             min = 3,
@@ -233,7 +231,7 @@ return
                         },
                         samples =
                         {
-                            type = "int range",
+                            type = "int",
                             tooltip = "Number of points to connect around the room to form walls",
                             default = 9,
                             min = 3,
@@ -241,7 +239,7 @@ return
                         },
                         noise_weight =
                         {
-                            type = "int range",
+                            type = "int",
                             tooltip = "Irregularity of the room's walls",
                             default = 6,
                             min = 3,
@@ -303,6 +301,30 @@ return
                 default = 0.0,
                 min = 0,
                 max = 1,
+                attributes =
+                {
+                    order = 
+                    {
+                        "maxhp",
+                        "randomitems",
+                    },
+                    maxhp =
+                    {
+                        type = "int",
+                        default = 30,
+                        min = 1,
+                        max = 200,
+                        tooltip = "Maximum HP of this monster at level 1.",
+                    },
+                    randomitems =
+                    {
+                        type = "string",
+                        default = "",
+                        tooltip = "List of items to be randomly selected from when generating loot for this monster.\n" ..
+                            "Format: \"item1&chance1;item2&chance2;...\"\n" ..
+                            "Example: \"spells_fire;loot;wealth_rich&D20;wealth_special&D10;loot_base&D35;loot_magic&d14;loot_melee&d12\"",
+                    },
+                }
             }
         },
     },

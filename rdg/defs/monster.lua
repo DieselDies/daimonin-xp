@@ -8,11 +8,9 @@ return
     {
         order = 
         {
-            "entries",
             "template",
         },
         type = "set",
-        entries = {},
         template = 
         {
             order =

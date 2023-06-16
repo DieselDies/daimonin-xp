@@ -60,19 +60,25 @@ local function process_monster_distribution(ref, name, data)
             tooltip(data.tooltip)
         end
 
-        local monsters = Widgets["mob creator"].template.monsters.entries
+        local objects = {}
+
+        for arch, object in pairs(Archetypes) do
+            if tonumber(object.type) == tonumber(data.objtype) then
+                objects[arch] = object
+            end
+        end
+
         if imgui.BeginCombo(name, ref._temp) then
-            if monsters ~= nil and monsters ~= {} then
-                for index, definition in pairs(monsters) do
+            if objects ~= {} then
+                for arch, obj in pairs(objects) do
                     local selected = false
                     
                     if ffi.string(ref._temp) == v then
                         selected = true
                     end
         
-                    local entry = "<" .. tostring(index) .. "> " .. ffi.string(definition.name) .. "###" .. index
-                    if imgui.Selectable_Bool(entry, selected) then
-                        ffi.copy(ref._temp, entry)
+                    if imgui.Selectable_Bool(arch, selected) then
+                        ffi.copy(ref._temp, arch)
                     end
                 end
             end
@@ -82,9 +88,11 @@ local function process_monster_distribution(ref, name, data)
 
         imgui.SameLine()
 
+        local key = {arch = ffi.string(ref._temp)}
+
         if imgui.Button("Add") and ref._temp[0] ~= 0 then
-            ref[ffi.string(ref._temp)] = ffi.new("float[1]")
-            ref[ffi.string(ref._temp)][0] = 0.0
+            ref[key] = ffi.new("float[1]")
+            ref[key][0] = 0.0
             ref._temp[0] = 0
         end
 
@@ -93,7 +101,8 @@ local function process_monster_distribution(ref, name, data)
 
         for k, v in pairs(ref) do
             if k ~= "_temp" then
-                process_float(ref[k], k, data)
+                process_float(ref[k], k.arch, data)
+                Template.handlers["object"](k, data.attributes, ref)
 
                 if ref[k][0] < 0 then
                     ref[k][0] = 0
@@ -120,10 +129,53 @@ local function process_monster_distribution(ref, name, data)
 end
 
 local function load_monster_distribution(base, obj, def)
-    for k, v in pairs(obj) do
-        base[k] = ffi.new("float[1]")
-        base[k][0] = v
+    for object, odds in pairs(obj) do
+        local temp_table = {}
+
+        for attr, val in pairs(object) do
+            if attr == "arch" then
+                setup_string(temp_table, attr)
+                load_string(temp_table.arch, val, def.attributes)
+                break
+            else
+                if def.attributes[attr] ~= nil then
+                    if Template.setups[def.attributes[attr].type] ~= nil then
+                        Template.setups[def.attributes[attr].type](temp_table, attr, def.attributes[attr])
+                    end
+
+                    Template.loaders[def.attributes[attr].type](temp_table[attr], val, def.attributes[attr])
+                end
+            end
+        end
+
+        base[temp_table] = ffi.new("float[1]")
+        base[temp_table][0] = odds
     end
+end
+
+local function save_monster_distribution(str, obj, key, def)
+    str = tab(str) .. "[\"" .. key .. "\"] = \n"
+    str = tab(str) .. "{\n"
+    tabcount = tabcount + 1
+    
+
+    for k, v in pairs(obj) do
+        if type(k) == "table" then
+            str = tab(str) .. "[{\n"
+
+            tabcount = tabcount + 1
+            str = tab(str) .. "[\"arch\"] = \"" .. ffi.string(k.arch) .. "\",\n"
+            tabcount = tabcount - 1
+            str = Template.savers["object"](str, k, def.attributes)
+
+            str = tab(str) .. "}] = " .. tostring(v[0]) .. ",\n"
+        end
+    end
+
+    tabcount = tabcount - 1
+    str = tab(str) .. "},\n"
+
+    return str
 end
 
 return function(template)
@@ -133,4 +185,5 @@ return function(template)
     template.setups["monster distribution"] = setup_monster_distribution
     template.handlers["monster distribution"] = process_monster_distribution
     template.loaders["monster distribution"] = load_monster_distribution
+    template.savers["monster distribution"] = save_monster_distribution
 end

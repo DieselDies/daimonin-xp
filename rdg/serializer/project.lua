@@ -28,9 +28,7 @@ function Project:Load(filename)
     end
 
     local data = assert(loadfile(filename))()
-
     self.generation:Load(data.generation)
-    self.monsters:Load(data.monsters)
     self.filename = filename
 end
 
@@ -54,9 +52,8 @@ function Project:Save(filename)
     io.output(file)
     io.write("return\n{\n    ")
     io.write(self.generation:Save("generation"))
-    io.write(",\n    ")
-    print("=====")
-    io.write(self.monsters:Save("monsters"))
-    io.write(",\n}\n")
+    --io.write(",\n    ")
+    --io.write(self.monsters:Save("monsters"))
+    io.write("}\n")
     io.close(file)
 end

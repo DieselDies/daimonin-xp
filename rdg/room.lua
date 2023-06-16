@@ -58,14 +58,11 @@ function Room:Generate(template)
         return
     end
 
-    local tile
-    local edge_data = deepcopy(template.edge_data)
-    edge_data.width = self.width
-    edge_data.height = self.height
+    for k, v in pairs(template) do
+        self[k] = v
+    end
 
-    local edgefunc = require("roomshapes." .. template.shape)
-
-    edgefunc(self.edge, edge_data)
+    require("roomshapes." .. template.shape)(self.edge, self)
 
     local edge_end = self.edge[#self.edge]
     local edge_xoff = edge_end.x - self.edge[1].x
@@ -77,7 +74,7 @@ function Room:Generate(template)
     end
     
     for _, point in ipairs(self.edge) do
-        tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
+        local tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
         tile.wall = true
     end
 end

@@ -25,7 +25,6 @@ return
             template = 
             {
                 shape = "rectangle",
-                edge_data = {},
             },
             prefabs =
             {
@@ -86,13 +85,10 @@ return
             template = 
             {
                 shape = "ellipse",
-                edge_data =
-                {
-                    radius_factor = 0.9,
-                    samples = 12,
-                    noise_weight = 8,
-                    focus_weight = 0.5,
-                },
+                radius_factor = 0.9,
+                samples = 12,
+                noise_weight = 8,
+                focus_weight = 0.5,
             },
             boss_room_templates = 
             {
