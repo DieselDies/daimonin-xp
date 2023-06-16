@@ -15,7 +15,7 @@ function parse_archetypes(filepath)
     for archetype, data in string.gmatch(file, "Object ([%w_-]+)\n(.-)\nend\n") do
         archetypes[archetype] = {}
         for key, value in string.gmatch(data, "([%w_-]+) (.-)\n") do
-            archetypes[archetype][key] = value
+            archetypes[archetype][key] = tonumber(value) or value
         end
     end
 

@@ -165,7 +165,6 @@ if love ~= nil then
     require("loveengine")
     require("visual.ui.console")
     require("visual.ui.quickbar")
-    require("visual.ui.mob_creator")
     require("visual.ui.menu")
     require("visual.ui.save")
     require("serializer.project")
@@ -175,8 +174,7 @@ if love ~= nil then
 
     local console = Console("Debugging", 0, -1, nil, 200)
     Widgets["main console"] = console
-    Widgets["quickbar"] = Quickbar(1000, 20)
-    Widgets["mob creator"] = MobCreator(1000, 20)
+    Widgets["quickbar"] = Quickbar(600, 20)
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
 

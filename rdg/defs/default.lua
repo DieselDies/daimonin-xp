@@ -311,7 +311,6 @@ return
                     maxhp =
                     {
                         type = "int",
-                        default = 30,
                         min = 1,
                         max = 200,
                         tooltip = "Maximum HP of this monster at level 1.",
@@ -319,7 +318,6 @@ return
                     randomitems =
                     {
                         type = "string",
-                        default = "",
                         tooltip = "List of items to be randomly selected from when generating loot for this monster.\n" ..
                             "Format: \"item1&chance1;item2&chance2;...\"\n" ..
                             "Example: \"spells_fire;loot;wealth_rich&D20;wealth_special&D10;loot_base&D35;loot_magic&d14;loot_melee&d12\"",

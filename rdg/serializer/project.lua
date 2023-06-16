@@ -15,7 +15,6 @@ function Project.new()
     self.__index = self
 
     self.generation = Template("defs.default")
-    self.monsters = Template("defs.monster")
     self.filename = nil
 
     return self
@@ -34,7 +33,6 @@ end
 
 function Project:New()
     self.generation:Clear()
-    self.monsters:Clear()
     self.filename = nil
 end
 
@@ -52,8 +50,12 @@ function Project:Save(filename)
     io.output(file)
     io.write("return\n{\n    ")
     io.write(self.generation:Save("generation"))
-    --io.write(",\n    ")
-    --io.write(self.monsters:Save("monsters"))
     io.write("}\n")
     io.close(file)
+
+    self.filename = filename
+end
+
+function Project:Convert(project)
+    require("imports." .. project .. ".dungeon")(self.generation, self.monsters)
 end

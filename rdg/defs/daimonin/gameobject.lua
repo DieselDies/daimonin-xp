@@ -3,50 +3,6 @@ local imgui = require("cimgui")
 require("serializer.basetypes")
 local tooltip = require("visual.ui.tooltip")
 
-local function setup_archetype(base, name, data)
-    if base[name] == nil then
-        base[name] = {}
-        base[name].arch = ffi.new("char[128]")
-        ffi.copy(base[name].arch, data.default)
-    end
-end
-
-local function process_archetype(ref, name, data)
-    local objects = {}
-
-    for arch, object in pairs(Archetypes) do
-        if tonumber(object.type) == tonumber(data.objtype) then
-            objects[arch] = object
-        end
-    end
-
-    if imgui.BeginCombo(name, ref.arch) then
-        for arch, v in pairs(objects) do
-            local selected = false
-
-            if ref.arch ~= nil and ffi.string(ref.arch) == arch then
-                selected = true
-            end
-
-            if imgui.Selectable_Bool(arch, selected) then
-                ffi.copy(ref.arch, arch)
-            end
-        end
-
-        imgui.EndCombo()
-    end
-end
-
-local function load_archetype(base, obj, def)
-    for k, v in pairs(obj) do
-        if k == "arch" then
-            setup_string(base, k)
-            load_string(base.arch, v, def)
-            break
-        end
-    end
-end
-
 local function setup_monster_distribution(base, name, data)
     if base[name] == nil then
         base[name] = {}
@@ -88,9 +44,20 @@ local function process_monster_distribution(ref, name, data)
 
         imgui.SameLine()
 
-        local key = {arch = ffi.string(ref._temp)}
-
         if imgui.Button("Add") and ref._temp[0] ~= 0 then
+            local key = {arch = ffi.string(ref._temp)}
+
+            for k, v in pairs(Archetypes[ffi.string(ref._temp)]) do
+                if data.attributes[k] ~= nil then
+                    local attr = data.attributes[k]
+                    attr.default = v
+
+                    if Template.setups[data.attributes[k].type] ~= nil then
+                        Template.setups[data.attributes[k].type](key, k, attr)
+                    end
+                end
+            end
+
             ref[key] = ffi.new("float[1]")
             ref[key][0] = 0.0
             ref._temp[0] = 0
@@ -98,20 +65,32 @@ local function process_monster_distribution(ref, name, data)
 
         local total = 0
         local num_elements = 0
+        local remove = nil
 
         for k, v in pairs(ref) do
             if k ~= "_temp" then
                 process_float(ref[k], k.arch, data)
-                Template.handlers["object"](k, data.attributes, ref)
-
-                if ref[k][0] < 0 then
-                    ref[k][0] = 0
+                imgui.SameLine()
+                if imgui.Button("Remove###" .. tostring(k)) then
+                    remove = k
                 else
-                    num_elements = num_elements + 1
-                end
+                    if imgui.TreeNodeEx_Str(k.arch) then                        
+                        Template.handlers["object"](k, data.attributes, ref)
+                    end
 
-                total = total + ref[k][0]
+                    if ref[k][0] < 0 then
+                        ref[k][0] = 0
+                    else
+                        num_elements = num_elements + 1
+                    end
+    
+                    total = total + ref[k][0]
+                end
             end
+        end
+
+        if remove ~= nil then
+            ref[remove] = nil
         end
 
         if total > 1 then
@@ -179,9 +158,6 @@ local function save_monster_distribution(str, obj, key, def)
 end
 
 return function(template)
-    template.setups["archetype"] = setup_archetype
-    template.handlers["archetype"] = process_archetype
-    template.loaders["archetype"] = load_archetype
     template.setups["monster distribution"] = setup_monster_distribution
     template.handlers["monster distribution"] = process_monster_distribution
     template.loaders["monster distribution"] = load_monster_distribution

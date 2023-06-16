@@ -72,7 +72,7 @@ local function setup_int(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("int[1]")
 
-        if data ~= nil then
+        if data ~= nil and data.default then
             base[name][0] = data.default
         else
             base[name][0] = 0
@@ -180,6 +180,9 @@ end
 function setup_string(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("char[128]")
+        if data ~= nil and data.default ~= nil then
+            ffi.copy(base[name], data.default)
+        end
     end
 end
 
@@ -210,17 +213,30 @@ local function process_set(ref, name, data)
             table.insert(ref, {})
         end
 
+        local remove = nil
+
         for i = 1, table.getn(ref) do
             local set_name = tostring(i)
 
-            if ref[i].name ~= nil and ref[i].name[0] ~= nil then
-                set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "###" .. set_name
-            end
+            if ref[i] ~= nil then
+                if ref[i].name ~= nil and ref[i].name[0] ~= nil then
+                    set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "###" .. set_name
+                end
 
-            if imgui.TreeNodeEx_Str(set_name) then
-                process_object(ref[i], data.template, ref[i])
-                imgui.TreePop()
+                if imgui.Button("Remove###" .. tostring(i)) then
+                    remove = i
+                end
+                imgui.SameLine()
+
+                if imgui.TreeNodeEx_Str(set_name) then
+                    process_object(ref[i], data.template, ref[i])
+                    imgui.TreePop()
+                end
             end
+        end
+
+        if remove ~= nil then
+            table.remove(ref, remove)
         end
 
         imgui.TreePop()
