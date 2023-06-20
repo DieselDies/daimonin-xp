@@ -152,8 +152,10 @@ return
                 "name",
                 "shape",
                 "floors",
+                "floordecor",
                 "walls",
                 "prefabs",
+                "boss_room_templates",
                 "monsters",
             },
             name =
@@ -287,6 +289,15 @@ return
             {
                 type = "distribution",
                 tooltip = "Type the file name of the desired prefab room in the box, then click \"Add\".\n" ..
+                    "Adjust the sliders to set the desired probability of each room being generated.",
+                default = 0.0,
+                min = 0,
+                max = 1
+            },
+            boss_room_templates =
+            {
+                type = "distribution",
+                tooltip = "Type the file name of the desired boss room in the box, then click \"Add\".\n" ..
                     "Adjust the sliders to set the desired probability of each room being generated.",
                 default = 0.0,
                 min = 0,

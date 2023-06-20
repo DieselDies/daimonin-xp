@@ -1,7 +1,7 @@
 local imgui = require("cimgui")
 local ffi = require("ffi")
 local tooltip = require("visual.ui.tooltip")
-tabcount = 1
+tabcount = 0
 
 function tab(str)
     for i = 1, tabcount do

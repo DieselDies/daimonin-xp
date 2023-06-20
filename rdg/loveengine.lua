@@ -37,10 +37,6 @@ function print(...)
     print_old(text)
 end
 
-function love.setDungeon(new_dungeon)
-	dungeon = new_dungeon
-end
-
 function love.load()
 	imgui.love.Init()
     love.window.setMode(1920, 1080)
@@ -51,14 +47,16 @@ function love.draw()
 	love.graphics.setCanvas()
     love.graphics.setColor(255, 255, 255)
 
-	if dungeon then
-		dungeon:Draw(Widgets["quickbar"]:GetMapModes())
+	if OpenProject.dungeon then
+		OpenProject.dungeon:Draw(Widgets["quickbar"]:GetMapModes())
 		love.graphics.setColor(255, 255, 255)
 	end
 
-	imgui.ShowDemoWindow()
+	--imgui.ShowDemoWindow()
 
-    love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 3)
+    love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 23)
+
+    GameRenderer:Draw()
 
 	for _, widget in pairs(Widgets) do
 		widget:Draw()

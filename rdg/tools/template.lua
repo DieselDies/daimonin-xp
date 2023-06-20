@@ -32,18 +32,15 @@ function Template:Draw()
 end
 
 function Template:Save(descriptor)
-    local savestring = descriptor .. " = \n    "
-    local tabcount = 1
-
-    savestring = savestring .. "{\n"
+    local savestring = ""
     savestring = self.savers["object"](savestring, self, self._definition)
-    savestring = savestring .. "    },\n"
     
     return savestring
 end
 
 function Template:Load(data)
-    assert(data and type(data) == "table", "Invalid format for template data")
+    assert(data and type(data) == "table", 
+        "Invalid format for template data: " .. tostring(data))
 
     self.loaders["object"](self, data, self._definition)
 end

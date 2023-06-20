@@ -68,7 +68,6 @@ require("arch_parser")
 require("tools.table_getrandom")
 require("54compat")
 require("dungeon")
-
 Archetypes = parse_archetypes("../arch/archetypes")
 
 function YieldIfVisual()
@@ -81,12 +80,10 @@ function CreateDungeon(seed, template, difficulty)
     local dungeon
     local complete = false
     local seedmod = test_seed_mod or 0
-
-    if seed == nil then
-        seed = os.time()
-    end
+    math.randomseed(os.time())
 
     while complete == false do
+        seed = seed or math.random(1, 1000000000)
         dungeon = Dungeon:Create(template, seed, difficulty)
         dungeon.template_name = template
         dungeon:GenerateRooms()
@@ -96,7 +93,7 @@ function CreateDungeon(seed, template, difficulty)
         dungeon:SelectEndpoints()
         dungeon:AddBiomes()
         dungeon:OutlineRooms()
-        
+
         local rooms = dungeon:SelectPrefabRooms(format)
 
         if rooms == nil then
@@ -135,29 +132,19 @@ function CreateDungeon(seed, template, difficulty)
     return dungeon
 end
 
-local function wait_for_dungeon()
+local function wait_for_dungeon(template)
     local d = nil
     local last_attempt = 0
     local now
+    math.randomseed(os.time())
 
     while not d do
-        now = os.time()
-
-        -- Only attempt generation if it has been >1 second since last attempt
-        if now - last_attempt >= 1 then
-            d = CreateDungeon(os.time(), dungeon_template, 1)
-        end
-
-        -- Try again next update
-        if not d then
-            last_attempt = os.time()
-            coroutine.yield()
-        end
+        seed = math.random(1, 1000000000)
+        d = CreateDungeon(seed, template, 1)
     end
 
     Widgets["main console"]:Message("Success.")
-
-    love.setDungeon(d)
+    OpenProject.dungeon = d
 end
 
 if love ~= nil then
@@ -168,6 +155,7 @@ if love ~= nil then
     require("visual.ui.menu")
     require("visual.ui.save")
     require("serializer.project")
+    require("exports." .. format .. ".renderer")
 
     AsyncTasks = {}
     OpenProject = Project()
@@ -178,12 +166,16 @@ if love ~= nil then
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
 
-    local conversion = function() OpenProject:Convert(format) end
+    Images = LoadImageData()
+    GameRenderer = MapRenderer()
 
-    Widgets["quickbar"]:AddButton("Generate", conversion, true)
-    --Widgets["quickbar"]:AddButton("Generate", wait_for_dungeon, true)
+    Widgets["quickbar"]:AddButton("Generate", function()
+        wait_for_dungeon(OpenProject:Convert())
+    end, true)
 
-
+    Widgets["quickbar"]:AddButton("Visual", function()
+        OpenProject.dungeon:RenderGameView(GameRenderer)
+    end, true)
 else
     if daemon then
         require("daemon")
@@ -195,7 +187,8 @@ else
         if love == nil then
             for i = 1, nrof_dungeons do
                 while dungeon == nil do
-                    dungeon = CreateDungeon(test_seed, dungeon_template, difficulty)
+                    local def = require("defs." .. dungeon_template)
+                    dungeon = CreateDungeon(test_seed, def, difficulty)
                 end
 
                 dungeon:Export(mappath)

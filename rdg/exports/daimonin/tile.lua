@@ -55,7 +55,7 @@ local function export_ob_table(ob, is_mob)
     return dump
 end
 
-function Tile:Export(x, y, tilesets)
+function Tile:Export(x, y, tilesets, renderer)
     local dump = ""
 
     if x < 0 or y < 0 or x >= 24 or y >= 24 then
@@ -64,8 +64,7 @@ function Tile:Export(x, y, tilesets)
 
     if self.prefab then
         for _, arch in ipairs(self.prefab) do
-            local _, firstline = string.find(arch, "arch %S+\n")
-            local tmp_arch = string.sub(arch, 1, #arch - 4)
+            local tmp_arch = string.match(arch, "arch (%S+)\n")
             dump = dump .. tmp_arch .. coords(x, y) .. "end\n"
         end
         return dump
@@ -94,9 +93,11 @@ function Tile:Export(x, y, tilesets)
     end
 
     if self.mob then
+        local mob = table.getweighted(tilesets[self.biome].monsters)
+
         dump = dump .. "arch spawn_point\n"
         dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(table.getweighted(tilesets[self.biome].monsters), true)
+        dump = dump .. export_ob_table(table.getweighted(mob), true)
         dump = dump .. "end\n"
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
         dump = dump .. "end\n"

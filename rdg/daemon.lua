@@ -65,7 +65,8 @@ function DaemonLoop(dspath, mappath, project)
 
         for name, v in pairs(needed) do
             for diff, v2 in pairs(v) do
-                local dungeon = CreateDungeon(nil, name, diff)
+                local def = require("defs." .. name)
+                local dungeon = CreateDungeon(nil, def, diff)
 
                 if dungeon ~= nil then
                     require("exports." .. project .. ".dungeon")

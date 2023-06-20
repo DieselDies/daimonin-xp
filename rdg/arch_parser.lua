@@ -21,3 +21,21 @@ function parse_archetypes(filepath)
 
     return archetypes
 end
+
+function LoadImageData()
+    local images = {}
+    local input = io.open("facetree", "r")
+    local lines = input:lines()
+
+    for line in lines do
+        local id = string.match(line, ".+/(.+)")
+
+        if love.filesystem.getInfo("arch" .. line .. ".png") == nil then
+            print("File not found: " .. "arch" .. line .. ".png")
+        else
+            images[id] = love.graphics.newImage("arch" .. line .. ".png")
+        end
+    end
+
+    return images
+end

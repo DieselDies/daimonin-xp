@@ -62,7 +62,7 @@ end
 function Dungeon:Create(template, seed, difficulty)
     assert(seed, "Seed must be specified to generate dungeon.")
 
-    dungeon = require("defs." .. template)
+    dungeon = template
     dungeon.rooms = {}
     dungeon.corridors = {}
     dungeon.grid = Grid:Create(dungeon.width, dungeon.height)
@@ -132,7 +132,7 @@ end
 -- Generates walls for each room.
 function Dungeon:OutlineRooms()
     for n, room in ipairs(self.rooms) do
-        room:Generate(self.tilesets[room.biome].template)
+        room:Generate(self.tilesets[room.biome].shape)
     end
 end
 

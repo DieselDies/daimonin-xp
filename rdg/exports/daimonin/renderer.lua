@@ -1,0 +1,126 @@
+require("exports.daimonin.dungeon")
+require("exports.daimonin.tile")
+
+MapRenderer = {}
+MapRenderer.__index = MapRenderer
+
+setmetatable(MapRenderer,
+{
+    __call = function(w, ...)
+        return w.new(...)
+    end,
+})
+
+function MapRenderer.new()
+    local self = setmetatable({}, MapRenderer)
+    self.__index = self
+
+    self.width = 24
+    self.height = 24
+
+    return self
+end
+
+function MapRenderer:UpdateMap(width, height)
+    self.tiles = {}
+    self.width = width
+    self.height = height
+    self.canvas_width = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 24)
+    self.canvas_height = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 12)
+    self.framebuffer = nil
+
+    for x = 1, width do
+        self.tiles[x] = {}
+        for y = 1, height do
+            self.tiles[x][y] = {}
+        end
+    end
+end
+
+function MapRenderer:AddArch(x, y, arch)
+    if not self.tiles[x] or not self.tiles[x][y] or not arch then
+        return
+    end
+
+    if Archetypes[arch] ~= nil then
+        table.insert(self.tiles[x][y], arch)
+    end
+end
+
+function MapRenderer:Draw()
+    if not self.tiles then
+        return
+    end
+
+    if self.framebuffer == nil then
+        self.framebuffer = love.graphics.newCanvas(self.canvas_width, self.canvas_height)
+        love.graphics.setCanvas(self.framebuffer)
+
+        for x = 1, self.width do
+            for y = 1, self.height do
+                for i = 1, table.getn(self.tiles[x][y]) do
+                    if Archetypes[self.tiles[x][y][i]] ~= nil and 
+                        Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
+
+                        for layer = 1, 7 do
+                            if tonumber(Archetypes[self.tiles[x][y][i]].layer) == layer then
+                                love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
+                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2),
+                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 3200)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        love.graphics.setCanvas()
+    end
+
+    local scale = math.min(love.graphics.getWidth() / self.canvas_width, love.graphics.getHeight() / self.canvas_height)
+    love.graphics.draw(self.framebuffer, 0, 10, 0, scale, scale)
+end
+
+function Tile:RenderGameView(renderer, x, y, tilesets)
+    if self.prefab then
+        for _, arch in ipairs(self.prefab) do
+            local tmp_arch = string.match(arch, "arch (%S+)\n")
+            renderer:AddArch(x, y, tmp_arch)
+        end
+    end
+
+    if self.floor and tilesets[self.biome].floors then
+        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].floors))
+    end
+
+    if self.wall and tilesets[self.biome].walls then
+        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].walls))
+    end
+
+    if self.decor and tilesets[self.biome].floordecor then
+        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].floordecor))
+    end
+
+    if self.mob and tilesets[self.biome].monsters then
+        local mob = table.getweighted(tilesets[self.biome].monsters)
+
+        if mob and mob.arch then
+            renderer:AddArch(x, y, mob.arch)
+        end
+    end
+end
+
+function Dungeon:RenderGameView(renderer)
+    if not renderer then
+        return
+    end
+
+    self.framebuffer = nil
+    renderer:UpdateMap(self.width, self.height)
+
+    for x = 1, self.width do
+        for y = 1, self.height do
+            self.grid:GetTile(x, y):RenderGameView(renderer, x, y, self.tilesets)
+        end
+    end
+end
