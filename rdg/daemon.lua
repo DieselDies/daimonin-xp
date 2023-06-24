@@ -2,7 +2,7 @@ require("tools.data_store")
 require("conf")
 
 local function daemon_setup(dspath)
-    local templates = require("defs.list")
+    local templates = require("saves._list")
 
     local ds = DataStore("dungeon_list", nil, dspath)
     local list = ds:Get("dungeons")
@@ -65,7 +65,7 @@ function DaemonLoop(dspath, mappath, project)
 
         for name, v in pairs(needed) do
             for diff, v2 in pairs(v) do
-                local def = require("defs." .. name)
+                local def = require("saves." .. name)
                 local dungeon = CreateDungeon(nil, def, diff)
 
                 if dungeon ~= nil then

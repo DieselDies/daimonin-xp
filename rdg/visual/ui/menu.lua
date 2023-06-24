@@ -30,9 +30,9 @@ function MainMenu:Draw()
         end
         
         if imgui.BeginMenu("Open") then
-            for _, v in pairs(love.filesystem.getDirectoryItems("saves")) do
-                if imgui.MenuItem_Bool(v) then
-                    OpenProject:Load("saves/" .. v)
+            for _, filename in pairs(love.filesystem.getDirectoryItems("saves")) do
+                if filename ~= "_list.lua" and imgui.MenuItem_Bool(filename) then
+                    OpenProject:Load("saves/" .. filename)
                 end
             end
             imgui.EndMenu()
