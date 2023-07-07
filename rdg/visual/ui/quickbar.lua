@@ -28,7 +28,7 @@ function Quickbar.new(width, height)
         mst = ffi.new("bool[1]"),
         mstgraph = ffi.new("bool[1]"),
         finalgraph = ffi.new("bool[1]"),
-        --corridors = ffi.new("bool[1]"),
+        corridors = ffi.new("bool[1]"),
     }
     self.template = OpenProject.generation
 
@@ -55,9 +55,12 @@ end
 
 function Quickbar:GetMapModes()
     local modes = {}
+    local order = 
+        {"grid", "rooms", "triangles", "mst",
+        "mstgraph", "finalgraph", "corridors"}
 
-    for mode, show in pairs(self.drawmodes) do
-        if show[0] then
+    for _, mode in pairs(order) do
+        if self.drawmodes[mode] and self.drawmodes[mode][0] then
             table.insert(modes, mode)
         end
     end
@@ -89,6 +92,7 @@ function Quickbar:Draw()
         imgui.Checkbox("MST", self.drawmodes.mst)
         imgui.Checkbox("MST graph", self.drawmodes.mstgraph)
         imgui.Checkbox("Final graph", self.drawmodes.finalgraph)
+        imgui.Checkbox("Corridors", self.drawmodes.corridors)
         imgui.TreePop()
     end
 

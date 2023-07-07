@@ -207,6 +207,28 @@ local function setup_set(base, name, data)
     end
 end
 
+local function setup_bool(base, name, data)
+    if base[name] == nil then
+        base[name] = ffi.new("bool[1]")
+        base[name][0] = data.default
+    end
+end
+
+local function process_bool(ref, name)
+    imgui.Checkbox(name, ref)
+end
+
+local function load_bool(base, obj, def)
+    base[0] = obj
+end
+
+local function save_bool(str, obj, key)
+    str = tab(str)
+    str = str .. "[\"" .. key .. "\"] = " .. tostring(obj[0]) .. ",\n"
+
+    return str
+end
+
 local function process_set(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
         if imgui.Button("Add") then
@@ -332,9 +354,7 @@ local function save_selection(str, obj, key, def)
 
     for k, v in pairs(def.extras[ffi.string(obj[key])]) do
         if obj[k] ~= nil then
-            str = tab(str) .. "{\n"
-            str = Template.savers[v.type](str, obj, k, v)
-            str = tab(str) .. "},\n"
+            str = Template.savers[v.type](str, obj[k], k, def[k])
         end
     end
 
@@ -420,36 +440,147 @@ local function save_distribution(str, obj, key)
     return str
 end
 
+local function setup_feature_distribution(base, name, data)
+    if base[name] == nil then
+        base[name] = {}
+        base[name]._temp = ffi.new("char[128]")
+    end
+end
+
+local function process_feature_distribution(ref, name, data)
+    if imgui.TreeNodeEx_Str(name) then
+        if data.tooltip ~= nil then
+            tooltip(data.tooltip)
+        end
+
+        imgui.InputText(name, ref._temp, 128)
+        imgui.SameLine()
+
+        if imgui.Button("Add") and ref._temp[0] ~= 0 then
+            local key = {}
+            key.file_path = ffi.new("char[128]")
+            ffi.copy(key.file_path, ref._temp, 128)
+
+            for k, v in pairs(data.parameters) do
+                if data.parameters[k].type ~= nil and 
+                    Template.setups[data.parameters[k].type] ~= nil then
+
+                    Template.setups[data.parameters[k].type](key, k, v)
+                end
+            end
+
+            ref[key] = ffi.new("float[1]")
+            ref[key][0] = 0.0
+            ref._temp[0] = 0
+        end
+
+        local remove = nil
+        local num_features = 0
+
+        for k, v in pairs(ref) do
+            if k ~= "_temp" then
+                num_features = num_features + 1
+                data.min = 0
+                data.max = 1
+                process_float(ref[k], ffi.string(k.file_path) .. " <" ..
+                    tostring(num_features) .. ">", data)
+                imgui.SameLine()
+                if imgui.Button("Remove###" .. tostring(k)) then
+                    remove = k
+                else
+                    if imgui.TreeNodeEx_Str("<" .. tostring(num_features) .. ">") then                        
+                        Template.handlers["object"](k, data.parameters, ref)
+                    end
+                end
+            end
+        end
+
+        if remove ~= nil then
+            ref[remove] = nil
+        end
+
+        imgui.TreePop()
+    end
+end
+
+local function load_feature_distribution(base, obj, def)
+    for feature, odds in pairs(obj) do
+        local temp_table = {}
+
+        for k, v in pairs(feature) do
+            if def.parameters[k] ~= nil then
+                if Template.setups[def.parameters[k].type] ~= nil then
+                    Template.setups[def.parameters[k].type](temp_table, k, def.parameters[k])
+                end
+
+                Template.loaders[def.parameters[k].type](temp_table[k], v, def.parameters[k])
+            end
+        end
+
+        base[temp_table] = ffi.new("float[1]")
+        base[temp_table][0] = odds
+    end
+end
+
+local function save_feature_distribution(str, obj, key, def)
+    str = tab(str) .. "[\"" .. key .. "\"] = \n"
+    str = tab(str) .. "{\n"
+    tabcount = tabcount + 1
+
+    for k, v in pairs(obj) do
+        if type(k) == "table" then
+            str = tab(str) .. "[{\n"
+            tabcount = tabcount + 1
+            str = Template.savers["object"](str, k, def.parameters)
+            tabcount = tabcount - 1
+            str = tab(str) .. "}] = " .. tostring(v[0]) .. ",\n"
+        end
+    end
+
+    tabcount = tabcount - 1
+    str = tab(str) .. "},\n"
+
+    return str
+end
+
 return function(template)
     template.setups["int"] = setup_int
     template.setups["int range"] = setup_int_range
     template.setups["float"] = setup_float
     template.setups["string"] = setup_string
+    template.setups["bool"] = setup_bool
     template.setups["set"] = setup_set
     template.setups["selection"] = setup_selection
     template.setups["distribution"] = setup_distribution
+    template.setups["feature distribution"] = setup_feature_distribution
     template.handlers["object"] = process_object
     template.handlers["int"] = process_int
     template.handlers["int range"] = process_int_range
     template.handlers["float"] = process_float
     template.handlers["string"] = process_string
+    template.handlers["bool"] = process_bool
     template.handlers["set"] = process_set
     template.handlers["selection"] = process_selection
     template.handlers["distribution"] = process_distribution
+    template.handlers["feature distribution"] = process_feature_distribution
     template.loaders["object"] = load_object
     template.loaders["int range"] = load_int_range
     template.loaders["string"] = load_string
+    template.loaders["bool"] = load_bool
     template.loaders["int"] = load_int
     template.loaders["float"] = load_float
     template.loaders["set"] = load_set
     template.loaders["distribution"] = load_distribution
     template.loaders["selection"] = load_selection
+    template.loaders["feature distribution"] = load_feature_distribution
     template.savers["object"] = save_object
     template.savers["int"] = save_int
     template.savers["int range"] = save_int_range
     template.savers["float"] = save_float
     template.savers["string"] = save_string
+    template.savers["bool"] = save_bool
     template.savers["set"] = save_set
     template.savers["selection"] = save_selection
     template.savers["distribution"] = save_distribution
+    template.savers["feature distribution"] = save_feature_distribution
 end

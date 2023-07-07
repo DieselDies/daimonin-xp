@@ -64,6 +64,10 @@ function Corridor:AddWalls(grid, biome)
     local function add_wall(x, y)
 
         if not grid:GetTile(x, y).prefab then
+            -- if grid:GetTile(x, y).wall then
+            --     return false
+            -- end
+
             grid:GetTile(x, y).wall = true
             grid:GetTile(x, y):SetBiome(biome)
         end
@@ -73,15 +77,17 @@ function Corridor:AddWalls(grid, biome)
     local line1 = self.connections[1]
     local line2 = self.connections[2]
 
-    bresenham.line(line1.p1.x, line1.p1.y, line1.p2.x, line1.p2.y, add_wall)
-    bresenham.line(line2.p1.x, line2.p1.y, line2.p2.x, line2.p2.y, add_wall)
-end
+    if not bresenham.line(line1.p1.x, line1.p1.y, 
+        line1.p2.x, line1.p2.y, add_wall) then
+    
+        return false
+    end
 
-function Corridor:Fill()
-    local radius = self.edge.p1.width or self.edge.p2.width or self.radius
+    if not bresenham.line(line2.p1.x, line2.p1.y,
+        line2.p2.x, line2.p2.y, add_wall) then
 
-    local line1_full = self.edge:parallelTranslate(radius / 2):round()
-    local line2_full = self.edge:parallelTranslate(-radius / 2):round()
+        return false
+    end
 
-    return Corridor.AddWalls(self.grid, line1_full, line2_full)
+    return true
 end

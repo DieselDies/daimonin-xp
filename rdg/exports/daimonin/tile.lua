@@ -2,10 +2,10 @@ require("conf")
 
 local function coords(x, y)
     local output = ""
-    if x ~= 0 then
+    if x and x ~= 0 then
         output = output .. "x " .. x .. "\n"
     end
-    if y ~= 0 then
+    if y and y ~= 0 then
         output = output .. "y " .. y .. "\n"
     end
 
@@ -55,7 +55,18 @@ local function export_ob_table(ob, is_mob)
     return dump
 end
 
-function Tile:Export(x, y, tilesets, renderer)
+local function export_prefab(prefab, x, y)
+    local dump = prefab.def .. coords(x, y)
+
+    for _, ob in pairs(prefab.children) do
+        dump = dump .. export_prefab(ob, nil, nil)
+        dump = dump .. "end\n"
+    end
+
+    return dump
+end
+
+function Tile:Export(x, y, tilesets)
     local dump = ""
 
     if x < 0 or y < 0 or x >= 24 or y >= 24 then
@@ -63,10 +74,21 @@ function Tile:Export(x, y, tilesets, renderer)
     end
 
     if self.prefab then
+        local has_floor = false
+
         for _, arch in ipairs(self.prefab) do
-            local tmp_arch = string.match(arch, "arch (%S+)\n")
-            dump = dump .. tmp_arch .. coords(x, y) .. "end\n"
+            dump = dump .. export_prefab(arch, x, y) .. "end\n"
+            
+            if arch.type == 71 then
+                has_floor = true
+            end
         end
+        
+        if not has_floor then
+            local floor = table.getweighted(tilesets[self.biome].floors)
+            dump = dump .. export_arch(floor, x, y)
+        end
+
         return dump
     end
 
@@ -86,9 +108,7 @@ function Tile:Export(x, y, tilesets, renderer)
         local decor = table.getweighted(tilesets[self.biome].floordecor)
 
         if decor ~= nil then
-            dump = dump .. export_ob_table(decor)
-            dump = dump .. coords(x, y)
-            dump = dump .. "end\n"
+            dump = dump .. export_arch(decor, x, y)
         end
     end
 
@@ -97,7 +117,7 @@ function Tile:Export(x, y, tilesets, renderer)
 
         dump = dump .. "arch spawn_point\n"
         dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(table.getweighted(mob), true)
+        dump = dump .. export_ob_table(mob, true)
         dump = dump .. "end\n"
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
         dump = dump .. "end\n"

@@ -1,6 +1,3 @@
-local imgui = require("cimgui")
-local ffi = require("ffi")
-
 Template = {}
 Template.__index = Template
 Template.handlers = {}

@@ -31,16 +31,21 @@ function Tile:Create(x, y)
 end
 
 function Tile:EmptyFloor()
-    if self.floor and not self.wall and not self.mob and not self.prefab then
+    if self.floor and
+        not self.wall and
+        not self.mob and
+        not self.prefab then
+
         return true
     end
     return false
 end
 
-function Tile:Empty()
-    -- Objects are not placed on tiles without floor, so this is the
-    -- only necessary check
-    if not self.floor and not self.prefab then
+function Tile:IsEmpty()
+    if not self.floor and
+        not self.prefab and
+        not self.wall then
+        
         return true
     end
 end
@@ -58,10 +63,25 @@ function Tile:SetBiome(biome)
     self.biome = biome
 end
 
-function Tile:AddPrefabArch(data)
+function Tile:AddPrefab(prefab)
     if self.prefab == nil then
         self.prefab = {}
     end
 
-    table.insert(self.prefab, data)
+    table.insert(self.prefab, prefab)
+end
+
+-- Check that a feature tile is compatible with this tile
+function Tile:MatchFeature(other)
+    if self.wall ~= other.wall then
+        return false
+    end
+
+    -- If a tile has a floormask but not a floor, allow the generation
+    -- to pick the floor tile.
+    if other.floor and not self.floor then
+        return false
+    end
+
+    return true
 end

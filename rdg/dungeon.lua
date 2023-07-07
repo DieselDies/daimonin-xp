@@ -2,6 +2,7 @@ require("room")
 require("grid")
 require("conf")
 require("corridor")
+require("feature")
 require("54compat")
 local bresenham = require("tools.bresenham")
 local mst = require("tools.mst")
@@ -76,13 +77,30 @@ function Dungeon:Create(template, seed, difficulty)
     dungeon.difficulty = difficulty
     dungeon.start_room = nil
     dungeon.end_room = nil
-    
+    dungeon.features = {}
+
     print("SEED DUNGEON: " .. dungeon.seed)
     math.randomseed(dungeon.seed)
 
     Dungeon.__index = Dungeon
     setmetatable(dungeon, self)
     return dungeon
+end
+
+function Dungeon:LoadFeatures()
+    for bnum, biome in pairs(self.tilesets) do
+        if biome.features then
+            for definition, odds in pairs(biome.features) do
+                local feature = Feature(definition, odds)
+
+                if not self.features[bnum] then
+                    self.features[bnum] = {}
+                end
+
+                table.insert(self.features[bnum], feature)
+            end
+        end
+    end
 end
 
 -- Initializes rooms based on provided templates
@@ -97,11 +115,11 @@ end
 
 -- Iterates through all rooms, separating them from each other
 function Dungeon:SeparateRooms()
-    local collision = true
-
     for n = 1, 100 do
         for _, room in ipairs(self.rooms) do
-            room:Separate(self.rooms, self.separation_magnitude_x, self.separation_magnitude_y)
+            room:Separate(self.rooms,
+                self.separation_magnitude_x, self.separation_magnitude_y,
+                self.single_axis_separation)
 
             if room.pos.x <= 0 then
                 room.pos.x = 1
@@ -131,7 +149,7 @@ end
 
 -- Generates walls for each room.
 function Dungeon:OutlineRooms()
-    for n, room in ipairs(self.rooms) do
+    for _, room in ipairs(self.rooms) do
         room:Generate(self.tilesets[room.biome].shape)
     end
 end
@@ -143,8 +161,8 @@ function Dungeon:GenerateExtraNodes()
     local addfake
     for i = 1, self.extra_nodes do
         addfake = true
-        x = math.floor(math.random(self.width))
-        y = math.floor(math.random(self.height))
+        local x = math.floor(math.random(self.width))
+        local y = math.floor(math.random(self.height))
 
         for _, room in ipairs(self.rooms) do
             if room:ContainsPoint(x, y) then
@@ -206,7 +224,6 @@ function Dungeon:SelectEndpoints()
     local bfs = require("luagraphs.search.BreadthFirstSearch").create()
     bfs:run(self.bfs_graph, 1)
 
-    local longest_path = nil
     local longest_size = 0
     local furthest_node = nil
 
@@ -219,7 +236,7 @@ function Dungeon:SelectEndpoints()
             furthest_node = i
         end
     end
-    
+
     bfs:run(self.bfs_graph, furthest_node)
 
     self.rooms[self.nodes[furthest_node].roomid].start_node = true
@@ -401,8 +418,7 @@ function Dungeon:TransitionBiomes()
         local line2 = corr.connections[2]
 
         local diag_line = delaunay.Edge(line1.p1, line2.p2)
-        local cx, cy = diag_line:getMidPoint()
-        local center = delaunay.Point(cx, cy):round()
+        local center = diag_line:getMidPoint():round()
 
         local min_x = math.min(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
         local min_y = math.min(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
@@ -433,6 +449,23 @@ function Dungeon:TransitionBiomes()
             end
         end
     end
+end
+
+function Dungeon:ConnectRooms()
+    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
+        local p1 = self.nodes[branch:from()]
+        local p2 = self.nodes[branch:to()]
+        local room1 = self.rooms[p1.roomid]
+        local room2 = self.rooms[p2.roomid]
+        -- TODO: Replace with something more useful like biome-dependent sizes
+        local width = math.random(self.corridor_size[1], self.corridor_size[2])
+        
+        if not room1:ConnectTo(room2, width) then
+            return false
+        end
+    end
+
+    return true
 end
 
 -- Creates a new, blank graph. It adds a node on that graph correlating with the global X, Y position
@@ -524,9 +557,13 @@ end
 function Dungeon:GenerateCorridors()
     for _, room in pairs(self.rooms) do
         for _, corr in pairs(room.corridors) do
-            corr:AddWalls(corr.grid, room.biome)
+            if not corr:AddWalls(corr.grid, room.biome) then
+                return false
+            end
         end
     end
+
+    return true
 end
 
 function Dungeon:AddMobClusters()
@@ -697,8 +734,57 @@ function Dungeon:FillFloors()
             boundary, callback, true, true, node_visited)
         end
     end
-
 end
 
-function Dungeon:ConnectPrefabInteriors()
+function Dungeon:AddFeatures()
+    for biome in pairs(self.features) do
+        local grids = {}
+
+        for _, room in pairs(self.rooms) do
+            if room.biome == biome then
+                table.insert(grids, room.grid)
+            end
+        end
+
+        for _, corridor in pairs(self.corridors) do
+            -- For now, limit features to single-biome corridors
+            if corridor.room1.biome == biome and corridor.room2.biome == biome then
+                table.insert(grids, corridor.grid)
+            end
+        end
+
+        for _, feature in pairs(self.features[biome]) do
+            if math.random() <= feature.odds then
+                local placed = false
+                local attempts = 0
+
+                while not placed do
+                    local room = self.rooms[math.random(1, #self.rooms)]
+                    if not room.prefab then
+                        for i = 1, 50 do
+                            local x = math.random(room.width - feature.grid.width)
+                            local y = math.random(room.height - feature.grid.height)
+                            local success = feature:AttemptPlacement(room, room.pos.x, room.pos.y, x, y)
+
+                            if success then
+                                placed = true
+                                break
+                            end
+                        end
+                    end
+
+                    attempts = attempts + 1
+                    if not placed and attempts >= 20 then
+                        if feature.odds < 1 then
+                            break
+                        else
+                            print("Failed to place feature: " ..
+                                feature.file_path)
+                            return false
+                        end
+                    end
+                end
+            end
+        end
+    end
 end

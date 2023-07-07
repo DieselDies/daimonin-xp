@@ -100,28 +100,36 @@ end
 love.mousemoved = function(x, y, ...)
     imgui.love.MouseMoved(x, y)
     if not imgui.love.GetWantCaptureMouse() then
-        -- your code here
+        if love.mouse_start then
+            GameRenderer.offset_x = GameRenderer.offset_x + (x - love.mouse_start.x)
+            GameRenderer.offset_y = GameRenderer.offset_y + (y - love.mouse_start.y)
+            love.mouse_start = {x = x, y = y}
+        end
     end
 end
 
 love.mousepressed = function(x, y, button, ...)
     imgui.love.MousePressed(button)
     if not imgui.love.GetWantCaptureMouse() then
-        -- your code here 
+        love.mouse_start = {x = x, y = y}
     end
 end
 
 love.mousereleased = function(x, y, button, ...)
     imgui.love.MouseReleased(button)
     if not imgui.love.GetWantCaptureMouse() then
-        -- your code here 
+        love.mouse_start = nil
     end
 end
 
 love.wheelmoved = function(x, y)
     imgui.love.WheelMoved(x, y)
     if not imgui.love.GetWantCaptureMouse() then
-        -- your code here 
+        if y > 0 then
+            GameRenderer.zoom = GameRenderer.zoom + 0.1
+        elseif y < 0 then
+            GameRenderer.zoom = GameRenderer.zoom - 0.1
+        end
     end
 end
 

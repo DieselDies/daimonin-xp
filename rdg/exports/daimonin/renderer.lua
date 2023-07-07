@@ -17,6 +17,9 @@ function MapRenderer.new()
 
     self.width = 24
     self.height = 24
+    self.zoom = 1
+    self.offset_x = 0
+    self.offset_y = 0
 
     return self
 end
@@ -44,6 +47,8 @@ function MapRenderer:AddArch(x, y, arch)
 
     if Archetypes[arch] ~= nil then
         table.insert(self.tiles[x][y], arch)
+    else
+        print("Archetype " .. arch .. " not found!")
     end
 end
 
@@ -61,7 +66,6 @@ function MapRenderer:Draw()
                 for i = 1, table.getn(self.tiles[x][y]) do
                     if Archetypes[self.tiles[x][y][i]] ~= nil and 
                         Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
-
                         for layer = 1, 7 do
                             if tonumber(Archetypes[self.tiles[x][y][i]].layer) == layer then
                                 love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
@@ -77,20 +81,31 @@ function MapRenderer:Draw()
         love.graphics.setCanvas()
     end
 
-    local scale = math.min(love.graphics.getWidth() / self.canvas_width, love.graphics.getHeight() / self.canvas_height)
-    love.graphics.draw(self.framebuffer, 0, 10, 0, scale, scale)
+    local scale = math.min(love.graphics.getWidth() / self.canvas_width,
+        love.graphics.getHeight() / self.canvas_height) * self.zoom
+    love.graphics.draw(self.framebuffer, 0 + self.offset_x,
+        10 + self.offset_y, 0, scale, scale)
 end
 
 function Tile:RenderGameView(renderer, x, y, tilesets)
-    if self.prefab then
-        for _, arch in ipairs(self.prefab) do
-            local tmp_arch = string.match(arch, "arch (%S+)\n")
-            renderer:AddArch(x, y, tmp_arch)
-        end
-    end
-
     if self.floor and tilesets[self.biome].floors then
         renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].floors))
+    end
+
+    if self.prefab then
+        for _, arch in ipairs(self.prefab) do
+            local tmp_arch = string.match(arch.def, "arch (%S+)\n")
+            renderer:AddArch(x, y, tmp_arch)
+
+            if Archetypes[tmp_arch] and Archetypes[tmp_arch].type == 81 and 
+                arch.inv and arch.inv[1] then
+
+                tmp_arch = string.match(arch.inv[1].def, "arch (%S+)\n")
+                renderer:AddArch(x, y, tmp_arch)
+            end
+        end
+
+        return
     end
 
     if self.wall and tilesets[self.biome].walls then

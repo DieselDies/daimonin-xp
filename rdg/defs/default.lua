@@ -12,6 +12,7 @@ return
         "room_height_variance",
         "separation_magnitude_x",
         "separation_magnitude_y",
+        "single_axis_separation",
         "nrof_rooms",
         "corridor_size",
         "decor_density",
@@ -104,6 +105,12 @@ return
         max = 10,
         increment = 1
     },
+    single_axis_separation =
+    {
+        type = "bool",
+        tooltip = "If true, rooms will be separated only on one axis at a time.",
+        default = false
+    },
     nrof_rooms =
     {
         type = "int",
@@ -157,6 +164,7 @@ return
                 "prefabs",
                 "boss_room_templates",
                 "monsters",
+                "features",
             },
             name =
             {
@@ -334,7 +342,33 @@ return
                             "Example: \"spells_fire;loot;wealth_rich&D20;wealth_special&D10;loot_base&D35;loot_magic&d14;loot_melee&d12\"",
                     },
                 }
-            }
+            },
+            features =
+            {
+                type = "feature distribution",
+                parameters = 
+                {
+                    order =
+                    {
+                        "file_path",
+                        "max_generations",
+                    },
+                    file_path =
+                    {
+                        type = "string",
+                        tooltip = "File path of the feature to be generated.",
+                    },
+                    max_generations =
+                    {
+                        type = "int",
+                        tooltip = "Maximum number of times this feature will be generated in this tileset.",
+                        default = 1,
+                        min = 1,
+                        max = 50,
+                        increment = 1,
+                    }
+                }
+            },
         },
     },
 }

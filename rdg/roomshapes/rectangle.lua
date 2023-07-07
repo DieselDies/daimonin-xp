@@ -1,7 +1,8 @@
 local bresenham = require("tools.bresenham")
+local delaunay = require("tools.delaunay")
 
 local function bresenham_plot(x, y, _, tbl)
-    table.insert(tbl, {["x"] = x, ["y"] = y})
+    table.insert(tbl, delaunay.Point(x, y))
     return true
 end
 
@@ -12,11 +13,11 @@ function GenerateEdges(out, data)
 
     local verts =
     {
-        {x = math.floor(0.15 * data.width), y = math.floor(0.85 * data.height)},
-        {x = math.floor(0.85 * data.width), y = math.floor(0.85 * data.height)},
-        {x = math.floor(0.85 * data.width), y = math.floor(0.15 * data.height)},
-        {x = math.floor(0.15 * data.width), y = math.floor(0.15 * data.height)},
-        {x = math.floor(0.15 * data.width), y = math.floor(0.85 * data.height)},
+        {x = 1, y = 1},
+        {x = 1, y = data.height},
+        {x = data.width, y = data.height},
+        {x = data.width, y = 1},
+        {x = 1, y = 1},
     }
 
     -- plot a line connecting each sample point 

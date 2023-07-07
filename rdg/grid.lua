@@ -17,13 +17,13 @@ Grid.__index = Grid
 
 function Grid:Create(width, height)
     grid = {}
-    grid.width = width
-    grid.height = height
+    grid.width = width + 1
+    grid.height = height + 1
     grid.tiles = {}
 
-    for x = 1, width do
+    for x = 1, grid.width do
         table.insert(grid.tiles, {})
-        for y = 1, height do
+        for y = 1, grid.height do
             table.insert(grid.tiles[x], Tile:Create(x, y))
         end
     end   

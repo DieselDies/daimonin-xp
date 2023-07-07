@@ -10,7 +10,6 @@ function Dungeon:Draw(what)
         elseif what[i] == "rooms" then
             for i, room in ipairs(self.rooms) do
                 room:Draw()
-                love.graphics.setColor(0, 1, 0, 1)
                 love.graphics.print(tostring(i), room.pos.x + 2, room.pos.y + 2)
 
                 if room.start_node then
@@ -47,7 +46,23 @@ function Dungeon:Draw(what)
                     self.nodes[edge:to()].x, self.nodes[edge:to()].y)
             end
         elseif what[i] == "corridors" then
-            -- Not implemented.
+            love.graphics.setColor(table.unpack(RDG.Colors.CORRIDOR))
+            for roomid, room in ipairs(self.rooms) do
+                for other, corridor in pairs(room.connections) do
+                    local source_x1 = corridor[1].x
+                    local source_y1 = corridor[1].y
+                    local source_x2 = corridor[2].x
+                    local source_y2 = corridor[2].y
+                    local dest_x1 = self.rooms[other].connections[roomid][1].x
+                    local dest_y1 = self.rooms[other].connections[roomid][1].y
+                    local dest_x2 = self.rooms[other].connections[roomid][2].x
+                    local dest_y2 = self.rooms[other].connections[roomid][2].y
+
+
+                    love.graphics.line(source_x1, source_y1, dest_x1, dest_y1)
+                    love.graphics.line(source_x2, source_y2, dest_x2, dest_y2)
+                end
+            end
         end
     end
 end

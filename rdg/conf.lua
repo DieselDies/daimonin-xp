@@ -30,6 +30,7 @@ RDG =
         TRIANGLES = {0, 1, 0},
         MST = {0, 1, 1},
         START = {1, 1, 0},
-        PREFAB = {0.3, 0.3, 0.6}
+        PREFAB = {0.3, 0.3, 0.6},
+        CORRIDOR = {1, 1, 0},
     }
 }

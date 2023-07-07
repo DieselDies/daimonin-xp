@@ -1,5 +1,6 @@
 local perlin = require("tools.perlin")
 local bresenham = require("tools.bresenham")
+local delaunay = require("tools.delaunay")
 
 local prev_point = nil
 local function bresenham_plot(x, y, _, tbl)
@@ -11,13 +12,13 @@ local function bresenham_plot(x, y, _, tbl)
         local yoff = y - prev_point.y
 
         if xoff ~= 0 and yoff ~= 0 then
-            table.insert(tbl, {["x"] = x - xoff, ["y"] = y})
-            table.insert(tbl, {["x"] = x, ["y"] = y - yoff})
+            table.insert(tbl, delaunay.Point(x - xoff, y))
+            table.insert(tbl, delaunay.Point(x, y - yoff))
         end
     end
 
-    table.insert(tbl, {["x"] = x, ["y"] = y})
-    prev_point = {["x"] = x, ["y"] = y}
+    table.insert(tbl, delaunay.Point(x, y))
+    prev_point = tbl[#tbl]
     return true
 end
 
@@ -32,7 +33,8 @@ function GenerateEdges(out, data)
     local focus_a = data.focus_weight * data.width
     local focus_b = data.focus_weight * data.height
     local verts = {}
-    
+    local seed = math.random()
+
     -- sample a number of points on a circle
     for i = 1, data.samples do
         local theta = (i - 1) * math.pi * 2 / (data.samples - 1)
@@ -40,7 +42,7 @@ function GenerateEdges(out, data)
             (focus_b * math.cos(theta)) ^ 2 + (focus_a * math.sin(theta)) ^ 2)
         
         -- apply gradiented noise to each point
-        local noise = perlin:noise(r * math.cos(theta), r * math.sin(theta))
+        local noise = perlin:noise(r * math.cos(theta), r * math.sin(theta), r * seed)
         r = r + data.noise_weight * noise
 
         -- convert back to cartesian
@@ -51,7 +53,7 @@ function GenerateEdges(out, data)
         x = math.min(data.width, math.max(1, x))
         y = math.min(data.height, math.max(1, y))
 
-        table.insert(verts, {["x"] = x, ["y"] = y})
+        table.insert(verts, delaunay.Point(x, y))
     end
 
     -- plot a line connecting each sample point 

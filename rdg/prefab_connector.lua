@@ -51,7 +51,7 @@ function PrefabConnector:GetInteriorConnections()
 end
 
 function PrefabConnector:IterateConnections()
-    return pairs(self.nodes) --{["walls"] = walls, ["nodes"] = nodes}
+    return pairs(self.nodes)
 end
 
 function PrefabConnector:Compensate(pos)

@@ -9,7 +9,6 @@ print(_VERSION)
 local test_seed
 local test_seed_mod
 local dungeon_template
-local format
 local nrof_dungeons
 local difficulty
 local mappath
@@ -52,6 +51,7 @@ for n = 1, #arg do
     end
 end
 
+math.randomseed(os.time())
 difficulty = difficulty or 1
 nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
@@ -76,57 +76,50 @@ function YieldIfVisual()
     end
 end
 
-function CreateDungeon(seed, template, difficulty)
+function CreateDungeon(input_seed, template, difficulty)
     local dungeon
-    local complete = false
     local seedmod = test_seed_mod or 0
-    math.randomseed(os.time())
+    local seed = input_seed or math.random(1, 1000000000)
+    seed = 528382577
 
-    while complete == false do
-        seed = seed or math.random(1, 1000000000)
-        dungeon = Dungeon:Create(template, seed, difficulty)
-        dungeon.template_name = template
-        dungeon:GenerateRooms()
-        dungeon:SeparateRooms()
-        dungeon:PopulateNodes()
-        dungeon:GeneratePaths()
-        dungeon:SelectEndpoints()
-        dungeon:AddBiomes()
-        dungeon:OutlineRooms()
+    dungeon = Dungeon:Create(template, seed, difficulty)
+    dungeon.template_name = template
+    dungeon:LoadFeatures()
+    dungeon:GenerateRooms()
+    dungeon:SeparateRooms()
+    dungeon:PopulateNodes()
+    dungeon:GeneratePaths()
+    dungeon:SelectEndpoints()
+    dungeon:AddBiomes()
+    dungeon:OutlineRooms()
 
-        local rooms = dungeon:SelectPrefabRooms(format)
+    local rooms = dungeon:SelectPrefabRooms(format)
 
-        if rooms == nil then
-            print("Dungeon generation failed: Required prefab room missing.")
-            return nil
-        end
-        
-        complete = dungeon:SubstitutePrefabRooms(rooms)
+    if rooms == nil then
+        print("Dungeon generation failed: Required prefab room missing.")
+        return nil
+    end
 
-        if not complete then
-            print("Dungeon generation failed: Incompatible prefab room size")
-            return nil
-        end
+    if not dungeon:SubstitutePrefabRooms(rooms) then
+        print("Dungeon generation failed: Incompatible prefab room size")
+        return nil
+    end
 
-        complete = dungeon:ProcessCorridors()
+    dungeon:FillFloors()
 
-        if not complete then
-            print("Dungeon generation failed: Corridor calculations failed.")
-            return nil
-        end
+    if not dungeon:ConnectRooms() then
+        print("Dungeon generation failed: Room connection failed.")
+        return nil
+    end
 
-        dungeon:OpenCorridors()
-        dungeon:GenerateCorridors()
-        dungeon:FillFloors()
-        dungeon:TransitionBiomes()
-        dungeon:Decorate()
-        dungeon:PopulateMobs()
-        complete = dungeon:VerifyPaths()
+    dungeon:TransitionBiomes()
+    dungeon:Decorate()
+    dungeon:AddFeatures()
+    dungeon:PopulateMobs()
 
-        if not complete then
-            print("Dungeon generation failed: Failed A* validation.")
-            return nil
-        end
+    if not dungeon:VerifyPaths() then
+        print("Dungeon generation failed: Failed A* validation.")
+        return nil
     end
 
     return dungeon
@@ -136,7 +129,6 @@ local function wait_for_dungeon(template)
     local d = nil
     local last_attempt = 0
     local now
-    math.randomseed(os.time())
 
     while not d do
         seed = math.random(1, 1000000000)
@@ -171,7 +163,7 @@ if love ~= nil then
 
     Widgets["quickbar"]:AddButton("Generate", function()
         wait_for_dungeon(OpenProject:Convert())
-    end, true)
+    end, false)
 
     Widgets["quickbar"]:AddButton("Visual", function()
         OpenProject.dungeon:RenderGameView(GameRenderer)
@@ -187,7 +179,7 @@ else
         if love == nil then
             for i = 1, nrof_dungeons do
                 while dungeon == nil do
-                    local def = require("defs." .. dungeon_template)
+                    local def = require("saves." .. dungeon_template)
                     dungeon = CreateDungeon(test_seed, def, difficulty)
                 end
 

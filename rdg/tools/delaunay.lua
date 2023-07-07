@@ -116,8 +116,32 @@ function Point:isInCircle(cx, cy, r)
   return ((dx * dx + dy * dy) <= (r * r))
 end
 
+function Point:isWithinPolygon(vertices)
+  local nvert = #vertices
+  local c = false
+  local i, j = 1, nvert
+
+  for i = 1, nvert do
+    if (((vertices[i].y > self.y) ~= (vertices[j].y > self.y)) and
+        (self.x < (vertices[j].x - vertices[i].x) * (self.y - vertices[i].y) / (vertices[j].y - vertices[i].y) + vertices[i].x)) then
+      c = not c
+    end
+    j = i
+  end
+
+  return c
+end
+
 function Point:round()
   return Point(math.floor(self.x + 0.5), math.floor(self.y + 0.5))
+end
+
+function Point:floor()
+  return Point(math.floor(self.x), math.floor(self.y))
+end
+
+function Point:ceil()
+  return Point(math.ceil(self.x), math.ceil(self.y))
 end
 
 function Point:offset(off_x, off_y)
@@ -212,7 +236,7 @@ end
 function Edge:getMidPoint()
   local x = self.p1.x + (self.p2.x - self.p1.x) / 2
   local y = self.p1.y + (self.p2.y - self.p1.y) / 2
-  return x, y
+  return Point(x, y)
 end
 
 function Edge:parallelTranslate(dist)
@@ -222,6 +246,13 @@ function Edge:parallelTranslate(dist)
 
   local new_p1 = Point(self.p1.x + dx, self.p1.y + dy)
   local new_p2 = Point(self.p2.x + dx, self.p2.y + dy)
+
+  return Edge(new_p1, new_p2)
+end
+
+function Edge:translate(x, y)
+  local new_p1 = Point(self.p1.x + x, self.p1.y + y)
+  local new_p2 = Point(self.p2.x + x, self.p2.y + y)
 
   return Edge(new_p1, new_p2)
 end
@@ -241,6 +272,14 @@ end
 
 function Edge:round()
   return Edge(self.p1:round(), self.p2:round())
+end
+
+function Edge:floor()
+  return Edge(self.p1:floor(), self.p2:floor())
+end
+
+function Edge:ceil()
+  return Edge(self.p1:ceil(), self.p2:ceil())
 end
 
 --- `Triangle` class

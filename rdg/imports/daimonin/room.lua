@@ -1,11 +1,10 @@
-require("dungeon")
 require("grid")
 require("prefab_connector")
 local delaunay = require("tools.delaunay")
 
 local function parse_connection(width, height, file, connector)
-    local x = 0
-    local y = 0
+    local x = 1
+    local y = 1
     local name = nil
     local angle = nil
     local tmp_x, tmp_y, tmp_w, tmp_angle, tmp_name
@@ -33,11 +32,11 @@ local function parse_connection(width, height, file, connector)
         end
 
         if tmp_x ~= nil then
-            x = tonumber(tmp_x)
+            x = tonumber(tmp_x) + 1
         end
 
         if tmp_y ~= nil then
-            y = tonumber(tmp_y)
+            y = tonumber(tmp_y) + 1
         end
 
         if tmp_w ~= nil then
@@ -50,10 +49,11 @@ local function parse_connection(width, height, file, connector)
     end
 
     if name ~= nil then
+        local point = delaunay.Point(x, y)
+
         if corridor_width == nil then
-            connector:AddWallConnection(name, delaunay.Point(x, y))
+            connector:AddWallConnection(name, point)
         else
-            local point = delaunay.Point(x, y)
             point.width = corridor_width
             point.angle = angle
             connector:AddNode(name, point)
@@ -87,68 +87,96 @@ local function parse_map_data(file)
     return width, height
 end
 
-function Room.LoadRoomData(filename)
-    local file = io.open(filename, "r")
-    local tile = ""
-    local arch_recursion = 0
-    local x = 0
-    local y = 0
-    local width = nil
-    local height = nil
-    local grid
-    local connector = PrefabConnector:Create()
+local function parse_object(file, arch)
+    local arch_tmp = string.sub(arch, 6)
+    local object = {def = arch .. "\n", children = {},
+        type = Archetypes[arch_tmp].type}
 
     for line in file:lines() do
-        if line == "arch map" then
-            width, height = parse_map_data(file)
-            grid = Grid:Create(width, height)
-        elseif line == "arch arch_misc" and arch_recursion == 0 then
-            parse_connection(width, height, file, connector)
-        elseif string.sub(line, 1, 5) == "arch " then
-            tile = tile .. line .. "\n"
-            arch_recursion = arch_recursion + 1
-        elseif string.sub(line, 1) == "end" then
-            tile = tile .. line .. "\n"
-            arch_recursion = arch_recursion - 1
-
-            if arch_recursion == 0 then
-                if grid[x] == nil then
-                    grid[x] = {}
-                end
-                if grid[x][y] == nil then
-                    grid[x][y] = {}
-                end
-
-                grid:GetTile(x, y):AddPrefabArch(tile)
-
-                x = 0
-                y = 0
-                tile = ""
-            end
-        elseif string.sub(line, 1) == "msg" then
-            tile = tile .. line .. "\n"
+        if line == "msg" then
+            object.def = object.def .. line .. "\n"
             
             for msg_text in file:lines() do
-                tile = tile .. msg_text .. "\n"
+                object.def = object.def .. msg_text .. "\n"
 
                 if string.sub(msg_text, 1) == "endmsg" then
                     break
                 end
             end
+        elseif string.sub(line, 1, 5) == "arch " then
+            table.insert(object.children, parse_object(file, line))
+        elseif line == "end" then
+            return object
         elseif string.find(line, "x %d+") ~= nil then
             local tmp_x
             _, _, tmp_x = string.find(line, "^x (%d+)$")
-            x = tonumber(tmp_x)
+            object.x = tonumber(tmp_x) + 1
         elseif string.find(line, "y %d+") ~= nil then
             local tmp_y
             _, _, tmp_y = string.find(line, "^y (%d+)$")
-            y = tonumber(tmp_y)
+            object.y = tonumber(tmp_y) + 1
         else
-            tile = tile .. line .. "\n"
+            local objtype
+            _, _, objtype = string.find(line, "^type (%d+)$")
+
+            if objtype then
+                object.type = tonumber(type)
+
+                if object.type == 81 then
+                    object.mob = true
+                elseif object.type == 71 then
+                    object.floor = true
+                elseif object.type == 77 then
+                    object.wall = true
+                elseif object.type == 28 then
+                    object.decor = true
+                end
+            end
+
+            object.def = object.def .. line .. "\n"
         end
     end
 
-    file:flush()
+    print("Reached EOF while parsing object: " .. arch)
+    return nil
+end
 
-    return grid, connector, width, height
+function Room.LoadRoomData(filename)
+    local file = io.open(filename, "r")
+    local grid
+    local connector = PrefabConnector:Create()
+
+    if not file then
+        print("Error opening file: " .. filename)
+        return nil
+    end
+
+    for line in file:lines() do
+        if line == "arch map" then
+            local width, height = parse_map_data(file)
+            grid = Grid:Create(width, height)
+        elseif line == "arch arch_misc" then
+            parse_connection(grid.width, grid.height, file, connector)
+        elseif string.sub(line, 1, 5) == "arch " then
+            local object = parse_object(file, line)
+
+            if object == nil then
+                print("Error parsing object: " .. line .. " in file: " .. filename)
+                return nil
+            end
+
+            if not object.x then
+                object.x = 1
+            end
+
+            if not object.y then
+                object.y = 1
+            end
+
+            grid:GetTile(object.x, object.y):AddPrefab(object)
+        end
+    end
+
+    file:close()
+    return grid, connector
 end
