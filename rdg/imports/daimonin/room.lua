@@ -106,6 +106,20 @@ local function parse_object(file, arch)
         elseif string.sub(line, 1, 5) == "arch " then
             table.insert(object.children, parse_object(file, line))
         elseif line == "end" then
+            if not object.type and Archetypes[arch_tmp] then
+                object.type = Archetypes[arch_tmp].type
+            end
+
+            if object.type == 81 then
+                object.mob = true
+            elseif object.type == 71 then
+                object.floor = true
+            elseif object.type == 77 then
+                object.wall = true
+            elseif object.type == 28 then
+                object.decor = true
+            end
+
             return object
         elseif string.find(line, "x %d+") ~= nil then
             local tmp_x
@@ -118,21 +132,7 @@ local function parse_object(file, arch)
         else
             local objtype
             _, _, objtype = string.find(line, "^type (%d+)$")
-
-            if objtype then
-                object.type = tonumber(type)
-
-                if object.type == 81 then
-                    object.mob = true
-                elseif object.type == 71 then
-                    object.floor = true
-                elseif object.type == 77 then
-                    object.wall = true
-                elseif object.type == 28 then
-                    object.decor = true
-                end
-            end
-
+            object.type = tonumber(objtype)
             object.def = object.def .. line .. "\n"
         end
     end

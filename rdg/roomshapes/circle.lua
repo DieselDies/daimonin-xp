@@ -36,9 +36,10 @@ function GenerateEdges(out, data)
     for i = 1, data.samples do
         local theta = (i - 1) * math.pi * 2 / (data.samples - 1)
         local r = radius
+        local seed = math.random()
         
         -- apply gradiented noise to each point
-        local noise = perlin:noise(r * math.cos(theta), r * math.sin(theta))
+        local noise = perlin:noise(r * math.cos(theta), r * math.sin(theta), r * seed)
         r = r + data.noise_weight * noise
 
         -- convert back to cartesian

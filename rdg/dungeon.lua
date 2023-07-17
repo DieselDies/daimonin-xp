@@ -4,10 +4,7 @@ require("conf")
 require("corridor")
 require("feature")
 require("54compat")
-local bresenham = require("tools.bresenham")
-local mst = require("tools.mst")
 local delaunay = require("tools.delaunay")
-local deepcopy = require("tools.deepcopy")
 local astar = require("tools.astar")
 local vary = require("tools.vary")
 
@@ -28,7 +25,7 @@ Dungeon.__index = Dungeon
 -- where the sum of all values <= 1, 
 -- will return a random key based on the weights as well as the sum of the weights.
 -- if the sum is < 1, this may return nil.
-function get_weighted_entry(tab)
+local function get_weighted_entry(tab)
     local sum = 0
     local rand = math.random()
 
@@ -43,7 +40,7 @@ function get_weighted_entry(tab)
     return nil
 end
 
-function list_prefab_rooms(tab)
+local function list_prefab_rooms(tab)
     local list = {}
 
     for k, v in pairs(tab) do
@@ -55,15 +52,32 @@ function list_prefab_rooms(tab)
     return list
 end
 
+local function angle_from_points(p1, p2, x, y)
+    local theta1 = math.atan2(p1.y - y, p1.x - x)
+    local theta2 = math.atan2(p2.y - y, p2.x - x)
+    local dtheta = theta2 - theta1
+
+    while dtheta > math.pi do
+        dtheta = dtheta - 2 * math.pi
+    end
+
+    while dtheta < -math.pi do
+        dtheta = dtheta + 2 * math.pi
+    end
+
+    return dtheta;
+end
+
 --------------------------------------------------
 -- Public functions
 --------------------------------------------------
 
 -- Initializes a dungeon and configures the metatable as a class
-function Dungeon:Create(template, seed, difficulty)
+function Dungeon:Create(template, seed)
     assert(seed, "Seed must be specified to generate dungeon.")
+    assert(template, "Dungeon template has not been configured.")
 
-    dungeon = template
+    local dungeon = template
     dungeon.rooms = {}
     dungeon.corridors = {}
     dungeon.grid = Grid:Create(dungeon.width, dungeon.height)
@@ -74,7 +88,6 @@ function Dungeon:Create(template, seed, difficulty)
     dungeon.mst = {}
     dungeon.bfs_graph = nil
     dungeon.nodes = {}
-    dungeon.difficulty = difficulty
     dungeon.start_room = nil
     dungeon.end_room = nil
     dungeon.features = {}
@@ -394,22 +407,6 @@ function Dungeon:SubstitutePrefabRooms(rooms)
     return true
 end
 
-local function angle_from_points(p1, p2, x, y)
-    local theta1 = math.atan2(p1.y - y, p1.x - x)
-    local theta2 = math.atan2(p2.y - y, p2.x - x)
-    local dtheta = theta2 - theta1
-
-    while dtheta > math.pi do
-        dtheta = dtheta - 2 * math.pi
-    end
-
-    while dtheta < -math.pi do
-        dtheta = dtheta + 2 * math.pi
-    end
-
-    return dtheta;
-end
-
 function Dungeon:TransitionBiomes()
     for _, corr in pairs(self.corridors) do
         local room1 = corr.room1
@@ -417,21 +414,18 @@ function Dungeon:TransitionBiomes()
         local line1 = corr.connections[1]
         local line2 = corr.connections[2]
 
-        local diag_line = delaunay.Edge(line1.p1, line2.p2)
-        local center = diag_line:getMidPoint():round()
-
         local min_x = math.min(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
         local min_y = math.min(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
         local max_x = math.max(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
         local max_y = math.max(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
-    
+
         for x = min_x, max_x do
             for y = min_y, max_y do
                 local sum = angle_from_points(line1.p1, line1.p2, x, y)
                 sum = sum + angle_from_points(line1.p2, line2.p2, x, y)
                 sum = sum + angle_from_points(line2.p2, line2.p1, x, y)
                 sum = sum + angle_from_points(line2.p1, line1.p1, x, y)
-    
+
                 if math.abs(sum) >= math.pi then
                     local tile = self.grid:GetTile(x, y)
                     local pt = delaunay.Point(x, y)
@@ -459,7 +453,7 @@ function Dungeon:ConnectRooms()
         local room2 = self.rooms[p2.roomid]
         -- TODO: Replace with something more useful like biome-dependent sizes
         local width = math.random(self.corridor_size[1], self.corridor_size[2])
-        
+
         if not room1:ConnectTo(room2, width) then
             return false
         end
@@ -481,7 +475,7 @@ function Dungeon:ProcessCorridors()
         local width = math.random(self.corridor_size[1], self.corridor_size[2])
         local conn1 = room1:GetConnectionPoints(room2, width)
         local conn2 = room2:GetConnectionPoints(room1, width)
-        
+
         if conn1 == nil or conn2 == nil then
             return false
         end
@@ -546,12 +540,6 @@ function Dungeon:ProcessCorridors()
     return true
 end
 
-function Dungeon:OpenCorridors()
-    for _, room in pairs(self.rooms) do
-        room:OpenCorridors()
-    end
-end
-
 -- Further populates the graph generated in the processing step, then fills in the corridors
 -- with walls and floors
 function Dungeon:GenerateCorridors()
@@ -564,10 +552,6 @@ function Dungeon:GenerateCorridors()
     end
 
     return true
-end
-
-function Dungeon:AddMobClusters()
-
 end
 
 -- Checks each tile in the dungeon, and if it is an empty floor, either fills it with a mob
@@ -645,7 +629,7 @@ function Dungeon:VerifyPaths()
         return adj
     end
 
-    local function as_cost(from)
+    local function as_cost()
         return function(to)
             if to.prefab then
                 return 1
@@ -688,25 +672,6 @@ function Dungeon:VerifyPaths()
     end
 
     return true
-end
-
--- Finds a tile near the center of a non-prefab boss room and flags it as the location the boss will spawn.
-function Dungeon:AddBoss()
-    for _, room in ipairs(self.rooms) do
-        if room.end_node == true then
-            local center = room:GetCenter()
-            local boss = false
-            for x = -2, 2 do
-                for y = -2, 2 do
-                    if not boss and self.grid:GetTile(center.x + x, center.y + y):EmptyFloor() or
-                        self.grid:GetTile(center.x + x, center.y + y).prefab then
-                            self.grid:GetTile(center.x + x, center.y + y).boss = true
-                            boss = true -- only create the boss once
-                    end
-                end
-            end
-        end
-    end
 end
 
 function Dungeon:FillFloors()

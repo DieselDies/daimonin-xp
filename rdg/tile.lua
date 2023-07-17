@@ -45,17 +45,17 @@ function Tile:IsEmpty()
     if not self.floor and
         not self.prefab and
         not self.wall then
-        
+
         return true
     end
 end
 
 function Tile:Clear()
-    self.wall = nil
-    self.decor = nil
-    self.mob = nil
-    self.floor = nil
-    self.prefab = nil
+    self.wall = false
+    self.decor = false
+    self.mob = false
+    self.floor = false
+    self.prefab = false
     --self.biome = 1
 end
 
@@ -66,6 +66,12 @@ end
 function Tile:AddPrefab(prefab)
     if self.prefab == nil then
         self.prefab = {}
+    end
+
+    for attr, val in pairs(prefab) do
+        if self[attr] ~= nil then
+            self[attr] = val
+        end
     end
 
     table.insert(self.prefab, prefab)

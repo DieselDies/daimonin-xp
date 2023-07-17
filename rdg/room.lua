@@ -227,10 +227,26 @@ function Room:ConnectTo(other, width)
 
     bresenham.line(mid1.x, mid1.y, mid2.x, mid2.y, traverse_connection)
 
+    local biome_transition = nil
+
+    if self.biome ~= other.biome then
+        biome_transition = delaunay.Edge(self:GetCenter(), other:GetCenter()):getMidPoint()
+    end
+
     for trav_x, trav in pairs(traversed) do
         for trav_y in pairs(trav) do
             local pt = delaunay.Point(trav_x, trav_y)
             local wall = false
+
+            if biome_transition then
+                if pt:dist(self:GetCenter()) < biome_transition:dist(self:GetCenter()) then
+                    self.grid:GetTile(pt.x, pt.y).biome = self.biome
+                else
+                    self.grid:GetTile(pt.x, pt.y).biome = other.biome
+                end
+            else
+                self.grid:GetTile(pt.x, pt.y).biome = self.biome
+            end
 
             for x1 = pt.x - 1, pt.x + 1 do
                 for y1 = pt.y - 1, pt.y + 1 do
@@ -266,8 +282,8 @@ function Room:OpenCorridors()
     end
 
     for _, corr in pairs(self.corridors) do
-        local conn1 = nil
-        local conn2 = nil
+        local conn1
+        local conn2
 
         if self:ContainsPoint(corr.connections[1].p1) then
             conn1 = corr.connections[1].p1
@@ -360,7 +376,7 @@ function Room:GetConnectionPoints(other, width)
         print("Prefab room connection without suitable angle to neighbor.")
         return nil
     end
-    
+
     local e1, e2, e3
 
     if other.prefab then
@@ -419,7 +435,8 @@ function Room:CheckCompatibleNeighbors(roomid, adj_list, offset, roomlist)
 
     for _, node in pairs(self.connector.nodes) do
         for _, adj in pairs(adj_list:enumerate()) do
-            local other = nil
+            local other
+
             if adj:from() == roomid then
                 other = adj:to()
             else

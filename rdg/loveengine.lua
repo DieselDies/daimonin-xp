@@ -37,6 +37,16 @@ function print(...)
     print_old(text)
 end
 
+local assert_old = assert
+
+function assert(condition, message)
+    if not condition then
+        print(message)
+    end
+
+    return assert_old(condition, message)
+end
+
 function love.load()
 	imgui.love.Init()
     love.window.setMode(1920, 1080)

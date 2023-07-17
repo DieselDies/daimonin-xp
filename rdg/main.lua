@@ -76,11 +76,10 @@ function YieldIfVisual()
     end
 end
 
-function CreateDungeon(input_seed, template, difficulty)
+function CreateDungeon(input_seed, template)
     local dungeon
     local seedmod = test_seed_mod or 0
     local seed = input_seed or math.random(1, 1000000000)
-    seed = 528382577
 
     dungeon = Dungeon:Create(template, seed, difficulty)
     dungeon.template_name = template
@@ -125,20 +124,6 @@ function CreateDungeon(input_seed, template, difficulty)
     return dungeon
 end
 
-local function wait_for_dungeon(template)
-    local d = nil
-    local last_attempt = 0
-    local now
-
-    while not d do
-        seed = math.random(1, 1000000000)
-        d = CreateDungeon(seed, template, 1)
-    end
-
-    Widgets["main console"]:Message("Success.")
-    OpenProject.dungeon = d
-end
-
 if love ~= nil then
     require("visual.dungeon")
     require("loveengine")
@@ -152,7 +137,7 @@ if love ~= nil then
     AsyncTasks = {}
     OpenProject = Project()
 
-    local console = Console("Debugging", 0, -1, nil, 200)
+    local console = Console("Console", 0, -1, nil, 200)
     Widgets["main console"] = console
     Widgets["quickbar"] = Quickbar(600, 20)
     Widgets["main menu"] = MainMenu()
@@ -160,14 +145,6 @@ if love ~= nil then
 
     Images = LoadImageData()
     GameRenderer = MapRenderer()
-
-    Widgets["quickbar"]:AddButton("Generate", function()
-        wait_for_dungeon(OpenProject:Convert())
-    end, false)
-
-    Widgets["quickbar"]:AddButton("Visual", function()
-        OpenProject.dungeon:RenderGameView(GameRenderer)
-    end, true)
 else
     if daemon then
         require("daemon")
@@ -183,7 +160,7 @@ else
                     dungeon = CreateDungeon(test_seed, def, difficulty)
                 end
 
-                dungeon:Export(mappath)
+                dungeon:Export(mappath, difficulty)
                 dungeon:UpdateDungeonList(dspath)
                 dungeon = nil
             end

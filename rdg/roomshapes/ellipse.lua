@@ -22,8 +22,6 @@ local function bresenham_plot(x, y, _, tbl)
     return true
 end
 
--- TODO: it is likely that the possible outputs are very finite and also
--- very similar. perlin noise should be randomly seeded to ensure diversity
 function GenerateEdges(out, data)
     out = out or {}
     prev_point = nil

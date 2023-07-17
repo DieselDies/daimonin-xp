@@ -46,6 +46,15 @@ function MainMenu:Draw()
             end
         end
 
+        if imgui.MenuItem_Bool("Export") then
+            if not OpenProject.dungeon then
+                print("Cannot export a dungeon until a successful generation has been made!")
+            else
+                OpenProject.dungeon:Export("generated", 1)
+                print("Exported dungeon to: generated/")
+            end
+        end
+
         imgui.EndMenu()
     end
     imgui.EndMainMenuBar()

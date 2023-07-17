@@ -57,5 +57,11 @@ function Project:Save(filename)
 end
 
 function Project:Convert()
-    return loadstring("return {" .. self.generation:Save() .. "}")()
+    local generation = self.generation:Save()
+
+    if generation == "" then
+        return nil
+    end
+
+    return loadstring("return {" .. generation .. "}")()
 end

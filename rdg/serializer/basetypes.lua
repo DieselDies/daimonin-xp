@@ -59,8 +59,6 @@ local function save_object(str, obj, def)
                 else
                     print("Missing saver for '" .. def[k].type .. "' in " .. k)
                 end
-            else
-                print("Extraneous key '" .. k .. "' in object")
             end
         end
     end

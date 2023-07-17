@@ -91,24 +91,24 @@ return
     {
         type = "int",
         tooltip = "How far apart rooms are on the horizontal axis.",
-        default = 4,
-        min = 1,
-        max = 10,
-        increment = 1
+        default = 5,
+        min = 0,
+        max = 40,
+        increment = 5
     },
     separation_magnitude_y =
     {
         type = "int",
         tooltip = "How far apart rooms are on the vertical axis.",
-        default = 4,
-        min = 1,
-        max = 10,
-        increment = 1
+        default = 5,
+        min = 0,
+        max = 40,
+        increment = 5
     },
     single_axis_separation =
     {
         type = "bool",
-        tooltip = "If true, rooms will be separated only on one axis at a time.",
+        tooltip = "If checked, rooms will be separated only on one axis at a time.",
         default = false
     },
     nrof_rooms =

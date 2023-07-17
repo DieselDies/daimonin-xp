@@ -64,13 +64,13 @@ function DaemonLoop(dspath, mappath, project)
         local needed = check_available_dungeons(dspath)
 
         for name, v in pairs(needed) do
-            for diff, v2 in pairs(v) do
+            for diff in pairs(v) do
                 local def = require("saves." .. name)
-                local dungeon = CreateDungeon(nil, def, diff)
+                local dungeon = CreateDungeon(nil, def)
 
                 if dungeon ~= nil then
                     require("exports." .. project .. ".dungeon")
-                    dungeon:Export(mappath)
+                    dungeon:Export(mappath, diff)
                     dungeon:UpdateDungeonList(dspath)
                 end
             end

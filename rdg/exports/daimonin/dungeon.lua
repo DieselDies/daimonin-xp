@@ -60,7 +60,7 @@ function Dungeon:UpdateDungeonList(dspath)
     DataStore.Save("dungeon_list", true)
 end
 
-function Dungeon:Export(mappath)
+function Dungeon:Export(mappath, difficulty)
     local output = ""
     local map_x = 0
     local map_y = 0
@@ -71,7 +71,7 @@ function Dungeon:Export(mappath)
     require("exports.daimonin.tile")
 
     local pretty_name = string.lower(string.gsub(self.name, " ", "_"))
-    local filepath = string.format("%s/%s/%d/%d", mappath, pretty_name, self.difficulty, self.seed)
+    local filepath = string.format("%s/%s/%d/%d", mappath, pretty_name, difficulty, self.seed)
     require("tools.mkdir")(filepath)
     
     for map_x = 0, maps_wide - 1 do

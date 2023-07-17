@@ -18,7 +18,6 @@ function Quickbar.new(width, height)
 
     self.width = width or love.graphics.getWidth()
     self.height = height or love.graphics.getHeight()
-    self.buttons = {}
     self.coroutines = {}
     self.drawmodes =
     {
@@ -31,26 +30,9 @@ function Quickbar.new(width, height)
         corridors = ffi.new("bool[1]"),
     }
     self.template = OpenProject.generation
+    self.seed = nil
 
     return self
-end
-
-function Quickbar:AddButton(title, callback, offload)
-    if offload then
-        self.buttons[title] = function()
-            if AsyncTasks["Quickbar_" .. title] == nil or 
-                coroutine.status(AsyncTasks["Quickbar_" .. title]) == "dead" then
-
-                    AsyncTasks["Quickbar_" .. title] = coroutine.create(
-                        function()
-                            callback()
-                        end
-                    )
-            end
-        end
-    else
-        self.buttons[title] = callback
-    end
 end
 
 function Quickbar:GetMapModes()
@@ -74,10 +56,58 @@ function Quickbar:Draw()
     imgui.Begin("Quickbar")
     imgui.PushTextWrapPos(0)
 
-    for title, callback in pairs(self.buttons) do
-        if imgui.Button(title) then
-            callback()
+    if imgui.Button("Generate") then
+        if AsyncTasks["Quickbar_Generate"] == nil or 
+            coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
+
+            AsyncTasks["Quickbar_Generate"] = coroutine.create(
+                function()
+                    local seed
+                    local attempts = 20
+                    local dungeon = nil
+
+                    if tonumber(self.seed) then
+                        seed = tonumber(self.seed)
+                        attempts = 1
+                    end
+
+                    for i = 1, attempts do
+                        dungeon = CreateDungeon(seed, OpenProject:Convert())
+
+                        if dungeon then
+                            OpenProject.dungeon = dungeon
+                            break
+                        end
+                    end
+
+                    if dungeon then
+                        print("Successfully generated dungeon.")
+                    else
+                        print(tostring(attempts) .. " attempts failed to generate a dungeon.")
+                    end
+                end
+            )
         end
+    end
+
+    local new_seed = ffi.new("char[16]")
+
+    if tonumber(self.seed) then
+        ffi.copy(new_seed, self.seed, 16)
+    end
+
+    imgui.SameLine()
+    imgui.InputText("Seed value", new_seed, 16)
+    self.seed = ffi.string(new_seed)
+
+    if imgui.Button("Map View") then
+        if OpenProject.dungeon then
+            OpenProject.dungeon:RenderGameView(GameRenderer)
+        end
+    end
+
+    if not tonumber(self.seed) then
+        self.seed = last_seed
     end
 
     if imgui.TreeNodeEx_Str("Generation settings", nil) then
