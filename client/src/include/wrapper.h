@@ -27,9 +27,9 @@
 #include <physfs.h>
 
 /* include here the hardware depend headers */
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
 #include "win32.h"
-#elif __LINUX
+#elif defined(__LINUX)
 #include <cflinux.h>
 #endif
 
@@ -117,9 +117,7 @@ extern int      attempt_fullscreen_toggle(SDL_Surface **surface, uint32 *flags);
 extern uint32   get_video_flags(void);
 extern int      parse_metaserver_data(char *info);
 
-#if defined( __WIN_32)  || defined(__LINUX)
-	FILE *msglog;
-#endif
+FILE *msglog;
 
 #if defined(HAVE_STRNICMP)
 #else

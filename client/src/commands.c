@@ -1241,11 +1241,15 @@ void PlayerCmd(char *data, int len)
     chatfilter_list_load();
     kill_list_load();
     buddy_list_load();
-#if defined( __WIN_32)  || defined(__LINUX)
-            sprintf(filename,"logs/%s.chat.log",cpl.name);
-            LOG(LOG_DEBUG,"trying to open chatlogfile: %s\n",filename);
-            if (!msglog) msglog = fopen_wrapper(filename, "a");
-#endif
+
+    sprintf(filename,"logs/%s.chat.log",cpl.name);
+    LOG(LOG_DEBUG,"trying to open chatlogfile: %s\n",filename);
+
+    if (!msglog)
+    {
+        msglog = fopen_wrapper(filename, "a");
+    }
+
     save_options_dat();
 }
 

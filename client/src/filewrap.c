@@ -23,7 +23,7 @@
 
 #include <string.h>
 
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
 #include <direct.h>
 #include <stdlib.h>
 
@@ -162,14 +162,14 @@ returns 0 if we failed to use a user dir location - in this case we use the SYSP
 returns 1 if we maange to use a user dir location
 */
 int determine_best_location(char *tmp, const char *fname){
-#ifdef __WIN_32 
+#if defined(__WIN_32) || defined(_WIN64)
 char *stmp;
 #endif
 char buf[TINY_BUF];
 
 *tmp = '\0';
 
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
 	if((stmp = getenv("APPDATA")) && *stmp){ /* APPDATA defined */
         append_to_path(tmp, stmp);
 		append_to_path(tmp, "Daimonin");

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{1a318676-5443-405d-b2b9-5bb5b8bf7b69}</ProjectGuid>
+    <RootNamespace>client</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>..\..\..\..\</OutDir>
+    <TargetName>daimonin_d</TargetName>
+    <IncludePath>include;..\..\..\..\src\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <SourcePath>..\..\..\..\src;$(VC_SourcePath);</SourcePath>
+    <LibraryPath>lib;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>..\..\..\..\</OutDir>
+    <TargetName>daimonin</TargetName>
+    <SourcePath>..\..\..\..\src;$(SourcePath)</SourcePath>
+    <IncludePath>include;..\..\..\..\src\include;$(IncludePath)</IncludePath>
+    <LibraryPath>lib;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>..\..\..\..\</OutDir>
+    <TargetName>daimonin_d</TargetName>
+    <IncludePath>include;..\..\..\..\src\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <SourcePath>..\..\..\..\src;$(VC_SourcePath);</SourcePath>
+    <LibraryPath>lib;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>..\..\..\..\</OutDir>
+    <TargetName>daimonin</TargetName>
+    <SourcePath>..\..\..\..\src;$(SourcePath)</SourcePath>
+    <IncludePath>include;..\..\..\..\src\include;$(IncludePath)</IncludePath>
+    <LibraryPath>lib;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>SDL.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>SDL.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WINSOCK_DEPRECATED_NO_WARNINGS;_WIN64;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>physfs.lib;SDLmain.lib;SDL.lib;SDL_image.lib;SDL_mixer.lib;Ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WINSOCK_DEPRECATED_NO_WARNINGS;_WIN64;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>physfs.lib;SDLmain.lib;SDL.lib;SDL_image.lib;SDL_mixer.lib;Ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\src\adler32.c" />
+    <ClCompile Include="..\..\..\..\src\anim.c" />
+    <ClCompile Include="..\..\..\..\src\book.c" />
+    <ClCompile Include="..\..\..\..\src\buddy.c" />
+    <ClCompile Include="..\..\..\..\src\chatfilter.c" />
+    <ClCompile Include="..\..\..\..\src\client.c" />
+    <ClCompile Include="..\..\..\..\src\commands.c" />
+    <ClCompile Include="..\..\..\..\src\crc32.c" />
+    <ClCompile Include="..\..\..\..\src\dialog.c" />
+    <ClCompile Include="..\..\..\..\src\event.c" />
+    <ClCompile Include="..\..\..\..\src\filewrap.c" />
+    <ClCompile Include="..\..\..\..\src\font.c" />
+    <ClCompile Include="..\..\..\..\src\group.c" />
+    <ClCompile Include="..\..\..\..\src\ignore.c" />
+    <ClCompile Include="..\..\..\..\src\inffast.c" />
+    <ClCompile Include="..\..\..\..\src\inflate.c" />
+    <ClCompile Include="..\..\..\..\src\inftrees.c" />
+    <ClCompile Include="..\..\..\..\src\interface.c" />
+    <ClCompile Include="..\..\..\..\src\inventory.c" />
+    <ClCompile Include="..\..\..\..\src\item.c" />
+    <ClCompile Include="..\..\..\..\src\kerbholz.c" />
+    <ClCompile Include="..\..\..\..\src\main.c" />
+    <ClCompile Include="..\..\..\..\src\map.c" />
+    <ClCompile Include="..\..\..\..\src\menu.c" />
+    <ClCompile Include="..\..\..\..\src\misc.c" />
+    <ClCompile Include="..\..\..\..\src\physfsrwops.c" />
+    <ClCompile Include="..\..\..\..\src\player.c" />
+    <ClCompile Include="..\..\..\..\src\protocol.c" />
+    <ClCompile Include="..\..\..\..\src\socket.c" />
+    <ClCompile Include="..\..\..\..\src\sound.c" />
+    <ClCompile Include="..\..\..\..\src\sprite.c" />
+    <ClCompile Include="..\..\..\..\src\textwin.c" />
+    <ClCompile Include="..\..\..\..\src\tile_stretcher.c" />
+    <ClCompile Include="..\..\..\..\src\uncompr.c" />
+    <ClCompile Include="..\..\..\..\src\widget.c" />
+    <ClCompile Include="..\..\..\..\src\wrapper.c" />
+    <ClCompile Include="..\..\..\..\src\zutil.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\src\include\anim.h" />
+    <ClInclude Include="..\..\..\..\src\include\book.h" />
+    <ClInclude Include="..\..\..\..\src\include\buddy.h" />
+    <ClInclude Include="..\..\..\..\src\include\cflinux.h" />
+    <ClInclude Include="..\..\..\..\src\include\chatfilter.h" />
+    <ClInclude Include="..\..\..\..\src\include\client.h" />
+    <ClInclude Include="..\..\..\..\src\include\commands.h" />
+    <ClInclude Include="..\..\..\..\src\include\config.h" />
+    <ClInclude Include="..\..\..\..\src\include\crc32.h" />
+    <ClInclude Include="..\..\..\..\src\include\dialog.h" />
+    <ClInclude Include="..\..\..\..\src\include\event.h" />
+    <ClInclude Include="..\..\..\..\src\include\filewrap.h" />
+    <ClInclude Include="..\..\..\..\src\include\font.h" />
+    <ClInclude Include="..\..\..\..\src\include\group.h" />
+    <ClInclude Include="..\..\..\..\src\include\ignore.h" />
+    <ClInclude Include="..\..\..\..\src\include\include.h" />
+    <ClInclude Include="..\..\..\..\src\include\inffast.h" />
+    <ClInclude Include="..\..\..\..\src\include\inflate.h" />
+    <ClInclude Include="..\..\..\..\src\include\inftrees.h" />
+    <ClInclude Include="..\..\..\..\src\include\interface.h" />
+    <ClInclude Include="..\..\..\..\src\include\inventory.h" />
+    <ClInclude Include="..\..\..\..\src\include\item.h" />
+    <ClInclude Include="..\..\..\..\src\include\kerbholz.h" />
+    <ClInclude Include="..\..\..\..\src\include\main.h" />
+    <ClInclude Include="..\..\..\..\src\include\map.h" />
+    <ClInclude Include="..\..\..\..\src\include\menu.h" />
+    <ClInclude Include="..\..\..\..\src\include\misc.h" />
+    <ClInclude Include="..\..\..\..\src\include\physfs.h" />
+    <ClInclude Include="..\..\..\..\src\include\physfsrwops.h" />
+    <ClInclude Include="..\..\..\..\src\include\player.h" />
+    <ClInclude Include="..\..\..\..\src\include\protocol.h" />
+    <ClInclude Include="..\..\..\..\src\include\sdlsocket.h" />
+    <ClInclude Include="..\..\..\..\src\include\sound.h" />
+    <ClInclude Include="..\..\..\..\src\include\sprite.h" />
+    <ClInclude Include="..\..\..\..\src\include\textwin.h" />
+    <ClInclude Include="..\..\..\..\src\include\tile_stretcher.h" />
+    <ClInclude Include="..\..\..\..\src\include\widget.h" />
+    <ClInclude Include="..\..\..\..\src\include\win32.h" />
+    <ClInclude Include="..\..\..\..\src\include\wrapper.h" />
+    <ClInclude Include="..\..\..\..\src\include\zconf.h" />
+    <ClInclude Include="..\..\..\..\src\include\zlib.h" />
+    <ClInclude Include="..\..\..\..\src\include\zutil.h" />
+    <ClInclude Include="resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="client.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\daimonin.ico" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

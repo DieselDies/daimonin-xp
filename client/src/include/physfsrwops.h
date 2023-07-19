@@ -46,7 +46,7 @@
 #define __PHYSFSRWOPS_H
 
 #include "physfs.h"
-#include "SDL.h"
+#include <SDL/SDL.h>
 
 /* some older physfs libs need that */
 #ifndef PHYSFS_File

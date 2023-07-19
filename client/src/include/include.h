@@ -41,13 +41,6 @@
 #define MIN(x,y) ((x) < (y) ? (x) : (y))
 #endif
 
-/* This is for the DevCpp IDE */
-#ifndef __WIN_32
-#ifdef WIN32
-#define __WIN_32
-#endif
-#endif
-
 typedef unsigned int    uint32;
 typedef signed int      sint32;
 typedef unsigned short  uint16;
@@ -60,7 +53,7 @@ typedef signed char     sint8;
 
 #include <wrapper.h>
 #ifdef INSTALL_SOUND
-#include <SDL_mixer.h>
+#include <SDL/SDL_mixer.h>
 #endif
 
 #include <string.h>

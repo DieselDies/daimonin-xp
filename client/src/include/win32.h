@@ -24,8 +24,6 @@
 #ifndef __WIN32_H
 #define __WIN32_H
 
-#ifdef __WIN_32
-
 #define STRICT
 #define _CRT_SECURE_NO_DEPRECATE
 
@@ -109,7 +107,5 @@
 /* Use the SDL_mixer sound system. Remove when you have no sound card or slow
    computer */
 #define INSTALL_SOUND
-
-#endif
 
 #endif /* ifndef __WIN32_H */

@@ -579,7 +579,7 @@ uint8 SOCKET_OpenClientSocket(struct ClientSocket *csock, char *host, int port)
     return 1;
 }
 
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
 uint8 SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
 {
     int             error;
@@ -855,7 +855,7 @@ if (*socket_temp == SOCKET_NO)
 /* we used our core connect routine to connect to metaserver, this is the special
    read one.*/
 
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
 int read_metaserver_data(SOCKET fd)
 {
     int     stat, temp, ret;
