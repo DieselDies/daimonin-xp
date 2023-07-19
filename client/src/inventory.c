@@ -368,8 +368,10 @@ jump_in_container1:
     }
 }
 
-void widget_below_window_event(int x, int y, int MEvent)
+void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
 {
+    Uint8 mouse_state;
+
     switch (MEvent)
     {
         case MOUSE_UP:
@@ -422,17 +424,45 @@ void widget_below_window_event(int x, int y, int MEvent)
             {
 //                if (cpl.inventory_win == IWIN_INV)
 //                    cpl.inventory_win = IWIN_BELOW;
-                cpl.win_below_slot = (x-cur_widget[BELOW_INV_ID].x1 - 5) / 32;
+                cpl.win_below_slot = (x-cur_widget[BELOW_INV_ID].x1 - 5) / 32 + cpl.win_below_slot - cpl.win_below_slot % INVITEMBELOWXLEN;
                 cpl.win_below_tag = get_inventory_data(cpl.below, &cpl.win_below_ctag, &cpl.win_below_slot,
                                                        &cpl.win_below_start, &cpl.win_below_count, INVITEMBELOWXLEN,
                                                        INVITEMBELOWYLEN);
 
                 if (cpl.win_below_tag >= 0)
                 {
-                    if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_LEFT)))
+                    mouse_state = SDL_GetMouseState(NULL, NULL);
+
+                    if (mouse_state & SDL_BUTTON(SDL_BUTTON_LEFT))
+                    {
                         draggingInvItem(DRAG_IWIN_BELOW);
-                    else
-                        process_macro_keys(KEYFUNC_APPLY, 0);
+                    }
+                    else if (button == 5)
+                    {
+                        cpl.win_below_slot = cpl.win_below_slot + INVITEMBELOWXLEN;
+
+                        if (cpl.win_below_slot > cpl.win_below_count - 1)
+                        {
+                            cpl.win_below_slot = cpl.win_below_count - 1;
+                        }
+
+                        cpl.win_below_tag = get_inventory_data(cpl.below, &cpl.win_below_ctag, &cpl.win_below_slot,
+                            &cpl.win_below_start, &cpl.win_below_count, INVITEMBELOWXLEN,
+                            INVITEMBELOWYLEN);
+                    }
+                    else if (button == 4)
+                    {
+                        cpl.win_below_slot = cpl.win_below_slot - INVITEMBELOWXLEN;
+
+                        if (cpl.win_below_slot < 0)
+                        {
+                            cpl.win_below_slot = 0;
+                        }
+
+                        cpl.win_below_tag = get_inventory_data(cpl.below, &cpl.win_below_ctag, &cpl.win_below_slot,
+                            &cpl.win_below_start, &cpl.win_below_count, INVITEMBELOWXLEN,
+                            INVITEMBELOWYLEN);
+                    }
                 }
             }
             else if (y >= cur_widget[BELOW_INV_ID].y1+20 &&

@@ -578,7 +578,7 @@ int widget_event_mousedn(int x,int y, SDL_Event *event)
                 widget_range_event(x,y, *event, MOUSE_DOWN);
                 break;
             case BELOW_INV_ID:
-                widget_below_window_event(x,y,MOUSE_DOWN);
+                widget_below_window_event(x,y,MOUSE_DOWN, event->button.button);
                 break;
             case TARGET_ID:
                 widget_event_target(x, y, *event);
@@ -664,7 +664,7 @@ int widget_event_mouseup(int x, int y, SDL_Event *event)
                 widget_range_event(x,y, *event, MOUSE_UP);
                 break;
             case BELOW_INV_ID:
-                widget_below_window_event(x, y, MOUSE_UP);
+                widget_below_window_event(x, y, MOUSE_UP, event->button.button);
                 break;
             case MAIN_INV_ID:
                 widget_inventory_event(x, y, *event);
