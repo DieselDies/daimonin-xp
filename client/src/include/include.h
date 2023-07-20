@@ -60,6 +60,7 @@ typedef signed char     sint8;
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
+#include <math.h>
 
 #include <zlib.h>
 #include <item.h>

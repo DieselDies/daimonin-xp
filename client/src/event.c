@@ -89,6 +89,8 @@ _key_macro      defkey_macro[]          =
     };
 #define DEFAULT_KEYMAP_MACROS (sizeof(defkey_macro)/sizeof(struct _key_macro))
 
+#define MY_POS 8
+
 /* Magic console macro: when this is found at the beginning of a user defined macro, then
  * what follows this macro will be put in the input console ready to be edited
  */
@@ -246,18 +248,20 @@ static void mouse_InputNumber()
 /******************************************************************
  move our hero with mouse.
 ******************************************************************/
+int hero_keep_moving = 0;
+int hero_keep_moving_x = 0;
+int hero_keep_moving_y = 0;
 static void mouse_moveHero()
 {
-#define MY_POS 8
     int         x, y, tx, ty;
-    static int  delta   = 0;
+    static int  delta = 0;
 
     if (0)
         return; /* disable until we have smooth moving - people think this IS the real mouse moving */
     if (delta++ & 7)
         return; /* dont move to fast */
     SDL_GetMouseState(&x, &y);
-    if (get_widget_owner(x,y)!=-1)
+    if (get_widget_owner(x, y) != -1)
         return;
     if (draggingInvItem(DRAG_GET_STATUS))
         return; /* still dragging an item */
@@ -267,47 +271,79 @@ static void mouse_moveHero()
         return;
     if (textwin_flags & (TW_RESIZE + TW_SCROLL))
         return; /* textwin events */
-    if (!(SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_LEFT)))
-    {
-        delta = 0;
-        return;
-    }
-    /* textwin has high priority, so dont move if playfield is overlapping */
+     /* textwin has high priority, so dont move if playfield is overlapping */
     /* widget function handle this... */
 //    if ((options.use_TextwinSplit) && x > 538 && y > 560 - (txtwin[TW_MSG].size + txtwin[TW_CHAT].size) * 10)
 //        return;
 
-    if (get_tile_position(x, y, &tx, &ty))
-        return;
-    if (tx == MY_POS)
+    if (!(SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_LEFT)))
     {
-        if (ty == MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 5);
-        else if (ty > MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 2);
-        else if (ty < MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 8);
-    }
-    else if (tx < MY_POS)
-    {
-        if (ty == MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 4);
-        else if (ty > MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 1);
-        else if (ty < MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 7);
+        delta = 0;
+        if (!hero_keep_moving)
+            return;
     }
     else
     {
-        /* (x > MY_POS) */
-        if (ty == MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 6);
-        if (ty < MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 9);
-        if (ty > MY_POS)
-            process_macro_keys(KEYFUNC_MOVE, 3);
+        hero_keep_moving = hero_keep_moving_x = hero_keep_moving_y = 0;
+        if (get_tile_position(x, y, &tx, &ty))
+            return;
+
+        hero_keep_moving = 1;
+        hero_keep_moving_x = -MY_POS + tx;
+        hero_keep_moving_y = -MY_POS + ty;
+
     }
-#undef MY_POS
+
+    if (hero_keep_moving) {
+        if (hero_keep_moving_x == 0) {
+            if (hero_keep_moving_y == 0) {
+                hero_keep_moving = 0;
+                //process_macro_keys(KEYFUNC_MOVE, 5);
+            }
+            else if (hero_keep_moving_y > 0) {
+                hero_keep_moving_y -= 1;
+                process_macro_keys(KEYFUNC_MOVE, 2);
+            }
+            else
+            {
+                hero_keep_moving_y += 1;
+                process_macro_keys(KEYFUNC_MOVE, 8);
+            }
+        }
+        else if (hero_keep_moving_x < 0) {
+            hero_keep_moving_x += 1;
+            if (hero_keep_moving_y == 0) {
+                process_macro_keys(KEYFUNC_MOVE, 4);
+            }
+            else if (hero_keep_moving_y > 0) {
+                hero_keep_moving_y -= 1;
+                process_macro_keys(KEYFUNC_MOVE, 1);
+            }
+            else
+            {
+                hero_keep_moving_y += 1;
+                process_macro_keys(KEYFUNC_MOVE, 7);
+            }
+        }
+        else
+        {
+            hero_keep_moving_x -= 1;
+            if (hero_keep_moving_y == 0) {
+                process_macro_keys(KEYFUNC_MOVE, 6);
+            }
+            else if (hero_keep_moving_y > 0) {
+                hero_keep_moving_y -= 1;
+                process_macro_keys(KEYFUNC_MOVE, 3);
+            }
+            else
+            {
+                hero_keep_moving_y += 1;
+                process_macro_keys(KEYFUNC_MOVE, 9);
+            }
+        }
+
+        return;
+    }
 }
 
 
@@ -426,6 +462,41 @@ static int key_account_menu(SDL_KeyboardEvent *key)
         }
     }
     return(0);
+}
+
+static char *GetActiveRangeSkillName()
+{
+    if (RangeFireMode == FIRE_MODE_SKILL)
+    {
+        if (!fire_mode_tab[FIRE_MODE_SKILL].skill || fire_mode_tab[FIRE_MODE_SKILL].skill->flag == -1)
+        {
+            textwin_showstring(COLOR_WHITE, "No skill selected.");
+            return NULL;
+        }
+        return fire_mode_tab[RangeFireMode].skill->name;
+    }
+    else if (RangeFireMode == FIRE_MODE_SPELL)
+    {
+        if (!fire_mode_tab[FIRE_MODE_SPELL].spell || fire_mode_tab[FIRE_MODE_SPELL].spell->flag == -1)
+        {
+            textwin_showstring(COLOR_WHITE, "No spell selected.");
+            return NULL;
+        }
+        return fire_mode_tab[RangeFireMode].spell->name;
+    }
+    else
+    {
+        if (RangeFireMode == FIRE_MODE_BOW)
+        {
+            if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
+            {
+                textwin_showstring(COLOR_WHITE, "No range weapon selected.");
+                return NULL;
+            }
+        }
+    }
+
+    return NULL;
 }
 
 int Event_PollInputDevice(void)
@@ -716,7 +787,7 @@ int Event_PollInputDevice(void)
             if (mouseInPlayfield(event.motion.x, event.motion.y))
             {
                 /* Targetting */
-                if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_RIGHT)))
+                if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
                 {
                     int  tx, ty;
                     char tbuf[TINY_BUF];
@@ -725,6 +796,55 @@ int Event_PollInputDevice(void)
                     get_tile_position(x, y, &tx, &ty);
                     sprintf(tbuf, "/target !%d %d", tx - MAP_MAX_SIZE / 2, ty - MAP_MAX_SIZE / 2);
                     send_game_command(tbuf);
+                }
+                else if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_RIGHT)))
+                {
+                    int tx, ty;
+                    float theta;
+                    char *name = GetActiveRangeSkillName();
+
+                    get_tile_position(x, y, &tx, &ty);
+                    tx -= MY_POS;
+                    ty -= MY_POS;
+                    theta = atan2(ty, tx) / M_PI + 1;
+
+                    if (tx == 0 && ty == 0)
+                    {
+                        send_fire_command(5, RangeFireMode, name);
+                    }
+                    else if (theta < 0.125f || theta >= 1.875f)
+                    {
+                        send_fire_command(4, RangeFireMode, name);
+                    }
+                    else if (theta < 0.375f && theta >= 0.125f)
+                    {
+                        send_fire_command(7, RangeFireMode, name);
+                    }
+                    else if (theta < 0.625f && theta >= 0.375f)
+                    {
+                        send_fire_command(8, RangeFireMode, name);
+                    }
+                    else if (theta < 0.875f && theta >= 0.625f)
+                    {
+                        send_fire_command(9, RangeFireMode, name);
+                    }
+                    else if (theta < 1.125f && theta >= 0.875f)
+                    {
+                        send_fire_command(6, RangeFireMode, name);
+                    }
+                    else if (theta < 1.375f && theta >= 1.125f)
+                    {
+                        send_fire_command(3, RangeFireMode, name);
+                    }
+                    else if (theta < 1.625f && theta >= 1.375f)
+                    {
+                        send_fire_command(2, RangeFireMode, name);
+                    }
+                    else if (theta < 1.875f && theta >= 1.625f)
+                    {
+                        send_fire_command(1, RangeFireMode, name);
+                    }
+
                 }
                 break;
             }
@@ -1519,6 +1639,11 @@ void check_keys(int key)
     int     i, j;
     char    buf[MEDIUM_BUF];
 
+    if (key == 0)
+    {
+        return;
+    }
+
     for (j = 0; j < BINDKEY_LIST_MAX; j++) /* groups */
     {
         for (i = 0; i < OPTWIN_MAX_OPT; i++)
@@ -2197,48 +2322,7 @@ static void move_keys(int num)
     /* thats the range menu - we handle it messages unique */
     else if (cpl.firekey_on || cpl.fire_on)
     {
-        char *tmp_name = NULL;
-
-        if (RangeFireMode == FIRE_MODE_SKILL)
-        {
-            if (!fire_mode_tab[FIRE_MODE_SKILL].skill || fire_mode_tab[FIRE_MODE_SKILL].skill->flag == -1)
-            {
-                textwin_showstring(COLOR_WHITE, "no skill selected.");
-                return;
-            }
-            tmp_name = fire_mode_tab[RangeFireMode].skill->name;
-
-/*            sprintf(buf, "/%s %d %d %s", directionsfire[num], RangeFireMode, -1,
-                    fire_mode_tab[RangeFireMode].skill->name);
-*/
-        }
-        else if (RangeFireMode == FIRE_MODE_SPELL)
-        {
-            if (!fire_mode_tab[FIRE_MODE_SPELL].spell || fire_mode_tab[FIRE_MODE_SPELL].spell->flag == -1)
-            {
-                textwin_showstring(COLOR_WHITE, "no spell selected.");
-                return;
-            }
-            tmp_name = fire_mode_tab[RangeFireMode].spell->name;
-/*            sprintf(buf, "/%s %d %d %s", directionsfire[num], RangeFireMode, -1,
-                    fire_mode_tab[RangeFireMode].spell->name);
-*/
-        }
-        else
-        {
-
-/*            sprintf(buf, "/%s %d %d %d", directionsfire[num], RangeFireMode, fire_mode_tab[RangeFireMode].item,
-                    fire_mode_tab[RangeFireMode].amun);
-*/
-            if (RangeFireMode == FIRE_MODE_BOW)
-            {
-                if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
-                {
-                    textwin_showstring(COLOR_WHITE, "no range weapon selected.");
-                    return;
-                }
-            }
-        }
+        char *tmp_name = GetActiveRangeSkillName();
 
         /* atm we only use direction, mode and the skill/spell name */
         send_fire_command(num, RangeFireMode, tmp_name);

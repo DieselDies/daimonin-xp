@@ -437,7 +437,7 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                     {
                         draggingInvItem(DRAG_IWIN_BELOW);
                     }
-                    else if (button == 5)
+                    else if (button == SDL_BUTTON_WHEELDOWN)
                     {
                         cpl.win_below_slot = cpl.win_below_slot + INVITEMBELOWXLEN;
 
@@ -450,7 +450,7 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                             &cpl.win_below_start, &cpl.win_below_count, INVITEMBELOWXLEN,
                             INVITEMBELOWYLEN);
                     }
-                    else if (button == 4)
+                    else if (button == SDL_BUTTON_WHEELUP)
                     {
                         cpl.win_below_slot = cpl.win_below_slot - INVITEMBELOWXLEN;
 
