@@ -25,14 +25,14 @@
 #include "include/md5.h"
 #include "include/xdelta3.h"
 
-#define UPDATE_URL "http://daimonin.sourceforge.net/patch/"
+#define UPDATE_URL "https://daimonin.sourceforge.net/patch/"
 
 #define UPDATE_PATCH_FILE "patch.file"
 #define UPDATE_FILE "patch.master"
 #define UPDATE_VERSION "version"
 #define FOLDER_UPDATE "update"
 #define FOLDER_PATCH "update/patch/"
-#define NOTES_FILE "update/update.notes"
+#define NOTES_FILE "update/patch.notes"
 
 #define MAX_DIR_PATH 2048 /* maximal full path we support.      */
 char version_path[MAX_DIR_PATH], process_path[MAX_DIR_PATH], output[4096],
@@ -144,14 +144,9 @@ int main(int argc, char *argv[])
     char file_name[256], md5[64];
     int i;
 
-#ifndef WIN32
-    /*    struct flock fl = { F_RDLCK, SEEK_SET, 0,       0,     0 };*/
-#endif
     printf("Daimonin AutoUpdater 1.1\n\n");
-
-    /*printf("%s\n",argv[0]);if(argc>1)printf("%s\n",argv[1]);if(argc>2)printf("%s\n",argv[2]);printf("\n");*/
-
     argv0 = argv[0];
+    printf("%s\n", argv0);
     /* prepare pathes */
     if (strlen(argv[0]) + 256 >MAX_DIR_PATH)
         exit(0);
@@ -224,7 +219,7 @@ int main(int argc, char *argv[])
         updater_error("\nCan't find version info.\nRun file check.\nPRESS RETURN\n");
     }
     /* test & set the lock - if file is locked, exit*/
-#ifdef WIN32
+#if defined(WIN32) || defined(_WIN64)
     if ( _locking(_fileno(version_handle), _LK_NBLCK, 1L ) == -1 )
 #else
     if (lockf(fileno(version_handle), F_TLOCK,1) == -1)
@@ -316,7 +311,7 @@ int main(int argc, char *argv[])
             sprintf(parms,"%s/%s", FOLDER_UPDATE,file_name);
             calc_md5(parms, output);
 
-            if (strcmp(output, md5) )
+            if (strcasecmp(output, md5) )
                 updater_error("MD5 check - FAILED.\nBad File - Restart Updater.\n");
             printf("MD5 check - ok.\n");
 
@@ -966,6 +961,9 @@ int download_file(char *url, char *remotefilename, char *destfolder, char *destf
     curl_easy_setopt(curlhandle, CURLOPT_PROGRESSFUNCTION, curl_progresshandler);
     /* Handle http redirects properly (DA) */
     curl_easy_setopt(curlhandle, CURLOPT_FOLLOWLOCATION, 1);
+    curl_easy_setopt(curlhandle, CURLOPT_CAINFO, "cacert-2023-05-30.pem");
+    curl_easy_setopt(curlhandle, CURLOPT_CAPATH, "cacert-2023-05-30.pem");
+    curl_easy_setopt(curlhandle, CURLOPT_CA_CACHE_TIMEOUT, 604800L);
 
     res = curl_easy_perform(curlhandle);
 

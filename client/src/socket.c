@@ -466,7 +466,7 @@ int handle_socket_shutdown()
 
 int SOCKET_GetError()
 {
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
     return(WSAGetLastError());
 #elif __LINUX
     return errno;

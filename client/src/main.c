@@ -2339,7 +2339,7 @@ static void InitPhysFS(const char *argv0)
                *env;
     char        home[MEDIUM_BUF],
                 buf[LARGE_BUF];
-#if __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
     struct stat dir_stat;
     char        userpath[MEDIUM_BUF],
                 root_buf[SMALL_BUF];
@@ -2367,7 +2367,7 @@ static void InitPhysFS(const char *argv0)
     }
 
     /* Determine the user dir (ie, ~/.daimonin/0.10). */
-#if __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
     /* Use APPDATA if defined. */
     if ((env = getenv("APPDATA")))
     {
@@ -2407,7 +2407,7 @@ static void InitPhysFS(const char *argv0)
     /* The user dir is (the only) place where files are written to. It must be
      * set, so if it can't be, we exit straight away. Note that the log here
      * will go to stderr only (as obviously we can't open a file). */
-#if __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
     // set the final path to the user specific and fire it up... do not care about errors here
     // buf can be '\0' the trailing slash will be ignored
     sprintf(userpath, "%s%s%s", home, sep, buf);

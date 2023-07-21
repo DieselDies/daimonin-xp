@@ -82,7 +82,7 @@ int l = strlen(spath);
     }
     strcpy(&spath[l], s);
 
-#ifdef __WIN_32
+#if defined(__WIN_32) || defined(_WIN64)
     slash_to_backslash(&spath[l]);
 #endif
 }

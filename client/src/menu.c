@@ -1705,19 +1705,25 @@ void widget_quickslots(int x, int y)
             }
         }
 
+        if (i == SelectedQuickslot)
+        {
+            sprite_blt(Bitmaps[BITMAP_INVSLOT], x + quickslots_pos[i][qsx] + xoff, y + quickslots_pos[i][qsy], NULL, NULL);
+        }
+
         sprintf(buf, "F%d", i + 1);
         string_blt(ScreenSurface, &font_tiny_out, buf, x + quickslots_pos[i][qsx]+xoff + 12, y + quickslots_pos[i][qsy] - 6,
                   COLOR_DEFAULT, NULL, NULL);
     }
 }
-void widget_quickslots_mouse_event(int x, int y, int MEvent)
+void widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button)
 {
+    int ind = get_quickslot(x, y);
+
     if (MEvent==1) /* Mouseup Event */
     {
         // Verify we're actually dragging something.
         if (draggingInvItem(DRAG_GET_STATUS) > DRAG_IWIN_BELOW)
         {
-            int ind = get_quickslot(x, y);
             if (ind != -1) /* valid slot */
             {
                 // Moving a spell from one quickslot to another
@@ -1768,56 +1774,54 @@ void widget_quickslots_mouse_event(int x, int y, int MEvent)
     }
     else /*Mousedown Event */
     {
-        /* drag from quickslots */
-        int   ind = get_quickslot(x, y);
-        if (ind != -1 && new_quickslots[ind].type > 0) /* valid slot */
-        {
-            cpl.win_quick_tag = new_quickslots[ind].tag;
-            if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_LEFT)))
-            {
-                if (new_quickslots[ind].type == 1)
-                {
-                    draggingInvItem(DRAG_QUICKSLOT_SPELL);
-                    //new_quickslots[ind].spell.spellNr = quick_slots[ind].shared.tag;
-                }
-                else
-                {
-                    draggingInvItem(DRAG_QUICKSLOT);
-                }
-                cpl.win_quick_tag = ind;
-            }
-            else
-            {
-                int stemp = cpl.      inventory_win, itemp = cpl.win_inv_tag;
-                cpl.inventory_win = IWIN_INV;
-                cpl.win_inv_tag = new_quickslots[ind].tag;
-                process_macro_keys(KEYFUNC_APPLY, 0);
-                cpl.inventory_win = stemp;
-                cpl.win_inv_tag = itemp;
-            }
-        }
-        else if (x >= cur_widget[QUICKSLOT_ID].x1+266
-                 && x <= cur_widget[QUICKSLOT_ID].x1 + 282
-                 && y >= cur_widget[QUICKSLOT_ID].y1
-                 && y <= cur_widget[QUICKSLOT_ID].y1 + 34
-                 && (cur_widget[QUICKSLOT_ID].ht <= 34))
+        if (x >= cur_widget[QUICKSLOT_ID].x1 + 266
+            && x <= cur_widget[QUICKSLOT_ID].x1 + 282
+            && y >= cur_widget[QUICKSLOT_ID].y1
+            && y <= cur_widget[QUICKSLOT_ID].y1 + 34
+            && (cur_widget[QUICKSLOT_ID].ht <= 34))
         {
             cur_widget[QUICKSLOT_ID].wd = 34;
             cur_widget[QUICKSLOT_ID].ht = 282;
-            cur_widget[QUICKSLOT_ID].x1 +=266;
+            cur_widget[QUICKSLOT_ID].x1 += 266;
         }
         else if (x >= cur_widget[QUICKSLOT_ID].x1
-                 && x <= cur_widget[QUICKSLOT_ID].x1 + 34
-                 && y >= cur_widget[QUICKSLOT_ID].y1
-                 && y <= cur_widget[QUICKSLOT_ID].y1 + 15
-                 && (cur_widget[QUICKSLOT_ID].ht > 34))
+            && x <= cur_widget[QUICKSLOT_ID].x1 + 34
+            && y >= cur_widget[QUICKSLOT_ID].y1
+            && y <= cur_widget[QUICKSLOT_ID].y1 + 15
+            && (cur_widget[QUICKSLOT_ID].ht > 34))
         {
             cur_widget[QUICKSLOT_ID].wd = 282;
             cur_widget[QUICKSLOT_ID].ht = 34;
-            cur_widget[QUICKSLOT_ID].x1 -=266;
+            cur_widget[QUICKSLOT_ID].x1 -= 266;
+        }
+        else if (button == SDL_BUTTON_LEFT)
+        {
+            if (ind != -1)
+            {
+                quickslot_key(NULL, ind);
+            }
+        }
+        else
+        {
+            /* drag from quickslots */
+            if (ind != -1 && new_quickslots[ind].type > 0) /* valid slot */
+            {
+                cpl.win_quick_tag = new_quickslots[ind].tag;
+                if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
+                {
+                    if (new_quickslots[ind].type == 1)
+                    {
+                        draggingInvItem(DRAG_QUICKSLOT_SPELL);
+                    }
+                    else
+                    {
+                        draggingInvItem(DRAG_QUICKSLOT);
+                    }
+                    cpl.win_quick_tag = ind;
+                }
+            }
         }
     }
-
 
     return;
 }
@@ -1997,102 +2001,6 @@ void load_quickslots_entrys()
     PHYSFS_close(handle);
     LOG(LOG_MSG,"OK!\n");
 }
-#if 0
-void load_quickslots_entrys()
-{
-    long        header;
-    int         i, port;
-    char        name[40], server[2048];
-    _quickslot  quickslots[MAX_QUICK_SLOTS];
-    FILE       *stream;
-
-    if (!(stream = fopen_wrapper(QUICKSLOT_FILE, "rb")))
-        return;
-
-    if (fread(&header, sizeof(header), 1, stream) <= 0 ||
-        header != QUICKSLOT_FILE_HEADER)
-    {
-        fclose(stream);
-        remove(file_path(QUICKSLOT_FILE, ""));
-        return;
-    }
-
-    while (readNextQuickSlots(stream, server, &port, name, quickslots))
-    {
-        if (!strcmp(ServerName, server) && ServerPort == port)
-        {
-            uint8 cont = 0;
-
-            port = strlen(cpl.name) + 1;
-            for (i = 0; i != port; ++i)
-            {
-                if (tolower(cpl.name[i]) != tolower(name[i]))
-                {
-                    cont = 1;
-                    break;
-                }
-            }
-
-            if (cont == 1)
-                continue;
-
-            for (i = 0; i != MAX_QUICK_SLOTS; ++i)
-            {
-                if (quick_slots[i].shared.is_spell == 0)
-                {
-                    int      j;
-                    uint8  match = 0;
-                    item    *ob = cpl.ob->inv;
-
-                    for (j = 0; ob != NULL; ++j, ob = ob->next)
-                    {
-                        if (j == quick_slots[i].item.nr)
-                        {
-                            if (!strcmp(ob->s_name, quick_slots[i].name.name))
-                            {
-                                quick_slots[i].item.tag = ob->tag;
-                                match = 1;
-                            }
-                            break;
-                        }
-                    }
-                    if (match == 0)
-                    {
-                        for (ob = cpl.ob->inv; ob; ob = ob->next)
-                        {
-                            if (!strcmp(ob->s_name, quick_slots[i].name.name))
-                            {
-                                quick_slots[i].item.tag = ob->tag;
-                                match = 1;
-                                break;
-                            }
-                        }
-                        if (match == 0)
-                        {
-                            cont = 1;
-                            quick_slots[i].item.tag = -1;
-                        }
-                    }
-                    FREE(quick_slots[i].name.name);
-                }
-                else
-                {
-                    memcpy(&quick_slots[i], &quickslots[i], sizeof(_quickslot));
-                    if (quick_slots[i].shared.tag == -1)
-                        cont = 1;
-                }
-                if (cont == 1)
-                    continue;
-                if (quick_slots[i].shared.is_spell == 0)
-                    cpl.win_inv_slot = quick_slots[i].item.invSlot;
-            }
-            break;
-        }
-    }
-    fclose(stream);
-    update_quickslots(-1);
-}
-#endif
 
 /******************************************************************
  Save the current quickslots.

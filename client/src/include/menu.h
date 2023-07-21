@@ -134,7 +134,7 @@ extern uint8    blt_face_centered(int face, int x, int y);
 extern int      get_quickslot(int x, int y);
 extern void     show_quickslots(int x, int y);
 extern void     widget_quickslots(int x, int y);
-extern void     widget_quickslots_mouse_event(int x, int y, int MEvent);
+extern void     widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button);
 extern void     update_quickslots(int del_item);
 extern void     load_quickslots_entrys();
 extern void     save_quickslots_entrys();

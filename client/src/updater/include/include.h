@@ -23,7 +23,7 @@
 #if !defined(__INCLUDE_H)
 #define __INCLUDE_H
 
-#ifdef WIN32
+#if defined(WIN32) || defined(_WIN64)
 #include <win32.h>
 #endif
 #include <stdio.h>
@@ -63,7 +63,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-#ifdef WIN32
+#if defined(WIN32) || defined(_WIN64)
 #include <io.h>
 #include <sys/locking.h>
 #include <share.h>
@@ -82,7 +82,7 @@
 
 extern int zip_extract(char *zipArchive, char *destDir);
 
-#ifdef WIN32
+#if defined(WIN32) || defined(_WIN64)
 #define PROCESS_UPDATER "daimonin_start.exe"
 #define SYSTEM_OS_TAG 'w'
 #define PROCESS_CLIENT "daimonin.exe"

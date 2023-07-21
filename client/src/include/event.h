@@ -129,8 +129,8 @@ extern uint32 MouseState; /* state of the buttons */
 extern int MouseEvent; /* whether there is an event (removed at end of main loop) */
 
 extern int old_mouse_y;
-
 extern int itemExamined;
+extern int SelectedQuickslot;
 
 extern button_status global_buttons;
 

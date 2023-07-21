@@ -107,7 +107,7 @@ uint32 MouseState = IDLE;
 /* reset after each pass through the main loop */
 int MouseEvent = 0; /* do not set to IDLE, EVER */
 int itemExamined = 0;
-
+int SelectedQuickslot = -1;
 
 /* cmds for fire/move/run - used from move_keys()*/
 #ifdef DEBUG_TEXT
@@ -245,6 +245,41 @@ static void mouse_InputNumber()
     timeVal += (timeVal / 8) + 1;
 }
 
+static char *GetActiveRangeSkillName()
+{
+    if (RangeFireMode == FIRE_MODE_SKILL)
+    {
+        if (!fire_mode_tab[FIRE_MODE_SKILL].skill || fire_mode_tab[FIRE_MODE_SKILL].skill->flag == -1)
+        {
+            textwin_showstring(COLOR_WHITE, "No skill selected.");
+            return NULL;
+        }
+        return fire_mode_tab[RangeFireMode].skill->name;
+    }
+    else if (RangeFireMode == FIRE_MODE_SPELL)
+    {
+        if (!fire_mode_tab[FIRE_MODE_SPELL].spell || fire_mode_tab[FIRE_MODE_SPELL].spell->flag == -1)
+        {
+            textwin_showstring(COLOR_WHITE, "No spell selected.");
+            return NULL;
+        }
+        return fire_mode_tab[RangeFireMode].spell->name;
+    }
+    else
+    {
+        if (RangeFireMode == FIRE_MODE_BOW)
+        {
+            if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
+            {
+                textwin_showstring(COLOR_WHITE, "No range weapon selected.");
+                return NULL;
+            }
+        }
+    }
+
+    return NULL;
+}
+
 /******************************************************************
  move our hero with mouse.
 ******************************************************************/
@@ -275,6 +310,57 @@ static void mouse_moveHero()
     /* widget function handle this... */
 //    if ((options.use_TextwinSplit) && x > 538 && y > 560 - (txtwin[TW_MSG].size + txtwin[TW_CHAT].size) * 10)
 //        return;
+
+    if (SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_RIGHT))
+    {
+        int tx, ty;
+        float theta;
+        char *name = GetActiveRangeSkillName();
+
+        get_tile_position(x, y, &tx, &ty);
+        tx -= MY_POS;
+        ty -= MY_POS;
+        theta = atan2(ty, tx) / M_PI + 1;
+
+        if (tx == 0 && ty == 0)
+        {
+            send_fire_command(5, RangeFireMode, name);
+        }
+        else if (theta < 0.125f || theta >= 1.875f)
+        {
+            send_fire_command(4, RangeFireMode, name);
+        }
+        else if (theta < 0.375f && theta >= 0.125f)
+        {
+            send_fire_command(7, RangeFireMode, name);
+        }
+        else if (theta < 0.625f && theta >= 0.375f)
+        {
+            send_fire_command(8, RangeFireMode, name);
+        }
+        else if (theta < 0.875f && theta >= 0.625f)
+        {
+            send_fire_command(9, RangeFireMode, name);
+        }
+        else if (theta < 1.125f && theta >= 0.875f)
+        {
+            send_fire_command(6, RangeFireMode, name);
+        }
+        else if (theta < 1.375f && theta >= 1.125f)
+        {
+            send_fire_command(3, RangeFireMode, name);
+        }
+        else if (theta < 1.625f && theta >= 1.375f)
+        {
+            send_fire_command(2, RangeFireMode, name);
+        }
+        else if (theta < 1.875f && theta >= 1.625f)
+        {
+            send_fire_command(1, RangeFireMode, name);
+        }
+
+        return;
+    }
 
     if (!(SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_LEFT)))
     {
@@ -462,41 +548,6 @@ static int key_account_menu(SDL_KeyboardEvent *key)
         }
     }
     return(0);
-}
-
-static char *GetActiveRangeSkillName()
-{
-    if (RangeFireMode == FIRE_MODE_SKILL)
-    {
-        if (!fire_mode_tab[FIRE_MODE_SKILL].skill || fire_mode_tab[FIRE_MODE_SKILL].skill->flag == -1)
-        {
-            textwin_showstring(COLOR_WHITE, "No skill selected.");
-            return NULL;
-        }
-        return fire_mode_tab[RangeFireMode].skill->name;
-    }
-    else if (RangeFireMode == FIRE_MODE_SPELL)
-    {
-        if (!fire_mode_tab[FIRE_MODE_SPELL].spell || fire_mode_tab[FIRE_MODE_SPELL].spell->flag == -1)
-        {
-            textwin_showstring(COLOR_WHITE, "No spell selected.");
-            return NULL;
-        }
-        return fire_mode_tab[RangeFireMode].spell->name;
-    }
-    else
-    {
-        if (RangeFireMode == FIRE_MODE_BOW)
-        {
-            if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
-            {
-                textwin_showstring(COLOR_WHITE, "No range weapon selected.");
-                return NULL;
-            }
-        }
-    }
-
-    return NULL;
 }
 
 int Event_PollInputDevice(void)
@@ -786,6 +837,8 @@ int Event_PollInputDevice(void)
             ************************/
             if (mouseInPlayfield(event.motion.x, event.motion.y))
             {
+                Uint8 state = SDL_GetMouseState(NULL, NULL);
+
                 /* Targetting */
                 if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
                 {
@@ -797,54 +850,75 @@ int Event_PollInputDevice(void)
                     sprintf(tbuf, "/target !%d %d", tx - MAP_MAX_SIZE / 2, ty - MAP_MAX_SIZE / 2);
                     send_game_command(tbuf);
                 }
-                else if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_RIGHT)))
+                else if (event.button.button == SDL_BUTTON_WHEELUP)
                 {
-                    int tx, ty;
-                    float theta;
-                    char *name = GetActiveRangeSkillName();
+                    int cur_selected = SelectedQuickslot--;
 
-                    get_tile_position(x, y, &tx, &ty);
-                    tx -= MY_POS;
-                    ty -= MY_POS;
-                    theta = atan2(ty, tx) / M_PI + 1;
+                    while (SelectedQuickslot != cur_selected)
+                    {
+                        if (SelectedQuickslot < 0)
+                        {
+                            SelectedQuickslot = MAX_QUICK_SLOTS - 1;
+                        }
 
-                    if (tx == 0 && ty == 0)
-                    {
-                        send_fire_command(5, RangeFireMode, name);
-                    }
-                    else if (theta < 0.125f || theta >= 1.875f)
-                    {
-                        send_fire_command(4, RangeFireMode, name);
-                    }
-                    else if (theta < 0.375f && theta >= 0.125f)
-                    {
-                        send_fire_command(7, RangeFireMode, name);
-                    }
-                    else if (theta < 0.625f && theta >= 0.375f)
-                    {
-                        send_fire_command(8, RangeFireMode, name);
-                    }
-                    else if (theta < 0.875f && theta >= 0.625f)
-                    {
-                        send_fire_command(9, RangeFireMode, name);
-                    }
-                    else if (theta < 1.125f && theta >= 0.875f)
-                    {
-                        send_fire_command(6, RangeFireMode, name);
-                    }
-                    else if (theta < 1.375f && theta >= 1.125f)
-                    {
-                        send_fire_command(3, RangeFireMode, name);
-                    }
-                    else if (theta < 1.625f && theta >= 1.375f)
-                    {
-                        send_fire_command(2, RangeFireMode, name);
-                    }
-                    else if (theta < 1.875f && theta >= 1.625f)
-                    {
-                        send_fire_command(1, RangeFireMode, name);
+                        if (new_quickslots[SelectedQuickslot].tag != -1 &&
+                            (new_quickslots[SelectedQuickslot].type == 1 ||
+                                new_quickslots[SelectedQuickslot].type == 3))
+                        {
+                            break;
+                        }
+
+                        SelectedQuickslot--;
                     }
 
+                    if (new_quickslots[SelectedQuickslot].tag != -1)
+                    {
+                        if (new_quickslots[SelectedQuickslot].type == 1)
+                        {
+                            fire_mode_tab[FIRE_MODE_SPELL].spell = &spell_list[new_quickslots[SelectedQuickslot].group].entry[new_quickslots[SelectedQuickslot].path][new_quickslots[SelectedQuickslot].tag];
+                            RangeFireMode = FIRE_MODE_SPELL;
+                        }
+                        else if (new_quickslots[SelectedQuickslot].type == 3)
+                        {
+                            fire_mode_tab[FIRE_MODE_SKILL].skill = &skill_list[new_quickslots[SelectedQuickslot].group].entry[new_quickslots[SelectedQuickslot].tag];
+                            RangeFireMode = FIRE_MODE_SKILL;
+                        }
+                    }
+                }
+                else if (event.button.button == SDL_BUTTON_WHEELDOWN)
+                {
+                    int cur_selected = SelectedQuickslot++;
+
+                    while (SelectedQuickslot != cur_selected)
+                    {
+                        if (SelectedQuickslot >= MAX_QUICK_SLOTS)
+                        {
+                            SelectedQuickslot = 0;
+                        }
+
+                        if (new_quickslots[SelectedQuickslot].tag != -1 &&
+                            (new_quickslots[SelectedQuickslot].type == 1 ||
+                                new_quickslots[SelectedQuickslot].type == 3))
+                        {
+                            break;
+                        }
+
+                        SelectedQuickslot++;
+                    }
+
+                    if (new_quickslots[SelectedQuickslot].tag != -1)
+                    {
+                        if (new_quickslots[SelectedQuickslot].type == 1)
+                        {
+                            fire_mode_tab[FIRE_MODE_SPELL].spell = &spell_list[new_quickslots[SelectedQuickslot].group].entry[new_quickslots[SelectedQuickslot].path][new_quickslots[SelectedQuickslot].tag];
+                            RangeFireMode = FIRE_MODE_SPELL;
+                        }
+                        else if (new_quickslots[SelectedQuickslot].type == 3)
+                        {
+                            fire_mode_tab[FIRE_MODE_SKILL].skill = &skill_list[new_quickslots[SelectedQuickslot].group].entry[new_quickslots[SelectedQuickslot].tag];
+                            RangeFireMode = FIRE_MODE_SKILL;
+                        }
+                    }
                 }
                 break;
             }

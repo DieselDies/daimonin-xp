@@ -72,10 +72,10 @@ int gettimeofday( struct timeval* tv,struct timezone *timezone_Info)
 
 DIR * opendir(const char *dir)
 {
-    DIR    *dp;
-    char   *filespec;
-    long    handle;
-    int     index;
+    DIR        *dp;
+    char       *filespec;
+    intptr_t    handle;
+    int         index;
 
     filespec = malloc(strlen(dir) + 2 + 1);
     strcpy(filespec, dir);
@@ -139,9 +139,9 @@ int closedir(DIR *dp)
 void rewinddir(DIR *dir_Info)
 {
     /* Re-set to the beginning */
-    char   *filespec;
-    long    handle;
-    int     index;
+    char       *filespec;
+    intptr_t    handle;
+    int         index;
 
     dir_Info->handle = 0;
     dir_Info->offset = 0;
@@ -171,7 +171,7 @@ int execute_process(char *p_path, char *exe_name, char *parms, char *output, int
 
     STARTUPINFO siStartupInfo;
     PROCESS_INFORMATION piProcessInfo;
-    HANDLE hChildStdoutRd, hChildStdoutWr;
+    HANDLE hChildStdoutRd = NULL, hChildStdoutWr = NULL;
     SECURITY_ATTRIBUTES saAttr;
 
     DWORD dwExitCode;
@@ -203,14 +203,14 @@ int execute_process(char *p_path, char *exe_name, char *parms, char *output, int
         }
     }
 
-    sprintf(cmd,"\"%s\" %s", exe_name, parms);
+    sprintf(cmd, "\"%s\" %s", exe_name, parms);
     //printf("CMD.... %s (%s)\n", cmd, prg_path);
 
 	// try to move the client to the fullscreen focus when calling from installer over the updater
 	if(!strcmp(exe_name, PROCESS_CLIENT))
 		siStartupInfo.dwFlags |= STARTF_RUNFULLSCREEN;
 
-    if (CreateProcess(p_path, cmd, 0, 0, 1,
+    if (CreateProcessA(p_path, cmd, 0, 0, 1,
                       CREATE_DEFAULT_ERROR_MODE, 0, 0, &siStartupInfo,
                       &piProcessInfo) != 0)
     {
@@ -224,7 +224,7 @@ int execute_process(char *p_path, char *exe_name, char *parms, char *output, int
 
                 CloseHandle(hChildStdoutWr);
                 ReadFile(hChildStdoutRd, output, 4000, &dwRead, NULL);
-                output[dwRead]='\0';
+                output[dwRead] = '\0';
                 CloseHandle(hChildStdoutRd);
             }
             return 0;

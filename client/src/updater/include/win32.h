@@ -99,6 +99,10 @@ typedef int socklen_t;
 #define umask(__a) _umask(__a)
 #define lseek(__a, __b, __c) _lseek(__a, __b, __c)
 
+#ifdef _MSC_VER 
+#define strncasecmp _strnicmp
+#define strcasecmp _stricmp
+#endif
 
 #define PREFIXDIR ""
 
@@ -153,7 +157,7 @@ dirent;
 /* typedef DIR - not the same as Unix */
 typedef struct
 {
-    long                    handle;             /* _findfirst/_findnext handle */
+    intptr_t                    handle;             /* _findfirst/_findnext handle */
     short                   offset;             /* offset into directory */
     short                   finished;               /* 1 if there are not more files */
     struct _finddata_t      fileinfo;   /* from _findfirst/_findnext */

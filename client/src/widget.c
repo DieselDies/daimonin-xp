@@ -564,7 +564,7 @@ int widget_event_mousedn(int x,int y, SDL_Event *event)
                 widget_menubuttons_event(x, y, MOUSE_DOWN);
                 break;
             case QUICKSLOT_ID:
-                widget_quickslots_mouse_event(x, y, MOUSE_DOWN);
+                widget_quickslots_mouse_event(x, y, MOUSE_DOWN, event->button.button);
                 break;
             case CHATWIN_ID:
             case MSGWIN_ID:
@@ -647,7 +647,7 @@ int widget_event_mouseup(int x, int y, SDL_Event *event)
         {
             /* drop to quickslots */
             case QUICKSLOT_ID:
-                widget_quickslots_mouse_event(x,y,MOUSE_UP);
+                widget_quickslots_mouse_event(x,y,MOUSE_UP, event->button.button);
                 break;
             case CHATWIN_ID:
             case MSGWIN_ID:
