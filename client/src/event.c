@@ -2398,6 +2398,9 @@ static void move_keys(int num)
     {
         char *tmp_name = GetActiveRangeSkillName();
 
+        // In case of mouse movement ...
+        hero_keep_moving = hero_keep_moving_x = hero_keep_moving_y = 0;
+
         /* atm we only use direction, mode and the skill/spell name */
         send_fire_command(num, RangeFireMode, tmp_name);
 
