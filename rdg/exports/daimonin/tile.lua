@@ -13,6 +13,10 @@ local function coords(x, y)
 end
 
 local function export_arch(arch, x, y)
+    if arch == nil or arch == "" then
+        return ""
+    end
+
     local output = "arch " .. arch .. "\n"
     output = output .. coords(x, y)
     output = output .. "end\n"
@@ -55,8 +59,8 @@ local function export_ob_table(ob, is_mob)
     return dump
 end
 
-local function export_prefab(prefab, x, y)
-    local dump = prefab.def .. coords(x, y)
+local function export_prefab(prefab, x, y, seed)
+    local dump = string.gsub(prefab.def, "{{SEED}}", tostring(seed)) .. coords(x, y)
 
     for _, ob in pairs(prefab.children) do
         dump = dump .. export_prefab(ob, nil, nil)
@@ -66,7 +70,7 @@ local function export_prefab(prefab, x, y)
     return dump
 end
 
-function Tile:Export(x, y, tilesets)
+function Tile:Export(x, y, tilesets, seed)
     local dump = ""
 
     if x < 0 or y < 0 or x >= 24 or y >= 24 then
@@ -77,7 +81,7 @@ function Tile:Export(x, y, tilesets)
         local has_floor = false
 
         for _, arch in ipairs(self.prefab) do
-            dump = dump .. export_prefab(arch, x, y) .. "end\n"
+            dump = dump .. export_prefab(arch, x, y, seed) .. "end\n"
             
             if arch.type == 71 then
                 has_floor = true
@@ -92,8 +96,9 @@ function Tile:Export(x, y, tilesets)
         return dump
     end
 
-    if self.floor then
-        local floor = table.getweighted(tilesets[self.biome].floors)
+    local floor = table.getweighted(tilesets[self.biome].floors)
+    if self.floor and floor then
+        
         dump = dump .. export_arch(floor, x, y)
     else
         dump = dump .. export_arch("blocked", x, y)

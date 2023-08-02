@@ -63,6 +63,11 @@ function Dungeon:Draw(what)
                     love.graphics.line(source_x2, source_y2, dest_x2, dest_y2)
                 end
             end
+        elseif what[i] == "path" then
+            love.graphics.setColor(table.unpack(RDG.Colors.PATH))
+            for _, node in pairs(self.path) do
+                love.graphics.points(node.x - 0.5, node.y - 0.5)
+            end
         end
     end
 end

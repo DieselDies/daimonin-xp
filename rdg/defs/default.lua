@@ -352,11 +352,28 @@ return
                     {
                         "file_path",
                         "max_generations",
+                        "child",
                     },
                     file_path =
                     {
                         type = "string",
                         tooltip = "File path of the feature to be generated.",
+                    },
+                    child =
+                    {
+                        type = "feature distribution",
+                        parameters =
+                        {
+                            order =
+                            {
+                                "file_path",
+                            },
+                            file_path = 
+                            {
+                                type = "string",
+                                tooltip = "File path of the feature to be generated.",
+                            },
+                        },
                     },
                     max_generations =
                     {

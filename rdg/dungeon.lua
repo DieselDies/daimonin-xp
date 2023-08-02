@@ -40,18 +40,6 @@ local function get_weighted_entry(tab)
     return nil
 end
 
-local function list_prefab_rooms(tab)
-    local list = {}
-
-    for k, v in pairs(tab) do
-        for k2, v2 in pairs(v) do
-            table.insert(list, k2)
-        end
-    end
-
-    return list
-end
-
 local function angle_from_points(p1, p2, x, y)
     local theta1 = math.atan2(p1.y - y, p1.x - x)
     local theta2 = math.atan2(p2.y - y, p2.x - x)
@@ -66,6 +54,42 @@ local function angle_from_points(p1, p2, x, y)
     end
 
     return dtheta;
+end
+
+local function place_feature_in_biome(features, rooms, exclude)
+    local room = nil
+    local feature = features
+
+    while not room do
+        room = rooms[math.random(1, #rooms)]
+
+        if room == exclude then
+            if #rooms == 1 then
+                return false
+            end
+
+            room = nil
+        end
+    end
+
+    if not room.prefab then
+        for _ = 1, 50 do
+            local x = math.random(room.width - feature.grid.width)
+            local y = math.random(room.height - feature.grid.height)
+            local success = feature:CheckPlacement(room, room.pos.x, room.pos.y, x, y)
+
+            if success and feature.child and next(feature.child) ~= nil then
+                success = place_feature_in_biome(feature.child, rooms, room)
+            end
+
+            if success then
+                feature:ExecutePlacement(room, room.pos.x, room.pos.y, x, y)
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 --------------------------------------------------
@@ -91,6 +115,7 @@ function Dungeon:Create(template, seed)
     dungeon.start_room = nil
     dungeon.end_room = nil
     dungeon.features = {}
+    dungeon.path = {}
 
     print("SEED DUNGEON: " .. dungeon.seed)
     math.randomseed(dungeon.seed)
@@ -106,12 +131,29 @@ function Dungeon:LoadFeatures()
             for definition, odds in pairs(biome.features) do
                 local feature = Feature(definition, odds)
 
-                if not self.features[bnum] then
-                    self.features[bnum] = {}
+                if feature and feature.child and next(feature.child) ~= nil then
+                    feature.child = Feature(get_weighted_entry(feature.child))
+
+                    if feature.child == nil then
+                        feature = nil
+                    end
                 end
 
-                table.insert(self.features[bnum], feature)
+                if feature then
+                    if not self.features[bnum] then
+                        self.features[bnum] = {}
+                    end
+
+                    table.insert(self.features[bnum], feature)
+                end
             end
+        end
+
+        -- Enforce a deterministic order for feature placement. This is required
+        -- because they do not have a defined order in the template.
+        if self.features[bnum] then
+            table.sort(self.features[bnum], function(a, b)
+                return a.file_path < b.file_path end)
         end
     end
 end
@@ -390,13 +432,6 @@ function Dungeon:SubstitutePrefabRooms(rooms)
                                 print("Attempted to replace room with too-large prefab.")
                                 return false
                             end
-
-                            for _, conn in pairs(self.rooms[i].connector:
-                                GetInteriorConnections()) do
-                                    table.insert(self.nodes, conn[1])
-                                    table.insert(self.nodes, conn[2])
-                                    self.final_graph:addEdge(#self.nodes, #self.nodes - 1)
-                            end
                         end
                     end
                 end
@@ -456,98 +491,6 @@ function Dungeon:ConnectRooms()
 
         if not room1:ConnectTo(room2, width) then
             return false
-        end
-    end
-
-    return true
-end
-
--- Creates a new, blank graph. It adds a node on that graph correlating with the global X, Y position
--- of the closest points of each 2 connected rooms. This pair of coordinates is added to the new graph
--- and will be used to determine where to remove walls on the 2 rooms to build the corridors.
-function Dungeon:ProcessCorridors()
-    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
-        local p1 = self.nodes[branch:from()]
-        local p2 = self.nodes[branch:to()]
-        local room1 = self.rooms[p1.roomid]
-        local room2 = self.rooms[p2.roomid]
-        -- TODO: Replace with something more useful like biome-dependent sizes
-        local width = math.random(self.corridor_size[1], self.corridor_size[2])
-        local conn1 = room1:GetConnectionPoints(room2, width)
-        local conn2 = room2:GetConnectionPoints(room1, width)
-
-        if conn1 == nil or conn2 == nil then
-            return false
-        end
-
-        -- Pick the pair of walls that don't intersect
-        local edge1_1 = delaunay.Edge(conn1[1], conn2[1])
-        local edge1_2 = delaunay.Edge(conn1[1], conn2[2])
-        local edge2_1 = delaunay.Edge(conn1[2], conn2[1])
-        local edge2_2 = delaunay.Edge(conn1[2], conn2[2])
-        local chosen_edge1
-        local chosen_edge2
-        local intersects = 0
-
-        if edge1_1:intersects(edge1_2) then
-            intersects = intersects + 1
-        end
-
-        if edge1_1:intersects(edge2_1) then
-            intersects = intersects + 1
-        end
-
-        if edge1_1:intersects(edge2_2) then
-            intersects = intersects + 1
-        end
-
-        if intersects == 0 then
-            chosen_edge1 = edge1_1
-        else
-            chosen_edge1 = edge1_2
-        end
-
-        intersects = 0
-
-        if edge2_1:intersects(edge1_2) then
-            intersects = intersects + 1
-        end
-
-        if edge2_1:intersects(edge1_1) then
-            intersects = intersects + 1
-        end
-
-        if edge2_1:intersects(edge2_2) then
-            intersects = intersects + 1
-        end
-
-        if intersects == 0 then
-            chosen_edge2 = edge2_1
-        else
-            chosen_edge2 = edge2_2
-        end
-
-        local corr = Corridor:Create(self.grid, {chosen_edge1, chosen_edge2})
-        corr.room1 = room1
-        corr.room2 = room2
-        room1:AddCorridor(corr)
-        room2:AddCorridor(corr)
-        table.insert(self.corridors, corr)
-
-        self.final_graph:addEdge(branch:from(), branch:to())
-    end
-
-    return true
-end
-
--- Further populates the graph generated in the processing step, then fills in the corridors
--- with walls and floors
-function Dungeon:GenerateCorridors()
-    for _, room in pairs(self.rooms) do
-        for _, corr in pairs(room.corridors) do
-            if not corr:AddWalls(corr.grid, room.biome) then
-                return false
-            end
         end
     end
 
@@ -629,9 +572,11 @@ function Dungeon:VerifyPaths()
         return adj
     end
 
-    local function as_cost()
+    local function as_cost(from)
         return function(to)
-            if to.prefab then
+            if to.blocked then
+                return 999999
+            elseif to.prefab then
                 return 1
             elseif to.wall or not to.floor then
                 return 999999
@@ -653,7 +598,7 @@ function Dungeon:VerifyPaths()
         return n == dest_node
     end
 
-    for _, branch in pairs(self.final_graph:edges():enumerate()) do
+    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
         dest_node = self.grid:GetTile(self.nodes[branch:to()].x, self.nodes[branch:to()].y)
         local src_node = self.grid:GetTile(self.nodes[branch:from()].x, self.nodes[branch:from()].y)
         local path = astar(as_expand)(as_cost)(as_heuristic)(as_goal)(src_node)
@@ -663,6 +608,12 @@ function Dungeon:VerifyPaths()
         end
 
         for _, node in pairs(path) do
+            if as_cost(node)(node) >= 999999 then
+                return false
+            end
+
+            table.insert(self.path, delaunay.Point(node.x, node.y))
+
             if node.decor then
                 node.decor = nil
             elseif not node.prefab and (node.wall or not node.floor) then
@@ -703,18 +654,13 @@ end
 
 function Dungeon:AddFeatures()
     for biome in pairs(self.features) do
-        local grids = {}
+        local rooms = {}
 
         for _, room in pairs(self.rooms) do
-            if room.biome == biome then
-                table.insert(grids, room.grid)
-            end
-        end
+            if room.biome == biome and self.start_room ~= room.roomid and
+                self.end_room ~= room.roomid then
 
-        for _, corridor in pairs(self.corridors) do
-            -- For now, limit features to single-biome corridors
-            if corridor.room1.biome == biome and corridor.room2.biome == biome then
-                table.insert(grids, corridor.grid)
+                table.insert(rooms, room)
             end
         end
 
@@ -723,27 +669,17 @@ function Dungeon:AddFeatures()
                 local placed = false
                 local attempts = 0
 
-                while not placed do
-                    local room = self.rooms[math.random(1, #self.rooms)]
-                    if not room.prefab then
-                        for i = 1, 50 do
-                            local x = math.random(room.width - feature.grid.width)
-                            local y = math.random(room.height - feature.grid.height)
-                            local success = feature:AttemptPlacement(room, room.pos.x, room.pos.y, x, y)
+                print("Attempting to place feature: " .. feature.file_path)
 
-                            if success then
-                                placed = true
-                                break
-                            end
-                        end
-                    end
+                while not placed do
+                    placed = place_feature_in_biome(feature, rooms)
 
                     attempts = attempts + 1
                     if not placed and attempts >= 20 then
                         if feature.odds < 1 then
                             break
                         else
-                            print("Failed to place feature: " ..
+                            print("Failed to place required feature: " ..
                                 feature.file_path)
                             return false
                         end

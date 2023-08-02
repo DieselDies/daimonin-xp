@@ -61,16 +61,19 @@ function MapRenderer:Draw()
         self.framebuffer = love.graphics.newCanvas(self.canvas_width, self.canvas_height)
         love.graphics.setCanvas(self.framebuffer)
 
-        for x = 1, self.width do
-            for y = 1, self.height do
-                for i = 1, table.getn(self.tiles[x][y]) do
-                    if Archetypes[self.tiles[x][y][i]] ~= nil and 
-                        Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
-                        for layer = 1, 7 do
+        for layer = 1, 7 do
+            for x = 1, self.width do
+                for y = 1, self.height do
+                    for i = 1, table.getn(self.tiles[x][y]) do
+                        if Archetypes[self.tiles[x][y][i]] ~= nil and 
+                            Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
+
                             if tonumber(Archetypes[self.tiles[x][y][i]].layer) == layer then
+                                local yoff = Images[Archetypes[self.tiles[x][y][i]].face]:getHeight()
+
                                 love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
                                     math.floor(x * 24 - y * 24 + self.canvas_width / 2),
-                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 3200)
+                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 3200 - yoff)
                             end
                         end
                     end

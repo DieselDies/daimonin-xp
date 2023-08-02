@@ -89,6 +89,20 @@ end
 
 local function parse_object(file, arch)
     local arch_tmp = string.sub(arch, 6)
+
+    if not Archetypes[arch_tmp] then
+        while true do
+            local line = file:read("*line")
+
+            if line == "end" then
+                break
+            end
+        end
+
+        print("Unknown archetype: " .. arch)
+        return nil
+    end
+
     local object = {def = arch .. "\n", children = {},
         type = Archetypes[arch_tmp].type}
 
@@ -114,6 +128,14 @@ local function parse_object(file, arch)
                 object.mob = true
             elseif object.type == 71 then
                 object.floor = true
+
+                if object.terrain_type == nil then
+                    if Archetypes[arch_tmp].terrain_type ~= 1 then
+                        object.blocked = true
+                    end
+                elseif object.terrain_type ~= 1 then
+                    object.blocked = true
+                end
             elseif object.type == 77 then
                 object.wall = true
             elseif object.type == 28 then

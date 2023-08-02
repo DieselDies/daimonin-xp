@@ -69,7 +69,7 @@ function Tile:AddPrefab(prefab)
     end
 
     for attr, val in pairs(prefab) do
-        if self[attr] ~= nil then
+        if self[attr] ~= nil or attr == "blocked" then
             self[attr] = val
         end
     end
@@ -79,6 +79,10 @@ end
 
 -- Check that a feature tile is compatible with this tile
 function Tile:MatchFeature(other)
+    if self.prefab then
+        return false
+    end
+
     if self.wall ~= other.wall then
         return false
     end

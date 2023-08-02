@@ -12,6 +12,34 @@ setmetatable(Quickbar,
     end,
 })
 
+local function attempt_generation(seed)
+    local attempts = 20
+    local dungeon = nil
+
+    
+    if tonumber(seed) then
+        seed = tonumber(seed)
+        attempts = 1
+    end
+
+    for i = 1, attempts do
+        dungeon = CreateDungeon(seed, OpenProject:Convert())
+
+        if dungeon then
+            OpenProject.dungeon = dungeon
+            break
+        end
+    end
+
+    if dungeon then
+        print("Successfully generated dungeon.")
+    else
+        print(tostring(attempts) .. " attempts failed to generate a dungeon.")
+    end
+
+    return dungeon
+end
+
 function Quickbar.new(width, height)
     local self = setmetatable({}, Quickbar)
     self.__index = self
@@ -28,6 +56,7 @@ function Quickbar.new(width, height)
         mstgraph = ffi.new("bool[1]"),
         finalgraph = ffi.new("bool[1]"),
         corridors = ffi.new("bool[1]"),
+        path = ffi.new("bool[1]"),
     }
     self.template = OpenProject.generation
     self.seed = nil
@@ -39,7 +68,8 @@ function Quickbar:GetMapModes()
     local modes = {}
     local order = 
         {"grid", "rooms", "triangles", "mst",
-        "mstgraph", "finalgraph", "corridors"}
+        "mstgraph", "finalgraph", "corridors",
+        "path"}
 
     for _, mode in pairs(order) do
         if self.drawmodes[mode] and self.drawmodes[mode][0] then
@@ -54,40 +84,19 @@ function Quickbar:Draw()
     imgui.SetNextWindowPos({0, 0}, imgui.ImGuiCond_FirstUseEver)
     imgui.SetNextWindowSize({self.width, self.height}, imgui.ImGuiCond_FirstUseEver)
     imgui.Begin("Quickbar")
+    imgui.PushItemWidth(200)
     imgui.PushTextWrapPos(0)
 
     if imgui.Button("Generate") then
-        if AsyncTasks["Quickbar_Generate"] == nil or 
-            coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
+        attempt_generation(self.seed)
 
-            AsyncTasks["Quickbar_Generate"] = coroutine.create(
-                function()
-                    local seed
-                    local attempts = 20
-                    local dungeon = nil
+        -- if AsyncTasks["Quickbar_Generate"] == nil or 
+        --     coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
 
-                    if tonumber(self.seed) then
-                        seed = tonumber(self.seed)
-                        attempts = 1
-                    end
-
-                    for i = 1, attempts do
-                        dungeon = CreateDungeon(seed, OpenProject:Convert())
-
-                        if dungeon then
-                            OpenProject.dungeon = dungeon
-                            break
-                        end
-                    end
-
-                    if dungeon then
-                        print("Successfully generated dungeon.")
-                    else
-                        print(tostring(attempts) .. " attempts failed to generate a dungeon.")
-                    end
-                end
-            )
-        end
+        --     AsyncTasks["Quickbar_Generate"] = coroutine.create(
+        --         function() attempt_generation(self.seed) end
+        --     )
+        -- end
     end
 
     local new_seed = ffi.new("char[16]")
@@ -123,8 +132,10 @@ function Quickbar:Draw()
         imgui.Checkbox("MST graph", self.drawmodes.mstgraph)
         imgui.Checkbox("Final graph", self.drawmodes.finalgraph)
         imgui.Checkbox("Corridors", self.drawmodes.corridors)
+        imgui.Checkbox("Path", self.drawmodes.path)
         imgui.TreePop()
     end
 
+    imgui.PopItemWidth()
     imgui.End()
 end
