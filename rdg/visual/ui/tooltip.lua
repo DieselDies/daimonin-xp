@@ -1,6 +1,12 @@
 local imgui = require("cimgui")
 
-local function tooltip(text)
+local function tooltip(data)
+    if not data or not data.tooltip then
+        return
+    end
+
+    local text = data.tooltip
+
     imgui.SameLine()
     imgui.TextDisabled("(?)")
     if imgui.IsItemHovered() then

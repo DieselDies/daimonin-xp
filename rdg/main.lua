@@ -69,6 +69,10 @@ require("54compat")
 require("dungeon")
 Archetypes = parse_archetypes("../arch/archetypes")
 
+if love then
+    Images = LoadImageData()
+end
+
 function YieldIfVisual()
     if love ~= nil then
         coroutine.yield()
@@ -142,8 +146,6 @@ if love ~= nil then
     Widgets["quickbar"] = Quickbar(600, 20)
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
-
-    Images = LoadImageData()
     GameRenderer = MapRenderer()
 else
     if daemon then

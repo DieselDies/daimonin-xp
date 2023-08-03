@@ -12,10 +12,6 @@ end
 
 local function process_monster_distribution(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if data.tooltip ~= nil then
-            tooltip(data.tooltip)
-        end
-
         local objects = {}
 
         for arch, object in pairs(Archetypes) do
@@ -63,6 +59,7 @@ local function process_monster_distribution(ref, name, data)
             ref._temp[0] = 0
         end
 
+        tooltip(data)
         local total = 0
         local num_elements = 0
         local remove = nil

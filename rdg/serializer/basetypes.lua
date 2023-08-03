@@ -22,10 +22,6 @@ local function process_object(base, object, parent)
                 Template.handlers[v.type](base[k], k, v, parent)
             end
         end
-
-        if v.tooltip ~= nil then
-            tooltip(v.tooltip)
-        end
     end
 end
 
@@ -86,6 +82,7 @@ local function process_int(ref, name, data)
     max[0] = data.max
 
     imgui.SliderScalar(name, imgui.ImGuiDataType_S16, ref, min, max, "%u")
+    tooltip(data)
 
     -- Snap to the closest proper increment
     ref[0] = math.floor(ref[0] / inc + 0.5) * inc
@@ -121,6 +118,7 @@ end
 
 local function process_int_range(ref, name, data)
     imgui.DragIntRange2(name, ref.min, ref.max, 0.05, data.min, data.max, "Min: %d", "Max: %d")
+    tooltip(data)
 end
 
 local function load_int_range(base, obj, def)
@@ -162,6 +160,7 @@ function process_float(ref, name, data)
     max[0] = data.max
 
     imgui.SliderScalar(name, imgui.ImGuiDataType_Float, ref, min, max, "%.3f")
+    tooltip(data)
 end
 
 local function load_float(base, obj, def)
@@ -184,8 +183,9 @@ function setup_string(base, name, data)
     end
 end
 
-local function process_string(ref, name)
+local function process_string(ref, name, data)
     imgui.InputText(name, ref, 128)
+    tooltip(data)
 end
 
 function load_string(base, obj, def)
@@ -212,8 +212,9 @@ local function setup_bool(base, name, data)
     end
 end
 
-local function process_bool(ref, name)
+local function process_bool(ref, name, data)
     imgui.Checkbox(name, ref)
+    tooltip(data)
 end
 
 local function load_bool(base, obj, def)
@@ -233,6 +234,7 @@ local function process_set(ref, name, data)
             table.insert(ref, {})
         end
 
+        tooltip(data)
         local remove = nil
 
         for i = 1, table.getn(ref) do
@@ -314,6 +316,7 @@ local function process_selection(ref, name, data, parent)
         imgui.EndCombo()
     end
 
+    tooltip(data)
     process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
 end
 
@@ -371,10 +374,6 @@ end
 
 local function process_distribution(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if data.tooltip ~= nil then
-            tooltip(data.tooltip)
-        end
-
         imgui.InputText(name, ref._temp, 128)
         imgui.SameLine()
 
@@ -384,12 +383,13 @@ local function process_distribution(ref, name, data)
             ref._temp[0] = 0
         end
 
+        tooltip(data)
         local total = 0
         local num_elements = 0
 
         for k, v in pairs(ref) do
             if k ~= "_temp" then
-                process_float(ref[k], k, data)
+                process_float(ref[k], k, {min = data.min, max = data.max})
 
                 if ref[k][0] < 0 then
                     ref[k][0] = 0
@@ -447,10 +447,6 @@ end
 
 local function process_feature_distribution(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if data.tooltip ~= nil then
-            tooltip(data.tooltip)
-        end
-
         imgui.InputText(name, ref._temp, 128)
         imgui.SameLine()
 
@@ -472,6 +468,7 @@ local function process_feature_distribution(ref, name, data)
             ref._temp[0] = 0
         end
 
+        tooltip(data)
         local remove = nil
         local num_features = 0
 
