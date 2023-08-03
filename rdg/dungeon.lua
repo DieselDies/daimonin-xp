@@ -116,6 +116,7 @@ function Dungeon:Create(template, seed)
     dungeon.end_room = nil
     dungeon.features = {}
     dungeon.path = {}
+    dungeon.completed = false
 
     print("SEED DUNGEON: " .. dungeon.seed)
     math.randomseed(dungeon.seed)
@@ -173,8 +174,7 @@ function Dungeon:SeparateRooms()
     for n = 1, 100 do
         for _, room in ipairs(self.rooms) do
             room:Separate(self.rooms,
-                self.separation_magnitude_x, self.separation_magnitude_y,
-                self.single_axis_separation)
+                self.separation_magnitude_x, self.separation_magnitude_y)
 
             if room.pos.x <= 0 then
                 room.pos.x = 1
@@ -489,7 +489,7 @@ function Dungeon:ConnectRooms()
         -- TODO: Replace with something more useful like biome-dependent sizes
         local width = math.random(self.corridor_size[1], self.corridor_size[2])
 
-        if not room1:ConnectTo(room2, width) then
+        if not room1:ConnectTo(room2, width, self.tilesets[room1.biome].monoaxial_connection) then
             return false
         end
     end
@@ -497,7 +497,7 @@ function Dungeon:ConnectRooms()
     return true
 end
 
--- Checks each tile in the dungeon, and if it is an empty floor, either fills it with a mob
+-- Checks each tile in the dungeon, and if it is an empty floor,
 -- or places a decorative item on it.
 function Dungeon:Decorate()
     for x = 1, self.grid.width do
@@ -572,7 +572,7 @@ function Dungeon:VerifyPaths()
         return adj
     end
 
-    local function as_cost(from)
+    local function as_cost()
         return function(to)
             if to.blocked then
                 return 999999

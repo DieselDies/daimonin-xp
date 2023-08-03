@@ -47,6 +47,18 @@ function assert(condition, message)
     return assert_old(condition, message)
 end
 
+local coroutine_resume_old = coroutine.resume
+
+function coroutine.resume(...)
+    local state, result = coroutine_resume_old(...)
+
+    if not state then
+        print("ERROR: " .. tostring(result))
+    end
+
+    return state, result
+end
+
 function love.load()
 	imgui.love.Init()
     love.window.setMode(1920, 1080)

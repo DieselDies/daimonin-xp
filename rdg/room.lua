@@ -11,6 +11,34 @@ Room = {}
 Room.__index = Room
 
 --------------------------------------------------
+-- Internal functions
+--------------------------------------------------
+
+local function get_prefab_connection_points(prefab, connector)
+    if not connector then
+        print("Prefab room without connector.")
+        return nil
+    end
+
+    -- check each possible connection point, and return one if its angle is close
+    -- enough to the required angle
+    for cid, node in pairs(connector.nodes) do
+        local angle = node:angleTo(prefab:GetCenter())
+
+        -- TODO: It seems low angles in prefab definitions(<45 deg ish) are
+        -- less likely to pass this check. I suspect the issue is possibly in
+        -- how Point:angleTo() works.
+        if angle > node.angle - 0.2 * math.pi and angle < node.angle + 0.2 * math.pi then
+            return connector.walls[cid][1],
+                connector.walls[cid][2]
+        end
+    end
+
+    print("Prefab room connection without suitable angle to neighbor.")
+    return nil
+end
+
+--------------------------------------------------
 -- Public functions
 --------------------------------------------------
 
@@ -89,8 +117,8 @@ function Room:ContainsPoint(x, y)
         x = x.x
     end
 
-    if x > self.pos.x and x < self.pos.x + self.width and
-        y > self.pos.y and y < self.pos.y + self.height then
+    if x > self.pos.x and x <= self.pos.x + self.width and
+        y > self.pos.y and y <= self.pos.y + self.height then
 
         return true
     end
@@ -112,7 +140,7 @@ function Room:Intersects(room, x_buffer, y_buffer)
     return false
 end
 
-function Room:Separate(others, x_magnitude, y_magnitude, single_axis)
+function Room:Separate(others, x_magnitude, y_magnitude)
     local count = 0
     local x_force = 0
     local y_force = 0
@@ -163,40 +191,39 @@ function Room:Separate(others, x_magnitude, y_magnitude, single_axis)
 
         local vector = math.sqrt(x_force ^ 2 + y_force ^ 2)
 
-        x_force = x_force / vector * x_magnitude
-        y_force = y_force / vector * y_magnitude
+        x_force = x_force / vector * math.max(x_magnitude, 1)
+        y_force = y_force / vector * math.max(y_magnitude, 1)
 
-        if single_axis then
-            if x_force > y_force or math.abs(y_force) < 1 then
-                self.pos.x = math.floor(self.pos.x - x_force)
-            else
-                self.pos.y = math.floor(self.pos.y - y_force)
-            end
-        else
-            self.pos.x = math.floor(self.pos.x - x_force)
-            self.pos.y = math.floor(self.pos.y - y_force)
-        end
+        self.pos.x = math.floor(self.pos.x - x_force)
+        self.pos.y = math.floor(self.pos.y - y_force)
     end
 end
 
 -- Find the midpoints between each room edge and draw a thick line
 -- between the two, knocking down walls at room edges and adding walls
 -- around the thick line.
-function Room:ConnectTo(other, width)
+function Room:ConnectTo(other, width, monoaxial)
     if self.connections[other.roomid] ~= nil then
         return
     end
 
-    local p1, p2 = self:GetConnectionPoints(other, width)
-    local p3, p4 = other:GetConnectionPoints(self, width)
+    local p1, p2, p3, p4
+    local e1, e2
+
+    if monoaxial then
+        p1, p2, p3, p4 = self:GetConnectionPointsSingleAxis(other, width)
+    else
+        p1, p2 = self:GetConnectionPoints(other, width)
+        p3, p4 = other:GetConnectionPoints(self, width)
+    end
 
     if not p1 or not p2 or not p3 or not p4 then
         print("Failed to find connection points.")
         return false
     end
 
-    local e1 = delaunay.Edge(p1, p3)
-    local e2 = delaunay.Edge(p2, p4)
+    e1 = delaunay.Edge(p1, p3)
+    e2 = delaunay.Edge(p2, p4)
 
     if e1:intersects(e2) then
         e1 = delaunay.Edge(p1, p4)
@@ -205,7 +232,7 @@ function Room:ConnectTo(other, width)
 
     local e3 = delaunay.Edge(p1, p2)
     local e4 = delaunay.Edge(p3, p4)
-    local radius = math.floor(e3:length() / 2)
+    local radius = math.ceil(e3:length() / 2)
     local mid1 = e3:getMidPoint():round()
     local mid2 = e4:getMidPoint():round()
     local traversed = {}
@@ -276,105 +303,166 @@ function Room:ConnectTo(other, width)
     return true
 end
 
-function Room:OpenCorridors()
-    if self.prefab then
-        return
+function Room:GetConnectionPointsSingleAxis(other, width)
+    local accessible = {}
+    local start_pt = nil
+    local source = self
+    local dest = other
+
+    local function check_tile(x, y)
+        if source.grid:GetTile(x, y).floor then
+            if not dest:ContainsPoint(x, y) then
+                return false
+            end
+        end
+
+        if source.grid:GetTile(x, y).wall then
+            if dest:ContainsPoint(x, y) then
+                if dest.prefab then
+                    local conn1, conn2 = dest:GetConnectionPoints(self, width)
+
+                    if conn1 == nil or conn2 == nil then
+                        return false
+                    end
+
+                    if conn1.x == x and conn1.y == y then
+                        table.insert(accessible, {start_pt, delaunay.Point(x, y)})
+                    end
+
+                    return false
+                end
+
+                table.insert(accessible, {start_pt, delaunay.Point(x, y)})
+                return false
+            end
+        end
+
+        return true
     end
 
-    for _, corr in pairs(self.corridors) do
-        local conn1
-        local conn2
+    if self.prefab then
+        if other.prefab then
+            return self:GetConnectionPoints(other, width), other:GetConnectionPoints(self, width)
+        end
 
-        if self:ContainsPoint(corr.connections[1].p1) then
-            conn1 = corr.connections[1].p1
+        local conn1, conn2 = self:GetConnectionPoints(other, width)
+
+        if not conn1 or not conn2 then
+            return nil
+        end
+
+        local tile = self.grid:GetTile(conn1.x, conn1.y)
+
+        start_pt = delaunay.Point(tile.x, tile.y)
+        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
+        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
+        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
+        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
+
+        tile = self.grid:GetTile(conn2.x, conn2.y)
+
+        start_pt = delaunay.Point(tile.x, tile.y)
+        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
+        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
+        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
+        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
+    elseif other.prefab then
+        local conn1, conn2 = other:GetConnectionPoints(self, width)
+        -- flip the direction of raycast since prefab connections have priority
+        source = other
+        dest = self
+
+        if not conn1 or not conn2 then
+            print("Prefab room without valid connection points.")
+            return nil
+        end
+
+        local tile = self.grid:GetTile(conn1.x, conn1.y)
+
+        start_pt = delaunay.Point(tile.x, tile.y)
+        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
+        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
+        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
+        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
+
+        tile = self.grid:GetTile(conn2.x, conn2.y)
+
+        start_pt = delaunay.Point(tile.x, tile.y)
+        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
+        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
+        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
+        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
+    else
+        for _, pt in pairs(self.edge) do
+            local tile = self.grid:GetTile(pt.x + self.pos.x, pt.y + self.pos.y)
+
+            start_pt = delaunay.Point(tile.x, tile.y)
+            bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
+            bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
+            bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
+            bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
+        end
+    end
+
+    if self.prefab or other.prefab then
+        if #accessible ~= 2 then
+            print("Insufficient prefab connection points found.")
+            return nil
+        end
+
+        return accessible[1][1], accessible[2][1], accessible[1][2], accessible[2][2]
+    end
+
+    local prev_pair = nil
+    local adjacencies = {}
+
+    for _, coord_pair in ipairs(accessible) do
+        if prev_pair then
+            -- check for non-contiguous entries
+            if (math.abs(coord_pair[1].x - prev_pair[1].x) > 1 or
+                math.abs(coord_pair[1].y - prev_pair[1].y) > 1) and
+                (math.abs(coord_pair[2].x - prev_pair[2].x) > 1 or
+                 math.abs(coord_pair[2].y - prev_pair[2].y)) then
+
+                prev_pair = nil
+                table.insert(adjacencies, {coord_pair})
+            else
+                table.insert(adjacencies[#adjacencies], coord_pair)
+                prev_pair = coord_pair
+            end
         else
-            conn1 = corr.connections[1].p2
+            table.insert(adjacencies, {coord_pair})
+            prev_pair = coord_pair
         end
+    end
 
-        if self:ContainsPoint(corr.connections[2].p1) then
-            conn2 = corr.connections[2].p1
-        else
-            conn2 = corr.connections[2].p2
-        end
+    if not adjacencies[1] then
+        print("No single-axis connection points found.")
+        return nil
+    end
 
-        local index1 = nil
-        local index2 = nil
+    -- TODO: Test that this sorts the correct direction when rooms with
+    -- multiple potential adjacencies are implemented.
+    table.sort(adjacencies, function(a, b)
+        return #a > #b
+    end)
 
-        for index, pt in pairs(self.edge) do
-            if conn1 == delaunay.Point(pt.x + self.pos.x, pt.y + self.pos.y) then
-                index1 = index
-            end
+    if #adjacencies[1] < width then
+        print(#adjacencies[1], width)
+        print("Insufficient contiguous single-axis connection points.")
+        return nil
+    end
 
-            if conn2 == delaunay.Point(pt.x + self.pos.x, pt.y + self.pos.y) then
-                index2 = index
-            end
-
-            -- break early from this long loop
-            if index1 ~= nil and index2 ~= nil then
-                break
-            end
-        end
-
-        local i = index1
-        local incr = 1
-        local dist = 0
-        local start_clearing = false
-
-        if i ~= nil then
-            while true do
-                i = i + incr
-                dist = dist + 1
-
-                if start_clearing then
-                    if i == index1 then
-                        break
-                    end
-                    self.grid:GetTile(self.edge[i].x + self.pos.x,
-                        self.edge[i].y + self.pos.y).wall = false
-                end
-
-                if i == index2 then
-                    start_clearing = true
-                    if dist < 0.5 * #self.edge then
-                        incr = -1
-                    end
-                end
-
-                if i + incr > #self.edge then
-                    i = 0
-                end
-
-                if i + incr < 1 then
-                    i = #self.edge + 1
-                end
-            end
-        end
+    if other.prefab then
+        return adjacencies[1][1][1], adjacencies[1][#adjacencies[1]][1], other:GetConnectionPoints(self, width)
+    else
+        return adjacencies[1][1][1], adjacencies[1][width][1], adjacencies[1][1][2], adjacencies[1][width][2]
     end
 end
 
 function Room:GetConnectionPoints(other, width)
     if self.prefab then
-        if not self.connector then
-            print("Prefab room without connector.")
-            return nil
-        end
-
-        -- check each possible connection point, and return one if its angle is close
-        -- enough to the required angle
-        for cid, node in pairs(self.connector.nodes) do
-            local angle = node:angleTo(other:GetCenter())
-
-            -- TODO: It seems low angles in prefab definitions(<45 deg ish) are
-            -- less likely to pass this check. I suspect the issue is possibly in
-            -- how Point:angleTo() works.
-            if angle > node.angle - 0.2 * math.pi and angle < node.angle + 0.2 * math.pi then
-                return self.connector.walls[cid][1],
-                    self.connector.walls[cid][2]
-            end
-        end
-
-        print("Prefab room connection without suitable angle to neighbor.")
-        return nil
+        return get_prefab_connection_points(other, self.connector)
     end
 
     local e1, e2, e3
@@ -391,7 +479,7 @@ function Room:GetConnectionPoints(other, width)
         local centerline = delaunay.Edge(
             self:GetCenter(), e1:getMidPoint())
 
-        e2 = e1:translate(self:GetCenter().x - centerline.p2.x, 
+        e2 = e1:translate(self:GetCenter().x - centerline.p2.x,
             self:GetCenter().y - centerline.p2.y):round()
 
         return e2.p1, e2.p2

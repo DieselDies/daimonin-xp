@@ -39,12 +39,6 @@ function Dungeon:Draw(what)
                 love.graphics.line(self.nodes[edge:from()].x, self.nodes[edge:from()].y, 
                     self.nodes[edge:to()].x, self.nodes[edge:to()].y)
             end
-        elseif what[i] == "finalgraph" then
-            love.graphics.setColor(table.unpack(RDG.Colors.CONNECTION))
-            for _, edge in pairs(self.final_graph:edges():enumerate()) do
-                love.graphics.line(self.nodes[edge:from()].x, self.nodes[edge:from()].y, 
-                    self.nodes[edge:to()].x, self.nodes[edge:to()].y)
-            end
         elseif what[i] == "corridors" then
             love.graphics.setColor(table.unpack(RDG.Colors.CORRIDOR))
             for roomid, room in ipairs(self.rooms) do

@@ -96,19 +96,19 @@ function CreateDungeon(input_seed, template)
 
     if rooms == nil then
         print("Dungeon generation failed: Required prefab room missing.")
-        return nil
+        return dungeon
     end
 
     if not dungeon:SubstitutePrefabRooms(rooms) then
         print("Dungeon generation failed: Incompatible prefab room size")
-        return nil
+        return dungeon
     end
 
     dungeon:FillFloors()
 
     if not dungeon:ConnectRooms() then
         print("Dungeon generation failed: Room connection failed.")
-        return nil
+        return dungeon
     end
 
     dungeon:TransitionBiomes()
@@ -118,9 +118,10 @@ function CreateDungeon(input_seed, template)
 
     if not dungeon:VerifyPaths() then
         print("Dungeon generation failed: Failed A* validation.")
-        return nil
+        return dungeon
     end
 
+    dungeon.completed = true
     return dungeon
 end
 
@@ -155,7 +156,7 @@ else
 
         if love == nil then
             for i = 1, nrof_dungeons do
-                while dungeon == nil do
+                while dungeon == nil or not dungeon.completed do
                     local def = require("saves." .. dungeon_template)
                     dungeon = CreateDungeon(test_seed, def, difficulty)
                 end

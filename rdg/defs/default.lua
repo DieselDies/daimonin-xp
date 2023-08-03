@@ -12,7 +12,6 @@ return
         "room_height_variance",
         "separation_magnitude_x",
         "separation_magnitude_y",
-        "single_axis_separation",
         "nrof_rooms",
         "corridor_size",
         "decor_density",
@@ -105,12 +104,6 @@ return
         max = 40,
         increment = 5
     },
-    single_axis_separation =
-    {
-        type = "bool",
-        tooltip = "If checked, rooms will be separated only on one axis at a time.",
-        default = false
-    },
     nrof_rooms =
     {
         type = "int",
@@ -158,6 +151,7 @@ return
             {
                 "name",
                 "shape",
+                "monoaxial_connection",
                 "floors",
                 "floordecor",
                 "walls",
@@ -265,6 +259,12 @@ return
                         },
                     },
                 },
+            },
+            monoaxial_connection =
+            {
+                type = "bool",
+                tooltip = "If checked, connections between rooms will only be made on a single axis.",
+                default = false
             },
             floors =
             {

@@ -15,7 +15,6 @@ setmetatable(Quickbar,
 local function attempt_generation(seed)
     local attempts = 20
     local dungeon = nil
-
     
     if tonumber(seed) then
         seed = tonumber(seed)
@@ -23,21 +22,24 @@ local function attempt_generation(seed)
     end
 
     for i = 1, attempts do
-        dungeon = CreateDungeon(seed, OpenProject:Convert())
+        OpenProject.dungeon = CreateDungeon(seed, OpenProject:Convert())
 
-        if dungeon then
-            OpenProject.dungeon = dungeon
+        -- TODO: Make a toggle setting to only quit generating when either
+        -- a dungeon is successfully generated or a generation error occurs.
+        -- TODO: also make a toggle to quit on generation failure.
+        if OpenProject.dungeon and OpenProject.dungeon.completed then
+            --OpenProject.dungeon = dungeon
             break
         end
     end
 
-    if dungeon then
+    if OpenProject.dungeon and OpenProject.dungeon.completed then
         print("Successfully generated dungeon.")
     else
         print(tostring(attempts) .. " attempts failed to generate a dungeon.")
     end
 
-    return dungeon
+    return OpenProject.dungeon
 end
 
 function Quickbar.new(width, height)
@@ -54,7 +56,6 @@ function Quickbar.new(width, height)
         triangles = ffi.new("bool[1]"),
         mst = ffi.new("bool[1]"),
         mstgraph = ffi.new("bool[1]"),
-        finalgraph = ffi.new("bool[1]"),
         corridors = ffi.new("bool[1]"),
         path = ffi.new("bool[1]"),
     }
@@ -68,8 +69,7 @@ function Quickbar:GetMapModes()
     local modes = {}
     local order = 
         {"grid", "rooms", "triangles", "mst",
-        "mstgraph", "finalgraph", "corridors",
-        "path"}
+        "mstgraph", "corridors", "path"}
 
     for _, mode in pairs(order) do
         if self.drawmodes[mode] and self.drawmodes[mode][0] then
@@ -130,7 +130,6 @@ function Quickbar:Draw()
         imgui.Checkbox("Triangles", self.drawmodes.triangles)
         imgui.Checkbox("MST", self.drawmodes.mst)
         imgui.Checkbox("MST graph", self.drawmodes.mstgraph)
-        imgui.Checkbox("Final graph", self.drawmodes.finalgraph)
         imgui.Checkbox("Corridors", self.drawmodes.corridors)
         imgui.Checkbox("Path", self.drawmodes.path)
         imgui.TreePop()

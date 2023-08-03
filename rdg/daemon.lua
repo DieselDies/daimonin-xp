@@ -68,7 +68,7 @@ function DaemonLoop(dspath, mappath, project)
                 local def = require("saves." .. name)
                 local dungeon = CreateDungeon(nil, def)
 
-                if dungeon ~= nil then
+                if dungeon ~= nil and dungeon.completed then
                     require("exports." .. project .. ".dungeon")
                     dungeon:Export(mappath, diff)
                     dungeon:UpdateDungeonList(dspath)
