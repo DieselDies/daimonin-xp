@@ -56,13 +56,12 @@ difficulty = difficulty or 1
 nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
 dspath = dspath or "."
+format = format or "daimonin"
 require("tools.mkdir")(dspath)
 
-if not daemon then
+if not love and not daemon then
     assert(dungeon_template, "Dungeon template must be defined!")
 end
-
-assert(format, "Map format name must be defined!")
 
 require("arch_parser")
 require("tools.table_getrandom")

@@ -448,7 +448,6 @@ function Room:GetConnectionPointsSingleAxis(other, width)
     end)
 
     if #adjacencies[1] < width then
-        print(#adjacencies[1], width)
         print("Insufficient contiguous single-axis connection points.")
         return nil
     end
