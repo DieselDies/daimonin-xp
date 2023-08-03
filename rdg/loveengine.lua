@@ -62,6 +62,7 @@ end
 function love.load()
 	imgui.love.Init()
     love.window.setMode(1920, 1080)
+    love.window.setTitle("Dungeon Generator")
     create_framebuffer()
 end
 

@@ -13,28 +13,35 @@ setmetatable(Quickbar,
 })
 
 local function attempt_generation(seed)
-    local attempts = 20
+    local max_attempts = MainMenu.Settings.GenerationAttempts.data[0]
+    local attempts = 0
     local dungeon = nil
-    
+
     if tonumber(seed) then
         seed = tonumber(seed)
         attempts = 1
     end
 
-    for i = 1, attempts do
-        OpenProject.dungeon = CreateDungeon(seed, OpenProject:Convert())
+    for i = 1, max_attempts do
+        attempts = attempts + 1
+        dungeon = CreateDungeon(seed, OpenProject:Convert())
 
-        -- TODO: Make a toggle setting to only quit generating when either
-        -- a dungeon is successfully generated or a generation error occurs.
-        -- TODO: also make a toggle to quit on generation failure.
-        if OpenProject.dungeon and OpenProject.dungeon.completed then
-            --OpenProject.dungeon = dungeon
+        if dungeon and dungeon.completed then
+            OpenProject.dungeon = dungeon
             break
-        end
+        else
+            if MainMenu.Settings.RenderFailures.data[0] then
+                OpenProject.dungeon = dungeon
+
+                if OpenProject.dungeon.completed then
+                    break
+                end
+            end
+        end   
     end
 
     if OpenProject.dungeon and OpenProject.dungeon.completed then
-        print("Successfully generated dungeon.")
+        print("Successfully generated dungeon in " .. tostring(attempts) .. " attempts.")
     else
         print(tostring(attempts) .. " attempts failed to generate a dungeon.")
     end
@@ -88,15 +95,17 @@ function Quickbar:Draw()
     imgui.PushTextWrapPos(0)
 
     if imgui.Button("Generate") then
-        attempt_generation(self.seed)
+        if MainMenu.Settings.SingleThreaded.data[0] then
+            attempt_generation(self.seed)
+        else
+            if AsyncTasks["Quickbar_Generate"] == nil or 
+                coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
 
-        -- if AsyncTasks["Quickbar_Generate"] == nil or 
-        --     coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
-
-        --     AsyncTasks["Quickbar_Generate"] = coroutine.create(
-        --         function() attempt_generation(self.seed) end
-        --     )
-        -- end
+                AsyncTasks["Quickbar_Generate"] = coroutine.create(
+                    function() attempt_generation(self.seed) end
+                )
+            end
+        end
     end
 
     local new_seed = ffi.new("char[16]")
@@ -109,14 +118,14 @@ function Quickbar:Draw()
     imgui.InputText("Seed value", new_seed, 16)
     self.seed = ffi.string(new_seed)
 
+    if not tonumber(self.seed) then
+        self.seed = last_seed
+    end
+
     if imgui.Button("Map View") then
         if OpenProject.dungeon then
             OpenProject.dungeon:RenderGameView(GameRenderer)
         end
-    end
-
-    if not tonumber(self.seed) then
-        self.seed = last_seed
     end
 
     if imgui.TreeNodeEx_Str("Generation settings", nil) then
