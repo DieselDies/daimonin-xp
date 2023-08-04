@@ -340,37 +340,20 @@ function Room:GetConnectionPointsSingleAxis(other, width)
         return true
     end
 
-    if self.prefab then
-        if other.prefab then
+    if self.prefab or other.prefab then
+        local conn1, conn2
+
+        if self.prefab and other.prefab then
             return self:GetConnectionPoints(other, width), other:GetConnectionPoints(self, width)
+        elseif self.prefab then
+            conn1, conn2 = self:GetConnectionPoints(other, width)
+        else
+            conn1, conn2 = other:GetConnectionPoints(self, width)
+            -- flip the direction of raycast since prefab connections have priority
+            source = other
+            dest = self
         end
 
-        local conn1, conn2 = self:GetConnectionPoints(other, width)
-
-        if not conn1 or not conn2 then
-            return nil
-        end
-
-        local tile = self.grid:GetTile(conn1.x, conn1.y)
-
-        start_pt = delaunay.Point(tile.x, tile.y)
-        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
-        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
-        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
-        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
-
-        tile = self.grid:GetTile(conn2.x, conn2.y)
-
-        start_pt = delaunay.Point(tile.x, tile.y)
-        bresenham.line(tile.x - 1, tile.y, 1, tile.y, check_tile)
-        bresenham.line(tile.x, tile.y - 1, tile.x, 1, check_tile)
-        bresenham.line(tile.x, tile.y + 1, tile.x, self.grid.height, check_tile)
-        bresenham.line(tile.x + 1, tile.y, self.grid.width, tile.y, check_tile)
-    elseif other.prefab then
-        local conn1, conn2 = other:GetConnectionPoints(self, width)
-        -- flip the direction of raycast since prefab connections have priority
-        source = other
-        dest = self
 
         if not conn1 or not conn2 then
             print("Prefab room without valid connection points.")
