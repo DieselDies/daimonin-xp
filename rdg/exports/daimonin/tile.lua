@@ -1,4 +1,5 @@
 require("conf")
+require("arch_parser")
 
 local function coords(x, y)
     local output = ""
@@ -70,7 +71,7 @@ local function export_prefab(prefab, x, y, seed)
     return dump
 end
 
-function Tile:Export(x, y, tilesets, seed)
+function Tile:Export(x, y, tilesets, seed, neighbors)
     local dump = ""
 
     if x < 0 or y < 0 or x >= 24 or y >= 24 then
@@ -106,6 +107,10 @@ function Tile:Export(x, y, tilesets, seed)
 
     if self.wall then
         local wall = table.getweighted(tilesets[self.biome].walls)
+
+        if AutojoinArches[wall] and neighbors then
+            wall = Autojoin[AutojoinArches[wall]][neighbors + 1]
+        end
         dump = dump .. export_arch(wall, x, y)
     end
 
@@ -120,12 +125,14 @@ function Tile:Export(x, y, tilesets, seed)
     if self.mob then
         local mob = table.getweighted(tilesets[self.biome].monsters)
 
-        dump = dump .. "arch spawn_point\n"
-        dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(mob, true)
-        dump = dump .. "end\n"
-        dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
-        dump = dump .. "end\n"
+        if mob then
+            dump = dump .. "arch spawn_point\n"
+            dump = dump .. coords(x, y)
+            dump = dump .. export_ob_table(mob, true)
+            dump = dump .. "end\n"
+            dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
+            dump = dump .. "end\n"
+        end
     end
 
     if self.boss then

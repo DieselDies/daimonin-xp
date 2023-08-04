@@ -1,5 +1,7 @@
 require("exports.daimonin.dungeon")
 require("exports.daimonin.tile")
+require("arch_parser")
+require("54compat")
 
 MapRenderer = {}
 MapRenderer.__index = MapRenderer
@@ -49,6 +51,65 @@ function MapRenderer:AddArch(x, y, arch)
         table.insert(self.tiles[x][y], arch)
     else
         print("Archetype " .. arch .. " not found!")
+    end
+end
+
+local NORTH = 1
+local EAST = 2
+local SOUTH = 4
+local WEST = 8
+
+local function check_neighbors(renderer, x, y)
+    local neighbors = 0
+
+    if y < renderer.height and renderer.tiles[x][y + 1] then
+        for _, arch in ipairs(renderer.tiles[x][y + 1]) do
+            if Archetypes[arch] and Archetypes[arch].type == 77 then
+                neighbors = neighbors + SOUTH
+                break
+            end
+        end
+    end
+
+    if x < renderer.width and renderer.tiles[x + 1][y] then
+        for _, arch in ipairs(renderer.tiles[x + 1][y]) do
+            if Archetypes[arch] and Archetypes[arch].type == 77 then
+                neighbors = neighbors + EAST
+                break
+            end
+        end
+    end
+
+    if y > 1 and renderer.tiles[x][y - 1] then
+        for _, arch in ipairs(renderer.tiles[x][y - 1]) do
+            if Archetypes[arch] and Archetypes[arch].type == 77 then
+                neighbors = neighbors + NORTH
+                break
+            end
+        end
+    end
+
+    if x > 1 and renderer.tiles[x - 1][y] then
+        for _, arch in ipairs(renderer.tiles[x - 1][y]) do
+            if Archetypes[arch] and Archetypes[arch].type == 77 then
+                neighbors = neighbors + WEST
+                break
+            end
+        end
+    end
+
+    return neighbors
+end
+
+function MapRenderer:Autojoin()
+    for x = 1, #self.tiles do
+        for y = 1, #self.tiles[x] do
+            for index, arch in ipairs(self.tiles[x][y]) do
+                if AutojoinArches[arch] then
+                    self.tiles[x][y][index] = Autojoin[AutojoinArches[arch]][check_neighbors(self, x, y) + 1]
+                end
+            end
+        end
     end
 end
 
@@ -141,4 +202,6 @@ function Dungeon:RenderGameView(renderer)
             self.grid:GetTile(x, y):RenderGameView(renderer, x, y, self.tilesets)
         end
     end
+
+    renderer:Autojoin()
 end

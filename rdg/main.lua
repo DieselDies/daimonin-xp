@@ -67,7 +67,9 @@ require("arch_parser")
 require("tools.table_getrandom")
 require("54compat")
 require("dungeon")
+
 Archetypes = parse_archetypes("../arch/archetypes")
+LoadAutojoin()
 
 if love then
     Images = LoadImageData()

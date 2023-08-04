@@ -39,3 +39,22 @@ function LoadImageData()
 
     return images
 end
+
+Autojoin = {}
+AutojoinArches = {}
+
+function LoadAutojoin()
+    local input = io.open("autojoin.txt", "r")
+    local lines = input:lines()
+
+    for line in lines do
+        if line == "start" then
+            table.insert(Autojoin, {})
+        elseif string.sub(line, 1, 1) == "#" then
+            -- do nothing
+        elseif string.match(line, "%S+") then
+            table.insert(Autojoin[#Autojoin], line)
+            AutojoinArches[line] = #Autojoin
+        end
+    end
+end
