@@ -26,12 +26,14 @@ function Dungeon:Draw(what)
                 love.graphics.line(node.p1.x, node.p1.y, node.p2.x, node.p2.y, node.p3.x, node.p3.y)
             end
         elseif what[i] == "mst" then
-            love.graphics.setColor(table.unpack(RDG.Colors.MST))
+            if self.mst and self.mst.path then
+                love.graphics.setColor(table.unpack(RDG.Colors.MST))
 
-            for i = 0, self.mst.path:size() - 1 do
-                local e = self.mst.path:get(i)
-                love.graphics.line(self.nodes[e:from()].x, self.nodes[e:from()].y,
-                     self.nodes[e:to()].x, self.nodes[e:to()].y)
+                for i = 0, self.mst.path:size() - 1 do
+                    local e = self.mst.path:get(i)
+                    love.graphics.line(self.nodes[e:from()].x, self.nodes[e:from()].y,
+                        self.nodes[e:to()].x, self.nodes[e:to()].y)
+                end
             end
         elseif what[i] == "mstgraph" then
             love.graphics.setColor(table.unpack(RDG.Colors.CONNECTION))

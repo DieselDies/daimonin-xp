@@ -16,10 +16,11 @@ local function attempt_generation(seed)
     local max_attempts = MainMenu.Settings.GenerationAttempts.data[0]
     local attempts = 0
     local dungeon = nil
+    local success = false
 
     if tonumber(seed) then
         seed = tonumber(seed)
-        attempts = 1
+        max_attempts = 1
     end
 
     for i = 1, max_attempts do
@@ -28,6 +29,7 @@ local function attempt_generation(seed)
 
         if dungeon and dungeon.completed then
             OpenProject.dungeon = dungeon
+            success = true
             break
         else
             if MainMenu.Settings.RenderFailures.data[0] then
@@ -40,7 +42,7 @@ local function attempt_generation(seed)
         end   
     end
 
-    if OpenProject.dungeon and OpenProject.dungeon.completed then
+    if success then
         print("Successfully generated dungeon in " .. tostring(attempts) .. " attempts.")
     else
         print(tostring(attempts) .. " attempts failed to generate a dungeon.")

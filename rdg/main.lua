@@ -90,7 +90,12 @@ function CreateDungeon(input_seed, template)
     dungeon.template_name = template
     dungeon:LoadFeatures()
     dungeon:GenerateRooms()
-    dungeon:SeparateRooms()
+
+    if not dungeon:SeparateRooms() then
+        print("Dungeon generation failed: Room separation failed.")
+        return dungeon
+    end
+
     dungeon:PopulateNodes()
     dungeon:GeneratePaths()
     dungeon:SelectEndpoints()

@@ -171,7 +171,9 @@ end
 
 -- Iterates through all rooms, separating them from each other
 function Dungeon:SeparateRooms()
-    for n = 1, 100 do
+    local iterations = 100
+
+    for n = 1, iterations do
         for _, room in ipairs(self.rooms) do
             room:Separate(self.rooms,
                 self.separation_magnitude_x, self.separation_magnitude_y)
@@ -193,6 +195,17 @@ function Dungeon:SeparateRooms()
 
         YieldIfVisual()
     end
+
+    for _, room in ipairs(self.rooms) do
+        for _, room2 in ipairs(self.rooms) do
+            if room ~= room2 and room:Intersects(room2) then
+                print("Rooms intersected after separation.")
+                return false
+            end
+        end
+    end
+
+    return true
 end
 
 function Dungeon:PopulateNodes()
