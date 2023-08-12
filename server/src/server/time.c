@@ -1492,6 +1492,9 @@ void move_marker(object_t *op)
                     return;
                 }
             }
+
+            op->weight_limit = 1;
+            signal_connection(op, this, current, op->map);
         }
     }
 }
