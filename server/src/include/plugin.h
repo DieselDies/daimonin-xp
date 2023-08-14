@@ -246,6 +246,7 @@ struct plugin_hooklist
     void (*add_quest_containers)(object_t *);
     void (*add_quest_trigger)(object_t *, object_t *);
     void (*adjust_light_source)(msp_t *, int);
+    int (*apply_object)(object_t *, object_t *, int);
     object_t *(*arch_to_object)(archetype_t *);
     /* B */
     int (*buff_add)(object_t *, object_t *, short);

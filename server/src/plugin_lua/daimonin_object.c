@@ -1663,18 +1663,12 @@ static int GameObject_Apply(lua_State *L)
 {
     lua_object *whatptr;
     int         flags;
-    CFParm     *CFR, CFP;
     int         retval;
     lua_object *self;
 
     get_lua_args(L, "OOi", &self, &whatptr, &flags);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFP.Value[1] = (void *) (WHAT);
-    CFP.Value[2] = (void *) (&flags);
-    CFR = (PlugHooks[HOOK_MANUALAPPLY]) (&CFP);
-    retval = *(int *) (CFR->Value[0]);
-    free(CFR);
+    retval = hooks->apply_object(WHO, WHAT, flags);
 
     lua_pushnumber(L, retval);
     return 1;

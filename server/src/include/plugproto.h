@@ -34,7 +34,6 @@ f_plugin HookList[NR_OF_HOOKS] =
     CFWBecomeFollower,
     CFWCommunicate,
     CFWFindPlayer,
-    CFWManualApply,
     CFWFindMarkedObject,
     CFWDoLearnSpell,
     CFWCheckSpellKnown,

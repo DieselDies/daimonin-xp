@@ -41,6 +41,7 @@ struct plugin_hooklist  hooklist    =
     add_quest_containers,
     add_quest_trigger,
     adjust_light_source,
+    apply_object,
     arch_to_object,
     /* B */
     buff_add,
@@ -801,23 +802,6 @@ CFParm * CFWFindPlayer(CFParm *PParm)
     CFP = (CFParm *) (malloc(sizeof(CFParm)));
     pl = find_player((char *) (PParm->Value[0]));
     CFP->Value[0] = (void *) (pl);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* apply_object wrapper.                                                     */
-/*****************************************************************************/
-/* 0 - object applying;                                                      */
-/* 1 - object to apply;                                                      */
-/* 2 - apply flags.                                                          */
-/*****************************************************************************/
-CFParm * CFWManualApply(CFParm *PParm)
-{
-    CFParm     *CFP;
-    static int  val;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = apply_object((object_t *) (PParm->Value[0]), (object_t *) (PParm->Value[1]), *(int *) (PParm->Value[2]));
-    CFP->Value[0] = &val;
     return CFP;
 }
 
