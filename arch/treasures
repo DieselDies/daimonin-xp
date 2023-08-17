@@ -803,6 +803,12 @@ treasureone weapon_cleave_1h
     chance 10
     material_quality 37
     material_range 48
+  more
+  arch cleave_priest
+    chance 10
+    difficulty 80
+    material_quality 37
+    material_range 48	
 end
 #
 treasureone weapon_cleave_2h
@@ -999,6 +1005,12 @@ treasureone weapon_slash_1h
     chance 20
     material_quality 37
     material_range 48
+  more
+  arch slash_priest
+    chance 10
+    difficulty 80
+    material_quality 37
+    material_range 48	
 end
 #
 treasureone weapon_slash_2h
@@ -1216,6 +1228,12 @@ treasureone weapon_impact_1h
     chance 20
     material_quality 37
     material_range 48
+  more
+  arch impact_priest
+    chance 10
+    difficulty 80
+    material_quality 37
+    material_range 48	
 end
 #
 treasureone weapon_impact_2h
@@ -1501,12 +1519,6 @@ treasureone weapon_start
     material_quality 37
     material_range 48
   more
-  arch impact_priest
-    chance 10
-    difficulty 80
-    material_quality 37
-    material_range 48	
-  more
   arch athame
     difficulty 2
     chance 14
@@ -1585,12 +1597,6 @@ treasureone weapon_start
     material_quality 37
     material_range 48
   more
-  arch slash_priest
-    chance 10
-    difficulty 80
-    material_quality 37
-    material_range 48	
-  more
   arch wakizashi
     difficulty 2
     chance 20
@@ -1635,12 +1641,6 @@ treasureone weapon_start
     chance 10
     material_quality 37
     material_range 48
-  more
-  arch cleave_priest
-    chance 10
-    difficulty 80
-    material_quality 37
-    material_range 48	
 end
 #
 treasureone armour_misc
@@ -3495,13 +3495,13 @@ treasureone loot_base
   more
   arch token_generic
     artifact_chance 100
-	difficulty 90
+    difficulty 90
     chance 1
     magic 0
   more
   arch sphere_generic
     artifact_chance 100
-	difficulty 70
+    difficulty 70
     chance 1
     magic 0
   more
@@ -3512,13 +3512,12 @@ treasureone loot_base
   more
   arch tripyra_stone_generic
     artifact_chance 100
-	difficulty 90
+    difficulty 90
     chance 1
     magic 0
 end
 #
 treasureone loot_misc
-  artifact_chance 20
   list armour_misc
     chance 65
   more
@@ -3527,7 +3526,6 @@ treasureone loot_misc
 end
 #
 treasureone loot_melee
-  artifact_chance 20
   list armour_misc
     chance 65
   more
