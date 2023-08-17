@@ -212,8 +212,8 @@
 typedef struct dirent
 {
     long            d_ino;                  /* inode (always 1 in WIN32) */
-    off_t           d_off;              /* offset to this dirent */
-    unsigned short  d_reclen;   /* length of d_name */
+    off_t           d_off;                  /* offset to this dirent */
+    unsigned short  d_reclen;               /* length of d_name */
     char            d_name[_MAX_FNAME + 1]; /* filename (null terminated) */
 }dirent;
 
@@ -222,19 +222,22 @@ typedef struct dirent
 /* typedef DIR - not the same as Unix */
 typedef struct
 {
-    long                    handle;             /* _findfirst/_findnext handle */
-    short                   offset;             /* offset into directory */
-    short                   finished;               /* 1 if there are not more files */
-    struct _finddata_t      fileinfo;   /* from _findfirst/_findnext */
-    char                   *dir;                    /* the dir we are reading */
+    long                    handle;         /* _findfirst/_findnext handle */
+    short                   offset;         /* offset into directory */
+    short                   finished;       /* 1 if there are not more files */
+    struct _finddata_t      fileinfo;       /* from _findfirst/_findnext */
+    char                   *dir;            /* the dir we are reading */
     struct dirent           dent;           /* the dirent to return */
 } DIR;
 
+#ifndef _TIMEZONE_DEFINED /* also in sys/time.h */
+#define _TIMEZONE_DEFINED
 struct timezone
 {
     int tz_minuteswest;
     int tz_dsttime;
-};
+    };
+    #endif /* _TIMEZONE_DEFINED */
 
 /* Function prototypes */
 extern int              gettimeofday(struct timeval *time_Info, struct timezone *timezone_Info);
