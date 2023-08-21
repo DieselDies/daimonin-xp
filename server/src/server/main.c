@@ -357,6 +357,9 @@ static void process_map_events(map_t *map)
 
         if (op->type != PLAYER && op->speed_left > 0)
         {
+            // if monster will be processed, remove spawn protection
+            if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
+                CLEAR_FLAG(op, FLAG_SPAWN_IMMUNE);
             --op->speed_left;
             process_object(op);
             if (!OBJECT_VALID(op, tag))

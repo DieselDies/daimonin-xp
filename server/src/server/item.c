@@ -932,6 +932,8 @@ char * describe_item(const object_t *const op)
             strcat(retbuf, "(undead)");
         if (QUERY_FLAG(op, FLAG_INVULNERABLE))
             strcat(retbuf, "(invulnerable)");
+        if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
+            strcat(retbuf, "(spawn immune)");
         if (QUERY_FLAG(op, FLAG_NO_ATTACK))
             strcat(retbuf, "(never attacks)");
         if (QUERY_FLAG(op, FLAG_CAN_PASS_THRU))

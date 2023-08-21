@@ -365,6 +365,9 @@ void spawn_point(object_t *op)
     insert_ob_in_ob(this, mob);      /* and put it in the mob */
 
     SET_MULTI_FLAG(mob, FLAG_SPAWN_MOB); /* FINISH: now mark our mob as a spawn */
+    // protection against unfair spawns, give player some reaction time
+    mob->speed_left = -1;
+    SET_FLAG(mob, FLAG_SPAWN_IMMUNE);
     fix_monster(mob); /* fix all the values and add in possible abilities or forces ... */
 
     /* *now* all is done - *now* put it on map */
