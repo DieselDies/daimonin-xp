@@ -329,6 +329,11 @@ uint8 shop_pay_amount(sint64 amount, object_t *op)
         SHSTR_FREE_AND_ADD_STRING(loot->name, "your change");
         (void)thing_pick_up(op, loot, NULL, 1);
     }
+    
+    if (op->type == PLAYER)
+    {
+        CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
+    }
 
     return 1;
 }
