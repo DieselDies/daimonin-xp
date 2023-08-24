@@ -25,11 +25,11 @@
 
 #include <global.h>
 
-static sint64 PayFrom(object_t *where, sint64 amount);
+static sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount);
 static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 
 /* query_cost() will return the real value of an item
- * Thats not always ->value - and in some cases the value 
+ * Thats not always ->value - and in some cases the value
  * is calced using the default arch
  */
 sint64 query_cost(object_t *tmp, object_t *who, int flag)
@@ -279,66 +279,8 @@ sint64 query_money(object_t *where, moneyblock_t *money)
     return total;
 }
 
-/* Tries to pay to_pay if op can afford it. Returns 1 or 0 on success or
- * failure. */
-uint8 shop_pay_amount(sint64 amount, object_t *op)
-{
-    /* Sanity check. */
-    if (!op)
-    {
-        return 0;
-    }
-
-    if (amount <= 0)                   // hurray, it's free!
-    {
-        return 1;
-    }
-    else if (amount > query_money(op, NULL)) // can't afford it
-    {
-        return 0;
-    }
-
-    if (op->type == PLAYER)
-    {
-        SET_FLAG(op, FLAG_NO_FIX_PLAYER);
-    }
-
-    if ((amount = PayFrom(op, amount)) > 0)
-    {
-        object_t *this,
-               *next;
-
-        FOREACH_OBJECT_IN_OBJECT(this, op, next)
-        {
-            if (this->type == CONTAINER &&
-                (amount = PayFrom(this, amount)) <= 0)
-            {
-                break;
-            }
-        }
-    }
-
-    /* Negative means we're due change. */
-    if (amount < 0)
-    {
-        moneyblock_t  money;
-        object_t       *loot;
-
-        (void)enumerate_coins(ABS(amount), &money);
-        loot = create_financial_loot(&money, op, MODE_NO_INVENTORY);
-        SHSTR_FREE_AND_ADD_STRING(loot->name, "your change");
-        (void)thing_pick_up(op, loot, NULL, 1);
-    }
-    
-    if (op->type == PLAYER)
-    {
-        CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
-    }
-
-    return 1;
-}
-
-static sint64 PayFrom(object_t *where, sint64 amount)
+// value 1 for copper, 100 for silver, 10000 for gold, 10000000 for mithril
+sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
 {
     object_t *this;
 
@@ -362,14 +304,123 @@ static sint64 PayFrom(object_t *where, sint64 amount)
 
         if (this->type == MONEY)
         {
-            amount -= (this->nrof * this->value);
-            remove_ob(this);
+          if (this->value == coin_value) // find the right coin we want pay with . 1=copper, 100 silver, ...
+          {
+            if (amount < this->value*this->nrof) // we have more coins we need
+            {
+              if (coin_value == 1)
+              {
+                // if we pay with copper, use part of this coins to pay
+                decrease_ob_nr(this, amount);
+                amount=0;
+                break;
+              }
+              else
+              {
+                // if we pay with silver, gold or mith, use part of this coins
+                sint64 coins=amount/coin_value; // how much of our coins we need  (rounded division)
+                if (coins*coin_value<amount) coins++; // we need one coin more (division remainder)
+                decrease_ob_nr(this, coins);
+                amount-=coins*coin_value; // this can go minus, so we know we must give back change
+              }
+            }
+            else // use all this coins to pay
+            {
+              amount -= (this->nrof * this->value);
+              remove_ob(this);
+            }
+          }
         }
-
         this = next;
     }
-
     return amount;
+}
+
+// Tries to pay if op can afford it. Returns 1 on success or 0 on failure.
+uint8 shop_pay_amount(sint64 amount, object_t *op)
+{
+    /* Sanity check. */
+    if (!op)
+    {
+        return 0;
+    }
+
+    if (amount <= 0) // free
+    {
+        return 1;
+    }
+
+    if (amount > query_money(op, NULL)) // can't afford it
+    {
+        return 0;
+    }
+
+    if (op->type == PLAYER)
+    {
+        SET_FLAG(op, FLAG_NO_FIX_PLAYER);
+    }
+
+    int coin_value=1; // start with coppers
+    while (amount>0)
+    {
+        // try to pay from player root inventory first
+        if ((amount = PayFromWithValue(op, coin_value, amount)) > 0)
+        {
+            object_t *this,
+                  *next;
+            // try to pay out of each container next
+            FOREACH_OBJECT_IN_OBJECT(this, op, next)
+            {
+                if (this->type == CONTAINER &&
+                    (amount = PayFromWithValue(this, coin_value, amount)) <= 0)
+                {
+                    break;
+                }
+            }
+        }
+
+        if (amount>0) // still to pay?
+        {
+            if (coin_value==1)
+            {
+                coin_value=100; // pay next with silver
+            }
+            else if (coin_value==100)
+            {
+                coin_value=10000; // pay next with gold
+            }
+            else if (coin_value==10000)
+            {
+                coin_value=10000000; // pay next with mith
+            }
+            else
+            {
+                // this can normally not happen, we have a query_money check above
+                // so no need to calculate money back to player, but prevent endless loop and msg this error
+                LOG(llevDebug,"ERROR : shop_pay_amount, not enough money.\n");
+                return 0;
+            }
+        }
+    }
+
+    /* Negative means we're due change. */
+    if (amount < 0)
+    {
+        moneyblock_t  money;
+        object_t       *loot;
+
+        (void)enumerate_coins(ABS(amount), &money);
+        loot = create_financial_loot(&money, op, MODE_NO_INVENTORY);
+        SHSTR_FREE_AND_ADD_STRING(loot->name, "your change");
+        (void)thing_pick_up(op, loot, NULL, 1);
+    }
+
+    if (op->type == PLAYER)
+    {
+        CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
+    }
+
+    return 1;
 }
 
 /* Tries to buy every unpaid item in the inv of or below this (which should
@@ -586,10 +637,10 @@ object_t *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode)
     {
         sint64 total = 0;
 
-        total += (money->mithril * 10000000); 
-        total += (money->gold * 10000); 
-        total += (money->silver * 100); 
-        total += (money->copper * 1); 
+        total += (money->mithril * 10000000);
+        total += (money->gold * 10000);
+        total += (money->silver * 100);
+        total += (money->copper * 1);
         (void)enumerate_coins(total, money); // resets money->mode
     }
     else if (!money ||
