@@ -580,7 +580,7 @@ int unlearn_skill(object_t *op, int skillnr)
 
     if(pl && (pl->state & ST_PLAYING))
     {
-        play_sound_player_only(pl, SOUND_LEARN_SPELL, SOUND_LOSE_SOME, 0, 0);
+        play_sound_player_only(pl, SOUND_LOSE_SOME, SOUND_NORMAL, 0, 0);
         ndi(NDI_UNIQUE, 0, op, "You have unlearned the skill %s!",
                 skill->name);
         send_skilllist_cmd(pl, skillnr, SPLIST_MODE_REMOVE);
