@@ -574,10 +574,18 @@ int unlearn_skill(object_t *op, int skillnr)
         return 0;
     }
 
-    (void)exp_adjust(pl, skillnr, skill->stats.exp, EXP_FLAG_NOSCRIPT);
+    (void)exp_adjust(pl, skillnr, -skill->stats.exp, EXP_FLAG_NOSCRIPT);
     pl->skill_ptr[skill->stats.sp] = NULL;
     remove_ob(skill);
-    ndi(NDI_UNIQUE, 0, op, "Removed skill!");
+
+    if(pl && (pl->state & ST_PLAYING))
+    {
+        play_sound_player_only(pl, SOUND_LEARN_SPELL, SOUND_LOSE_SOME, 0, 0);
+        ndi(NDI_UNIQUE, 0, op, "You have unlearned the skill %s!",
+                skill->name);
+        send_skilllist_cmd(pl, skillnr, SPLIST_MODE_REMOVE);
+    }
+
     FIX_PLAYER(pl->ob, "unlearn skill");
 
     return 1;
@@ -641,7 +649,7 @@ int use_skill(object_t *op, char *string)
         return 0;
     }
 
-    if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE && 
+    if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE &&
             op->chosen_skill->subtype != SUBTYPE_SKILL_AUTOMAN)
     {
         ndi(NDI_UNIQUE, 0, op, "You can't use ~%s~ in this way!",
