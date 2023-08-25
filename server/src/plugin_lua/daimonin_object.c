@@ -1342,11 +1342,6 @@ static int GameObject_GetSkill(lua_State *L)
 /*          Various major problems with the arguments generate Lua errors    */
 /*          (such as if object is not a player or nr is negative).           */
 /*                                                                           */
-/*          When an indirect skill gains any amount of exp via this method,  */
-/*          cannot subsequently gain more exp via a script until it reaches a*/
-/*          different level. This means player's cannot exploit scripts to   */
-/*          constantly gain experience; scripts augment normal grinding.     */
-/*                                                                           */
 /*          Four values are returned: a game constant number representing    */
 /*          success or failure (see below); the skill object or nil; a number*/
 /*          (the level gain/loss; a number (the exp gain/loss).              */
@@ -1357,16 +1352,15 @@ static int GameObject_GetSkill(lua_State *L)
 /*                  skill);                                                  */
 /*              game.FAILURE_NONLEVELING - failure (the skill is             */
 /*                  non-leveling);                                           */
-/*              game.FAILURE_MAXLEVEL - failure (the skill is direct or      */
-/*                  indirect but has already reached maximum level);         */
-/*              game.FAILURE_INDIRECT_NO - failure (the skill is indirect and*/
-/*                  has already gained experience via this method this       */
-/*                  level).                                                  */
 /*                                                                           */
 /*          On any failure, level and exp return as 0. On success they are   */
 /*          the actual amounts gained/lost (so may be different than the     */
 /*          arguments going in).                                             */
 /*****************************************************************************/
+// TODO 
+// targeting exp_adjust, it makes no sense to have a "level" parameter here
+// so atm we can can only adjust with exp, but not with level
+// dunno if setskill skillgroup makes sense anymore, we have autoadjust in exp_adjust to highest skill
 static int GameObject_SetSkill(lua_State *L)
 {
     lua_object *self;
@@ -1374,8 +1368,8 @@ static int GameObject_SetSkill(lua_State *L)
                 nr,
                 level,
                 exp;
-    player_t     *pl;
-    object_t     *skill;
+    player_t    *pl;
+    object_t    *skill;
     int         failure = 0;
 
     if (lua_isnumber(L, 2))
@@ -1453,9 +1447,6 @@ static int GameObject_SetSkill(lua_State *L)
     }
     else
     {
-        /* Scripts can change a max of 1 level, up or down. */
-        level = MAX(-1, MIN(level, 1));
-
         /* If a TYPE_SKILL object has ->last_eat == NONLEVELING, it cannot be
          * levelled; the player either has it or he does not. Return 2, skill,
          * 0, 0. */
@@ -1466,53 +1457,7 @@ static int GameObject_SetSkill(lua_State *L)
         }
         else
         {
-            /* Already at maximum level? Return 3. skill, 0, 0. */
-            if (skill->level == MAXLEVEL)
-            {
-                failure = 3;
-                level = exp = 0;
-            }
-
-#if 0
-            /* If ->item_level == ->level, this means it has already gained
-             * some experience via a script this level so the player will
-             * have to go back to normal grinding for experience until next
-             * level. This prevents scripts being exploited too much to
-             * gain mega-levels. Return 4, skill, 0, 0. */
-            if (skill->item_level == skill->level &&
-                (level > 0 || (level == 0 && exp > 0)))
-            {
-                failure = 4;
-                level = exp = 0;
-            }
-            else if (skill->last_eat == INDIRECT ||
-                skill->last_eat == DIRECT)
-            {
-                level = skill->level + level;
-                exp = hooks->exp_adjust(pl, nr, exp, EXP_FLAG_CAP);
-                level = skill->level;
-
-                if (exp >= 1)
-                {
-                    skill->item_level = skill->level;
-                }
-            }
-            else
-            {
-                LOG(llevDebug, "DEBUG:: Skill (%d) with unhandled last_eat (%d)!\n",
-                    nr, skill->last_eat);
-                luaL_error(L, "object:SetSkill(): Bad skill!");
-                return 0;
-            }
-#else
-            level = skill->level + level;
-            exp = hooks->exp_adjust(pl, nr, exp, EXP_FLAG_CAP);
-
-            if (exp >= 1)
-            {
-                skill->item_level = skill->level;
-            }
-#endif
+           exp = hooks->exp_adjust(pl, nr, exp, 0 ); // no cap, no bonus here, command is named SetSkill
         }
     }
 
