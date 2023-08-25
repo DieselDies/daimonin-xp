@@ -395,9 +395,19 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     {
         if (exp > 0)
         {
-            bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
-            bexp = global_exp_bonus ? (sint32)(exp * global_exp_bonus) : bexp;
-            sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
+            // only for capped exp we allow bonus calculation.
+            if (mask & EXP_FLAG_CAP)
+            {
+                bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
+                bexp = global_exp_bonus ? (sint32)(exp * global_exp_bonus) : bexp;
+                sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
+            }
+            else
+            {
+             bexp = 0;
+             sexp = exp;
+            }
+            // sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
         }
         else // if (exp < 0)
         {
