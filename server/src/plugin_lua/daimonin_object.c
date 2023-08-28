@@ -1332,6 +1332,12 @@ static int GameObject_GetSkill(lua_State *L)
 /*          to no more than 1 exp under the threshold of the current level or*/
 /*          gain/lose no more than 1 level).                                 */
 /*                                                                           */
+/*          The level and exp arguments are what you'd expect. Note that     */
+/*          these (a) are relative (so X means the skill *gains* X), (b) may */
+/*          be negative (loss is a possible as gain)                         */
+/*          level changes are adjusted to min 1 and max MAXLEVEL intern      */
+/*          where final exp is adjusted extern in exp_adjust same way.       */
+/*                                                                           */
 /*          There are 3 varieties of skill: non-leveling skills do not       */
 /*          gain/lose levels or exp (you either have them or you don't, eg,  */
 /*          common literacy); direct skills gain/lose levels directly (eg,   */
@@ -1357,10 +1363,9 @@ static int GameObject_GetSkill(lua_State *L)
 /*          the actual amounts gained/lost (so may be different than the     */
 /*          arguments going in).                                             */
 /*****************************************************************************/
-// TODO 
-// targeting exp_adjust, it makes no sense to have a "level" parameter here
-// so atm we can can only adjust with exp, but not with level
-// dunno if setskill skillgroup makes sense anymore, we have autoadjust in exp_adjust to highest skill
+// TODO didn't test hybrid (sending level and exp to setskill)
+// TODO setskill skillgroup makes no sense any more, we have auto adjust in exp_adjust to highest skill
+
 static int GameObject_SetSkill(lua_State *L)
 {
     lua_object *self;
@@ -1457,6 +1462,24 @@ static int GameObject_SetSkill(lua_State *L)
         }
         else
         {
+           if (level != 0)
+           {
+             // hm someone decided in past to use level parameter relative, so let's do this
+             level = skill->level + level; // calc absolute level
+             // sanity check and adjust absolute level
+             if (level < 1)
+             {
+                 level = 1;
+             }
+             else if (level > MAXLEVEL)
+             {
+                 level = MAXLEVEL;
+             }
+
+             int absolut_exp = hooks->exp_threshold[level]; // get absolute exp
+             exp += absolut_exp - skill->stats.exp;  // build relative exp and add it to exp
+           }
+           // we send what we have, exp_adjust adjust to min level 1 max level MAXLEVEL
            exp = hooks->exp_adjust(pl, nr, exp, 0 ); // no cap, no bonus here, command is named SetSkill
         }
     }
@@ -2034,7 +2057,7 @@ static int GameObject_ChannelMsg(lua_State *L)
          * which obscures the next line of text.
          *
          * --- Smacky 20190224 */
-        /* Should be replaced with either ECC_UNDERLINE or maybe "<u>" after transition 
+        /* Should be replaced with either ECC_UNDERLINE or maybe "<u>" after transition
          * to the Unity client, as it displays text formatting fine.
          */
         char c[1] = "";
@@ -4833,7 +4856,7 @@ static int GameObject_AddSparkly(lua_State * L)
     archetype_t *at;
     sint16       t;
     object_t    *sparkly;
-    
+
     get_lua_args(L, "Os|f", &self, &arch_id, &s);
 
     if (!(at = hooks->find_archetype(arch_id)))
