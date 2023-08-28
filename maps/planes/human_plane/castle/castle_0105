@@ -1,16 +1,15 @@
 arch map
 name Stonehaven
-background_music ColeMarch2.ogg
 msg
 Created:  2004-06-09 Daimonin Map Editor
-Modified: 2009-03-29 smacky
+Modified: 2023-08-28 Karsten
 endmsg
 width 24
 height 24
 difficulty 8
+darkness -1
 outdoor 1
 no_harm 1
-darkness -1
 tile_path_1 castle_0106
 tile_path_2 castle_0205
 tile_path_3 castle_0104
@@ -19,6 +18,7 @@ tile_path_5 castle_0206
 tile_path_6 castle_0204
 tile_path_7 castle_0004
 tile_path_8 castle_0006
+background_music ColeMarch2.ogg
 end
 arch grassd_2
 end
@@ -1129,10 +1129,10 @@ arch spawn_point
 x 8
 y 15
 arch guard_pole
-name Stonehaven Elite Guard
 msg
 The guard casts a sidelong glance at you.
 endmsg
+name Stonehaven Elite Guard
 type 83
 level 55
 direction 4
@@ -1569,7 +1569,6 @@ slaying castle_0105
 hp 10
 sp 15
 wc 500
-cursed 1
 end
 arch waypoint
 name waypoint_start
@@ -1648,10 +1647,10 @@ arch grassd_6
 x 11
 end
 arch marker1
-name sign
 msg
 "To The Royal Gardens And Counsel Buildings" is engraved in the signpost with well written gold letters.
 endmsg
+name sign
 x 11
 end
 arch floor_grit2
@@ -1990,6 +1989,10 @@ title waypoint_2
 hp 12
 sp 18
 end
+arch event_obj
+subtype 13
+race /scripts/skill_change.lua
+end
 end
 end
 arch floor_fs_grey1a
@@ -2319,10 +2322,10 @@ arch spawn_point
 x 14
 y 15
 arch guard_pole
-name Stonehaven Elite Guard
 msg
 The guard doesn't respond.
 endmsg
+name Stonehaven Elite Guard
 type 83
 level 55
 direction 6
@@ -2467,10 +2470,10 @@ arch spawn_point
 x 15
 y 16
 arch priest_green
-name Jahlnor
 msg
 Jahlnor says: The King is very busy, don't bother him.
 endmsg
+name Jahlnor
 type 83
 level 30
 end
