@@ -16,7 +16,7 @@ to_train =
   {skill_name = "Sling archery", group = 2}
 }
 
-local function topicDefault(force)
+local function topicDefault()
   ib:SetTitle("Greetings")
   ib:SetMsg("Hello! I can change your skills for money\n\n")
   ib:SetMsg("Let me check, what I can do for you ...\n\n")
