@@ -667,7 +667,7 @@ typedef struct view_msp_t        view_msp_t;
 /* and for describing items */
 /* balance early game (iron gear) with first float */
 /* and late game (high quali gear) with last float */
-#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030)
+#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030f)
 
 /* to access strings from objects, maps, arches or other system objects,
  * for printf() or others use only this macros to avoid NULL pointer exceptions.
