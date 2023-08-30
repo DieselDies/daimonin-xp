@@ -638,17 +638,18 @@ local function topic_questComplete()
             ib:Sound(true)
             ib:SetMsg("Many thanks! That should slow them down a bit.\n")
             ib:AddMsg("\nWell, that deserves a reward. Here you go. And I think " ..
-                "you also deserve this ring. It has a ~level requirement~ of level 5," ..
+                "you also deserve this ring. It has a ~level requirement~ of level 2," ..
                 "which you can see by highlighting it in your inventory. " ..
-                "This means you will have to be level 5 before you can use that " ..
+                "This means you will have to be level 2 before you can use that " ..
                 "ring, mind you.")
             ib:SetCoins(10, 0, 0, 0)
             ib:AddIcon("Fanrir's Ring", "ring_tin.101", "Fanrir has also given you a ring", 1)
             qb:Finish(3, "10 copper coins")
             player:AddMoney(10, 0, 0, 0)
-            local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 3\nitem_level 5\nend")
+            local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 1\nitem_level 2\nend")
+            -- local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 3\nitem_level 5\nend")
             assert(ring, "Could not create ring!")
-            ring:MakeEgo(game.EGOITEM_MODE_UNBOUND)
+            --ring:MakeEgo(game.EGOITEM_MODE_UNBOUND)
             ring:InsertInside(player)
         end
 
