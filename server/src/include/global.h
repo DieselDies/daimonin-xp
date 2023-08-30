@@ -661,6 +661,13 @@ typedef struct view_msp_t        view_msp_t;
  * a level, so ideally an integer 1-110). */
 #define LEVEL_DAMAGE(_N_) \
     (((_N_) > 0) ? ((((float)(_N_)) * 0.25f) + 1.0f) : 1.25f)
+    
+/* QUALITY_FACTOR adjust factor in relation to quality */
+/* used for damage calculation for melee and ranged items */
+/* and for describing items */
+/* balance early game (iron gear) with first float */
+/* and late game (high quali gear) with last float */
+#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030)
 
 /* to access strings from objects, maps, arches or other system objects,
  * for printf() or others use only this macros to avoid NULL pointer exceptions.
