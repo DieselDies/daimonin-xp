@@ -837,7 +837,7 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
         op->speed = 0.05f; /* ouch */
     else if (op->speed > 1.5f)
         op->speed = 1.5f;
-    
+
     if (op->speed > op->arch->clone.speed)
     {
         pl->speed_enc += (int)((1.0f - speed_factor) * op->speed / op->arch->clone.speed * 100);
@@ -881,7 +881,7 @@ void fix_player_weight(object_t *op)
  * of values are just to cover all possible signed 8 bit numbers but I
  * recommend arches/maps consistently use -127 or 127 for clarity). When
  * forced in this way, this effectively overrides the normal +/- of other
- * equipment. 
+ * equipment.
  *
  * Additionally, while a -127 value can be overwritten by a subsequent 127, a
  * 127 cannot be changed by a -127. This means that an item of always fumble
@@ -1787,7 +1787,8 @@ void fix_player(object_t *op)
 
             /* the damage bonus of rings and stuff are added AFTER dmg adjustment! */
             f = (float) (pl->equipment[PLAYER_EQUIP_BOW]->item_condition) / 100.0f;
-            f *= (float)(pl->equipment[PLAYER_EQUIP_BOW]->item_quality) / 100.0f;
+            f *= QUALITY_FACTOR (pl->equipment[PLAYER_EQUIP_BOW]->item_quality);
+            
             pl->dist_dps = (int)((float)pl->dist_dps * f)+ pl->dam_bonus;
             if(pl->dist_dps < 0)
                 pl->dist_dps = 0;
@@ -1882,7 +1883,7 @@ void fix_player(object_t *op)
     else /* weapon in hand */
     {
         f = (float) (pl->equipment[PLAYER_EQUIP_WEAPON1]->item_condition) / 100.0f;
-        f *= (float)(pl->equipment[PLAYER_EQUIP_WEAPON1]->item_quality) / 100.0f;
+        f *= QUALITY_FACTOR (pl->equipment[PLAYER_EQUIP_WEAPON1]->item_quality);
 
         /* ouch - weapon without the skill applied... */
         if (!pl->skill_ptr[pl->set_skill_weapon])
@@ -1935,7 +1936,7 @@ void fix_player(object_t *op)
         if (pl->equipment[j])
         {
             tmp = pl->equipment[j];
-            f = (float) tmp->item_quality / 100.0f * (float) tmp->item_condition / 100.0f;
+            f = (float) QUALITY_FACTOR(tmp->item_quality) * (float) tmp->item_condition / 100.0f;
 
             /* calculate resistance and attacks */
             for (i = 0; i < NROFATTACKS; i++)
@@ -2116,10 +2117,10 @@ void fix_player(object_t *op)
     /* adjthac* are correct values now according to race, guild, equipment,
      * melee skill, etc. But they are in the sint16 range whereas we now need
      * sint8. So convert and copy the values to the player object. */
-    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767) 
+    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767)
         ? SGN(adjthac0) * 127
         : MAX(-25, MIN(adjthac0, 125));
-    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767) 
+    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767)
         ? SGN(adjthacm) * 127
         : MAX(-25, MIN(adjthacm, 125));
 
@@ -2415,10 +2416,10 @@ void fix_monster(object_t *op)
         adjthacm = ADJTHAC(adjthacm, tmpthacm);
     }
 
-    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767) 
+    op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767)
         ? SGN(adjthac0) * 127
         : MAX(-25, MIN(adjthac0, 125));
-    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767) 
+    op->stats.thacm = (adjthacm == -32767 || adjthacm == 32767)
         ? SGN(adjthacm) * 127
         : MAX(-25, MIN(adjthacm, 125));
 

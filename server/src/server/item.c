@@ -78,7 +78,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
     }
 
     /* what is declared according to mask. This is a bit verbose because
-     * REMOVE/BECOME/DETECT are inclusive, in that order. 
+     * REMOVE/BECOME/DETECT are inclusive, in that order.
      *
      * Also, we avoid false positive/redundant declares by querying relevant
      * flags and setting ok, then returning whatt/NULL accordingly. */
@@ -1114,7 +1114,7 @@ char * describe_item(const object_t *const op)
                           * For this items this is only the "base DPS"
                           */
                           if(op->type == WEAPON || op->type == ARROW || op->type == BOW)
-                              dps = (dps * (op->item_quality / 100.0f)) + op->magic;
+                              dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
 
                           if(!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
                               dps_swing = op->weapon_speed;

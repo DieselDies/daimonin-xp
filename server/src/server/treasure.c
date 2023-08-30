@@ -1481,7 +1481,7 @@ void set_ring_bonus_value_calc(object_t *op)
 
     for(resist = 0; resist < num_resist_table; resist++) {
     if (op->resist[resist_table[resist]] > 0) {
-        op->value += (sint64)(op->resist[resist_table[resist]] * (op->item_quality / 100.0f) * 500);
+        op->value += (sint64)(op->resist[resist_table[resist]] * QUALITY_FACTOR(op->item_quality) * 500);
         }
     }
 
@@ -1507,8 +1507,8 @@ void set_ring_bonus_value_calc(object_t *op)
     if (op->stats.exp > 0) op->value += op->stats.exp * 3002;
 
     if(op->type == AMULET) {
-        if(QUERY_FLAG(op, FLAG_REFL_MISSILE)) op->value += (sint64)(20000 * (op->item_quality / 100.0f));
-        if(QUERY_FLAG(op, FLAG_REFL_CASTABLE)) op->value += (sint64)(60000 * (op->item_quality / 100.0f));
+        if(QUERY_FLAG(op, FLAG_REFL_MISSILE)) op->value += (sint64)(20000 * QUALITY_FACTOR(op->item_quality));
+        if(QUERY_FLAG(op, FLAG_REFL_CASTABLE)) op->value += (sint64)(60000 * QUALITY_FACTOR(op->item_quality));
     }
 
 
