@@ -125,6 +125,7 @@ struct plugin_hooklist  hooklist    =
     map_transfer_apartment_items,
     material_repair_cost,
     material_repair_item,
+    material_adjust_real,
     move_ob,
     msp_rebuild_slices_with,
     msp_rebuild_slices_without,

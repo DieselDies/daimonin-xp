@@ -110,6 +110,7 @@ static struct method_decl GameObject_methods[] =
     {"LeaveGuild",             (lua_CFunction) GameObject_LeaveGuild},
     {"MakeEgo",                (lua_CFunction) GameObject_MakeEgo},
     {"MakePet",                (lua_CFunction) GameObject_MakePet},
+    {"MaterialAdjustReal",     (lua_CFunction) GameObject_MaterialAdjustReal},
     {"Move",                   (lua_CFunction) GameObject_Move},
     {"NrofQuestItem",          (lua_CFunction) GameObject_NrofQuestItem},
     {"PayForItem",             (lua_CFunction) GameObject_PayForItem},
@@ -1489,6 +1490,36 @@ static int GameObject_SetSkill(lua_State *L)
     lua_pushnumber(L, level);
     lua_pushnumber(L, exp);
     return 4;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_AdjustMaterialReal                                    */
+/* Lua    : object:AdjustMaterialReal(readonly)                              */
+/* Info   : Adjust material in relation to quality.                          */
+/*          but restricted only to adjust when material would become better. */
+/*          Use flag readonly=true to check, what would be the new material  */
+/*  Return: material_real when changed or when change would make sense       */
+/*          -1 when not changed or when change wouldn't make sense           */
+/*****************************************************************************/
+
+static int GameObject_MaterialAdjustReal(lua_State *L)
+{
+  lua_object *self;
+  int         checkonly;
+  object_t *tmp;
+
+  get_lua_args(L, "Oi", &self, &checkonly);
+
+  int result = hooks->material_adjust_real(WHO, checkonly);
+  OBJECT_UPDATE_UPD(WHO, UPD_QUALITY | UPD_NAME);
+
+  if((tmp = hooks->is_player_inv(WHO)))
+  {
+      SET_FLAG(tmp, FLAG_FIX_PLAYER);
+  }
+
+  lua_pushnumber(L, result);
+  return 1;
 }
 
 /*****************************************************************************/

@@ -1080,3 +1080,49 @@ void material_repair_item(object_t *item, uint8 amount)
         }
     }
 }
+
+/* Adjust material in relation to quality.                            */
+/* but restricted only to adjust when material would become better.   */
+/* Use checkonly!=0 to only check, what would be the new material     */
+/* Return: material_real when changed or when change would make sense */
+/*        -1 when not changed or when change wouldn't make sense      */
+int material_adjust_real(object_t *item, int checkonly)
+{
+  // first material (first entry in material table) in relation to our item
+  int m_start = (int)(item->material_real / NROFMATERIALS_REAL) * NROFMATERIALS_REAL + 1;
+
+  // we only adjust names for our normal material types, everything else we keep untouched
+  if (m_start == M_START_IRON || m_start == M_START_WOOD || m_start == M_START_LEATHER || m_start == M_START_CLOTH || m_start == M_START_STONE)
+  {
+    int m_best= m_start;
+    int m_max = m_start + NROFMATERIALS_REAL;
+
+    for (int m_index = m_start+1; m_index < m_max; m_index++) // we can skip first index
+    {
+      int quality=material_real[m_index].quality;
+
+      if (quality==0) break; // normally 0 quality items should be only at the end of table, so we can break loop
+      if (quality>item->item_quality) continue; // quality of material from table is better then our item quality
+      // we don't break here and continue searching, perhaps we have unclean table definitions, if tables are 100 sorted, we could break here
+
+      if (quality>material_real[m_best].quality)
+      {
+        m_best=m_index;
+      }
+    }
+
+    // when we have better material and it's different material_real, then we take this
+    if (material_real[m_best].quality>=item->item_quality) // we use >= so we can also adjust older gear
+    {
+      if (m_best != item->material_real)
+      {
+        if (checkonly==0)
+        {
+          item->material_real=m_best;
+        }
+        return m_best;
+      }
+    }
+    return -1; // no better material_real adjusted or sensible to adjust
+  }
+}
