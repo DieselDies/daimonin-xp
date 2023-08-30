@@ -99,6 +99,10 @@ if slev ~= 0 then
         player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
     elseif mlev < 0 then
         player:Write("Your main level decreases to ~"..tostring(player.level + dlev).."~!", game.NDI_COLR_PURPLE)
+        
+    elseif slev > 0 then
+        player:AddSparkly("level_up", 2.5)
+        player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
     end
 end
 
