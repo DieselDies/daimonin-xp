@@ -206,7 +206,7 @@ void player_free(player_t *pl)
     {
         last_player = pl->prev;
     }
-        
+
     player_active--;
 
 
@@ -227,7 +227,7 @@ void player_free(player_t *pl)
     }
 }
 
-/* called from gc - we remove here the last allocated memory 
+/* called from gc - we remove here the last allocated memory
  * and release the hash strings
  */
 void destroy_player_struct(player_t *pl)
@@ -507,6 +507,28 @@ void do_some_living(object_t *op)
                     do_reg_hp(pl, op);
                     do_reg_sp(pl, op);
                     do_reg_grace(pl, op);
+
+                    // when we are not in battle, give players the option to clean our "lovely" movement manipulating forces
+                    if (QUERY_FLAG(op, FLAG_PARALYZED))
+                    {
+                        (void)cure_what_ails_you(op, SUBTYPE_FORCE_PARALYZE);
+                    }
+                    else if (QUERY_FLAG(op, FLAG_SLOWED))
+                    {
+                        (void)cure_what_ails_you(op, SUBTYPE_FORCE_SLOWED);
+                    }
+                    else if (QUERY_FLAG(op, FLAG_ROOTED))
+                    {
+                        (void)cure_what_ails_you(op, SUBTYPE_FORCE_SNARE);
+                    }
+                    else if (QUERY_FLAG(op, FLAG_FEARED))
+                    {
+                        (void)cure_what_ails_you(op, SUBTYPE_FORCE_FEAR);
+                    }
+                    else if (QUERY_FLAG(op, FLAG_CONFUSED))
+                    {
+                        (void)cure_what_ails_you(op, SUBTYPE_FORCE_CONFUSED);
+                    }
                 }
             }
             else /* normal regeneration, no combat... slowly bring the values up */
@@ -622,7 +644,7 @@ void reset_instance_data(player_t *pl)
  *
  * The function maintains 3 static buffers: one for pings; one for gmasters
  * (SA/GM/VOL); one for other players. A call may clear all buffers or rewrite
- * one, and may return one buffer or NULL. 
+ * one, and may return one buffer or NULL.
  *
  * If the force flag is non-zero, all buffers are reset before any further
  * action.
@@ -745,7 +767,7 @@ char *get_online_players_info(player_t *who, player_t *diff, uint8 force)
                         : ((QUERY_FLAG(pl->ob, FLAG_IS_FEMALE)) ? 1 : 3),
                         pl->ob->race, pl->socket.lx, pl->socket.ly);
             }
-            /* Here we make things a bit prettier. */ 
+            /* Here we make things a bit prettier. */
             else
             {
                 sprintf(strchr(buf, '\0'), "|%s| the %s %s",
@@ -781,7 +803,7 @@ char *get_online_players_info(player_t *who, player_t *diff, uint8 force)
     return (char *)buf;
 }
 
-/* 
+/*
  * Keep track of certain stats for a player's PvP career. Stats are stored in a pvp_stat_force (see archetype_global).
  * The stats and their respective attributes are as follows:
  * Total kills - maxhp
