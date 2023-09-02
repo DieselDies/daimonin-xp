@@ -517,7 +517,7 @@ void do_some_living(object_t *op)
                     {
                         (void)cure_what_ails_you(op, SUBTYPE_FORCE_SLOWED);
                     }
-                    else if (QUERY_FLAG(op, FLAG_ROOTED))
+                    else if (QUERY_FLAG(op, FLAG_ROOTED) || present_arch_in_ob(archetype_global._snare, op))
                     {
                         (void)cure_what_ails_you(op, SUBTYPE_FORCE_SNARE);
                     }
