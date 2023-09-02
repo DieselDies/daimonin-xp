@@ -360,7 +360,7 @@ int move_player(object_t * const op, int dir, const int flag)
     pl->rest_sitting = pl->rest_mode = 0;
 
     if (op->map == NULL || op->map->in_memory != MAP_MEMORY_ACTIVE ||
-        QUERY_FLAG(op,FLAG_PARALYZED) || QUERY_FLAG(op,FLAG_ROOTED))
+        QUERY_FLAG(op,FLAG_PARALYZED) || (QUERY_FLAG(op,FLAG_ROOTED) && flag==1))
         return -1;
 
     if (op->speed_left <= 0)
