@@ -2164,7 +2164,7 @@ void fix_player(object_t *op)
         if(snare_penalty >= 100)
         {
             SET_FLAG(op,FLAG_ROOTED);
-            op->weapon_speed = 0.15f;
+            op->speed = 0.0075f;
         }
         else
         {
@@ -2179,9 +2179,12 @@ void fix_player(object_t *op)
      */
     if(op->weapon_speed < 0.15f)
         op->weapon_speed = 0.15f;
+      
+    // LOG(llevBug, "snare %d, slow %d weapon %f move %f\n", snare_penalty, slow_penalty, op->weapon_speed, op->speed);
 
     /* thats for the client ... */
-    if(QUERY_FLAG(op,FLAG_PARALYZED))
+    // this is ugly hack for client visual effect WS 0, but leading -3xxxx WS in client view when PARALYZED is ending
+    /*if(QUERY_FLAG(op,FLAG_PARALYZED))
     {
         pl->weapon_sp = 0;
         pl->speed = 0;
@@ -2195,10 +2198,14 @@ void fix_player(object_t *op)
             pl->weapon_sp = (int) (op->weapon_speed * 1000.0f);
             pl->speed = op->speed;
         }
-    }
+    }*/
+    
+    // this is better, server and client working synchronous
+    pl->weapon_sp = (int) (op->weapon_speed * 1000.0f);
+    pl->speed = op->speed;
 
     /* in stats.dam is now the real base damage we feed the attack function with. For the client
-    * and for probing we need to show a better "human readable" value - damage per scond = DPS
+    * and for probing we need to show a better "human readable" value - damage per second = DPS
     */
     for(tmp_item=i=0;i<=LAST_ATNR_ATTACK;i++) /* we can have more or less 100% damage output by attack modifiers */
 
@@ -2470,7 +2477,7 @@ void fix_monster(object_t *op)
         if(snare_penalty >= 100)
         {
             SET_FLAG(op,FLAG_ROOTED);
-            op->weapon_speed = 0.15f;
+            op->speed = 0.0075f;
         }
         else
         {
