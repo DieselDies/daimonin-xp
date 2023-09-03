@@ -11,13 +11,12 @@ race 2
 slaying HALLOWED_GROUND
 level 1
 anim_speed 1
-sys_object 1
+sys_object 0
 layer 7
 no_pick 1
 walk_on 1
 attack_godpower 100
 is_animated 1
-sys_object 0
 is_used_up 1
 speed 0.125
 use_dmg_info 1
