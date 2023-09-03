@@ -92,6 +92,7 @@ void init_archetypes()
     SET_GLOBAL_ARCHETYPE(loot_container);
     SET_GLOBAL_ARCHETYPE(pvp_stat_force);
     SET_GLOBAL_ARCHETYPE(meffect);
+    SET_GLOBAL_ARCHETYPE(royal_experience);
 }
 
 #undef SET_GLOBAL_ARCHETYPE

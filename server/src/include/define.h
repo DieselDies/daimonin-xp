@@ -111,7 +111,7 @@
 #define TYPE_SKILL              43
 #define TYPE_SKILLGROUP         44
 #define EARTHWALL               45 // R
-/* 46 is free. */
+#define TYPE_ROYAL_EXPERIENCE   46
 #define BOMB                    47
 #define THROWN_OBJ              48
 #define BLINDNESS               49 // R

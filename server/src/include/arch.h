@@ -37,22 +37,22 @@
 struct archetype_t
 {
     const char                 *name;           /* More definite name, like "generate_kobold" */
-    archetype_t               *next;           /* Next archetype in a linked list */
-    archetype_t               *head;           /* The main part of a linked object_t */
-    archetype_t               *more;           /* Next part of a linked object_t */
-    object_t                   *base_clone;         /* used by artifacts list: if != NULL,
-                                                     * this object is the base object and clone is
-                                                     * the modified artifacts object.
-                                                     * we use base_clone for unidentified objects
-                                                     * (to get unified "non identified" values),
-                                                     * or it is used to get a base object when we
-                                                     * remove the artifacts changes (cancellation, dispel...)
-                                                     */
+    archetype_t                *next;           /* Next archetype in a linked list */
+    archetype_t                *head;           /* The main part of a linked object_t */
+    archetype_t                *more;           /* Next part of a linked object_t */
+    object_t                   *base_clone;     /* used by artifacts list: if != NULL,
+                                                 * this object is the base object and clone is
+                                                 * the modified artifacts object.
+                                                 * we use base_clone for unidentified objects
+                                                 * (to get unified "non identified" values),
+                                                 * or it is used to get a base object when we
+                                                 * remove the artifacts changes (cancellation, dispel...)
+                                                 */
     object_t                    clone;          /* An object from which to do copy_object() */
-    struct mob_behaviourset    *ai; /* arch-default ai definition (optional)*/
+    struct mob_behaviourset    *ai;             /* arch-default ai definition (optional)*/
 };
 
-EXTERN archetype_t           *first_archetype;
+EXTERN archetype_t             *first_archetype;
 
 typedef struct _archetype_global
 {
@@ -95,6 +95,7 @@ typedef struct _archetype_global
     archetype_t *_loot_container;
     archetype_t *_pvp_stat_force;
     archetype_t *_meffect;
+    archetype_t *_royal_experience;
 }
 _archetype_global;
 
