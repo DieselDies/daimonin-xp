@@ -141,6 +141,8 @@ int                         command_help(object_t *op, char *params);
 int                         command_privacy(object_t *op, char *params);
 char                       *get_subdir(const char *name);
 int                         command_stuck(object_t *op, char *params);
+int                         command_level(object_t *op, char *params);
+int                         command_exp(object_t *op, char *params);
 /* c_move.c */
 int                         command_push_object (object_t *op, char *params);
 int                         command_turn_right (object_t *op, char *params);
@@ -249,7 +251,7 @@ void                        free_lists_and_tables(void);
 /* ipcompare.c */
 int                         parse_ip(const char * ip, unsigned char ip_terms[], int mask_pos[]);
 int                         ip_compare(const char *ban_tmp, const char *ip_temp);
-objectlink_t                 *find_players_on_ip(char *ipmask);
+objectlink_t               *find_players_on_ip(char *ipmask);
 void                        free_iplist(objectlink_t *ip_list);
 /* login.c */
 int                         player_save(object_t *op);
@@ -279,7 +281,7 @@ void                        gui_npc(object_t *who, uint8 mode, const char *text)
 void                        spawn_point(object_t *op);
 void                        make_mob_homeless(object_t *mob);
 void                        adjust_monster(object_t *monster);
-objectlink_t                 *add_linked_spawn(object_t *spawn);
+objectlink_t               *add_linked_spawn(object_t *spawn);
 void                        remove_linked_spawn_list(map_t *map);
 void                        send_link_spawn_signal(object_t *spawn, object_t *target, int signal);
 /* move.c */
@@ -324,7 +326,7 @@ void                        dump_skills(void);
 int                         lookup_skill_by_name(char *name);
 int                         check_skill_to_apply(object_t *who, object_t *item);
 int                         learn_skill(object_t *pl, int skillnr);
-int                            unlearn_skill(object_t *op, int skillnr);
+int                         unlearn_skill(object_t *op, int skillnr);
 int                         use_skill(object_t *op, char *string);
 sint8                       change_skill(object_t *who, sint16 nr);
 void                        set_action_time(object_t *op, float ticks);
@@ -339,7 +341,7 @@ int                         cast_heal(object_t *op, int level, object_t *target,
 int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
-object_t                     *cure_what_ails_you(object_t *op, uint8 st1);
+object_t                   *cure_what_ails_you(object_t *op, uint8 st1);
 int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
 void                        check_fired_arch(object_t *op);
 void                        move_fired_arch(object_t *op);
@@ -379,7 +381,5 @@ void                        stats_event(stats_event_type type, ...);
 /* swamp.c */
 extern object_t *sparkly_create(archetype_t *at, object_t *who, sint16 t, sint16 nr, uint8 stype);
 extern void      sparkly_move(object_t *effect);
-
-int command_level(object_t *op, char *params);
 
 #endif /* ifndef __SPROTO_H */
