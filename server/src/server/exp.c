@@ -67,7 +67,7 @@ static float LevExp[MAXMOBLEVEL + 1] =
  * mobs with a base exp of 125 to level up.
  * Every level >11 needs 100.000 exp more as the one before but
  * also one mob more to kill.
- * This avoid things like: "you geht 342.731.123 exp from this mob,
+ * This avoid things like: "you get 342.731.123 exp from this mob,
  * you have now 1.345.535.545.667 exp."
  * even here we have around 500.000.000 max exp - thats a pretty big
  * number.
@@ -327,13 +327,14 @@ _level_color level_color[MAXMOBLEVEL + 1] =
  *
  * mask may include:
  *   EXP_FLAG_CAP       cap exp gain on indirect skills
+ *   -> this is more a kind of EXP_FLAG_BONUS, so using EXP_FLAG_CAP calculates first bonus exp and then caps this
  *   EXP_FLAG_NOSCRIPT  do not run player script
  *
  * The cap, which should be used except for gmaster commands, limits an
  * indirect skill to gaining no more than 25% of the current level's worth of
- * exp or losing the same amount or enough to reduce to the levwl's threshold,
+ * exp or losing the same amount or enough to reduce to the level's threshold,
  * whichever is lesser. Direct skills will neither gain nor lose more than 1
- * level. */
+ * level. */ //<- is this still working this way? Did our gmaster commands fail on setting skills like trap find/disarm TODO
 sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 {
     object_t *skill;
@@ -395,12 +396,19 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     {
         if (exp > 0)
         {
-            // only for capped exp we allow bonus calculation.
+            // only for capped exp we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
             if (mask & EXP_FLAG_CAP)
             {
                 bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
-                bexp = global_exp_bonus ? (sint32)(exp * global_exp_bonus) : bexp;
+                if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
+
+                bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
+                // todo change exp_from_base_skill to send back only bonus exp and not total exp
+                // but atm its also used by old guild exp logic
+
                 sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
+                // we need to reduce shown bexp when we capped somehow, whole logic could be improved
+                if (sexp<exp+bexp) bexp=sexp-exp;
             }
             else
             {
@@ -691,93 +699,41 @@ sint32 exp_death_penalty(player_t *pl)
     return lost;
 }
 
-/* i reworked this...
- * We will get a mali or boni value here except the level match exactly.
- * Yellow means not always exactly same level but "in equal range".
- * If the target is in yellow range, the exp mul is between 0.8 and 1.1 (80%-110%)
- * If the target is in blue the exp is 40-60%. (0.4-0.6)
- * if the mob is green the range is between 25%-30% (0.25 to 0.3)
- * For orange mobs, the exp is between 1.2 and 1.4 .
- * For all over orange  its 1.4 + 0.1% per level.
- */
+// normally who_lvl is player, op_lvl is monster
+// return is a ratio factor
+// monster and player same level is always factor 1 (100%)
+// monster 1 player 2 is 0.5 (50%)
+// monster 1 player 100 is 0.001 (1%)
+// monster 1 player 110 is 0.0009 (0,9%)
+// monster 2 player 1 is 2 (200%)
+// monster 20 player 10 is 2 (200%)
+// monster 100 player 50 is 2 (200%)
+// monster 100 player 1 is 100 (10000%) but we cap this outside to 1/4 dots max each level
 float calc_level_difference(int who_lvl, int op_lvl)
 {
-    int     r;
-    float   v, tmp = 1.0f;
-
-    /* some sanity checks */
-    if (who_lvl<0 || who_lvl>200 || op_lvl<0 || op_lvl>200)
-    {
-        LOG(llevBug, "Calc_level:: Level out of range! (%d - %d)\n", who_lvl, op_lvl);
-        return 0.0f;
-    }
-
-    if (who_lvl > op_lvl) /* op is perhaps yellow, blue or green */
-    {
-        if (op_lvl >= level_color[who_lvl].yellow)
-        {
-            r = who_lvl - level_color[who_lvl].yellow;
-            if (r < 1)
-                r = 1;
-            v = 0.2f / (float) r;
-            tmp = 1.0f - (v * (float) (who_lvl - op_lvl));
-        }
-        else if (op_lvl >= level_color[who_lvl].blue)
-        {
-            r = level_color[who_lvl].yellow - level_color[who_lvl].blue;
-            if (r < 1)
-                r = 1;
-            v = 0.3f / (float) r;
-            tmp = 0.4f + (v * (float) (op_lvl - level_color[who_lvl].blue + 1));
-        }
-        else /* green */
-        {
-            r = level_color[who_lvl].blue - level_color[who_lvl].green;
-            if (r < 1)
-                r = 1;
-            v = 0.05f / (float) r;
-            tmp = 0.25f + (v * (float) (op_lvl - level_color[who_lvl].green + 1));
-        }
-    }
-    else if (who_lvl < op_lvl) /* check for orange - if red/purple use 1,6 + 0.1% per level */
-    {
-        if (op_lvl < level_color[who_lvl].orange) /* still yellow */
-        {
-            r = level_color[who_lvl].orange - who_lvl - 1;
-            if (r < 1)
-                r = 1;
-            v = 0.1f / (float) r;
-            tmp = 1.0f + (v * (float) (op_lvl - who_lvl));
-        }
-        else if (op_lvl < level_color[who_lvl].red) /* op is orange */
-        {
-            r = level_color[who_lvl].red - who_lvl - 1;
-            if (r < 1)
-                r = 1;
-            v = 0.2f / (float) r;
-            tmp = 1.4f + (v * (float) (op_lvl - who_lvl));
-        }
-        else /* red or purple! */
-        {
-            r = (op_lvl + 1) - level_color[who_lvl].red;
-            v = 0.1f * (float) r;
-            tmp = 1.8f + v;
-        }
-    }
-
-    // Don't take EXP from players for killing.
-    return (tmp >= 0) ? tmp : 0;
+  /* some sanity checks */if (who_lvl<0 || who_lvl>127 || op_lvl<0 || op_lvl>127)
+  {
+    LOG(llevBug, "Calc_level:: Level out of range! (%d - %d)\n", who_lvl, op_lvl);
+    return 0.0f;
+  }
+  return (float)op_lvl/who_lvl; // thx to shroud for this idea, function looks so beautiful now
 }
 
 /* calc_skill_exp() - calculates amount of experience can be gained for
- * successfull use of a skill.  Returns value of experience gain.
+ * successful use of a skill.  Returns value of experience gain.
  * If level is == -1, we get the used skill from (player) who.
  */
-int calc_skill_exp(object_t *who, object_t *op, float mod, int level, int *real)
+// we return 0 or the exp
+// function makes no difference if we return 0 because of error or 0 because we really have 0 exp
+// function is also used to calculate royal experience. so function is more a "calc_exp"
+// GLOBAL_EXP_FACTOR goes in here, because we want this out of bonus calculation and we have also cap check here
+
+// who is exp target(player), op is exp source (monster), mod is modificator where 1 is *1
+int calc_skill_exp(object_t *who, object_t *op, float mod, int level)
 {
     int     who_lvl = level, op_lvl = 0;
-    int    op_exp = 0;
-    float   exp_mul, max_mul, tmp;
+    int     op_exp = 0;
+    float   exp_mul;
 
     if (!who || who->type != PLAYER) /* no exp for non players... its senseless to do */
     {
@@ -786,19 +742,25 @@ int calc_skill_exp(object_t *who, object_t *op, float mod, int level, int *real)
         return 0;
     }
 
-    if(level == -1)
+    if(level == -1) // we let this in, but we don't use this atm from outside
         who_lvl = SK_level(who); /* thats the releated skill level */
 
     if (!op) /* hm.... */
     {
-        LOG(llevBug, "BUG: calc_skill_exp() called with op == NULL (%s - %s)\n", STRING_OBJ_NAME(who), STRING_OBJ_NAME(op));
-        op_lvl = who->map->difficulty < 1 ? 1 : who->map->difficulty;
-        op_exp = 0;
+        // whatever this is, it leads to return 0 later, so useless atm
+        // also send the object name of a null pointer to a log message looks strange?
+        LOG(llevBug, "BUG: calc_skill_exp() called with op == NULL (who = %s)\n", STRING_OBJ_NAME(who));
+        return 0;
+        //LOG(llevBug, "BUG: calc_skill_exp() called with op == NULL (%s - %s)\n", STRING_OBJ_NAME(who), STRING_OBJ_NAME(op));
+        //op_lvl = who->map->difficulty < 1 ? 1 : who->map->difficulty;
+        //op_exp = 0;
     }
     else if (op->type == RUNE)
     {
-        op_exp = 0;
-        op_lvl = op->level;
+        //adjusting exp 0 means we return 0 at the sanity check later? so useless atm
+        return 0;
+        // op_exp = 0;
+        // op_lvl = op->level;
     }
     else /* all other items/living creatures */
     {
@@ -809,42 +771,15 @@ int calc_skill_exp(object_t *who, object_t *op, float mod, int level, int *real)
     if (op_lvl < 1 || op_exp < 1)
         return 0; /* no exp for no level and no exp ;) */
 
-    if (who_lvl < 2)
-        max_mul = 1.15f;
-    else if (who_lvl < 3)
-        max_mul = 1.10f;
-    else if (who_lvl < 4)
-        max_mul = 1.05f;
-    else if (who_lvl < 5)
-        max_mul = 1.0f;
-    else if (who_lvl < 7)
-        max_mul = 0.95f;
-    else if (who_lvl < 8)
-        max_mul = 0.9f;
-    else
-        max_mul = 0.85f;
-
-    /* we get first a global level difference mulitplicator */
-    exp_mul = calc_level_difference(who_lvl, op_lvl);
-    op_exp = (int) (((float) op_exp * LevExp[op_lvl] * mod)* exp_mul * 1.1f);
-    if(real != NULL)
-    {
-        if(*real > 0)
-            op_exp = (int)((float)(*real)*mod);
-        else if(*real == 0)
-            *real = op_exp;
-    }
-    /*LOG(llevNoLog,"real exp = %d\n",op_exp);*/
-    tmp = ((float) (exp_threshold[who_lvl + 1] - exp_threshold[who_lvl]) * 0.1f) * max_mul;
-    if ((float) op_exp > tmp)
-    {
-        /*LOG(llevNoLog,"exp to high(%d)! adjusted to: %d",op_exp, (int)tmp);*/
-        op_exp = (int)tmp;
-    }
+    exp_mul = calc_level_difference(who_lvl, op_lvl); // get the level difference multiplicator
+    op_exp = (int) ((GLOBAL_EXP_FACTOR * (float) op_exp * LevExp[op_lvl] * mod)* exp_mul); // this is ugly here, this is automated monster exp adjust in here
+    // this should be not calculated for each player(also in group) when killing a monster, should be calculated when monster spawns
+    op_exp = MIN(op_exp, (exp_threshold[who_lvl + 1] - exp_threshold[who_lvl]) / 4); // and cap the exp, when necessary
 
     return op_exp;
 }
 
+// this is guild exp
 int exp_from_base_skill(player_t *pl, int base_exp, int sk)
 {
     int i;
@@ -864,4 +799,24 @@ int exp_from_base_skill(player_t *pl, int base_exp, int sk)
 
     // No bonus. :(
     return base_exp;
+}
+
+// calc royal experience, also update royal_experience system object
+int calc_royal_exp(object_t *who, object_t *op, float mod, int level)
+{
+    int exp = calc_skill_exp(who, op, mod, level);
+
+    if (exp>0)
+    {
+        exp = MIN(exp, (exp_threshold[level + 1] - exp_threshold[level]) / 4); // cap the exp, when necessary
+        // and store in royal_experience object
+        object_t *obj = present_arch_in_ob(archetype_global._royal_experience, who);
+        if (!obj) obj = insert_ob_in_ob(arch_to_object(archetype_global._royal_experience), who);
+        if (obj)
+        {
+          obj->stats.exp+=exp;
+          if (obj->stats.exp>ROYAL_MAXEXP) obj->stats.exp=ROYAL_MAXEXP;
+        }
+    }
+    return exp;
 }

@@ -262,58 +262,8 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
     return aggro;
 }
 
-
-/* calc active skill dmg.
- * Analyze the dmg done by skills and return the most used 1-3 skills.
- */
-static inline void calc_active_skill_dmg(object_t *op, int *skill1, int *skill2, int *skill3)
-{
-    object_t *skilldmg,
-           *next;
-    player_t *hitter = CONTR(op->enemy);
-    int d1=0,d2=0,d3=0;
-
-    *skill1 = *skill2 = *skill3 = -1;
-    op->level = 0;
-
-    FOREACH_OBJECT_IN_OBJECT(skilldmg, op, next)
-    {
-        if(! hitter->skill_ptr[skilldmg->last_heal])
-            continue;
-
-        /* we need that for base exp calc */
-        if(op->level < hitter->skill_ptr[skilldmg->last_heal]->level)
-            op->level = hitter->skill_ptr[skilldmg->last_heal]->level;
-
-
-        if(*skill1==-1 || d1 <= skilldmg->stats.hp)
-        {
-            *skill3 = *skill2;
-            d3 = d2;
-            *skill2 = *skill1;
-            d2 = d1;
-            *skill1 = skilldmg->last_heal;
-            d1 = skilldmg->stats.hp;
-        }
-        else if(*skill2==-1 || d2 <= skilldmg->stats.hp)
-        {
-            *skill3 = *skill2;
-            d3 = d2;
-            *skill2 = skilldmg->last_heal;
-            d2 = skilldmg->stats.hp;
-        }
-        else if(*skill3==-1 || d3 <= skilldmg->stats.hp)
-        {
-            *skill3 = skilldmg->last_heal;
-            d3 = skilldmg->stats.hp;
-        }
-#ifdef DEBUG_AGGRO
-        LOG(llevNoLog,".. used skill %d --> dmg done: %d\n", skilldmg->last_heal, skilldmg->stats.hp );
-#endif
-    }
-}
-
-static int give_default_guild_exp(player_t *pl, int base_exp)
+// this is no more used
+/*static int give_default_guild_exp(player_t *pl, int base_exp)
 {
     object_t *skill;
     int e1 = 0;
@@ -353,91 +303,86 @@ static int give_default_guild_exp(player_t *pl, int base_exp)
     }
 
     return 1;
-}
+}*/
 
-/* calc exp for a single player.
- */
-static inline int aggro_exp_single(object_t *victim, object_t *aggro, int base)
+// we have a full history, with inflicted damage on target for each skill
+// we count the max inflicted damage and calc the % for each skill
+// aggro is history of highest_hitter
+// when we come from aggro_group_exp we get our total_damage from there, if not we get -1
+static inline int aggro_exp_single(object_t *victim, object_t *aggro, int total_damage)
 {
     object_t *hitter = aggro->enemy;
     player_t *pl = CONTR(hitter);
-    int s1=-1,s2,s3, e1 = 0, e2, e3, exp=0;
+    object_t *index, *next;
+    int exp; // we use multiply times in loop and later for royal exp
+    float factor; // we use multiply times in loop
+    int real_level=0; // used as flag and also to remember player level when we are single player
 
-    /* calc active dmg */
-    calc_active_skill_dmg(aggro, &s1, &s2, &s3);
-
-    /* check kill quests */
-    if(pl->quests_type_kill && pl->quests_type_kill->inv)
-        check_kill_quest_event(hitter, victim);
-
-        /* thats important. EXP gain is related to the level of our highest used skill.
-     * that exp is parted to the used skills. That *can* right used give alot more
-     * exp as in the old style. Because the exp is counted BEFORE we calc the exp
-     * max. cap. Killing higher mobs will give alot more total exp.
-     */
-    exp = base;
-    calc_skill_exp(hitter, victim, 1.0f, aggro->level, &exp);
-#ifdef DEBUG_AGGRO
-    LOG(llevNoLog,".. A-Level: %d -> exp %d\n", aggro->level, exp);
-#endif
-    if(s1 == -1) /* we have not found any skill dmg - assign exp to guild base skills */
+    // this is for single player only
+    if (total_damage<0) // we count total damage on enemy here, when not in group
     {
-        e1 = give_default_guild_exp(pl, exp);
-    }
-    else if(s2 == -1) /* 100% exp in skill s1 */
-    {
-        e1 = calc_skill_exp(hitter, victim, 1.0f, pl->skill_ptr[s1]->level, &exp);
-        e1 = exp_from_base_skill(pl, e1, s1);
-        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
-#ifdef DEBUG_AGGRO
-        LOG(llevNoLog,".. 100%% to skill %s (%d)\n", STRING_SAFE(pl->skill_ptr[s1]->name), e1);
-#endif
-    }
-    else if(s3 == -1) /* 65% s1, 35% in s2 */
-    {
-        e1 = calc_skill_exp(hitter, victim, 0.65f, pl->skill_ptr[s1]->level, &exp);
-        e1 = exp_from_base_skill(pl, e1, s1);
-        e2 = calc_skill_exp(hitter, victim, 0.35f, pl->skill_ptr[s2]->level, &exp);
-        e2 = exp_from_base_skill(pl, e2, s2);
-        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
-        (void)exp_adjust(pl, s2, e2, EXP_FLAG_CAP);
+        // loop the full aggro object / exp_calc_obj
+        total_damage = 0;
+        FOREACH_OBJECT_IN_OBJECT(index, aggro, next)
+        {
+            total_damage+=index->stats.hp;
+        }
+        // we need real level
+        object_t *drain;
+        real_level=pl->ob->level;
+        if (drain = present_arch_in_ob(archetype_global._drain, pl->ob)) real_level+= drain->level;
 
-#ifdef DEBUG_AGGRO
-        LOG(llevNoLog,".. 65%% to skill %s (%d), 35%% to %s (%d)\n",
-            STRING_SAFE(pl->skill_ptr[s1]->name), e1,
-            STRING_SAFE(pl->skill_ptr[s2]->name), e2);
-#endif
-    }
-    else /* 55% in s1, 30% in s2, 15% in s3 */
-    {
-
-        e1 = calc_skill_exp(hitter, victim, 0.55f, pl->skill_ptr[s1]->level, &exp);
-        e1 = exp_from_base_skill(pl, e1, s1);
-        e2 = calc_skill_exp(hitter, victim, 0.30f, pl->skill_ptr[s2]->level, &exp);
-        e2 = exp_from_base_skill(pl, e2, s2);
-        e3 = calc_skill_exp(hitter, victim, 0.30f, pl->skill_ptr[s3]->level, &exp);
-        e3 = exp_from_base_skill(pl, e3, s3);
-        (void)exp_adjust(pl, s1, e1, EXP_FLAG_CAP);
-        (void)exp_adjust(pl, s2, e2, EXP_FLAG_CAP);
-        (void)exp_adjust(pl, s3, e3, EXP_FLAG_CAP);
-
-#ifdef DEBUG_AGGRO
-        LOG(llevNoLog,".. 50%% to skill %s (%d), 30%% to %s (%d), 20%% to %s (%d)\n",
-            STRING_SAFE(pl->skill_ptr[s1]->name),e1,
-            STRING_SAFE(pl->skill_ptr[s2]->name),e2,
-            STRING_SAFE(pl->skill_ptr[s3]->name),e3);
-#endif
+        // check kill quests for single player, group play has own checks
+        if(pl->quests_type_kill && pl->quests_type_kill->inv)
+            check_kill_quest_event(hitter, victim);
     }
 
-    /* if *all* possible skill exp has been zero because mob was to low - drop a message */
-    if (!e1)
+    int given_exp = 0;
+    // savety check if total is 0, we don't need loop, also don't want division by zero errors
+    if (total_damage>0)
     {
-        ndi(NDI_UNIQUE | NDI_GREY, 0, hitter, "Your enemy was too low for exp.");
+        // now we can calculate the % for EACH skill
+        FOREACH_OBJECT_IN_OBJECT(index, aggro, next)
+        {
+            if(!pl->skill_ptr[index->last_heal]) // savety check, target got hit with a skill which doesn't exists
+            {
+                LOG(llevDebug,"aggro_exp_single(): damage with no existing skill!\n");
+                continue;
+            }
+
+            // calculate skill exp in relation to inflicted damage
+            factor = 1.00f / total_damage * index->stats.hp;
+            exp = calc_skill_exp(pl->ob, victim, factor, pl->skill_ptr[index->last_heal]->level);
+
+            given_exp += exp_adjust(pl, index->last_heal, (int)(exp), EXP_FLAG_CAP);
+        }
     }
 
-    return e1;
+    // this is for single player only
+    if (real_level > 0)
+    {
+        // work passive bonus, we calc from player+drain level here instead of skill level
+        exp = calc_royal_exp(pl->ob, victim, 0.10f, real_level); // 10% - if you adjust here, adjust also in aggro_exp_group to keep balance
+
+        if (exp>0)
+        {
+            ndi(NDI_UNIQUE | NDI_YELLOW, 0, pl->ob, "You gain %d royal experience!", exp);
+            given_exp+=exp;
+        }
+    }
+
+    // if *all* possible skill exp has been zero because mob was to low - drop a message
+    if (given_exp==0)
+    {
+        ndi(NDI_UNIQUE | NDI_GREY, 0, pl->ob, "Your enemy was too low for exp.");
+    }
+
+    // there is no need to return exp, only 0 for no loot or !0 for loot is important
+    // and this is only for single player important, group is ignoring our return value
+    // and when we come here, we are sure the player has the aggro (>50% damage inflicted))
+    // so why not let players slay low mobs for fun, if they want, with 0 exp, but loot?
+    return 1; // lets return 1 here
 }
-
 
 /* we test a group member in "in range" aka near the kill spot.
  * If the group member is not near, it gets no exp.
@@ -515,123 +460,100 @@ static inline int in_group_exp_range(object_t *victim, object_t *hitter, object_
 
 
 /* calc exp for a group
- * CONTR() will access here always players
+ * CONTR() will access here always players, so no need for sanity checks
  */
+ // function uses 2 loops (pre compute all necessary data and then handle the exp/quest)
 static inline int aggro_exp_group(object_t *victim, object_t *aggro)
 {
     object_t *leader = CONTR(aggro->enemy)->group_leader;
-    object_t *high = leader, *tmp;
-    int exp=0, t;
-    object_t *force;
-    int tmp_drain_level = 0, high_drain_level = 0;
+    object_t *member, *drain;
+    int exp, real_level;
+    int total_group_count = 0; // count near group members
+    int total_group_level = 0; // count total group level
+    int total_damage = 0; // count full damage from our group on enemy
 
-    /* here comes the bad news for group playing:
-     * The maximal used exp is counted by the highest REAL level
-     * of all group member.
-     * As a reward for group playing, every member increase that
-     * exp by 10% except the leader. So, a full group of 6 will
-     * get 160% of the exp as when the highest player kills it
-     * with highest skill.
-     */
 #ifdef DEBUG_AGGRO
     LOG(llevNoLog,".. GROUP:: " );
 #endif
-    /* first thing: we get the highest member */
-    for(tmp=leader;tmp;tmp=CONTR(tmp)->group_next)
+    // TODO is it possible to count total damage on target, also from non group members and npc's?
+    // this would mean guards/players helping inflicting <50% damage would also lower the exp for agro player/groups
+    // atm we can use guards/other players to finish our mobs and get full exp.
+    for(member=leader;member;member=CONTR(member)->group_next)
     {
-        /* we need to take drain into account before we assume that is the level of the player.
-         * it's probably not the most efficient way of doing it as calculations involving drain
-         * should only be used with stats instead of drain affecting level system-wide.
-         * however, this is an emergency bugfix, so it's better just to fix the bug first... */
-        if ((force = present_arch_in_ob(archetype_global._drain, tmp)))
-            tmp_drain_level = force->level;
-
-        if(high->level + high_drain_level < tmp->level + tmp_drain_level)
+        player_t *pl = CONTR(member);
+        // only pre calculate players in range, if 2 players want group for chat, but play at different areas, we won't punish them
+        if(in_group_exp_range(victim, aggro->enemy == member?NULL:aggro->enemy, member))
         {
-            high = tmp;
-            high_drain_level = tmp_drain_level;
+            total_group_count++;
+
+            // total level -> we need add player level and drain level
+            total_group_level += member->level;
+            if (drain = present_arch_in_ob(archetype_global._drain, member))
+            {
+              total_group_level += drain->level;
+            }
+
+            object_t *index, *next;
+
+            // total damage
+            FOREACH_OBJECT_IN_OBJECT(index, pl->exp_calc_obj, next)
+            {
+                 total_damage+=index->stats.hp;
+            }
+
+            pl->group_mask &= ~GROUP_BIT_NOQUEST;
+        }
+        else // we mask distance players here for no quest reward
+        {
+            pl->group_mask |= GROUP_BIT_NOQUEST;
         }
     }
 
-
-    /* lets calc the base exp for this kill. We will punish low chars
-     * for killing low creatures with a high group member guarding/healing
-     * them.
-     */
-    calc_skill_exp(high, victim, 1.0f, high->level + high_drain_level, &exp);
-
-    t=exp;
-    /* adjust exp for nrof group members */
-    exp = (int)((float)exp*(0.9f+(0.1f*(float) CONTR(leader)->group_nrof)));
-#ifdef DEBUG_AGGRO
-    LOG(llevNoLog," high member: %s (level %d)\n--> exp: %d (%d) --> member exp: %d\n", STRING_OBJ_NAME(high), high->level + high_drain_level, exp, t ,exp/CONTR(leader)->group_nrof);
-#endif
-
-    /* exp is 0 - one member used a to high skill to kill */
-    if(!exp)
+    for(member=leader;member;member=CONTR(member)->group_next)
     {
-        party_message(0, NDI_UNIQUE | NDI_GREY, 0, leader, NULL, "%s has too high level for exp.",
-            QUERY_SHORT_NAME(high, NULL));
+        player_t *pl = CONTR(member);
 
-        /* No exp don't means no quests... So, we check it here - and we fake
-         * a in_group_exp_range() check, so we set NOEXP right for the quest trigger
-         * check when we drop the victim inventory */
-        for(tmp=leader;tmp;tmp=CONTR(tmp)->group_next)
-        {
-            player_t *pl = CONTR(tmp);
-
-            if(!in_group_exp_range(victim, aggro->enemy == tmp?NULL:aggro->enemy, tmp))
-                pl->group_mask |= GROUP_BIT_NOQUEST; /* outside map range */
-            else
-                pl->group_mask &= ~GROUP_BIT_NOQUEST;
-
-            /* check kill quests */
-            if(pl->quests_type_kill && pl->quests_type_kill->inv)
-                check_kill_quest_event(tmp, victim);
-        }
-
-        return 0;
-    }
-
-    exp /= CONTR(leader)->group_nrof;
-    if(exp<4)
-        exp =4; /* to have something senseful to part */
-    /* at last ... part the exp to the group members */
-    for(tmp=leader;tmp;tmp=CONTR(tmp)->group_next)
-    {
-        player_t *pl = CONTR(tmp);
-        /* skip exp when we are not in range to victim/hitter.
-         * mark group_mask as NO_EXP - thats important and used
-         * from the quest item function (= no quest item for leecher)
-         */
 #ifdef DEBUG_AGGRO
-        LOG(llevNoLog,"GROUP_MEMBER: %s (%p)\n", STRING_OBJ_NAME(tmp), pl);
+        LOG(llevNoLog,"GROUP_MEMBER: %s (%p)\n", STRING_OBJ_NAME(member), pl);
 #endif
-        if(!in_group_exp_range(victim, aggro->enemy == tmp?NULL:aggro->enemy, tmp))
+        // skip exp when we are not in range to victim/hitter.
+        if(!in_group_exp_range(victim, aggro->enemy == member?NULL:aggro->enemy, member))
         {
-            pl->group_mask |= GROUP_BIT_NOQUEST; /* mark tmp as loser and skip exp */
             continue;
         }
 
-        pl->group_mask &= ~GROUP_BIT_NOQUEST;
+        if(pl->quests_type_kill && pl->quests_type_kill->inv)
+            check_kill_quest_event(member, victim);
 
-       if(pl->quests_type_kill && pl->quests_type_kill->inv)
-            check_kill_quest_event(tmp, victim);
+        // we need calculate real_level again for this loop
+        real_level = member->level;
+        if (drain = present_arch_in_ob(archetype_global._drain, member)) real_level+= drain->level;
 
-        // If the pl has not contributed damage to the slaughter of this mob, only give them 75% exp.
+        // player contributed damage?
         if(pl->exp_calc_tag == exp_calc_tag)
-            aggro_exp_single(victim, pl->exp_calc_obj, exp);
-        else
-            give_default_guild_exp(pl, (int)((float)exp * 0.75f));
+        {
+            // logic 1: what you hit, is what you get, give player exp same way, like he played single, but in relation to his contributed damage
+            aggro_exp_single(victim, pl->exp_calc_obj, total_damage);
+        }
 
+        // logic 2 : now we give all players passiv exp. (royal experience)
+        // exp is 10% for each player, but this is also split up in relation to level and group level
+        float factor = 0.10f * total_group_count / total_group_level * real_level;  // 10% - if you adjust here, adjust also in aggro_exp_single to keep balance
+
+        // passiv bonus, we calc from player real_level(level+drain)
+        exp = calc_royal_exp(member, victim, factor, real_level);
+
+        if (exp>0)
+        {
+            ndi(NDI_UNIQUE | NDI_YELLOW, 0, member, "You gain %d royal experience!", exp);
+        }
     }
 
-    return 1;
 #ifdef DEBUG_AGGRO
     LOG(llevNoLog,"\n" );
 #endif
+    return 1;
 }
-
 
 /*
  *  Analyze all aggro info in this object and give player exp basing on this info.

@@ -575,7 +575,7 @@ typedef struct view_msp_t        view_msp_t;
  *
  * At the foot of the function but before the final return, or wherever you
  * want to finish timing exeecution, call TPR_STOP(S).
- * 
+ *
  * Between these two, 0-n times, you may call TPR_BREAK(S).
  *
  * STOP and BREAK both log a message which gives some basic info and the time
@@ -622,7 +622,7 @@ typedef struct view_msp_t        view_msp_t;
 
 /* Various exit codes. While there does not seem to be a real standard for
  * these things, I have adopted the accepted bash usage. The essnce of this is
- * 0 means all OK, 1 is a general error (I've assigned it to shutdown), 2 is 
+ * 0 means all OK, 1 is a general error (I've assigned it to shutdown), 2 is
  * reserved and not really applicable here, 3-125 are free (I've assigned the
  * ones we use), 126-128 are reserved and not really applicable here, 128+n are
  * for POSIX signal n (signals do have standard values).
@@ -661,7 +661,7 @@ typedef struct view_msp_t        view_msp_t;
  * a level, so ideally an integer 1-110). */
 #define LEVEL_DAMAGE(_N_) \
     (((_N_) > 0) ? ((((float)(_N_)) * 0.25f) + 1.0f) : 1.25f)
-    
+
 /* QUALITY_FACTOR adjust factor in relation to quality */
 /* used for damage calculation for melee and ranged items */
 /* and for describing items */
@@ -795,7 +795,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * starting with the leader (if the player is solo it will detect this and
  * just do a single iteration).
  *
- * All macros take 3 arguments. The 1st, OC, and 3rd, ON, are object_t *. 
+ * All macros take 3 arguments. The 1st, OC, and 3rd, ON, are object_t *.
  * These values will be overwritten each loop, with OC pointing to the
  * child object under consideration or NULL and ON pointing to the next one
  * or NULL. Note that it is fine to remove_ob() the child object each iteration
@@ -946,7 +946,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * FOREACH_OBJECT_IN_OBJECT(this, parent, next)
  * {
  *     ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, parent, next);
- *     
+ *
  *     if (QUERY_FLAG(this, FLAG_SYS_OBJECT)) // optional,
  *     {                                      // see above
  *         continue;                          //
@@ -1204,13 +1204,13 @@ extern char     *describe_item(const object_t *const op);
 #define GROUP_BIT_DENY    (1 << 0) // deny /invites
 #define GROUP_BIT_NOQUEST (1 << 1) // no quest exp/drops
 
-#define GROUP_UPDATE_HP       (1 << 0) // 
-#define GROUP_UPDATE_MAXHP    (1 << 1) // 
-#define GROUP_UPDATE_SP       (1 << 2) // 
-#define GROUP_UPDATE_MAXSP    (1 << 3) // 
-#define GROUP_UPDATE_GRACE    (1 << 4) // 
-#define GROUP_UPDATE_MAXGRACE (1 << 5) // 
-#define GROUP_UPDATE_LEVEL    (1 << 6) // 
+#define GROUP_UPDATE_HP       (1 << 0) //
+#define GROUP_UPDATE_MAXHP    (1 << 1) //
+#define GROUP_UPDATE_SP       (1 << 2) //
+#define GROUP_UPDATE_MAXSP    (1 << 3) //
+#define GROUP_UPDATE_GRACE    (1 << 4) //
+#define GROUP_UPDATE_MAXGRACE (1 << 5) //
+#define GROUP_UPDATE_LEVEL    (1 << 6) //
 
 extern int  command_party_invite ( object_t *pl, char *params);
 extern int  command_party_join ( object_t *pl, char *params);
@@ -1236,49 +1236,49 @@ extern void party_client_group_update(object_t *member, int flag);
 struct settings_t
 {
     int                             max_cons_from_one_ip; /* Maximum number of concurrent connections from a single IP address, default = 2 */
-    int                             player_races;       /* number of player race arches in client_settings */
-    int                             mutelevel;          /* default 0 - if 1 player < level 2 can't shout */
-    int                             login_allow;        /* if set to 0, login_ip is checked */
-    char                           *login_ip;           /* ip for login_allow */
-    char                           *tlogfilename;       /* tlogfile to use */
-    char                           *clogfilename;       /* clogfile to use */
-    uint16                          csport;             /* port for new client/server */
-    log_t                        debug;              /* Default debugging level */
-    uint8                           dumpvalues;         /* Set to dump various values/tables */
-    char                           *dumparg;            /* additional argument for some dump functions */
-    uint8                           daemonmode;         /* If true, detach and become daemon */
-    int                             argc;               /* parameters that were passed to the program */
-    char                           **argv;              /* Only used by xio.c, so will go away at some time */
-    char                           *datadir;            /* read only data files */
-    char                           *localdir;           /* read/write data files */
-    char                           *accountdir;         /* Where the player files are */
-    char                           *playerdir;          /* Where the player files are */
-    char                           *instancedir;        /* Where the instance map files are */
-    char                           *mapdir;             /* Where the map files are */
-    char                           *archetypes;         /* name of the archetypes file - libdir is prepended */
-    char                           *treasures;          /* location of the treasures file. */
-    char                           *uniquedir;          /* directory for the unique items */
-    char                           *tmpdir;             /* Directory to use for temporary files */
-    char                           *statsdir;           /* Directory for active logs of statistical events */
-    char                           *statsarchivedir;    /* Directory for logs, ready for further processing */
-    sint8                           stat_loss;          /* If not 0, players lose random stats when they die. */
+    int                             player_races;         /* number of player race arches in client_settings */
+    int                             mutelevel;            /* default 0 - if 1 player < level 2 can't shout */
+    int                             login_allow;          /* if set to 0, login_ip is checked */
+    char                           *login_ip;             /* ip for login_allow */
+    char                           *tlogfilename;         /* tlogfile to use */
+    char                           *clogfilename;         /* clogfile to use */
+    uint16                          csport;               /* port for new client/server */
+    log_t                           debug;                /* Default debugging level */
+    uint8                           dumpvalues;           /* Set to dump various values/tables */
+    char                           *dumparg;              /* additional argument for some dump functions */
+    uint8                           daemonmode;           /* If true, detach and become daemon */
+    int                             argc;                 /* parameters that were passed to the program */
+    char                           **argv;                /* Only used by xio.c, so will go away at some time */
+    char                           *datadir;              /* read only data files */
+    char                           *localdir;             /* read/write data files */
+    char                           *accountdir;           /* Where the player files are */
+    char                           *playerdir;            /* Where the player files are */
+    char                           *instancedir;          /* Where the instance map files are */
+    char                           *mapdir;               /* Where the map files are */
+    char                           *archetypes;           /* name of the archetypes file - libdir is prepended */
+    char                           *treasures;            /* location of the treasures file. */
+    char                           *uniquedir;            /* directory for the unique items */
+    char                           *tmpdir;               /* Directory to use for temporary files */
+    char                           *statsdir;             /* Directory for active logs of statistical events */
+    char                           *statsarchivedir;      /* Directory for logs, ready for further processing */
+    sint8                           stat_loss;            /* If not 0, players lose random stats when they die. */
 
     /* The meta_ is information for the metaserver.  These are set in
      * the lib/settings file.
      */
-    int                             meta_on : 1;        /* True if we should send updates */
-    char                            meta_server[MEDIUM_BUF]; /* Hostname/ip addr of the metaserver */
-    char                            meta_name[MEDIUM_BUF];   /* Servername listed in the meta server list */
-    char                            meta_host[MEDIUM_BUF]; /* Hostname of this host */
-    uint16                          meta_port;          /* Port number to use for updates */
+    int                             meta_on : 1;              /* True if we should send updates */
+    char                            meta_server[MEDIUM_BUF];  /* Hostname/ip addr of the metaserver */
+    char                            meta_name[MEDIUM_BUF];    /* Servername listed in the meta server list */
+    char                            meta_host[MEDIUM_BUF];    /* Hostname of this host */
+    uint16                          meta_port;                /* Port number to use for updates */
     char                            meta_comment[MEDIUM_BUF]; /* Comment we send to the metaserver */
-    uint32                          worldmapstartx;     /* starting x tile for the worldmap */
-    uint32                          worldmapstarty;     /* starting y tile for the worldmap */
-    uint32                          worldmaptilesx;     /* number of tiles wide the worldmap is */
-    uint32                          worldmaptilesy;     /* number of tiles high the worldmap is */
-    uint32                          worldmaptilesizex;  /* number of squares wide in a wm tile */
-    uint32                          worldmaptilesizey;  /* number of squares high in a wm tile */
-    uint16                          dynamiclevel;       /* how dynamic is the world? */
+    uint32                          worldmapstartx;           /* starting x tile for the worldmap */
+    uint32                          worldmapstarty;           /* starting y tile for the worldmap */
+    uint32                          worldmaptilesx;           /* number of tiles wide the worldmap is */
+    uint32                          worldmaptilesy;           /* number of tiles high the worldmap is */
+    uint32                          worldmaptilesizex;        /* number of squares wide in a wm tile */
+    uint32                          worldmaptilesizey;        /* number of squares high in a wm tile */
+    uint16                          dynamiclevel;             /* how dynamic is the world? */
 };
 
 extern settings_t settings;
@@ -1312,10 +1312,10 @@ struct ban_t
 {
     shstr_t  *name;       /* if != NULL, we have banned an name */
     shstr_t  *account;
-    int     ticks_init; /* how long is the ban */
-    int     ticks_left; /* how long left */
-    uint32  ticks;     /* (starting) pticks + ticks_left */
-    char   *ip;        /* if name is == NULL, we have a ip */
+    int       ticks_init; /* how long is the ban */
+    int       ticks_left; /* how long left */
+    uint32    ticks;      /* (starting) pticks + ticks_left */
+    char     *ip;         /* if name is == NULL, we have a ip */
 };
 
 extern spell                    spells[NROFREALSPELLS];
@@ -1325,16 +1325,16 @@ extern spell                    spells[NROFREALSPELLS];
  * defined as #define EXTERN extern.
  */
 
-EXTERN objectlink_t               *ban_list_player;   /* see ban.c */
-EXTERN objectlink_t               *ban_list_ip;       /* see ban.c */
-EXTERN objectlink_t               *ban_list_account;  /* see ban.c */
+EXTERN objectlink_t              *ban_list_player;   /* see ban.c */
+EXTERN objectlink_t              *ban_list_ip;       /* see ban.c */
+EXTERN objectlink_t              *ban_list_account;  /* see ban.c */
 
-EXTERN object_t                  *active_objects; /* List of active objects that need to be processed */
+EXTERN object_t                  *active_objects;          /* List of active objects that need to be processed */
 EXTERN object_t                  *inserted_active_objects; /* List of active objects that will be inserted into active_objects */
-EXTERN object_t                  *next_active_object; /* Loop index for process_events(), might be modified during the loop */
-EXTERN struct mempool_chunk    *removed_objects; /* List of objects that have been removed
-                                                  * during the last server timestep
-                                                  */
+EXTERN object_t                  *next_active_object;      /* Loop index for process_events(), might be modified during the loop */
+EXTERN struct mempool_chunk      *removed_objects;         /* List of objects that have been removed
+                                                            * during the last server timestep
+                                                            */
 
 /** Intialization functions for the different object types */
 EXTERN void (*object_initializers[256])(object_t *);
@@ -1342,11 +1342,11 @@ EXTERN void (*object_initializers[256])(object_t *);
 EXTERN _srv_client_files        SrvClientFiles[SRV_CLIENT_FILES];
 EXTERN Socket_Info              socket_info;
 
-EXTERN long                     global_instance_id; /* every instance has a base ID at server runtime */
+EXTERN long                     global_instance_id;  /* every instance has a base ID at server runtime */
 EXTERN int                      global_instance_num; /* every instance has an unique tag/number */
-EXTERN uint32                   global_map_tag; /* our global map_tag value for the server (map.c)*/
+EXTERN uint32                   global_map_tag;      /* our global map_tag value for the server (map.c)*/
 EXTERN New_Face                *new_faces;
-EXTERN archetype_t               *coins_arch[NUM_COINS+1];
+EXTERN archetype_t             *coins_arch[NUM_COINS+1];
 EXTERN char                     global_version_msg[32];
 
 /* arch.c - sysinfo for lowlevel */
@@ -1358,9 +1358,9 @@ EXTERN int                      arch_search;    /* How many searches */
 */
 EXTERN player_t                  *first_player;
 EXTERN player_t                  *last_player;
-EXTERN int                      player_active;
-EXTERN int                      player_active_meta;
-EXTERN map_t               *first_map;
+EXTERN int                        player_active;
+EXTERN int                        player_active_meta;
+EXTERN map_t                     *first_map;
 EXTERN treasurelist_t            *first_treasurelist;
 EXTERN artifactlist_t            *first_artifactlist;
 EXTERN godlink_t                 *first_god;
@@ -1369,8 +1369,8 @@ EXTERN racelink_t                *first_race;
 /*
  * Variables set by different flags (see init.c):
  */
-EXTERN long                     init_done;          /* Ignores signals until init_done is true */
-EXTERN long                     nroferrors;     /* If it exceeds MAX_ERRORS, call fatal() */
+EXTERN long                     init_done;              /* Ignores signals until init_done is true */
+EXTERN long                     nroferrors;             /* If it exceeds MAX_ERRORS, call fatal() */
 
 EXTERN uint32                   pticks;                 /* this is the global round counter. Every main loop pticks=pticks+1 */
 EXTERN uint32                   pticks_ums;             /* how many micro seconds has one pticks */
@@ -1386,7 +1386,7 @@ EXTERN long                     nroftreasures;      /* Only used in malloc_info(
 EXTERN long                     nrofartifacts;      /* Only used in malloc_info() */
 EXTERN long                     nrofallowedstr;     /* Only used in malloc_info() */
 
-EXTERN object_t                   void_container; /* Container for objects without env or map */
+EXTERN object_t                 void_container;     /* Container for objects without env or map */
 
 EXTERN char                     global_string_buf4096[HUGE_BUF];
 EXTERN char                     errmsg[HUGE_BUF*6]; /* Must be at least as large as buf in get_ob_dif JRG 13-May-2009 */
@@ -1396,7 +1396,6 @@ EXTERN int                      global_race_counter; /* global race counter */
 
 
 EXTERN struct timeval           last_time;        /* Used for main loop timing */
-EXTERN float                    global_exp_bonus; // Percentage multiplier for bonus EXP for all players
 
 /* constant shared string pointers */
 EXTERN struct shstr_constants
@@ -1473,7 +1472,7 @@ EXTERN New_Face                *blank_face, *next_item_face, *prev_item_face, *n
 EXTERN NewSocket               *init_sockets;
 
 /* hashtable of beacons */
-EXTERN hashtable_t               *beacon_table;
+EXTERN hashtable_t             *beacon_table;
 
 /* include some global project headers */
 #include "plugin.h"
