@@ -360,35 +360,39 @@ function topicSmithReforge (quality)
     if quality ~= nil then
         quality = tonumber(quality)
         if item then
-            if reforgeable(item) then
-                if quality <= item.item_quality or quality > REFORGE_MAX then
-                     ib:SetMsg("I can't reforge your " .. item:GetName(player) .. " to quality " .. quality .. "!")
-                else
-                    total_costs=0
-                    for qualityX=item.item_quality+1,quality,1
-                    do
-                        total_costs = total_costs + reforgeCost(item, qualityX)
-                    end
-
-                    if player:PayAmount(total_costs) == 1 then
-                        ib:SetMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
-                        item.item_quality = quality
-
-                        -- we don't need 2 player:Fix here (MaterialAdjustReal has intern player:fix)
-                        if item:MaterialAdjustReal(0) < 0 then -- if necessary item is adjusted to higher material
-                            if item.f_applied then
-                                player:Fix()
-                            end
+            if item.f_identified == true then
+                if reforgeable(item) then
+                    if quality <= item.item_quality or quality > REFORGE_MAX then
+                        ib:SetMsg("I can't reforge your " .. item:GetName(player) .. " to quality " .. quality .. "!")
+                    else
+                        total_costs=0
+                        for qualityX=item.item_quality+1,quality,1
+                        do
+                            total_costs = total_costs + reforgeCost(item, qualityX)
                         end
 
-                        ib:AddMsg("\n\nHere you are! It's now at ~" .. item.item_quality .. "%~ quality.")
-                        ib:AddMsg("\n\n|** " .. npc:GetName() .. " gives you ~" .. item:GetName(player) .. "~ back. **|")
-                    else
-                        ib:SetMsg("You don't have enough money!")
+                        if player:PayAmount(total_costs) == 1 then
+                            ib:SetMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
+                            item.item_quality = quality
+
+                            -- we don't need 2 player:Fix here (MaterialAdjustReal has intern player:fix)
+                            if item:MaterialAdjustReal(0) < 0 then -- if necessary item is adjusted to higher material
+                                if item.f_applied then
+                                    player:Fix()
+                                end
+                            end
+
+                            ib:AddMsg("\n\nHere you are! It's now at ~" .. item.item_quality .. "%~ quality.")
+                            ib:AddMsg("\n\n|** " .. npc:GetName() .. " gives you ~" .. item:GetName(player) .. "~ back. **|")
+                        else
+                            ib:SetMsg("You don't have enough money!")
+                        end
                     end
+                else
+                    ib:AddMsg("\n\nI can't reforge that item, this is not a job work a blacksmith.")
                 end
             else
-                ib:AddMsg("\n\nI can't reforge that item, this is not a job work a blacksmith.")
+                ib:AddMsg("\n\nI can't reforge unidentified items.")
             end
         else
             ib:SetMsg("Which item did you want me to reforge? You haven't given me an item!")
@@ -397,32 +401,36 @@ function topicSmithReforge (quality)
         ib:SetMsg("I can reforge your equipment, retaining the magical properties while improving material quality.")
 
         if item then
-            if reforgeable(item) then
-                if item.item_quality < REFORGE_MAX then
-                    ib:AddMsg("\n\nI can reforge ~" .. item:GetName(player) .. "~ to raise its quality to a specific quality up to " .. REFORGE_MAX ..".")
-                    ib:AddMsg(" You have " .. player:ShowCost(player:GetMoney(), game.COSTSTRING_SHORT) .. ".")
-                    total_costs=0
-                    for qualityX=item.item_quality+1,REFORGE_MAX,1
-                    do
-                        total_costs = total_costs + reforgeCost(item, qualityX)
-                        ib:AddLink("Reforge to quality " .. qualityX .. " for ".. player:ShowCost(total_costs, game.COSTSTRING_SHORT), "reforge " .. qualityX)
+            if item.f_identified == true then
+                if reforgeable(item) then
+                    if item.item_quality < REFORGE_MAX then
+                        ib:AddMsg("\n\nI can reforge ~" .. item:GetName(player) .. "~ to raise its quality to a specific quality up to " .. REFORGE_MAX ..".")
+                        ib:AddMsg(" You have " .. player:ShowCost(player:GetMoney(), game.COSTSTRING_SHORT) .. ".")
+                        total_costs=0
+                        for qualityX=item.item_quality+1,REFORGE_MAX,1
+                        do
+                            total_costs = total_costs + reforgeCost(item, qualityX)
+                            ib:AddLink("Reforge to quality " .. qualityX .. " for ".. player:ShowCost(total_costs, game.COSTSTRING_SHORT), "reforge " .. qualityX)
+                        end
+                    else
+                        local m_real=item:MaterialAdjustReal(1) -- 1 means we only want check if there is need for material adjust
+                        if m_real>0 then
+                            ib:AddMsg("\n\n|** " .. npc:GetName() .. " examines ~" .. item:GetName(player) .. "~ . **|")
+                            ib:AddMsg("\n\nThis looks interesting!\n\n")
+                            ib:AddMsg("The material is strange in relation to the quality of ~" .. item.item_quality .. "~!\n\n")
+                            ib:AddMsg("Must be an item from another time and world.\n\n")
+                            ib:AddMsg("If you want I can change this to an item of this world. \n\n")
+                            ib:AddMsg("But this would cost you 1 gold. \n\n")
+                            ib:AddLink("Yes, fix the material of my item please. ", "materialfix")
+                        else
+                            ib:AddMsg("\n\nI can't reforge that item any more!\n\nThis is best quality I can reforge.")
+                        end
                     end
                 else
-                    local m_real=item:MaterialAdjustReal(1) -- 1 means we only want check if there is need for material adjust
-                    if m_real>0 then
-                        ib:AddMsg("\n\n|** " .. npc:GetName() .. " examines ~" .. item:GetName(player) .. "~ . **|")
-                        ib:AddMsg("\n\nThis looks interesting!\n\n")
-                        ib:AddMsg("The material is strange in relation to the quality of ~" .. item.item_quality .. "~!\n\n")
-                        ib:AddMsg("Must be an item from another time and world.\n\n")
-                        ib:AddMsg("If you want I can change this to an item of this world. \n\n")
-                        ib:AddMsg("But this would cost you 1 gold. \n\n")
-                        ib:AddLink("Yes, fix the material of my item please. ", "materialfix")
-                    else
-                        ib:AddMsg("\n\nI can't reforge that item any more!\n\nThis is best quality I can reforge.")
-                    end
+                    ib:AddMsg("\n\nI can't reforge that item, this is not a job work a blacksmith.")
                 end
             else
-                ib:AddMsg("\n\nI can't reforge that item, this is not a job work a blacksmith.")
+                ib:AddMsg("\n\nI can't reforge unidentified items.")
             end
         else
             ib:AddMsg("\n\nWhich item would you like me to reforge? ~M~ark the item in your inventory.")
@@ -435,23 +443,27 @@ function topicSmithMaterialFix()
     ib:SetTitle("Fix Material")
 
     if item then
-        if reforgeable(item) then
-            local m_real=item:MaterialAdjustReal(1)
-            if m_real>=0 then
-                if player:PayAmount(10000) == 1 then
-                    ib:AddMsg("Let me see.")
-                    ib:AddMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
-                    item:MaterialAdjustReal(0)
-                    ib:AddMsg("\n\nHere you are!")
-                    ib:AddMsg("\n\n|** " .. npc:GetName() .. " gives you ~" .. item:GetName(player) .. "~ back. **|")
+        if item.f_identified == true then
+            if reforgeable(item) then
+                local m_real=item:MaterialAdjustReal(1)
+                if m_real>=0 then
+                    if player:PayAmount(10000) == 1 then
+                        ib:AddMsg("Let me see.")
+                        ib:AddMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
+                        item:MaterialAdjustReal(0)
+                        ib:AddMsg("\n\nHere you are!")
+                        ib:AddMsg("\n\n|** " .. npc:GetName() .. " gives you ~" .. item:GetName(player) .. "~ back. **|")
+                    else
+                        ib:SetMsg("You don't have enough money!")
+                    end
                 else
-                    ib:SetMsg("You don't have enough money!")
+                    ib:AddMsg("\n\nHm, there is nothing I can do here.\n\nMaterial of this item looks fine.")
                 end
             else
-                ib:AddMsg("\n\nHm, there is nothing I can do here.\n\nMaterial of this item looks fine.")
+                ib:AddMsg("I can't fix that item, this is not a job work a blacksmith.")
             end
         else
-            ib:AddMsg("I can't fix that item, this is not a job work a blacksmith.")
+            ib:AddMsg("\n\nI can't fix unidentified items.")
         end
     else
         ib:AddMsg("\n\nWhich item would you like me to fix the material? ~M~ark the item in your inventory.")
