@@ -1088,18 +1088,25 @@ void material_repair_item(object_t *item, uint8 amount)
 /*        -1 when not changed or when change wouldn't make sense      */
 int material_adjust_real(object_t *item, int checkonly)
 {
+    int m_start, m_best, m_max, m_index, quality;
+    
+    if (item->material_real<=0)
+    {
+      return -1;
+    }
+  
     // first material (first entry in material table) in relation to our item
-    int m_start = (int)(item->material_real / NROFMATERIALS_REAL) * NROFMATERIALS_REAL + 1;
+    m_start = (int)(item->material_real / NROFMATERIALS_REAL) * NROFMATERIALS_REAL + 1;
 
     // we only adjust names for our normal material types, everything else we keep untouched
     if (m_start == M_START_IRON || m_start == M_START_WOOD || m_start == M_START_LEATHER || m_start == M_START_CLOTH || m_start == M_START_STONE)
     {
-        int m_best= m_start;
-        int m_max = m_start + NROFMATERIALS_REAL;
+        m_best= m_start;
+        m_max = m_start + NROFMATERIALS_REAL;
 
-        for (int m_index = m_start+1; m_index < m_max; m_index++) // we can skip first index
+        for (m_index = m_start+1; m_index < m_max; m_index++) // we can skip first index
         {
-            int quality=material_real[m_index].quality;
+            quality=material_real[m_index].quality;
 
             if (quality==0) break; // normally 0 quality items should be only at the end of table, so we can break loop
             if (quality>item->item_quality) continue; // quality of material from table is better then our item quality
