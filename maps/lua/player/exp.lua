@@ -54,15 +54,15 @@ local message
 if skill.last_eat == game.INDIRECT then
     message = "~"..tostring(math.abs(sexp)).."~ " 
     if bexp > 0 then
-        message = message.."(+~"..tostring(bexp).."~) " 
+        message = message.."(~"..tostring(bexp).."~ bonus) " 
     end
     message = message.."experience " 
 else
     message = "~"..tostring(math.abs(slev)).."~ level"
     if math.abs(slev) > 1 then
-        message = message.."s " 
+        message = message.."s "
     else
-        message = message.." " 
+        message = message.." "
     end
 end
 if slev ~= 0 then
