@@ -319,11 +319,18 @@ int do_skill(object_t *op, int dir, char *string)
      * Note that add_exp() will figure out player/monster experience
      * gain problems.
      */
-
-    if (success && skills[skill]->clone.magic < NROFSKILLGROUPS_ACTIVE)
+    // hm?
+    // using ranged, priest or mage skill we return without coming here
+    // success on rage is 1 or 0
+    // success on find traps is 0
+    // success on remove traps is 0
+    // using melee we void the return, so success is also 0
+    // and then we send success as exp to exp_adjust?
+    // so atm it makes no sense to call exp_adjust from here
+    /*if (success && skills[skill]->clone.magic < NROFSKILLGROUPS_ACTIVE)
     {
         exp_adjust(CONTR(op), op->chosen_skill->stats.sp, success, EXP_FLAG_CAP);
-    }
+    }*/
 
     return success;
 }
