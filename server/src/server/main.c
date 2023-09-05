@@ -251,7 +251,7 @@ void process_players2(map_t *map)
             /* now use the new target system to hit our target... Don't hit non
             * friendly objects, ourself or when we are not in combat mode.
             */
-            if(pl->combat_mode && 
+            if(pl->combat_mode &&
                pl->target_mode == LOS_TARGET_ENEMY)
             {
                 object_t *target = pl->target_ob;
@@ -347,10 +347,17 @@ static void process_map_events(map_t *map)
         }
 
         /* only players and monsters should have weapon_speed set and be active */
-        if (op->weapon_speed && !QUERY_FLAG(op, FLAG_PARALYZED))
+        // if we make the PARALYZED check here, weapon swing timer is totally stopped when paralysed, this feels bad,
+        // when players come out of paralzye, but still have their 2handed/polearm cooldowns
+        if (op->weapon_speed) // && !QUERY_FLAG(op, FLAG_PARALYZED))
         {
+            // instead we continue the timer
             if (op->weapon_speed_left > 0)
                 op->weapon_speed_left -= WEAPON_SWING_TIME;
+
+            // and then we delay the swing, when we are paralyzed
+            if (QUERY_FLAG(op, FLAG_PARALYZED) && op->weapon_speed_left<=0)
+                op->weapon_speed_left = WEAPON_SWING_TIME; // so next unparalyzed tick we can hit
 
             /* PLAYER swings - monster swing will be done implicit in process_object() */
         }
@@ -753,7 +760,7 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
                 (status == SERVER_EXIT_RESTART) ? "RESTART" : "SHUTDOWN",
                 (name[0]) ? name : "no-one",
                 (buf[0]) ? buf : "no reason specified!");
-            
+
             for (tmp = first_player; tmp; tmp = tmp->next)
             {
                 tmp->socket.status = Ns_Dead;
