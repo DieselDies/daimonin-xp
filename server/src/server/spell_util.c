@@ -36,6 +36,17 @@ extern int  errno;
 #   include <errno.h>
 #endif
 
+// defined by spell_struct in spells.h - for more details look there
+// name, type, level
+// sp (spellpoint costs), time (ticks to cast), scrolls(loot), charges(loot), range, value_mul
+// base damage, base duration, +damage per level, +duration per level
+// spl, spl_level, spl_max, fumble factor, sound
+// spell_use
+// flags
+// path, archname, is active
+
+// range is no more used, range is adjusted dynamically in relation to spell caster level
+
 spell spells[NROFREALSPELLS]          =
 {
     {"firestorm",                   SPELL_TYPE_WIZARD, 2,
@@ -597,10 +608,10 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
             }
 
             if (guild &&
-                ((guild->level) ? guild->level < s->level : s->level > 0))
+                guild->level !=0 &&
+                s->level > guild->level)
             {
-                ndi(NDI_UNIQUE, 0, op, "That spell is too difficult for you to cast. %d %d",
-                    (guild->level) ? guild->level : 255, s->level);
+                ndi(NDI_UNIQUE, 0, op, "That spell is not permitted by your guild.");
                 return 0;
             }
 
@@ -680,8 +691,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         else
         {
             /* if valid target is not in range for selected spell, skip here casting */
-            if (!RV_GET_OBJ_TO_OBJ(op, target, &rv, RV_FLAG_DIAGONAL_D) ||
-                rv.distance > (unsigned int)spells[type].range)
+            // we use spell level now to adjust range, but max 8 range, we don't use spells[type].range) anymore
+            if (!RV_GET_OBJ_TO_OBJ(op, target, &rv, RV_FLAG_DIAGONAL_D)  ||
+                 rv.distance > (unsigned int) (MIN(SK_level(caster)/15 + 1,8))) // spells[type].range)
             {
                 if (pl)
                 {
@@ -691,9 +703,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
                 else
                     LOG(llevInfo,"cast_spell: %s out of range for %s from %s", STRING_OBJ_NAME(target), spells[type].name, STRING_OBJ_NAME(op));
                 */
-
                 return 0;
             }
+
 
             if (Disallowed(MSP_KNOWN(target), op, type))
             {
@@ -968,7 +980,7 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 
     tmp_dam = (float)SP_lvl_dam_adjust(tmp->level, type, spells[type].bdam);
     SP_stat_adjust(caster, type, &tmp_dam);
-   
+
     /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
     tmp->stats.dam = (int)(tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
     tmp->stats.hp = spells[type].bdur;
@@ -1895,7 +1907,7 @@ int look_up_spell_by_name(object_t *op, const char *spname)
     {
         numknown = ((gmaster_mode & GMASTER_MODE_SA)) ? NROFREALSPELLS : CONTR(op)->nrofknownspells;
     }
-    
+
     plen = strlen(spname);
 
     for (i = 0; i < numknown; i++)

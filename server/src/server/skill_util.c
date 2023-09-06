@@ -392,13 +392,12 @@ int check_skill_to_apply(object_t *who, object_t *item)
     {
         case WEAPON:
           if (pl->guild_force &&
-              pl->guild_force->value &&
+              pl->guild_force->value!=0 &&
               item->item_level > pl->guild_force->value)
           {
               ndi(NDI_UNIQUE, 0, who, "That weapon is not permitted by your guild.");
 
               return 0;
-
           }
 
           tmp = item->subtype;

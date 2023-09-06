@@ -8,15 +8,15 @@ known_magical 1
 known_cursed 1
 subtype 1
 sys_object 1
-last_eat 3
-last_sp 0
-last_heal 5
-last_grace 25
-container 24
-value 20
-level 1
-magic 15
-state 10
+last_eat -1  #1.Skillnumber for bonus
+last_sp -1   #2.Skillnumber for bonus
+last_heal -1 #3.Skillnumber for bonus
+last_grace 0 #1.Skill bonus exp
+magic 0      #2.Skill bonus exp
+state 0      #3.Skill bonus exp
+container 24 # What is container, was this planned for priest spells?
+value 0 # Max allowed weapon level, 0 all weapons allowed, -x no weapons allowed
+level 0 # Max allowed spell level(mage/priest), 0 all spells allowed, - x no spells allowed
 layer 0
 type 140
 face force.101

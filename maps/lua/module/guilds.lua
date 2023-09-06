@@ -37,6 +37,9 @@ local F_NO_POLEARM = 16
 -- joining.
 -- TODO: Obviously most of it. For example, excluded and ranks are undeveloped
 -- and all guilds are rejoinable ATM).
+
+-- weapon_max_level -- max allowed weapon level, 0 all weapons allowed, -x no weapons allowed
+-- spell_max_difficulty -- max allowed spell level(mage/priest), 0 all spells allowed, -x no spells allowed
 ---------------------------------------------------
 _guilds = {
     [1] = {
@@ -85,7 +88,8 @@ _guilds = {
         },
 
         flags = Byte(8, {0}), --Byte(8, {F_NO_MAGIC, F_NO_PRAYER}),
-        weapon_max_level = 110,
+        weapon_max_level = 0,
+        spell_max_difficulty = 0,
     },
     [2] = {
         name = "Wizard",
@@ -129,7 +133,8 @@ _guilds = {
             path_attuned = 4,
         },
         flags = Byte(8, {0}), --Byte(8, {F_NO_2H, F_NO_POLEARM, F_NO_PRAYER, F_NO_ARCHERY}),
-        spell_max_difficulty = 110,
+        weapon_max_level = 0,
+        spell_max_difficulty = 0,
     },
     [3] = {
         name = "Priest",
@@ -173,8 +178,8 @@ _guilds = {
             path_attuned = 3,
         },
         flags = Byte(8, {0}), --Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
-        weapon_max_level = 110,
-        spell_max_difficulty = 110, -- TODO: Add a prayer max difficulty.
+        weapon_max_level = 0,
+        spell_max_difficulty = 0, -- TODO: Add a prayer max difficulty.
     },
 }
 
@@ -393,8 +398,8 @@ local function _RemoveGuildStats(guild, player)
     if gtnr.stats.sp ~= nil then    guild_force.spellpoints           = 0 end
     if gtnr.stats.maxgrace ~= nil then    guild_force.max_grace     = 0 end
     if gtnr.stats.grace ~= nil then    guild_force.grace        = 0 end
-    guild_force.value        = 110
-    guild_force.level        = 110
+    guild_force.value        = 0
+    guild_force.level        = 0
     guild_force.weight_limit = 0
     if gtnr.stats.resists.impact ~= nil then    guild_force.resist_impact= 0 end
     if gtnr.stats.resists.cleave ~= nil then    guild_force.resist_cleave= 0 end
@@ -506,7 +511,7 @@ function module_guildsGetStatus(guild, player)
     -- local nr
     -- if type(guild) == "string" then
         -- nr = module_guildsGetNameOrNumber(guild)
-    -- end 
+    -- end
     local nr = _isvalid(guild)
     local status = _getstatus(nr, player)
 
@@ -639,7 +644,7 @@ function module_guildsJoin(guild, player)
     -- TODO: check if player is temp/perm banned from guild.
     ---------
     end
-    local CurGuild 
+    local CurGuild
     for i in ipairs(_guilds) do
         if _getstatus(i, player) == game.GUILD_IN then CurGuild = i break end
     end

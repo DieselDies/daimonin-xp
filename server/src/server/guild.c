@@ -164,13 +164,16 @@ void guild_leave(player_t *pl)
      * get if you'd really trained those skills -- see aggro.c. Guild members
      * get a better exchange rate (encourages guild membership).
      * -- Smacky 20100113 */
-    walk->last_eat = SKILLGROUP_PHYSIQUE; /* fix_player() should be called after this */
-    walk->last_sp = SKILLGROUP_AGILITY;
-    walk->last_heal = SKILLGROUP_WISDOM;
-    walk->last_grace = 25;
-    walk->magic = 15;
-    walk->state = 10;
-    walk->level = 1;
+
+    // this comes from guild force now, but to be save I neutralize this to no guild bonus and remove weapon/spell restrictions
+    walk->last_eat = -1; // SKILLGROUP_PHYSIQUE; /* fix_player() should be called after this */
+    walk->last_sp = -1; // SKILLGROUP_AGILITY;
+    walk->last_heal = -1; // SKILLGROUP_WISDOM;
+    walk->last_grace = 0; //25;
+    walk->magic = 0; // 15;
+    walk->state = 0; // 10;
+    walk->level = 0; // 0 all spells, -x no spells, x = allow up to this spell level
+    walk->value = 0; // 0 all weapons, -x no weapon, x = allow up to this weapon level
     SET_FLAG(walk, FLAG_RUN_AWAY);
     pl->socket.ext_title_flag = 1;
     FIX_PLAYER(pl->ob, "guild leave");

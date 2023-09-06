@@ -31,8 +31,8 @@
 #ifndef __SPELLS_H
 #define __SPELLS_H
 
-#define SPELL_USE_INTERN 0x00 /* special spells - don't list them as avaible spell */
-#define SPELL_USE_CAST   0x01 /* spell can be casted normal */
+#define SPELL_USE_INTERN 0x00  /* special spells - don't list them as avaible spell */
+#define SPELL_USE_CAST   0x01  /* spell can be casted normal */
 #define SPELL_USE_BALM   0x02
 #define SPELL_USE_DUST   0x04
 #define SPELL_USE_SCROLL 0x08
@@ -42,12 +42,12 @@
 #define SPELL_USE_POTION 0x80
 #define SPELL_USE_BOOK   0x100 /* well, normally we don't use spellbooks as random stuff
                                 * except some special "quest" spells for quest monster
-                               */
+                                */
 
-#define SPELL_TYPE_NATURAL 0 /* special case: this is use like a spell but natural ability - effect is non magical */
-#define SPELL_TYPE_WIZARD  1 /* base mage spell: using mana */
-#define SPELL_TYPE_PRIEST  2 /* base cleric spell: using grace */
-#define SPELL_TYPE_NROF    2 /* This should be highest number of SPELL_TYPES */
+#define SPELL_TYPE_NATURAL 0   /* special case: this is use like a spell but natural ability - effect is non magical */
+#define SPELL_TYPE_WIZARD  1   /* base mage spell: using mana */
+#define SPELL_TYPE_PRIEST  2   /* base cleric spell: using grace */
+#define SPELL_TYPE_NROF    2   /* This should be highest number of SPELL_TYPES */
 
 #define SPELL_DESC_TOWN         0x01    /* Spell is safe to cast in as TOWN marked maps */
 #define SPELL_DESC_DIRECTION    0x02    /* Spell is fired in a direction (bullets, bolts, ... ) */
@@ -61,8 +61,8 @@
 #define SPELL_DESC_PARALYZED    0x80    /* Spell can be casted even when paralyzed (TODO) */
 
 #define SPELL_DESC_WIS          0x100   /* special flag - if set, this is a "prayer" using WIS
-                                                * when not set it use INT as is a spell
-                                             */
+                                         * when not set it use INT as is a spell
+                                         */
 #define SPELL_ACTIVE 1
 #define SPELL_DEACTIVE 0
 
@@ -71,32 +71,32 @@
 
 typedef struct spell_struct
 {
-    char   *name;   /* name of this spell */
-    int     type;                /* Type of spell: wizard, priest, ... */
+    char   *name;            /* name of this spell */
+    int     type;            /* Type of spell: wizard, priest, ... */
     int     level;           /* Level required to cast this spell */
     int     sp;              /* Spellpoint-cost to cast it */
-    int        time;            /* How many ticks it takes to cast the spell */
+    int     time;            /* How many ticks it takes to cast the spell */
     int     scrolls;         /* thats from 1 to <scrolls> nrof we will generate for potions/scrolls... */
     int     charges;         /* If it can be used in wands, max # of charges */
-    int     range;         /* if target spell, this is max range to target */
-    float   value_mul;      /* used when we have a item of tihs spell kind.
-                             * a magic potion has vaule x. We do: (x * value_mul)*level
-                             */
-    int     bdam;        /*  base damage  */
-    int     bdur;        /*  base duration  */
-    int     ldam;        /*  damage adjustment for level  */
-    int     ldur;        /*  duration adjustment for level  */
-    int     spl;        /*  we add spl points to sp */
-    int     spl_level;    /*  every spl_level until */
-    int     spl_max;    /*  as long its lower as spl_max */
-    int     fumble_factor;     /* replaces level in spell fumble calcs*/
-    int     sound; /* number of sound id for this sound */
+    int     range;           /* if target spell, this is max range to target */
+    float   value_mul;       /* used when we have a item of this spell kind.
+                              * a magic potion has value x. We do: (x * value_mul)*level
+                              */
+    int     bdam;            /*  base damage  */
+    int     bdur;            /*  base duration  */
+    int     ldam;            /*  damage adjustment for level  */
+    int     ldur;            /*  duration adjustment for level  */
+    int     spl;             /*  we add spl points to sp */
+    int     spl_level;       /*  every spl_level until */
+    int     spl_max;         /*  as long its lower as spl_max */
+    int     fumble_factor;   /* replaces level in spell fumble calcs*/
+    int     sound;           /* number of sound id for this sound */
 
     int     spell_use;       /* Define to what items this spell can be bound (potion, rod,,, ) */
     uint32  flags;           /* Used for SPELL_DESC_xx flags */
-    uint32  path;           /* Path this spell belongs to */
-    char   *archname;    /* Pointer to archetype used by spell */
-    int     is_active;           /* if 0 then spell is disabled and can't be cast or used */
+    uint32  path;            /* Path this spell belongs to */
+    char   *archname;        /* Pointer to archetype used by spell */
+    int     is_active;       /* if 0 then spell is disabled and can't be cast or used */
 } spell;
 
 /* When adding new spells, don't insert into the middle of the list -
