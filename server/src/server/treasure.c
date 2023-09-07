@@ -817,7 +817,7 @@ void append_treasure_string(const object_t *op, char *buf)
         {
             strcat(buf, ol->objlink.tl->listname); /* clean default list name */
         }
-            
+
         ol = ol->next;
 
         for (; ol; ol = ol->next)
@@ -1165,7 +1165,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
     create_one_treasure_again_jmp:
     if (diff_tries > 10)
         return ret;
-    value = RANDOM() % tl->total_chance;
+    value = RANDOM() % tl->total_chance + 1;
 
     for (t = tl->items; t != NULL; t = t->next)
     {
