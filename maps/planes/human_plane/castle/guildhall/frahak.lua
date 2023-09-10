@@ -34,7 +34,7 @@ local function topicDefault()
         if qstat == game.QSTAT_NO then
             ib:SetHeader("st_001", me)
             ib:SetTitle("Ogre Chief Frah'ak")
-            ib:AddMsg("\nYo shut up.\nYo grack zhal hihzuk alshzu...\nMe mighty ogre chief.\nMe ^warrior^ ,will destroy yo. They come.\nGuard and ^kobolds^ will die then.")          
+            ib:AddMsg("\nYo shut up.\nYo grack zhal hihzuk alshzu...\nMe mighty ogre chief.\nMe ^warrior^ ,will destroy yo. They come.\nGuard and ^kobolds^ will die then.")
         else
             ib:SetHeader("st_001", me)
             ib:SetTitle("Ogre Chief Frah'aks Letter Quest solved?")
@@ -51,7 +51,7 @@ end
 
 -- quest body (added to player quest obj for quest list)
 local function quest_icons1()
-    ib:AddIcon("Find Traps Skill", "skill.101", " ") 
+    ib:AddIcon("Find Traps Skill", "skill.101", " ")
 end
 
 local function quest_body1()
@@ -69,8 +69,8 @@ local function topStartQ1()
     ib:SetTitle(qb:GetName(questnr))
     quest_body1()
     quest_icons1()
-    ib:SetAccept(nil, "acceptq1") 
-    ib:SetDecline(nil, "hi") 
+    ib:SetAccept(nil, "acceptq1")
+    ib:SetDecline(nil, "hi")
 end
 
 -- accepted: start the quest
@@ -96,13 +96,13 @@ local function topCheckQ1()
     --ib:SetMsg("The quest status is: ".. qstat .."\n\n")
     if qstat ~= game.QSTAT_SOLVED then
         ib:AddMsg("\nNah, bring Frah'ak note from ^kobolds^ first!\n")
-        ib:SetButton("Back", "hi") 
+        ib:SetButton("Back", "hi")
     else
         ib:AddMsg("\nAshahk! Yo bring me note!\nKobold chief bad time now, ha?\nNow me will teach you!\n")
         ib:SetDesc("here it is...", 0, 0, 0, 0)
         quest_icons1()
-        ib:SetAccept(nil, "finishq1") 
-        ib:SetDecline(nil, "hi") 
+        ib:SetAccept(nil, "finishq1")
+        ib:SetDecline(nil, "hi")
     end
 end
 
@@ -113,10 +113,10 @@ local function topFinishQ1()
         return
     end
     qb:Finish(1)
-    
+
     ib:SetTitle("Quest Completed")
     ib:SetMsg("Frah'ak teaches you an ancient skill.")
-    ib:SetButton("Ok", "hi") 
+    ib:SetButton("Ok", "hi")
 end
 
 local function topFindtraps()
@@ -129,12 +129,12 @@ local function topFindtraps()
         ib:SetMsg("\nYou have " .. pl:ShowCost(pl:GetMoney()) .. "\n ")
         ib:AddMsg("\nFind traps lvl "..slevel.." will cost you \n" .. pl:ShowCost( slevel * slevel * (50+slevel) * 3).." .")
         ib:AddLink("Pay For More Find Trap Skill", "teach traps")
-        ib:SetButton("Ok", "hi") 
+        ib:SetButton("Ok", "hi")
     else
         ib:SetHeader("st_005", me)
         ib:SetTitle("Find Traps Skill Cost")
         ib:SetMsg("Ho, yo agility to low to teach!!" )
-        ib:SetButton("Ok", "hi") 
+        ib:SetButton("Ok", "hi")
     end
 end
 
@@ -152,20 +152,20 @@ local function topTeachtraps()
         if pl:PayAmount(amount) == 1 then
             ib:AddMsg("\nYou pay Frah'ak " .. pl:ShowCost(amount) .. "\n")
             ib:AddMsg("Here we go!\n")
-            ib:AddMsg("Frah'ak teach some ancient skill.\n") 
-            pl:SetSkill(game.TYPE_SKILL, skill, slevel, 0)
+            ib:AddMsg("Frah'ak teach some ancient skill.\n")
+            pl:SetSkill(game.TYPE_SKILL, skill, 1, 0) -- setskill needs relativ level so we need 1 (for +1) here
         else
             ib:AddMsg("\nHo, yo not enough money to pay Frah'ak!!" )
         end
     end
-    ib:SetButton("Ok", "hi") 
+    ib:SetButton("Ok", "hi")
 end
 
 local function topWarrior()
     ib:SetHeader("st_002", me)
     ib:SetTitle("Warrior")
     ib:AddMsg("\nMe big chief. Me ogre destroy you.\nStomp on. Dragon kakka." )
-    ib:SetButton("Back", "Hi") 
+    ib:SetButton("Back", "Hi")
 end
 
 local function topKobolds()
@@ -181,10 +181,10 @@ tl:AddGreeting(nil, topicDefault)
 tl:SetDefault(topicDefault)
 
 if qb:GetStatus(1) < game.QSTAT_DONE then
-    tl:AddTopics("startq1", topStartQ1) 
-    tl:AddTopics("acceptq1", topAcceptQ1) 
-    tl:AddTopics("checkq1", topCheckQ1) 
-    tl:AddTopics("finishq1", topFinishQ1) 
+    tl:AddTopics("startq1", topStartQ1)
+    tl:AddTopics("acceptq1", topAcceptQ1)
+    tl:AddTopics("checkq1", topCheckQ1)
+    tl:AddTopics("finishq1", topFinishQ1)
 end
 
 tl:AddTopics("find traps", topFindtraps)
