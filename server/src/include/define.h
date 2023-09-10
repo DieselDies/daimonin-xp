@@ -184,7 +184,7 @@
                                      */
 /* 103 is free. */
 #define BRACERS                 104
-/* 105 is free. */
+#define HOMESTONE               105
 #define SAVEBED                 106
 #define POISONCLOUD             107
 #define FIREHOLES               108 // R

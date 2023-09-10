@@ -313,6 +313,7 @@ static struct constant_decl preset_game_constants[] =
     {"TYPE_BASE_INFO",        TYPE_BASE_INFO},
     {"TYPE_RANDOM_DROP",      TYPE_RANDOM_DROP},
     {"TYPE_BRACERS",          BRACERS},
+    {"TYPE_HOMESTONE",        HOMESTONE},
     {"TYPE_SAVEBED",          SAVEBED},
     {"TYPE_POISONCLOUD",      POISONCLOUD},
     {"TYPE_FIREHOLES",        FIREHOLES},

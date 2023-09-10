@@ -40,6 +40,7 @@ static void ApplyPoison(object_t *op, object_t *tmp);
 static void ApplyLightRefill(object_t *who, object_t *op);
 static void ApplyPowerCrystal(object_t *op, object_t *crystal);
 static void ApplyAnvil(object_t *op, object_t *anv);
+static void ApplyHomestone(object_t *op, object_t *homestone);
 
 static void ApplyPotion(object_t *op, object_t *tmp)
 {
@@ -1632,12 +1633,17 @@ int apply_object(object_t *who, object_t *what, int aflag)
         case DRINK:
         case FOOD:
         ApplyFood(who, what);
-        r = (1+8);
+        r = 9; // flag 1+8
         break;
 
         case POISON:
         ApplyPoison(who, what);
-        r = (1+8);
+        r = 9; // flag 1+8
+        break;
+
+        case HOMESTONE:
+        ApplyHomestone(who, what);
+        r = 9; // flag 1+8
         break;
 
         case SAVEBED:
@@ -2700,5 +2706,51 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     if (orig_quality != item->item_quality)
     {
         ndi(NDI_UNIQUE, 0, op, "But no matter how hard you try, %s doesn't feel quite like it used to.", item_name);
+    }
+}
+
+static void ApplyHomestone(object_t *op, object_t *homestone)
+{
+    player_t *pl;
+    object_t *shop = NULL;
+    msp_t *msp;
+
+    if (op->type == PLAYER)
+    {
+        if (pl = CONTR(op))
+        {
+            msp = MSP_KNOWN(pl->ob);
+            MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
+            if (shop)
+            {
+                ndi(NDI_UNIQUE, 0, op, "Shop Magic cancels the magic of your homestone.");
+                return;
+            }
+            if ((msp->flags & MSP_FLAG_NO_SPELLS))
+            {
+                ndi(NDI_UNIQUE, 0, op, "Powerful forces prevent using your homestone here!");
+                return;
+            }
+            if(!pl->rest_sitting)
+            {
+                ndi(NDI_UNIQUE, 0, op, "You need to rest to use your homestone.");
+                return;
+            }
+            // looks like rest_sitting and rest_mode and nearly same, so we need to check resting_reg_timer
+            if(pl->resting_reg_timer>0)
+            {
+                ndi(NDI_UNIQUE, 0, op, "You need to fully rest to use your homestone.");
+                return;
+            }
+
+           ndi(NDI_UNIQUE, 0, op, "You use your homestone.");
+           decrease_ob_nr(homestone, 1);
+           (void)enter_map_by_name(pl->ob, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
+           play_sound_player_only(pl, SOUND_TELEPORT, SOUND_NORMAL, 0, 0);
+
+           // standup after teleport
+           pl->rest_mode = pl->rest_sitting = 0;
+           pl->resting_reg_timer = 0;
+       }
     }
 }
