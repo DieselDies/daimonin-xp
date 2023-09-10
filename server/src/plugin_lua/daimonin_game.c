@@ -32,6 +32,7 @@ static struct method_decl Game_methods[] =
     {"CreateObject",     Game_CreateObject},
     {"EnumerateCoins",   Game_EnumerateCoins},
     {"FindPlayer",       Game_FindPlayer},
+    {"GetExpThreshold",  Game_GetExpThreshold},
     {"GetSkillNr",       Game_GetSkillNr},
     {"GetSpellNr",       Game_GetSpellNr},
     {"GetTimeAndDate",   Game_GetTimeAndDate},
@@ -61,6 +62,11 @@ static struct constant_decl preset_game_constants[] =
      * success, or semi-failure, or etc). */
     {"SUCCESS",             0},
     {"FAILURE",             1},
+
+    /* perhaps not bad, if lua know this*/
+    {"MAXLEVEL",    MAXLEVEL},    // protocol.h
+    {"MAXMOBLEVEL", MAXMOBLEVEL}, // exp.h
+
     /* Failures for object:SetSkill() */
     {"FAILURE_NOSKILL",     1},
     {"FAILURE_NONLEVELING", 2},
@@ -946,6 +952,26 @@ static int Game_GetSpellNr(lua_State *L)
     lua_pushnumber(L, t);
 
     return 2;
+}
+
+/*****************************************************************************/
+/* Name   : Game_GetExpThreshold                                             */
+/* Lua    : game:GetExpThreshold()                                           */
+/* Info   : Gets the ExpThreshold value for a specific level                 */
+/*****************************************************************************/
+static int Game_GetExpThreshold(lua_State *L)
+{
+    lua_object *self;
+    int level;
+
+    get_lua_args(L, "Oi", &self, &level);
+    if (level<0 || level>MAXLEVEL)
+    {
+        return 0;
+    }
+
+    lua_pushnumber(L, hooks->exp_threshold[level]);
+    return 1;
 }
 
 /*****************************************************************************/
