@@ -392,12 +392,12 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     }
 
     /* Calculate bonus exp, bexp, and skill exp, sexp. */
-    if (skill->last_eat == INDIRECT)
-    {
+    //if (skill->last_eat == INDIRECT)
+    //{
         if (exp > 0)
         {
-            // only for capped exp we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
-            if (mask & EXP_FLAG_CAP)
+            // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
+            if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
             {
                 bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
                 if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
@@ -422,10 +422,20 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
             bexp = 0;
             sexp = ((mask & EXP_FLAG_CAP)) ? MAX(-(skill->stats.exp - exp_threshold[skill->level]), MAX(exp, -EXP_ADJUST_CAP(skill))) : exp;
         }
-    }
-    else // if (skill->last_eat == DIRECT)
-    {
-        if (exp > 0)
+    //}
+    //else // if (skill->last_eat == DIRECT)
+    //{
+      // this logic is totally broken, looks like a relict from past
+      // it caps level up/down by one level, also for SA command set level
+      // everything here, makes totally no sense ???
+      // adjust exp should handle direct skills like indirect skills
+      // also saying direct skills have no exp, but then pre calcalute the level outside to send correct exp here is funny
+      // intern there is no difference between direct and indirect skills, when both need the exp parameter to adjust them
+      // when outside are no mechanics to level exp for direct skills and it needs always a pre calculated exp in relation to level
+      // then its stupid to do this all here
+      // when SA command or script are saying adjust to +/-x exp then we adjust to +/-x exp
+      // so direct is same logic than indirect without bonus and cap
+      /* if (exp > 0)
         {
             bexp = 0;
             sexp = exp_threshold[skill->level + 1] - exp_threshold[skill->level];
@@ -464,8 +474,8 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
                     }
                 }
             }
-        }
-    }
+        }*/
+    //}
 
     /* Adjust the skill's actual exp by sexp and tweak both values if too
      * much has been gsined/lost. */
