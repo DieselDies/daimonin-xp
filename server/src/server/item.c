@@ -1486,9 +1486,10 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
     return nrof;
 }
 
-/* thing_pick_up() is called when who attempts to pick up nrof * what. If where is
- * non-NULL it is a container into which what will be put (pick up to
- * container) otherwise what is moved into who's inv (pick up to inventory).
+/* thing_pick_up() is called when who attempts to pick up nrof * what.
+ * If where is non-NULL we "pick up" to player-container (applied and open).
+ * otherwise what is moved into who's inv (pick up to inventory).
+ * who can also be a container without player, so mappers can do funny things.
  *
  * As a special case, when what is of type LOOT we loop through the inventory
  * of what, picking up each of those objects. The empty loot object is then
@@ -1507,23 +1508,17 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
                 *outof;
     uint32      tmp_nrof;
 
-    /* Sanity checks: must be a who and only players and monsters can pick
-     * things up; must be a what; if there is a where, it must be a
-     * container (and for non-gmaster wiz players, it must be their linked
-     * container). */
-    if (!who ||
-        (who->type != MONSTER &&
-         (who->type != PLAYER ||
-          !(pl = CONTR(who)))) ||
-        !what ||
-        (where &&
-         (((!pl ||
-            (pl->gmaster_mode & GMASTER_MODE_SA)) &&
-           where->type != CONTAINER) ||
-          (pl &&
-           where != pl->container))))
-    {
+    // who must be a container, monster or player.
+    if (!who || who->type != CONTAINER && who->type != MONSTER && (who->type != PLAYER || !(pl = CONTR(who))))
         return NULL;
+    // we need a what
+    if (!what)
+        return NULL;
+    // when we have a where, we need a linked player container (applied and open)
+    if (where)
+    {
+        if (!pl || where != pl->container)
+            return NULL;
     }
 
     /* Make sure who can reach what (and where if there is one) -- see
