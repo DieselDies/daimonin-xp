@@ -116,6 +116,7 @@ static struct method_decl GameObject_methods[] =
     {"PayForItem",             (lua_CFunction) GameObject_PayForItem},
     {"PayAmount",              (lua_CFunction) GameObject_PayAmount},
     {"PickUp",                 (lua_CFunction) GameObject_PickUp},
+    {"PresentArchInOb",        (lua_CFunction) GameObject_PresentArchInOb},
     {"ReadyUniqueMap",         (lua_CFunction) GameObject_ReadyUniqueMap},
     {"Remove",                 (lua_CFunction) GameObject_Remove},
     {"RemoveBuff",             (lua_CFunction) GameObject_RemoveBuff},
@@ -5132,6 +5133,41 @@ static int GameObject_RemoveBuff(lua_State *L)
     lua_pushnumber(L, hooks->buff_remove(WHO, name, nrof));
 
     return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_PresentArchInOb                                       */
+/* Lua    : object:PresentArchInOb("_royal_experience")                      */
+/* Info   : searches for any objects with                                    */
+/*          a matching archetype in the inventory of the given object.       */
+/* Returns: The first matching object or NULL                                */
+/*****************************************************************************/
+// Prototyp to access hooks->archetype_global->_royal_experience
+// can be expanded to access other archetype_global
+// atm only used to access archetype_global->_royal_experience from royal_exp_transfer.lua
+// using a name string and the if check is a workaround to target the archetype_global struct
+// to target this direct from lua, it needs access to both (to the archetype_global and the searched archetype in there )
+// todo build lua mechanics to target _archetype_global *archetype_global;
+// and the archetypes in there
+static int GameObject_PresentArchInOb(lua_State *L)
+{
+    char *name = NULL;
+    lua_object *self;
+    object_t *obj;
+
+    get_lua_args(L, "Os", &self, &name);
+
+    if (name)
+    {
+      if (strcmp(name, "_royal_experience") == 0)
+      {
+        obj = hooks->present_arch_in_ob(hooks->archetype_global->_royal_experience, WHO);
+
+        if(obj)
+          return push_object(L, &GameObject, obj);
+      }
+    }
+  return 0;
 }
 
 /* FUNCTIONEND -- End of the GameObject methods. */

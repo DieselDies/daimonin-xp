@@ -141,6 +141,7 @@ struct plugin_hooklist  hooklist    =
     /* P */
     play_sound_map,
     play_sound_player_only,
+    present_arch_in_ob,
     print_tad,
     /* Q */
     query_cost,
@@ -344,7 +345,7 @@ static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *option
     CFP.Value[9] = (char *)filename;
     CFP.Value[10] = (char *)options;
     CFP.Value[11] = (move_response *)response;
-    
+
 #ifdef TIME_SCRIPTS
     TPR_START();
 #endif

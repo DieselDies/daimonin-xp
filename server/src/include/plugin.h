@@ -79,7 +79,7 @@
  * referred to by maps, the order below must be preserved (TODO: well it is
  * possible to make some changes with a little care -- and such will probably
  * be done in future -- but it's not entirely trivial).
- * 
+ *
  * TODO: KNOWLEDGE is likely to become  part of a special event in future.
  *
  * Special events are inherently more difficult to generically define.
@@ -92,7 +92,7 @@
  * below) and with which parameters.
  *
  * BEHAVIOUR events are triggered by the AI system. (TODO: More)
- * 
+ *
  * DETACHED events are in fact not even real event numbers, in the sense that no
  * object actually has this event. Rather, every tick the server triggers such
  * an event which does no more than browse through the list of scripts which
@@ -361,6 +361,7 @@ struct plugin_hooklist
     /* P */
     void (*play_sound_map)(msp_t *, int, int);
     void (*play_sound_player_only)(player_t *, int, int, int, int);
+    object_t *(*present_arch_in_ob)(archetype_t *, object_t *);
     char *(*print_tad)(timeanddate_t *, int);
     /* Q */
     sint64 (*query_cost)(object_t *, object_t *, int);
