@@ -517,16 +517,15 @@ int check_skill_to_apply(object_t *who, object_t *item)
     return 1;
 }
 
-int learn_skill(object_t *pl, int skillnr)
+// return 2 is wild here, normally we use 1 for success and 0 for error
+// but no calling function is checking this
+int learn_skill(object_t *op, int skillnr)
 {
-    player_t *p;
+    player_t *pl = CONTR(op);
     object_t *skill = NULL;
 
-
-    if(pl->type != PLAYER)
+    if(op->type != PLAYER || !pl)
         return 2;
-
-    p = CONTR(pl);
 
     if (skillnr >= 0 &&
         skillnr < NROFSKILLS)
@@ -537,25 +536,24 @@ int learn_skill(object_t *pl, int skillnr)
     if (!skill)
         return 2;
 
-    if (p->skill_ptr[skillnr])
+    if (pl->skill_ptr[skillnr])
     {
-        ndi(NDI_UNIQUE, 0, pl, "You already know the skill '%s'!", skill->name);
+        ndi(NDI_UNIQUE, 0, op, "You already know the skill '%s'!", skill->name);
         return 0;
     }
 
     /* Everything is cool. Give'em the skill */
-    insert_ob_in_ob(skill, pl);
-    CONTR(pl)->skill_ptr[skillnr] = skill;
+    insert_ob_in_ob(skill, op);
+    pl->skill_ptr[skillnr] = skill;
 
-    if(p && (p->state & ST_PLAYING))
+    if(pl->state & ST_PLAYING)
     {
-        play_sound_player_only(CONTR(pl), SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
-        ndi(NDI_UNIQUE, 0, pl, "You have learned the skill %s!",
-            skill->name);
-        send_skilllist_cmd(p, skillnr, SPLIST_MODE_ADD);
+        play_sound_player_only(pl, SOUND_LEARN_SPELL, SOUND_NORMAL, op->x, op->y);
+        ndi(NDI_UNIQUE, 0, op, "You have learned the skill %s!", skill->name);
+        send_skilllist_cmd(pl, skillnr, SPLIST_MODE_ADD);
     }
 
-    FIX_PLAYER(pl, "learn skill");
+    FIX_PLAYER(op, "learn skill");
 
     return 1;
 }
@@ -565,7 +563,7 @@ int unlearn_skill(object_t *op, int skillnr)
     player_t *pl = CONTR(op);
     object_t *skill = pl->skill_ptr[skillnr];
 
-    if (op->type != PLAYER)
+    if (op->type != PLAYER || !pl)
         return 0;
 
     if (skillnr < 0 ||
@@ -580,19 +578,18 @@ int unlearn_skill(object_t *op, int skillnr)
         return 0;
     }
 
-    (void)exp_adjust(pl, skillnr, -skill->stats.exp, EXP_FLAG_NOSCRIPT);
+    exp_adjust(pl, skillnr, -skill->stats.exp, EXP_FLAG_NOSCRIPT);
     pl->skill_ptr[skill->stats.sp] = NULL;
     remove_ob(skill);
 
-    if(pl && (pl->state & ST_PLAYING))
+    if(pl->state & ST_PLAYING)
     {
-        play_sound_player_only(pl, SOUND_LOSE_SOME, SOUND_NORMAL, 0, 0);
-        ndi(NDI_UNIQUE, 0, op, "You have unlearned the skill %s!",
-                skill->name);
+        play_sound_player_only(pl, SOUND_LOSE_SOME, SOUND_NORMAL, op->x, op->y);
+        ndi(NDI_UNIQUE, 0, op, "You have unlearned the skill %s!", skill->name);
         send_skilllist_cmd(pl, skillnr, SPLIST_MODE_REMOVE);
     }
 
-    FIX_PLAYER(pl->ob, "unlearn skill");
+    FIX_PLAYER(op, "unlearn skill");
 
     return 1;
 }
@@ -607,7 +604,7 @@ int use_skill(object_t *op, char *string)
 {
     int sknum   = -1;
 
-    /* the skill name appears at the begining of the string,
+    /* the skill name appears at the beginning of the string,
      * need to reset the string to next word, if it exists. */
     /* first eat name of skill and then eat any leading spaces */
 
