@@ -1043,7 +1043,7 @@ char * describe_item(const object_t *const op)
             case HORN:
               if (id_true)
               {
-                  sprintf(buf, "(%1.2f sec)", ((float) op->last_grace / pticks_second));
+                  sprintf(buf, "(%1.2f sec)(spellpoints %d/%d)", ((float) op->last_grace / pticks_second), op->stats.hp, op->stats.maxhp);
                   strcat(retbuf, buf);
               }
               break;
