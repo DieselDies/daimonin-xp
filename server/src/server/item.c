@@ -1653,12 +1653,57 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
             remove_ob(what);
         }
     }
+    else // no loot
+    {
+        // monsters and SA don't need/want "get all"
+        if (pl && !(pl->gmaster_mode & GMASTER_MODE_SA))
+        {
+            // "get all" logic - only triggers on non pickable applied CONTAINER_CORPSE
+            if (what->type==CONTAINER &&
+               (what->subtype & SUBTYPE_CONTAINER_CORPSE) &&
+                QUERY_FLAG(what, FLAG_NO_PICK))
+            {
+                // we only continue, if container is applied, so we don't need to check all again, if container is ours ...
+                if (QUERY_FLAG(what, FLAG_APPLIED))
+                {
+                    object_t *this, *next;
+                    int success = 0;
+
+                    SET_FLAG(who, FLAG_NO_FIX_PLAYER);
+                    FOREACH_OBJECT_IN_OBJECT(this, what, next)
+                    {
+                        uint32 nr = MAX(1, MIN(this->nrof, MAX_OBJ_NROF));
+                        if (ThingPickUp(who, this, where, nr, from, to))
+                        {
+                            // looks like we better call ThingFixAsNeeded for each object we picked up
+                            ThingFixAsNeeded(who, to, from, this);
+                            success++;
+                        }
+                    }
+                    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+
+                    if (success>0)
+                    {
+                        ndi(NDI_UNIQUE, 0, who, "You pickup %d item(s) from %s.", success, what->name);
+                    }
+                    return NULL;
+                }  // if applied
+            } // if container
+        } // if player
+
+        /* When what is not loot, try to pick it up -- see ThingPickUp(). If this fails,
+         * just return NULL. */
+        if (!(what = ThingPickUp(who, what, where, nrof, from, to)))
+        {
+            return NULL;
+        }
+    }
     /* When what is not loot, try to pick it up -- see ThingPickUp(). If this fails,
      * just return NULL. */
-    else if (!(what = ThingPickUp(who, what, where, nrof, from, to)))
+    /*else if (!(what = ThingPickUp(who, what, where, nrof, from, to)))
     {
         return NULL;
-    }
+    }*/
 
     /* Give players an appropriate message to tell them what they've done. */
     /* TODO: Currently the client plays a pick up sound whenever a pick up is
