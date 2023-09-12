@@ -388,14 +388,13 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
                 return NULL;
             }
         }
-    }
-
-    /* If what is applied and can't be unapplied (eg, it's cursed) then it
-     * can't be picked up. */
-    if (QUERY_FLAG(what, FLAG_APPLIED) &&
-        apply_equipment(who, what, AP_UNAPPLY))
-    {
-        return NULL;
+        /* If what is applied and can't be unapplied (eg, it's cursed) then it
+        * can't be picked up. */
+        if (QUERY_FLAG(what, FLAG_APPLIED) &&
+            apply_equipment(who, what, AP_UNAPPLY))
+        {
+            return NULL;
+        }
     }
 
     return what;
