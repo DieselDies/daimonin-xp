@@ -1969,9 +1969,9 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
               }
 
               /*
-                    if((op->stats.sp = get_random_spell(difficulty,SPELL_USE_SCROLL)) == SP_NO_SPELL)
-                        break;
-                    */
+                  if((op->stats.sp = get_random_spell(difficulty,SPELL_USE_SCROLL)) == SP_NO_SPELL)
+                      break;
+              */
 
               /* ok, forget it... */
               if (op->stats.sp == SP_NO_SPELL)
@@ -1979,16 +1979,18 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
 
               SET_FLAG(op, FLAG_IS_MAGICAL); /* marks at magical */
               op->stats.food = RANDOM() % spells[op->stats.sp].charges + 1; /* charges */
-              temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
-              if (temp < 1)
-                  temp = 1;
-              else if (temp > 110)
+              temp = difficulty * (80 + RANDOM() % 35) / 100;
+              if (temp > 110)
                   temp = 110;
-              op->level = temp;
-              if (temp < spells[op->stats.sp].level)
-                  temp = spells[op->stats.sp].level;
+              else
+              {
+                  if (temp < spells[op->stats.sp].level)
+                      temp = spells[op->stats.sp].level;
+                  if (temp < 1)
+                      temp = 1;
+              }
               /* op->value = (int) (85.0f * spells[op->stats.sp].value_mul);*/
-              /*op->nrof=RANDOM()%spells[op->stats.sp].scrolls+1;*/
+              /* op->nrof=RANDOM()%spells[op->stats.sp].scrolls+1;*/
               break;
 
             case POTION:
@@ -2017,21 +2019,23 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                       }
                   }
 
-                  temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
-                  if (temp < 1)
-                      temp = 1;
-                  else if (temp > 110)
-                      temp = 110;
-                  if (!is_special && temp < spells[op->stats.sp].level)
-                      temp = spells[op->stats.sp].level;
-
+                  temp = difficulty * (80 + RANDOM() % 35) / 100;
+                  if (temp > 110)
+                  temp = 110;
+                  else
+                  {
+                      if (!is_special && temp < spells[op->stats.sp].level)
+                          temp = spells[op->stats.sp].level;
+                      if (temp < 1)
+                          temp = 1;
+                  }
                   op->level = temp;
 
                   /* chance to make special potions damned or cursed.
-                         * The chance is somewhat high to make the game more
-                         * difficult. Applying this potions without identify
-                         * is a great risk!
-                         */
+                   * The chance is somewhat high to make the game more
+                   * difficult. Applying this potions without identify
+                   * is a great risk!
+                   */
                   if (is_special && !(flags & GT_ONLY_GOOD))
                   {
                       if (RANDOM() % 2)
@@ -2133,13 +2137,16 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
               SET_FLAG(op, FLAG_IS_MAGICAL); /* marks at magical */
               op->stats.food = (RANDOM() % spells[op->stats.sp].charges + 1) + 12; /* charges */
 
-              temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
-              if (temp < 1)
-                  temp = 1;
-              else if (temp > 110)
+              temp = difficulty * (80 + RANDOM() % 35) / 100;
+              if (temp > 110)
                   temp = 110;
-              if (temp < spells[op->stats.sp].level)
-                  temp = spells[op->stats.sp].level;
+              else
+              {
+                  if (temp < spells[op->stats.sp].level)
+                      temp = spells[op->stats.sp].level;
+                  if (temp < 1)
+                      temp = 1;
+              }
               op->level = temp;
               op->value = (int) (16.3f * spells[op->stats.sp].value_mul);
               break;
@@ -2152,16 +2159,19 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   op->stats.maxhp += RANDOM() % op->stats.maxhp;
               op->stats.hp = op->stats.maxhp;
 
-              temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
-              if (temp < 1)
-                  temp = 1;
-              else if (temp > 110)
+              temp = difficulty * (80 + RANDOM() % 35) / 100;
+              if (temp > 110)
                   temp = 110;
+              else
+              {
+                  if (temp < spells[op->stats.sp].level)
+                      temp = spells[op->stats.sp].level;
+                  if (temp < 1)
+                      temp = 1;
+              }
               op->level = temp;
               op->item_level = temp;
               op->item_skill = SKILLGROUP_MAGIC + 1;
-              if (temp < spells[op->stats.sp].level)
-                  temp = spells[op->stats.sp].level;
               op->value = (int) (1850.0f * spells[op->stats.sp].value_mul);
               break;
 
@@ -2172,16 +2182,20 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
               if (op->stats.maxhp)
                   op->stats.maxhp += RANDOM() % op->stats.maxhp;
               op->stats.hp = op->stats.maxhp;
-              temp = (((difficulty * 100) - (difficulty * 20)) + (difficulty * (RANDOM() % 35))) / 100;
-              if (temp < 1)
-                  temp = 1;
-              else if (temp > 110)
+              temp = difficulty * (80 + RANDOM() % 35) / 100;
+              if (temp > 110)
                   temp = 110;
+              else
+              {
+                  if (temp < spells[op->stats.sp].level)
+                      temp = spells[op->stats.sp].level;
+                  if (temp < 1)
+                      temp = 1;
+              }
               op->level = temp;
               op->item_level = temp;
               op->item_skill = SKILLGROUP_MAGIC + 1;
-              if (temp < spells[op->stats.sp].level)
-                  temp = spells[op->stats.sp].level;
+
               op->value = (int) (1850.0f * spells[op->stats.sp].value_mul);
               break;
 
