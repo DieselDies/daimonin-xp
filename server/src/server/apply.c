@@ -1537,18 +1537,22 @@ int apply_object(object_t *who, object_t *what, int aflag)
         r = (1+8);
         break;
 
-        case TYPE_LIGHT_APPLY:
-        /* Lights cannot be applied unless directly in a player/monster inv
-         * or on a map. */
-        if (what->env &&
-            what->env->type != PLAYER &&
-            what->env->type != MONSTER)
-        {
-             r = 2;
-             break;
-        }
 
-        apply_light(who, what);
+        case TYPE_LIGHT_APPLY:
+        // player/monster handle object on map or monster handle their inventory objects (same like they are on map)
+        if (!what->env || what->env->type == MONSTER )
+        {
+            apply_light_on_map(who, what);
+        }
+        else
+        {
+            if (what->env->type != PLAYER)
+            {
+                r = 2;
+                break;
+            }
+            apply_light(who, what); // this is player only now, and also targeting player inventory object
+        }
         r = 1;
         break;
 
@@ -2251,6 +2255,12 @@ static void ApplyLightRefill(object_t *who, object_t *op)
             query_name(item, who, ARTICLE_DEFINITE, 0), tmp, QUERY_SHORT_NAME(filler, who));
     }
 
+    // special situation when refilled object is applied (on slot, but not glowing), auto turn it on
+    // without this, player would need triple apply to make it glowing on slot
+    if (QUERY_FLAG(item, FLAG_APPLIED) && !item->glow_radius)
+    {
+        turn_on_light(item);
+    }
     FIX_PLAYER(who ,"apply light refill");
 }
 
@@ -2393,16 +2403,10 @@ void turn_off_light(object_t *op)
     OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM);
 }
 
-/* Note that op->msg is used for both non-applyable applyable lights (ie, to
- * respond to apply attempts) and for successfully applied applyable lights,
- * and is used both for light and extinguish attempts. Therefore, care should
- * be taken to change the msg if ever no_fix_player is changed (which can only
- * be done in the map file or via a script anyway) and the on/off status cannot
- * be mentioned in the (static) msg -- Smacky 20080905 */
-void apply_light(object_t *who, object_t *op)
+// this is called for players and monsters applying map objects, monster also handle applying things in their inventory same like this is on map
+void apply_light_on_map(object_t *who, object_t *op)
 {
     object_t *tmp;
-
     /* Lights with no_fix_player 1 cannot be lit/extinguished by applying them
      * -- to prevent players buggering about with map design and puzzles. */
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) // FLAG_NO_APPLY would be better but there is no arch attribute
@@ -2420,19 +2424,53 @@ void apply_light(object_t *who, object_t *op)
 
         return;
     }
-
-    if (QUERY_FLAG(op, FLAG_APPLIED))
+    /* TYPE_LIGHT_APPLY light sources with last_sp (aka glow_radius) 0 are useless -
+     * for example burnt out torches. The burnt out lights are still from same type
+     * because they are perhaps applied from the player as they burnt out
+     * and we don't want a player applying a illegal item.
+     */
+    // burned out torches, other light sources/items with last_sp==0
+    if (!op->last_sp)
     {
-        if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+        ndi(NDI_UNIQUE, 0, who, "%s can't be lit.",
+            query_name(op, who, ARTICLE_DEFINITE, 0));
+        return;
+    }
+
+    if (!op->glow_radius)
+    {
+        if (op->last_eat) /* we have a non permanent source */
         {
-            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove it!");
+            if (!op->stats.food) /* if not permanent, this is "filled" counter */
+            {
+                /* no food charges, we can't light it up-
+                * Note that light sources with other_arch set
+                * are non rechargable lights - like torches.
+                * they destroy
+                */
+                // empty lamps
+                ndi(NDI_UNIQUE, 0, who, "You must first refill or recharge %s.",
+                  query_name(op, who, ARTICLE_DEFINITE, 0));
+                return;
+            }
+        }
+
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+        {
+            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
             return;
         }
-        if (QUERY_FLAG(op, FLAG_PERM_CURSED))
-            SET_FLAG(op, FLAG_CURSED);
-        if (QUERY_FLAG(op, FLAG_PERM_DAMNED))
-            SET_FLAG(op, FLAG_DAMNED);
 
+        if (op->msg)
+            ndi(NDI_UNIQUE, 0, who, "%s", op->msg);
+        else
+            ndi(NDI_UNIQUE, 0, who, "You light %s.",
+                query_name(op, who, ARTICLE_DEFINITE, 0));
+
+        turn_on_light(op);
+    }
+    else
+    {
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
         {
             OBJECT_UPDATE_UPD(who, UPD_FLAGS);
@@ -2446,91 +2484,86 @@ void apply_light(object_t *who, object_t *op)
                 query_name(op, who, ARTICLE_DEFINITE, 0));
 
         turn_off_light(op);
-        FIX_PLAYER(who ,"apply light - extinguish");
     }
-    else
-    {
-        /* now the tricky thing: with the first apply cmd, we enlight the light source.
-         * with the second, we apply it. if we unapply a light source, we always extinguish
-         * them implicit.
-         */
+}
 
-        /* TYPE_LIGHT_APPLY light sources with last_sp (aka glow_radius) 0 are useless -
-         * for example burnt out torches. The burnt out lights are still from same type
-         * because they are perhaps applied from the player as they burnt out
-         * and we don't want a player applying a illegal item.
-         */
-        if (!op->last_sp)
+/* Note that op->msg is used for both non-applyable applyable lights (ie, to
+ * respond to apply attempts) and for successfully applied applyable lights,
+ * and is used both for light and extinguish attempts. Therefore, care should
+ * be taken to change the msg if ever no_fix_player is changed (which can only
+ * be done in the map file or via a script anyway) and the on/off status cannot
+ * be mentioned in the (static) msg -- Smacky 20080905 */
+
+ // old logic is split now in apply_light and apply_light_on_map
+ // we allow also to apply burned out torches/empty lamps (so this logic can apply all TYPE_LIGHT_APPLY items)
+void apply_light(object_t *who, object_t *op)
+{
+    object_t *tmp;
+
+    if (QUERY_FLAG(op, FLAG_APPLIED))
+    {
+        if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
         {
-            ndi(NDI_UNIQUE, 0, who, "%s can't be lit.",
-                query_name(op, who, ARTICLE_DEFINITE, 0));
+            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove %s!",
+                                 query_name(op, who, ARTICLE_DEFINITE, 0) );
             return;
         }
 
-
-        /* if glow_radius == 0, we have a extinguished light source.
-         * before we can put it in the hand to use it, we have to turn
-         * the light on.
-         */
-        if (!op->glow_radius)
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
         {
-            if (op->last_eat) /* we have a non permanent source */
-            {
-                if (!op->stats.food) /* if not permanent, this is "filled" counter */
-                {
-                    /* no food charges, we can't light it up-
-                     * Note that light sources with other_arch set
-                     * are non rechargable lights - like torches.
-                     * they destroy
-                     */
-                    ndi(NDI_UNIQUE, 0, who, "You must first refill or recharge %s.",
-                        query_name(op, who, ARTICLE_DEFINITE, 0));
-                    return;
-                }
-            }
+            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+            return;
+        }
 
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                return;
-
-            if (op->env && op->env->type == PLAYER)
-            {
-                ndi(NDI_UNIQUE, 0, who, "You prepare %s to be your light source.",
-                    query_name(op, who, ARTICLE_DEFINITE, 0));
-                turn_on_light(op);
-                FIX_PLAYER(who ,"apply light - turn on light");
-            }
-            else
-            {
-                if (op->msg)
-                    ndi(NDI_UNIQUE, 0, who, "%s", op->msg);
-                else
-                    ndi(NDI_UNIQUE, 0, who, "You light %s.",
-                        query_name(op, who, ARTICLE_DEFINITE, 0));
-
-                turn_on_light(op);
-            }
+        if (op->glow_radius)
+        {
+            ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
+                query_name(op, who, ARTICLE_DEFINITE, 0));
+            turn_off_light(op);
         }
         else
         {
-            if (op->env && op->env->type == PLAYER)
+            ndi(NDI_UNIQUE, 0, who, "You unapply %s.",
+                query_name(op, who, ARTICLE_DEFINITE, 0));
+            CLEAR_FLAG(op, FLAG_APPLIED);
+            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+        }
+        FIX_PLAYER(who ,"apply light - unapply (extinguish)");
+    }
+    else
+    {
+        // when "not" burned out and not glowing and (not permanent light or fuel exits) then we turn on instead of apply
+        if (op->last_sp && !op->glow_radius && (!op->last_eat || op->stats.food))
+        {
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+                return;
+
+            ndi(NDI_UNIQUE, 0, who, "You light %s.",
+                query_name(op, who, ARTICLE_DEFINITE, 0));
+            turn_on_light(op);
+            // we need fix player here?, we only turn on light source in player inventory?
+            // but I have seen that timer also calls a fix player for all my 20 test lamps when "fueled" out 
+            // I let it in for the moment, I am now on 2 days to clean this, don't want to read deeper, if we really need fixplayer here
+            FIX_PLAYER(who ,"apply light - turn on light");
+        }
+        else // apply it
+        {
+            if (op->env->type == PLAYER)
             {
                 object_t *next;
 
-                /* remove any other applied light source first */
+                /* remove any other applied item/light source first */
                 FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
                 {
-                    if (tmp->type == op->type && QUERY_FLAG(tmp, FLAG_APPLIED) && tmp != op)
+                    if (QUERY_FLAG(tmp, FLAG_APPLIED) && tmp->type == TYPE_LIGHT_APPLY && tmp != op)
                     {
                         if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
                         {
                             ndi(NDI_UNIQUE, 0, who,
-                                    "No matter how hard you try, you just can't remove it!");
+                                "No matter how hard you try, you just can't remove %s!",
+                                 query_name(tmp, who, ARTICLE_DEFINITE, 0) );
                             return;
                         }
-                        if (QUERY_FLAG(tmp, FLAG_PERM_CURSED))
-                            SET_FLAG(tmp, FLAG_CURSED);
-                        if (QUERY_FLAG(tmp, FLAG_PERM_DAMNED))
-                            SET_FLAG(tmp, FLAG_DAMNED);
 
                         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
                         {
@@ -2538,48 +2571,39 @@ void apply_light(object_t *who, object_t *op)
                             return;
                         }
 
-                        if (tmp->msg)
-                            ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
+                        // this message makes only sense if we remove a glowing light source from this slot
+                        // also no reason to call turn_off_light when we have glow_radius==0
+                        if (tmp->glow_radius)
+                        {
+                            turn_off_light(tmp);
+                            if (tmp->msg)
+                                ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
+                            else
+                                ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
+                                    query_name(tmp, who, ARTICLE_DEFINITE, 0));
+                        }
                         else
-                            ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                                query_name(tmp, who, ARTICLE_DEFINITE, 0));
-
-                        CLEAR_FLAG(tmp, FLAG_APPLIED);
-                        turn_off_light(tmp);
+                        {
+                            CLEAR_FLAG(tmp, FLAG_APPLIED);
+                            OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+                        }
                     }
                 }
 
-                if (op->msg)
-                    ndi(NDI_UNIQUE, 0, who, "%s", op->msg);
-                else
+                if (op->glow_radius)
+                {
                     ndi(NDI_UNIQUE, 0, who, "You apply %s as your light source.",
                         query_name(op, who, ARTICLE_DEFINITE, 0));
-
-                SET_FLAG(op, FLAG_APPLIED);
-                FIX_PLAYER(who ," apply light - apply light");
-                OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-                OBJECT_UPDATE_UPD(who, UPD_FACE);
-            }
-            else /* not part of player inv - turn light off ! */
-            {
-                if (QUERY_FLAG(op, FLAG_PERM_CURSED))
-                    SET_FLAG(op, FLAG_CURSED);
-                if (QUERY_FLAG(op, FLAG_PERM_DAMNED))
-                    SET_FLAG(op, FLAG_DAMNED);
-
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+                }
+                else
                 {
-                    OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-                    return;
+                    ndi(NDI_UNIQUE, 0, who, "You apply %s.",
+                        query_name(op, who, ARTICLE_DEFINITE, 0));
                 }
 
-                if (op->msg)
-                    ndi(NDI_UNIQUE, 0, who, "%s", op->msg);
-                else
-                    ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                        query_name(op, who, ARTICLE_DEFINITE, 0));
-
-                turn_off_light(op);
+                SET_FLAG(op, FLAG_APPLIED);
+                OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+                FIX_PLAYER(who ,"apply light - apply");
             }
         }
     }
