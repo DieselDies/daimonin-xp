@@ -1393,6 +1393,8 @@ void fix_player(object_t *op)
                   break;
 
                 case TYPE_LIGHT_APPLY:
+                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
+                        continue;
                     if (tmp->glow_radius > light)
                         light = tmp->glow_radius;
                     break;

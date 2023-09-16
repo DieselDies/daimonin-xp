@@ -182,6 +182,7 @@ static struct constant_decl preset_game_constants[] =
     {"EQUIP_WEAPON1",  PLAYER_EQUIP_WEAPON1},
     {"EQUIP_BOW",      PLAYER_EQUIP_BOW},
     {"EQUIP_AMUN",     PLAYER_EQUIP_AMUN},
+    {"EQUIP_ITEM",     PLAYER_EQUIP_ITEM},
     {"EQUIP_MAX",      PLAYER_EQUIP_MAX},
 
     /* map loading modes (plugin_lua/include/plugin_lua.h) */

@@ -46,6 +46,7 @@ enum
     PLAYER_EQUIP_WEAPON1,
     PLAYER_EQUIP_BOW,
     PLAYER_EQUIP_AMUN,
+    PLAYER_EQUIP_ITEM,
     PLAYER_EQUIP_MAX
     /* last index */
 };

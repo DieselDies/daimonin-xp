@@ -2412,7 +2412,7 @@ void apply_light_on_map(object_t *who, object_t *op)
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) // FLAG_NO_APPLY would be better but there is no arch attribute
     {
         if (!(QUERY_FLAG(op, FLAG_NO_PICK)))
-            LOG(llevBug, "BUG:: %s:apply_light(): Pickable applyable light source flagged as no_apply!\n",
+            LOG(llevBug, "BUG:: %s:apply_light_on_map(): Pickable applyable light source flagged as no_apply!\n",
                          __FILE__);
 
         if (op->msg)
@@ -2498,7 +2498,23 @@ void apply_light_on_map(object_t *who, object_t *op)
  // we allow also to apply burned out torches/empty lamps (so this logic can apply all TYPE_LIGHT_APPLY items)
 void apply_light(object_t *who, object_t *op)
 {
+    player_t *pl = CONTR(who);
     object_t *tmp;
+
+    if (!op->env || op->env->type != PLAYER )
+    {
+        LOG(llevBug, "WARNING:: %s: apply_light(): Function is called with no player envelope. Redirect to apply_light_on_map.\n",__FILE__);
+        apply_light_on_map(who, op);
+        return;
+    }
+
+    if (!pl)
+    {
+        // accessing a player inventory without a valid player object?
+        // this should be better checked outside this function, we refuse to work
+        LOG(llevBug, "BUG:: %s:apply_light(): CONTR(who) is NULL!\n", __FILE__);
+        return;
+    }
 
     if (QUERY_FLAG(op, FLAG_APPLIED))
     {
@@ -2542,7 +2558,7 @@ void apply_light(object_t *who, object_t *op)
                 query_name(op, who, ARTICLE_DEFINITE, 0));
             turn_on_light(op);
             // we need fix player here?, we only turn on light source in player inventory?
-            // but I have seen that timer also calls a fix player for all my 20 test lamps when "fueled" out 
+            // but I have seen that timer also calls a fix player for all my 20 test lamps when "fueled" out
             // I let it in for the moment, I am now on 2 days to clean this, don't want to read deeper, if we really need fixplayer here
             FIX_PLAYER(who ,"apply light - turn on light");
         }
@@ -2550,43 +2566,38 @@ void apply_light(object_t *who, object_t *op)
         {
             if (op->env->type == PLAYER)
             {
-                object_t *next;
-
-                /* remove any other applied item/light source first */
-                FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
+                // we have something on PLAYER_EQUIP_ITEM slot?
+                if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
                 {
-                    if (QUERY_FLAG(tmp, FLAG_APPLIED) && tmp->type == TYPE_LIGHT_APPLY && tmp != op)
+                    if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
                     {
-                        if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-                        {
-                            ndi(NDI_UNIQUE, 0, who,
-                                "No matter how hard you try, you just can't remove %s!",
-                                 query_name(tmp, who, ARTICLE_DEFINITE, 0) );
-                            return;
-                        }
+                        ndi(NDI_UNIQUE, 0, who,
+                            "No matter how hard you try, you just can't remove %s!",
+                             query_name(tmp, who, ARTICLE_DEFINITE, 0) );
+                        return;
+                    }
 
-                        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                        {
-                            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-                            return;
-                        }
+                    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+                    {
+                        OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+                        return;
+                    }
 
-                        // this message makes only sense if we remove a glowing light source from this slot
-                        // also no reason to call turn_off_light when we have glow_radius==0
-                        if (tmp->glow_radius)
-                        {
-                            turn_off_light(tmp);
-                            if (tmp->msg)
-                                ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
-                            else
-                                ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                                    query_name(tmp, who, ARTICLE_DEFINITE, 0));
-                        }
+                    // this message makes only sense if we remove a glowing light source from this slot
+                    // also no reason to call turn_off_light when we have glow_radius==0
+                    if (tmp->glow_radius)
+                    {
+                        turn_off_light(tmp);
+                        if (tmp->msg)
+                            ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
                         else
-                        {
-                            CLEAR_FLAG(tmp, FLAG_APPLIED);
-                            OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
-                        }
+                            ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
+                                query_name(tmp, who, ARTICLE_DEFINITE, 0));
+                    }
+                    else
+                    {
+                        CLEAR_FLAG(tmp, FLAG_APPLIED);
+                        OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
                     }
                 }
 
