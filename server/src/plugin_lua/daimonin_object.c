@@ -5137,35 +5137,51 @@ static int GameObject_RemoveBuff(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_PresentArchInOb                                       */
-/* Lua    : object:PresentArchInOb("_royal_experience")                      */
+/* Lua    : object:PresentArchInOb("...")                                    */
 /* Info   : searches for any objects with                                    */
 /*          a matching archetype in the inventory of the given object.       */
 /* Returns: The first matching object or NULL                                */
 /*****************************************************************************/
-// Prototyp to access hooks->archetype_global->_royal_experience
+// Prototype to access hooks->archetype_global->...
 // can be expanded to access other archetype_global
-// atm only used to access archetype_global->_royal_experience from royal_exp_transfer.lua
-// using a name string and the if check is a workaround to target the archetype_global struct
-// to target this direct from lua, it needs access to both (to the archetype_global and the searched archetype in there )
-// todo build lua mechanics to target _archetype_global *archetype_global;
-// and the archetypes in there
+// using a name string and the if check is a workaround to target the archetype_global structure
+// implementing this in a better way, needs a lot of knowledge and time, I currently don't have
+// I know it's ugly, but better than nothing
+// used to access archetype_global->_royal_experience from royal_exp_transfer.lua
+// extended for our priests (church.lua) to have access to the forces he can clean to make church script more intelligent
 static int GameObject_PresentArchInOb(lua_State *L)
 {
     char *name = NULL;
     lua_object *self;
-    object_t *obj;
+    object_t *obj = NULL;
 
     get_lua_args(L, "Os", &self, &name);
 
     if (name)
     {
-      if (strcmp(name, "_royal_experience") == 0)
-      {
-        obj = hooks->present_arch_in_ob(hooks->archetype_global->_royal_experience, WHO);
+        if (strcmp(name, "_royal_experience") == 0)
+        {
+            obj = hooks->present_arch_in_ob(hooks->archetype_global->_royal_experience, WHO);
+        }
+        else if (strcmp(name, "_deathsick") == 0)
+        {
+            obj = hooks->present_arch_in_ob(hooks->archetype_global->_deathsick, WHO);
+        }
+        else if (strcmp(name, "_drain") == 0)
+        {
+            obj = hooks->present_arch_in_ob(hooks->archetype_global->_drain, WHO);
+        }
+        else if (strcmp(name, "_depletion") == 0)
+        {
+            obj = hooks->present_arch_in_ob(hooks->archetype_global->_depletion, WHO);
+        }
+        else if (strcmp(name, "_poisoning") == 0)
+        {
+            obj = hooks->present_arch_in_ob(hooks->archetype_global->_poisoning, WHO);
+        }
 
         if(obj)
-          return push_object(L, &GameObject, obj);
-      }
+            return push_object(L, &GameObject, obj);
     }
   return 0;
 }
