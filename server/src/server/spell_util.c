@@ -824,14 +824,20 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         {
             mask = THING_DECLARE_BIT_DETECT | THING_DECLARE_BIT_IDENTIFIED;
         }
-        else if (type == SP_REMOVE_CURSE)
+        /*else if (type == SP_REMOVE_CURSE)
         {
             mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED;
-        }
+        }*/
         else // if (type == SP_REMOVE_DAMNATION)
         {
-            mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
-                THING_DECLARE_BIT_DAMNED;
+            // this is for both now, SP_REMOVE_CURSE and SP_REMOVE_DAMNATION
+            (void)sparkly_create(spellarch[type], target, -1, 0, 0);
+            play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+            remove_curse(target, NULL, casting_level(caster, type));
+            success=1;
+            break;
+            /*mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
+                THING_DECLARE_BIT_DAMNED;*/
         }
 
         (void)sparkly_create(spellarch[type], target, -1, 0, 0);
@@ -1937,4 +1943,68 @@ int SP_lvl_dam_adjust(int level, int spell_type, int base_dam)
     return (int)((float)base_dam * LEVEL_DAMAGE(level) * 0.1f);
 }
 
+// who is player (for root inventory, fixplayer and ndi messages), level is spellcaster(device) level
+// inv_object can be a container(or other item with inventory), we need this for recursive search
+// using inv_object=null we start searching from who->inventory (player root inventory)
+void remove_curse(object_t *who, object_t *inv_object, int level)
+{
+    object_t *obj;
+    int client_need_update;
+    if (!who) return;
+    if (!inv_object)
+        obj=who->inv;
+    else
+        obj=inv_object->inv;
+    while (obj)
+    {
+        if (!QUERY_FLAG(obj, FLAG_SYS_OBJECT))
+        {
+            client_need_update=0;
+            if (QUERY_FLAG(obj, FLAG_CURSED))
+            {
+                if (level>=obj->level)
+                {
+                    if (!QUERY_FLAG(obj, FLAG_PERM_CURSED))
+                    {
+                        ndi(NDI_UNIQUE, 0, who, "The magic removes the curse from %s!", STRING_OBJ_NAME(obj));
+                        CLEAR_FLAG(obj, FLAG_CURSED);
+                        client_need_update=1;
+                    }
+                }
+            }
 
+            if (QUERY_FLAG(obj, FLAG_DAMNED))
+            {
+                if (level>=obj->level)
+                {
+                    if (!QUERY_FLAG(obj, FLAG_PERM_DAMNED))
+                    {
+                        ndi(NDI_UNIQUE, 0, who, "The magic removes the damnation from %s!", STRING_OBJ_NAME(obj));
+                        CLEAR_FLAG(obj, FLAG_DAMNED);
+                        client_need_update=1;
+                    }
+                }
+            }
+
+            // when we have an applied item, where we can't remove curse/damnation from, we unapply for sure this item
+            if (QUERY_FLAG(obj, FLAG_APPLIED) && (QUERY_FLAG(obj, FLAG_CURSED) || QUERY_FLAG(obj, FLAG_DAMNED)))
+            {
+                ndi(NDI_UNIQUE, 0, who, "The magic unapplies %s!", STRING_OBJ_NAME(obj));
+                CLEAR_FLAG(obj, FLAG_APPLIED);
+                FIX_PLAYER(who ,"remove curse - unapply cursed obj");
+                client_need_update=1;
+            }
+
+            if (client_need_update)
+            {
+                OBJECT_UPDATE_UPD(obj, UPD_FLAGS);
+            }
+
+            if (obj->inv) // lets browse everything what is not system, but have inv pointer
+            {
+                remove_curse(who, obj, level);
+            }
+        }
+        obj = obj->below;
+    }
+}

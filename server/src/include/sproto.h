@@ -375,6 +375,7 @@ int                         SP_level_spellpoint_cost(object_t *op, object_t *cas
 int                         SP_lvl_dam_adjust(int level, int spell_type, int base_dam);
 void                        SP_stat_adjust(object_t *caster, int spell, float *value);
 int                         look_up_spell_by_name(object_t *op, const char *spname);
+void                        remove_curse(object_t *who, object_t *inv_object, int level);
 /* stats.c */
 void                        stats_event(stats_event_type type, ...);
 /* time.c */
