@@ -1189,10 +1189,19 @@ static void ApplyScroll(object_t *op, object_t *tmp)
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
         return;
 
-    THING_IDENTIFY(tmp);
-    ndi(NDI_WHITE, 0, op, "The scroll of %s turns to dust.", spells[tmp->stats.sp].name);
-    cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL);
-    decrease_ob_nr(tmp, 1);
+    if (cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL))
+    {
+        ndi(NDI_WHITE, 0, op, "The scroll of %s turns to dust.", spells[tmp->stats.sp].name);
+        tmp=decrease_ob_nr(tmp, 1);
+        // THING_IDENTIFY is a worse return scenario, we can't use it, to find out, if we need identify, so we need our checks outside
+        // we also produce one extra !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) when using this macro
+        // but at least macro is only called when we really need it.
+        if (tmp && !QUERY_FLAG(tmp, FLAG_IDENTIFIED) && !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE))
+        {
+            THING_IDENTIFY(tmp);
+            OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+        }
+    }
 }
 
 /* op opens treasure chest tmp */
