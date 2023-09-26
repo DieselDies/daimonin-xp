@@ -1422,6 +1422,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
     }
     else
     {
+        // perhaps its better to build a white list instead of a blacklist for monsters
         if (what->type == EXIT ||
             what->type == SIGN ||
             what->type == BOOK ||
@@ -1430,6 +1431,10 @@ int apply_object(object_t *who, object_t *what, int aflag)
             what->type == CONTAINER ||
             what->type == TREASURE ||
             what->type == SAVEBED ||
+            what->type == HOMESTONE ||
+            what->type == HOLY_ALTAR ||
+            what->type == TYPE_LIGHT_REFILL ||
+            what->type == ANVIL ||
             QUERY_FLAG(what, FLAG_PLAYER_ONLY) ||
             QUERY_FLAG(what, FLAG_UNPAID) ||
             egoitem_check(who, what, -1) > 0 ||
@@ -1445,146 +1450,145 @@ int apply_object(object_t *who, object_t *what, int aflag)
     switch (what->type)
     {
         case HOLY_ALTAR:
-        ndi(NDI_UNIQUE, 0, who, "You touch the %s.",
-            QUERY_SHORT_NAME(what, who));
+            ndi(NDI_UNIQUE, 0, who, "You touch the %s.",
+                QUERY_SHORT_NAME(what, who));
 
-        if (change_skill(who, SK_DIVINE_PRAYERS))
-        {
+            if (change_skill(who, SK_DIVINE_PRAYERS))
+            {
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                {
+                     r = 1;
+                     break;
+                }
+
+                pray_at_altar(who, what);
+            }
+
+            r = 4;
+            break;
+
+        case CF_HANDLE:
             if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
             {
                  r = 1;
                  break;
             }
 
-            pray_at_altar(who, what);
-        }
-
-        r = 4;
-        break;
-
-        case CF_HANDLE:
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
-             r = 1;
-             break;
-        }
-
-        ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
-        play_sound_map(MSP_KNOWN(who), SOUND_TURN_HANDLE, SOUND_NORMAL);
-        what->weight_limit = what->weight_limit ? 0 : 1;
-        SET_ANIMATION(what, ((NUM_ANIMATIONS(what) / NUM_FACINGS(what)) * what->direction) + what->weight_limit);
-        OBJECT_UPDATE_UPD(what, UPD_ANIM);
-        signal_connection(what, who, who, what->map);
-        r = 4;
-        break;
+            ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
+            play_sound_map(MSP_KNOWN(who), SOUND_TURN_HANDLE, SOUND_NORMAL);
+            what->weight_limit = what->weight_limit ? 0 : 1;
+            SET_ANIMATION(what, ((NUM_ANIMATIONS(what) / NUM_FACINGS(what)) * what->direction) + what->weight_limit);
+            OBJECT_UPDATE_UPD(what, UPD_ANIM);
+            signal_connection(what, who, who, what->map);
+            r = 4;
+            break;
 
         case TRIGGER:
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
-             r = 1;
-             break;
-        }
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                 r = 1;
+                 break;
+            }
 
-        if (check_trigger(what, who, who))
-        {
-            ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
-            play_sound_map(MSP_KNOWN(what), SOUND_TURN_HANDLE, SOUND_NORMAL);
-        }
-        else
-        {
-            ndi(NDI_UNIQUE, 0, who, "The handle doesn't move.");
-        }
+            if (check_trigger(what, who, who))
+            {
+                ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
+                play_sound_map(MSP_KNOWN(what), SOUND_TURN_HANDLE, SOUND_NORMAL);
+            }
+            else
+            {
+                ndi(NDI_UNIQUE, 0, who, "The handle doesn't move.");
+            }
 
-        r = 4;
-        break;
+            r = 4;
+            break;
 
         case EXIT:
-        if (QUERY_FLAG(who, FLAG_PARALYZED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "You try to use the %s, but are unable to move your legs.", what->name);
-            r = 1;
-            break;
-        }
-        else if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
-            r = 1;
-            break;
-        }
-
-        (void)enter_map_by_exit(who, what);
-        r = 4;
-        break;
-
-        case SIGN:
-        ApplySign(who, what);
-        r = 4;
-        break;
-
-        case BOOK:
-        ApplyBook(who, what);
-        r = 12;
-        break;
-
-        case SPELLBOOK:
-        ApplySpellbook(who, what);
-        r = 1;
-        break;
-
-        case SCROLL:
-        ApplyScroll(who, what);
-        r = 1;
-        break;
-
-        case POTION:
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
-             r = 1; /* 1 = do not write an error message to the player */
-             break;
-        }
-
-        ApplyPotion(who, what);
-        r = (1+8);
-        break;
-
-
-        case TYPE_LIGHT_APPLY:
-        // player/monster handle object on map or monster handle their inventory objects (same like they are on map)
-        if (!what->env || what->env->type == MONSTER )
-        {
-            apply_light_on_map(who, what);
-        }
-        else
-        {
-            if (what->env->type != PLAYER)
+            if (QUERY_FLAG(who, FLAG_PARALYZED))
             {
-                r = 2;
+                ndi(NDI_UNIQUE, 0, who, "You try to use the %s, but are unable to move your legs.", what->name);
+                r = 1;
                 break;
             }
-            apply_light(who, what); // this is player only now, and also targeting player inventory object
-        }
-        r = 1;
-        break;
+            else if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                r = 1;
+                break;
+            }
 
-        case TYPE_LIGHT_REFILL:
-        ApplyLightRefill(who, what);
-        r = 1;
-        break;
+            enter_map_by_exit(who, what);
+            r = 4;
+            break;
 
-        case CONTAINER:
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
+        case SIGN:
+            ApplySign(who, what);
+            r = 4;
+            break;
+
+        case BOOK:
+            ApplyBook(who, what);
+            r = 12;
+            break;
+
+        case SPELLBOOK:
+            ApplySpellbook(who, what);
             r = 1;
             break;
-        }
 
-        ApplyContainer(who, what);
-        r = 4;
-        break;
+        case SCROLL:
+            ApplyScroll(who, what);
+            r = 1;
+            break;
+
+        case POTION:
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                 r = 1; /* 1 = do not write an error message to the player */
+                 break;
+            }
+
+            ApplyPotion(who, what);
+            r = (1+8);
+            break;
+
+        case TYPE_LIGHT_APPLY:
+            // player/monster handle object on map or monster handle their inventory objects (same like they are on map)
+            if (!what->env || what->env->type == MONSTER )
+            {
+                apply_light_on_map(who, what);
+            }
+            else
+            {
+                if (what->env->type != PLAYER)
+                {
+                    r = 2;
+                    break;
+                }
+                apply_light(who, what); // this is player only now, and also targeting player inventory object
+             }
+             r = 1;
+             break;
+
+        case TYPE_LIGHT_REFILL:
+            ApplyLightRefill(who, what);
+            r = 1;
+            break;
+
+        case CONTAINER:
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                r = 1;
+                break;
+            }
+
+            ApplyContainer(who, what);
+            r = 4;
+            break;
 
         case TREASURE:
-        ApplyTreasure(who, what);
-        r = 1;
-        break;
+            ApplyTreasure(who, what);
+            r = 1;
+            break;
 
         case WEAPON:
         case ARMOUR:
@@ -1604,71 +1608,71 @@ int apply_object(object_t *who, object_t *what, int aflag)
         case HORN:
         case BOW:
         case ARROW:
-        if (what->env != who)
-        {
-            r = 2;
-            break;
-        }
+            if (what->env != who)
+            {
+                r = 2;
+                break;
+            }
 
-        apply_equipment(who, what, aflag);
-        r = 1;
-        break;
+            apply_equipment(who, what, aflag);
+            r = 1;
+            break;
 
         case TYPE_SKILL:
-        if (what->env != who)
-        {
-            r = 2;
+            if (what->env != who)
+            {
+                r = 2;
+                break;
+            }
+
+            if (QUERY_FLAG(what, FLAG_APPLIED))
+            {
+                CLEAR_FLAG(what, FLAG_APPLIED);
+                who->chosen_skill = NULL;
+            }
+            else
+            {
+                SET_FLAG(what, FLAG_APPLIED);
+                who->chosen_skill = what;
+
+                /* At least one of these lines is unnecessary: confirmation or
+                 * just spam? I vote to get rid of the ndi() -- srs() uses less
+                 * resources and allows the client more control. */
+                ndi(NDI_UNIQUE, 0, who, "You ready the skill ~%s~.",
+                    STRING_OBJ_NAME(what));
+                send_ready_skill(pl, what->name);
+            }
+
+            OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+            r = 1;
             break;
-        }
-
-        if (QUERY_FLAG(what, FLAG_APPLIED))
-        {
-            CLEAR_FLAG(what, FLAG_APPLIED);
-            who->chosen_skill = NULL;
-        }
-        else
-        {
-            SET_FLAG(what, FLAG_APPLIED);
-            who->chosen_skill = what;
-
-            /* At least one of these lines is unnecessary: confirmation or
-             * just spam? I vote to get rid of the ndi() -- srs() uses less
-             * resources and allows the client more control. */
-            ndi(NDI_UNIQUE, 0, who, "You ready the skill ~%s~.",
-                STRING_OBJ_NAME(what));
-            send_ready_skill(pl, what->name);
-        }
-
-        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
-        r = 1;
-        break;
 
         case DRINK:
         case FOOD:
-        ApplyFood(who, what);
-        r = 9; // flag 1+8
-        break;
+            ApplyFood(who, what);
+            r = 9; // flag 1+8
+            break;
 
         case POISON:
-        ApplyPoison(who, what);
-        r = 9; // flag 1+8
-        break;
+            ApplyPoison(who, what);
+            r = 9; // flag 1+8
+            break;
 
         case HOMESTONE:
-        ApplyHomestone(who, what);
-        r = 9; // flag 1+8
-        break;
+            ApplyHomestone(who, what);
+            r = 9; // flag 1+8
+            break;
 
         case SAVEBED:
-        ApplySavebed(pl, what);
-        r = 1;
-        break;
+            ApplySavebed(pl, what);
+            r = 1;
+            break;
 
         case POWER_CRYSTAL:
-        /* TODO: plugin events */
-        ApplyPowerCrystal(who, what);
-        r = 1;
-        break;
+            /* TODO: plugin events */
+            ApplyPowerCrystal(who, what);
+            r = 1;
+            break;
 
         case ANVIL:
             ApplyAnvil(who, what);
@@ -1676,14 +1680,14 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         default: /* Now we can put scripts even on NON-applyable items */
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        {
-           r = 1;
-           break;
-        }
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                r = 1;
+                break;
+            }
 
-        r = 0;
-        break;
+            r = 0;
+            break;
     }
 
     if (pl)
@@ -2025,8 +2029,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 }
                 return 1;
             }
-            /* Fall through to next test... */
-
+            // next is is not only a comment, it prevents some compilers from fall through warnings
+            // fall through
         case ARMOUR:
         case HELMET:
         case SHOULDER:
@@ -2122,6 +2126,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                     return 1;
                 }
             }
+            // next is is not only a comment, it prevents some compilers from fall through warnings
+            // fall through
         case WAND:
         case ROD:
         case HORN:
