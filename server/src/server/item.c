@@ -906,7 +906,7 @@ char * describe_attack(const object_t *const op, int newline)
  * MT-2003 */
 char * describe_item(const object_t *const op)
 {
-    object_t     *tmp,
+    object_t   *tmp,
                *next;
     int         attr, val, more_info = 0, id_true = 0;
     char        buf[MEDIUM_BUF];
@@ -983,11 +983,11 @@ char * describe_item(const object_t *const op)
             switch ((int) ((ABS(op->speed)) * 15))
             {
                 case 0:
-                  strcat(retbuf, "(very slow)");
-                  break;
+                    strcat(retbuf, "(very slow)");
+                    break;
                 case 1:
-                  strcat(retbuf, "(slow)");
-                  break;
+                    strcat(retbuf, "(slow)");
+                    break;
                 case 2:
                   strcat(retbuf, "(normal speed)");
                   break;
@@ -997,17 +997,17 @@ char * describe_item(const object_t *const op)
                   break;
                 case 5:
                 case 6:
-                  strcat(retbuf, "(very fast)");
-                  break;
+                    strcat(retbuf, "(very fast)");
+                    break;
                 case 7:
                 case 8:
                 case 9:
                 case 10:
-                  strcat(retbuf, "(extremely fast)");
-                  break;
+                    strcat(retbuf, "(extremely fast)");
+                    break;
                 default:
-                  strcat(retbuf, "(lightning fast)");
-                  break;
+                    strcat(retbuf, "(lightning fast)");
+                    break;
             }
         }
     }
@@ -1041,14 +1041,16 @@ char * describe_item(const object_t *const op)
             case WAND:
             case ROD:
             case HORN:
-              if (id_true)
-              {
-                  sprintf(buf, "(%1.2f sec)(spellpoints %d/%d)", ((float) op->last_grace / pticks_second), op->stats.hp, op->stats.maxhp);
-                  strcat(retbuf, buf);
-              }
-              break;
+                if (id_true)
+                {
+                    sprintf(buf, "(%1.2f sec)", (float)op->last_grace / pticks_second);
+                    if (op->type!=WAND)
+                        sprintf(buf, "(spellpoints %d/%d)", op->stats.hp, op->stats.maxhp);
+                    strcat(retbuf, buf);
+                }
+                break;
 
-              /* Armor type objects */
+                /* Armor type objects */
             case ARMOUR:
             case HELMET:
             case SHOULDER:
@@ -1059,238 +1061,244 @@ char * describe_item(const object_t *const op)
             case GIRDLE:
             case BRACERS:
             case CLOAK:
-              if (id_true)
-              {
-                  if (op->last_sp)
-                  {
-                      sprintf(buf, "(encumbrance%+.1f%%)", op->last_sp / 10.0);
-                      strcat(retbuf, buf);
-                  }
-                  /* Do this in all cases - otherwise it gets confusing - does that
-                             * item have no penality, or is it not fully identified for example.
-                             */
-                  if (op->last_heal)
-                  {
-                      sprintf(buf, "(casting penalty%+.1f%%)", op->last_heal/10.0);
-                      strcat(retbuf, buf);
-                  }
-              }
+                if (id_true)
+                {
+                    if (op->last_sp)
+                    {
+                        sprintf(buf, "(encumbrance%+.1f%%)", op->last_sp / 10.0);
+                        strcat(retbuf, buf);
+                    }
+                    /* Do this in all cases - otherwise it gets confusing - does that
+                     * item have no penality, or is it not fully identified for example.
+                     */
+                    if (op->last_heal)
+                    {
+                        sprintf(buf, "(casting penalty%+.1f%%)", op->last_heal/10.0);
+                        strcat(retbuf, buf);
+                    }
+                }
+                // next is is not only a comment, it prevents some compilers from fall through warnings
+                // fall through
             case WEAPON:
             case RING:
             case AMULET:
             case FORCE:
-             if (op->stats.hp ||
-                 op->stats.sp ||
-                 op->stats.grace)
-             {
-                 more_info = 1;
-             }
-
+                if (op->stats.hp ||
+                    op->stats.sp ||
+                    op->stats.grace)
+                {
+                    more_info = 1;
+                }
+                // next is is not only a comment, it prevents some compilers from fall through warnings
+                // fall through
             case BOW:
             case ARROW:
-              if (id_true)
-              {
-                  float dps_swing = 0.0f;
+                 if (id_true)
+                 {
+                     float dps_swing = 0.0f;
 
-                  if (op->type == BOW || op->type == ARROW)
-                      dps_swing = ((float) op->last_grace * WEAPON_SWING_TIME);
+                     if (op->type == BOW || op->type == ARROW)
+                         dps_swing = ((float) op->last_grace * WEAPON_SWING_TIME);
 
-                  if (op->stats.dam)
-                  {
-                      int i, tmp_dam=0;
+                     if (op->stats.dam)
+                     {
+                         int i, tmp_dam=0;
 
-                      /* Show DPS */
-                      /* These are "direct" damage dealers where we have a swing speed & dmg */
-                      if(op->type == WEAPON || (op->type == ARROW && op->subtype > 127) || op->type == BOW ||
-                          op->type == PLAYER || op->type == MONSTER)
-                      {
-                          float dps = (float)op->stats.dam;
+                         /* Show DPS */
+                         /* These are "direct" damage dealers where we have a swing speed & dmg */
+                         if(op->type == WEAPON || (op->type == ARROW && op->subtype > 127) || op->type == BOW ||
+                             op->type == PLAYER || op->type == MONSTER)
+                         {
+                             float dps = (float)op->stats.dam;
 
-                          /* adjust damage with quality. DON'T adjust by /10 - this will
-                          * give us a better value. Docs has to explain that the DPS of weapons
-                          * is shown for a (ideal) level 10 char. Note that ->magic will be added
-                          * to dam AND wc - for dam it will be handled as 0.1 additional damage.
-                          * For this items this is only the "base DPS"
-                          */
-                          if(op->type == WEAPON || op->type == ARROW || op->type == BOW)
-                              dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
+                             /* adjust damage with quality. DON'T adjust by /10 - this will
+                              * give us a better value. Docs has to explain that the DPS of weapons
+                              * is shown for a (ideal) level 10 char. Note that ->magic will be added
+                              * to dam AND wc - for dam it will be handled as 0.1 additional damage.
+                              * For this items this is only the "base DPS"
+                              */
+                             if(op->type == WEAPON || op->type == ARROW || op->type == BOW)
+                                 dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
 
-                          if(!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
-                              dps_swing = op->weapon_speed;
+                             if(!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
+                                 dps_swing = op->weapon_speed;
 
-                          if(dps_swing)
-                              dps /= dps_swing;
+                             if(dps_swing)
+                                 dps /= dps_swing;
 
-                          /* we can have more as one attack - and so more as 100% damage (or less)
-                          * so we need to "collect" and multiply the attack damage
-                          * ONLY use the real damage attack forms
-                          */
-                          for(i=0;i<=LAST_ATNR_ATTACK;i++)
-                              tmp_dam += op->attack[i];
-                          tmp_dam += op->attack[ATNR_INTERNAL];
+                             /* we can have more as one attack - and so more as 100% damage (or less)
+                              * so we need to "collect" and multiply the attack damage
+                              * ONLY use the real damage attack forms
+                              */
+                             for(i=0;i<=LAST_ATNR_ATTACK;i++)
+                                 tmp_dam += op->attack[i];
+                             tmp_dam += op->attack[ATNR_INTERNAL];
 
-                          if(tmp_dam)
-                              dps *= ((float)tmp_dam)/100.0f;
+                             if(tmp_dam)
+                                 dps *= ((float)tmp_dam)/100.0f;
 
-                          sprintf(buf, "(dps %.1f)", dps);
-                      }
-                      /* all what a player can apply has dam*10 value */
-                      else if( op->type == AMULET || op->type == RING ||
-                          op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
-                          op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
-                          op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->subtype < 127))
-                          sprintf(buf, "(dam%+.1f)", ((float)op->stats.dam)/10.0f);
-                      else
-                          sprintf(buf, "(dam%+d)", op->stats.dam);
-                      strcat(retbuf, buf);
-                  }
+                             sprintf(buf, "(dps %.1f)", dps);
+                         }
+                         /* all what a player can apply has dam*10 value */
+                         else if( op->type == AMULET || op->type == RING ||
+                             op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
+                             op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
+                             op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->subtype < 127))
+                             sprintf(buf, "(dam%+.1f)", ((float)op->stats.dam)/10.0f);
+                         else
+                             sprintf(buf, "(dam%+d)", op->stats.dam);
+                         strcat(retbuf, buf);
+                     }
 
-                  /* An item's thacm from -125 to 125 contributes to a
-                   * player's overall thacm (fumble-+thacm). But this is
-                   * overridden by an item with thacm <= -126 (never fumble).
-                   * This is further overridden by an item with thacm >= 126
-                   * (always fumble). */
-                  if (op->stats.thacm)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                      strcat(retbuf, buf);
-                  }
+                     /* An item's thacm from -125 to 125 contributes to a
+                      * player's overall thacm (fumble-+thacm). But this is
+                      * overridden by an item with thacm <= -126 (never fumble).
+                      * This is further overridden by an item with thacm >= 126
+                      * (always fumble). */
+                     if (op->stats.thacm)
+                     {
+                         ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                         strcat(retbuf, buf);
+                     }
 
-                  /* An item's thac0 from -125 to 125 contributes to a
-                   * player's overall thac0 but in the opposite direction to
-                   * its sign (direct hit-+(-thac0)). But this is overridden
-                   * by an item with thac0 <= -126 (always direct hit). This
-                   * is further overridden by an item with thac0 >= 126 (never
-                   * direct hit). */
-                  if (op->stats.thac0)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                      strcat(retbuf, buf);
-                  }
+                     /* An item's thac0 from -125 to 125 contributes to a
+                      * player's overall thac0 but in the opposite direction to
+                      * its sign (direct hit-+(-thac0)). But this is overridden
+                      * by an item with thac0 <= -126 (always direct hit). This
+                      * is further overridden by an item with thac0 >= 126 (never
+                      * direct hit). */
+                     if (op->stats.thac0)
+                     {
+                         ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
+                         strcat(retbuf, buf);
+                     }
 
-                  if (op->stats.wc)
-                  {
-                      sprintf(buf, "(wc%+d)", op->stats.wc);
-                      strcat(retbuf, buf);
-                  }
+                     if (op->stats.wc)
+                     {
+                         sprintf(buf, "(wc%+d)", op->stats.wc);
+                         strcat(retbuf, buf);
+                     }
 
-                  if (op->stats.ac)
-                  {
-                      sprintf(buf, "(ac%+d)", op->stats.ac);
-                      strcat(retbuf, buf);
-                  }
+                     if (op->stats.ac)
+                     {
+                         sprintf(buf, "(ac%+d)", op->stats.ac);
+                         strcat(retbuf, buf);
+                     }
 
-                  if (op->type == ARROW || op->type == BOW)
-                  {
-                      if(op->last_grace)
-                      {
-                          sprintf(buf, "(%1.2f sec)", dps_swing);
-                          strcat(retbuf, buf);
-                      }
+                     if (op->type == ARROW || op->type == BOW)
+                     {
+                         if(op->last_grace)
+                         {
+                             sprintf(buf, "(%1.2f sec)", dps_swing);
+                             strcat(retbuf, buf);
+                         }
 
-                      if (op->last_sp)
-                      {
-                          sprintf(buf, "(range%+d)", op->last_sp);
-                          strcat(retbuf, buf);
-                      }
-                  }
-                  else if (op->type == WEAPON)
-                  {
-                      sprintf(buf, "(%1.2f sec)", op->weapon_speed);
-                      strcat(retbuf, buf);
+                         if (op->last_sp)
+                         {
+                             sprintf(buf, "(range%+d)", op->last_sp);
+                             strcat(retbuf, buf);
+                         }
+                     }
+                     else if (op->type == WEAPON)
+                     {
+                         sprintf(buf, "(%1.2f sec)", op->weapon_speed);
+                         strcat(retbuf, buf);
 
-                      if (op->level > 0)
-                      {
-                          sprintf(buf, "(improved %d/%d)", op->last_eat, op->level);
-                          strcat(retbuf, buf);
-                      }
-                  }
-              }
+                         if (op->level > 0)
+                         {
+                             sprintf(buf, "(improved %d/%d)", op->last_eat, op->level);
+                             strcat(retbuf, buf);
+                         }
+                     }
+                 }
 
-              sprintf(buf, "%s", describe_resistance(op, 0));
-              strcat(retbuf, buf);
+                 sprintf(buf, "%s", describe_resistance(op, 0));
+                 strcat(retbuf, buf);
 
-              sprintf(buf, "%s", describe_attack(op, 0));
-              strcat(retbuf, buf);
-              break;
+                 sprintf(buf, "%s", describe_attack(op, 0));
+                 strcat(retbuf, buf);
+                 break;
 
             case FOOD:
             case DRINK:
-              if (id_true)
-              {
-                  /* An item's thacm from -125 to 125 contributes to a
-                   * player's overall thacm (fumble-+thacm). But this is
-                   * overridden by an item with thacm <= -126 (never fumble).
-                   * This is further overridden by an item with thacm >= 126
-                   * (always fumble). */
-                  if (op->stats.thacm)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                      strcat(retbuf, buf);
-                  }
+                 if (id_true)
+                 {
+                     /* An item's thacm from -125 to 125 contributes to a
+                      * player's overall thacm (fumble-+thacm). But this is
+                      * overridden by an item with thacm <= -126 (never fumble).
+                      * This is further overridden by an item with thacm >= 126
+                      * (always fumble). */
+                     if (op->stats.thacm)
+                     {
+                         ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                         strcat(retbuf, buf);
+                     }
 
-                  /* An item's thac0 from -125 to 125 contributes to a
-                   * player's overall thac0 but in the opposite direction to
-                   * its sign (direct hit-+(-thac0)). But this is overridden
-                   * by an item with thac0 <= -126 (always direct hit). This
-                   * is further overridden by an item with thac0 >= 126 (never
-                   * direct hit). */
-                  if (op->stats.thac0)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                      strcat(retbuf, buf);
-                  }
+                     /* An item's thac0 from -125 to 125 contributes to a
+                      * player's overall thac0 but in the opposite direction to
+                      * its sign (direct hit-+(-thac0)). But this is overridden
+                      * by an item with thac0 <= -126 (always direct hit). This
+                      * is further overridden by an item with thac0 >= 126 (never
+                      * direct hit). */
+                     if (op->stats.thac0)
+                     {
+                         ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
+                         strcat(retbuf, buf);
+                     }
 
-                  if (op->last_eat <= 0)
-                  {
-                      strcat(retbuf, "(no restorative qualities)");
-                  }
-                  else
-                  {
-                      sprintf(strchr(retbuf, '\0'), "(health per second for %d seconds: hp %+d, mana %+d, grace %+d)",
-                          op->last_eat, op->stats.hp, op->stats.sp, op->stats.grace);
-                  }
-              }
-              break;
+                     if (op->last_eat <= 0)
+                     {
+                         strcat(retbuf, "(no restorative qualities)");
+                     }
+                     else
+                     {
+                         sprintf(strchr(retbuf, '\0'), "(health per second for %d seconds: hp %+d, mana %+d, grace %+d)",
+                             op->last_eat, op->stats.hp, op->stats.sp, op->stats.grace);
+                     }
+                 }
+                 break;
 
             case POTION:
-              if (id_true)
-              {
-                  /* An item's thacm from -125 to 125 contributes to a
-                   * player's overall thacm (fumble-+thacm). But this is
-                   * overridden by an item with thacm <= -126 (never fumble).
-                   * This is further overridden by an item with thacm >= 126
-                   * (always fumble). */
-                  if (op->stats.thacm)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                      strcat(retbuf, buf);
-                  }
+                if (id_true)
+                {
+                    /* An item's thacm from -125 to 125 contributes to a
+                     * player's overall thacm (fumble-+thacm). But this is
+                     * overridden by an item with thacm <= -126 (never fumble).
+                     * This is further overridden by an item with thacm >= 126
+                     * (always fumble). */
+                    if (op->stats.thacm)
+                    {
+                        ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
+                        strcat(retbuf, buf);
+                    }
 
-                  /* An item's thac0 from -125 to 125 contributes to a
-                   * player's overall thac0 but in the opposite direction to
-                   * its sign (direct hit-+(-thac0)). But this is overridden
-                   * by an item with thac0 <= -126 (always direct hit). This
-                   * is further overridden by an item with thac0 >= 126 (never
-                   * direct hit). */
-                  if (op->stats.thac0)
-                  {
-                      ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                      strcat(retbuf, buf);
-                  }
-                  if (op->last_sp)
-                  {
-                      sprintf(buf, "(range%+d)", op->last_sp);
-                      strcat(retbuf, buf);
-                  }
-              }
-              /* potions, scrolls, ...*/
+                    /* An item's thac0 from -125 to 125 contributes to a
+                     * player's overall thac0 but in the opposite direction to
+                     * its sign (direct hit-+(-thac0)). But this is overridden
+                     * by an item with thac0 <= -126 (always direct hit). This
+                     * is further overridden by an item with thac0 >= 126 (never
+                     * direct hit). */
+                    if (op->stats.thac0)
+                    {
+                        ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
+                        strcat(retbuf, buf);
+                    }
+                    // atm we can not threw potions
+                    /*if (op->last_sp)
+                    {
+                        sprintf(buf, "(range%+d)", op->last_sp);
+                        strcat(retbuf, buf);
+                    }*/
+                }
+                /* potions, scrolls, ...*/
+                // next is is not only a comment, it prevents some compilers from fall through warnings
+                // fall through
             default:
-              /* no more infos for all items we don't have handled in the switch */
-              return retbuf;
+                 /* no more infos for all items we don't have handled in the switch */
+                 return retbuf;
         }
 
-        /* these counts for every "normal" item a player deals with - most times equipement */
+        /* these counts for every "normal" item a player deals with - most times equipment */
         if (id_true)
         {
             for (attr = 0; attr < 7; attr++)
