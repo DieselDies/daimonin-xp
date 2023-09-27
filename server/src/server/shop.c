@@ -28,96 +28,82 @@
 static sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount);
 static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 
-/* query_cost() will return the real value of an item
- * Thats not always ->value - and in some cases the value
- * is calced using the default arch
- */
+// unidentified items drop to shop without selling (value 0)
+// buying unidentified items is handled as bug, but is allowed if this bug is not flooded
+// flag F_TRUE or null is handled same, we calculate price without any bonus
+// flag F_BUY and F_SELL is atm shop profit, charisma bonus and bulk discount (bulk discount only on buy)
+// discount/bonus could be extended to bankcard discount and fade skill bonus later
 sint64 query_cost(object_t *tmp, object_t *who, int flag)
 {
-    sint64  val;
-    int     number; /* used to better calculate value */
+    sint64 val;
+    int quantity;
 
-    if ((number = tmp->nrof) == 0)
-        number = 1;
+    if ((quantity = tmp->nrof) == 0)
+        quantity = 1;
 
-    if (tmp->type == MONEY) /* money is always identified */
-        return(number * tmp->value);
+    if (tmp->type == MONEY) // money is always identified
+        return quantity * tmp->value;
 
-    /* handle identified items */
     if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
-        if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-            return 0;
-        else
-        {
-            if (flag == F_TRUE)
-            {
-                val = tmp->value * number;
-            }
-            else
-            {
-                /* Charisma bonus -- very basic, do not bother with maluses,
-                 * every point of Cha = 0.2%. As MAX_STAT = 125 the max bonus
-                 * is 25%. */
-                float bonus = (float)tmp->value * stat_bonus[who->stats.Cha] / 50.0f;
-                /* Shop profit margin -- also very basic, shop add 25% when
-                 * selling, or subtracts 25% when buying, to tmp->value. This
-                 * is then offset by the player's Cha bonus. */
-                float profit = (float)tmp->value * 25.0f / 100.0f;
-
-                if (flag == F_BUY)
-                {
-                    val = (sint64)((float)tmp->value + profit - bonus);
-                }
-                else if (flag == F_SELL)
-                {
-                    val = (sint64)((float)tmp->value - profit + bonus);
-                }
-
-                /* No bulk discounts or anything ATM. */
-                val *= number;
-            }
-        }
+        val = tmp->value;
     }
-    else /* This area deals with objects that are not identified, but can be */
+    else
     {
+        if (flag == F_SELL)
+            return 0; // unidentified items drop to shop without selling (value 0)
+
+        LOG(llevBug, "BUG:: Asking for buy-value of unidentified object %s.\n", STRING_OBJ_NAME(tmp));
         if (tmp->arch != NULL)
         {
-            if (flag == F_BUY)
-            {
-                LOG(llevMapbug, "MAPBUG:: Asking for buy-value of unidentified object %s.\n", STRING_OBJ_NAME(tmp));
-                val = tmp->arch->clone.value * number * 100;
-            }
-            else    /* Trying to sell something, or get true value -- *always* stupid */
-            {
-                val = number;
-            }
+            val = tmp->arch->clone.value;
         }
         else
         {
-            /* No archetype with this object - we generate some dummy values to avoid server break */
-            LOG(llevBug, "BUG: In sell item: Have object with no archetype: %s\n", STRING_OBJ_NAME(tmp));
-            if (flag == F_BUY)
-            {
-                LOG(llevBug, "BUG: Asking for buy-value of unidentified object without arch.\n");
-                val = number * 1000;
-            }
-            else
-            {
-                val = number;
-            }
+            val = 10000; // No archetype with this object - we generate some dummy values
         }
     }
 
-    /* wands will count special. The base value is for a wand with one charge */
-    if (tmp->type == WAND)
-        val += (val * tmp->level) * tmp->stats.food;
-    else if (tmp->type == ROD || tmp->type == HORN || tmp->type == POTION || tmp->type == SCROLL)
-        val += val * tmp->level;
+    if (val>1)
+        val *= quantity;
 
-    /* Because cursed stuff should always be 0, it should have a return statement all
-     * of its own, so that it doesn't use this code and end up as 1.
-     */
+    // wands will count special. The base value is for a wand with one charge
+    if (tmp->type == WAND)
+    {
+         if (tmp->stats.food==0)
+             return 1; // no need to calculate 0 food wands, we allow to sell them for 1 copper
+         val *= tmp->level * tmp->stats.food;
+    }
+
+    else if (tmp->type == ROD || tmp->type == HORN || tmp->type == POTION || tmp->type == SCROLL)
+        val *= tmp->level;
+
+    if (flag == F_BUY || flag == F_SELL)
+    {
+        float bonus = (stat_bonus[who->stats.Cha] - 1.0f) * 0.05f * val;
+        // charisma 1 = -4,5%
+        // charisma 5 = -2,5%
+        // charisma 10 = 0%
+        // charisma 100 = 8,9%
+        // charisma 127 = 15,15%
+
+        float profit = 0.25f * val; // Shop profit +/-25%
+
+        if (flag == F_BUY)
+        {
+            val += (sint64)(profit - bonus);
+            if (quantity>1) // bulk discount
+            {
+                float bulk = 0.00002f * MIN(quantity,5000) * val; // 5000 is cap, this is 10% bulk discount (factor 0.1)
+                val -= (sint64)(bulk);
+            }
+        }
+        else // flag == F_SELL
+        {
+            val -= (sint64)(profit - bonus);
+        }
+    }
+
     if (val < 1)
         val = 1;
 
