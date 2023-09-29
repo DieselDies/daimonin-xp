@@ -1778,11 +1778,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             return 1;
         }
 
-        if (QUERY_FLAG(what, FLAG_PERM_CURSED))
-            SET_FLAG(what, FLAG_CURSED);
-        if (QUERY_FLAG(what, FLAG_PERM_DAMNED))
-            SET_FLAG(what, FLAG_DAMNED);
-
         /* This is actually an (UN)APPLY event. Scripters should check
          * the applied flag */
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
@@ -2181,11 +2176,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     if (what->type != WAND && pl)
         SET_FLAG(what, FLAG_BEEN_APPLIED);
 
-    if (QUERY_FLAG(what, FLAG_PERM_CURSED))
-        SET_FLAG(what, FLAG_CURSED);
-    if (QUERY_FLAG(what, FLAG_PERM_DAMNED))
-        SET_FLAG(what, FLAG_DAMNED);
-
     if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
     {
         if (pl)
@@ -2349,10 +2339,6 @@ void turn_on_light(object_t *op)
             op->animation_id = op->arch->clone.animation_id;
             SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
         }
-        if (QUERY_FLAG(op, FLAG_PERM_CURSED))
-            SET_FLAG(op, FLAG_CURSED);
-        if (QUERY_FLAG(op, FLAG_PERM_DAMNED))
-            SET_FLAG(op, FLAG_DAMNED);
 
         if (tricky_flag)
         {
@@ -2628,6 +2614,11 @@ void apply_light(object_t *who, object_t *op)
                 }
 
                 SET_FLAG(op, FLAG_APPLIED);
+                if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+                {
+                    ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
+                    SET_FLAG(op, FLAG_KNOWN_CURSED);
+                }
                 OBJECT_UPDATE_UPD(op, UPD_FLAGS);
                 FIX_PLAYER(who ,"apply light - apply");
             }
