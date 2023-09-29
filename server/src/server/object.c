@@ -1741,13 +1741,13 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
 
         if (!killer)
         {
-            sprintf(gbuf, "~%s~ %s (%s)!", QUERY_SHORT_NAME(victim, NULL), 
+            sprintf(gbuf, "~%s~ %s (%s)!", QUERY_SHORT_NAME(victim, NULL),
                 headline, detail);
         }
         else if (killer_owner != killer)
         {
             sprintf(gbuf, "~%s~ %s (%s ~%s's %s~)!",
-                QUERY_SHORT_NAME(victim, NULL), headline, detail, 
+                QUERY_SHORT_NAME(victim, NULL), headline, detail,
                 QUERY_SHORT_NAME(killer_owner, NULL),
                 query_name(killer, NULL, ARTICLE_NONE, 1));
         }
@@ -3752,7 +3752,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             {
                 sprintf(strchr(cp, '\0'), " (damned)");
             }
-            else if (QUERY_FLAG(what, FLAG_PERM_CURSED))
+            if (QUERY_FLAG(what, FLAG_PERM_CURSED))
             {
                 sprintf(strchr(cp, '\0'), " (perm. cursed)");
             }
