@@ -474,8 +474,20 @@ op->oz= op->z;
 ^known_magical{S}  SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_MAGICAL, IVAL);
 ^cursed{S}         SET_OR_CLEAR_FLAG(op, FLAG_CURSED, IVAL);
 ^damned{S}         SET_OR_CLEAR_FLAG(op, FLAG_DAMNED, IVAL);
-^cursed_perm{S}    SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
-^damned_perm{S}    SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
+^cursed_perm{S}    {
+    SET_OR_CLEAR_FLAG(op, FLAG_PERM_CURSED, IVAL);
+    if (IVAL != 0)
+    {
+        SET_FLAG(op, FLAG_CURSED);
+    }
+}
+^damned_perm{S}    {
+    SET_OR_CLEAR_FLAG(op, FLAG_PERM_DAMNED, IVAL);
+    if (IVAL != 0)
+    {
+        SET_FLAG(op, FLAG_DAMNED);
+    }
+}
 ^known_cursed{S}   SET_OR_CLEAR_FLAG(op, FLAG_KNOWN_CURSED, IVAL);
 ^identified{S}     SET_OR_CLEAR_FLAG(op, FLAG_IDENTIFIED, IVAL);
 ^sys_object{S}     {
@@ -1572,7 +1584,7 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
         else /* we have different lists - generate the "list1;list2;list3" string */
         {
             objectlink_t *ol = op->masks;
-            
+
             strcat(buf2,ol->objlink.art->name);
             ol = ol->next;
 
