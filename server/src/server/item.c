@@ -60,7 +60,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
 {
     sint32 ok = 0;
 
-    if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE) || QUERY_FLAG(what, FLAG_IDENTIFIED))
+    if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
     {
         return NULL;
     }
@@ -69,11 +69,13 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
     {
         if (ownr->type == PLAYER)
         {
-            ndi(NDI_UNIQUE, 0, ownr, "%s %s too high level!",
-                query_name(what, ownr, ARTICLE_INDEFINITE, 0),
-                (what->nrof > 1) ? "are" : "is");
+            if (mask & THING_DECLARE_BIT_IDENTIFIED && !QUERY_FLAG(what, FLAG_IDENTIFIED))
+            {
+                ndi(NDI_UNIQUE, 0, ownr, "%s %s too high level!",
+                    query_name(what, ownr, ARTICLE_INDEFINITE, 0),
+                    (what->nrof > 1) ? "are" : "is");
+            }
         }
-
         return NULL;
     }
 
@@ -81,7 +83,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
      * REMOVE/BECOME/DETECT are inclusive, in that order.
      *
      * Also, we avoid false positive/redundant declares by querying relevant
-     * flags and setting ok, then returning whatt/NULL accordingly. */
+     * flags and setting ok, then returning what/NULL accordingly. */
     if ((mask & THING_DECLARE_BIT_REMOVE))
     {
         if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
