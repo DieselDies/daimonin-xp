@@ -851,7 +851,7 @@ void loginAddPlayerToChannel(player_t *pl, char *channelname, char shortcut, uns
          {
             cpl=final_addChannelToPlayer(pl, channel, shortcut);
             if (mute>0)
-                cpl->mute_counter=pticks+mute;
+                cpl->mute_counter=mute;
          }
      }
 
