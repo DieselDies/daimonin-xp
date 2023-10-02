@@ -415,7 +415,7 @@ void widget_player_stats(int x, int y)
 
         if ((LastTick-cpl.stats.gracetick)<=1000)
         {
-            if (cpl.stats.temphp>0)
+            if (cpl.stats.tempgrace>0)
                 tmp -= (double)((cpl.stats.tempgrace)*(1.0f-(double)(LastTick-cpl.stats.gracetick)/1000.0f));
             else
                 tmp += (double)(abs(cpl.stats.tempgrace)*(1.0f-(double)(LastTick-cpl.stats.gracetick)/1000.0f));
