@@ -1399,6 +1399,11 @@ void fix_player(object_t *op)
                         light = tmp->glow_radius;
                     break;
 
+                case TYPE_ITEM:
+                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
+                        continue;
+                    goto fix_player_jump1;
+
                 case TYPE_SKILL:
                     applied_skill = tmp;
                     break;
@@ -1790,7 +1795,7 @@ void fix_player(object_t *op)
             /* the damage bonus of rings and stuff are added AFTER dmg adjustment! */
             f = (float) (pl->equipment[PLAYER_EQUIP_BOW]->item_condition) / 100.0f;
             f *= QUALITY_FACTOR (pl->equipment[PLAYER_EQUIP_BOW]->item_quality);
-            
+
             pl->dist_dps = (int)((float)pl->dist_dps * f)+ pl->dam_bonus;
             if(pl->dist_dps < 0)
                 pl->dist_dps = 0;
@@ -2181,7 +2186,7 @@ void fix_player(object_t *op)
      */
     if(op->weapon_speed < 0.15f)
         op->weapon_speed = 0.15f;
-      
+
     // LOG(llevBug, "snare %d, slow %d weapon %f move %f\n", snare_penalty, slow_penalty, op->weapon_speed, op->speed);
 
     /* thats for the client ... */
@@ -2201,7 +2206,7 @@ void fix_player(object_t *op)
             pl->speed = op->speed;
         }
     }*/
-    
+
     // this is better, server and client working synchronous
     pl->weapon_sp = (int) (op->weapon_speed * 1000.0f);
     pl->speed = op->speed;

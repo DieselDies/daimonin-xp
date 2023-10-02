@@ -1569,6 +1569,11 @@ int apply_object(object_t *who, object_t *what, int aflag)
              r = 1;
              break;
 
+        case TYPE_ITEM:
+             apply_item(who, what);
+             r = 1;
+             break;
+
         case TYPE_LIGHT_REFILL:
             ApplyLightRefill(who, what);
             r = 1;
@@ -2565,63 +2570,157 @@ void apply_light(object_t *who, object_t *op)
         }
         else // apply it
         {
-            if (op->env->type == PLAYER)
+            // we have something on PLAYER_EQUIP_ITEM slot?
+            if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
             {
-                // we have something on PLAYER_EQUIP_ITEM slot?
-                if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
+                if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
                 {
-                    if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-                    {
-                        ndi(NDI_UNIQUE, 0, who,
-                            "No matter how hard you try, you just can't remove %s!",
-                             query_name(tmp, who, ARTICLE_DEFINITE, 0) );
-                        return;
-                    }
-
-                    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                    {
-                        OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-                        return;
-                    }
-
-                    // this message makes only sense if we remove a glowing light source from this slot
-                    // also no reason to call turn_off_light when we have glow_radius==0
-                    if (tmp->glow_radius)
-                    {
-                        turn_off_light(tmp);
-                        if (tmp->msg)
-                            ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
-                        else
-                            ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                                query_name(tmp, who, ARTICLE_DEFINITE, 0));
-                    }
-                    else
-                    {
-                        CLEAR_FLAG(tmp, FLAG_APPLIED);
-                        OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
-                    }
+                    ndi(NDI_UNIQUE, 0, who,
+                        "No matter how hard you try, you just can't remove %s!",
+                         query_name(tmp, who, ARTICLE_DEFINITE, 0) );
+                    return;
                 }
 
-                if (op->glow_radius)
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
                 {
-                    ndi(NDI_UNIQUE, 0, who, "You apply %s as your light source.",
-                        query_name(op, who, ARTICLE_DEFINITE, 0));
+                    OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+                    return;
+                }
+
+                // this message makes only sense if we remove a glowing light source from this slot
+                // also no reason to call turn_off_light when we have glow_radius==0
+                if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius)
+                {
+                    turn_off_light(tmp);
+                    if (tmp->msg)
+                        ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
+                    else
+                        ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
+                            query_name(tmp, who, ARTICLE_DEFINITE, 0));
                 }
                 else
                 {
-                    ndi(NDI_UNIQUE, 0, who, "You apply %s.",
-                        query_name(op, who, ARTICLE_DEFINITE, 0));
+                    CLEAR_FLAG(tmp, FLAG_APPLIED);
+                    OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+                }
+            }
+
+            if (op->glow_radius)
+            {
+                ndi(NDI_UNIQUE, 0, who, "You apply %s as your light source.",
+                    query_name(op, who, ARTICLE_DEFINITE, 0));
+            }
+            else
+            {
+                ndi(NDI_UNIQUE, 0, who, "You apply %s.",
+                    query_name(op, who, ARTICLE_DEFINITE, 0));
+            }
+
+            SET_FLAG(op, FLAG_APPLIED);
+            if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+            {
+                ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
+                SET_FLAG(op, FLAG_KNOWN_CURSED);
+            }
+            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+            FIX_PLAYER(who ,"apply light - apply");
+        }
+    }
+}
+
+// this is split of apply item logic for new TYPE_ITEM (75) on same slot
+// we produce redundancy here, but lets focus first on the split and later we can optimize code
+void apply_item(object_t *who, object_t *op)
+{
+    player_t *pl = CONTR(who);
+    object_t *tmp;
+
+    if (!op->env || op->env->type != PLAYER )
+    {
+        LOG(llevBug, "BUG:: %s: apply_item(): Function is called with no player envelope.\n",__FILE__);
+        return;
+    }
+
+    if (!pl)
+    {
+        // accessing a player inventory without a valid player object?
+        // this should be better checked outside this function, we refuse to work
+        LOG(llevBug, "BUG:: %s: apply_item(): CONTR(who) is NULL!\n", __FILE__);
+        return;
+    }
+
+    if (QUERY_FLAG(op, FLAG_APPLIED))
+    {
+        if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+        {
+            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove %s!",
+               query_name(op, who, ARTICLE_DEFINITE, 0) );
+            return;
+        }
+
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+        {
+            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+            return;
+        }
+
+        ndi(NDI_UNIQUE, 0, who, "You unapply %s.",
+            query_name(op, who, ARTICLE_DEFINITE, 0));
+        CLEAR_FLAG(op, FLAG_APPLIED);
+        OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+        FIX_PLAYER(who ,"apply item - unapply");
+    }
+    else
+    {
+        if (op->env->type == PLAYER)
+        {
+            // we have something on PLAYER_EQUIP_ITEM slot?
+            if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
+            {
+                if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
+                {
+                    ndi(NDI_UNIQUE, 0, who,
+                        "No matter how hard you try, you just can't remove %s!",
+                         query_name(tmp, who, ARTICLE_DEFINITE, 0) );
+                    return;
                 }
 
-                SET_FLAG(op, FLAG_APPLIED);
-                if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
                 {
-                    ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
-                    SET_FLAG(op, FLAG_KNOWN_CURSED);
+                    OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+                    return;
                 }
-                OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-                FIX_PLAYER(who ,"apply light - apply");
+
+                // we share the slot with light sources, if there is something from this other type to unapply first, we need to handle this
+                // this message makes only sense if we remove a glowing light source from this slot
+                // also no reason to call turn_off_light when we have glow_radius==0
+                if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius)
+                {
+                    turn_off_light(tmp);
+                    if (tmp->msg)
+                        ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
+                    else
+                        ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
+                            query_name(tmp, who, ARTICLE_DEFINITE, 0));
+                }
+                else
+                {
+                    CLEAR_FLAG(tmp, FLAG_APPLIED);
+                    OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+                }
             }
+
+            ndi(NDI_UNIQUE, 0, who, "You apply %s.",
+                query_name(op, who, ARTICLE_DEFINITE, 0));
+
+            SET_FLAG(op, FLAG_APPLIED);
+            if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
+            {
+                ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
+                SET_FLAG(op, FLAG_KNOWN_CURSED);
+            }
+            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+            FIX_PLAYER(who ,"apply light - apply");
         }
     }
 }

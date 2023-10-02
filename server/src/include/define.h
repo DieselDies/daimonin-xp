@@ -75,8 +75,8 @@
 #define POISON                  7
 #define BOOK                    8
 /* 9 is free. */
-#define FBULLET                 10 // R
-#define FBALL                   11 // R
+#define FBULLET                 10  // R
+#define FBALL                   11  // R
 #define LIGHTNING               12
 #define ARROW                   13
 #define BOW                     14
@@ -87,12 +87,12 @@
 #define BUFF_FORCE              19
 #define TYPE_DOOR               20
 #define TYPE_KEY                21
-#define MAP                     22 // R
+#define MAP                     22  // R
 /* 23 is free. */
 #define TYPE_SPARKLY            24
-#define MMISSILE                25 // R
+#define MMISSILE                25  // R
 #define TIMED_GATE              26
-#define TRIGGER                 27 /* triggered when applied, resets after interval */
+#define TRIGGER                 27  /* triggered when applied, resets after interval */
 #define TYPE_FLOORMASK          28
 #define MAGIC_EAR               29
 #define TRIGGER_BUTTON          30
@@ -110,26 +110,25 @@
 #define CREATOR                 42
 #define TYPE_SKILL              43
 #define TYPE_SKILLGROUP         44
-#define EARTHWALL               45 // R
+#define EARTHWALL               45  // R
 #define TYPE_ROYAL_EXPERIENCE   46
 #define BOMB                    47
 #define THROWN_OBJ              48
-#define BLINDNESS               49 // R
+#define BLINDNESS               49  // R
 #define GOD                     50
 /*  peterm:  detector is an object which notices the presense of
      another object and is triggered like buttons.  */
 #define DETECTOR                51
-#define SPEEDBALL               52 // R
+#define SPEEDBALL               52  // R
 #define DEAD_OBJECT             53
 #define DRINK                   54
-#define MARKER                  55 /* inserts an invisible, weightless
-                                   force into a player with a specified string. */
+#define MARKER                  55  /* inserts an invisible, weightless force into a player with a specified string. */
 #define HOLY_ALTAR              56
 #define PLAYER_CHANGER          57
 /* 58 is free */
-#define PEACEMAKER              59 // R
+#define PEACEMAKER              59  // R
 #define GEM                     60
-#define FIRECHEST               61 // R
+#define FIRECHEST               61  // R
 #define FIREWALL                62
 #define ANVIL                   63
 #define CHECK_INV               64  /* by b.t. thomas@nomad.astro.psu.edu */
@@ -139,42 +138,42 @@
 #define SHOP_FLOOR              68
 #define SHOP_MAT                69
 #define RING                    70
-#define FLOOR                   71 /* this is a floor tile -> native layer 0 */
+#define FLOOR                   71  /* this is a floor tile -> native layer 0 */
 /* 72 is free. */
 #define INORGANIC               73  /* metals and minerals */
 #define TYPE_LIGHT_APPLY        74  /* new light source for player */
-/* 75 is free. */
-#define TRAP_PART               76 // R
-#define WALL                    77 /* this is a wall. put it always in layer 1 if not set is_floor */
-#define LIGHT_SOURCE            78 /* thats now light sources on the map (invisible lights) */
-#define MISC_OBJECT             79 /* misc. objects are for objects without a function
-                                      in the engine. Like statues, clocks, chairs,...
-                                      If perhaps we create a function where we can sit
-                                      on chairs, we create a new type and remove all
-                                      chairs from here. */
-#define MONSTER                 80 /* yes, thats a real, living creature */
-#define SPAWN_POINT             81 /* a spawn point or monster generator object_t */
+#define TYPE_ITEM               75  /* special items, handled same slot than light items */
+#define TRAP_PART               76  // R
+#define WALL                    77  /* this is a wall. put it always in layer 1 if not set is_floor */
+#define LIGHT_SOURCE            78  /* thats now light sources on the map (invisible lights) */
+#define MISC_OBJECT             79  /* misc. objects are for objects without a function
+                                       in the engine. Like statues, clocks, chairs,...
+                                       If perhaps we create a function where we can sit
+                                       on chairs, we create a new type and remove all
+                                       chairs from here. */
+#define MONSTER                 80  /* yes, thats a real, living creature */
+#define SPAWN_POINT             81  /* a spawn point or monster generator object_t */
 #define TYPE_LIGHT_REFILL       82  /* refilling item for TYPE_LIGHT_APPLY */
-#define SPAWN_POINT_MOB         83 /* inactive default mob inside spawn point inv.
-                                    * This object is somewhat special because its generated
-                                    * ITS IS ONLY A COPY AND NOT A REAL MONSTER NOR A ACTIVE OBJECT.
-                                    */
+#define SPAWN_POINT_MOB         83  /* inactive default mob inside spawn point inv.
+                                     * This object is somewhat special because its generated
+                                     * ITS IS ONLY A COPY AND NOT A REAL MONSTER NOR A ACTIVE OBJECT.
+                                     */
 #define SPAWN_POINT_INFO        84  /* this is put inside a mob, created from a spawn point.
-                                         * It is used to track back the mob to the spawn point.
-                                         */
+                                     * It is used to track back the mob to the spawn point.
+                                     */
 #define SPELLBOOK               85
-#define ORGANIC                 86 /* body parts which can't be eaten - dragon scales for example */
+#define ORGANIC                 86  /* body parts which can't be eaten - dragon scales for example */
 #define CLOAK                   87
 #define CONE                    88
-#define AURA                    89 // R
+#define AURA                    89  // R
 #define SPINNER                 90
 #define GATE                    91
 #define BUTTON                  92
-#define CF_HANDLE               93 /* Only triggered when applied */
-#define PIT                     94 /* PIT are called HOLE in crossfire) - normal hole is type EXIT */
+#define CF_HANDLE               93  /* Only triggered when applied */
+#define PIT                     94  /* PIT are called HOLE in crossfire) - normal hole is type EXIT */
 #define TRAPDOOR                95
-#define WORD_OF_RECALL          96 // R
-#define PARAIMAGE               97 // R
+#define WORD_OF_RECALL          96  // R
+#define PARAIMAGE               97  // R
 #define SIGN                    98
 #define BOOTS                   99
 #define GLOVES                  100
@@ -195,41 +194,41 @@
 #define GIRDLE                  113
 #define FORCE                   114
 /* 115 is free (POTION_EFFECT in 0.10.6). */
-#define TYPE_JEWEL              116    /* to make it different from GEM - thats needed to have a better */
-#define TYPE_NUGGET             117    /* use from the artifacts file */
-#define TYPE_EVENT_OBJECT       118    /* event/script object_t */
-#define TYPE_WAYPOINT_OBJECT    119    /* waypoint object_t */
-#define TYPE_QUEST_CONTAINER    120    /* used to store quest infos in players */
+#define TYPE_JEWEL              116 /* to make it different from GEM - thats needed to have a better */
+#define TYPE_NUGGET             117 /* use from the artifacts file */
+#define TYPE_EVENT_OBJECT       118 /* event/script object_t */
+#define TYPE_WAYPOINT_OBJECT    119 /* waypoint object_t */
+#define TYPE_QUEST_CONTAINER    120 /* used to store quest infos in players */
 /* 121 is free. */
 #define CONTAINER               122
 /* 123 is free. */
 /* 124 is free. */
-#define TYPE_WEALTH             125     /* this is a "raw" (abstract) wealth object. When generated
-                                         * its tranformed in real money depending on the enviroment
-                                         * where its generated. (most times by treasure list and
-                                         * tranformed to money by using level of mob or map to generating
-                                         * a fitting amount of money basing on the base setting).
-                                         */
-#define TYPE_AI                 126     /* MOB AI definition object_t */
-#define TYPE_AGGRO_HISTORY      127        /* aggro history - core base object for aggro handling. */
-#define TYPE_DAMAGE_INFO        128        /* info object for aggro, group damage, exp sharing and DOT handling */
-#define TYPE_QUEST_TRIGGER      129        /* a quest trigger describes & interact with quests & other quest things */
+#define TYPE_WEALTH             125 /* this is a "raw" (abstract) wealth object. When generated
+                                     * its tranformed in real money depending on the enviroment
+                                     * where its generated. (most times by treasure list and
+                                     * tranformed to money by using level of mob or map to generating
+                                     * a fitting amount of money basing on the base setting).
+                                     */
+#define TYPE_AI                 126 /* MOB AI definition object_t */
+#define TYPE_AGGRO_HISTORY      127 /* aggro history - core base object for aggro handling. */
+#define TYPE_DAMAGE_INFO        128 /* info object for aggro, group damage, exp sharing and DOT handling */
+#define TYPE_QUEST_TRIGGER      129 /* a quest trigger describes & interact with quests & other quest things */
 /* 130 is free. */
-#define TYPE_QUEST_OBJECT       131        /* a quest object - it will be set to what we need. Its better & cleaner to
-                                         * use a own type for it instead of marking "real" object with fancy flags
-                                         */
-#define TYPE_TIMER              132     /* Trigger a connection after a time period */
-#define TYPE_ENV_SENSOR         133     /* Triggers depending on environment (TOD, brightness etc) */
-#define TYPE_CONN_SENSOR        134     /* Triggers on other connections */
-#define TYPE_PEARL              135        /* gem/jewel type pearl */
+#define TYPE_QUEST_OBJECT       131 /* a quest object - it will be set to what we need. Its better & cleaner to
+                                     * use a own type for it instead of marking "real" object with fancy flags
+                                     */
+#define TYPE_TIMER              132 /* Trigger a connection after a time period */
+#define TYPE_ENV_SENSOR         133 /* Triggers depending on environment (TOD, brightness etc) */
+#define TYPE_CONN_SENSOR        134 /* Triggers on other connections */
+#define TYPE_PEARL              135 /* gem/jewel type pearl */
 #define TYPE_QUEST_INFO         136
-#define TYPE_BEACON             137     /* Beacons are used mostly to locate objects by scripts */
+#define TYPE_BEACON             137 /* Beacons are used mostly to locate objects by scripts */
 #define DEEP_SWAMP              138 // R
 /* 139 is free. */
 #define TYPE_GUILD_FORCE        140
 #define CANCELLATION            141 // R
-#define SHOULDER                142     /* armour... */
-#define LEGS                    143     /* armour... */
+#define SHOULDER                142
+#define LEGS                    143
 #define TYPE_FOOD_FORCE         144
 #define TYPE_FOOD_BUFF_FORCE    145
 #define TYPE_QUEST_UPDATE       146

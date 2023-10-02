@@ -1063,6 +1063,7 @@ char * describe_item(const object_t *const op)
             case GIRDLE:
             case BRACERS:
             case CLOAK:
+            case TYPE_ITEM:
                 if (id_true)
                 {
                     if (op->last_sp)

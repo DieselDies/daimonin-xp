@@ -30,6 +30,7 @@
 void                        move_apply(object_t *const trap, object_t *const victim, object_t *const originator, const uint16 flags);
 int                         apply_object(object_t *op, object_t *tmp, int aflag);
 int                         apply_equipment(object_t *who, object_t *op, int aflags);
+void                        apply_item(object_t *who, object_t *op);
 void                        turn_on_light(object_t *op);
 void                        turn_off_light(object_t *op);
 void                        apply_light(object_t *who, object_t *op);
