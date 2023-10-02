@@ -652,7 +652,7 @@ void widget_show_player_doll(int x, int y)
                 index = PDOLL_GAUNTLET;
             else if (tmp->itype == TYPE_CLOAK)
                 index = PDOLL_ROBE;
-            else if (tmp->itype == TYPE_LIGHT_APPLY)
+            else if (tmp->itype == TYPE_LIGHT_APPLY || tmp->itype == TYPE_ITEM)
                 index = PDOLL_LIGHT;
             else if (tmp->itype == TYPE_ARROW && tmp->stype < 128)
                 index = PDOLL_AMUN;
