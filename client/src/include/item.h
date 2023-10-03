@@ -106,7 +106,7 @@ item;
 #define TYPE_KEY                    21
 #define TYPE_MAP                    22  // R
 /* 23 is free. */
-#define TYPE_KEY                    24
+#define TYPE_SPARKLY                24
 #define TYPE_MMISSILE               25  // R
 #define TYPE_TIMED_GATE             26
 #define TYPE_TRIGGER                27  /* triggered when applied, resets after interval */
