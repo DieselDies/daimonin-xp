@@ -36,17 +36,17 @@ struct sockaddr_in  insock; /* Server's attributes */
 ClientSocket        csocket;
 int                 SocketStatusErrorNr;        /* if an socket error, this is it */
 
-_login_step          LoginInputStep;
+_login_step         LoginInputStep;
 Uint32              sdl_dgreen, sdl_dred, sdl_gray1, sdl_gray2, sdl_gray3, sdl_gray4;
 
 _skindef            skindef;
 
 int                 music_global_fade   = 0;
 int                 mb_clicked          = 0;
-int        InputFirstKeyPress;
-static uint8      newplayer = 0;
+int                 InputFirstKeyPress;
+static uint8        newplayer = 0;
 
-int                    interface_mode;
+int                 interface_mode;
 
 int                 debug_layer[MAXFACES];
 int                 bmaptype_table_size;
@@ -58,19 +58,19 @@ Uint32              videoflags_full, videoflags_win;
 struct _fire_mode   fire_mode_tab[FIRE_MODE_INIT];
 int                 RangeFireMode;
 
-int                 SoundStatus;            /* SoundStatus 0=no 1= yes */
-int                 MapStatusX;             /* map x,y len */
+int                 SoundStatus;         /* SoundStatus 0=no 1= yes */
+int                 MapStatusX;          /* map x,y len */
 int                 MapStatusY;
 
-char                ServerName[2048];   /* name of the server we want connect */
-int                 ServerPort;         /* port addr */
+char                ServerName[2048];    /* name of the server we connect */
+int                 ServerPort;          /* port addr */
 
-char                argServerName[2048];    /* name of the server we want connect */
-int                 argServerPort;          /* port addr */
+char               *argServerName;       // for a server user wants to add by command parameter to server list (user server)
+int                 argServerPort;       /* port addr */ // !this is used for ALL static server definitions (local, main, ...)
 
-uint32              LastTick;           /* system time counter in ms since prg start */
-uint32              GameTicksSec;       /* ticks since this second frame in ms */
-uint32              tmpGameTick;            /* used from several functions, just to store real ticks */
+uint32              LastTick;            /* system time counter in ms since prg start */
+uint32              GameTicksSec;        /* ticks since this second frame in ms */
+uint32              tmpGameTick;         /* used from several functions, just to store real ticks */
 
 int                 esc_menu_flag;
 int                 esc_menu_index;
@@ -80,15 +80,15 @@ int x_custom_cursor = 0;
 int y_custom_cursor = 0;
 
 /* global endian templates (send from server) */
-int        endian_do16;    /* if 0 we don't must shift! */
-int        endian_do32;    /* if 0 we don't must shift! */
+int        endian_do16;       /* if 0 we don't must shift! */
+int        endian_do32;       /* if 0 we don't must shift! */
 int        endian_shift16[2]; /* shift values */
 int        endian_shift32[4];
-uint32    endian_int32;    /* thats the 0x04030201 32bit endian */
-uint16    endian_int16;   /* thats the 0x0201 short endian */
+uint32     endian_int32;      /* thats the 0x04030201 32bit endian */
+uint16     endian_int16;      /* thats the 0x0201 short endian */
 
 
-struct gui_book_struct    *gui_interface_book;
+struct gui_book_struct *gui_interface_book;
 
 _bmaptype          *bmap_table[BMAPTABLE];
 
@@ -102,9 +102,9 @@ int                 HistoryPos;
 int                 CurrentCursorPos;
 
 int                 InputCount, InputMax;
-uint8             InputStringFlag;    /* if true keyboard and game is in input str mode*/
-uint8             InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
-uint8             InputStringEscFlag;
+uint8               InputStringFlag;    /* if true keyboard and game is in input str mode*/
+uint8               InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
+uint8               InputStringEscFlag;
 
 _game_status        GameStatus; /* the global status identifier */
 int                 GameStatusSelect;
@@ -134,28 +134,29 @@ _screensize Screendefs[16] =
     {2560, 1600, 1760, 1000},
 };
 
-_face_struct        FaceList[MAX_FACE_TILES];   /* face data*/
+_face_struct FaceList[MAX_FACE_TILES];   /* face data*/
 
-void    init_game_data(void);
+void  init_game_data(void);
 uint8 game_status_chain(void);
 uint8 load_bitmap(int index);
 
 _vimmsg vim[MAX_NROF_VIM];
 
-_server            *start_server, *end_server;
-int                 metaserver_start, metaserver_sel, metaserver_count;
+_server *start_server, *end_server;
+int      metaserver_start, metaserver_sel, metaserver_count;
 
 typedef enum _pic_type
 {
     PIC_TYPE_DEFAULT,
     PIC_TYPE_PALETTE,
     PIC_TYPE_TRANS
-}    _pic_type;
+}
+_pic_type;
 
 typedef struct _bitmap_name
 {
-    char               *name;
-    _pic_type           type;
+    char     *name;
+    _pic_type type;
 }
 _bitmap_name ;
 
@@ -426,7 +427,7 @@ void init_game_data(void)
     start_server = NULL;
     ServerName[0] = 0;
     ServerPort = DEFAULT_SERVER_PORT;
-    argServerName[0] = 0;
+    argServerName = NULL;
     argServerPort = DEFAULT_SERVER_PORT;
     SoundSystem = SOUND_SYSTEM_OFF;
 
@@ -444,7 +445,7 @@ void init_game_data(void)
     MapStatusY = MAP_MAX_SIZE;
     map_udate_flag = 2;
     map_redraw_flag=1;
-//        textwin_showstring(COLOR_GREEN,"map_draw_update: InitGameData");
+//  textwin_showstring(COLOR_GREEN,"map_draw_update: InitGameData");
 
     InputStringFlag = 0;    /* if true keyboard and game is in input str mode*/
     InputStringEndFlag = 0;
@@ -765,6 +766,10 @@ uint8 game_status_chain(void)
                                     "Best for testing new code (features)");
             }
         }
+
+        if (argServerName)
+              add_metaserver_data("USERDEFINED", argServerName, argServerPort, -1, "UNKNOWN",
+                                "Your user defined server (if running).");
 
         CountMetaServer();
         textwin_showstring(COLOR_GREEN, "Select a server.");
@@ -2106,6 +2111,7 @@ int main(int argc, char *argv[])
     sound_freeall();
     sound_deinit();
     free_bitmaps();
+    if (argServerName) free (argServerName);
 
     if (options.show_frame)
     {
@@ -2145,7 +2151,7 @@ static void ParseInvocationLine(int argc, char *argv[])
         {
             if (!value[0])
             {
-                 sprintf(invalid, "option imust be passed a value");
+                 sprintf(invalid, "option must be passed a value");
             }
             /* TODO: Check that value (file/dir) exists. */
             else
@@ -2169,7 +2175,8 @@ static void ParseInvocationLine(int argc, char *argv[])
                 LOG(LOG_MSG, "  -a, --account=STRING : login to the named account\n");
                 LOG(LOG_MSG, "  -A, --addon=STRING   : prepend named addon pack to PhysFS search path\n");
                 LOG(LOG_MSG, "  -h, --help           : display this help and exit\n");
-                LOG(LOG_MSG, "  -l. --local          : show a local server in the server list\n");
+                LOG(LOG_MSG, "  -as, --addserver     : add a user specified server to list\n");
+                LOG(LOG_MSG, "  -l, --local          : show a local server in the server list\n");
                 LOG(LOG_MSG, "  -n, --nometa         : do not query the metaserver\n");
                 LOG(LOG_MSG, "  -p, --pass=STRING    : use this password when logging in to an account\n");
                 LOG(LOG_MSG, "  -s, --server=NUMBER  : connect automatically to the specified official server\n");
@@ -2204,6 +2211,29 @@ static void ParseInvocationLine(int argc, char *argv[])
             {
                 ShowLocalServer = 1;
                 invalid[0] = '\0';
+            }
+        }
+        else if (GetOption(argv[argc], "-as", "--addserver", key, value))
+        {
+            if (value[0])
+            {
+                if (!argServerName) // we only allow one --addserver parameter, more will be ignored
+                {
+                    argServerName = malloc(sizeof(char) * (strlen(value) + 1)); // +1 for the '\0'
+                    if (argServerName)
+                    {
+                        sprintf(argServerName, value);
+                        invalid[0] = '\0';
+                    }
+                    else
+                    {
+                        sprintf(invalid, "error when allocating memory for argServerName");
+                    }
+                }
+            }
+            else
+            {
+                sprintf(invalid, "option must be passed a server address");
             }
         }
         else if (GetOption(argv[argc], "-n", "--nometa", key, value))
