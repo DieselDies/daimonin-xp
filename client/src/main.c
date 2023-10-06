@@ -2230,6 +2230,10 @@ static void ParseInvocationLine(int argc, char *argv[])
                         sprintf(invalid, "error when allocating memory for argServerName");
                     }
                 }
+                else
+                {
+                    sprintf(invalid, "option must be once only");
+                }
             }
             else
             {
