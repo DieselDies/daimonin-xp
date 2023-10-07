@@ -834,6 +834,7 @@ static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element 
            strong = 0,
            emphasis = 0,
            hyper = 0,
+           hidden = 0,
            endline = 0;
     uint16 yoff = element->box.y,
            bc = 0,
@@ -862,95 +863,34 @@ static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element 
         yoff = USHRT_MAX;
     }
 
-    /* Loop through body.text char-by-char. */
+    // Loop through body.text char-by-char.
     for (; lc < sizeof(buf); bc++)
     {
         int len;
 
-        switch (element->body.text[bc])
+        // In hidden mode we skip everything, except we find next hypertext toggle or end
+        // I removed switch/case and replaced it with if logics, switch is to static and could not handle complexer if constructs
+        // With switch/case I had to use extensionally two extra redundant if checks before the switch/case
+        // Check for hypertext and check for end must be before check for hidden mode
+
+        // case end of body.text
+        if (element->body.text[bc] == '\0')
         {
-            /* End of body_text? */
-            case '\0':
-                endline = 1;
-                buf[lc] = '\0';
-
-                break;
-
-            /* Newline? */
-            case '\n':
-                endline = 1;
-                buf[lc] = '\0';
-
-                break;
-
-            /* Carriage return? Ignore these. */
-            case '\r':
-                break;
-
-            /* Intertitle (gold text) markup tag? Toggle intertitle and append
-             * a tag to line. If intertitle has been switched on, force a line break. */
-            case ECC_UNDERLINE:
-                intertitle = !intertitle;
-
-                if (intertitle)
-                {
-                    buf[lc++] = ECC_UNDERLINE;
-
-                    if (strong)
-                    {
-                        strong = 0;
-                        buf[lc++] = ECC_STRONG;
-                    }
-
-                    if (emphasis)
-                    {
-                        emphasis = 0;
-                        buf[lc++] = ECC_EMPHASIS;
-                    }
-                }
-                else
-                {
-                    buf[lc++] = ECC_UNDERLINE;
-
-                    if (element->body.text[bc + 1] == '\n' ||
-                        element->body.text[bc + 1] == '\0')
-                    {
-                        bc++;
-                    }
-
-                    endline = 1;
-                    buf[lc] = '\0';
-               }
-
-                break;
-
-            /* Strong (yellow text) markup tag? Toggle strong and append a tag
-             * to line. */
-            case ECC_STRONG:
-                if (!intertitle)
-                {
-                    strong = !strong;
-                    buf[lc++] = ECC_STRONG;
-                }
-
-                break;
-
-            /* Emphasis (green text) markup tag? Toggle emphasis and append a
-             * tag to line. */
-            case ECC_EMPHASIS:
-                if (!intertitle)
-                {
-                    emphasis = !emphasis;
-                    buf[lc++] = ECC_EMPHASIS;
-                }
-
-                break;
-
-            /* Hypertext (keyword) markup tag? Toggle hyper and, if this is the
-             * opening tag, get the keyword. */
-            case ECC_HYPERTEXT:
+            endline = 1;
+            buf[lc] = '\0';
+        }
+        // case hypertext
+        else if (element->body.text[bc] == ECC_HYPERTEXT)
+        {
+            // Toggle hyper/hidden and, if this is the opening tag, get the keyword.
+            // double ^^ toggles on hidden mode, we have always a bc+1, because last is \0
+            if (!hyper && element->body.text[bc+1] == ECC_HYPERTEXT)
+            {
+                hidden = 1;
+            }
+            else
+            {
                 hyper = !hyper;
-
                 if (hyper)
                 {
                     int  bcc,
@@ -989,7 +929,7 @@ static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element 
                                 MALLOC_STRING(this->keyword, kbuf);
                             }
 
-                            break;
+                            break; // loop
                         }
 
                         switch (element->body.text[bcc])
@@ -1005,100 +945,170 @@ static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element 
                         }
                     }
                 }
-
-                break;
-
-            /* Any other character? Append it to line and check if line wants
-             * to overflow the specified width. */
-            default:
-                /* If we're at the beginning of line and
-                 * intertitle/strong/emphasis are on (ie, they were turned on
-                 * in the previous line) append a tag to line. */
-                if (lc == 0)
+                else // ^ hyper off also toggles hidden off
                 {
-                    if (intertitle)
-                    {
-                        buf[lc++] = ECC_UNDERLINE;
-                    }
+                    hidden = 0;
+                }
+            }
+        }
+        // case hidden mode or carriage return
+        else if (hidden || element->body.text[bc]=='\r')
+        {
+            continue;
+        }
+        // case newline
+        else if (element->body.text[bc]=='\n')
+        {
+            endline = 1;
+            buf[lc] = '\0';
+        }
+        // case underline
+        else if (element->body.text[bc]==ECC_UNDERLINE)
+        {
+            // Intertitle (gold text) markup tag? Toggle intertitle and append
+            // a tag to line. If intertitle has been switched on, force a line break.
+            intertitle = !intertitle;
 
-                    if (strong)
-                    {
-                        buf[lc++] = ECC_STRONG;
-                    }
+            if (intertitle)
+            {
+                buf[lc++] = ECC_UNDERLINE;
 
-                    if (emphasis)
+                if (strong)
+                {
+                    strong = 0;
+                    buf[lc++] = ECC_STRONG;
+                }
+
+                if (emphasis)
+                {
+                    emphasis = 0;
+                    buf[lc++] = ECC_EMPHASIS;
+                }
+            }
+            else
+            {
+                buf[lc++] = ECC_UNDERLINE;
+
+                if (element->body.text[bc + 1] == '\n' ||
+                    element->body.text[bc + 1] == '\0')
+                {
+                    bc++;
+                }
+
+                endline = 1;
+                buf[lc] = '\0';
+            }
+        }
+        // case strong
+        else if (element->body.text[bc]==ECC_STRONG)
+        {
+            // Strong (yellow text) markup tag? Toggle strong and append a tag to line.
+            if (!intertitle)
+            {
+                strong = !strong;
+                buf[lc++] = ECC_STRONG;
+            }
+        }
+        // case emphasis
+        else if (element->body.text[bc]==ECC_EMPHASIS)
+        {
+            // Emphasis (green text) markup tag? Toggle emphasis and append a tag to line.
+            if (!intertitle)
+            {
+                emphasis = !emphasis;
+                buf[lc++] = ECC_EMPHASIS;
+            }
+        }
+        // case default
+        else
+        {
+            /* Any other character? Append it to line and check if line wants to overflow the specified width.
+             * If we're at the beginning of line and
+             * intertitle/strong/emphasis are on (ie, they were turned on
+             * in the previous line) append a tag to line. */
+            if (lc == 0)
+            {
+                if (intertitle)
+                {
+                    buf[lc++] = ECC_UNDERLINE;
+                }
+
+                if (strong)
+                {
+                    buf[lc++] = ECC_STRONG;
+                }
+
+                if (emphasis)
+                {
+                    buf[lc++] = ECC_EMPHASIS;
+                }
+            }
+
+            /* Append the character to line. */
+            buf[lc++] = element->body.text[bc];
+            buf[lc] = '\0';
+
+            /* Check if line wants to overflow the specified width. */
+            if (string_width_offset(font, buf, &len, width))
+            {
+                int lcc;
+
+                /* Here we loop backwards through line, looking for a space at which to break the line. */
+                for (lcc = len; lcc >= 0; lcc--)
+                {
+                    if (buf[lcc] == ' ')
                     {
-                        buf[lc++] = ECC_EMPHASIS; 
+                        break;
+                    }
+                    else if (buf[lcc] == ECC_UNDERLINE)
+                    {
+                        intertitle = !intertitle;
+                    }
+                    else if (buf[lcc] == ECC_STRONG)
+                    {
+                        strong = !strong;
+                    }
+                    else if (buf[lcc] == ECC_EMPHASIS)
+                    {
+                        emphasis = !emphasis;
+                    }
+                    else if (buf[lcc] == ECC_HYPERTEXT)
+                    {
+                        hyper = !hyper;
                     }
                 }
 
-                /* Append the character to line. */
-                buf[lc++] = element->body.text[bc];
-                buf[lc] = '\0';
-
-                /* Check if line wants to overflow the specified width. */
-                if (string_width_offset(font, buf, &len, width))
+                /* Must mean we couldn't find a space, so the line breaks at its end. */
+                if (lcc < 0)
                 {
-                    int lcc;
-
-                    /* Here we loop backwards through line, looking for a nice
-                     * space at which to break the line. */
-                    for (lcc = len; lcc >= 0; lcc--)
-                    {
-                        if (buf[lcc] == ' ')
-                        {
-                            break;
-                        }
-                        else if (buf[lcc] == ECC_UNDERLINE)
-                        {
-                            intertitle = !intertitle;
-                        }
-                        else if (buf[lcc] == ECC_STRONG)
-                        {
-                            strong = !strong;
-                        }
-                        else if (buf[lcc] == ECC_EMPHASIS)
-                        {
-                            emphasis = !emphasis;
-                        }
-                        else if (buf[lcc] == ECC_HYPERTEXT)
-                        {
-                            hyper = !hyper;
-                        }
-                    }
-
-                    /* Must mean we couldn't find a space, so the line breaks
-                     * at its end. */
-                    if (lcc < 0)
-                    {
-                        lcc = len;
-                    }
-
-                    bc -= lc - lcc - 1;
-                    lc = lcc;
-
-                    /* If intertitle/strong/emphasis are on append a closing
-                     * tag to line, but do NOT turn them off (we need the info
-                     * for the next line). */
-                    if (intertitle)
-                    {
-                        buf[lc++] = ECC_UNDERLINE;
-                    }
-
-                    if (strong)
-                    {
-                        buf[lc++] = ECC_STRONG;
-                    }
-
-                    if (emphasis)
-                    {
-                        buf[lc++] = ECC_EMPHASIS;
-                    }
-
-                    endline = 1;
+                    lcc = len;
                 }
 
-                buf[lc] = '\0';
+                bc -= lc - lcc - 1;
+                lc = lcc;
+
+                /* If intertitle/strong/emphasis are on append a closing
+                 * tag to line, but do NOT turn them off (we need the info
+                 * for the next line). */
+                if (intertitle)
+                {
+                    buf[lc++] = ECC_UNDERLINE;
+                }
+
+                if (strong)
+                {
+                    buf[lc++] = ECC_STRONG;
+                }
+
+                if (emphasis)
+                {
+                    buf[lc++] = ECC_EMPHASIS;
+                }
+
+                endline = 1;
+            }
+
+            buf[lc] = '\0';
         }
 
         if (endline)
@@ -2598,7 +2608,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
 //    {
 //        return;
 //    }
-} 
+}
 
 static void ShowIcon(_gui_npc_element *this)
 {
