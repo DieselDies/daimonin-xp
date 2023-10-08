@@ -176,27 +176,37 @@ void textwin_init()
 /******************************************************************
  add string to the text-window (perform auto-clipping).
 ******************************************************************/
+// statometer and kerbholz in here is really not best place
+// atm I see only one better place, this could be build in DrawInfoCmd2
+// but if server also use old DrawInfoCmd somehow, this must be build in there too.
 void textwin_showstring(int flags, char *format, ...)
 {
     va_list ap;
-    static int  key_start   = 0;
-    static int  key_count   = 0;
-    int         i, len, a, color, mode;
+    //static int  key_start   = 0;
+    //static int  key_count   = 0;
+    int         i, len, a, color;
     int         winlen      = 244;
     char        buf[HUGE_BUF];
     char       *text;
     int         actWin, z;
-    /* Hmm I'm not 100& sure, if this is the best place for that */
+
+    uint8  underline = 0,
+           strong = 0,
+           emphasis = 0;
+
+    // for statometer and kerbholz
     char        *tok;
-    char *buf2;
+    char        *buf2;
     char        enemy[MEDIUM_BUF];
     int         newkill=0;
     struct kills_list *node=NULL;
 
+    // build buffer
     va_start(ap, format);
     vsprintf(buf, format, ap);
     va_end(ap);
 
+    // search a kill message, update statometer and remember tok for kerbholz logic behind
     for (i = 0; i < NROF_KILL_MESSAGES; i++)
     {
         if ((tok = strstr(buf, kill_messages[i])))
@@ -209,6 +219,7 @@ void textwin_showstring(int flags, char *format, ...)
         }
     }
 
+    // when kerbholz is on and kill messages is found, add kill stats to message
     if (options.kerbholz && tok)
     {
         memset(enemy, '\0', MEDIUM_BUF);
@@ -236,17 +247,33 @@ void textwin_showstring(int flags, char *format, ...)
         }
     }
 
-    color = flags & 0xff;
-    mode = flags;
+    // prepare color
+    if (flags & NDI_GSAY || flags & NDI_EMOTE)
+    {
+        color = COLOR_HGOLD;
+    }
+    else
+    {
+        color = flags & 0xff;
+    }
 
-    if (mode & NDI_GSAY)
+    // filter out all chars under 32, we don't need and shrink the string
+    int cp=0;
+    i=0;
+    while (buf[i] != 0)
     {
-        color = COLOR_HGOLD;
+        if ((unsigned char)buf[i] < 32 && buf[i] != 0x0a)
+        {
+            cp++;
+            continue;
+        }
+        if (cp)
+        {
+            buf[i - cp] = buf[i];
+        }
+        i++;
     }
-    if (mode & NDI_EMOTE)
-    {
-        color = COLOR_HGOLD;
-    }
+    if (cp) buf[i-cp] = 0;
 
     /* Create a modifiable version of buf */
     /* FIXME: Basically unnecessary. */
@@ -257,13 +284,13 @@ void textwin_showstring(int flags, char *format, ...)
      * except 0x0a - this is EOL for us and will be set to
      * 0 to mark C style end of string
      */
-    for (i = 0; buf2[i] != 0; i++)
+    /*for (i = 0; buf2[i] != 0; i++)
     {
         if ((unsigned char)buf2[i] < 32 && buf2[i] != 0x0a)
         {
             buf2[i] = 32;
         }
-    }
+    }*/
 
 #ifdef DAI_DEVELOPMENT
     LOG(LOG_MSG,">%s<\n", buf2);
@@ -275,53 +302,75 @@ void textwin_showstring(int flags, char *format, ...)
      * we assume this standard font in the windows...
      */
     len = 0;
-    for (a = i = 0; ; i++)
+    a = 0; // a is index for buf, i is index for buf 2
+    for (i = 0; ; i++)
     {
-
-        if (buf2[i] != '^')
+        // skip special color characters for len calculation and track if they are on or off for the line breaking
+        if (buf2[i] == ECC_STRONG)
+        {
+            strong = !strong;
+        }
+        else if (buf2[i] == ECC_EMPHASIS)
+        {
+            emphasis = !emphasis;
+        }
+        else if (buf2[i] == ECC_UNDERLINE)
+        {
+            underline = !underline;
+        }
+        else
+        {
             len += font_small.c[(uint8) (buf2[i])].w + font_small.char_offset;
+        }
 
         if (len >= winlen || buf2[i] == 0x0a || buf2[i] == 0)
         {
-            /*
-                        if(buf2[i]==0 && !a)
-                            break;
-                     */
-
             /* now the special part - lets look for a good point to cut */
+            // this is not the best logic to loop here back
             if (len >= winlen && a > 10)
             {
-                int ii =a, it = i, ix = a, tx = i;
+                int a_back = a, i_back = i;
 
-                while (ii >= a / 2)
+                while (a_back >= a / 2)
                 {
-                    if (buf2[it] == ' '
-                            || buf2[it] == ':'
-                            || buf2[it] == '.'
-                            || buf2[it] == ','
-                            || buf2[it] == '('
-                            || buf2[it] == ';'
-                            || buf2[it] == '-'
-                            || buf2[it] == '+'
-                            || buf2[it] == '*'
-                            || buf2[it] == '?'
-                            || buf2[it] == '/'
-                            || buf2[it] == '='
-                            || buf2[it] == '.'
-                            || buf2[it] == 0
-                            || buf2[it] == 0x0a)
+                    if (buf2[i_back] == ' '
+                        || buf2[i_back] == ':'
+                        || buf2[i_back] == '.'
+                        || buf2[i_back] == ','
+                        || buf2[i_back] == '('
+                        || buf2[i_back] == ';'
+                        || buf2[i_back] == '-'
+                        || buf2[i_back] == '+'
+                        || buf2[i_back] == '*'
+                        || buf2[i_back] == '?'
+                        || buf2[i_back] == '/'
+                        || buf2[i_back] == '='
+                        || buf2[i_back] == '.')
                     {
-                        tx = it;
-                        ix = ii;
+                        i = i_back;
+                        a = a_back;
                         break;
                     }
-                    it--;
-                    ii--;
+
+                    // if we search back, we also need revert all color special code
+                    if (buf2[i_back] == ECC_STRONG)
+                    {
+                        strong = !strong;
+                    }
+                    else if (buf2[i_back] == ECC_EMPHASIS)
+                    {
+                        emphasis = !emphasis;
+                    }
+                    else if (buf2[i_back] == ECC_UNDERLINE)
+                    {
+                        underline = !underline;
+                    }
+
+                    i_back--;
+                    a_back--;
                 };
-                i = tx;
-                a = ix;
             }
-            buf[a] = 0;
+            buf[a] = 0; // here we want an end, make it 0 terminated
 
             actWin = TW_MIX;
             for (z = 0; z < 2; z++)
@@ -329,8 +378,8 @@ void textwin_showstring(int flags, char *format, ...)
                 /* add messages to mixed-textwin and either to msg OR chat-textwin */
                 strcpy(txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].buf, buf);
                 txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].color = color;
-                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].flags = mode;
-                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].key_clipped = key_start;
+                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].flags = flags;
+                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].key_clipped = 0; //key_start;
                 if (txtwin[actWin].scroll)
                     txtwin[actWin].scroll++;
                 if (txtwin[actWin].act_bufsize < TEXT_WIN_MAX)
@@ -338,7 +387,7 @@ void textwin_showstring(int flags, char *format, ...)
                 txtwin[actWin].bot_drawLine++;
                 txtwin[actWin].bot_drawLine %= TEXT_WIN_MAX;
                 actWin++; /* next window => MSG_WIN */
-                if (mode & NDI_PLAYER)
+                if (flags & NDI_PLAYER)
                 {
                     actWin++; /* next window => MSG_CHAT */
                     WIDGET_REDRAW(CHATWIN_ID);
@@ -348,18 +397,38 @@ void textwin_showstring(int flags, char *format, ...)
             }
 
             /* hack: because of autoclip we must scan every line again */
-            for (text = buf; *text; text++)
+            // WHAT is this?
+            // This mechanic looks strange. Also in relation to usage of static for vars in this function
+            // Why we use ^ here for key_clipped mechanics?
+            // looks also that this don't work, I make this inactive
+            /*for (text = buf; *text; text++)
                 if (*text == '^')
-                    key_count = (key_count + 1) & 1;
+                    key_count = !key_count;
             if (key_count)
                 key_start = 0x1000;
             else
-                key_start = 0;
+                key_start = 0;*/
 
-            a = len = 0;
             if (buf2[i] == 0)
                 break;
+
+            a = len = 0;
+            // If we have special color chars flags, we start build next line with this chars
+            // they don't count for len
+            if (strong)
+            {
+                buf[a++] = ECC_STRONG;
+            }
+            else if (emphasis)
+            {
+                buf[a++] = ECC_EMPHASIS;
+            }
+            else if (underline)
+            {
+                buf[a++] = ECC_UNDERLINE;
+            }
         }
+
         if (buf2[i] != 0x0a)
             buf[a++] = buf2[i];
     }
