@@ -1950,14 +1950,15 @@ static int readNextQuickSlots(FILE *fp, char *server, int *port, char *name, _qu
  Restore quickslots from last game.
 ******************************************************************/
 #define QUICKSLOT_FILE "settings/%s/%s/quick.dat"
-#define QUICKSLOT_FILE_VERSION 1
-#define QUICKSLOT_FILE_HEADER ((QUICKSLOT_FILE_VERSION << 24) | 0x53 << 16 | 0x51 << 8 | 0x44)
+// looks like someone planned a lot here with file version and file header? I out comment this not used definitions
+//#define QUICKSLOT_FILE_VERSION 1
+//#define QUICKSLOT_FILE_HEADER ((QUICKSLOT_FILE_VERSION << 24) | 0x53 << 16 | 0x51 << 8 | 0x44)
 
 void load_quickslots_entrys()
 {
     int             q;
     char            filebuf[MEDIUM_BUF];
-    char            slotbuf[SMALL_BUF];
+    char            namebuf[SMALL_BUF];
     char            line[SMALL_BUF];
     uint8           linenr = 0;
     item           *first;
@@ -1978,16 +1979,49 @@ void load_quickslots_entrys()
 
     while (PHYSFS_readString(handle, line, sizeof(line)) >= 0)
     {
-        sscanf(line, "%u %d %d %d %d %d\n", &(slot.type), &(slot.group),
-               &(slot.path), &(slot.tag), &(slot.itemnr), &(slot.nrof));
+        namebuf[0]=0;
+        sscanf(line, "%u %d %d %d %d %d %[^\n]s\n", &(slot.type), &(slot.group),
+               &(slot.path), &(slot.tag), &(slot.itemnr), &(slot.nrof), &namebuf);
 
         if (slot.type > 0)
         {
             if (slot.type == 2)
             {
+                // get the item by itemnr, when we have a name, check if this name is same
+                // if not try to restore the item by name
+                // if we have no valid results, don't restore the slot
                 first = cpl.ob->inv;
-                it_tag = locate_item_tag_from_nr(first, slot.itemnr);
-                quickslot_set(linenr, slot.type, slot.group, slot.path, it_tag, slot.itemnr, first->nrof);
+                item *obj = locate_item_from_nr(first, slot.itemnr);
+                if (obj && obj->s_name) // it makes no sense to allow a nameless item for items in quick slot, so we check this here
+                {
+                    if (namebuf[0]!=0)
+                    {
+                        if (strcmp(obj->s_name, namebuf) != 0) // locate_item_from_nr can't restore the item
+                        {
+                            // current obj is a wrong object, we don't need this any more.
+                            // lets search item by name, but only root items, and also count.
+                            int count = 0;
+                            for (obj = first; obj!= NULL; obj=obj->next)
+                            {
+                                count++;
+                                if (obj->s_name && strcmp(obj->s_name, namebuf) == 0)
+                                {
+                                    slot.itemnr = count; // restore slot - this is new position (number/count)
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    // when we have an object here, its an object with a name
+                    // and if we have a quickslot name, it's for sure this name, which passed the test or got restored
+                    if (obj)
+                    {
+                        // atm nrof is not used for quickslots, it only produces processing time and file data
+                        // also saving obj->tag/slot.tag to the file is more a kind of cosmetic data
+                        quickslot_set(linenr, slot.type, slot.group, slot.path, obj->tag, slot.itemnr, obj->nrof);
+                    }
+                }
             }
             else
             {
@@ -2027,8 +2061,23 @@ void save_quickslots_entrys()
     for (q = 0; q < MAX_QUICK_SLOTS; q++)
     {
         slot = &new_quickslots[q];
-        sprintf(slotbuf, "%u %d %d %d %d %d\n", slot->type, slot->group, slot->path, slot->tag, slot->itemnr, slot->nrof);
+        item *obj = NULL;
+        if (slot->type == 2)
+        {
+            if (slot->tag>0) // locate_item has 2 special return scenarios for tag -1 and tag 0 we don't want here
+            {
+                obj=locate_item(slot->tag); // locate_item returns NULL if not found something
+            }
+        }
 
+        if (obj && obj->s_name)
+        {
+            sprintf(slotbuf, "%u %d %d %d %d %d %s\n", slot->type, slot->group, slot->path, slot->tag, slot->itemnr, slot->nrof, obj->s_name);
+        }
+        else
+        {
+            sprintf(slotbuf, "%u %d %d %d %d %d\n", slot->type, slot->group, slot->path, slot->tag, slot->itemnr, slot->nrof);
+        }
         PHYSFS_writeString(handle, slotbuf);
     }
 

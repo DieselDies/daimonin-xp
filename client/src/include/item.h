@@ -274,6 +274,7 @@ item;
 extern void         init_item_types(void);
 extern int          locate_item_nr_from_tag(item *op, int tag);
 extern int          locate_item_tag_from_nr(item *op, int nr);
+extern item        *locate_item_from_nr(item *op, int nr);
 extern int          locate_item_tag_from_name (char *name);
 extern item        *locate_item_from_inv(item *op, sint32 tag);
 extern item        *locate_item_from_item(item *op, sint32 tag);

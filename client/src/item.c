@@ -274,6 +274,17 @@ int locate_item_tag_from_nr(item *op, int nr)
     return -1;
 }
 
+item * locate_item_from_nr(item *op, int nr)
+{
+    int count   = 0;
+    for (; op != NULL; op = op->next, count++)
+    {
+        if (count == nr)
+            return op;
+    }
+    return NULL;
+}
+
 /*
  *  Recursive function, only check inventory of op
  * *not* items inside other containers.
