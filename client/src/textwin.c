@@ -265,9 +265,8 @@ void textwin_showstring(int flags, char *format, ...)
         if ((unsigned char)buf[i] < 32 && buf[i] != 0x0a)
         {
             cp++;
-            continue;
         }
-        if (cp)
+        else if (cp)
         {
             buf[i - cp] = buf[i];
         }
