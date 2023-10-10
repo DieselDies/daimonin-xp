@@ -221,8 +221,8 @@ void widget_inventory_event(int x, int y, SDL_Event event)
                 cpl.win_inv_tag = get_inventory_data(cpl.ob, &cpl.win_inv_ctag, &cpl.win_inv_slot,
                                                      &cpl.win_inv_start, &cpl.win_inv_count, INVITEMXLEN,
                                                      INVITEMYLEN);
-                if (event.button.button == SDL_BUTTON_RIGHT || event.button.button == SDL_BUTTON_MIDDLE)
-                    process_macro_keys(KEYFUNC_MARK, 0);
+                if (event.button.button == SDL_BUTTON_RIGHT)
+                    process_macro_keys(KEYFUNC_APPLY, 0);
                 else if (cpl.win_inv_tag >= 0)
                 {
                     if (cpl.inventory_win == IWIN_INV)
@@ -378,7 +378,7 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
             if (draggingInvItem(DRAG_GET_STATUS) > DRAG_IWIN_BELOW)
             {
                 /* KEYFUNC_APPLY and KEYFUNC_DROP works only if cpl.inventory_win = IWIN_INV. The tag must
-                            be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
+                   be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
                 int old_inv_win = cpl.inventory_win;
                 int old_inv_tag = cpl.win_inv_tag;
                 int drag_status;
@@ -387,22 +387,25 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
 #if 0 // surely unnecessary if the server really is secure.
                 if (draggingInvItem(DRAG_GET_STATUS) == DRAG_PDOLL)
                 {
-//                    item *op;
+                    // item *op;
 
                     cpl.win_inv_tag = cpl.win_pdoll_tag;
                     process_macro_keys(KEYFUNC_APPLY, 0); /* drop to inventory */
 
-
-//                    /* In case object disappears when unapplieid or is cursed. */
-//                   if ((op = locate_item(cpl.win_inv_tag)) &&
-//                        !op->applied)
+                    /* In case object disappears when unapplieid or is cursed. */
+                    // if ((op = locate_item(cpl.win_inv_tag)) && !op->applied)
                     {
                         process_macro_keys(KEYFUNC_DROP, 0); /* drop to floor */
                     }
                 }
 #endif
                 drag_status = draggingInvItem(DRAG_GET_STATUS);
-                if (drag_status != DRAG_QUICKSLOT_SPELL && drag_status != DRAG_QUICKSLOT_SKILL)
+                if (drag_status == DRAG_QUICKSLOT || drag_status == DRAG_QUICKSLOT_SPELL || drag_status == DRAG_QUICKSLOT_SKILL)
+                {
+                    quickslot_unset(cpl.win_quick_tag);
+                    textwin_showstring(COLOR_DGOLD, "unset F%d", cpl.win_quick_tag + 1);
+                }
+                else
                 {
                     process_macro_keys(KEYFUNC_DROP, 0); /* drop to floor */
                 }
@@ -422,8 +425,8 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                 x > cur_widget[BELOW_INV_ID].x1+4 &&
                 x < cur_widget[BELOW_INV_ID].x1 + cur_widget[BELOW_INV_ID].wd - 12)
             {
-//                if (cpl.inventory_win == IWIN_INV)
-//                    cpl.inventory_win = IWIN_BELOW;
+                // if (cpl.inventory_win == IWIN_INV)
+                //     cpl.inventory_win = IWIN_BELOW;
                 cpl.win_below_slot = (x-cur_widget[BELOW_INV_ID].x1 - 5) / 32 + cpl.win_below_slot - cpl.win_below_slot % INVITEMBELOWXLEN;
                 cpl.win_below_tag = get_inventory_data(cpl.below, &cpl.win_below_ctag, &cpl.win_below_slot,
                                                        &cpl.win_below_start, &cpl.win_below_count, INVITEMBELOWXLEN,
@@ -436,6 +439,10 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                     if (mouse_state & SDL_BUTTON(SDL_BUTTON_LEFT))
                     {
                         draggingInvItem(DRAG_IWIN_BELOW);
+                    }
+                    else if (mouse_state & SDL_BUTTON(SDL_BUTTON_RIGHT))
+                    {
+                        process_macro_keys(KEYFUNC_APPLY, 0);
                     }
                     else if (button == SDL_BUTTON_WHEELDOWN)
                     {
@@ -471,8 +478,8 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                     x < cur_widget[BELOW_INV_ID].x1+269 &&
                     MEvent == MOUSE_DOWN)
             {
-//                if (cpl.inventory_win == IWIN_INV)
-//                    cpl.inventory_win = IWIN_BELOW;
+                // if (cpl.inventory_win == IWIN_INV)
+                //     cpl.inventory_win = IWIN_BELOW;
                 cpl.win_below_slot = cpl.win_below_slot - INVITEMBELOWXLEN;
                 if (cpl.win_below_slot < 0)
                     cpl.win_below_slot = 0;
@@ -486,8 +493,8 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
                     x < cur_widget[BELOW_INV_ID].x1+269 &&
                     MEvent == MOUSE_DOWN)
             {
-//                if (cpl.inventory_win == IWIN_INV)
-//                    cpl.inventory_win = IWIN_BELOW;
+                // if (cpl.inventory_win == IWIN_INV)
+                //     cpl.inventory_win = IWIN_BELOW;
                 cpl.win_below_slot = cpl.win_below_slot + INVITEMBELOWXLEN;
                 if (cpl.win_below_slot > cpl.win_below_count -1)
                     cpl.win_below_slot = cpl.win_below_count -1;
@@ -608,8 +615,7 @@ uint8 blt_inv_item_centered(item *tmp, int x, int y)
     bltfx.dark_level = 0;
     bltfx.surface = NULL;
     bltfx.alpha = 128;
-    /*
-       bltfx.flags=1;
+    /* bltfx.flags=1;
        bltfx.dark_level=0;*/
 
     if (!FaceList[tmp->face].sprite)
@@ -624,8 +630,7 @@ uint8 blt_inv_item_centered(item *tmp, int x, int y)
      * we must use ONE sprite base offset to center a animation over a animation.
      * we use the first frame of a animation for it.*/
 
-
-/* TODO: map it to new animtable */
+    /* TODO: map it to new animtable */
     if (tmp->anim && (tmp->anim->animnum > 0))
     {
         if (new_anim_load_and_check(tmp->anim->animnum, tmp->anim->sequence, tmp->anim->dir))

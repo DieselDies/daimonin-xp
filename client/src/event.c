@@ -32,60 +32,59 @@ button_status global_buttons;
 
 typedef struct _keys
 {
-    uint8         pressed; /*true: key is pressed*/
-    uint32          time; /*tick time last repeat is initiated*/
+    uint8       pressed; /*true: key is pressed*/
+    uint32      time;    /*tick time last repeat is initiated*/
 }
 _keys;
 static _keys    keys[MAX_KEYS];
 
 _key_macro      defkey_macro[]          =
     {
-        {"?M_SOUTHWEST",    "southwest",        KEYFUNC_MOVE,  1, MENU_NO
-        },
-        {"?M_SOUTH",          "south",            KEYFUNC_MOVE,  2, MENU_NO},
-        {"?M_SOUTHEAST",    "southeast",        KEYFUNC_MOVE,  3, MENU_NO},
-        {"?M_WEST",           "west",                 KEYFUNC_MOVE,  4, MENU_NO},
-        {"?M_STAY",           "stay",                 KEYFUNC_MOVE,  5, MENU_NO},
-        {"?M_EAST",           "east",                 KEYFUNC_MOVE,  6, MENU_NO},
-        {"?M_NORTHWEST",    "northwest",        KEYFUNC_MOVE,  7, MENU_NO},
-        {"?M_NORTH",          "north",            KEYFUNC_MOVE,  8, MENU_NO},
-        {"?M_NORTHEAST",    "northeast",        KEYFUNC_MOVE,  9, MENU_NO},
-        {"?M_RUN",            "run",                  KEYFUNC_RUN,   0, MENU_NO},
-        {"?M_CONSOLE",      "console",          KEYFUNC_CONSOLE,0, MENU_NO},
-        {"?M_UP",               "up",                   KEYFUNC_CURSOR,0, MENU_NO},
-        {"?M_DOWN",           "down",                 KEYFUNC_CURSOR,1, MENU_NO},
-        {"?M_LEFT",           "left",             KEYFUNC_CURSOR,2, MENU_NO},
-        {"?M_RIGHT",          "right",            KEYFUNC_CURSOR,3, MENU_NO},
-        {"?M_RANGE",          "cycle fire mode forwards",     KEYFUNC_RANGE,0, MENU_NO},
-        {"?M_RANGE_BACK",     "cycle fire mode backwards",    KEYFUNC_RANGE_BACK,0, MENU_NO},
-        {"?M_RANGE_BOW",      "fire mode: bow",     KEYFUNC_RANGE_SELECT,FIRE_MODE_BOW, MENU_NO},
-        {"?M_RANGE_SPELL",    "fire mode: spell",   KEYFUNC_RANGE_SELECT,FIRE_MODE_SPELL, MENU_NO},
-        {"?M_RANGE_SKILL",    "fire mode: skill",   KEYFUNC_RANGE_SELECT,FIRE_MODE_SKILL, MENU_NO},
-        {"?M_APPLY",          "apply <tag>",      KEYFUNC_APPLY,0,  MENU_NO},
-        {"?M_EXAMINE",      "examine <tag>",    KEYFUNC_EXAMINE,0,  MENU_NO},
-        {"?M_DROP",           "drop <tag>",       KEYFUNC_DROP,0, MENU_NO},
-        {"?M_GET",            "get <tag>",        KEYFUNC_GET,0,  MENU_NO},
-        {"?M_LOCK",           "lock <tag>",       KEYFUNC_LOCK,0, MENU_NO},
-        {"?M_MARK",           "mark<tag>",        KEYFUNC_MARK,0, MENU_NO},
-        {"?M_STATUS",           "status",           KEYFUNC_STATUS,       0, MENU_ALL},
-        {"?M_OPTION",           "option",           KEYFUNC_OPTION,       0, MENU_ALL},
-        {"?M_KEYBIND",      "key bind",         KEYFUNC_KEYBIND,      0, MENU_ALL},
-        {"?M_SKILL_LIST",   "skill list",       KEYFUNC_SKILL,        0, MENU_ALL},
-        {"?M_SPELL_LIST",   "spell list",       KEYFUNC_SPELL,        0, MENU_ALL},
-        {"?M_PAGEUP",           "scroll up",        KEYFUNC_PAGEUP,       0, MENU_NO},
-        {"?M_PAGEDOWN",     "scroll down",      KEYFUNC_PAGEDOWN,     0, MENU_NO},
-        {"?M_LAYER0",           "l0",               KEYFUNC_LAYER0,       0, MENU_NO},
-        {"?M_LAYER1",           "l1",               KEYFUNC_LAYER1,       0, MENU_NO},
-        {"?M_LAYER2",           "l2",               KEYFUNC_LAYER2,       0, MENU_NO},
-        {"?M_LAYER3",           "l3",               KEYFUNC_LAYER3,       0, MENU_NO},
-        {"?M_HELP",             "show help",        KEYFUNC_HELP,         0, MENU_NO},
-        {"?M_PAGEUP_TOP",     "scroll up",        KEYFUNC_PAGEUP_TOP,   0, MENU_NO},
-        {"?M_PAGEDOWN_TOP", "scroll down",      KEYFUNC_PAGEDOWN_TOP, 0, MENU_NO},
-        {"?M_TARGET_ENEMY", "/target enemy",    KEYFUNC_TARGET_ENEMY, 0, MENU_NO},
-        {"?M_TARGET_FRIEND","/target friend",   KEYFUNC_TARGET_FRIEND,0, MENU_NO},
-        {"?M_TARGET_SELF",  "/target self",     KEYFUNC_TARGET_SELF,  0, MENU_NO},
-        {"?M_COMBAT_TOGGLE","/combat",          KEYFUNC_COMBAT,       0, MENU_NO},
-        {"?M_SCREENTOGGLE","fstoggle",          KEYFUNC_SCREENTOGGLE,       0, MENU_NO},
+        {"?M_SOUTHWEST",    "southwest",                 KEYFUNC_MOVE,         1, MENU_NO},
+        {"?M_SOUTH",        "south",                     KEYFUNC_MOVE,         2, MENU_NO},
+        {"?M_SOUTHEAST",    "southeast",                 KEYFUNC_MOVE,         3, MENU_NO},
+        {"?M_WEST",         "west",                      KEYFUNC_MOVE,         4, MENU_NO},
+        {"?M_STAY",         "stay",                      KEYFUNC_MOVE,         5, MENU_NO},
+        {"?M_EAST",         "east",                      KEYFUNC_MOVE,         6, MENU_NO},
+        {"?M_NORTHWEST",    "northwest",                 KEYFUNC_MOVE,         7, MENU_NO},
+        {"?M_NORTH",        "north",                     KEYFUNC_MOVE,         8, MENU_NO},
+        {"?M_NORTHEAST",    "northeast",                 KEYFUNC_MOVE,         9, MENU_NO},
+        {"?M_RUN",          "run",                       KEYFUNC_RUN,          0, MENU_NO},
+        {"?M_CONSOLE",      "console",                   KEYFUNC_CONSOLE,      0, MENU_NO},
+        {"?M_UP",           "up",                        KEYFUNC_CURSOR,       0, MENU_NO},
+        {"?M_DOWN",         "down",                      KEYFUNC_CURSOR,       1, MENU_NO},
+        {"?M_LEFT",         "left",                      KEYFUNC_CURSOR,       2, MENU_NO},
+        {"?M_RIGHT",        "right",                     KEYFUNC_CURSOR,       3, MENU_NO},
+        {"?M_RANGE",        "cycle fire mode forwards",  KEYFUNC_RANGE,        0, MENU_NO},
+        {"?M_RANGE_BACK",   "cycle fire mode backwards", KEYFUNC_RANGE_BACK,   0, MENU_NO},
+        {"?M_RANGE_BOW",    "fire mode: bow",            KEYFUNC_RANGE_SELECT, FIRE_MODE_BOW,   MENU_NO},
+        {"?M_RANGE_SPELL",  "fire mode: spell",          KEYFUNC_RANGE_SELECT, FIRE_MODE_SPELL, MENU_NO},
+        {"?M_RANGE_SKILL",  "fire mode: skill",          KEYFUNC_RANGE_SELECT, FIRE_MODE_SKILL, MENU_NO},
+        {"?M_APPLY",        "apply <tag>",               KEYFUNC_APPLY,        0, MENU_NO},
+        {"?M_EXAMINE",      "examine <tag>",             KEYFUNC_EXAMINE,      0, MENU_NO},
+        {"?M_DROP",         "drop <tag>",                KEYFUNC_DROP,         0, MENU_NO},
+        {"?M_GET",          "get <tag>",                 KEYFUNC_GET,          0, MENU_NO},
+        {"?M_LOCK",         "lock <tag>",                KEYFUNC_LOCK,         0, MENU_NO},
+        {"?M_MARK",         "mark<tag>",                 KEYFUNC_MARK,         0, MENU_NO},
+        {"?M_STATUS",       "status",                    KEYFUNC_STATUS,       0, MENU_ALL},
+        {"?M_OPTION",       "option",                    KEYFUNC_OPTION,       0, MENU_ALL},
+        {"?M_KEYBIND",      "key bind",                  KEYFUNC_KEYBIND,      0, MENU_ALL},
+        {"?M_SKILL_LIST",   "skill list",                KEYFUNC_SKILL,        0, MENU_ALL},
+        {"?M_SPELL_LIST",   "spell list",                KEYFUNC_SPELL,        0, MENU_ALL},
+        {"?M_PAGEUP",       "scroll up",                 KEYFUNC_PAGEUP,       0, MENU_NO},
+        {"?M_PAGEDOWN",     "scroll down",               KEYFUNC_PAGEDOWN,     0, MENU_NO},
+        {"?M_LAYER0",       "l0",                        KEYFUNC_LAYER0,       0, MENU_NO},
+        {"?M_LAYER1",       "l1",                        KEYFUNC_LAYER1,       0, MENU_NO},
+        {"?M_LAYER2",       "l2",                        KEYFUNC_LAYER2,       0, MENU_NO},
+        {"?M_LAYER3",       "l3",                        KEYFUNC_LAYER3,       0, MENU_NO},
+        {"?M_HELP",         "show help",                 KEYFUNC_HELP,         0, MENU_NO},
+        {"?M_PAGEUP_TOP",   "scroll up",                 KEYFUNC_PAGEUP_TOP,   0, MENU_NO},
+        {"?M_PAGEDOWN_TOP", "scroll down",               KEYFUNC_PAGEDOWN_TOP, 0, MENU_NO},
+        {"?M_TARGET_ENEMY", "/target enemy",             KEYFUNC_TARGET_ENEMY, 0, MENU_NO},
+        {"?M_TARGET_FRIEND","/target friend",            KEYFUNC_TARGET_FRIEND,0, MENU_NO},
+        {"?M_TARGET_SELF",  "/target self",              KEYFUNC_TARGET_SELF,  0, MENU_NO},
+        {"?M_COMBAT_TOGGLE","/combat",                   KEYFUNC_COMBAT,       0, MENU_NO},
+        {"?M_SCREENTOGGLE","fstoggle",                   KEYFUNC_SCREENTOGGLE, 0, MENU_NO},
     };
 #define DEFAULT_KEYMAP_MACROS (sizeof(defkey_macro)/sizeof(struct _key_macro))
 
@@ -124,7 +123,7 @@ static char    *directionsrun[10]       =
 
 static int      key_event(SDL_KeyboardEvent *key);
 static void     key_string_event(SDL_KeyboardEvent *key);
-static uint8  check_macro_keys(char *text);
+static uint8    check_macro_keys(char *text);
 static void     move_keys(int num);
 static void     key_repeat(void);
 static void     cursor_keys(int num);
@@ -160,7 +159,7 @@ void reset_keys(void)
 /******************************************************************
  x: mouse x-pos ; y: mouse y-pos
  ret: 0  if mousepointer is in the game-field.
-     -1 if mousepointer is in a menue-field.
+     -1 if mousepointer is in a menu-field.
 ******************************************************************/
 int mouseInPlayfield(int x, int y)
 {
@@ -205,7 +204,7 @@ int draggingInvItem(int src)
 }
 
 /******************************************************************
- wait for user to input a numer.
+ wait for user to input a number.
 ******************************************************************/
 static void mouse_InputNumber()
 {
@@ -306,10 +305,10 @@ static void mouse_moveHero()
         return;
     if (textwin_flags & (TW_RESIZE + TW_SCROLL))
         return; /* textwin events */
-     /* textwin has high priority, so dont move if playfield is overlapping */
+    /* textwin has high priority, so dont move if playfield is overlapping */
     /* widget function handle this... */
-//    if ((options.use_TextwinSplit) && x > 538 && y > 560 - (txtwin[TW_MSG].size + txtwin[TW_CHAT].size) * 10)
-//        return;
+    // if ((options.use_TextwinSplit) && x > 538 && y > 560 - (txtwin[TW_MSG].size + txtwin[TW_CHAT].size) * 10)
+    // return;
 
     if (SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_RIGHT))
     {
@@ -555,9 +554,7 @@ int Event_PollInputDevice(void)
     SDL_Event       event;
     int             x, y, done = 0;
     static int      active_scrollbar    = 0;
-
     static Uint32   Ticks               = 0;
-
     itemExamined        = 0; /* only print text once per dnd */
 
     if ((SDL_GetTicks() - Ticks > 10) || !Ticks)
@@ -572,7 +569,6 @@ int Event_PollInputDevice(void)
         }
     }
 
-
     global_buttons.valid = -1;
     while (SDL_PollEvent(&event))
     {
@@ -583,7 +579,6 @@ int Event_PollInputDevice(void)
         switch (event.type)
         {
         case SDL_MOUSEBUTTONUP:
-
             /* get the mouse state and set an event (event removed at end of main loop) */
             if(event.button.button == SDL_BUTTON_LEFT)
                 MouseEvent = LB_UP;
@@ -598,7 +593,6 @@ int Event_PollInputDevice(void)
             MouseState = IDLE;
 
             cursor_type = 0;
-
 
             global_buttons.mx_up = x;
             global_buttons.my_up = y;
@@ -629,8 +623,8 @@ int Event_PollInputDevice(void)
                 }
             }
 
-            /* widget has higher prio than anything below, exept menus
-             * so break is we had a widget event
+            /* widget has higher prio than anything below, except menus
+             * so break if we had a widget event
              */
             if (widget_event_mouseup(x,y, &event))
             {
@@ -652,7 +646,7 @@ int Event_PollInputDevice(void)
             if (draggingInvItem(DRAG_GET_STATUS) > DRAG_IWIN_BELOW)
             {
                 /* KEYFUNC_APPLY and KEYFUNC_DROP works only if cpl.inventory_win = IWIN_INV. The tag must
-                            be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
+                   be placed in cpl.win_inv_tag. So we do this and after DnD we restore the old values. */
                 int   old_inv_win = cpl.inventory_win;
                 int   old_inv_tag = cpl.win_inv_tag;
                 int   drag_status;
@@ -662,7 +656,12 @@ int Event_PollInputDevice(void)
                 if (mouseInPlayfield(x, y))
                 {
                     drag_status = draggingInvItem(DRAG_GET_STATUS);
-                    if (drag_status != DRAG_QUICKSLOT_SPELL && drag_status != DRAG_QUICKSLOT_SKILL)
+                    if (drag_status == DRAG_QUICKSLOT || drag_status == DRAG_QUICKSLOT_SPELL || drag_status == DRAG_QUICKSLOT_SKILL)
+                    {
+                        quickslot_unset(cpl.win_quick_tag);
+                        textwin_showstring(COLOR_DGOLD, "unset F%d", cpl.win_quick_tag + 1);
+                    }
+                    else
                     {
                         process_macro_keys(KEYFUNC_DROP, 0);
                     }
@@ -692,7 +691,7 @@ int Event_PollInputDevice(void)
 
             }
 
-//            textwin_event(TW_CHECK_MOVE, &event);
+            // textwin_event(TW_CHECK_MOVE, &event);
 
             /* scrollbar-sliders We have to have it before the widgets cause of the menu*/
             if (event.button.button == SDL_BUTTON_LEFT &&
@@ -768,16 +767,15 @@ int Event_PollInputDevice(void)
             }
             */
 
-
             /* examine an item */
             /*
-                  if ((cpl.inventory_win == IWIN_INV) && y > 85 && y < 120 && x < 140){
-                          if (!itemExamined){
-                              check_keys(SDLK_e);
-                              itemExamined = 1;
+                if ((cpl.inventory_win == IWIN_INV) && y > 85 && y < 120 && x < 140){
+                    if (!itemExamined){
+                        check_keys(SDLK_e);
+                        itemExamined = 1;
                     }
-                          break;
-                      }*/
+                 break;
+                 }*/
             break;
 
         case SDL_MOUSEBUTTONDOWN:
@@ -803,24 +801,24 @@ int Event_PollInputDevice(void)
             if (GameStatus < GAME_STATUS_PLAY)
                 break;
 
+            /********************************
+             * gui_npc
+             ********************************/
             if (cpl.menustatus == MENU_NPC)
             {
+                // 4 mousewheel up / 5 mousewheel down
                 if (event.button.button ==4 || event.button.button ==5 || event.button.button == SDL_BUTTON_LEFT)
                 {
                     gui_npc_mouseclick(&event);
                     break;
                 }
-
             }
-
 
             /********************************************************
               beyond here only when no menu is active.
             *********************************************************/
             if (cpl.menustatus != MENU_NO)
                 break;
-
-
 
             /********************************
              * Widget System
@@ -831,7 +829,6 @@ int Event_PollInputDevice(void)
                 break;
             }
 
-
             /***********************
               mouse in Play-field
             ************************/
@@ -839,7 +836,8 @@ int Event_PollInputDevice(void)
             {
                 Uint8 state = SDL_GetMouseState(NULL, NULL);
 
-                /* Targetting */
+                /* Targeting */
+                // here we could go in and build auto target npc's/players client sided for left and right button
                 if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
                 {
                     int  tx, ty;
@@ -923,10 +921,8 @@ int Event_PollInputDevice(void)
                 break;
             }
             /***********************
-                  * mouse in Menue-field *
-                  ************************/
-
-
+            * mouse in Menue-field *
+            ************************/
             break; /* SDL_MOUSEBUTTONDOWN */
 
         case SDL_KEYUP:
@@ -1357,7 +1353,7 @@ static void key_string_event(SDL_KeyboardEvent *key)
             if (cpl.input_mode == INPUT_MODE_NUMBER
                     && ((int)key->keysym.sym == get_action_keycode || (int)key->keysym.sym == drop_action_keycode))
             {
-//                SDL_EnableKeyRepeat(0, SDL_DEFAULT_REPEAT_INTERVAL);
+                // SDL_EnableKeyRepeat(0, SDL_DEFAULT_REPEAT_INTERVAL);
                 InputStringFlag = 0;
                 InputStringEndFlag = 1;/* mark that we got some here*/
             }
@@ -2291,7 +2287,7 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
                 new_quickslots[slot].path == spell_list_set.class_nr && new_quickslots[slot].tag == spell_list_set.entry_nr)
             {
                 quickslot_unset(slot);
-                textwin_showstring(COLOR_DGOLD, "unset F%d.", slot + 1);
+                textwin_showstring(COLOR_DGOLD, "unset F%d", slot + 1);
             }
             else
             {
@@ -2311,7 +2307,7 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
                 new_quickslots[slot].tag == skill_list_set.entry_nr)
             {
                 quickslot_unset(slot);
-                textwin_showstring(COLOR_DGOLD, "unset F%d.", slot + 1);
+                textwin_showstring(COLOR_DGOLD, "unset F%d", slot + 1);
             }
             else
             {
@@ -2334,7 +2330,10 @@ void quickslot_key(SDL_KeyboardEvent *key, int slot)
             return;
         new_quickslots[slot].type = 0;
         if (new_quickslots[slot].tag == tag)
+        {
             quickslot_unset(slot);
+            textwin_showstring(COLOR_DGOLD, "unset F%d", slot + 1);
+        }
         else
         {
             quickslot_set(slot, 2, -1, -1, tag, cpl.win_inv_slot, -1);

@@ -520,7 +520,7 @@ int widget_event_mousedn(int x,int y, SDL_Event *event)
     SetPriorityWidget(nID);
 
     /* if its moveable, start moving it when the conditions warrant it */
-    if(cur_widget[nID].moveable && MouseEvent==RB_DN)
+    if(cur_widget[nID].moveable && MouseEvent==MB_DN)
     {
         /* If widget is MOVEABLE, this defines the hotspot areas for activating */
         switch(nID)
@@ -572,7 +572,7 @@ int widget_event_mousedn(int x,int y, SDL_Event *event)
                 textwin_event(TW_CHECK_BUT_DOWN, event, nID);
                 break;
             case GROUP_ID:
-//                group_event();
+                // group_event();
                 break;
             case RANGE_ID:
                 widget_range_event(x,y, *event, MOUSE_DOWN);

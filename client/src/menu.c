@@ -1794,7 +1794,7 @@ void widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button)
             cur_widget[QUICKSLOT_ID].ht = 34;
             cur_widget[QUICKSLOT_ID].x1 -= 266;
         }
-        else if (button == SDL_BUTTON_LEFT)
+        else if (button == SDL_BUTTON_RIGHT)
         {
             if (ind != -1)
             {
@@ -1807,7 +1807,7 @@ void widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button)
             if (ind != -1 && new_quickslots[ind].type > 0) /* valid slot */
             {
                 cpl.win_quick_tag = new_quickslots[ind].tag;
-                if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
+                if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_LEFT)))
                 {
                     if (new_quickslots[ind].type == 1)
                     {
@@ -2209,7 +2209,6 @@ void reset_menu_status(void)
     {
         cpl.menustatus = MENU_NO;
     }
-
 }
 
 void reload_icons(void)
@@ -2251,7 +2250,6 @@ void reload_icons(void)
             }
         }
     }
-
 }
 
 void quickslot_set(int qs, uint8 type, int group, int path, int tag, int itemnr, int nrof)
@@ -2262,7 +2260,6 @@ void quickslot_set(int qs, uint8 type, int group, int path, int tag, int itemnr,
     new_quickslots[qs].tag = tag;
     new_quickslots[qs].itemnr = itemnr;
     new_quickslots[qs].nrof = nrof;
-
 }
 
 /* Set a quickslot to be "uninitialized". Only bother with one attribute because
