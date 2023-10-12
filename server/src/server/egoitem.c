@@ -36,7 +36,7 @@
  * -1 (EGOITEM_MODE_UNBOUND) (or lower) means the object may be bound but isn't (yet) to EGOITEM_MODE_PLAYER
  * 0 can be bound for fun to a player EGOITEM_MODE_FUN
  * 1 (EGOITEM_MODE_PLAYER), 2 (EGOITEM_MODE_GUILD), 3 (EGOITEM_MODE_CLAN)
- * 4 (EGOITEM_MODE_FUN), 3 (EGOITEM_MODE_ACCOUNT)
+ * 4 (EGOITEM_MODE_ACCOUNT), 5 (EGOITEM_MODE_FUN)
  * mean the object is bound to a particular ego.
  *
  * ->egoname is the ego (name, obviously) to which the egoitem is bound.
@@ -96,10 +96,10 @@
  *
  * The return is:
  *     -1 = what is unbound egoitem but only if action is <0
- *      1 or 4 = what is egoitem bound to wrong player
+ *      1 or 5 = what is egoitem bound to wrong player
  *      2 = what is egoitem bound to wrong guild
  *      3 = what is egoitem bound to wrong clan
- *      5 = what is egoitem bound to wrong account
+ *      4 = what is egoitem bound to wrong account
  *
  * In all other cases (including where what is not an egoitem), the return is 0. */
 sint8 egoitem_check(object_t *who, object_t *what, sint32 action)

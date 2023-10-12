@@ -128,23 +128,23 @@ struct object_t
     /* These variables are not changed by copy_object(): */
     object_t     *active_next;    /* Next & previous object in the 'active' */
     object_t     *active_prev;    /* List.  This is used in process_events
-                                     * so that the entire object list does not
-                                     * need to be gone through.
-                                     */
+                                   * so that the entire object list does not
+                                   * need to be gone through.
+                                   */
     object_t     *below;          /* Pointer to the object stacked below this one */
     object_t     *above;          /* Pointer to the object stacked above this one
-                                     * Note: stacked in the *same* environment
-                                     */
+                                   * Note: stacked in the *same* environment
+                                   */
     object_t     *inv;            /* Pointer to the first object in the inventory */
     object_t     *env;            /* Pointer to the object which is the environment.
-                                     * This is typically the container that the object is in.
-                                     * if env == NULL then the object is on a map or in the nirvana.
-                                     */
+                                   * This is typically the container that the object is in.
+                                   * if env == NULL then the object is on a map or in the nirvana.
+                                   */
     object_t     *more;           /* Pointer to the rest of a large body of objects */
     object_t     *head;           /* Points to the main object of a large body */
-    map_t  *map;            /* Pointer to the map in which this object is present */
+    map_t        *map;            /* Pointer to the map in which this object is present */
 
-    tag_t           count;          /* Which nr. of object created this is. */
+    tag_t           count;        /* Which nr. of object created this is. */
     /* hmmm... unchanged? this count should be new
      * set every time a freed object is used again
      * this count refers the logical object. MT.
@@ -154,13 +154,13 @@ struct object_t
      * adding something that needs a refcount updated, make sure you modify
      * copy_object to do so.  Everything below here also gets cleared
      * by free_object_data()
-    */
-    shstr_t     *egoname; // the name of the ego to whom we are bound
+     */
+    shstr_t     *egoname;        // the name of the ego to whom we are bound
     shstr_t     *name;           /* The name of the object, obviously... */
     shstr_t     *title;          /* Of foo, etc */
     shstr_t     *race;           /* human, goblin, dragon, etc */
     shstr_t     *slaying;        /* Which race to do double damage to
-                                     * If this is an exit, this is the filename */
+                                  * If this is an exit, this is the filename */
     shstr_t     *msg;            /* If this is a book/sign/magic mouth/etc */
 
     /* here starts copy_object() releated data */
@@ -174,11 +174,11 @@ struct object_t
      * numbers. Mobs has no skill and player can grap it from player struct. For exp,
      * i will use skill numbers in golems/ammo and spell objects. So, this can be removed.
      */
-    object_t     *chosen_skill;   /* the skill chosen to use */
-    object_t     *skillgroup;        /* the exp. obj (category) assoc. w/ this object_t */
+    object_t       *chosen_skill;   /* the skill chosen to use */
+    object_t       *skillgroup;     /* the exp. obj (category) assoc. w/ this object_t */
 
     /* now "real" object releated data */
-    archetype_t   *other_arch;     /* Pointer used for various things */
+    archetype_t    *other_arch;     /* Pointer used for various things */
     New_Face       *face;           /* struct ptr to the 'face' - the picture(s) */
     New_Face       *inv_face;       /* struct ptr to the inventory 'face' - the picture(s) */
     void           *custom_attrset;     /* Type-dependant extra data. */
@@ -188,21 +188,21 @@ struct object_t
     sint32          weight_limit;   /* Weight-limit of object - player and container should have this... perhaps we can substitute it?*/
     sint32          carrying;       /* How much weight this object contains (of objects in inv) */
     uint32          nrof;           /* How many of the objects */
-    uint32          damage_round_tag;   /* needed for the damage info for client in map2 */
+    uint32          damage_round_tag; /* needed for the damage info for client in map2 */
     uint32          update_tag;     /* this is used from map2 update! */
     uint32          flags[NUM_FLAGS_32]; /* various flags */
 
     tag_t           enemy_count;    /* What count the enemy has */
-    object_t     *enemy;          /* Monster/player to follow even if not closest */
+    object_t       *enemy;          /* Monster/player to follow even if not closest */
     /* (only used by containers now =) */
     tag_t           attacked_by_count;  /* the tag of attacker, so we can be sure */
-    object_t     *attacked_by;    /* This object start to attack us! only player & monster */
+    object_t       *attacked_by;    /* This object start to attack us! only player & monster */
     tag_t           owner_count;    /* What count the owner had (in case owner has been freed) */
-    object_t     *owner;          /* Pointer to the object which controls this one
+    object_t       *owner;          /* Pointer to the object which controls this one
                                      * Owner should not be referred to directly
                                      * - get_owner() should be used instead.
                                      */
-    object_t     *original;       /* Used to store the original, unbuffed version of an item. A buffed
+    object_t       *original;       /* Used to store the original, unbuffed version of an item. A buffed
                                      * item will revert to this state when it is saved. */
     uint8           buffed;         // Whether or not the object should contain any BUFF_FORCEs
 
@@ -236,12 +236,12 @@ struct object_t
     uint16          animation_id;       /* An index into the animation array */
     uint16          inv_animation_id;   /* An index into the animation array for the client inv */
 
-    sint8    egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan, 4=player(fun), 5 account
+    sint8           egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan, 4 account, 5=player(fun)
 
     sint8           glow_radius;        /* object is a light source */
     /* some stuff for someone coming softscrolling / smooth animations */
-    /*sint8 tile_xoff;*/            /* x-offset of position of an object inside a tile */
-    /*sint8 tile_yoff;*/            /* same for y-offset */
+    /*sint8 tile_xoff;*/                /* x-offset of position of an object inside a tile */
+    /*sint8 tile_yoff;*/                /* same for y-offset */
     sint8           magic;              /* Any magical bonuses to this item */
     uint8           state;              /* How the object was last drawn (animation) */
 
@@ -256,7 +256,7 @@ struct object_t
     sint8           max_buffs;          // How many buffs can this item support?
 
     uint8           type;               /* PLAYER, BULLET, etc.  See define.h - must be < ARCH_MAX_TYPES */
-    uint8           subtype;          /* sub type definition - this will be send to client too */
+    uint8           subtype;            /* sub type definition - this will be send to client too */
     uint8           item_quality;       /* quality of a item in range from 0-100 */
     uint8           item_condition;     /* condition of repair of an item - from 0 to 100% item_quality */
 
@@ -269,11 +269,11 @@ struct object_t
                                           for the given direction unless == -1 */
     sint8           anim_moving_dir;    /* sic: shows moving dir or -1 when object do something else */
 
-    sint8           anim_enemy_dir_last; /* if we change facing in movement, we must test for update the anim*/
+    sint8           anim_enemy_dir_last;  /* if we change facing in movement, we must test for update the anim*/
     sint8           anim_moving_dir_last; /* sic:*/
     sint8           anim_last_facing;     /* the last direction this monster was facing */
     sint8           anim_last_facing_last;/* the last direction this monster was facing backbuffer*/
-    uint8           anim_speed;         /* animation speed in ticks */
+    uint8           anim_speed;           /* animation speed in ticks */
     uint8           anim_speed_last;          /* ticks between animation-frames */
     /* TODO: get rid of this one with AI system change */
     uint8           run_away;           /* Monster runs away if it's hp goes below this percentage. */
@@ -285,7 +285,7 @@ struct object_t
     float           speed_left;         /* How much speed is left to spend this round */
     float           weapon_speed;       /* new weapon speed system. swing of weapon */
     float           weapon_speed_left;
-    living_t          stats;              /* object stats like hp, sp, grace ... */
+    living_t        stats;              /* object stats like hp, sp, grace ... */
 #ifdef POSITION_DEBUG
     sint16          ox, oy;             /* For debugging: Where it was last inserted */
 #endif
