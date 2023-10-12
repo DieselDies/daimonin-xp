@@ -2575,3 +2575,61 @@ int command_bonus(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_OK;
 }
+
+// this is prototype - atm only change egomode for SA
+// todo this should be extended to a ""change all attribute scenario"" later
+// we are missing easy and fast object manipulating for SA
+// -> look get_ob_diff in loader.c for that
+// todo optional playername parameter for egobind to other players (names, accounts, guilds, clans)
+int command_change_attribute(object_t *op, char *params)
+{
+    char attribute[MEDIUM_BUF] = "";
+    char value[MEDIUM_BUF] = "";
+
+    object_t *obj;
+
+    // Need to mark an item first.
+    if (!(obj = find_marked_object(op)))
+    {
+        ndi(NDI_UNIQUE, 0,op, "First mark an item, then type: ~/change attribute value~");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+    if (!params)
+    {
+        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value~");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+    if (sscanf(params, "%s %s", attribute, value) != 2)
+    {
+        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value~");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    if (strcmp(attribute, "egomode") == 0)
+    {
+        int val=atoi(value); // with atoi we can't differentiate if we have a non numeric character or a numeric 0
+        if (val==0 && !isdigit(value[0]))
+        {
+            ndi(NDI_UNIQUE, 0, op, "error: attribute ~%s~ needs integer value", attribute, value);
+        }
+        else if (val<-1 || val>5)
+        {
+            ndi(NDI_UNIQUE, 0, op, "error: attribute ~%s~ invalid value ~%s~", attribute, value);
+        }
+        else
+        {
+            change_egomode(op, obj, val);
+            // we don't care if change_egomode had really changed something
+            // we simply inform client that we could have produced an item name change
+            OBJECT_UPDATE_UPD(obj, UPD_NAME);
+            return COMMANDS_RTN_VAL_OK;
+        }
+    }
+    else
+    {
+      // todo add more attributes here
+        ndi(NDI_UNIQUE, 0, op, "error: unknown/undefined attribute ~%s~", attribute);
+    }
+
+    return COMMANDS_RTN_VAL_ERROR;
+}

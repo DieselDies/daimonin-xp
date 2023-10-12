@@ -25,9 +25,7 @@
 
 /* OVERVIEW
  *
- * An egoitem is any non-system object which is not an entity (but see below
- * for more exact criteria) which is, actually or potentially, bound to the
- * 'ego' of a player, guild, or clan.
+ * An egoitem is any non-system object bound to the 'ego' of a player, account, guild, or clan.
  *
  * REPRESENTATION
  *
@@ -35,26 +33,15 @@
  *
  * ->egomode is the mode of the egoitem where:
  *
- * -1 (EGOITEM_MODE_UNBOUND) (or lower) means the object may be bound but
- * isn't (yet).
- *
- * 1 (EGOITEM_MODE_PLAYER), 2 (EGOITEM_MODE_GUILD), and 3 (EGOITEM_MODE_CLAN)
+ * -1 (EGOITEM_MODE_UNBOUND) (or lower) means the object may be bound but isn't (yet) to EGOITEM_MODE_PLAYER
+ * 0 can be bound for fun to a player EGOITEM_MODE_FUN
+ * 1 (EGOITEM_MODE_PLAYER), 2 (EGOITEM_MODE_GUILD), 3 (EGOITEM_MODE_CLAN)
+ * 4 (EGOITEM_MODE_FUN), 3 (EGOITEM_MODE_ACCOUNT)
  * mean the object is bound to a particular ego.
- *
- * 0 means the object is not and can not be bound to an ego, ie, is not an
- * egoitem (but see scripts below).
  *
  * ->egoname is the ego (name, obviously) to which the egoitem is bound.
  *
- * There is also a flag, egolock. When set, a bound egoitem CAN NOT be
- * un/rebound. While the egolock flag can be set by a script (see
- * object:MakeEgo()), it CAN NOT be cleared except by special server code or
- * directly editing, eg. a player save file.
- *
- * As described below, just about any object (besides players) can have any or
- * all of ->egomode, ->egoname, and egolock set. though only a limited subset
- * can be egoitems. This subset may grow in future and it is recommended that
- * the three attributes are NOT hijacked for use other than described here.
+ * egolock is deprecated, not used in server code
  *
  * USING AN EGOITEM
  *
@@ -69,7 +56,7 @@
  * single use items, such as a potion, and non-portable things, such as an
  * exit. The egoitem can only be applied when the player DOES share the ego.
  *
- * Egoitems have been extended to include things which are triggered by an 
+ * Egoitems have been extended to include things which are triggered by an
  * entity moving on/off them (or vice versa). In these cases the egoitem will
  * only activate when the entity DOES NOT share the ego (but any side effects
  * will affect any entity, regardless of ego).
@@ -85,9 +72,9 @@
  *
  * BINDING AN EGOITEM
  *
- * Players can bind an unbound egoitem to themselves only, and once only, with
- * the /egobind command. They can not unbind. The item must be in the player's
- * inv.
+ * Players can bind an unbound egoitem to themselves only, with the /egobind command.
+ * They can not only unbind EGOITEM_MODE_FUN items.
+ * To unbind other bindings they need SA or scripts.
  *
  * Maps and arches and code can obviously fiddle about with the attributes as
  * they please. While scripts can only read the relevant attributes directly,
@@ -109,12 +96,12 @@
  *
  * The return is:
  *     -1 = what is unbound egoitem but only if action is <0
- *      1 = what is egoitem bound to wrong player
+ *      1 or 4 = what is egoitem bound to wrong player
  *      2 = what is egoitem bound to wrong guild
  *      3 = what is egoitem bound to wrong clan
+ *      5 = what is egoitem bound to wrong account
  *
- * In all other cases (including where what is not an egoitem), the return is
- * 0. */
+ * In all other cases (including where what is not an egoitem), the return is 0. */
 sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
 {
     player_t *pl;
@@ -155,13 +142,10 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
     {
         if (pl)
         {
-            if ((mode == EGOITEM_MODE_PLAYER &&
-                 who->name != name) ||
-                (mode == EGOITEM_MODE_GUILD &&
-                 (!pl->guild_force ||
-                  pl->guild_force->slaying != name)) ||
-                (mode >= EGOITEM_MODE_CLAN &&
-                 1)) // TODO: player clans unimplemented
+            if (((mode == EGOITEM_MODE_PLAYER || mode == EGOITEM_MODE_FUN) && who->name != name) ||
+                (mode == EGOITEM_MODE_GUILD && (!pl->guild_force || pl->guild_force->slaying != name)) ||
+                (mode == EGOITEM_MODE_CLAN) || // TODO: player clans unimplemented
+                (mode == EGOITEM_MODE_ACCOUNT && (!pl->account_name || pl->account_name != name)))
             {
                 ndi(NDI_UNIQUE, 0, who, "%s is not bound to your ego!",
                     query_name(what, who, ARTICLE_DEFINITE, 0));
@@ -170,7 +154,11 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
         }
         else
         {
-            if (mode == EGOITEM_MODE_PLAYER ||
+            // dunno what they build here ? using egomode for anything else than for players and items makes no sense for me
+            // they use EGOITEM_MODE_PLAYER for player instanced maps
+            // this looks also like really untested code
+            // I add my 2 changes EGOITEM_MODE_FUN and EGOITEM_MODE_ACCOUNT for sure to the player only check
+            if (mode == EGOITEM_MODE_PLAYER || mode == EGOITEM_MODE_FUN || mode == EGOITEM_MODE_ACCOUNT ||
                 (who->egomode != EGOITEM_MODE_UNBOUND &&
                  who->egomode != mode) ||
                 (who->egoname != shstr_cons.any &&
@@ -180,9 +168,8 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
             }
        }
     }
-    /* Here, any other value is interpreted as UNBOUND (for robustness). */
-    else if (mode < 0 &&
-        action < 0)
+    // this is not allowed to apply
+    else if (mode < 0 && action < 0)
     {
         ndi(NDI_UNIQUE, 0, who, "This is an unbound ego item!\nType \"/egobind\" for more info about applying it!");
         return EGOITEM_MODE_UNBOUND;
@@ -191,8 +178,7 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
     return 0;
 }
 
-/* egoitem_old_to_new() is a non-ideal way to update old style egoitems to
- * new. */
+/* egoitem_old_to_new() is a non-ideal way to update old style egoitems to new. */
 void egoitem_old_to_new(object_t *what)
 {
     char  buf[MEDIUM_BUF];
@@ -222,7 +208,9 @@ void egoitem_old_to_new(object_t *what)
     SHSTR_FREE_AND_ADD_STRING(what->egoname, buf);
 }
 
-int command_egobind ( object_t *op, char *params)
+// command for players to egobind items, also to unbind EGOITEM_MODE_FUN items
+// player can't bind/unbind to guild, clan, account, this must be done by SA or scripts
+int command_egobind(object_t *op, char *params)
 {
     object_t *mark;
 
@@ -234,33 +222,90 @@ int command_egobind ( object_t *op, char *params)
         return COMMANDS_RTN_VAL_ERROR;
     }
 
-    /* There are 3 criteria to egobind an item. */
-    /* #1: Need to mark an item first. */
+    // Need to mark an item first.
     if (!(mark = find_marked_object(op)))
     {
         ndi(NDI_UNIQUE, 0,op, "First mark an ego item, then type: ~/egobind~");
         return COMMANDS_RTN_VAL_ERROR;
     }
-    /* #2: Marked item must be egobindable. */
-    else if (mark->egomode != EGOITEM_MODE_UNBOUND)
+
+    // EGOITEM_MODE_FUN are allowed to be unbound
+    if (mark->egomode == EGOITEM_MODE_FUN)
     {
-        ndi(NDI_UNIQUE, 0,op, "Your marked item %s is not an unbound ego item!",
-            QUERY_SHORT_NAME(mark, NULL));
+        ndi(NDI_UNIQUE, 0, op, "You have unbound %s!",
+        query_name(mark, op, ARTICLE_DEFINITE, 0));
+        mark->egomode = 0;
+        SHSTR_FREE(mark->egoname);
+        play_sound_player_only(CONTR(op), SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
+        OBJECT_UPDATE_UPD(mark, UPD_NAME);
+        return COMMANDS_RTN_VAL_OK;
+    }
+    if (mark->egomode > 0)
+    {
+        ndi(NDI_UNIQUE, 0,op, "You have not the power to unbind %s!",
+                QUERY_SHORT_NAME(mark, NULL));
         return COMMANDS_RTN_VAL_ERROR;
     }
-    /* #3: Must explicitly confirm marked item's count. */
-    if (!params ||
-        mark->count != (uint32)strtoul(params, NULL, 10))
+
+    if (mark->egomode < 0) // egomode=0 items need not the extra "type in count" logic
     {
-        ndi(NDI_UNIQUE, 0,op, "To bind %s type: ~/egobind %u~",
-            QUERY_SHORT_NAME(mark, op), mark->count);
-        return COMMANDS_RTN_VAL_ERROR;
+        // must explicitly confirm marked item's count.
+        if (!params ||
+            mark->count != (uint32)strtoul(params, NULL, 10))
+        {
+            ndi(NDI_UNIQUE, 0,op, "To bind %s type: ~/egobind %u~",
+                QUERY_SHORT_NAME(mark, op), mark->count);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
     }
 
     ndi(NDI_UNIQUE, 0, op, "You have bound %s to your ego!",
         query_name(mark, op, ARTICLE_DEFINITE, 0));
-    mark->egomode = EGOITEM_MODE_PLAYER;
+    mark->egomode = mark->egomode?EGOITEM_MODE_PLAYER:EGOITEM_MODE_FUN; // 0 mode goes to fun, all others to player
     SHSTR_FREE_AND_ADD_REF(mark->egoname, op->name);
     play_sound_player_only(CONTR(op), SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
+    OBJECT_UPDATE_UPD(mark, UPD_NAME);
     return COMMANDS_RTN_VAL_OK;
+}
+
+// this is only for sa and scripts to manipulate egoitems
+// val check should be outside(command_change_attribute,...)
+int change_egomode(object_t *op, object_t *obj, int val)
+{
+    player_t *pl;
+    if (!obj || !op || !(pl=CONTR(op))) return 1;
+
+    if (val==obj->egomode) return 0; // no need for changes
+
+    // first free old string bindings and make this item unbound
+    // so we can fix for sure also bugged objects or error scenarios, like no guild in, ...
+    if (obj->egoname) SHSTR_FREE(obj->egoname);
+    obj->egomode = 0;
+
+    // then build the new string bindings if needed
+    if (val == EGOITEM_MODE_PLAYER || val == EGOITEM_MODE_FUN)
+    {
+        if (!op->name) return 1;
+        SHSTR_FREE_AND_ADD_REF(obj->egoname, op->name);
+    }
+    else if (val == EGOITEM_MODE_GUILD)
+    {
+        if (!pl->guild_force || !pl->guild_force->slaying) return 1;
+        SHSTR_FREE_AND_ADD_REF(obj->egoname, pl->guild_force->slaying);
+    }
+    else if (val == EGOITEM_MODE_CLAN)
+    {
+        // clan is not implemented, but someone loved to implement clan bindings
+        // looks like we need to build this same way like guilds, with a kind of clan_force
+        // atm EGOITEM_MODE_CLAN has no egoname, we allow to set this without names for testing this feature
+    }
+    else if (val == EGOITEM_MODE_ACCOUNT)
+    {
+        if (!pl->account_name) return 1;
+        SHSTR_FREE_AND_ADD_REF(obj->egoname, pl->account_name);
+    } // everything else only set new obj->egomode
+
+    // finally we can set the new mode
+    obj->egomode = val;
+    return 0;
 }

@@ -3507,9 +3507,13 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         what->type != PLAYER &&
         what->type != MONSTER)
     {
-        if (what->egomode == EGOITEM_MODE_PLAYER)
+        if (what->egomode == EGOITEM_MODE_PLAYER || what->egomode == EGOITEM_MODE_FUN)
         {
             sprintf(cp, "|%s's| ", STRING_SAFE(what->egoname));
+        }
+        else if (what->egomode == EGOITEM_MODE_ACCOUNT)
+        {
+            sprintf(cp, "|ACCOUNT%s's| ", STRING_SAFE(what->egoname));
         }
         else
         {

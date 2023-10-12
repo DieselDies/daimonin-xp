@@ -1101,10 +1101,13 @@ extern sint16 brightness[MAX_DARKNESS + 1];
 #define EGOITEM_MODE_PLAYER   1
 #define EGOITEM_MODE_GUILD    2
 #define EGOITEM_MODE_CLAN     3
+#define EGOITEM_MODE_ACCOUNT  4
+#define EGOITEM_MODE_FUN      5 // this is bound to player too, but can be unbound by command again
 
 sint8 egoitem_check(object_t *who, object_t *what, sint32 action);
 void  egoitem_old_to_new(object_t *what);
 int   command_egobind(object_t *op, char *params);
+int   change_egomode(object_t *op, object_t *obj, int val);
 
 #endif /* ifndef __EGOITEM_H */
 

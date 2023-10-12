@@ -236,7 +236,7 @@ struct object_t
     uint16          animation_id;       /* An index into the animation array */
     uint16          inv_animation_id;   /* An index into the animation array for the client inv */
 
-    sint8    egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan
+    sint8    egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan, 4=player(fun), 5 account
 
     sint8           glow_radius;        /* object is a light source */
     /* some stuff for someone coming softscrolling / smooth animations */
