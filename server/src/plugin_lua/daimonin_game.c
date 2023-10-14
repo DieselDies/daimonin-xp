@@ -553,6 +553,8 @@ static struct constant_decl preset_game_constants[] =
     {"EGOITEM_MODE_PLAYER",  EGOITEM_MODE_PLAYER},
     {"EGOITEM_MODE_GUILD",   EGOITEM_MODE_GUILD},
     {"EGOITEM_MODE_CLAN",    EGOITEM_MODE_CLAN},
+    {"EGOITEM_MODE_ACCOUNT", EGOITEM_MODE_ACCOUNT},
+    {"EGOITEM_MODE_FUN",     EGOITEM_MODE_FUN},
 
     /* Move returns (move.h) */
     {"MOVE_RETURN_SANITY",           MOVE_RETURN_SANITY},

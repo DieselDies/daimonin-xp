@@ -695,7 +695,7 @@
 #define FLAG_CAN_OPEN_DOOR  79 /* object (mob, player,..) can open a door */
 
 #define FLAG_IS_THROWN      80 /* Object is designed to be thrown. */
-#define FLAG_EGOLOCK        81 // not (un/re)bindable unless ->egomode < 0
+#define FLAG_EGOLOCK        81 // not (un/re)bindable unless ->egomode < 0 // inactive, was also only used in lua object:MakeEgo
 /* flag 82 is free */
 #define FLAG_IS_MALE        83 /* gender flags. it effects only player & mobs */
 #define FLAG_IS_FEMALE      84 /* is not female nor male, it is a neuter */

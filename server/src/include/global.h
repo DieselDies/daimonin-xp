@@ -1107,7 +1107,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
 sint8 egoitem_check(object_t *who, object_t *what, sint32 action);
 void  egoitem_old_to_new(object_t *what);
 int   command_egobind(object_t *op, char *params);
-int   change_egomode(object_t *op, object_t *obj, int val);
+int   change_egomode(object_t *op, object_t *obj, int val, player_t *pl);
 
 #endif /* ifndef __EGOITEM_H */
 

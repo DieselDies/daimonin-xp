@@ -45,6 +45,7 @@ static int  GameObject_AdjustLightSource(lua_State *L);
 static int  GameObject_MaterialAdjustReal(lua_State *L);
 static int  GameObject_Apply(lua_State *L);
 static int  GameObject_CastSpell(lua_State *L);
+static int  GameObject_Change_Egomode(lua_State *L);
 static int  GameObject_ChannelMsg(lua_State *L);
 static int  GameObject_CheckBuff(lua_State *L);
 static int  GameObject_CheckGuild(lua_State *L);

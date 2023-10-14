@@ -43,6 +43,7 @@ static struct method_decl GameObject_methods[] =
     {"AdjustLightSource",      (lua_CFunction) GameObject_AdjustLightSource},
     {"Apply",                  (lua_CFunction) GameObject_Apply},
     {"CastSpell",              (lua_CFunction) GameObject_CastSpell},
+    {"ChangeEgomode",          (lua_CFunction) GameObject_Change_Egomode},
     {"ChannelMsg",             (lua_CFunction) GameObject_ChannelMsg},
     {"CheckBuff",              (lua_CFunction) GameObject_CheckBuff},
     {"CheckGuild",             (lua_CFunction) GameObject_CheckGuild},
@@ -4289,16 +4290,14 @@ static int GameObject_SetInvFace(lua_State *L)
 /*****************************************************************************/
 /* Name   : GameObject_MakeEgo                                               */
 /*                                                                           */
-/* Lua    : object:MakeEgo(mode[, name[, lock]])                             */
+/* Lua    : object:MakeEgo(mode[, name[, lock]]) // lock is deactivated      */
 /*                                                                           */
-/* Info   : Sets an object's ->egomode, ->egoname, and egolock flag according*/
-/*          to the arguments (or as appropriate where daft values are used). */
+/* Info   : Sets an object's egomode, egoname, and egolock flag              */
 /*                                                                           */
 /* Args   : mode should be one of the game.EGOITEM_MODE_* constants or 0.    */
 /*                                                                           */
 /*          name should be an appropriate string when mode > 0 or nil (or    */
-/*          unspecified) otherwise (but see monster note). "*" can be used,  */
-/*          which matches any ego, but not if mode is EGOITEM_MODE_PLAYER.   */
+/*          for monster * can be used for EGOITEM_MODE_CLAN/GUILD            */
 /*                                                                           */
 /*          lock should be boolean (or unspecified).                         */
 /*                                                                           */
@@ -4306,8 +4305,8 @@ static int GameObject_SetInvFace(lua_State *L)
 /*                                                                           */
 /* Error  : object is a player.                                              */
 /*                                                                           */
-/*          object is not a monster or mode is EGOITEM_MODE_PLAYER and name  */
-/*          is "*".                                                          */
+/*          name is * and object is not a monster                            */
+/*          or mode is EGOITEM_MODE_PLAYER/ACCOUNT/FUN                       */
 /*                                                                           */
 /* Note   : This method allows scripts to unbind/rebind previously bound     */
 /*          egoitems or make a previously unbindable object bindable/bound.  */
@@ -4319,62 +4318,149 @@ static int GameObject_SetInvFace(lua_State *L)
 /*          Also, although this method can set an object's egolock flag,     */
 /*          there is no way for the flag to be cleared.                      */
 /*****************************************************************************/
+// we must stop to restrict everywhere our scripts, scripts are near code level
+// so scripts should be seen close to SA level in there abilities.
+// scripts can also help SA doing their jobs, when we grant them more rights
+// normally it would be cool, when SA and scripts can target same core logics (also less work)
+// but someone build this here before and we need to be compatible
+// also lua command allows to egobind monsters in a different(strange) way
+// using the * logic for monsters is also questionable (see also egoitem.c change_egomode)
+// I reworked this logic, so its readable.
+// I deactivated FLAG_EGOLOCK logic. This mode is no where used in c core logic,
+// so why use this here on lua site only in this function?
+
+// we have no pointer to the operator or player we bind, only to the object we bind
+// script is calling nameless or with the name string
+// so we have no way to check, if this is a valid player, valid account name, valid guild/clan
+// if we want work on lua site, we need to hook find_player(name) to get the player object
+// so we could grap guild/clan/account name from this player
+// but current function is also build free in bind the name, so I let the binding here like it is
+// and build a second function GameObject_Egobind and this function simply hooks the SA function
 static int GameObject_MakeEgo(lua_State *L)
 {
     lua_object *self;
     int         mode;
     char       *name = NULL;
-    int         lock = 0;
+    // we use no where FLAG_EGOLOCK except in this logic, all other places don't care about this flag
+    // no need to restrict GameObject_MakeEgo by such a flag, if this is only used for this function
+    // int      lock = 0;
 
-    get_lua_args(L, "Oi|sb", &self, &mode, &name, &lock);
+    get_lua_args(L, "Oi|sb", &self, &mode, &name); // &lock
 
+    // WHO is object to bind here (item, monster)
     if (WHO->type == PLAYER)
     {
         return luaL_error(L, "object:MakeEgo() must not be called on a player!");
     }
 
-    if (QUERY_FLAG(WHO, FLAG_EGOLOCK) &&
+    if (mode<-1 || mode>5)
+    {
+        return luaL_error(L, "object:MakeEgo() mode must be between -1 to 5!");
+    }
+
+    /*if (QUERY_FLAG(WHO, FLAG_EGOLOCK) &&
         WHO->egomode >= 0)
     {
         lua_pushboolean(L, 0);
         return 1;
-    }
+    }*/
 
-    if (mode <= 0 ||
-        !name)
+    if (!name) // free everything, when we have no name
     {
-        WHO->egomode = (mode != 0) ? EGOITEM_MODE_UNBOUND : 0;
-
-        if (name &&
-            strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
-            WHO->type == MONSTER)
+        WHO->egomode = mode;
+        SHSTR_FREE(WHO->egoname);
+    }
+    else if (WHO->type == MONSTER)
+    {
+        if (mode <= 0)
         {
-            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
+            WHO->egomode = mode;
+            if (strcmp(name, hooks->shstr_cons->any) == 0) // when name is *
+            {
+                SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name); // free name and add * string or increase pointer to this
+                // funny we have this "nice" constant shstr_cons->any *, but we need to build additionally shstr logic for *
+            }
+            else
+            {
+                SHSTR_FREE(WHO->egoname);
+            }
         }
         else
         {
-            SHSTR_FREE(WHO->egoname);
+            if (strcmp(name, hooks->shstr_cons->any) == 0 &&  // name is *
+            (mode == EGOITEM_MODE_PLAYER || mode == EGOITEM_MODE_ACCOUNT || mode == EGOITEM_MODE_FUN))
+            {
+                return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when arg #1 is EGOITEM_MODE_PLAYER (1), EGOITEM_MODE_ACCOUNT (4), mode == EGOITEM_MODE_FUN (5) !");
+            }
+            // I wonder why we are allowed to ego monsters to guild and clan?
+            // and then we also allow the * so they can interact with all guild/clan items independent from name?
+            WHO->egomode = mode;
+            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
         }
     }
-    else if (strcmp(name, hooks->shstr_cons->any) == 0 && // name is not shstr yet
-        (WHO->type != MONSTER ||
-         mode == EGOITEM_MODE_PLAYER))
+    else // here we have all except player and monster now
     {
-        return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when object is not a monster or arg #1 is EGOITEM_MODE_PLAYER (1)!");
-    }
-    else
-    {
-        WHO->egomode = MIN(EGOITEM_MODE_CLAN, mode);
-        SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
+        if (mode <= 0)
+        {
+            WHO->egomode = mode;
+            SHSTR_FREE(WHO->egoname);
+        }
+        else
+        {
+            if (strcmp(name, hooks->shstr_cons->any) == 0) // when name is *
+            {
+                return luaL_error(L, "object:MakeEgo(): Arg #2 must not be \"*\" when object is not a monster!");
+            }
+            WHO->egomode = mode;
+            SHSTR_FREE_AND_ADD_STRING(WHO->egoname, name);
+        }
     }
 
-    if (lock != 0)
+    /*if (lock != 0)
     {
         SET_FLAG(WHO, FLAG_EGOLOCK);
-    }
+    }*/
 
     lua_pushboolean(L, 1);
     return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_Change_Egomode                                        */
+/* Lua    : object:GameObject_Change_Egomode(object, mode)                   */
+/* Info   : this function is close to SA command and targets same core logic */
+/*          except it can only target the operator player object             */
+/*          so it can do all bindings to this player                         */
+/*          like unbound, neutral, player, guild, clan, account, fun         */
+/*          allowing this from script side needs for sure a valid logic      */
+/*****************************************************************************/
+static int GameObject_Change_Egomode(lua_State *L)
+{
+    lua_object *self,
+               *whatptr;
+    int         mode;
+
+    get_lua_args(L, "OOi", &self, &whatptr, &mode);
+
+    // WHO is player here
+    if (WHO->type != PLAYER)
+    {
+        return luaL_error(L, "object:MakeEgo() calling object must be a player!");
+    }
+
+    // WHAT is item here
+    if (WHAT->type == PLAYER)
+    {
+        return luaL_error(L, "object:MakeEgo() must not be called on a player!");
+    }
+
+    if (mode<-1 || mode>5)
+    {
+        return luaL_error(L, "object:MakeEgo() mode must be between -1 to 5!");
+    }
+
+    hooks->change_egomode(WHO, WHAT, mode, NULL);
+    return 0;
 }
 
 /*****************************************************************************/

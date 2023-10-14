@@ -251,8 +251,8 @@ struct plugin_hooklist
     int (*buff_add)(object_t *, object_t *, short);
     int  (*buff_remove)(object_t *, char *, uint32);
     /* C */
-    int (*cast_spell)(object_t *, object_t *, int, int, int, SpellTypeFrom,
-                      char *);
+    int (*cast_spell)(object_t *, object_t *, int, int, int, SpellTypeFrom, char *);
+    int (*change_egomode)(object_t *, object_t *, int, player_t *);
     sint8 (*check_path)(const char *, uint8);
     void (*clear_mob_knowns)(object_t *, struct mob_known_obj **, hashtable_t *);
     object_t *(*clone_object)(object_t *, uint8, uint8);

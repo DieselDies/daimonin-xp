@@ -2576,16 +2576,17 @@ int command_bonus(object_t *op, char *params)
     return COMMANDS_RTN_VAL_OK;
 }
 
-// this is prototype - atm only change egomode for SA
-// todo this should be extended to a ""change all attribute scenario"" later
+// prototype - atm only change egomode for SA
+// todo this should be extended to a "change all attribute scenario" later
 // we are missing easy and fast object manipulating for SA
 // -> look get_ob_diff in loader.c for that
-// todo optional playername parameter for egobind to other players (names, accounts, guilds, clans)
+// command is /change attribute value special
+// special is an optional parameter, for /change egomode x it could be a playername, so SA can egobind for other players
 int command_change_attribute(object_t *op, char *params)
 {
     char attribute[MEDIUM_BUF] = "";
     char value[MEDIUM_BUF] = "";
-
+    char special[MEDIUM_BUF] = "";
     object_t *obj;
 
     // Need to mark an item first.
@@ -2596,12 +2597,13 @@ int command_change_attribute(object_t *op, char *params)
     }
     if (!params)
     {
-        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value~");
+        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value (special parameter if needed)~");
         return COMMANDS_RTN_VAL_ERROR;
     }
-    if (sscanf(params, "%s %s", attribute, value) != 2)
+    int result;
+    if ((result=sscanf(params, "%s %s %s", attribute, value, special))!=2 && result!=3)
     {
-        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value~");
+        ndi(NDI_UNIQUE, 0, op, "use ~/change attribute value (special parameter if needed)~");
         return COMMANDS_RTN_VAL_ERROR;
     }
 
@@ -2618,7 +2620,21 @@ int command_change_attribute(object_t *op, char *params)
         }
         else
         {
-            change_egomode(op, obj, val);
+            if (special[0]!=0)
+            {
+                // when we have special, this must be a valid player
+                player_t *pl = find_player(special);
+                if (!pl)
+                {
+                    ndi(NDI_UNIQUE, 0, op, "error: no such player!");
+                    return COMMANDS_RTN_VAL_ERROR;
+                }
+                change_egomode(op, obj, val, pl);
+            }
+            else
+            {
+                change_egomode(op, obj, val, NULL);
+            }
             // we don't care if change_egomode had really changed something
             // we simply inform client that we could have produced an item name change
             OBJECT_UPDATE_UPD(obj, UPD_NAME);

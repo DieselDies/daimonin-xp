@@ -27,72 +27,56 @@
  *
  * An egoitem is any non-system object bound to the 'ego' of a player, account, guild, or clan.
  *
- * REPRESENTATION
+ * egomode
  *
- * This is represented by two attributes.
- *
- * ->egomode is the mode of the egoitem where:
- *
- * -1 (EGOITEM_MODE_UNBOUND) (or lower) means the object may be bound but isn't (yet) to EGOITEM_MODE_PLAYER
- * 0 can be bound for fun to a player EGOITEM_MODE_FUN
+ * -1 (EGOITEM_MODE_UNBOUND) means the object must be bind to EGOITEM_MODE_PLAYER to use it
+ * 0 can be bind for fun to a player EGOITEM_MODE_FUN
  * 1 (EGOITEM_MODE_PLAYER), 2 (EGOITEM_MODE_GUILD), 3 (EGOITEM_MODE_CLAN)
  * 4 (EGOITEM_MODE_ACCOUNT), 5 (EGOITEM_MODE_FUN)
- * mean the object is bound to a particular ego.
  *
- * ->egoname is the ego (name, obviously) to which the egoitem is bound.
+ * egoname can be playername, accountname, guildname, clanname or * for monsters
  *
- * egolock is deprecated, not used in server code
+ * egolock is deprecated and not used in server code
  *
  * USING AN EGOITEM
  *
- * A player cannot pick up, apply, or otherwise use an egoitem bound to the
- * wrong ego (see below). However, he can drop or unapply such an egoitem
- * already in his inv -- so no guild ego manacles when you leave the guild.
+ * A player cannot pick up, apply, or otherwise use an egoitem bound to the wrong ego.
+ * But he can drop or unapply such an egoitem already in his inventory.
  *
- * The references to apply/use are important. The most common kind of egoitem
- * is an item of equipment in a player's inv, such as a ring or a hat. More
- * specifically this is a portable object whose use can be toggled with
- * /apply. In fact, any manually appliable object can be an egoitem, including
- * single use items, such as a potion, and non-portable things, such as an
- * exit. The egoitem can only be applied when the player DOES share the ego.
+ * The references to apply/use are important. The egoitem can only be applied when the player share the ego.
  *
  * Egoitems have been extended to include things which are triggered by an
  * entity moving on/off them (or vice versa). In these cases the egoitem will
  * only activate when the entity DOES NOT share the ego (but any side effects
  * will affect any entity, regardless of ego).
  *
- * Doors can also be egoitems. Only an entity which DOES share the ego can
- * open it (but any entity can pass through whilst open, regardless of ego).
+ * Doors can also be egoitems. Only player/monster with same ego can open. When open all can pass through.
  *
- * Monsters can neither be egoitems nor directly be the subject ego. However,
- * they can have ->egomode and ->egoname which allow them similar access to
- * the above egoitems as appropriately egoed players. Additionally, an
- * ->egoname of "*" allows access to any bound egoitem of the same mode (and,
- * if ->egomode is EGOITEM_MODE_UNBOUND, any bound egoitem of any mode).
+ * Monsters can not the subject ego. Instead Egomode and egoname is used to allow them access to egoitems.
+ * This is restricted to EGOITEM_MODE_GUILD and EGOITEM_MODE_CLAN.
+ * egoname * allows access to any bound egoitem of the same mode.
  *
  * BINDING AN EGOITEM
  *
- * Players can bind an unbound egoitem to themselves only, with the /egobind command.
- * They can not only unbind EGOITEM_MODE_FUN items.
+ * Players can bind to themselves only, with the /egobind command.
+ * They can also unbind EGOITEM_MODE_FUN items.
  * To unbind other bindings they need SA or scripts.
  *
- * Maps and arches and code can obviously fiddle about with the attributes as
- * they please. While scripts can only read the relevant attributes directly,
- * they must use the object:MakeEgo() method to write them (adhering to the
- * rules above). */
+ * Maps and arches and code can obviously fiddle about with the attributes as they please.
+ * for example egoname is used for player instanced maps
+ * While scripts can only read the relevant attributes directly,
+ * they must use the object:MakeEgo() or object:ChangeEgomode() method to write them. */
 
 #include "global.h"
 
-/* egoitem_check() queries whether who can perform the type of action
- * specified on what.
+/* egoitem_check() queries whether who can perform the type of action specified on what.
  *
  * who should be an entity.
  *
  * what should not be an entity. It may or may not be an egoitem (that's kinda
  * what the function determines).
  *
- * action is <0 for apply or similar, >0 for get or similar, or =0 for
- * unapply, drop, or anything not covered previously.
+ * action is <0 for apply ... , >0 for get ... , 0 for unapply, drop, ...
  *
  * The return is:
  *     -1 = what is unbound egoitem but only if action is <0
@@ -100,8 +84,8 @@
  *      2 = what is egoitem bound to wrong guild
  *      3 = what is egoitem bound to wrong clan
  *      4 = what is egoitem bound to wrong account
- *
- * In all other cases (including where what is not an egoitem), the return is 0. */
+ *      0 = what is not restricted to use it
+ */
 sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
 {
     player_t *pl;
@@ -116,9 +100,7 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
         return EGOITEM_MODE_PLAYER;
     }
 
-    /* Where action is not relevant to ego or who is not an entity or what is
-     * an entity always return 0. In practice, in these cases probably this
-     * function should not be called at all, but JIC. */
+    /* Action is not relevant to ego or who is not PLAYER/MONSTER or what is PLAYER/MONSTER*/
     if (action == 0 ||
         (who->type != PLAYER &&
          who->type != MONSTER) ||
@@ -154,21 +136,17 @@ sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
         }
         else
         {
-            // dunno what they build here ? using egomode for anything else than for players and items makes no sense for me
-            // they use EGOITEM_MODE_PLAYER for player instanced maps
-            // this looks also like really untested code
-            // I add my 2 changes EGOITEM_MODE_FUN and EGOITEM_MODE_ACCOUNT for sure to the player only check
+            // non players have no access to player only modes
+            // non players are restricted to guild/clan mode here
             if (mode == EGOITEM_MODE_PLAYER || mode == EGOITEM_MODE_FUN || mode == EGOITEM_MODE_ACCOUNT ||
-                (who->egomode != EGOITEM_MODE_UNBOUND &&
-                 who->egomode != mode) ||
-                (who->egoname != shstr_cons.any &&
-                 who->egoname != name))
+                (who->egomode != mode) || // non players have only access, when they share mode
+                (who->egoname != shstr_cons.any && who->egoname != name)) // only allowed when name is * or same
             {
                 return mode;
             }
        }
     }
-    // this is not allowed to apply
+    // not allowed to apply
     else if (mode < 0 && action < 0)
     {
         ndi(NDI_UNIQUE, 0, who, "This is an unbound ego item!\nType \"/egobind\" for more info about applying it!");
@@ -232,6 +210,14 @@ int command_egobind(object_t *op, char *params)
     // EGOITEM_MODE_FUN are allowed to be unbound
     if (mark->egomode == EGOITEM_MODE_FUN)
     {
+        // but we need to check, if this is really our item
+        if (egoitem_check(op, mark, 0))
+        {
+            ndi(NDI_UNIQUE, 0,op, "You have not the power to unbind %s!",
+                QUERY_SHORT_NAME(mark, NULL));
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+
         ndi(NDI_UNIQUE, 0, op, "You have unbound %s!",
         query_name(mark, op, ARTICLE_DEFINITE, 0));
         mark->egomode = 0;
@@ -249,7 +235,7 @@ int command_egobind(object_t *op, char *params)
 
     if (mark->egomode < 0) // egomode=0 items need not the extra "type in count" logic
     {
-        // must explicitly confirm marked item's count.
+        // EGOITEM_MODE_UNBOUND items needs explicitly a confirm marked item's count.
         if (!params ||
             mark->count != (uint32)strtoul(params, NULL, 10))
         {
@@ -268,14 +254,29 @@ int command_egobind(object_t *op, char *params)
     return COMMANDS_RTN_VAL_OK;
 }
 
-// this is only for sa and scripts to manipulate egoitems
-// val check should be outside(command_change_attribute,...)
-int change_egomode(object_t *op, object_t *obj, int val)
+// !this is only for SA to manipulate ego items
+// op is the operator, obj the object to ego bind
+// mode is mode we want - mode sanity check should be outside (command_change_attribute egomode, GameObject_Change_Egomode)
+// pl could be an optional target, then the item is bound to this players ego, guild, clan, account
+// todo
+// someone designed this "nice" special handling for monsters and SA can pickup monsters and mark them
+// so SA can also change monsters. Normally for monsters its only "allowed" to ego to guild or clan
+// so SA should watch here, if they want to use this command on monsters.
+// There is also no implementation to write * to monster ego name (mode to allow monster every egobinded item to guild/clan)
+// did we anywhere use this feature or is this only blowing up code (never used/useless)?
+// Also it would make more sense to ego monsters to the players (pets, summoned monsters) instead of abusing ego this old way
+// Perhaps could be both, monster can be egoed to clan/guilds so they can interact with clan/guild binded objects
+// Monster can be bound to players, then they are their pets/summoned creatures
+// also the implementation of this extra * logic for monsters is questionable, when we can only bind them to guild/clans
+// then there is no need for a * , instead the guildname/clanname should be binded
+// where is the sense to bind to guilds/clans and then say, ey you can pick up every guild/clan item, independent the guild/clan you are in?
+int change_egomode(object_t *op, object_t *obj, int mode, player_t *pl)
 {
-    player_t *pl;
-    if (!obj || !op || !(pl=CONTR(op))) return 1;
-
-    if (val==obj->egomode) return 0; // no need for changes
+    if (!op || !obj) return 1;
+    if (!pl) pl=CONTR(op); // if no player is send, we do the operation on operator player object
+    if (!pl || !pl->ob) return 1;
+    // so now we need for sure pl->ob to access the correct player object
+    // and op is the player where we must send ndi messages, if we want do this.
 
     // first free old string bindings and make this item unbound
     // so we can fix for sure also bugged objects or error scenarios, like no guild in, ...
@@ -283,29 +284,29 @@ int change_egomode(object_t *op, object_t *obj, int val)
     obj->egomode = 0;
 
     // then build the new string bindings if needed
-    if (val == EGOITEM_MODE_PLAYER || val == EGOITEM_MODE_FUN)
+    if (mode == EGOITEM_MODE_PLAYER || mode == EGOITEM_MODE_FUN)
     {
-        if (!op->name) return 1;
-        SHSTR_FREE_AND_ADD_REF(obj->egoname, op->name);
+        if (!pl->ob->name) return 1;
+        SHSTR_FREE_AND_ADD_REF(obj->egoname, pl->ob->name);
     }
-    else if (val == EGOITEM_MODE_GUILD)
+    else if (mode == EGOITEM_MODE_GUILD)
     {
         if (!pl->guild_force || !pl->guild_force->slaying) return 1;
         SHSTR_FREE_AND_ADD_REF(obj->egoname, pl->guild_force->slaying);
     }
-    else if (val == EGOITEM_MODE_CLAN)
+    else if (mode == EGOITEM_MODE_CLAN)
     {
         // clan is not implemented, but someone loved to implement clan bindings
         // looks like we need to build this same way like guilds, with a kind of clan_force
         // atm EGOITEM_MODE_CLAN has no egoname, we allow to set this without names for testing this feature
     }
-    else if (val == EGOITEM_MODE_ACCOUNT)
+    else if (mode == EGOITEM_MODE_ACCOUNT)
     {
         if (!pl->account_name) return 1;
         SHSTR_FREE_AND_ADD_REF(obj->egoname, pl->account_name);
     } // everything else only set new obj->egomode
 
     // finally we can set the new mode
-    obj->egomode = val;
+    obj->egomode = mode;
     return 0;
 }

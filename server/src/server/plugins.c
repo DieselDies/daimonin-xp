@@ -48,6 +48,7 @@ struct plugin_hooklist  hooklist    =
     buff_remove,
     /* C */
     cast_spell,
+    change_egomode,
     check_path,
     clear_mob_knowns,
     clone_object,

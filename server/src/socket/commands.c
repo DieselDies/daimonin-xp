@@ -263,7 +263,7 @@ CommArray_s CommandsSA[] =
     {"d_shstr",      shstr_command_dump,        0.0f, 1, CHANNEL_NAME_SA},
     {"check_fd",     command_check_fd,          0.0f, 1, CHANNEL_NAME_SA},
     {"malloc",       command_malloc,            0.0f, 1, CHANNEL_NAME_SA},
-    {"change",       command_change_attribute,  0.0f, 1, CHANNEL_NAME_GM},
+    {"change",       command_change_attribute,  0.0f, 1, CHANNEL_NAME_SA},
 };
 
 /* sort the commands for faster access */
