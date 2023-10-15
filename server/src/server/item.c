@@ -1798,9 +1798,9 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
  * or NULL if it wasn't. */
 object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
 {
-    player_t   *pl = NULL;
-    msp_t *msp;
-    object_t   *shop,
+    player_t *pl = NULL;
+    msp_t    *msp;
+    object_t *shop,
              *from,
              *outof;
     int       reinsert = 1;
@@ -1950,22 +1950,50 @@ object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         else if (what->type != MONEY &&
                  (price = query_cost(what, who, F_SELL)) > 0)
         {
-            moneyblock_t  money;
-            object_t       *loot;
-
-            (void)enumerate_coins(price, &money);
-            loot = create_financial_loot(&money, who, MODE_NO_INVENTORY);
-
-            if (pl)
+            // player has applied a magical bankcard? then try to sell to bank account, if bankcard don't work pay in coins
+            int payed_to_bankaccount = 0;
+            object_t *item;
+            if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1 &&
+                QUERY_FLAG(item, FLAG_IS_MAGICAL))
             {
-                ndi(NDI_UNIQUE, 0, who, "You sell %s for ~%s~.",
-                    query_name(what, who, ARTICLE_DEFINITE, 0),
-                    query_cost_string(what, who, F_SELL, COSTSTRING_FULL));
+                object_t *this, *next;
+                FOREACH_OBJECT_IN_OBJECT(this, who, next)
+                {
+                    if (this->name &&
+                    this->arch == archetype_global._player_info &&
+                    !strcmp(this->name, "BANK_GENERAL"))
+                    {
+                      this->value+=price;
+                      payed_to_bankaccount = 1;
+                      ndi(NDI_UNIQUE, 0, who, "You sell %s for ~%s~.",
+                          query_name(what, who, ARTICLE_DEFINITE, 0),
+                          query_cost_string(what, who, F_SELL, COSTSTRING_FULL));
+                      ndi(NDI_UNIQUE, 0, who, "Your fee is transferred to your bank account.");
+                      reinsert = 0;
+                      break;
+                    }
+                }
             }
 
-            SHSTR_FREE_AND_ADD_STRING(loot->name, "your fee");
-            (void)thing_pick_up(who, loot, NULL, 1);
-            reinsert = 0;
+            if (!payed_to_bankaccount)
+            {
+                moneyblock_t  money;
+                object_t       *loot;
+
+                (void)enumerate_coins(price, &money);
+                loot = create_financial_loot(&money, who, MODE_NO_INVENTORY);
+
+                if (pl)
+                {
+                    ndi(NDI_UNIQUE, 0, who, "You sell %s for ~%s~.",
+                        query_name(what, who, ARTICLE_DEFINITE, 0),
+                        query_cost_string(what, who, F_SELL, COSTSTRING_FULL));
+                }
+
+                SHSTR_FREE_AND_ADD_STRING(loot->name, "your fee");
+                (void)thing_pick_up(who, loot, NULL, 1);
+                reinsert = 0;
+            }
         }
     }
 

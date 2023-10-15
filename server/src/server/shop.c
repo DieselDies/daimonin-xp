@@ -32,7 +32,8 @@ static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 // buying unidentified items is handled as bug, but is allowed if this bug is not flooded
 // flag F_TRUE or null is handled same, we calculate price without any bonus
 // flag F_BUY and F_SELL is atm shop profit, charisma bonus and bulk discount (bulk discount only on buy)
-// discount/bonus could be extended to bankcard discount and fade skill bonus later
+// normal bankcards can give discount when buying, magical bankcards also when selling
+// discount/bonus could be extended to royal fade skill bonus later
 sint64 query_cost(object_t *tmp, object_t *who, int flag)
 {
     sint64 val;
@@ -87,7 +88,7 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
         // charisma 100 = 8,9%
         // charisma 127 = 15,15%
 
-        float profit = 0.25f * val; // Shop profit +/-25%
+        float profit = 0.30f * val; // Shop profit +/-30%
 
         if (flag == F_BUY)
         {
@@ -95,12 +96,37 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
             if (quantity>1) // bulk discount
             {
                 float bulk = 0.00002f * MIN(quantity,5000) * val; // 5000 is cap, this is 10% bulk discount (factor 0.1)
-                val -= (sint64)(bulk);
+                val -= (sint64) bulk;
+            }
+
+            // player has applied a bankcard? then calculate discount
+            player_t *pl;
+            object_t *item;
+            if ((pl=CONTR(who)) && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
+            {
+                if (item->item_level)
+                {
+                    float discount = 0.001f*item->item_level*val; // item_level/10 = -x% discount
+                    val -= (sint64) discount;
+                }
             }
         }
         else // flag == F_SELL
         {
             val -= (sint64)(profit - bonus);
+
+            // player has applied a magical bankcard (royal bankcard)? then calculate discount
+            player_t *pl;
+            object_t *item;
+            if ((pl=CONTR(who)) && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1
+                 && QUERY_FLAG(item, FLAG_IS_MAGICAL))
+            {
+                if (item->item_level)
+                {
+                    float discount = 0.001f*item->item_level*val; // item_level/10 = +x% profit
+                    val += (sint64) discount;
+                }
+            }
         }
     }
 
@@ -110,9 +136,7 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
     return val;
 }
 
-/* Find the coin type that is worth more the 'c'.  Starts at the
- * cointype placement.
- */
+/* Find the coin type that is worth more the 'c'.  Starts at the cointype placement, */
 static inline archetype_t * find_next_coin(sint64 c, int *cointype)
 {
     archetype_t  *coin;
@@ -323,6 +347,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
 }
 
 // Tries to pay if op can afford it. Returns 1 on success or 0 on failure.
+// With applied bankcard try to pay from bank account
 uint8 shop_pay_amount(sint64 amount, object_t *op)
 {
     /* Sanity check. */
@@ -334,6 +359,36 @@ uint8 shop_pay_amount(sint64 amount, object_t *op)
     if (amount <= 0) // free
     {
         return 1;
+    }
+
+    // player paying with an applied bankcard?
+    player_t *pl;
+    object_t *item;
+    if ((pl=CONTR(op)) && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
+    {
+        // check money from bank account
+        object_t *this, *next;
+    		FOREACH_OBJECT_IN_OBJECT(this, op, next)
+        {
+            if (this->name &&
+            this->arch == archetype_global._player_info &&
+            !strcmp(this->name, "BANK_GENERAL"))
+            {
+                if (this->value>=amount)
+                {
+                    this->value-=amount;
+                    ndi(NDI_UNIQUE, 0, op, "You pay with your %s.", STRING_OBJ_NAME(item));
+                    return 1;
+                }
+                else
+                {
+                    ndi(NDI_UNIQUE, 0, op, "Looks like your %s is uncovered.", STRING_OBJ_NAME(item));
+                    return 0;
+                }
+            }
+        }
+        ndi(NDI_UNIQUE, 0, op, "Your %s is not working.", STRING_OBJ_NAME(item));
+        return 0;
     }
 
     if (amount > query_money(op, NULL)) // can't afford it
@@ -409,14 +464,12 @@ uint8 shop_pay_amount(sint64 amount, object_t *op)
     return 1;
 }
 
-/* Tries to buy every unpaid item in the inv of or below this (which should
- * originally be op->inv). */
+/* Tries to buy every unpaid item in the inv of or below this (which should originally be op->inv). */
 uint8 shop_checkout(object_t *op, object_t *this)
 {
     uint8 success;
 
-    /* Always report success in these cases even though we are not actually
-     * making a purchase. */
+    /* Always report success in these cases even though we are not actually making a purchase. */
     if (!this)
     {
         return 1;
@@ -435,7 +488,7 @@ uint8 shop_checkout(object_t *op, object_t *this)
         else
         {
             CLEAR_FLAG(this, FLAG_UNPAID);
-            ndi(NDI_UNIQUE, 0, op, "You paid %s for %s.",
+            ndi(NDI_UNIQUE, 0, op, "You paid ~%s~ for %s.",
                           cost_string_from_value(price, COSTSTRING_SHORT),
                           QUERY_SHORT_NAME(this, op));
             (void)merge_ob(this, NULL);

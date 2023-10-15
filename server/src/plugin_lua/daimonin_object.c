@@ -1823,8 +1823,8 @@ static int GameObject_Deposit(lua_State *L)
 
     get_lua_args(L, "OOs", &self, &whatptr, &text);
 
-    if ((WHO->type != PLAYER ||
-         !CONTR(WHO)) &&
+    player_t *pl;
+    if ((WHO->type != PLAYER || !(pl=CONTR(WHO))) &&
         WHO->type != MONSTER)
     {
         return luaL_error(L, "object:Deposit() can only be called on a player or monster!");
@@ -1851,15 +1851,42 @@ static int GameObject_Deposit(lua_State *L)
             money.silver * hooks->coins_arch[2]->clone.value +
             money.copper * hooks->coins_arch[3]->clone.value;
 
-        if (total <= 0 ||
-            !hooks->shop_pay_amount(total, WHO))
+        if (total > 0)
         {
-            lua_pushboolean(L, 0);
+            // we can't burn money here with shop_pay_amount with an applied bankcard
+            // shop_pay_amount would pay from bank account to burn the money
+            // we we would have to build another function, or would have to build a kind a "don't use bankcard" flag
+            // but easier is be to temporary NULL the item slot (hack)
+            object_t *item_slot = pl->equipment[PLAYER_EQUIP_ITEM];
+            int hack=0;
+            if (item_slot)
+            {
+                if (item_slot->type==TYPE_ITEM && item_slot->subtype==1)
+                {
+                    pl->equipment[PLAYER_EQUIP_ITEM]=NULL; // Hack on
+                    // we don't want to update player or client here, only call the shop_pay_amount without bankcard
+                    hack=1;
+                }
+            }
+
+            if (hooks->shop_pay_amount(total, WHO))
+            {
+                WHAT->value += total;
+                lua_pushboolean(L, 1);
+            }
+            else
+            {
+                lua_pushboolean(L, 0);
+            }
+
+            if(hack)
+            {
+                pl->equipment[PLAYER_EQUIP_ITEM]=item_slot; // Hack off
+            }
         }
         else
         {
-            WHAT->value += total;
-            lua_pushboolean(L, 1);
+            lua_pushboolean(L, 0);
         }
     }
 
