@@ -2,13 +2,13 @@ arch map
 name Stonehaven
 msg
 Created:  2004-06-09 Daimonin Map Editor
-Modified: 2009-03-30 smacky
+Modified: 2023-08-16 Karsten
 endmsg
 width 24
 height 24
 difficulty 1
-outdoor 1
 darkness -1
+outdoor 1
 tile_path_1 castle_0004
 tile_path_2 castle_0103
 tile_path_3 castle_0002
@@ -1216,7 +1216,6 @@ type 83
 level 45
 direction 1
 arch event_obj
-name Lua
 subtype 13
 race /scripts/bank.lua
 end
@@ -1396,6 +1395,18 @@ end
 arch chair1_111
 x 9
 y 9
+end
+arch spawn_point
+x 9
+y 9
+arch golem_mage
+friendly 1
+type 83
+arch event_obj
+subtype 13
+race scripts/bankcards.lua
+end
+end
 end
 arch floor_marble4f
 x 9
@@ -2742,10 +2753,10 @@ arch spawn_point
 x 18
 y 18
 arch woman_old
-name Old Cook
 msg
 All i do is cook and read and cook and read... Elisbath does all of the important stuff these days
 endmsg
+name Old Cook
 type 83
 anim_speed 12
 level 3
