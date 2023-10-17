@@ -93,10 +93,10 @@ typedef enum
 #define SK_FIND_TRAPS          2
 #define SK_LITERACY            3
 #define SK_MAGIC_DEVICES       4
-#define SK_MELEE_CLEAVE  5
-#define SK_MELEE_IMPACT  6
-#define SK_MELEE_PIERCE  7
-#define SK_MELEE_SLASH   8
+#define SK_MELEE_CLEAVE        5
+#define SK_MELEE_IMPACT        6
+#define SK_MELEE_PIERCE        7
+#define SK_MELEE_SLASH         8
 #define SK_MELEE_MASTERY_2H    9
 #define SK_MELEE_MASTERY_POLE 10
 #define SK_PUNCHING           11
@@ -107,7 +107,8 @@ typedef enum
 #define SK_THROWING           16
 #define SK_WIZARDRY_SPELLS    17
 #define SK_RAGE               18
-#define NROFSKILLS            19
+#define SK_ROYAL_FAME         19
+#define NROFSKILLS            20
 
 /* Skill leveling modes (->last_eat). There are 3 modes:
  *    NONLEVELING - cannot be leveled; the player either has it or he does not;
