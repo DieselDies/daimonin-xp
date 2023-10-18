@@ -11,7 +11,7 @@ endmsg
 type 43
 subtype 0
 face skill.101
-inv_face sk_032.101
+inv_face sk_017.101
 sys_object 1
 item_quality 100
 item_condition 100

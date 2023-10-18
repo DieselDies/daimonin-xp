@@ -18,7 +18,7 @@ known_magical 1
 known_cursed 1
 subtype 1
 face skill.101
-inv_face sk_014.101
+inv_face sk_002.101
 sys_object 1
 last_eat 2
 no_drop 1

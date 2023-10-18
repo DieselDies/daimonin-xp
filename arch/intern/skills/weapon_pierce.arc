@@ -13,7 +13,7 @@ type 43
 subtype 3
 sys_object 1
 face skill.101
-inv_face sk_029.101
+inv_face sk_007.101
 magic 3
 item_quality 100
 item_condition 100

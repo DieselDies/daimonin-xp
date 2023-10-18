@@ -11,7 +11,7 @@ This skill is auto-used when a bow is used.
 endmsg
 type 43
 face skill.101
-inv_face sk_007.101
+inv_face sk_012.101
 # last_grace = action timer adjustment
 last_grace 0
 wc 0

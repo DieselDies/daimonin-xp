@@ -10,7 +10,7 @@ This skill is auto-used when attacking without a weapon.
 endmsg
 weapon_speed 4.0
 face skill.101
-inv_face sk_022.101
+inv_face sk_011.101
 attack_impact 100
 dam 27
 item_quality 100

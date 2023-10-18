@@ -19,7 +19,7 @@ known_cursed 1
 sys_object 1
 no_drop 1
 face skill.101
-inv_face sk_031.101
+inv_face sk_010.101
 magic 3
 sp 10
 level 1

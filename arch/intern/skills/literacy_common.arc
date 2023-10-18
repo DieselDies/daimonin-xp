@@ -11,7 +11,7 @@ endmsg
 type 43
 subtype 2
 face skill.101
-inv_face sk_013.101
+inv_face sk_003.101
 magic 2
 item_quality 100
 item_condition 100

@@ -11,7 +11,7 @@ This skill is auto-used when a sling is used.
 endmsg
 type 43
 face skill.101
-inv_face sk_009.101
+inv_face sk_013.101
 # last_grace = action timer adjustment
 last_grace 0
 wc 0

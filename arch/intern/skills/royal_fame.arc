@@ -16,7 +16,7 @@ identified 1
 known_magical 1
 known_cursed 1
 face skill.101
-inv_face sk_001.101
+inv_face sk_019.101
 sys_object 1
 no_drop 1
 magic 1

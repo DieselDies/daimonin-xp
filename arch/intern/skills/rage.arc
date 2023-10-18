@@ -13,6 +13,7 @@ face skill.101
 inv_face sk_029.101
 sys_object 1
 item_quality 100
+item_condition 100
 nrof 1
 identified 1
 known_magical 1
