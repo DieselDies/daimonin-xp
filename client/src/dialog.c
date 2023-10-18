@@ -953,7 +953,8 @@ void show_skilllist(void)
             string_blt(ScreenSurface, &font_small,
                       &skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0], x - 3, y,
                       COLOR_WHITE, NULL, NULL);
-            y += 13;
+            if (skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0] != ' ')
+                y += 13;
         }
     }
     if (!mb)
