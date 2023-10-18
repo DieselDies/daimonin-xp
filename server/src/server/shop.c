@@ -29,11 +29,10 @@ static sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount);
 static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 
 // unidentified items drop to shop without selling (value 0)
-// buying unidentified items is handled as bug, but is allowed if this bug is not flooded
+// buying unidentified items is handled as bug, but is allowed, if this bug is not flooded
 // flag F_TRUE or null is handled same, we calculate price without any bonus
-// flag F_BUY and F_SELL is atm shop profit, charisma bonus and bulk discount (bulk discount only on buy)
+// flag F_BUY and F_SELL is shop profit, charisma bonus, royal fame bonus and bulk discount (bulk discount only on buy)
 // normal bankcards can give discount when buying, magical bankcards also when selling
-// discount/bonus could be extended to royal fade skill bonus later
 sint64 query_cost(object_t *tmp, object_t *who, int flag)
 {
     sint64 val;
@@ -81,6 +80,8 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
 
     if (flag == F_BUY || flag == F_SELL)
     {
+        player_t *pl =CONTR(who);
+
         float bonus = (stat_bonus[who->stats.Cha] - 1.0f) * 0.05f * val;
         // charisma 1 = -4,5%
         // charisma 5 = -2,5%
@@ -88,7 +89,12 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
         // charisma 100 = 8,9%
         // charisma 127 = 15,15%
 
-        float profit = 0.30f * val; // Shop profit +/-30%
+        if (pl && pl->skill_ptr[SK_ROYAL_FAME])
+        {
+            bonus+= 0.001f*pl->skill_ptr[SK_ROYAL_FAME]->level*val; // fame_level/10 = x% discount/bonus
+        }
+
+        float profit = 0.40f * val; // Shop profit +/-40%
 
         if (flag == F_BUY)
         {
@@ -100,9 +106,8 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
             }
 
             // player has applied a bankcard? then calculate discount
-            player_t *pl;
             object_t *item;
-            if ((pl=CONTR(who)) && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
+            if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
             {
                 if (item->item_level)
                 {
@@ -116,9 +121,8 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
             val -= (sint64)(profit - bonus);
 
             // player has applied a magical bankcard (royal bankcard)? then calculate discount
-            player_t *pl;
             object_t *item;
-            if ((pl=CONTR(who)) && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1
+            if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1
                  && QUERY_FLAG(item, FLAG_IS_MAGICAL))
             {
                 if (item->item_level)
