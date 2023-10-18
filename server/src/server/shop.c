@@ -94,11 +94,13 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
             bonus+= 0.001f*pl->skill_ptr[SK_ROYAL_FAME]->level*val; // fame_level/10 = x% discount/bonus
         }
 
-        float profit = 0.40f * val; // Shop profit +/-40%
-
+        // with all this discount/profit we need at least 84,3% shop profit,
+        // to prevent players gaining profit by buy/sell items in a shop.
+        // I don't want to kill players profit, when selling to shop, so I keep shop profit on player sell actions on 25%
+        // so we need 60% shop profit on players buy actions, so we have a total of 85%
         if (flag == F_BUY)
         {
-            val += (sint64)(profit - bonus);
+            val += (sint64)(0.60f * val - bonus); // 60% shop profit, when buying from shops
             if (quantity>1) // bulk discount
             {
                 float bulk = 0.00002f * MIN(quantity,5000) * val; // 5000 is cap, this is 10% bulk discount (factor 0.1)
@@ -118,7 +120,7 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
         }
         else // flag == F_SELL
         {
-            val -= (sint64)(profit - bonus);
+            val -= (sint64)(0.25f * val - bonus); // 25% shop profit when selling to shop
 
             // player has applied a magical bankcard (royal bankcard)? then calculate discount
             object_t *item;
