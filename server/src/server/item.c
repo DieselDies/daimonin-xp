@@ -513,10 +513,19 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
         {
             if (pl)
             {
+                // query_name always output object->nrof except we use ARTICLE_NONE
+                // this leads to problems on output message when nrof is not object->nrof
+                // example you try only to transfer 501 copper to a pouch from a bigger pile,
+                // then you don't get the message the 501 copper don't fit, instead you get the amount of the bigger pile
+                // but we want the article from this functions, so we shortly hack the object->nrof
+                // funny to calculate WEIGHT_OVERALL above they used same hack
+                tmp_nrof=what->nrof;
+                what->nrof=nrof;
                 ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to fit in %s!",
                    query_name(what, who, ARTICLE_DEFINITE, 0),
                    (nrof > 1) ? "are" : "is",
                    query_name(where, who, ARTICLE_DEFINITE, 0));
+                what->nrof=tmp_nrof;
             }
 
             return NULL;
