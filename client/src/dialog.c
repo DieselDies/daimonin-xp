@@ -947,14 +947,16 @@ void show_skilllist(void)
         /* print textblock */
         for (i = 0; i <= 3; i++)
         {
-            string_blt(ScreenSurface, &font_small,
-                      &skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0], x - 2, y + 1,
-                      COLOR_BLACK, NULL, NULL);
-            string_blt(ScreenSurface, &font_small,
-                      &skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0], x - 3, y,
-                      COLOR_WHITE, NULL, NULL);
             if (skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0] != ' ')
+            {
+                string_blt(ScreenSurface, &font_small,
+                    &skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0], x - 2, y + 1,
+                    COLOR_BLACK, NULL, NULL);
+                string_blt(ScreenSurface, &font_small,
+                    &skill_list[skill_list_set.group_nr].entry[skill_list_set.entry_nr].desc[i][0], x - 3, y,
+                    COLOR_WHITE, NULL, NULL);
                 y += 13;
+            }
         }
     }
     if (!mb)
