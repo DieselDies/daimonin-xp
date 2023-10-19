@@ -49,18 +49,17 @@ float fire_magic_tool(object_t *op, object_t *weap, int dir)
             ndi(NDI_UNIQUE, 0, op, "fire wand");
             if (cast_spell(op, weap, dir, weap->stats.sp, 0, spellWand, NULL))
             {
-                SET_FLAG(op, FLAG_BEEN_APPLIED); /* You now know something about it */
-                if (!(--weap->stats.food))
+                if (!(--weap->stats.food)) // last shot
                 {
+                    ndi(NDI_UNIQUE, 0, op, "The wand stops glowing.");
+                    CLEAR_FLAG(weap, FLAG_ANIMATE);
                     if (weap->arch)
                     {
-                        CLEAR_FLAG(weap, FLAG_ANIMATE);
                         weap->face = weap->arch->clone.face;
-                        weap->speed = 0.0f;
-                        update_ob_speed(weap);
                     }
-
                     OBJECT_UPDATE_UPD(weap, UPD_ANIM);
+                    weap->speed = 0.0f;
+                    update_ob_speed(weap);
                 }
             }
         }
@@ -81,7 +80,6 @@ float fire_magic_tool(object_t *op, object_t *weap, int dir)
             /*ndi(NDI_ALL|NDI_UNIQUE,5,NULL,"Use %s - cast spell %d\n",weap->name,weap->stats.sp);*/
             if (cast_spell(op, weap, dir, weap->stats.sp, 0, weap->type == ROD ? spellRod : spellHorn, NULL))
             {
-                SET_FLAG(op, FLAG_BEEN_APPLIED); /* You now know something about it */
                 drain_rod_charge(weap);
             }
         }
