@@ -52,11 +52,11 @@ mlev = tonumber(mlev)
 ---------------------------------------
 local message
 if skill.last_eat == game.INDIRECT then
-    message = "~"..tostring(math.abs(sexp)).."~ " 
+    message = "~"..tostring(math.abs(sexp)).."~ "
     if bexp > 0 then
-        message = message.."(~"..tostring(bexp).."~ bonus) " 
+        message = message.."(~"..tostring(bexp).."~ bonus) "
     end
-    message = message.."experience " 
+    message = message.."experience "
 else
     message = "~"..tostring(math.abs(slev)).."~ level"
     if math.abs(slev) > 1 then
@@ -99,15 +99,11 @@ if slev ~= 0 then
         player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
     elseif mlev < 0 then
         player:Write("Your main level decreases to ~"..tostring(player.level + dlev).."~!", game.NDI_COLR_PURPLE)
-        
+
     elseif slev > 0 then
         player:AddSparkly("level_up", 2.5)
         player:Sound(player.x, player.y, game.SOUND_LEVEL_UP, game.SOUNDTYPE_NORMAL)
     end
-end
-
-if mlev <= 0 then
-    return
 end
 
 ---------------------------------------
@@ -120,10 +116,17 @@ end
 ---------------------------------------
 -- Announce on the PA channel.
 ---------------------------------------
-if slev ~= 0 then
+-- we announce each main level and we announce each skill reaching MAXLEVEL
+-- but we don't produce two messages when player reach first time MAXLEVEL
+-- the rank system is static to level 110 and "110_list", if we someday increase MAXLEVEL we need to fix this.
+if slev > 0 and skill.level==game.MAXLEVEL then
+    -- skill:GetName has integrated colour change to green, we only use green "level", when players reached max
+    player:ChannelMsg("PA", "levelled up to ~level ".. game.MAXLEVEL .."~ in " .. skill:GetName() .. "!", game.CHANNEL_MODE_EMOTE)
+elseif mlev > 0 then
     player:ChannelMsg("PA", "levelled up to level " .. player.level + dlev .. "!", game.CHANNEL_MODE_EMOTE)
+end
 
-    if maxlevel_rank > 0 then
-        player:ChannelMsg("PA", "is the |#" .. maxlevel_rank .. "| player to reach max level!", game.CHANNEL_MODE_EMOTE)
-    end
+if maxlevel_rank > 0 then
+    -- this is a very special moment, we make the whole message yellow!
+    player:ChannelMsg("PA", "|is the " .. maxlevel_rank .. " player to reach max level!|", game.CHANNEL_MODE_EMOTE)
 end
