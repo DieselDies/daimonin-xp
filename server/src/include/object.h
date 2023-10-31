@@ -71,19 +71,19 @@
 
 /* i disabled slow penalty ATM */
 #define SLOW_PENALTY(_O_)   0
-#define SET_SLOW_PENALTY(_O_, _V_)    (_O_)->stats.exp = (sint32)((_V_) * 1000.0)
+#define SET_SLOW_PENALTY(_O_, _V_) (_O_)->stats.exp = (sint32)((_V_) * 1000.0)
 #define EXIT_PATH(_O_)         (_O_)->slaying
 #define EXIT_DST_PATH(_O_)     (_O_)->race
 #define EXIT_POS_FIX(_O_)      (_O_)->last_heal
 #define EXIT_POS_RANDOM(_O_)   (_O_)->last_sp
 #define EXIT_POS_FREE(_O_)     (_O_)->last_grace
-#define EXIT_STATUS(_O_)   (_O_)->last_eat
-#define EXIT_LEVEL(_O_)    (_O_)->stats.food
-#define EXIT_X(_O_)        (_O_)->stats.hp
-#define EXIT_Y(_O_)        (_O_)->stats.sp
+#define EXIT_STATUS(_O_)       (_O_)->last_eat
+#define EXIT_LEVEL(_O_)        (_O_)->stats.food
+#define EXIT_X(_O_)            (_O_)->stats.hp
+#define EXIT_Y(_O_)            (_O_)->stats.sp
 
-#define D_LOCK(_O_) (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=1;
-#define D_UNLOCK(_O_)   (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=0;
+#define D_LOCK(_O_)   (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=1;
+#define D_UNLOCK(_O_) (_O_)->contr->freeze_inv=(_O_)->contr->freeze_look=0;
 
 /* i sorted the members of this struct in 4 byte (32 bit) groups. This will help compiler
  * and cpu to make aligned access of the members, and can (and will) make things smaller
@@ -181,7 +181,7 @@ struct object_t
     archetype_t    *other_arch;     /* Pointer used for various things */
     New_Face       *face;           /* struct ptr to the 'face' - the picture(s) */
     New_Face       *inv_face;       /* struct ptr to the inventory 'face' - the picture(s) */
-    void           *custom_attrset;     /* Type-dependant extra data. */
+    void           *custom_attrset; /* Type-dependant extra data. */
     sint64          value;          /* How much money it is worth (or contains) */
     uint32          event_flags;    /* flags matching events of event objects inside object ->inv */
     sint32          weight;         /* Attributes of the object - the weight */
@@ -195,7 +195,7 @@ struct object_t
     tag_t           enemy_count;    /* What count the enemy has */
     object_t       *enemy;          /* Monster/player to follow even if not closest */
     /* (only used by containers now =) */
-    tag_t           attacked_by_count;  /* the tag of attacker, so we can be sure */
+    tag_t           attacked_by_count; /* the tag of attacker, so we can be sure */
     object_t       *attacked_by;    /* This object start to attack us! only player & monster */
     tag_t           owner_count;    /* What count the owner had (in case owner has been freed) */
     object_t       *owner;          /* Pointer to the object which controls this one
@@ -346,8 +346,8 @@ struct object_t
 /* These are flags passed to insert_ob_in_map() and insert_ob_in_ob(). */
 #define INS_NO_MERGE       (1 << 0)
 #define INS_NO_WALK_ON     (1 << 1)
-/* used intern from insert_xx to track multiarch problems - don't use! */
-#define INS_TAIL_MARKER    (1 << 2)
+#define INS_TAIL_MARKER    (1 << 2) // used intern from insert_xx to track multiarch problems - don't use!
+#define INS_BELOW          (1 << 3) // insert_ob_in_map() insert in lowest position instead of highest position in their layers
 
 /* Waypoint macros */
 #define WP_MOVE_TRIES 4 /* number of retries to get closer to (local) target before giving up */

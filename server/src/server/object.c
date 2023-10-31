@@ -2168,16 +2168,21 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
  * explicit when we want make a "move/step" for a object which can trigger it.
  */
 
+// I changed the logic to sort items in relation to their layer.
+// By default items are inserted at first position of their layer, this means they have the highest priority in their layer.
+// With flag INS_BELOW items are inserted at the last position of their layer.
+// Normally default mode is best choice, but perhaps we find situations, where we want insert our items not "above" in their layers
+
+//#define INSERT_OB_IN_MAP_DEBUG
 object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag)
 {
-    object_t       *top;
-    sint16          x,
-                    y;
-    msp_t       *msp;
-    map_t      *old_map = op->map;
+    object_t *top;
+    sint16    x,
+              y;
+    msp_t    *msp;
+    map_t    *old_map = op->map;
 
-    /* some tests to check all is ok... some cpu ticks
-     * which tracks we have problems or not */
+    /* some tests to check all is ok... some cpu ticks which tracks we have problems or not */
     if (OBJECT_FREE(op))
     {
         dump_object(op);
@@ -2223,8 +2228,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     }
 
     /* A stackable object with nrof 0 is junk.
-     * We do this because otherwise objects marked for removal by merge_ob()
-     * can be un-removed here. */
+     * We do this because otherwise objects marked for removal by merge_ob() can be un-removed here. */
     if (QUERY_FLAG(op, FLAG_CAN_STACK) &&
         !op->nrof)
         return NULL;
@@ -2266,47 +2270,198 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     /* we don't test for sys object because we ALWAYS set the layer of a sys object
      * to 0 when we load a sys_object (0 is default, but server loader will warn when
      * we set a layer != 0). We will do the check in the arch load and
-     * in the map editor, so we don't need to mess with it anywhere at runtime.
-     * Note: even the inserting process is more complicate and more code as the crossfire
-     * on, we should speed up things alot - with more object more cpu time we will safe.
-     * Also, see that we don't need to access in the inserting or sorting the old objects.
-     * no FLAG_xx check or something - all can be done by the cpu in cache.
-     */
-    /* Layer 0 (system) objects always go to the first object on the square --
-     * everything else is ->above it -- and are never visible on the client map
-     * -- except to gmaster_matrix players but this is handled specially. */
-    // Comments are incorrect after my msp->first msp->last twist operation,
-    // I don't update comments here, next update I change this function in total.
-    if (op->layer == MSP_SLAYER_SYSTEM)
-    {
-        if ((top = msp->last))
-        {
-            top->below = op;
-            op->above = top;
-        }
-        else
-        {
-            msp->first = op;
-        }
+     * in the map editor, so we don't need to mess with it anywhere at runtime.*/
 
+    object_t *temp;
+    int counter;
+#ifdef INSERT_OB_IN_MAP_DEBUG
+    LOG(llevInfo, "CALL INSERT %s\n",STRING_OBJ_NAME(op));
+    if (msp->first) LOG(llevInfo, "msp->first = %s layer %d | ", STRING_OBJ_NAME(msp->first), msp->first->layer);
+    if (msp->last) LOG(llevInfo, "msp->last = object %s layer %d\n", STRING_OBJ_NAME(msp->last), msp->last->layer);
+    counter=0;
+    for (temp = msp->first; temp; temp=temp->below)
+    {
+        LOG(llevInfo, "->%d. %s layer %d\n", ++counter, STRING_OBJ_NAME(temp), temp->layer);
+        if(temp->below) LOG(llevInfo, "-->below : %s layer %d\n", STRING_OBJ_NAME(temp->below), temp->below->layer);
+        if(temp->above) LOG(llevInfo, "-->above : %s layer %d\n", STRING_OBJ_NAME(temp->above), temp->above->layer);
+        if(temp->below==temp) exit(EXIT_FAILURE);
+     }
+#endif
+
+    // running around, we have very oft empty msp lists, where we only insert the player/monster
+    if (!msp->first) // so lets check this first
+    {
+        msp->first = op;
         msp->last = op;
     }
-    /* Other layers are non-system objects always go to the last object on the
-     * square -- everything else is ->below it. */
-    else
+    else if (!msp->last) // catch possible bug, when we have invalid msp->last pointer here, only to be save
     {
-        if ((top = msp->first))
+        LOG(llevInfo, "WARNING: insert_ob_in_map(): Trying to insert object %s in map %s with msp->last==NULL.\n",
+        STRING_OBJ_NAME(op), m->name);
+        // restore msp->last
+        for (temp = msp->first; temp; temp=temp->below )
         {
-            top->above = op;
-            op->below = top;
+            msp->last=temp;
+        }
+    }
+    else if (flag & INS_BELOW) // we insert in our layer at last position, so we have lowest priority in this layer to be shown
+    {
+        // check if we want to insert a system layer 0 object, we can easy insert this in last position
+        if (op->layer == MSP_SLAYER_SYSTEM)
+        {
+            op->above = msp->last; // we point now on (old) last object
+            msp->last->below = op; // and this (old) last object points back to us
+            msp->last = op; // now we are last object
         }
         else
         {
-            msp->last = op;
-        }
+            // This is logic to speed up the loop around MSP_SLAYER_ITEMA (player items).
+            // We avoid to search endless stacks of player items dropped somewhere (mainly in apartment).
+            // To find our layer, we search from end if we are layer 0-3, we search from start if we are above layer 3.
+            if (op->layer <= MSP_SLAYER_ITEMA)
+            {
+                for (temp = msp->last; temp; temp=temp->above)
+                {
+                    if (temp->layer >= op->layer) break;
+                }
+            }
+            else
+            {
+                for (temp = msp->first; temp; temp=temp->below)
+                {
+                    // here we must search the whole layer, till we find the end of this layer,
+                    // but it's still faster, than to search a full MSP_SLAYER_ITEMA
+                    if (temp->layer < op->layer) break;
+                }
+                // here we need 3 adjustments, first we searched one to far, to use following insert "behind" logic
+                // We need to adjust this, and if our match is first place, we need to NULL temp, so we want first place
+                // If we didn't find anything, this means we want last place.
+                if (temp)
+                {
+                    if (temp->above)
+                    {
+                        temp = temp->above; // we want behind this
+                    }
+                    else
+                    {
+                        temp = NULL; // we want first place
+                    }
+                }
+                else
+                {
+                    temp = msp->last; // we want last place
+                }
+            }
 
-        msp->first = op;
+            if (temp) // we have a match, sort new item behind this
+            {
+                if (msp->last==temp) // they want us behind the last item, connect 2 items
+                {
+                    msp->last = op; // we take last place
+                }
+                else // they want us between 2 items, connect 3 items
+                {
+                    op->below = temp->below; // we point where item before us points
+                    op->below->above = op; // and this item behind us points back to us
+                }
+                op->above = temp; // we point in both situation to item before us
+                temp->below = op; // item before us points to us
+            }
+            else // they want us first place, then insert our item at start
+            {
+                op->below = msp->first; // we point to old first item
+                msp->first->above = op; // and this to us
+                msp->first = op; // now we are first
+            }
+        }
     }
+    else // default mode - we insert in our layer at first position, so we have highest priority in this layer to be shown
+    {
+        // check if we are a highest layer object, we can easy insert this in first position
+        if (op->layer == MSP_SLAYER_EFFECT) // MSP_SLAYER_NROF-1 this is more compatible to future changes, other is one operation less
+        {
+            op->below = msp->first; // we point now on (old) first object
+            msp->first->above = op; // and this (old) first object points back to us
+            msp->first = op; // now we are first object
+        }
+        else
+        {
+            // This is logic to speed up the loop around MSP_SLAYER_ITEMA (player items).
+            // We avoid to search endless stacks of player items dropped somewhere (mainly in apartment).
+            // To find our layer, we search from start if we are layer 3-X, we search from end if we are below layer 3.
+            if (op->layer >= MSP_SLAYER_ITEMA)
+            {
+                for (temp = msp->first; temp; temp=temp->below)
+                {
+                    if (temp->layer <= op->layer) break;
+                }
+            }
+            else
+            {
+                for (temp = msp->last; temp; temp=temp->above)
+                {
+                    // here we must search the whole layer, till we find the start of this layer,
+                    // but it's still faster, than to search a full MSP_SLAYER_ITEMA
+                    if (temp->layer > op->layer) break;
+                }
+
+                // Here we need 3 adjustments, first we searched one to far to use following insert "before" logic
+                // We need to adjust this, and if our match is last place, we need to NULL temp, so we want last place
+                // If we didn't find anything, this means we want first place.
+                if (temp)
+                {
+                    if (temp->below)
+                    {
+                        temp = temp->below; // we want before this
+                    }
+                    else
+                    {
+                        temp = NULL; // we want last place
+                    }
+                }
+                else
+                {
+                    temp = msp->first; // we want first place
+                }
+            }
+
+            if (temp) // we have a match, sort new item before this
+            {
+                if (msp->first==temp) // they want us before the first item, connect 2 items
+                {
+                    msp->first = op; // we take first place
+                }
+                else // they want us between 2 items, connect 3 items
+                {
+                    op->above = temp->above; // we point, where item behind us points
+                    op->above->below = op; // and this item before us points to us
+                }
+                op->below = temp; // we point in both situation to item behind us
+                temp->above = op; // item behind us points to us
+            }
+            else // they want us last place, then insert our item at end
+            {
+                op->above = msp->last; // we point to old first item
+                msp->last->below = op; // and this to us
+                msp->last = op; // now we are last
+            }
+        }
+    }
+
+#ifdef INSERT_OB_IN_MAP_DEBUG
+    LOG(llevInfo, "DONE INSERT %s\n",STRING_OBJ_NAME(op));
+    if (msp->first) LOG(llevInfo, "msp->first = %s layer %d | ", STRING_OBJ_NAME(msp->first), msp->first->layer);
+    if (msp->last) LOG(llevInfo, "msp->last = object %s layer %d\n", STRING_OBJ_NAME(msp->last), msp->last->layer);
+    counter=0;
+    for (temp = msp->first; temp; temp=temp->below)
+    {
+        LOG(llevInfo, "->%d. %s layer %d\n", ++counter, STRING_OBJ_NAME(temp), temp->layer);
+        if(temp->below) LOG(llevInfo, "-->below : %s layer %d\n", STRING_OBJ_NAME(temp->below), temp->below->layer);
+        if(temp->above) LOG(llevInfo, "-->above : %s layer %d\n", STRING_OBJ_NAME(temp->above), temp->above->layer);
+
+        if(temp->above==temp) exit(EXIT_FAILURE);
+    }
+#endif
 
     /* lets set some specials for our players
      * we adjust the ->player map variable and the local
