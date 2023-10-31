@@ -2014,10 +2014,11 @@ object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         what = insert_ob_in_map(what, who->map, who, 0);
 
         /* Reinsert who at the top of the object list. */
-        SET_FLAG(who, FLAG_NO_APPLY);
+        // don't need this any more with new insert_ob_in_map
+        /*SET_FLAG(who, FLAG_NO_APPLY);
         remove_ob(who);
         (void)insert_ob_in_map(who, who->map, who, INS_NO_MERGE | INS_NO_WALK_ON);
-        CLEAR_FLAG(who, FLAG_NO_APPLY);
+        CLEAR_FLAG(who, FLAG_NO_APPLY);*/
     }
 
     /* Fix any involved players/monsters who need it -- see ThingFixAsNeeded(). */
