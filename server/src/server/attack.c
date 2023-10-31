@@ -723,7 +723,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
  * all), so I guess we have a bit more flexibility in when we call this
  * function, if that's helpful.
  *
- * Before ddamaging an object any ATTACK script on that object is run and if it
+ * Before damaging an object any ATTACK script on that object is run and if it
  * returns true it escapes damage. */
 sint32 hit_map(object_t *hitter, msp_t *msp)
 {
@@ -733,7 +733,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
              *next;
     sint32    r = 0;
 
-    if (!msp->last)
+    if (!msp->first)
     {
         return 0; // nothing here
     }
@@ -752,7 +752,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
         if (this == hitter ||                                 // don't hurt self
             get_friendship(owner, this) >= FRIENDSHIP_HELP || // friends don't hurt friends
             (this->type != PLAYER &&
-             this->type != MONSTER))                                   // can only hit live objects (for now)
+             this->type != MONSTER))                          // can only hit live objects (for now)
         {
             continue;
         }

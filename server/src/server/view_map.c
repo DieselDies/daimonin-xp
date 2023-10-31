@@ -618,10 +618,10 @@ void draw_client_map2(player_t *pl)
             if ((show & (1 << MSP_CLAYER_FMASK)))
             {
             if (pl->gmaster_matrix &&
-                msp->first &&
-                msp->first->layer == MSP_SLAYER_SYSTEM)
+                msp->last &&
+                msp->last->layer == MSP_SLAYER_SYSTEM)
             {
-                face_fmask = msp->first->face->number;
+                face_fmask = msp->last->face->number;
             }
             else if (msp->mask_face)
             {

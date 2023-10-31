@@ -93,7 +93,7 @@ void esrv_send_below(player_t *pl)
     }
 
     msp = MSP_GET2(m, who->x, who->y);
-    sendme = AddInventory(sb, cmd, 0, 0, msp->last);
+    sendme = AddInventory(sb, cmd, 0, 0, msp->first);
     sb = ACTIVE_SOCKBUF(ns);
 
     if (sendme)

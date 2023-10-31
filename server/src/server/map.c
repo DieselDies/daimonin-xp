@@ -2686,7 +2686,7 @@ static void SaveObjects(map_t *m, FILE *fp)
              * (1) player objects;
              * (2) 'dynamic' objects such as spell effects or mobs; or
              * (3) other objects. */
-            for (this = msp->first; this; this = next)
+            for (this = msp->last; this; this = next)
             {
                 next = this->above;
                 prev = this->below;
@@ -2750,7 +2750,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                     if (QUERY_FLAG(head, FLAG_NO_SAVE))
                     {
                         REMOVE_OBJECT(head, 1);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
 
                         continue;
                     }
@@ -2797,7 +2797,7 @@ static void SaveObjects(map_t *m, FILE *fp)
 
                         /* and remove the mob itself */
                         REMOVE_OBJECT(head, 1);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
 
                         continue;
                     }
@@ -2805,7 +2805,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                     else if (QUERY_FLAG(head, FLAG_HOMELESS_MOB))
                     {
                         REMOVE_OBJECT(head, 1);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
 
                         continue;
                     }
@@ -2813,7 +2813,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                     else if (QUERY_FLAG(head, FLAG_IS_MISSILE))
                     {
                         REMOVE_OBJECT(head, 1);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
 
                         continue;
                     }
@@ -2836,7 +2836,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                             if (head->enemy->map == head->map)
                             {
                                 REMOVE_OBJECT(head->enemy, 1);
-                                VALIDATE_NEXT(this, next, prev, msp->first);
+                                VALIDATE_NEXT(this, next, prev, msp->last);
                                 head->enemy = NULL;
                                 head->enemy_count = 0;
                             }
@@ -2931,7 +2931,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                          * this->above WILL be still valid - remove_ob() will handle it right.
                          * IF we get here a valid ptr, ->above WILL be valid too. Always. */
                         REMOVE_OBJECT(head, 0);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
 
                         continue;
                     }
@@ -2941,7 +2941,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                     if (this->more) // its a head (because we had tails tested before)
                     {
                         REMOVE_OBJECT(this, 0);
-                        VALIDATE_NEXT(this, next, prev, msp->first);
+                        VALIDATE_NEXT(this, next, prev, msp->last);
                     }
                 }
                 else

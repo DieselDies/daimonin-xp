@@ -355,7 +355,8 @@ static int Map_Delete(lua_State *L)
 /*****************************************************************************/
 /* Name   : Map_GetFirstObjectOnSquare                                       */
 /* Lua    : map:GetFirstObjectOnSquare(x, y)                                 */
-/* Info   : Gets the bottom object on the tile. Use obj.above to browse objs */
+/* Info   : Gets the first object on the tile (highest layer).               */
+/*          Use obj.below (obj->below) to browse objects.                    */
 /*****************************************************************************/
 static int Map_GetFirstObjectOnSquare(lua_State *L)
 {
@@ -375,7 +376,7 @@ static int Map_GetFirstObjectOnSquare(lua_State *L)
 
     if ((msp = MSP_GET(m2, x2, y2)))
     {
-        o = msp->last;
+        o = msp->first;
     }
 
     push_object(L, &GameObject, o);

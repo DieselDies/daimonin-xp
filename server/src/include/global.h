@@ -778,15 +778,16 @@ extern sint16 brightness[MAX_DARKNESS + 1];
  * FOREACH_OBJECT_IN_OBJECT() will go through every object in the inventory of
  * another.
  *
- * FOREACH_OBJECT_IN_MSP() will go through every object in a map square. Note
- * that this begins the loop at the real object (that is not system object) end
- * of the list. (Almost?) Always when looking for a system object on a map
- * square, you're only interested in if there is a specific one or not and it
- * is better to use MSP_GET_SYS_OBJECT().
+ * FOREACH_OBJECT_IN_MSP() will go through every object in a map square.
+ * The loop starts with the highest layer objects and loops below to lowest
+ * layer objects to the end of the list. You find the layer definitions in map.h.
+ *
+ * REVERSE_FOREACH_OBJECT_IN_MSP() will start the loop from end of list. (lowest layer).
+ * If you search a system object (layer 0), its for sure faster to loop the list from end.
+ * To check for a system object you can check the layer direct or use MSP_GET_SYS_OBJECT.
  *
  * FOREACH_OBJECT_BELOW() goes through the *rest* of the objects from a
- * certain point. This can be used both within an IN_OBJECT and an IN_MSP
- * loop.
+ * certain point. This can be used both within an IN_OBJECT and an IN_MSP loop.
  *
  * FOREACH_PART_OF_OBJECT() will go through each part of a multipart object
  * (working its way towards the tail).
@@ -902,9 +903,14 @@ extern sint16 brightness[MAX_DARKNESS + 1];
             (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
 #define FOREACH_OBJECT_IN_MSP(_OC_, _MSP_, _ON_) \
     if ((_MSP_)) \
-        for ((_OC_) = (_MSP_)->last, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
+        for ((_OC_) = (_MSP_)->first, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \
             (_OC_); \
             (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->below : NULL)
+#define REVERSE_FOREACH_OBJECT_IN_MSP(_OC_, _MSP_, _ON_) \
+    if ((_MSP_)) \
+        for ((_OC_) = (_MSP_)->last, (_ON_) = ((_OC_)) ? (_OC_)->above : NULL; \
+            (_OC_); \
+            (_OC_) = (_ON_), (_ON_) = ((_OC_)) ? (_OC_)->above : NULL)
 #define FOREACH_OBJECT_BELOW(_OC_, _OP_, _ON_) \
     if ((_OP_)) \
         for ((_OC_) = (_OP_)->below, (_ON_) = ((_OC_)) ? (_OC_)->below : NULL; \

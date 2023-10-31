@@ -481,14 +481,14 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
 /*
  * merge_ob(op,tmp):
  *
- * This function goes through all objects above and including tmp, and
+ * This function goes through all objects below and including tmp, and
  * merges the first matching object with op.
  * If tmp is NULL, it is calculated.
  * A mergeable object must have FLAG_CAN_STACK and nrof > 0. The two objects
  * to merge must then pass the can_merge() test (above). If successful,
  * tmp->nrof is added to op->nrof then set to 0 (meaning tmp is no longer
  * mergeable). tmp is also marked for removal.
- * Returns pointer to op if it succeded in the merge, otherwise NULL
+ * Returns pointer to op if it succeeded in the merge, otherwise NULL
  */
 object_t * merge_ob(object_t *op, object_t *tmp)
 {
@@ -503,7 +503,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
         {
             msp_t *msp = MSP_KNOWN(op);
 
-            tmp = msp->last;
+            tmp = msp->first;
         }
         else if (op->env)
         {
@@ -518,7 +518,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
         }
     }
 
-    /* Ascend through tmps sibling, looking for a match with op. */
+    /* Browse through tmps sibling, looking for a match with op. */
     for (; tmp; tmp = tmp->below)
     {
         /* Don't merge with yourself! */
@@ -1446,7 +1446,7 @@ static void RemoveFromMap(object_t *op, msp_t *msp)
     }
     else
     {
-        msp->last = op->below;
+        msp->first = op->below;
     }
 
     if (op->below)
@@ -1455,7 +1455,7 @@ static void RemoveFromMap(object_t *op, msp_t *msp)
     }
     else
     {
-        msp->first = op->above;
+        msp->last = op->above;
     }
 
     /* When a map is swapped out and the objects on it get removed too. */
@@ -2275,28 +2275,14 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     /* Layer 0 (system) objects always go to the first object on the square --
      * everything else is ->above it -- and are never visible on the client map
      * -- except to gmaster_matrix players but this is handled specially. */
+    // Comments are incorrect after my msp->first msp->last twist operation,
+    // I don't update comments here, next update I change this function in total.
     if (op->layer == MSP_SLAYER_SYSTEM)
-    {
-        if ((top = msp->first))
-        {
-            top->below = op;
-            op->above = top;
-        }
-        else
-        {
-            msp->last = op;
-        }
-
-        msp->first = op;
-    }
-    /* Other layers are non-system objects always go to the last object on the
-     * square -- everything else is ->below it. */
-    else
     {
         if ((top = msp->last))
         {
-            top->above = op;
-            op->below = top;
+            top->below = op;
+            op->above = top;
         }
         else
         {
@@ -2304,6 +2290,22 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         }
 
         msp->last = op;
+    }
+    /* Other layers are non-system objects always go to the last object on the
+     * square -- everything else is ->below it. */
+    else
+    {
+        if ((top = msp->first))
+        {
+            top->above = op;
+            op->below = top;
+        }
+        else
+        {
+            msp->last = op;
+        }
+
+        msp->first = op;
     }
 
     /* lets set some specials for our players

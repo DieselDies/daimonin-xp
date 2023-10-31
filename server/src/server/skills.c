@@ -368,7 +368,7 @@ int find_traps(object_t *op, int level)
             continue;
         }
  
-        next = msp->last;
+        next = msp->first;
 
         while ((this = next))
         {
