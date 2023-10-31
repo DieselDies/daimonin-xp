@@ -108,7 +108,7 @@ static sint8   on_same_instance(map_t *m1, map_t *m2);
  * only the first one found (in the order they are defined below, which is
  * according to speed from slow to fast) is used. If none are given, neither
  * distance nor direction are calculated, which i s obviously fastest. */
-#define RV_FLAG_EUCLIDIAN_D       (1 << 0) // straight line 
+#define RV_FLAG_EUCLIDIAN_D       (1 << 0) // straight line
 #define RV_FLAG_FAST_EUCLIDIAN_D  (1 << 1) // squared straight line
 #define RV_FLAG_MANHATTAN_D       (1 << 2) // manhattan
 #define RV_FLAG_DIAGONAL_D        (1 << 3) // diagonal
@@ -603,12 +603,12 @@ enum msp_slice_t
     (((_MSP_)->flags & (MSP_FLAG_DOOR_CLOSED | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL)) ? 1 : 0)
 
 /* MSP_GET_SYS_OBJ() sets _O_ to the first system object on _MSP_ that is of
- * type _T_. Layer 0/sys objs are always stored at the ->first end of a square
- * so we can loop through them by checking ->above and break out as soon as a
+ * type _T_. Layer 0/sys objs are always stored at the ->last end of a square
+ * so we can reverse loop through them by checking ->above and break out as soon as a
  * non-zero layer is encountered. If the required type is not found, _O_ is set
  * to NULL. */
 #define MSP_GET_SYS_OBJ(_MSP_, _T_, _O_) \
-    for ((_O_) = (_MSP_)->first; (_O_); (_O_) = (_O_)->above) \
+    for ((_O_) = (_MSP_)->last; (_O_); (_O_) = (_O_)->above) \
     { \
         if ((_O_)->layer) \
         { \
