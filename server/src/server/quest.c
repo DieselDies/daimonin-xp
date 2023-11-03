@@ -149,7 +149,7 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
 
     /* its a one drop - it triggers when the drop chance is not set or triggers */
     if (QUERY_FLAG(quest_trigger, FLAG_ONE_DROP) &&
-        (!quest_trigger->last_grace || 
+        (!quest_trigger->last_grace ||
          !(RANDOM() % (quest_trigger->last_grace+1)))) /* marks one drop quest items */
     {
         if ((quest_trigger->item_skill >= 1 &&
@@ -229,7 +229,7 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
                     sprintf(buf, "You found the quest item %s~\n", query_name(this, target, ARTICLE_NONE, 0));
                 }
             }
-            
+
             if (quest->magic == quest->state)
             {
                 sprintf(strchr(buf, '\0'), "Quest completed!");
@@ -697,27 +697,26 @@ int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, c
     return 1;
 }
 
-/* If we are here, a player has killed or invoked the kill of something
- * Now, check the kill quest events (if there are some) and adjust the
- * quest_trigger.
- * NOTE: Be sure you checked quests_type_kill before!
- */
+/* If we are here, a player has killed or invoked the kill of something.
+ * Now, check the kill quest events (if there are some) and adjust the quest_trigger.
+ * NOTE: Be sure you checked quests_type_kill before! */
 void check_kill_quest_event(object_t *pl, object_t *op)
 {
-    object_t *tmp,
-           *next;
+    object_t *tmp, *next;
 
     add_quest_containers(pl);
 
     /* browse the quest triggers */
     FOREACH_OBJECT_IN_OBJECT(tmp, CONTR(pl)->quests_type_kill, next)
     {
-        object_t *tmp_info,
-               *next2;
+        object_t *tmp_info, *next2;
 
         /* inside the quest triggers are quest_info object with the kill info */
         FOREACH_OBJECT_IN_OBJECT(tmp_info, tmp, next2)
         {
+            // ignore quest_update (ticket 113) or other types, we only want quest_info
+            if(tmp_info->type != TYPE_QUEST_INFO) continue;
+
             if ((!tmp_info->race || tmp_info->race == op->arch->name) &&
                 (!tmp_info->name || tmp_info->name == tmp_info->arch->name || tmp_info->name == op->name) &&
                 (!tmp_info->title || tmp_info->title == op->title) &&
