@@ -34,37 +34,34 @@ static item    *player;
 void init_item_types()
 {}
 
-/* This uses the item_types table above.  We try to figure out if
+/* This uses the item_types table above. We try to figure out if
  * name has a match above.  Matching is done pretty loosely - however
  * we try to match the start of the name because that is more reliable.
  * We return the 'type' (matching array element above), 255 if no match
- * (so unknown objects put at the end)
- */
-
+ * (so unknown objects put at the end) */
 uint8 get_type_from_name(const char *name)
 {
-    return 255;
+    return 255; // great, all our calls to this function get type 255
 }
 
-/* Item it has gotten an item type, so we need to resort its location */
-
+// Why we have an item sort logic by type? Players want to decide, which order the items should be sorted in.
+// In map (cpl.below) also the layer decides the order, but this is sorted by server before.
+// Also atm this function triggers only on first items in containers(player/sack).
+// Looks like all other following items in the list have no env pointer and fail here.
+// So this function is totally broken and we have no scenario where it would be usefully.
+// I deactivated the call from set_item_values to here.
 void update_item_sort(item *it)
 {
     item   *itmp, *last = NULL;
 
     /* If not in some environment or the map, return */
-    /* Sorting on the map doesn't work.  In theory, it would be nice,
-    * but the server really must know the map order for things to
-    * work.
-    */
-    if (!it->env || it->env == it || it->env == cpl.below)
-        return;
+    /* Sorting on the map doesn't work. In theory, it would be nice,
+    * but the server really must know the map order for things to work. */
+    if (!it->env || it->env == it || it->env == cpl.below) return;
 
     /* If we have the same type as either the previous or next object,
-    * we are already in the right place, so don't change.
-    */
-    if ((it->prev && it->prev->type == it->type) || (it->next && it->next->type == it->type))
-        return;
+    * we are already in the right place, so don't change. */
+    if ((it->prev && it->prev->type == it->type) || (it->next && it->next->type == it->type)) return;
 
     /* Remove this item from the list */
     if (it->prev)
@@ -80,8 +77,7 @@ void update_item_sort(item *it)
         if (itmp->type >= it->type)
         {
             /* If we have a previous object, update the list.  If
-            * not, we need to update the environment to point to us
-            */
+            * not, we need to update the environment to point to us */
             if (last)
             {
                 last->next = it;
@@ -97,14 +93,15 @@ void update_item_sort(item *it)
 
             /* Update so we get a redraw */
             it->env->inv_updated = 1;
+
             return;
         }
         last = itmp;
     }
     /* No match - put it at the end */
 
-    /* If there was a previous item, update pointer.  IF no previous
-    * item, we need to update the environment to point to us */
+    /* If there was a previous item, update pointer.  If no previous
+     * item, we need to update the environment to point to us */
     if (last)
         last->next = it;
     else
@@ -119,9 +116,7 @@ void update_item_sort(item *it)
  * get_number(integer) returns the text-representation of the given number
  * in a static buffer.  The buffer might be overwritten at the next
  * call to get_number().
- * It is currently only used by the query_name() function.
- */
-
+ * It is currently only used by the query_name() function. */
 char * get_number(int i)
 {
     static char numbers[21][20] =
@@ -140,11 +135,8 @@ char * get_number(int i)
     }
 }
 
-
-/*
- *  new_item() returns pointer to new item which
- *  is allocated and initialized correctly
- */
+/* new_item() returns pointer to new item which
+ * is allocated and initialized correctly */
 static item * new_item()
 {
     item *op;
@@ -175,9 +167,7 @@ static item * new_item()
     return op;
 }
 
-/*
- *  alloc_items() returns pointer to list of allocated objects
- */
+/* alloc_items() returns pointer to list of allocated objects */
 static item * alloc_items(int nrof)
 {
     item   *op, *list;
@@ -194,9 +184,7 @@ static item * alloc_items(int nrof)
     return list;
 }
 
-/*
- *  free_items() frees all allocated items from list
- */
+/* free_items() frees all allocated items from list */
 void free_all_items(item *op)
 {
     item   *tmp;
@@ -214,11 +202,11 @@ void free_all_items(item *op)
         op = tmp;
     }
 }
+
 /* 2006-07-20 Alderan
  * find item-tag from name
  * name neednt be the full name, name can only a part of s_name
- * (so 'iron bolt' finds also 'iron bolt +2')
- */
+ * (so 'iron bolt' finds also 'iron bolt +2') */
 int locate_item_tag_from_name (char *name)
 {
     item *op;
@@ -231,10 +219,9 @@ int locate_item_tag_from_name (char *name)
         return op->tag;
     return -1;
 }
-/*
- * 2006-07-20 by Alderan
- * used by locate_item_tag_from_name
- */
+
+/* 2006-07-20 by Alderan
+ * used by locate_item_tag_from_name */
 item *locate_item_from_item_name (item *op, char *name)
 {
     item *tmp;
@@ -285,10 +272,8 @@ item * locate_item_from_nr(item *op, int nr)
     return NULL;
 }
 
-/*
- *  Recursive function, only check inventory of op
- * *not* items inside other containers.
- */
+/* Recursive function, only check inventory of op
+ * *not* items inside other containers. */
 item * locate_item_from_inv(item *op, sint32 tag)
 {
     for (; op != NULL; op = op->next)
@@ -299,9 +284,7 @@ item * locate_item_from_inv(item *op, sint32 tag)
     return NULL;
 }
 
-/*
- *  Recursive function, used by locate_item()
- */
+/* Recursive function, used by locate_item() */
 item * locate_item_from_item(item *op, sint32 tag)
 {
     item   *tmp;
@@ -309,7 +292,10 @@ item * locate_item_from_item(item *op, sint32 tag)
     for (; op != NULL; op = op->next)
     {
         if ((sint32)op->tag == tag)
+        {
             return op;
+        }
+
         else if (op->inv)
         {
             if ((tmp = locate_item_from_item(op->inv, tag)))
@@ -319,10 +305,11 @@ item * locate_item_from_item(item *op, sint32 tag)
     return NULL;
 }
 
-/*
- *  locate_item() returns pointer to the item which tag is given
- *  as parameter or if item is not found returns NULL
- */
+/* locate_item() returns pointer to the item which tag is given
+ *  as parameter or if item is not found returns NULL */
+ // 0 returns pointer to cpl.below (floor inventory)
+ // -1 returns pointer to cpl.sack (player inventory)
+ // then search cpl below, then cpl sack, then player
 item * locate_item(sint32 tag)
 {
     item   *op;
@@ -340,10 +327,8 @@ item * locate_item(sint32 tag)
     return NULL;
 }
 
-/*
- *  remove_item() inserts op the the list of free items
- *  Note that it don't clear all fields in item
- */
+/* remove_item() inserts op to the list of free items
+ * Note that it don't clear all fields in item */
 void remove_item(item *op)
 {
     /* IF no op, or it is the player */
@@ -396,9 +381,7 @@ void remove_item(item *op)
     op->type = 255;
 }
 
-/*
- *  remove_item_inventory() recursive frees items inventory
- */
+/* remove_item_inventory() recursive frees items inventory */
 void remove_item_inventory(item *op)
 {
     if (!op)
@@ -408,10 +391,12 @@ void remove_item_inventory(item *op)
         remove_item(op->inv);
 }
 
-/*
- * We adding it now to the start inv.
- *  OLD: add_item() adds item op to end of the inventory of item env
- */
+// bflag 0 adds to start, bflag 1 adds to end
+// see ItemXCmd, ItemYCmd, ItemXYCmd
+// we have still some strange logics, we mainly want insert in both inventories (below, player) at first position, but
+// when server is sending lists of items in one command we need to watch to not insert the behind items each time before the before
+// see ItemXYCmd where we handle this for below mode, this could be improved more
+// mainly atm we can say, if we insert lists we better append this, where only inserting one item or the first item of the list we insert first
 static void add_item(item *env, item *op, int bflag)
 {
     item   *tmp;
@@ -419,7 +404,7 @@ static void add_item(item *env, item *op, int bflag)
     if (!op)
         return;
 
-    if (bflag == 0)
+    if (bflag == 0) // for below add to start
     {
         op->next = env->inv;
         if (op->next)
@@ -449,11 +434,9 @@ static void add_item(item *env, item *op, int bflag)
     }
 }
 
-/*
- *  create_new_item() returns pointer to a new item, inserts it to env
- *  and sets its tag field and clears locked flag (all other fields
- *  are unitialized and may contain random values)
- */
+/* create_new_item() returns pointer to a new item, inserts it to env
+ * and sets its tag field and clears locked flag (all other fields
+ * are unitialized and may contain random values) */
 item * create_new_item(item *env, sint32 tag, int bflag)
 {
     item   *op;
@@ -473,10 +456,8 @@ item * create_new_item(item *env, sint32 tag, int bflag)
     return op;
 }
 
-/*
- *  Hardcoded now, server could send these at initiation phase.
- */
-static char    *apply_string[]  =
+/* Hardcoded now, server could send these at initiation phase. */
+static char *apply_string[]  =
     {
         "", " (readied)", " (wielded)", " (worn)", " (active)", " (applied)"
     };
@@ -522,22 +503,20 @@ static void get_flags(item *op, int flags)
 }
 
 
-/*
- *  get_nrof() functions tries to get number of items from the item name
- */
+/* get_nrof() functions tries to get number of items from the item name */
 static sint32 get_nrof(char *name)
 {
-    static char    *numbers[21]     =
+    static char *numbers[21] =
         {
             "no ", "a ", "two ", "three ", "four ", "five ", "six ", "seven ", "eight ", "nine ", "ten ", "eleven ",
             "twelve ", "thirteen ", "fourteen ", "fifteen ", "sixteen ", "seventeen ", "eighteen ", "nineteen ", "twenty "
         };
-    static char    *numbers_10[10]  =
+    static char *numbers_10[10] =
         {
             "zero ", "ten ", "twenty ", "thirty ", "fourty ", "fifty ", "sixty ", "seventy ", "eighty ", "ninety "
         };
-    sint32          nrof            = 0;
-    int             i;
+    sint32       nrof = 0;
+    int          i;
 
     if (isdigit(*name))
         nrof = atol(name);
@@ -575,16 +554,14 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
     }
     if (nrof < 0)
     {
-        op->nrof = 1;
+        op->nrof = 1; // Program expect at least 1 object internal
         copy_name(op->s_name, "Warning: Old name cmd! This is a bug.\n");
     }
     else
     {
         /* we have a nrof - item1 command */
-        /* Program always expect at least 1 object internall */
         if (nrof == 0)
-            nrof = 1;
-
+            nrof = 1; // Program expect at least 1 object internal
         op->nrof = nrof;
 
         if (*name != '\0')
@@ -592,9 +569,7 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
             copy_name(op->s_name, name);
         }
 
-        /* Rather than try to get too clever on trying to figure out when
-         * to up d_name, just do it all the time.
-         */
+        /* Rather than try to get too clever on trying to figure out when to up d_name, just do it all the time. */
         /*
         if (op->nrof!=1) {
         sprintf(op->d_name, "%s %s", get_number(nrof), op->p_name);
@@ -602,7 +577,6 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
            strcpy(op->d_name, op->s_name);
         }*/
     }
-
     if (op->env)
         op->env->inv_updated = 1;
     op->weight = weight;
@@ -620,12 +594,10 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
         op->item_level = level;
     op->face = face;
 
-
     /* we don't need to change anything in the item update on server, we can simply use the old protokoll
      * in the old item anim function the base-frame delay was 110 ms, in the new code its 50ms. Animations
      * from the old client_anims are set to a standard delay to 4 (=200ms) so thats why we have this speed
-     * formula in the add_function
-     */
+     * formula in the add_function */
     if ((anim>0) && (animspeed>0))
         new_anim_add_item(anim, 0, dir, (uint8)((DEFAULT_ANIM_DELAY*5000)/(110*animspeed)),op);
     else /* we don't care here is the item has already an anim, the remove will check */
@@ -633,9 +605,11 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
 
     get_flags(op, flags);
     /* We don't sort the map, so lets not do this either */
-    if (op->env != cpl.below)
-        op->type = get_type_from_name(op->s_name);
-    update_item_sort(op);
+    // type sort was "nerved" down to close to not working, so I deactivated this.
+    // get_type_from_name is also returning always type 255, we can deactivate it and say all types are 255
+    // or we don't touch types and let them like server is sending or 0
+    // if (op->env != cpl.below) op->type = get_type_from_name(op->s_name);
+    // update_item_sort(op); // see update_item_sort, why this is deactivated
 }
 
 void toggle_locked(item *op)
@@ -654,7 +628,6 @@ void send_mark_obj(item *op)
     send_mark_command(op->tag);
 }
 
-
 item * player_item()
 {
     player = new_item();
@@ -665,40 +638,31 @@ item * player_item()
     return player;
 }
 
-/* Upates an item with new attributes. */
+/* Updates an item with new attributes. */
 void update_item(int tag, int loc, char *name, int weight, int face, int flags, int anim, int animspeed, int nrof,
                  uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 direction, int bflag)
 {
     item   *ip, *env;
 
+    // locate_item has a redirection for 0 to cpl.below and -1 to cpl.sack
     ip = locate_item(tag);
     env = locate_item(loc);
 
-    /* for below_items we change the order
-     * first test shows it works that corpses are always left
-     * but needs some more intensive testing
-     */
-    if ((loc==0) && bflag)
-        bflag=0;
-
-    /* Need to do some special handling if this is the player that is
-     * being updated.
-     */
+    /* Need to do some special handling if this is the player that is being updated. */
     if ((int)player->tag == tag)
     {
         copy_name(player->d_name, name);
         /* I don't think this makes sense, as you can have
-         * two players merged together, so nrof should always be one
-         */
+         * two players merged together, so nrof should always be one */
         player->nrof = get_nrof(name);
         player->weight = weight;
         player->face = face;
         get_flags(player, flags);
         if (player->inv)
             player->inv->inv_updated = 1;
-/* This player as item animation stuff will later with smooth movement remooved when whe have moveing-objects */
-//        player->animation_id = anim;
-//        player->anim_speed = animspeed;
+        /* This player as item animation stuff will later with smooth movement removed when we have moving-objects */
+        // player->animation_id = anim;
+        // player->anim_speed = animspeed;
         player->nrof = nrof;
         player->direction = direction;
 
@@ -714,16 +678,13 @@ void update_item(int tag, int loc, char *name, int weight, int face, int flags, 
             remove_item(ip);
             ip = NULL;
         }
+
         set_item_values(ip ? ip : create_new_item(env, tag, bflag), name, weight, (uint16) face, flags, (uint16) anim,
                         (uint16) animspeed, nrof, itype, stype, qual, cond, skill, level, direction);
     }
 }
 
-
-/*
- *  Prints players inventory, contain extra information for debugging purposes
- * This isn't pretty, but is only used for debugging, so it doesn't need to be.
- */
+/* Prints players inventory, contain extra information for debugging purposes */
 void print_inventory(item *op)
 {
     item       *tmp;

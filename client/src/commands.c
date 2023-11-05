@@ -107,6 +107,105 @@ void DoClient(void)
                 cmd_tag &= ~0x80;
                 header_len = 5;
             }
+
+#if 0 // toggle to 1 when you want this debug messages
+            switch (cmd_tag)
+            {
+                case 0:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_PING\n");
+                    break;
+                case 1:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_DRAWINFO\n");
+                    break;
+                case 2:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_ADDME_FAIL\n");
+                    break;
+                case 3:
+                    //printf(">>>DoClient cmd_tag %d SERVER_CMD_MAP2,\n");
+                    break;
+                case 4:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_DRAWINFO2\n");
+                    break;
+                case 5:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_ITEMX\n");
+                    break;
+                case 6:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_SOUND\n");
+                    break;
+                case 7:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_TARGET\n");
+                    break;
+                case 8:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_UPITEM\n");
+                    break;
+                case 9:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_DELITEM\n");
+                    break;
+                case 10:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_STATS\n");
+                    break;
+                case 11:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_IMAGE\n");
+                    break;
+                case 12:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_FACE1\n");
+                    break;
+                case 13:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_SKILLRDY\n");
+                    break;
+                case 14:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_PLAYER\n");
+                    break;
+                case 15:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_SPELL_LIST\n");
+                    break;
+                case 16:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_SKILL_LIST\n");
+                    break;
+                case 17:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_GOLEMCMD\n");
+                    break;
+                case 18:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_ACCNAME_SUC\n");
+                    break;
+                case 19:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_SETUP\n");
+                    break;
+                case 20:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_DATA\n");
+                    break;
+                case 21:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_ITEMY,\n");
+                    break;
+                case 22:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_GROUP,\n");
+                    break;
+                case 23:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_INVITE,\n");
+                    break;
+                case 24:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_GROUP_UPDATE,\n");
+                    break;
+                case 25:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_INTERFACE,\n");
+                    break;
+                case 26:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_BOOK,\n");
+                    break;
+                case 27:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_MARK,\n");
+                    break;
+                case 28:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_ACCOUNT\n");
+                    break;
+                case 29:
+                    printf(">>>DoClient cmd_tag %d SERVER_CMD_CHANNELMSG,\n");
+                    break;
+                default:
+                    printf(">>>DoClient cmd_tag %d\n", cmd_tag);
+                    break;
+            }
+#endif
             commands[cmd_tag - 1].cmdproc((char *)cmd->data+header_len, cmd->len-header_len);
         }
         command_buffer_free(cmd);
@@ -1253,12 +1352,10 @@ void PlayerCmd(char *data, int len)
     save_options_dat();
 }
 
-
-
 /* no item command, including the delinv... */
 /* this is a bit hacked now - perhaps we should consider
- * in the future a new designed item command.
- */
+ * in the future a new designed item command. */
+// bflag=0 call from ItemXCmd bflag=1 call ItemYCmd
 void ItemXYCmd(char *data, int len, int bflag)
 {
     int     weight, loc, tag, face, flags, pos = 0, nlen, anim, nrof, dmode;
@@ -1272,7 +1369,7 @@ void ItemXYCmd(char *data, int len, int bflag)
     dmode = GetSINT32_String(data);
     pos += 4;
 
-    /*LOG(-1,"ITEMXY:(%d) %s\n", dmode, locate_item(dmode)?(locate_item(dmode)->d_name?locate_item(dmode)->s_name:"no name"):"no LOC");*/
+    //LOG(-1,"ITEMXY:(%d) %s\n", dmode, locate_item(dmode)?(locate_item(dmode)->d_name?locate_item(dmode)->s_name:"no name"):"no LOC");
 
     loc = GetSINT32_String(data + pos);
 
@@ -1284,10 +1381,10 @@ void ItemXYCmd(char *data, int len, int bflag)
     if (dmode == -4) /* send item flag */
     {
         if (loc == cpl.container_tag)
-	{
+        {
             loc = -1; /* and redirect it to our invisible sack */
-	}
-	bflag = 0;
+        }
+        bflag = 0;
     }
     else if (dmode == -1)   /* container flag! */
     {
@@ -1303,16 +1400,16 @@ void ItemXYCmd(char *data, int len, int bflag)
         loc = -1; /* and redirect it to our invisible sack */
     }
 
-
     pos += 4;
 
     if (pos == len && loc != -1)
     {
         /* server sends no clean command to clear below window */
-        /*LOG(LOG_ERROR, "ItemCmd: Got location with no other data\n");*/
+        //LOG(LOG_ERROR, "ItemCmd: Got location with no other data\n");
     }
     else
     {
+        int first_done=0;
         while (pos < len)
         {
             tag = GetSINT32_String(data + pos); pos += 4;
@@ -1339,6 +1436,23 @@ void ItemXYCmd(char *data, int len, int bflag)
             anim = GetUINT16_String(data + pos); pos += 2;
             animspeed = data[pos++];
             nrof = GetSINT32_String(data + pos); pos += 4;
+
+            // when server is sending a below list, this comes to a twist, where each item behind in list is sorted before
+            // we try to fix this, with this rule, one item (first item) goes first place, following items goes last place
+            // this logic is not best, it splits chains, could be we send a loot list dropping to ground?, we ugly split this?
+            // but looking above, we call remove_item_inventory before, so this situation should not happen.
+            if (!bflag)
+            {
+               if (first_done)
+               {
+                   bflag=1;
+               }
+               else
+               {
+                   first_done=1;
+               }
+            }
+            // printf("UPDATE name %s tag %d loc %d\n", name, tag, loc);
             update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, itype, stype, item_qua, item_con,
                         item_skill, item_level, direction, bflag);
         }
@@ -1386,8 +1500,7 @@ void GroupCmd(char *data, int len)
     }
 }
 
-/* Someone want invite us to a group.
- */
+/* Someone want invite us to a group. */
 void GroupInviteCmd(char *data, int len)
 {
     if (global_group_status != GROUP_NO) /* bug */
@@ -1399,8 +1512,7 @@ void GroupInviteCmd(char *data, int len)
     }
 }
 
-/* Server confirms our mark request
- */
+/* Server confirms our mark request */
 void MarkCmd(char *data, int len)
 {
 
@@ -2081,20 +2193,16 @@ static void save_data_cmd_file(char *path, unsigned char *data, int len)
         LOG(LOG_ERROR, "save data cmd file : Can't open %s for write. (len:%d)\n", path, len);
 }
 
-/* server has send us a block of data...
- * lets check what we got
- */
+/* server has send us a block of data, lets check what we got */
 void DataCmd(char *data, int len)
 {
     uint8   data_type   = (uint8) (*data);
     uint8   data_comp ;
     /* warning! if the uncompressed size of a incoming compressed(!) file is larger
-     * as this dest_len default setting, the file is cutted and
-     * the rest skiped. Look at the zlib docu for more info.
-     */
+     * as this dest_len default setting, the file is cut and
+     * the rest skipped. Look at the zlib docu for more info. */
     unsigned long dest_len;
     unsigned char *dest = NULL;
-
 
     data_comp = (data_type & DATA_PACKED_CMD);
 
@@ -2254,6 +2362,8 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
     }
 
     /* lets do some codestealing from client's textwin_showstring() :) */
+    // cool I fixed this in textwin.c textwin_showstring (ticket 143, commit 9166) and you use this here.
+    // so breaking lines, ignoring colors could lead to color bugs when using ChannelMsgCmd and use special color chars?
     len = 0;
     for (a = i = 0; ; i++)
     {
