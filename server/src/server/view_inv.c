@@ -87,7 +87,7 @@ void esrv_send_below(player_t *pl)
     if (ns->look_position)
     {
         AddFakeObject(sb, cmd,
-                      0x80000000 | (ns->look_position - NUM_LOOK_OBJECTS),
+                      0x80000000 | (ns->look_position - NUM_LOOK_OBJECTS - 1),
                       prev_item_face->number, "Apply to see previous items");
         sb = ACTIVE_SOCKBUF(ns);
     }
@@ -257,8 +257,8 @@ static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
         }
 
         // Corpses in parties are now duplicated. This will prevent players
-        // from seeing other party members' corpses. Note that the corpse 
-        // opening code is our guarantee that players won't steal teammates' 
+        // from seeing other party members' corpses. Note that the corpse
+        // opening code is our guarantee that players won't steal teammates'
         // loot, this is purely a convenience to make looting easier.
         if (this->type == CONTAINER &&
             this->subtype == SUBTYPE_CONTAINER_CORPSE_group &&
@@ -279,7 +279,7 @@ static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
                 ++end > NUM_LOOK_OBJECTS)
             {
                 AddFakeObject(sb, cmd,
-                              0x80000000 | (ns->look_position + NUM_LOOK_OBJECTS),
+                              0x80000000 | (ns->look_position + NUM_LOOK_OBJECTS + 1),
                               next_item_face->number, "Apply to see next items");
                 sb = ACTIVE_SOCKBUF(ns);
                 ns->look_flag = 1;
@@ -367,7 +367,7 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
      * been freed. */
     if (!first_player ||
         !op ||
-        OBJECT_FREE(op)) 
+        OBJECT_FREE(op))
     {
         return;
     }
