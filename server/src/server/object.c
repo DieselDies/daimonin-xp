@@ -2196,7 +2196,6 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 //#define INSERT_OB_IN_MAP_DEBUG
 object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag)
 {
-    object_t       *top;
     sint16          x,
                     y;
     msp_t       *msp;
@@ -2293,7 +2292,6 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
      * in the map editor, so we don't need to mess with it anywhere at runtime.*/
 
     object_t *temp;
-    int counter;
 #ifdef INSERT_OB_IN_MAP_DEBUG
     LOG(llevInfo, "CALL INSERT %s\n",STRING_OBJ_NAME(op));
     if (msp->first) LOG(llevInfo, "msp->first = %s layer %d | ", STRING_OBJ_NAME(msp->first), msp->first->layer);
@@ -4030,7 +4028,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
 
 map_t *parent_map(object_t *what)
 {
-    map_t *m;
+    map_t *m = NULL;
 
     while (what)
     {

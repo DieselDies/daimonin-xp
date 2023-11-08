@@ -327,7 +327,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
               if (coin_value == 1)
               {
                 // if we pay with copper, use part of this coins to pay
-                decrease_ob_nr(this, amount);
+                decrease_ob_nr(this, (uint32)amount);
                 amount=0;
                 break;
               }
@@ -336,7 +336,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
                 // if we pay with silver, gold or mith, use part of this coins
                 sint64 coins=amount/coin_value; // how much of our coins we need  (rounded division)
                 if (coins*coin_value<amount) coins++; // we need one coin more (division remainder)
-                decrease_ob_nr(this, coins);
+                decrease_ob_nr(this, (uint32)coins);
                 amount-=coins*coin_value; // this can go minus, so we know we must give back change
               }
             }
