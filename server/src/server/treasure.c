@@ -800,25 +800,24 @@ objectlink_t *branch_treasurelist(objectlink_t *tl)
     return list_start;
 }
 
-void append_treasure_string(const object_t *op, char *buf)
+void append_treasure_string(const objectlink_t *link, char *buf)
 {
-    if (!op->randomitems)
+    if (!link)
     {
         strcat(buf, "none\n");
     }
     else /* we have different lists - generate the "list1;list2;list3" string */
     {
-        objectlink_t *ol = op->randomitems;
-        if (ol->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
+        if (link->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
         {
-            strcat(buf, ol->parmlink.tl_tweak->name); /* save name and '&' tail */
+            strcat(buf, link->parmlink.tl_tweak->name); /* save name and '&' tail */
         }
         else
         {
-            strcat(buf, ol->objlink.tl->listname); /* clean default list name */
+            strcat(buf, link->objlink.tl->listname); /* clean default list name */
         }
 
-        ol = ol->next;
+        objectlink_t *ol = link->next;
 
         for (; ol; ol = ol->next)
         {
@@ -2509,10 +2508,31 @@ void dump_monster_treasure(const char *name)
                 struct objectlink_t   *ol;
 
                 for (ol = at->clone.randomitems; ol; ol = ol->next)
+                {
                     dump_monster_treasure_rec(at->clone.name, ol->objlink.tl->items, 1);
+                }
             }
             else
-                LOG(llevInfo, "(nothing)\n");
+            {
+                LOG(llevInfo, "(nothing)");
+            }
+
+            LOG(llevInfo, "\nabilities for %s (arch: %s)\n", at->clone.name, at->name);
+
+            if (at->clone.abilities != NULL)
+            {
+                struct objectlink_t *ol;
+
+                for (ol = at->clone.abilities; ol; ol = ol->next)
+                {
+                    dump_monster_treasure_rec(at->clone.name, ol->objlink.tl->items, 1);
+                }
+            }
+            else
+            {
+                LOG(llevInfo, "(nothing)");
+            }
+                
             LOG(llevInfo, "\n");
             found++;
         }

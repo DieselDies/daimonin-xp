@@ -330,11 +330,30 @@ void second_artifact_pass(FILE *fp)
             }
             /* now copy from real arch the stuff from above to our "fake" arches */
             at->clone.other_arch = other->clone.other_arch;
+
             if (at->clone.randomitems)
+            {
                 unlink_treasurelists(at->clone.randomitems, 0);
+            }
+                
             at->clone.randomitems = other->clone.randomitems;
+
             if (at->clone.randomitems && (at->clone.randomitems->flags & OBJLNK_FLAG_REF))
+            {
                 at->clone.randomitems->ref_count++;
+            }
+
+            if (at->clone.abilities)
+            {
+                unlink_treasurelists(at->clone.abilities, 0);
+            }
+
+            at->clone.abilities = other->clone.abilities;
+
+            if (at->clone.abilities && (at->clone.abilities->flags & OBJLNK_FLAG_REF))
+            {
+                at->clone.abilities->ref_count++;
+            }
         }
         else if (!strcmp("other_arch", variable))
         {
@@ -346,8 +365,20 @@ void second_artifact_pass(FILE *fp)
         else if (at && !strcmp("randomitems", variable))
         {
             if (at->clone.randomitems)
+            {
                 unlink_treasurelists(at->clone.randomitems, 1);
+            }
+
             at->clone.randomitems = link_treasurelists(NULL, argument, OBJLNK_FLAG_STATIC);
+        }
+        else if (at && !strcmp("abilities", variable))
+        {
+            if (at->clone.abilities)
+            {
+                unlink_treasurelists(at->clone.abilities, 1);
+            }
+
+            at->clone.abilities = link_treasurelists(NULL, argument, OBJLNK_FLAG_STATIC);
         }
     }
 }

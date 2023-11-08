@@ -766,6 +766,8 @@ op->oz= op->z;
 ^is_cauldron{S}        SET_OR_CLEAR_FLAG(op, FLAG_IS_CAULDRON, IVAL);
 ^randomitems{S}        op->randomitems = link_treasurelists(NULL, yval(), OBJLNK_FLAG_REF);
 ^\+randomitems{S}      op->randomitems = link_treasurelists(op->randomitems, yval(), OBJLNK_FLAG_REF);
+^abilities{S}          op->abilities = link_treasurelists(NULL, yval(), OBJLNK_FLAG_REF);
+^\+abilities{S}        op->abilities = link_treasurelists(op->abilities, yval(), OBJLNK_FLAG_REF);
 ^masks{S}              op->masks = load_mask_list(yval());
 ^is_dust{S}        SET_OR_CLEAR_FLAG(op, FLAG_DUST, IVAL);
 ^no_steal{S}        SET_OR_CLEAR_FLAG(op, FLAG_NO_STEAL, IVAL);
@@ -1580,7 +1582,16 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
   {
         strcpy(buf2, "randomitems ");
 
-        append_treasure_string(op, buf2);
+        append_treasure_string(op->randomitems, buf2);
+        strcat(buf,buf2);
+        strcat(buf,"\n");
+  }
+
+  if (op->abilities!=op2->abilities)
+  {
+        strcpy(buf2, "abilities ");
+
+        append_treasure_string(op->abilities, buf2);
         strcat(buf,buf2);
         strcat(buf,"\n");
   }

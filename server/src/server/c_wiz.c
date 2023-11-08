@@ -609,9 +609,18 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
         }  // end of for-loop for reading head and ->more objects
 
         if (at->clone.randomitems)
+        {
             create_treasure_list(at->clone.randomitems, head, GT_APPLY,
-                                 (head->type == MONSTER) ? head->level : get_enviroment_level(head),
-                                 ART_CHANCE_UNSET, 0);
+                (head->type == MONSTER) ? head->level : get_enviroment_level(head),
+                ART_CHANCE_UNSET, 0);
+        }
+
+        if (at->clone.abilities)
+        {
+            create_treasure_list(at->clone.abilities, head, GT_APPLY,
+                (head->type == MONSTER) ? head->level : get_enviroment_level(head),
+                ART_CHANCE_UNSET, 0);
+        }
 
         if (head->type == PLAYER)
         {

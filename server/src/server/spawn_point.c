@@ -108,6 +108,13 @@ static void Autogen(object_t *monster, sint16 diff)
         monster->randomitems = branch_treasurelist(monster->randomitems);
     }
 
+    // Add abilities now so the mob may use them after spawn.
+    if (monster->abilities)
+    {
+        create_treasure_list(monster->abilities, monster, 0,
+            MAX(1, MIN(monster->level, MAXMOBLEVEL)), ART_CHANCE_UNSET, 0);
+    }
+
     SETUP_MOB_DATA(monster);
 }
 

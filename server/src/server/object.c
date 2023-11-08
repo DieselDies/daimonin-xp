@@ -430,6 +430,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
 
 
     if (ob1->randomitems != ob2->randomitems
+     || ob1->abilities != ob2->abilities
      || ob1->other_arch != ob2->other_arch
      || (ob1->flags[0] | 0x70000) != (ob2->flags[0] | 0x70000)
      ||   /* we ignore REMOVED and BEEN_APPLIED */
@@ -1034,6 +1035,11 @@ static void Copy(object_t *from, object_t *to)
         unlink_treasurelists(to->randomitems, 0);
     }
 
+    if (to->abilities)
+    {
+        unlink_treasurelists(to->abilities, 0);
+    }
+
     SHSTR_FREE(to->egoname);
     SHSTR_FREE(to->name);
     SHSTR_FREE(to->title);
@@ -1061,6 +1067,12 @@ static void Copy(object_t *from, object_t *to)
         (to->randomitems->flags & OBJLNK_FLAG_REF))
     {
         to->randomitems->ref_count++;
+    }
+
+    if (to->abilities &&
+        (to->abilities->flags & OBJLNK_FLAG_REF))
+    {
+        to->abilities->ref_count++;
     }
 
     /* We set the custom_attrset pointer to NULL to avoid
@@ -1130,8 +1142,16 @@ void free_object_data(object_t *ob, int free_static_data)
 
     /* unlink old treasurelist if needed */
     if (ob->randomitems)
+    {
         unlink_treasurelists(ob->randomitems, free_static_data ? OBJLNK_FLAG_STATIC : 0);
-    ob->randomitems = NULL;
+        ob->randomitems = NULL;
+    }
+
+    if (ob->abilities)
+    {
+        unlink_treasurelists(ob->abilities, free_static_data ? OBJLNK_FLAG_STATIC : 0);
+        ob->abilities = NULL;
+    }
 
     /* Remove object from the active list */
 //    ob->speed = 0;
@@ -2176,11 +2196,11 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 //#define INSERT_OB_IN_MAP_DEBUG
 object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag)
 {
-    object_t *top;
-    sint16    x,
-              y;
-    msp_t    *msp;
-    map_t    *old_map = op->map;
+    object_t       *top;
+    sint16          x,
+                    y;
+    msp_t       *msp;
+    map_t      *old_map = op->map;
 
     /* some tests to check all is ok... some cpu ticks which tracks we have problems or not */
     if (OBJECT_FREE(op))
@@ -2307,8 +2327,8 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     else if (flag & INS_BELOW) // we insert in our layer at last position, so we have lowest priority in this layer to be shown
     {
         // check if we want to insert a system layer 0 object, we can easy insert this in last position
-        if (op->layer == MSP_SLAYER_SYSTEM)
-        {
+    if (op->layer == MSP_SLAYER_SYSTEM)
+    {
             op->above = msp->last; // we point now on (old) last object
             msp->last->below = op; // and this (old) last object points back to us
             msp->last = op; // now we are last object
@@ -2323,16 +2343,16 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
                 for (temp = msp->last; temp; temp=temp->above)
                 {
                     if (temp->layer >= op->layer) break;
-                }
+        }
             }
-            else
-            {
+        else
+        {
                 for (temp = msp->first; temp; temp=temp->below)
                 {
                     // here we must search the whole layer, till we find the end of this layer,
                     // but it's still faster, than to search a full MSP_SLAYER_ITEMA
                     if (temp->layer < op->layer) break;
-                }
+        }
                 // here we need 3 adjustments, first we searched one to far, to use following insert "behind" logic
                 // We need to adjust this, and if our match is first place, we need to NULL temp, so we want first place
                 // If we didn't find anything, this means we want last place.
@@ -2358,7 +2378,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
                 if (msp->last==temp) // they want us behind the last item, connect 2 items
                 {
                     msp->last = op; // we take last place
-                }
+    }
                 else // they want us between 2 items, connect 3 items
                 {
                     op->below = temp->below; // we point where item before us points
@@ -2384,26 +2404,26 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
             msp->first->above = op; // and this (old) first object points back to us
             msp->first = op; // now we are first object
         }
-        else
-        {
+    else
+    {
             // This is logic to speed up the loop around MSP_SLAYER_ITEMA (player items).
             // We avoid to search endless stacks of player items dropped somewhere (mainly in apartment).
             // To find our layer, we search from start if we are layer 3-X, we search from end if we are below layer 3.
             if (op->layer >= MSP_SLAYER_ITEMA)
-            {
+        {
                 for (temp = msp->first; temp; temp=temp->below)
                 {
                     if (temp->layer <= op->layer) break;
-                }
+        }
             }
-            else
-            {
+        else
+        {
                 for (temp = msp->last; temp; temp=temp->above)
                 {
                     // here we must search the whole layer, till we find the start of this layer,
                     // but it's still faster, than to search a full MSP_SLAYER_ITEMA
                     if (temp->layer > op->layer) break;
-                }
+        }
 
                 // Here we need 3 adjustments, first we searched one to far to use following insert "before" logic
                 // We need to adjust this, and if our match is last place, we need to NULL temp, so we want last place
@@ -2413,7 +2433,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
                     if (temp->below)
                     {
                         temp = temp->below; // we want before this
-                    }
+    }
                     else
                     {
                         temp = NULL; // we want last place

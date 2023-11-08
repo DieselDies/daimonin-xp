@@ -2566,6 +2566,10 @@ object_t * insert_base_info_object(object_t *op)
     head->randomitems = NULL;
     copy_object_data(head, tmp); /* copy without put on active list */
     head->randomitems = ol;
+    ol = head->abilities;
+    head->abilities = NULL;
+    copy_object_data(head, tmp);
+    head->abilities = ol;
     tmp->type = TYPE_BASE_INFO;
     tmp->speed_left = tmp->speed;
     tmp->speed = 0.0f; /* ensure this object will not be active in any way */
