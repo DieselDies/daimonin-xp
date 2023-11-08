@@ -1344,8 +1344,6 @@ char *get_ob_diff(const object_t *op, const object_t *op2)
     {
         val = sprintf(pos, "msg\n%s", op->msg);
         if (val > 0 ) pos += val;
-
-        if (pos[-1]=='\n') printf("hi");
         val = sprintf(pos, "%sendmsg\n", (pos[-1]=='\n')?"":"\n"); // Mantis bug #000050 - Ensure there's a newline before endmsg
         if (val > 0 ) pos += val;
     }
