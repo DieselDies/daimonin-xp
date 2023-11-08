@@ -1293,356 +1293,552 @@ static inline char *append_simple(char *buf, const char *str)
     return buf-1;
 }
 
-/*
- * Returns a pointer to a static string which contains all variables
+/* Returns a pointer to a static string which contains all variables
  * which are different in the two given objects.  op is the what object
  * the different values will be taken from.  This function is
  * typically used to dump objects (op2=empty object), or to save objects
- * (op2 is the objects original archetype)
- */
+ * (op2 is the objects original archetype) */
 
-char *get_ob_diff(const object_t *op, const object_t *op2) {
-    /* I plan to optimize this heavily */
-    /* TODO: One good optimization would be to keep track of the end of buf
-     * instead of using strcat() which must find the end at every call
-     * /Gecko
-     */
-  static char buf2[HUGE_BUF];
-  static char buf[HUGE_BUF * 7]; /* There can be up to 5 HUGE_BUF long strings AFAIK */
-  char *buf_end;
-  int tmp;
+// This is unsafe, but if our buffer is big enough we can keep this.
+// Mainly books have highest impact here.
+// I reduced this logic to use only one buffer and use all places inside this function sprintf to write.
+// I use the return value from sprintf to adjust pos pointer to end of buffer for next write.
+// %d or %i for signed integer, %u for unsigned
+// uint8, uint16 we could also use %d or %i, because we have high enough range to not produce type over/underflows when saving
+// sint64, uint64 we need special handling for different os, see below
+char *get_ob_diff(const object_t *op, const object_t *op2)
+{
+    static char buf[HUGE_BUF * 7]; // our buffer
+    char *pos; // position to write next text in buffer
+    int val; // how many chars sprintf has written (-1 error, we ignore here)
+    int tmp;
 
-  buf[0]='\0';
-  buf_end = buf;
-  if(op->egoname && op->egoname!=op2->egoname)
-    buf_end = append_simple(append_line(append_simple(buf_end, "egoname "), op->egoname), "\n");
-  if(op->name && op->name!=op2->name)
-    buf_end = append_simple(append_line(append_simple(buf_end, "name "), op->name), "\n");
-  if(op->title && op->name!=op2->title)
-    buf_end = append_simple(append_line(append_simple(buf_end, "title "), op->title), "\n");
-  if(op->race && op->race!=op2->race)
-    buf_end = append_simple(append_line(append_simple(buf_end, "race "), op->race), "\n");
-  if(op->slaying && op->slaying!=op2->slaying)
-    buf_end = append_simple(append_line(append_simple(buf_end, "slaying "), op->slaying), "\n");
-  if(op->msg && op->msg!=op2->msg)
-  {
-    /* Books can have extremely long msg blocks which overflow buf and crash
-     * the server when dumped. So lets not do that. This could be so for other
-     * objects too, but this is just a quick fix for the one that has caused me
-     * problems -- Smacky 20081205 */
-    /* JRG 13-May-2009 Hopefully this is now fixed elsewhere, so we can
-     * keep book contents.
-     */
-//    if (op->type == BOOK)
-//      buf_end = append_simple(append_multiline(append_simple(buf_end,"msg\n"), "TEXT REMOVED\n"), "endmsg\n");
-//    else
-      buf_end = append_simple(append_multiline(append_simple(buf_end,"msg\n"), op->msg), "endmsg\n");
-  }
-  if(op->other_arch!=op2->other_arch&&op->other_arch!=NULL &&
-     op->other_arch->name) {
-    sprintf(buf2,"other_arch %s\n",op->other_arch->name);
-    strcat(buf,buf2);
-  }
-  if(op->face!=op2->face) {
-      sprintf(buf2,"face %s\n", op->face->name);
-      strcat(buf,buf2);
-  }
-  if(op->inv_face!=op2->inv_face) {
-      sprintf(buf2,"inv_face %s\n", op->inv_face->name);
-      strcat(buf,buf2);
-  }
-  if (op->animation_id != op2->animation_id) {
-    if (op->animation_id)
-      sprintf(buf2,"animation %s\n", animations[GET_ANIM_ID(op)].name);
-    else
-      sprintf (buf2, "animation NONE\n");
-    strcat (buf, buf2);
-  }
+    buf[0]='\0';
+    pos = buf;
+    if (op->egoname && op->egoname != op2->egoname)
+    {
+        val = sprintf(pos, "egoname %s\n", op->egoname);
+        if (val > 0 ) pos += val;
+    }
+    if (op->name && op->name != op2->name)
+    {
+        val = sprintf(pos, "name %s\n", op->name);
+        if (val > 0 ) pos += val;
+    }
+    if (op->title && op->name != op2->title)
+    {
+        val = sprintf(pos, "title %s\n", op->title);
+        if (val > 0 ) pos += val;
+    }
+    if (op->race && op->race != op2->race)
+    {
+        val = sprintf(pos, "race %s\n", op->race);
+        if (val > 0 ) pos += val;
+    }
+    if (op->slaying && op->slaying != op2->slaying)
+    {
+        val = sprintf(pos, "slaying %s\n", op->slaying);
+        if (val > 0 ) pos += val;
+    }
+    if (op->msg && op->msg != op2->msg)
+    {
+        val = sprintf(pos, "msg\n%s", op->msg);
+        if (val > 0 ) pos += val;
 
-  if (op->inv_animation_id != op2->inv_animation_id) {
-    if (op->inv_animation_id)
-      sprintf(buf2,"inv_animation %s\n", animations[GET_INV_ANIM_ID(op)].name);
-    else
-      sprintf (buf2, "inv_animation NONE\n");
-    strcat (buf, buf2);
+        if (pos[-1]=='\n') printf("hi");
+        val = sprintf(pos, "%sendmsg\n", (pos[-1]=='\n')?"":"\n"); // Mantis bug #000050 - Ensure there's a newline before endmsg
+        if (val > 0 ) pos += val;
+    }
+    if (op->other_arch && op->other_arch->name && op->other_arch != op2->other_arch )
+    {
+        val = sprintf(pos, "other_arch %s\n",op->other_arch->name);
+        if (val > 0 ) pos += val;
+    }
+    if(op->face!=op2->face)
+    {
+        val = sprintf(pos, "face %s\n", op->face->name);
+        if (val > 0 ) pos += val;
+    }
+    if (op->inv_face != op2->inv_face)
+    {
+        val = sprintf(pos, "inv_face %s\n", op->inv_face->name);
+        if (val > 0 ) pos += val;
+    }
+    if (op->animation_id != op2->animation_id)
+    {
+        if (op->animation_id)
+            val = sprintf(pos,"animation %s\n", animations[GET_ANIM_ID(op)].name);
+        else
+            val = sprintf (pos, "animation NONE\n");
+        if (val > 0 ) pos += val;
+    }
+    if (op->inv_animation_id != op2->inv_animation_id)
+    {
+        if (op->inv_animation_id)
+            val = sprintf(pos,"inv_animation %s\n", animations[GET_INV_ANIM_ID(op)].name);
+        else
+            val = sprintf (pos, "inv_animation NONE\n");
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Str != op2->stats.Str)
+    {
+        val = sprintf(pos, "str %d\n", op->stats.Str); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Dex != op2->stats.Dex)
+    {
+        val = sprintf(pos, "dex %d\n", op->stats.Dex); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Con != op2->stats.Con)
+    {
+        val = sprintf(pos, "con %d\n", op->stats.Con); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Wis != op2->stats.Wis)
+    {
+        val = sprintf(pos, "wis %d\n", op->stats.Wis); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Pow != op2->stats.Pow)
+    {
+        val = sprintf(pos, "pow %d\n", op->stats.Pow); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Cha != op2->stats.Cha)
+    {
+        val = sprintf(pos, "cha %d\n", op->stats.Cha); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.Int != op2->stats.Int)
+    {
+        val = sprintf(pos, "int %d\n", op->stats.Int); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.hp != op2->stats.hp)
+    {
+        val = sprintf(pos, "hp %d\n", op->stats.hp); // sint32
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.maxhp != op2->stats.maxhp)
+    {
+        val = sprintf(pos, "maxhp %d\n", op->stats.maxhp); // sint32
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.sp != op2->stats.sp)
+    {
+        val = sprintf(pos, "sp %d\n", op->stats.sp); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.maxsp != op2->stats.maxsp)
+    {
+        val = sprintf(pos, "maxsp %d\n", op->stats.maxsp); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.grace != op2->stats.grace)
+    {
+        val = sprintf(pos, "grace %d\n", op->stats.grace); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.maxgrace != op2->stats.maxgrace)
+    {
+        val = sprintf(pos, "maxgrace %d\n", op->stats.maxgrace); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.exp != op2->stats.exp)
+    {
+        val=sprintf(pos, "exp %d\n", op->stats.exp);  // sint32
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.food != op2->stats.food)
+    {
+        val = sprintf(pos, "food %d\n", op->stats.food); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.dam != op2->stats.dam)
+    {
+        val = sprintf(pos, "dam %d\n", op->stats.dam); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.wc != op2->stats.wc)
+    {
+        val = sprintf(pos, "wc %d\n", op->stats.wc); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.ac != op2->stats.ac)
+    {
+        val = sprintf(pos, "ac %d\n", op->stats.ac); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.thac0 != op2->stats.thac0)
+    {
+        val = sprintf(pos, "thac0 %d\n", op->stats.thac0); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->stats.thacm != op2->stats.thacm)
+    {
+        val = sprintf(pos, "thacm %d\n", op->stats.thacm); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->x != op2->x)
+    {
+        val = sprintf(pos, "x %d\n", op->x); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->y != op2->y)
+    {
+        val = sprintf(pos, "y %d\n", op->y); // sint16
+        if (val > 0 ) pos += val;
+    }
 
-  }
-
-  if(op->stats.Str!=op2->stats.Str)
-    save_long(buf, "str", op->stats.Str);
-  if(op->stats.Dex!=op2->stats.Dex)
-    save_long(buf, "dex", op->stats.Dex);
-  if(op->stats.Con!=op2->stats.Con)
-    save_long(buf, "con", op->stats.Con);
-  if(op->stats.Wis!=op2->stats.Wis)
-    save_long(buf, "wis", op->stats.Wis);
-  if(op->stats.Pow!=op2->stats.Pow)
-    save_long(buf, "pow", op->stats.Pow);
-  if(op->stats.Cha!=op2->stats.Cha)
-    save_long(buf, "cha", op->stats.Cha);
-  if(op->stats.Int!=op2->stats.Int)
-    save_long(buf, "int", op->stats.Int);
-  if(op->stats.hp!=op2->stats.hp)
-    save_long(buf, "hp", op->stats.hp);
-  if(op->stats.maxhp!=op2->stats.maxhp)
-    save_long(buf, "maxhp", op->stats.maxhp);
-  if(op->stats.sp!=op2->stats.sp)
-    save_long(buf, "sp", op->stats.sp);
-  if(op->stats.maxsp!=op2->stats.maxsp)
-    save_long(buf, "maxsp", op->stats.maxsp);
-  if(op->stats.grace!=op2->stats.grace)
-    save_long(buf, "grace", op->stats.grace);
-  if(op->stats.maxgrace!=op2->stats.maxgrace)
-    save_long(buf, "maxgrace", op->stats.maxgrace);
-  if(op->stats.exp!=op2->stats.exp)
-    save_long(buf, "exp", op->stats.exp);
-  if(op->stats.food!=op2->stats.food)
-    save_long(buf, "food", op->stats.food);
-  if(op->stats.dam!=op2->stats.dam)
-    save_long(buf, "dam", op->stats.dam);
-  if(op->stats.wc!=op2->stats.wc)
-    save_long(buf, "wc", op->stats.wc);
-  if(op->stats.ac!=op2->stats.ac)
-    save_long(buf, "ac", op->stats.ac);
-  if(op->stats.thac0!=op2->stats.thac0)
-    save_long(buf, "thac0", op->stats.thac0);
-  if(op->stats.thacm!=op2->stats.thacm)
-    save_long(buf, "thacm", op->stats.thacm);
-  if(op->x!=op2->x)
-    save_long(buf, "x", op->x);
-  if(op->y!=op2->y)
-    save_long(buf, "y", op->y);
 #ifdef USE_TILESTRETCHER
-  if(op->z!=op2->z)
-    save_long(buf, "z", op->z);
+    if (op->z != op2->z)
+    {
+        val = sprintf(pos, "z %d\n", op->z); // sint16
+        if (val > 0 ) pos += val;
+    }
 #endif
 
-  if(op->speed!=op2->speed) {
-    sprintf(buf2,"speed %f\n",op->speed);
-    strcat(buf,buf2);
-  }
-  if(op->speed_left!=op2->speed_left || op->speed_left) {
-    sprintf(buf2,"speed_left %f\n",op->speed_left);
-    strcat(buf,buf2);
-  }
+    if (op->speed != op2->speed)
+    {
+        val = sprintf(pos, "speed %f\n", op->speed);
+        if (val > 0 ) pos += val;
+    }
+    if (op->speed_left != op2->speed_left || op->speed_left) // is this correct here using or?
+    {
+        val = sprintf(pos, "speed_left %f\n", op->speed_left);
+        if (val > 0 ) pos += val;
+    }
+    if (op->material_real != op2->material_real) // sint16
+    {
+        val = sprintf(pos, "material_real %d\n", op->material_real);
+        if (val > 0 ) pos += val;
+    }
+    if (op->subtype != op2->subtype)
+    {
+        val = sprintf(pos, "subtype %d\n", op->subtype); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->terrain_flag != op2->terrain_flag)
+    {
+        val = sprintf(pos, "terrain_flag %d\n", op->terrain_flag); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->terrain_type != op2->terrain_type)
+    {
+        val = sprintf(pos, "terrain_type %d\n", op->terrain_type); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->block_movement != op2->block_movement)
+    {
+        val = sprintf(pos, "block_movement %d\n", op->block_movement); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->item_quality != op2->item_quality)
+    {
+        val = sprintf(pos, "item_quality %d\n", op->item_quality); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->item_condition != op2->item_condition)
+    {
+        val = sprintf(pos, "item_condition %d\n", op->item_condition); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->item_race != op2->item_race)
+    {
+        val = sprintf(pos, "item_race %d\n", op->item_race); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->item_skill != op2->item_skill)
+    {
+        val = sprintf(pos, "item_skill %d\n", op->item_skill); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->item_level != op2->item_level)
+    {
+        val = sprintf(pos, "item_level %d\n", op->item_level); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->weapon_speed != op2->weapon_speed)
+    {
+        val = sprintf(pos, "weapon_speed %f\n", op->weapon_speed);
+        if (val > 0 ) pos += val;
+    }
+    if (op->enemy_count != op2->enemy_count)
+    {
+        val = sprintf(pos, "object_int1 %d\n", op->enemy_count); // tag_t
+        if (val > 0 ) pos += val;
+    }
+    if (op->attacked_by_count != op2->attacked_by_count)
+    {
+        val = sprintf(pos, "object_int2 %d\n", op->attacked_by_count); // tag_t
+        if (val > 0 ) pos += val;
+    }
 
-  if(op->material_real!=op2->material_real) {
-    sprintf(buf2,"material_real %d\n",op->material_real);
-    strcat(buf,buf2);
-  }
-  if(op->subtype!=op2->subtype) {
-    sprintf(buf2,"subtype %d\n",op->subtype);
-    strcat(buf,buf2);
-  }
-  if(op->terrain_flag!=op2->terrain_flag) {
-    sprintf(buf2,"terrain_flag %d\n",op->terrain_flag);
-    strcat(buf,buf2);
-  }
-  if(op->terrain_type!=op2->terrain_type) {
-    sprintf(buf2,"terrain_type %d\n",op->terrain_type);
-    strcat(buf,buf2);
-  }
-  if(op->block_movement!=op2->block_movement) {
-    sprintf(buf2,"block_movement %d\n",op->block_movement);
-    strcat(buf,buf2);
-  }
-  if(op->item_quality!=op2->item_quality) {
-    sprintf(buf2,"item_quality %d\n",op->item_quality);
-    strcat(buf,buf2);
-  }
-  if(op->item_condition!=op2->item_condition) {
-    sprintf(buf2,"item_condition %d\n",op->item_condition);
-    strcat(buf,buf2);
-  }
-  if(op->item_race!=op2->item_race) {
-    sprintf(buf2,"item_race %d\n",op->item_race);
-    strcat(buf,buf2);
-  }
-  if(op->item_skill!=op2->item_skill) {
-    sprintf(buf2,"item_skill %d\n",op->item_skill);
-    strcat(buf,buf2);
-  }
-  if(op->item_level!=op2->item_level) {
-    sprintf(buf2,"item_level %d\n",op->item_level);
-    strcat(buf,buf2);
-  }
-  if(op->weapon_speed!=op2->weapon_speed) {
-    sprintf(buf2,"weapon_speed %f\n",op->weapon_speed);
-    strcat(buf,buf2);
-  }
-  if(op->enemy_count!=op2->enemy_count) {
-    sprintf(buf2,"object_int1 %d\n",op->enemy_count);
-    strcat(buf,buf2);
-  }
-  if(op->attacked_by_count !=op2->attacked_by_count) {
-    sprintf(buf2,"object_int2 %d\n",op->attacked_by_count);
-    strcat(buf,buf2);
-  }
-
-  if(op->value!=op2->value)
-  {
+    if (op->value != op2->value)
+    {
 #ifdef WIN32
-        sprintf(buf2,"value %I64d\n", op->value);
-#else /* LINUX and others */
-#if SIZEOF_LONG == 8
-        sprintf(buf2,"value %ld\n", op->value);
-#else
-        sprintf(buf2,"value %lld\n", op->value);
+        val = sprintf(pos,"value %I64d\n", op->value); // sint64
+#else // LINUX and others
+    #if SIZEOF_LONG == 8
+        val = sprintf(pos, "value %ld\n", op->value); // sint64
+    #else
+        val = sprintf(pos, "value %lld\n", op->value); // sint64
+    #endif
 #endif
+        if (val > 0 ) pos += val;
+    }
+
+    if (op->owner_count != op2->owner_count)
+    {
+        val = sprintf(pos, "object_int3 %d\n", op->owner_count); // tag_t
+        if (val > 0 ) pos += val;
+    }
+
+    if (op->max_buffs != op2->max_buffs)
+    {
+        val = sprintf(pos, "max_buffs %d\n", op->max_buffs); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->buffed != op2->buffed)
+    {
+        val = sprintf(pos, "buffed %d\n", op->buffed); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->nrof != op2->nrof)
+    {
+        val = sprintf(pos, "nrof %u\n", op->nrof); // uint32 // !we need %u here
+        if (val > 0 ) pos += val;
+    }
+    if (op->level != op2->level)
+    {
+        val = sprintf(pos, "level %d\n", op->level); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->direction != op2->direction)
+    {
+        val = sprintf(pos, "direction %d\n", op->direction); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->type != op2->type)
+    {
+        val = sprintf(pos, "type %d\n", op->type); // uint8
+        if (val > 0 ) pos += val;
+    }
+
+    for (tmp=0; tmp < NROFATTACKS; tmp++)
+    {
+        if (op->resist[tmp] != op2->resist[tmp])
+        {
+            val = sprintf(pos, "resist_%s %d\n", attack_name[tmp].name, op->resist[tmp]);  // sint8
+            if (val > 0 ) pos += val;
+        }
+    }
+    for (tmp=0; tmp < NROFATTACKS; tmp++)
+    {
+        if (op->attack[tmp] != op2->attack[tmp])
+        {
+            val = sprintf(pos, "attack_%s %d\n", attack_name[tmp].name, op->attack[tmp]); // sint8
+            if (val > 0 ) pos += val;
+        }
+    }
+
+    if (op->egomode != op2->egomode)
+    {
+        val = sprintf(pos, "egomode %d\n", op->egomode); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->layer != op2->layer)
+    {
+        val = sprintf(pos, "layer %d\n", op->layer); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if(op->path_attuned != op2->path_attuned)
+    {
+        val = sprintf(pos, "path_attuned %d\n", op->path_attuned); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->path_repelled != op2->path_repelled)
+    {
+        val = sprintf(pos, "path_repelled %d\n", op->path_repelled); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->path_denied != op2->path_denied)
+    {
+        val = sprintf(pos, "path_denied %d\n", op->path_denied); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->material != op2->material)
+    {
+        val = sprintf(pos, "material %d\n", op->material); // uint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->weight != op2->weight)
+    {
+        val = sprintf(pos, "weight %d\n", op->weight); // sint32
+        if (val > 0 ) pos += val;
+    }
+    if(op->state != op2->state)
+    {
+        val = sprintf(pos, "state %d\n", op->state); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if(op->magic != op2->magic)
+    {
+        val = sprintf(pos, "magic %d\n", op->magic); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if(op->last_heal != op2->last_heal)
+    {
+        val = sprintf(pos, "last_heal %d\n", op->last_heal); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->last_sp != op2->last_sp)
+    {
+        val = sprintf(pos, "last_sp %d\n", op->last_sp); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if(op->last_grace != op2->last_grace)
+    {
+        val = sprintf(pos, "last_grace %d\n", op->last_grace); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->last_eat != op2->last_eat)
+    {
+        val = sprintf(pos, "last_eat %d\n", op->last_eat); // sint16
+        if (val > 0 ) pos += val;
+    }
+    if (op->deflect_castable != op2->deflect_castable)
+    {
+        val = sprintf(pos, "deflect_castable %d\n", op->deflect_castable); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->deflect_missile != op2->deflect_missile)
+    {
+        val = sprintf(pos, "deflect_missile %d\n", op->deflect_missile); // sint8
+        if (val > 0 ) pos += val;
+    }
+
+    if (QUERY_FLAG(op, FLAG_IS_LINKED) && op->map)
+    {
+        // Generate comma separated list of links
+        objectlink_t *obp;
+        objectlink_t *ol;
+        int foundone = 0;
+
+        val = sprintf(pos, "connected ");
+        if (val > 0 ) pos += val;
+        for (obp = op->map->buttons; obp; obp = obp->next)
+        {
+            for (ol = obp->objlink.link; ol; ol = ol->next)
+            {
+                if (ol->objlink.ob == op && ol->id == op->count)
+                {
+#ifdef WIN32
+                    val = sprintf(pos, "%s%I64d", foundone?",":"", obp->value); // sint64
+#else // LINUX and others
+    #if SIZEOF_LONG == 8
+                    val = sprintf(pos, "%s%ld", foundone?",":"", obp->value); // sint64
+    #else
+                    val = sprintf(pos, "%s%lld", foundone?",":"", obp->value); // sint64
+    #endif
 #endif
-        strcat(buf,buf2);
+                    if (val > 0 ) pos += val;
+                    foundone = 1;
+                }
+            }
+        }
+        val = sprintf(pos, "\n");
+        if (val > 0 ) pos += val;
+    }
+    if (op->glow_radius != op2->glow_radius)
+    {
+        val = sprintf(pos, "glow_radius %d\n", op->glow_radius); // sint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->randomitems != op2->randomitems)
+    {
+        val = sprintf(pos, "randomitems ");
+        if (val > 0 ) pos += val;
+        append_treasure_string(op->randomitems, pos);
+        // we don't get a return from append_treasure_string, so we must re adjust pos by count length of buf
+        pos = buf + strlen(buf);
+        val = sprintf(pos, "\n");
+        if (val > 0 ) pos += val;
     }
 
-  if(op->owner_count !=op2->owner_count) {
-    sprintf(buf2,"object_int3 %d\n",op->owner_count);
-    strcat(buf,buf2);
-  }
-
-  if(op->max_buffs!=op2->max_buffs)
-    save_long(buf, "max_buffs", op->max_buffs);
-  if(op->buffed!=op2->buffed)
-    save_long(buf, "buffed", op->buffed);
-  if(op->nrof!=op2->nrof)
-    save_long(buf, "nrof", op->nrof);
-  if(op->level!=op2->level)
-    save_long(buf, "level", op->level);
-  if(op->direction!=op2->direction)
-    save_long(buf, "direction", op->direction);
-  if(op->type!=op2->type)
-    save_long(buf, "type", op->type);
-
-  for (tmp=0; tmp < NROFATTACKS; tmp++) {
-   if (op->resist[tmp] != op2->resist[tmp]) {
-    sprintf(buf2,"resist_%s %d\n",attack_name[tmp].name, op->resist[tmp]);
-    strcat(buf,buf2);
+    if (op->abilities != op2->abilities)
+    {
+        val = sprintf(pos, "randomitems ");
+        if (val > 0 ) pos += val;
+        append_treasure_string(op->abilities, pos);
+        // we don't get a return from append_treasure_string, so we must re adjust pos by count length of buf
+        pos = buf + strlen(buf);
+        val = sprintf(pos, "\n");
+        if (val > 0 ) pos += val;
     }
-  }
-  /* resist_save[] holds the attack form also for attack_xx */
-  for (tmp=0; tmp < NROFATTACKS; tmp++) {
-   if (op->attack[tmp] != op2->attack[tmp]) {
-    sprintf(buf2,"attack_%s %d\n",attack_name[tmp].name, op->attack[tmp]);
-    strcat(buf,buf2);
-    }
-  }
 
-  if(op->egomode!=op2->egomode)
-    save_long(buf, "egomode", op->egomode);
-  if(op->layer!=op2->layer)
-    save_long(buf, "layer", op->layer);
-  if(op->path_attuned!=op2->path_attuned)
-    save_long(buf, "path_attuned", op->path_attuned);
-  if(op->path_repelled!=op2->path_repelled)
-    save_long(buf, "path_repelled", op->path_repelled);
-  if(op->path_denied!=op2->path_denied)
-    save_long(buf, "path_denied", op->path_denied);
-  if(op->material!=op2->material)
-    save_long(buf, "material", op->material);
-  if(op->weight!=op2->weight)
-    save_long(buf, "weight", op->weight);
-  if(op->state!=op2->state)
-    save_long(buf, "state", op->state);
-  if(op->magic!=op2->magic)
-    save_long(buf, "magic", op->magic);
-  if(op->last_heal!=op2->last_heal)
-    save_long(buf, "last_heal", op->last_heal);
-  if(op->last_sp!=op2->last_sp)
-    save_long(buf, "last_sp", op->last_sp);
-  if(op->last_grace!=op2->last_grace)
-    save_long(buf, "last_grace", op->last_grace);
-  if(op->last_eat!=op2->last_eat)
-    save_long(buf, "last_eat", op->last_eat);
-  if(op->deflect_castable!=op2->deflect_castable)
-    save_long(buf, "deflect_castable", op->deflect_castable);
-  if(op->deflect_missile!=op2->deflect_missile)
-    save_long(buf, "deflect_missile", op->deflect_missile);
+    if (op->masks != op2->masks)
+    {
+        val = sprintf(pos, "masks ");
+        if (val > 0 ) pos += val;
 
-  if(QUERY_FLAG(op,FLAG_IS_LINKED) && op->map)
-  {
-      /* Generate comma separated list of links */
-      objectlink_t   *obp;
-      objectlink_t *ol;
-      int foundone = 0;
-
-      strcpy(buf2, "connected ");
-      for (obp = op->map->buttons; obp; obp = obp->next)
-          for (ol = obp->objlink.link; ol; ol = ol->next)
-              if (ol->objlink.ob == op && ol->id == op->count)
-              {
-                  sprintf(buf2 + strlen(buf2), "%s%d", foundone?",":"", obp->value);
-                  foundone = 1;
-              }
-
-      strcat(buf,buf2);
-      strcat(buf,"\n");
-  }
-  if(op->glow_radius!=op2->glow_radius)
-    save_long(buf, "glow_radius", op->glow_radius);
-
-  if (op->randomitems!=op2->randomitems)
-  {
-        strcpy(buf2, "randomitems ");
-
-        append_treasure_string(op->randomitems, buf2);
-        strcat(buf,buf2);
-        strcat(buf,"\n");
-  }
-
-  if (op->abilities!=op2->abilities)
-  {
-        strcpy(buf2, "abilities ");
-
-        append_treasure_string(op->abilities, buf2);
-        strcat(buf,buf2);
-        strcat(buf,"\n");
-  }
-
-  if (op->masks!=op2->masks)
-   {
-        strcpy(buf2, "masks ");
-
-        /* special case: masks was set to null by "none" */
-        if(!op->masks)
-            strcat(buf2, "none\n");
-        else /* we have different lists - generate the "list1;list2;list3" string */
+        if (!op->masks) // special case: masks was set to null by "none"
+        {
+            val = sprintf(pos, "none\n");
+            if (val > 0 ) pos += val;
+        }
+        else // we have different lists - generate the "list1;list2;list3" string
         {
             objectlink_t *ol = op->masks;
 
-            strcat(buf2,ol->objlink.art->name);
+            val = sprintf(pos, "%s", ol->objlink.art->name);
+            if (val > 0 ) pos += val;
+
             ol = ol->next;
-
-            for(;ol;ol=ol->next)
+            for (; ol; ol = ol->next)
             {
-                strcat(buf2,";");
-                strcat(buf2,ol->objlink.art->name);
+                val = sprintf(pos, ";%s", ol->objlink.art->name);
+                if (val > 0 ) pos += val;
             }
-
-            strcat(buf,buf2);
-            strcat(buf,"\n");
+            val = sprintf(pos, "\n");
+            if (val > 0 ) pos += val;
         }
-  }
-
-  if(op->run_away!=op2->run_away)
-    save_long(buf, "run_away", op->run_away);
-  if(op->weight_limit!=op2->weight_limit)
-    save_long(buf, "container", op->weight_limit);
-  if(op->anim_speed!=op2->anim_speed)
-    save_long(buf, "anim_speed", op->anim_speed);
-
-  for (tmp=0; tmp <= NUM_FLAGS; tmp++) {
-    if (flag_names[tmp] && (QUERY_FLAG(op, tmp) != QUERY_FLAG(op2, tmp)))
-     {
-        if(QUERY_FLAG(op, tmp))
-            sprintf(buf2, "%s 1\n", flag_names[tmp]);
-        else
-            sprintf(buf2, "%s 0\n", flag_names[tmp]);
-
-        strcat(buf, buf2);
-
     }
-  }
 
-  if(buf[0]=='\0')
-    return NULL;
+    if (op->run_away != op2->run_away)
+    {
+        val = sprintf(pos, "run_away %d\n", op->run_away); // uint8
+        if (val > 0 ) pos += val;
+    }
+    if (op->weight_limit != op2->weight_limit)
+    {
+        val = sprintf(pos, "container %d\n", op->weight_limit); // sint32
+        if (val > 0 ) pos += val;
+    }
+    if (op->anim_speed != op2->anim_speed)
+    {
+        val = sprintf(pos, "anim_speed %d\n", op->anim_speed); // uint8
+        if (val > 0 ) pos += val;
+    }
+
+    for (tmp=0; tmp <= NUM_FLAGS; tmp++)
+    {
+        if (flag_names[tmp] && (QUERY_FLAG(op, tmp) != QUERY_FLAG(op2, tmp)))
+        {
+            if (QUERY_FLAG(op, tmp))
+            {
+                val = sprintf(pos, "%s 1\n", flag_names[tmp]);
+            }
+            else
+            {
+                val = sprintf(pos, "%s 0\n", flag_names[tmp]);
+            }
+            if (val > 0 ) pos += val;
+        }
+    }
+
+  if (buf[0]=='\0') return NULL;
   return buf;
 }
 
