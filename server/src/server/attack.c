@@ -759,7 +759,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
         if (this == hitter ||                                 // don't hurt self
             get_friendship(owner, this) >= FRIENDSHIP_HELP || // friends don't hurt friends
             (this->type != PLAYER &&
-             this->type != MONSTER))                          // can only hit live objects (for now)
+             this->type != MONSTER))                                   // can only hit live objects (for now)
         {
             continue;
         }
@@ -799,7 +799,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
 
     if (deflection)
     {
-        hitter->stats.dam = (int)((float)hitter->stats.dam * ((float)this->deflect_castable / 100.0f));
+        hitter->stats.dam = (int)((float)hitter->stats.dam * ((float)deflection / 100.0f));
 
         if (RANDOM() % 2)
         {
