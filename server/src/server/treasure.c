@@ -1755,46 +1755,53 @@ int set_ring_bonus(object_t *op, int bonus, int level)
               break;
           }
         case 3:
-          if (op->type == AMULET)
-          {
-              SET_FLAG(op, FLAG_REFL_CASTABLE);
-          if(bonus < 0) {
-            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
-        }
-          }
-          else
-          {
-        if(bonus > 0) {
-        roll = RANDOM_ROLL(1,10);
-        op->stats.sp = roll; /* regenerate spell points */
-          }
-         else {
-        roll = RANDOM_ROLL(1,3);
-        op->stats.sp = (roll * -1);
-        }
-          }
-          break;
+            if (op->type == AMULET)
+            {
+                op->deflect_castable = RANDOM_ROLL(10, level / 3);
 
+                if(bonus < 0)
+                {
+                    op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
+                }
+            }
+            else
+            {
+                if(bonus > 0)
+                {
+                    roll = RANDOM_ROLL(1,10);
+                    op->stats.sp = roll; /* regenerate spell points */
+                }
+                else
+                {
+                    roll = RANDOM_ROLL(1,3);
+                    op->stats.sp = (roll * -1);
+                }
+            }
+            break;
         case 4:
-          if (op->type == AMULET)
-          {
-              SET_FLAG(op, FLAG_REFL_MISSILE);
-          if(bonus < 0) {
-            op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
-        }
-          }
-          else
-          {
-        if(bonus > 0) {
-        roll = RANDOM_ROLL(1,10);
-        op->stats.hp = roll; /* regenerate hit points */
-          }
-         else {
-        roll = RANDOM_ROLL(1,3);
-        op->stats.hp = (roll * -1);
-        }
-          }
-          break;
+            if (op->type == AMULET)
+            {
+                op->deflect_missile = RANDOM_ROLL(10, level / 3);
+
+                if (bonus < 0)
+                {
+                    op->item_quality -= RANDOM_ROLL(1, 30), op->item_condition = 100;
+                }
+            }
+            else
+            {
+                if (bonus > 0)
+                {
+                    roll = RANDOM_ROLL(1, 10);
+                    op->stats.hp = roll; /* regenerate hit points */
+                }
+                else
+                {
+                    roll = RANDOM_ROLL(1, 3);
+                    op->stats.hp = (roll * -1);
+                }
+            }
+            break;
         case 5:
         op->stats.Str += roll_ring_bonus_stat(op->stats.Str, level, bonus);
         break;

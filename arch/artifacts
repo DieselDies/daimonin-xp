@@ -16544,3 +16544,633 @@ type 100
 value 6600
 end
 #
+Allowed all
+def_arch cloak
+chance 70
+difficulty 4
+artifact 861_cloak_0_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of inferior castable deflection
+deflect_spell 4
+is_magical 1
+item_level 9
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 60
+difficulty 11
+artifact 862_cloak_1_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of lesser castable deflection
+deflect_spell 8
+is_magical 1
+item_level 17
+type 87
+value 2350
+end
+#
+Allowed all
+def_arch cloak
+chance 50
+difficulty 18
+artifact 863_cloak_2_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of small castable deflection
+deflect_spell 12
+is_magical 1
+item_level 25
+type 87
+value 3200
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 25
+artifact 864_cloak_3_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of medium castable deflection
+deflect_spell 16
+is_magical 1
+item_level 33
+type 87
+value 4050
+end
+#
+Allowed all
+def_arch cloak
+chance 30
+difficulty 32
+artifact 865_cloak_4_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of large castable deflection
+deflect_spell 20
+is_magical 1
+item_level 41
+type 87
+value 4900
+end
+#
+Allowed all
+def_arch cloak
+chance 20
+difficulty 39
+artifact 866_cloak_5_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of greater castable deflection
+deflect_spell 24
+is_magical 1
+item_level 49
+type 87
+value 5750
+end
+#
+Allowed all
+def_arch cloak
+chance 10
+difficulty 46
+artifact 867_cloak_6_castable_deflection-item
+editor 2:items/armour/cloak
+Object
+title of superior castable deflection
+deflect_spell 28
+is_magical 1
+item_level 57
+type 87
+value 6600
+end
+#
+Allowed all
+def_arch cloak
+chance 70
+difficulty 4
+artifact 868_cloak_0_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of inferior missile deflection
+deflect_missile 4
+is_magical 1
+item_level 9
+type 87
+value 1500
+end
+#
+Allowed all
+def_arch cloak
+chance 60
+difficulty 11
+artifact 869_cloak_1_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of lesser missile deflection
+deflect_missile 8
+is_magical 1
+item_level 17
+type 87
+value 2350
+end
+#
+Allowed all
+def_arch cloak
+chance 50
+difficulty 18
+artifact 870_cloak_2_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of small missile deflection
+deflect_missile 12
+is_magical 1
+item_level 25
+type 87
+value 3200
+end
+#
+Allowed all
+def_arch cloak
+chance 40
+difficulty 25
+artifact 871_cloak_3_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of medium missile deflection
+deflect_missile 16
+is_magical 1
+item_level 33
+type 87
+value 4050
+end
+#
+Allowed all
+def_arch cloak
+chance 30
+difficulty 32
+artifact 872_cloak_4_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of large missile deflection
+deflect_missile 20
+is_magical 1
+item_level 41
+type 87
+value 4900
+end
+#
+Allowed all
+def_arch cloak
+chance 20
+difficulty 39
+artifact 873_cloak_5_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of greater missile deflection
+deflect_missile 24
+is_magical 1
+item_level 49
+type 87
+value 5750
+end
+#
+Allowed all
+def_arch cloak
+chance 10
+difficulty 46
+artifact 874_cloak_6_missile_deflection-item
+editor 2:items/armour/cloak
+Object
+title of superior missile deflection
+deflect_missile 28
+is_magical 1
+item_level 57
+type 87
+value 6600
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 4
+artifact 875_bracers_0_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of inferior castable deflection
+deflect_spell 4
+is_magical 1
+item_level 9
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 60
+difficulty 11
+artifact 876_bracers_1_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of lesser castable deflection
+deflect_spell 8
+is_magical 1
+item_level 17
+type 104
+value 2350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 50
+difficulty 18
+artifact 877_bracers_2_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of small castable deflection
+deflect_spell 12
+is_magical 1
+item_level 25
+type 104
+value 3200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 25
+artifact 878_bracers_3_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of medium castable deflection
+deflect_spell 16
+is_magical 1
+item_level 33
+type 104
+value 4050
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 30
+difficulty 32
+artifact 879_bracers_4_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of large castable deflection
+deflect_spell 20
+is_magical 1
+item_level 41
+type 104
+value 4900
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 20
+difficulty 39
+artifact 880_bracers_5_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of greater castable deflection
+deflect_spell 24
+is_magical 1
+item_level 49
+type 104
+value 5750
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 10
+difficulty 46
+artifact 881_bracers_6_castable_deflection-item
+editor 2:items/armour/bracers
+Object
+title of superior castable deflection
+deflect_spell 28
+is_magical 1
+item_level 57
+type 104
+value 6600
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 70
+difficulty 4
+artifact 882_bracers_0_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of inferior missile deflection
+deflect_missile 4
+is_magical 1
+item_level 9
+type 104
+value 1500
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 60
+difficulty 11
+artifact 883_bracers_1_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of lesser missile deflection
+deflect_missile 8
+is_magical 1
+item_level 17
+type 104
+value 2350
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 50
+difficulty 18
+artifact 884_bracers_2_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of small missile deflection
+deflect_missile 12
+is_magical 1
+item_level 25
+type 104
+value 3200
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 40
+difficulty 25
+artifact 885_bracers_3_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of medium missile deflection
+deflect_missile 16
+is_magical 1
+item_level 33
+type 104
+value 4050
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 30
+difficulty 32
+artifact 886_bracers_4_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of large missile deflection
+deflect_missile 20
+is_magical 1
+item_level 41
+type 104
+value 4900
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 20
+difficulty 39
+artifact 887_bracers_5_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of greater missile deflection
+deflect_missile 24
+is_magical 1
+item_level 49
+type 104
+value 5750
+end
+#
+Allowed all
+def_arch bracers_ac
+chance 10
+difficulty 46
+artifact 888_bracers_6_missile_deflection-item
+editor 2:items/armour/bracers
+Object
+title of superior missile deflection
+deflect_missile 28
+is_magical 1
+item_level 57
+type 104
+value 6600
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 4
+artifact 889_shield_0_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of inferior castable deflection
+deflect_spell 4
+is_magical 1
+item_level 9
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 60
+difficulty 11
+artifact 890_shield_1_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of lesser castable deflection
+deflect_spell 8
+is_magical 1
+item_level 17
+type 33
+value 2350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 50
+difficulty 18
+artifact 891_shield_2_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of small castable deflection
+deflect_spell 12
+is_magical 1
+item_level 25
+type 33
+value 3200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 25
+artifact 892_shield_3_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of medium castable deflection
+deflect_spell 16
+is_magical 1
+item_level 33
+type 33
+value 4050
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 30
+difficulty 32
+artifact 893_shield_4_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of large castable deflection
+deflect_spell 20
+is_magical 1
+item_level 41
+type 33
+value 4900
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 20
+difficulty 39
+artifact 894_shield_5_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of greater castable deflection
+deflect_spell 24
+is_magical 1
+item_level 49
+type 33
+value 5750
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 10
+difficulty 46
+artifact 895_shield_6_castable_deflection-item
+editor 2:items/armour/shield
+Object
+title of superior castable deflection
+deflect_spell 28
+is_magical 1
+item_level 57
+type 33
+value 6600
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 70
+difficulty 4
+artifact 896_shield_0_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of inferior missile deflection
+deflect_missile 4
+is_magical 1
+item_level 9
+type 33
+value 1500
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 60
+difficulty 11
+artifact 897_shield_1_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of lesser missile deflection
+deflect_missile 8
+is_magical 1
+item_level 17
+type 33
+value 2350
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 50
+difficulty 18
+artifact 898_shield_2_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of small missile deflection
+deflect_missile 12
+is_magical 1
+item_level 25
+type 33
+value 3200
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 40
+difficulty 25
+artifact 899_shield_3_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of medium missile deflection
+deflect_missile 16
+is_magical 1
+item_level 33
+type 33
+value 4050
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 30
+difficulty 32
+artifact 900_shield_4_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of large missile deflection
+deflect_missile 20
+is_magical 1
+item_level 41
+type 33
+value 4900
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 20
+difficulty 39
+artifact 901_shield_5_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of greater missile deflection
+deflect_missile 24
+is_magical 1
+item_level 49
+type 33
+value 5750
+end
+#
+Allowed all
+def_arch blade_stopper
+chance 10
+difficulty 46
+artifact 902_shield_6_missile_deflection-item
+editor 2:items/armour/shield
+Object
+title of superior missile deflection
+deflect_missile 28
+is_magical 1
+item_level 57
+type 33
+value 6600
+end
+#
