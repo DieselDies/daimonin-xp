@@ -256,6 +256,18 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
         strcat(buf,buf2);
     }
 
+    if (mon->deflect_castable)
+    {
+        sprintf(buf2, "%s deflects some castable damage.\n", att);
+        strcat(buf, buf2);
+    }
+
+    if (mon->deflect_missile)
+    {
+        sprintf(buf2, "%s deflects some missile damage.\n", att);
+        strcat(buf, buf2);
+    }
+
     if(flag && (mon->stats.hp + 1)) /* we use this also for general arch description */
     {
         switch ((mon->stats.hp + 1) * 4 / (mon->stats.maxhp + 1))

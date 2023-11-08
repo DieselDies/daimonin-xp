@@ -1381,6 +1381,16 @@ char * describe_item(const object_t *const op)
         DESCRIBE_PATH(retbuf, op->path_repelled, "Repelled");
         DESCRIBE_PATH(retbuf, op->path_denied, "Denied");
 
+        if (op->deflect_castable)
+        {
+            sprintf(strchr(retbuf, '\0'), "(%d%% castable deflection)", op->deflect_castable);
+        }
+
+        if (op->deflect_missile)
+        {
+            sprintf(strchr(retbuf, '\0'), "(%d%% missile deflection)", op->deflect_missile);
+        }
+
         if ((op->type != HORN &&
              op->type != ROD &&
              op->type != WAND) &&

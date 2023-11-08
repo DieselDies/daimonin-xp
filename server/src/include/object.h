@@ -213,6 +213,9 @@ struct object_t
     sint16          z;              /* Z-Position in the map (in pixels) for this object_t */
 #endif
 
+    sint8           deflect_castable; // % of castable damage deflected
+    sint8           deflect_missile;  // % of missile damage deflected
+
     uint16          path_attuned;   /* Paths the object is attuned to */
     uint16          path_repelled;  /* Paths the object is repelled from */
     uint16          path_denied;    /* Paths the object is denied access to */

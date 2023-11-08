@@ -2412,7 +2412,6 @@ void turn_off_light(object_t *op)
 // this is called for players and monsters applying map objects, monster also handle applying things in their inventory same like this is on map
 void apply_light_on_map(object_t *who, object_t *op)
 {
-    object_t *tmp;
     /* Lights with no_fix_player 1 cannot be lit/extinguished by applying them
      * -- to prevent players buggering about with map design and puzzles. */
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) // FLAG_NO_APPLY would be better but there is no arch attribute

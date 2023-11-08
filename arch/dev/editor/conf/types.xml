@@ -1177,6 +1177,15 @@
     Enabling this flag doesn't make any sense if the item
     is NOT in a monster's inventory.
   </attribute>
+  <attribute arch="deflect_castable" editor="castable deflection" type="int" min="0" max="100">
+    Grants the wearer castable deflection, reducing damage taken by bolt or
+    projectile spells and causing the projectile or bolt to be deflected
+    in a random direction.
+  </attribute>
+  <attribute arch="deflect_missile" editor="missile deflection" type="int" min="0" max="100">
+    Grants the wearer castable deflection, reducing damage taken by missiles
+    and causing the projectile or bolt to be deflected in a random direction.
+  </attribute>
 <section name="stats">
   <attribute arch="str" editor="strength" type="int">
     The player's strength will rise/fall by the given value
@@ -3253,6 +3262,15 @@
     larger than the players line of sight. Due to that, in most cases
     the player won't ever notice hwether a monster was asleep or not.
   </attribute>
+  <attribute arch="deflect_castable" editor="castable deflection" type="int" min="0" max="100">
+    The monster deflects this percentage of castable damage, reducing the damage
+    taken by that percent. The projectile or bolt will then shoot in a random
+    direction.
+  </attribute>
+  <attribute arch="deflect_missile" editor="missile deflection" type="int" min="0" max="100">
+    The monster deflects this percentage of missile damage, reducing the damage
+    taken by that percent. The projectile will then shoot in a random direction.
+  </attribute>
 
 <section name="melee">
   <attribute arch="dam" editor="damage" type="int">
@@ -3758,6 +3776,15 @@
     object will be varied by +- a random amount &lt;= to this value. In
     addition, attacks modified in this way are constrained to 0-200 and resists
     to -100-100.
+  </attribute>
+  <attribute arch="deflect_castable" editor="castable deflection" type="int" min="0" max="100">
+    The monster deflects this percentage of castable damage, reducing the damage
+    taken by that percent. The projectile or bolt will then shoot in a random
+    direction.
+  </attribute>
+  <attribute arch="deflect_missile" editor="missile deflection" type="int" min="0" max="100">
+    The monster deflects this percentage of missile damage, reducing the damage
+    taken by that percent. The projectile will then shoot in a random direction.
   </attribute>
 </section>
 <section name="melee">

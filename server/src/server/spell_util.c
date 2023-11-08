@@ -692,7 +692,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         {
             /* if valid target is not in range for selected spell, skip here casting */
             // we use spell level now to adjust range, but max 8 range, we don't use spells[type].range) anymore
-            if (!RV_GET_OBJ_TO_OBJ(op, target, &rv, RV_FLAG_DIAGONAL_D)  ||
+            if (!RV_GET_OBJ_TO_OBJ(op, target, &rv, RV_FLAG_DIAGONAL_D) ||
                  rv.distance > (unsigned int) (MIN(SK_level(caster)/15 + 1,8))) // spells[type].range)
             {
                 if (pl)
@@ -888,9 +888,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         break;
 
         case SP_HALLOWED_GROUND:
-        play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = cast_hallowed_ground(op, casting_level(caster, type), type);
-        break;
+            play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
+            success = cast_hallowed_ground(op, casting_level(caster, type), type);
+            break;
 
         default:
         LOG(llevBug, "BUG: cast_spell() has invalid spell nr. %d\n", type);
@@ -1430,20 +1430,13 @@ int reflwall(msp_t *msp, object_t *sp_op)
         return 0;
     }
 
-    /* we get resisted - except a small fail chance */
-    if ((RANDOM_ROLL(0, 99)) < 90 - sp_op->level / 10)
-    {
-        SET_FLAG(sp_op, FLAG_WAS_REFLECTED);
-        return 1;
-    }
-
-    return 0;
+    SET_FLAG(sp_op, FLAG_WAS_REFLECTED);
+    return 1;
 }
 
 void move_bolt(object_t *op)
 {
     object_t *tmp;
-    int     w, r;
 
     if (!op->map)
     {
@@ -1476,11 +1469,7 @@ void move_bolt(object_t *op)
             return;
         }
 
-        w = MSP_IS_RESTRICTED(msp);
-        r = reflwall(msp, op);
-
-        if (w ||
-            r)
+        if (MSP_IS_RESTRICTED(msp) || reflwall(msp, op))
         {
             /* We're about to bounce */
             if (!QUERY_FLAG(op, FLAG_REFLECTING))
@@ -1524,6 +1513,8 @@ void move_bolt(object_t *op)
 /*        else if (!CheckSpellInstance(msp, op) ) */
         else
         {
+            
+
             /* Create a copy of this object and put it ahead */
             tmp = get_object();
             copy_object(op, tmp);

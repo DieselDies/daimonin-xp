@@ -559,11 +559,12 @@ object_t *cure_what_ails_you(object_t *op, uint8 st1)
  */
 void check_fired_arch(object_t *op)
 {
-    msp_t  *msp;
-    object_t    *this,
-              *next,
-              *owner;
-    tag_t      op_tag;
+    msp_t    *msp;
+    object_t *this,
+             *next,
+             *owner;
+    tag_t     op_tag;
+    uint8     deflected = FALSE;
 
     /* we return here if we have NOTHING blocking here */
     if (!msp_blocked(op, op->map, op->x, op->y))
@@ -598,7 +599,7 @@ void check_fired_arch(object_t *op)
     {
         object_t *head = (this->head) ? this->head : this;
         tag_t   this_tag;
-        int     dam;
+        int     dam = op->stats.dam;
 
         if (this == op)
         {
@@ -622,14 +623,42 @@ void check_fired_arch(object_t *op)
             continue;
         }
 
+        if (op->type == ARROW)
+        {
+            if (head->deflect_missile)
+            {
+                dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_missile / 100.0f)));
+                deflected = TRUE;
+            }
+        }
+        else
+        {
+            if (head->deflect_castable)
+            {
+                dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_castable / 100.0f)));
+                deflected = TRUE;
+            }
+        }
+
         this_tag = this->count;
-        dam = damage_ob(this, op->stats.dam, op, ENV_ATTACK_CHECK);
+        dam = damage_ob(this, dam, op, ENV_ATTACK_CHECK);
 
         if (!OBJECT_VALID(op, op_tag) ||
             OBJECT_VALID(this, this_tag) ||
             (op->stats.dam -= dam) < 0)
         {
-            if (!QUERY_FLAG(op, FLAG_REMOVED))
+            if (deflected)
+            {
+                if (RANDOM() % 2)
+                {
+                    OBJECT_TURN(op, absdir(op->direction + RANDOM_ROLL(1, 3)));
+                }
+                else
+                {
+                    OBJECT_TURN(op, absdir(op->direction + RANDOM_ROLL(5, 7)));
+                }
+            }
+            else if (!QUERY_FLAG(op, FLAG_REMOVED))
             {
                 remove_ob(op);
                 move_check_off(op, NULL, MOVE_FLAG_VANISHED);
@@ -646,7 +675,7 @@ void move_fired_arch(object_t *op)
     sint16  x = op->x + OVERLAY_X(dir);
     sint16  y = op->y + OVERLAY_Y(dir);
     msp_t  *msp = MSP_GET2(m, x, y);
-    tag_t      op_tag  = op->count;
+    tag_t   op_tag  = op->count;
 
     /* the spell has reached a wall and/or the end of its moving points */
     if (msp &&
@@ -681,20 +710,19 @@ void move_fired_arch(object_t *op)
         return;
     }
 
-    if (reflwall(msp, op))
+    if (op->stats.sp == SP_PROBE)
     {
-        if (op->type == BULLET &&
-            op->stats.sp == SP_PROBE)
+        if ((msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
         {
-            if ((msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
-            {
-                probe(op);
-                remove_ob(op);
-                move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-                return;
-            }
+            probe(op);
+            remove_ob(op);
+            move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+            return;
         }
+    }
 
+    if (msp->flags & MSP_FLAG_REFL_CASTABLE)
+    {
         dir = absdir(dir + 4);
         OBJECT_TURN(op, dir);
     }

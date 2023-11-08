@@ -925,6 +925,8 @@ void fix_player(object_t *op)
     float               weapon_speed_mod = 0.0f;
     sint8               tmpthac0;
     sint8               tmpthacm;
+    sint8               tmp_deflect_castable = 0;
+    sint8               tmp_deflect_missile = 0;
     sint16              adjthac0;
     sint16              adjthacm;
     int                 temp_fumble=0;
@@ -1060,6 +1062,8 @@ void fix_player(object_t *op)
     old_glow = op->glow_radius;
     light = op->arch->clone.glow_radius;
 
+    op->deflect_castable = op->arch->clone.deflect_castable;
+    op->deflect_missile = op->arch->clone.deflect_missile;
     op->speed = op->arch->clone.speed;
     op->weapon_speed = op->arch->clone.weapon_speed;
     op->path_attuned = op->arch->clone.path_attuned;
@@ -1677,6 +1681,7 @@ void fix_player(object_t *op)
             op->path_attuned |= tmp->path_attuned;
             op->path_repelled |= tmp->path_repelled;
             op->path_denied |= tmp->path_denied;
+
             if (QUERY_FLAG(tmp, FLAG_LIFESAVE))
                 SET_FLAG(op, FLAG_LIFESAVE);
             if (QUERY_FLAG(tmp, FLAG_REFL_CASTABLE))
@@ -1977,8 +1982,29 @@ void fix_player(object_t *op)
                     }
                 }
             }
+
+            if (tmp->deflect_castable > 0)
+            {
+                tmp_deflect_castable += ((100 - tmp_deflect_castable) * tmp->deflect_castable) / 100;
+            }
+            else if (tmp->deflect_castable < 0)
+            {
+                tmp_deflect_castable -= ((100 - tmp_deflect_castable) * (-tmp->deflect_castable)) / 100;
+            }
+
+            if (tmp->deflect_missile > 0)
+            {
+                tmp_deflect_missile += ((100 - tmp_deflect_missile) * tmp->deflect_missile) / 100;
+            }
+            else if (tmp->deflect_missile < 0)
+            {
+                tmp_deflect_missile -= ((100 - tmp_deflect_missile) * (-tmp->deflect_missile)) / 100;
+            }
         }
     }
+
+    op->deflect_castable = MAX(MIN(tmp_deflect_castable, 100), 0);
+    op->deflect_missile = MAX(MIN(tmp_deflect_missile, 100), 0);
 
     /* 'total resistance = total protections - total vulnerabilities'.
      * If there is an uncursed potion in effect, granting more protection

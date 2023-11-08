@@ -302,6 +302,12 @@ WS    [ \t]*{NL}?
 ^speed{S}              op->speed = FVAL;
 ^\+speed{S}            op->speed += FVAL;
 ^\%speed{S}            op->speed += FVAL * op->speed;
+^deflect_castable{S}   op->deflect_castable = IVAL;
+^\+deflect_castable{S} op->deflect_castable += IVAL;
+^\%deflect_castable{S} op->deflect_castable += (int)(FVAL * op->deflect_castable);
+^deflect_missile{S}    op->deflect_missile = IVAL;
+^\+deflect_missile{S}  op->deflect_missile += IVAL;
+^\%deflect_missile{S}  op->deflect_missile += (int)(FVAL * op->deflect_missile);
 
 ^speed_left{S}         op->speed_left = FVAL;
 ^amask{S}        {
@@ -1543,6 +1549,11 @@ char *get_ob_diff(const object_t *op, const object_t *op2) {
     save_long(buf, "last_grace", op->last_grace);
   if(op->last_eat!=op2->last_eat)
     save_long(buf, "last_eat", op->last_eat);
+  if(op->deflect_castable!=op2->deflect_castable)
+    save_long(buf, "deflect_castable", op->deflect_castable);
+  if(op->deflect_missile!=op2->deflect_missile)
+    save_long(buf, "deflect_missile", op->deflect_missile);
+
   if(QUERY_FLAG(op,FLAG_IS_LINKED) && op->map)
   {
       /* Generate comma separated list of links */

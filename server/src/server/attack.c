@@ -732,6 +732,8 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
              *this,
              *next;
     sint32    r = 0;
+    sint16    tmp_dam = 0;
+    sint8     deflection = 0;
 
     if (!msp->first)
     {
@@ -747,6 +749,11 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
 
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
+        if (this->head)
+        {
+            this = this->head;
+        }
+
         tag_t this_tag = this->count;
 
         if (this == hitter ||                                 // don't hurt self
@@ -768,7 +775,17 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
             /* As long as this is still valid, damage it. */
             if (OBJECT_VALID(this, this_tag))
             {
-                damage_ob(this, hitter->stats.dam, hitter, ENV_ATTACK_CHECK);
+                if (hitter->type == LIGHTNING && this->deflect_castable)
+                {
+                    deflection = MAX(deflection, this->deflect_castable);
+                    tmp_dam = (int)((float)hitter->stats.dam * (1.0f - ((float)this->deflect_castable / 100.0f)));
+                    damage_ob(this, tmp_dam, hitter, ENV_ATTACK_CHECK);
+                }
+                else
+                {
+                    damage_ob(this, hitter->stats.dam, hitter, ENV_ATTACK_CHECK);
+                }
+
                 r++;
             }
 
@@ -777,6 +794,20 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
             {
                 break;
             }
+        }
+    }
+
+    if (deflection)
+    {
+        hitter->stats.dam = (int)((float)hitter->stats.dam * ((float)this->deflect_castable / 100.0f));
+
+        if (RANDOM() % 2)
+        {
+            OBJECT_TURN(hitter, absdir(hitter->direction + RANDOM_ROLL(1, 3)));
+        }
+        else
+        {
+            OBJECT_TURN(hitter, absdir(hitter->direction + RANDOM_ROLL(5, 7)));
         }
     }
 
@@ -1422,8 +1453,32 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
 
     if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, owner, op, NULL, 0, 0, 0))
     {
-        /*LOG(llevNoLog, "hit: %s (%d %d)\n", hitter->name, op->stats.dam, op->stats.wc);*/
-        hit_something = attack_ob(victim, owner, op);
+        sint16 tmp_dam = op->stats.dam;
+
+        if (victim->deflect_missile)
+        {
+            op->stats.dam = (sint16)((float)op->stats.dam * (1.0f - ((float)victim->deflect_missile / 100.0f)));
+            attack_ob(victim, owner, op);
+            op->stats.dam = tmp_dam - op->stats.dam;
+
+            if (RANDOM() % 2)
+            {
+                op->direction = absdir(op->direction + RANDOM_ROLL(1, 3));
+            }
+            else
+            {
+                op->direction = absdir(op->direction + RANDOM_ROLL(5, 7));
+            }
+
+            if (GET_ANIM_ID(op))
+            {
+                SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
+            }
+        }
+        else
+        {
+            hit_something = attack_ob(victim, owner, op);
+        }        
     }
 
     /* hopefully the walk_off event was triggered somewhere there */
