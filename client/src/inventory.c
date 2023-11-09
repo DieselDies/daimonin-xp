@@ -29,6 +29,12 @@ char   *skill_level_name[]  =
     };
 
 /* this function returns number of items and adjust the inventory windows data */
+// ret = return the tag for outside use (for cpl.win_inv_tag/cpl.win_below_tag)
+// changes also pointers and "return" this
+// ctag = container where our slot is in
+// slot = selected item
+// start = first item to show
+// count = items total to show
 int get_inventory_data(item *op, int *ctag, int *slot, int *start, int *count, int wxlen, int wylen)
 {
     register item * tmp, * tmpc;
@@ -50,7 +56,7 @@ int get_inventory_data(item *op, int *ctag, int *slot, int *start, int *count, i
     }
     if (*slot < 0)
         *slot = 0;
-    /* pre count items, and adjust slot cursor*/
+    // pre count items
     for (tmp = op->inv; tmp; tmp = tmp->next)
     {
         (*count)++;
@@ -65,11 +71,12 @@ int get_inventory_data(item *op, int *ctag, int *slot, int *start, int *count, i
                 (*count)++;
         }
     }
+    // adjust slot cursor
     if (!*count)
         *slot = 0;
     else if (*slot >= *count)
         *slot = *count - 1;
-    /* now find tag*/
+    // find tag and ctag where slot "points"
     for (tmp = op->inv; tmp; tmp = tmp->next)
     {
         if (*slot == i)
@@ -101,7 +108,7 @@ static void show_inventory_item_stats(item *tmp, int x, int y)
 {
     char        buf[256];
     SDL_Rect    tmp_rect;
-    tmp_rect.w = 222;
+    tmp_rect.w = 207;
 
     if (tmp->nrof > 1)
         sprintf(buf, "%d %s", tmp->nrof, tmp->s_name);
@@ -265,9 +272,6 @@ void widget_show_inventory_window(int x, int y)
     item   *op, *tmp, *tmpx = NULL;
     item   *tmpc;
     char            buf[256];
-
-
-
 
     if (cpl.inventory_win != IWIN_INV)
     {
@@ -507,6 +511,7 @@ void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
     }
 }
 
+// x,y is upper left coordinate of below_window
 void widget_show_below_window(item *op, int x, int y)
 {
     register int i, slot,at;
@@ -515,8 +520,7 @@ void widget_show_below_window(item *op, int x, int y)
     SDL_Rect    tmp_rect;
     tmp_rect.w = 265;
 
-    sprite_blt(Bitmaps[BITMAP_BELOW], x, y, NULL, NULL);
-
+    sprite_blt(Bitmaps[BITMAP_BELOW], x, y, NULL, NULL); // background bitmap
 
     blt_window_slider(Bitmaps[BITMAP_BELOW_SCROLL], ((cpl.win_below_count - 1) / INVITEMBELOWXLEN) + 1,
                       INVITEMBELOWYLEN, cpl.win_below_start / INVITEMBELOWXLEN, -1, x + 263, y + 30);
