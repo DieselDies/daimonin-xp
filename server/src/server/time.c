@@ -83,6 +83,14 @@ static void ActiveProcessUsedUp(object_t *what)
 
     if (what->env)
     {
+        // is this a trap flash from rune.c spring_trap?
+        // we have no more info that what was a trap, type was changed to MISC_OBJECT
+        // but we can say this rule, if we remove an object by timer in a traped env, this was mostly the trap flash logic
+        if (QUERY_FLAG(what->env, FLAG_IS_TRAPED))
+        {
+            CLEAR_FLAG(what->env, FLAG_IS_TRAPED);
+            OBJECT_UPDATE_UPD(what->env, UPD_FLAGS);
+        }
         remove_ob(what);
     }
     else
@@ -96,7 +104,7 @@ static void ActiveProcessUsedUp(object_t *what)
  * sending messages for each removed force when it is removed, we should do all
  * the removals then calc/send any messages in one.
  *
- * -- Smacy 20140408 */
+ * -- Smacky 20140408 */
 static void ActiveProcessForce(object_t *force)
 {
     object_t *host;
