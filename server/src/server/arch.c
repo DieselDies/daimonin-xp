@@ -93,6 +93,9 @@ void init_archetypes()
     SET_GLOBAL_ARCHETYPE(pvp_stat_force);
     SET_GLOBAL_ARCHETYPE(meffect);
     SET_GLOBAL_ARCHETYPE(royal_experience);
+    SET_GLOBAL_ARCHETYPE(skel_fighter1);
+    SET_GLOBAL_ARCHETYPE(trap_hallowed_ground);
+    SET_GLOBAL_ARCHETYPE(ai_minion_melee);
 }
 
 #undef SET_GLOBAL_ARCHETYPE

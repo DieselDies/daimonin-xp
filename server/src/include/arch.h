@@ -96,6 +96,9 @@ typedef struct _archetype_global
     archetype_t *_pvp_stat_force;
     archetype_t *_meffect;
     archetype_t *_royal_experience;
+    archetype_t *_skel_fighter1;
+    archetype_t *_trap_hallowed_ground;
+    archetype_t *_ai_minion_melee;
 }
 _archetype_global;
 

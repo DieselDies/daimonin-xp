@@ -286,6 +286,7 @@ extern object_t           *get_random_waypoint(object_t *op, object_t *ignore);
 extern object_t           *get_next_waypoint(object_t *op, object_t *wp);
 extern int                 move_monster(object_t *op, int mode);
 extern void                object_accept_path(object_t *op);
+extern object_t           *monster_summon(archetype_t *arch, archetype_t *ai, object_t *owner, sint16 duration);
 extern void                dump_abilities(void);
 extern void                print_monsters(void);
 /* monster_memory.c */

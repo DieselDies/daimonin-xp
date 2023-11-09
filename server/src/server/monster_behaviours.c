@@ -202,7 +202,7 @@ int estimate_combat_strength(object_t *op, object_t *other)
 }
 
 // NOTE: This has no preference in the case of 2 mobs being equal friendship
-object_t *get_mob_best_friend(object_t *mob, struct mob_known_obj *known)
+object_t *get_mob_best_friend(object_t *mob, struct mob_known_obj **known)
 {
     object_t *best = NULL;
     tag_t best_count = 0;
@@ -219,7 +219,7 @@ object_t *get_mob_best_friend(object_t *mob, struct mob_known_obj *known)
         if (this->friendship > best_friendship)
         {
             best = this->obj;
-            known = this;
+            *known = this;
             best_count = this->obj_count;
             best_friendship = this->friendship;
         }
@@ -1429,8 +1429,9 @@ void ai_move_towards_best_friend(object_t *op, struct mob_behaviour_param *param
 {
     rv_t *rv;
     struct mob_known_obj *best_knowledge = NULL;
-    object_t *best = get_mob_best_friend(op, best_knowledge);
+    object_t *best = get_mob_best_friend(op, &best_knowledge);
     long ignore_sight = params[AIPARAM_MOVE_TOWARDS_BEST_FRIEND_IGNORE_LOS].intvalue;
+    long max_dist = params[AIPARAM_MOVE_TOWARDS_BEST_FRIEND_MAX_DIST].intvalue;
 
     if (!best || (!ignore_sight && !mob_can_see_obj(op, best, best_knowledge)))
     {
@@ -1438,14 +1439,14 @@ void ai_move_towards_best_friend(object_t *op, struct mob_behaviour_param *param
     }
 
     rv = get_known_obj_rv(op, best_knowledge, MAX_KNOWN_OBJ_RV_AGE);
-    if (rv == NULL)
+    if (rv == NULL || (max_dist > 0 && rv->distance <= (uint32)max_dist))
     {
         return;
     }
 
     op->anim_enemy_dir = rv->direction;
 
-    if (rv->distance <= 1)
+    if (rv->distance <= 0)
     {
         /* Stay where we are */
         response->type = MOVE_RESPONSE_DIR;

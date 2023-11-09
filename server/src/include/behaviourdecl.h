@@ -193,6 +193,8 @@ BehaviourClass(MOVES,
     Behaviour(MOVE_TOWARDS_BEST_FRIEND, ai_move_towards_best_friend, 
         /** Whether the mob must be able to see its best friend (0 = no, 1 = yes) */
         Parameter(MOVE_TOWARDS_BEST_FRIEND, IGNORE_LOS, INTEGER, OPTIONAL, 1)
+        /** Maximum distance to best friend, so the mob will move only if it's too far away */
+        Parameter(MOVE_TOWARDS_BEST_FRIEND, MAX_DIST, INTEGER, OPTIONAL, -1)
     )
 
     /** Move towards the current enemy's last known position if the current position is unknown. */

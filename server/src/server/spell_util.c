@@ -287,9 +287,15 @@ spell spells[NROFREALSPELLS]          =
     30,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
+    PATH_ABJURATION, "meffect_purple",SPELL_ACTIVE
+    },
+    { "summon skeleton fighter",    SPELL_TYPE_PRIEST, 30,
+    5, 30, 0, 10,3, 1.0,
+    0,       10,     0,      2,
+    0, 0, 0, 0, SOUND_MAGIC_STAT,
+    SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
     PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
     },
-
 };
 
 const char   *spellpathnames[NRSPELLPATHS]    =
@@ -886,6 +892,10 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
         success = fire_bolt(op,caster,dir,type,!ability);
         break;
+
+        case SP_SUMMON_SKELETON_WARRIOR:
+            success = cast_summon_skeleton_warrior(op, casting_level(caster, type), type);
+            break;
 
         case SP_HALLOWED_GROUND:
             play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
@@ -1998,4 +2008,61 @@ void remove_curse(object_t *who, object_t *inv_object, int level)
         }
         obj = obj->below;
     }
+}
+
+object_t *setup_summon(archetype_t *arch, archetype_t *ai)
+{
+    object_t *mob;
+    object_t *ai_ob;
+
+    if (!arch ||
+        !ai ||
+        !(mob = arch_to_object(arch)) ||
+        !(ai_ob = arch_to_object(ai)))
+    {
+        return NULL;
+    }
+
+    if (mob->head)
+    {
+        mob = mob->head;
+    }
+
+    SET_FLAG(mob, FLAG_FRIENDLY);
+    CLEAR_FLAG(mob, FLAG_IS_EVIL);
+    insert_ob_in_ob(ai_ob, mob);
+
+    return mob;
+}
+
+object_t *insert_summon(object_t *mob, object_t *owner)
+{
+    msp_t *destination;
+
+    if (!mob || !owner)
+    {
+        return NULL;
+    }
+
+    destination = MSP_KNOWN(owner);
+
+    if (!destination || enter_map(mob, destination, NULL, 0, OVERLAY_FIRST_AVAILABLE))
+    {
+        return NULL;
+    }
+
+    mob->owner = owner;
+    mob->owner_count = owner->count;
+    mob->chosen_skill = owner->chosen_skill; // ensure owner gets EXP in the correct skill
+    setup_behaviours(mob);
+    make_mob_homeless(mob);
+
+    // No point in a pet who can't recognize its owner
+    if (!(MOB_DATA(mob)->owner = update_npc_knowledge(mob, owner, NULL, FRIENDSHIP_PET, 0)))
+    {
+        remove_ob(mob);
+        return NULL;
+    }
+
+    return mob;
 }

@@ -341,6 +341,7 @@ int                         probe(object_t *op);
 int                         cast_invisible(object_t *op, object_t *caster, int spell_type);
 int                         perceive_self(object_t *op);
 int                         cast_heal(object_t *op, int level, object_t *target, int spell_type);
+int                         cast_summon_skeleton_warrior(object_t *op, int level, int spell_type);
 int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
@@ -378,6 +379,8 @@ int                         SP_lvl_dam_adjust(int level, int spell_type, int bas
 void                        SP_stat_adjust(object_t *caster, int spell, float *value);
 int                         look_up_spell_by_name(object_t *op, const char *spname);
 void                        remove_curse(object_t *who, object_t *inv_object, int level);
+object_t                   *setup_summon(archetype_t *arch, archetype_t *ai);
+object_t                   *insert_summon(object_t *mob, object_t *owner);
 /* stats.c */
 void                        stats_event(stats_event_type type, ...);
 /* time.c */

@@ -309,6 +309,27 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
     return success;
 }
 
+int cast_summon_skeleton_warrior(object_t *op, int level, int spell_type)
+{
+    object_t *mob;
+
+    if (!(mob = setup_summon(archetype_global._skel_fighter1, archetype_global._ai_minion_melee)))
+    {
+        return 0;
+    }
+
+    SET_FLAG(mob, FLAG_LIFELINKED);
+    mob->stats.food = 100;
+    mob->level = op->chosen_skill->level;
+    
+    if (!(mob = insert_summon(mob, op)))
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
 int cast_hallowed_ground(object_t *op, int level, int spell_type)
 {
     object_t *trap;
@@ -338,7 +359,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 
     for (i = 0; i < nr; i++)
     {
-        trap = get_archetype("trap_hallowed_ground");
+        trap = arch_to_object(archetype_global._trap_hallowed_ground);
 
         if (!trap)
         {
