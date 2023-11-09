@@ -1878,38 +1878,35 @@ void save_object(FILE *fp, object_t *op, int flag)
         fputs(cp, fp); // really should do some status checking on this
     }
 
-    if ((flag & 2))
+    if (op->inv && !QUERY_FLAG(op, FLAG_NO_INVENTORY))
     {
-        object_t *this,
-               *next;
+        object_t *this, *next;
 
-        if (!QUERY_FLAG(op, FLAG_NO_INVENTORY) )
+        // saving in containers in maps, we need to save objects from end to start, to be consistent to map editor
+        // if we don't do this, we twist map container content each time we load (ticket 149)
+        // players have also op->map and op->inv pointer, but we don't want to twist player inventory so we check for player type.
+        if (op->map && op->type != PLAYER)
         {
-            FOREACH_OBJECT_IN_OBJECT(this, op, next)
+            // we have no pointer to end of list, so find last item first
+            this = op->inv;
+            while (this->below) this = this->below;
+
+            while (this) // and loop from here back to start
             {
+                next = this->above; // we remember this->above pointer, so save_object can delete this, if flag wants this
                 save_object(fp, this, flag);
+                this = next;
             }
         }
-    }
-    /* Slightly different logic because this/op will be removed by
-     * the save_object we call.  So we just keep looking at op->inv
-     * until there is nothing left.  In theory, the variable old
-     * should not be needed, as recursive loops shouldn't happen. */
-    else
-    {
-        object_t *old = NULL,
-               *this;
-
-        while ((this = op->inv))
+        else
         {
-            if (old == this)
+            this = op->inv;
+            while (this)
             {
-                LOG(llevMapbug," ARCHBUG:: Recursive loop in inventory\n");
-                break;
+                next = this->below; // we remember this->below pointer, so save_object can delete this, if flag wants this
+                save_object(fp, this, flag);
+                this = next;
             }
-
-            save_object(fp, this, flag);
-            old = this;
         }
     }
 
