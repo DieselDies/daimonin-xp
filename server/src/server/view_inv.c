@@ -635,6 +635,10 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
             }
             else
             {
+                // Unidentified items server is sending 255 for each above stats.
+                // Client is checking for 255 item_qua to show yellow question mark (unidentified).
+                // This is ugly, with new F_UNIDENTIFIED we don't need this anymore.
+                // We should remove this when we jump to a 0.11.x version, atm we need this to be compatible to older 0.10.x clients
                 *((uint32 *)cp) = 0xffffffff;
                 cp += 4;
             }
@@ -771,6 +775,13 @@ static uint32 ClientFlags(object_t *op)
         }
 
         flags |= F_APPLIED;
+    }
+
+    // we have to much unidentified objects everywhere on our maps, also system objects.
+    // we send unidentified flag to client only for MSP_SLAYER_ITEMA
+    if (op->layer == MSP_SLAYER_ITEMA && !QUERY_FLAG(op, FLAG_IDENTIFIED))
+    {
+        flags |= F_UNIDENTIFIED;
     }
 
     if (QUERY_FLAG(op, FLAG_IS_ETHEREAL))

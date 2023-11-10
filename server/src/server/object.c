@@ -2053,6 +2053,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
              * gnat and a demon) and not hardwired in to the code.
              * -- Smacky 20090302 */
             corpse = arch_to_object(archetype_global._corpse_default);
+            CLEAR_FLAG(corpse, FLAG_IDENTIFIED);
 
             if (bounty)
             {
@@ -2076,7 +2077,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                 corpse->stats.food = 6;
             }
 
-            /* Give thie corpse the correct face -- this is the 0th entry of the
+            /* Give this corpse the correct face -- this is the 0th entry of the
              * mob's animation (corpses are not animated). */
             /* TODO: The check for dummy.111 is temporary -- it's to suppress
              * ingame errors (showing the dummy.111 face) while the arches are

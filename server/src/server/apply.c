@@ -496,6 +496,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
                 adjust_light_source(msp, -(sack->glow_radius));
                 sack->glow_radius = 0;
             }
+            SET_FLAG(sack, FLAG_IDENTIFIED);
         }
 
         container_link(CONTR(op), sack);
