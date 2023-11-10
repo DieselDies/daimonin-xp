@@ -802,7 +802,7 @@ void blt_inv_item(item *tmp, int x, int y)
     }
 
     /* right side, top to bottom */
-    if (tmp->item_qua == 255)
+    if (tmp->unidentified || tmp->item_qua == 255) // item_qua 255 is from 0.10.x server sending this only for inventory items
     {
         sprite_blt(Bitmaps[BITMAP_UNIDENTIFIED],
                    x + skindef.item_size - skindef.icon_size - 2, y, NULL, NULL);

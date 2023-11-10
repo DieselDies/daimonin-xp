@@ -489,16 +489,19 @@ static void set_flag_string(item *op)
 
 static void get_flags(item *op, int flags)
 {
-    op->open = flags & F_OPEN ? 1 : 0;
-    op->damned = flags & F_DAMNED ? 1 : 0;
-    op->cursed = flags & F_CURSED ? 1 : 0;
-    op->magical = flags & F_MAGIC ? 1 : 0;
-    op->unpaid = flags & F_UNPAID ? 1 : 0;
+    op->apply_type = flags & F_APPLIED;
     op->applied = flags & F_APPLIED ? 1 : 0;
+
+    op->unidentified = flags & F_UNIDENTIFIED ? 1 : 0;
+    op->unpaid = flags & F_UNPAID ? 1 : 0;
+    op->magical = flags & F_MAGIC ? 1 : 0;
+    op->cursed = flags & F_CURSED ? 1 : 0;
+    op->damned = flags & F_DAMNED ? 1 : 0;
+    op->open = flags & F_OPEN ? 1 : 0;
     op->locked = flags & F_LOCKED ? 1 : 0;
     op->traped = flags & F_TRAPED ? 1 : 0;
     op->flagsval = flags;
-    op->apply_type = flags & F_APPLIED;
+
     set_flag_string(op);
 }
 

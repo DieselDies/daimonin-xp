@@ -330,12 +330,13 @@ enum
 #define A_APPLIED 5
 
 /* Item flags. */
-/* TODO: Why the huge gap between F_APPLIED and F_ETHEREAL? F_ETHEREAL could be
- * 1<<5 or 1<<6. Then we could fit these flags into a uint16 whereas now we
- * need uint32.
- *
- * -- Smacky 20130305 */
+/* Why the huge gap between F_APPLIED and F_ETHEREAL? F_ETHEREAL could be 1<<5 or 1<<6.
+ * Then we could fit these flags into a uint16 whereas now we need uint32. * -- Smacky 20130305 */
+ // We should keep uint32, I have inserted F_IDENTIFIED on 1<<6 and this would mean we have mainly used all uint16 space up.
+ // Only implementing one more flag and we need to change this back to unit32.
+ // Client is also not interested in F_NOPICK, I didn't found any logic in client in relation to this flag
 #define F_APPLIED   ((1 << 4) - 1)
+#define F_UNIDENTIFIED (1 << 6)
 #define F_ETHEREAL  (1 <<  7)
 #define F_INVISIBLE (1 <<  8)
 #define F_UNPAID    (1 <<  9)

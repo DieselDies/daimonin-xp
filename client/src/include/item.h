@@ -58,15 +58,16 @@ typedef struct item_struct
     sint16              face;             /* index for face array */
     struct anim_list    *anim;
 
-unsigned int        magical     : 1;      /* item is magical */
-unsigned int        cursed      : 1;      /* item is cursed */
-unsigned int        damned      : 1;      /* item is damned */
-unsigned int        unpaid      : 1;      /* item is unpaid */
-unsigned int        locked      : 1;      /* item is locked */
-unsigned int        traped      : 1;      /* item is traped */
-unsigned int        applied     : 1;      /* item is applied */
-unsigned int        open        : 1;      /* container is open */
-unsigned int        inv_updated : 1;      /* item's inventory is updated, this is set
+    unsigned int        applied      : 1; /* item is applied */
+    unsigned int        unidentified : 1; /* item is unidentified */
+    unsigned int        unpaid       : 1; /* item is unpaid */
+    unsigned int        magical      : 1; /* item is magical */
+    unsigned int        cursed       : 1; /* item is cursed */
+    unsigned int        damned       : 1; /* item is damned */
+    unsigned int        open         : 1; /* container is open */
+    unsigned int        locked       : 1; /* item is locked */
+    unsigned int        traped       : 1; /* item is traped */
+    unsigned int        inv_updated  : 1; /* item's inventory is updated, this is set
                                              when item's inventory is modified, draw
                                              routines can use this to redraw things */
     uint8               apply_type;       /* how item is applied (worn/wield/etc) */
