@@ -394,17 +394,18 @@ static void ApplyPotion(object_t *op, object_t *tmp)
  * I added mutiple apply of one container with a player list. MT 07.02.2004 */
 static void ApplyContainer(object_t *op, object_t *sack)
 {
+    player_t *pl;
     object_t *cont;
 
     /* TODO: add support for cursed containers that can't be unreadied? */
 
-    if (op->type != PLAYER)
+    if (op->type != PLAYER || !(pl = CONTR(op)))
     {
         LOG(llevBug, "BUG: ApplyContainer: called from non player: <%s>!\n", STRING_OBJ_NAME(op));
         return;
     }
 
-    cont = CONTR(op)->container; /* cont is NULL or the container player already has opened */
+    cont = pl->container; /* cont is NULL or the container player already has opened */
 
     if (sack == NULL || sack->type != CONTAINER || (cont && cont->type != CONTAINER))
     {
@@ -413,7 +414,6 @@ static void ApplyContainer(object_t *op, object_t *sack)
         return;
     }
 
-
     /* close container? */
     if (cont) /* if cont != sack || cont == sack - in both cases we close cont */
     {
@@ -421,7 +421,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
             return;
 
         ndi(NDI_UNIQUE, 0, op, "You %s %s.",
-            (container_unlink(CONTR(op), cont)) ? "close" : "leave",
+            (container_unlink(pl, cont)) ? "close" : "leave",
             query_name(cont, op, ARTICLE_DEFINITE, 0));
 
         if (cont == sack) /* we closing the one we applied */
@@ -498,8 +498,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
             }
             SET_FLAG(sack, FLAG_IDENTIFIED);
         }
-
-        container_link(CONTR(op), sack);
+        container_link(pl, sack);
     }
     else/* sack is in players inventory */
     {
@@ -508,7 +507,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
             ndi(NDI_UNIQUE, 0, op, "You open %s.",
                 query_name(sack, op, ARTICLE_DEFINITE, 0));
             SET_FLAG(sack, FLAG_BEEN_APPLIED);
-            container_link(CONTR(op), sack);
+            container_link(pl, sack);
         }
         else
         {
