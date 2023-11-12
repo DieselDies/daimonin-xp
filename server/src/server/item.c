@@ -204,8 +204,7 @@ static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint
  * (which may be who) if what is (in a container) in that creature's inv; a
  * container which is directly on a map.
  *
- * If who is a player an ndi is sent to the player when what is out of
- * reach. */
+ * If who is a player sent a ndi message when what is out of reach. */
 static object_t *ThingCanReach(object_t *who, object_t *what)
 {
     object_t *e;
@@ -216,13 +215,10 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
         return what;
     }
 
-    /* Set e to the outermost environment of what. Afterwards e may == what or
-     * some other non-NULL value, e->env == NULL, and e->map may == NULL or
-     * (more probably) non-NULL. */
+    // Set e to the outermost environment of what.
     for (e = what; e->env; e = e->env);
 
-    /* If either who or e are airborne and the other is not (and what is not
-     * in who's inventory), who can't reach what. */
+    // if target is not ourself and we are not on same level (ground or flying)
     /* TODO: This makes no distinction between flying/levitating. */
     if (e != who &&
         IS_AIRBORNE(who) != IS_AIRBORNE(e))
@@ -235,13 +231,10 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
 
         return NULL;
     }
-
-    /* SAs can reach things in other creature's invs (including in containers
-     * in those invs). All others can only fiddle with themselves, unless e
-     * is actively giving. */
+    /* SAs can reach things in other creature's invs (including in containers in those invs).
+     * All others can only fiddle with themselves, unless e is actively giving. */
     if (e->type == PLAYER ||
-        (e != what &&
-         e->type == MONSTER))
+        e->type == MONSTER && e != what)
     {
         if (e != who &&
             !QUERY_FLAG(e, FLAG_IS_GIVING) &&
@@ -250,10 +243,9 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
             e = NULL;
         }
     }
-    /* SAs can reach things in any container (open or closed). For convenience
-     * so can monsters. Other players are limited to their linked container. */
-    else if (e != what &&
-             e->type == CONTAINER)
+    /* SAs can reach things in any container (open or closed). For convenience so can monsters.
+    Other players are limited to their linked container or their marked container. */
+    else if (e->type == CONTAINER && e != what)
     {
         if (who->type == PLAYER &&
             !(CONTR(who)->gmaster_mode & GMASTER_MODE_SA) &&
@@ -292,8 +284,7 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
  *
  * The return is what if who can pick it up, or NULL if who can't.
  *
- * If who is a player an ndi is sent to the player when what can't be picked
- * up. */
+ * If who is a player an ndi is sent to the player when what can't be picked up. */
 static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof)
 {
     sint32 tmp_nrof;
@@ -1543,10 +1534,10 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
     // we need a what
     if (!what)
         return NULL;
-    // when we have a where, we need a linked player container (applied and open)
+    // when we have a where, we need a linked player container (applied and open) or a marked container for autoloot logic
     if (where)
     {
-        if (!pl || where != pl->container)
+        if (!pl || where != pl->container && where != find_marked_object(who))
             return NULL;
     }
 
@@ -1597,7 +1588,6 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
         {
             THING_IDENTIFY(what);
         }
-
     }
 
     /* When what is loot we go through a special process. */
@@ -1728,12 +1718,6 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
             return NULL;
         }
     }
-    /* When what is not loot, try to pick it up -- see ThingPickUp(). If this fails,
-     * just return NULL. */
-    /*else if (!(what = ThingPickUp(who, what, where, nrof, from, to)))
-    {
-        return NULL;
-    }*/
 
     /* Give players an appropriate message to tell them what they've done. */
     /* TODO: Currently the client plays a pick up sound whenever a pick up is
