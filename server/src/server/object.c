@@ -3247,8 +3247,12 @@ object_t *find_next_object(object_t *op, uint8 type, uint8 mode, object_t *root)
 }
 
 /* If item's original stats are not already saved, save them to a new buff_force.
- * If they are already saved, revert item to its original state.
- */
+ * If they are already saved, revert item to its original state. */
+// When we do this and save original stats for our buffs, we undo each item changes from outside our buff system, when we call buff_fix_stats.
+// This means, we must exclude sensible attributes like condition or quality to not to destroy smith logics.
+// Also this buff logic is a bad boy, when we want to change an item attribute permanent for some reasons.
+// In this situation we would have to do first a buff_reset stats, then delete our buff copy, then made our change on item we want permanent, then call a new buff_fix_stats
+// So current buff system is killing every easy attribute change from gm, code, script, after an item was buffed.
 void buff_set_original_stats(object_t *item)
 {
     object_t *from;
@@ -3314,8 +3318,6 @@ void buff_set_original_stats(object_t *item)
     to->stats.thacm = from->stats.thacm;
     to->stats.wc = from->stats.wc;
     to->stats.Wis = from->stats.Wis;
-
-    to->item_quality = from->item_quality;
 
     to->item_level = from->item_level;
     to->item_skill = from->item_skill;
@@ -3420,8 +3422,6 @@ void buff_fix_stats(object_t *item)
 
         item->stats.wc += inv->stats.wc * n;
         item->stats.Wis += inv->stats.Wis * n;
-
-        item->item_quality += inv->item_quality * n;
 
         item->item_level += inv->item_level;
         item->item_skill = inv->item_skill;
