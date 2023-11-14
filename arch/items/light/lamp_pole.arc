@@ -4,6 +4,7 @@ layer 5
 type 74
 face lamp_pole.100
 is_animated 1
+speed 1
 animation lamp_pole
 glow_radius 5
 no_teleport 1
