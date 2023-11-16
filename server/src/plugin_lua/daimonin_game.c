@@ -185,6 +185,23 @@ static struct constant_decl preset_game_constants[] =
     {"EQUIP_ITEM",     PLAYER_EQUIP_ITEM},
     {"EQUIP_MAX",      PLAYER_EQUIP_MAX},
 
+    /* weapon subtype constants */
+    {"WEAP_1H_IMPACT",    WEAP_1H_IMPACT},
+    {"WEAP_1H_SLASH",     WEAP_1H_SLASH},
+    {"WEAP_1H_PIERCE",    WEAP_1H_PIERCE},
+    {"WEAP_1H_CLEAVE",    WEAP_1H_CLEAVE},
+    {"WEAP_2H_IMPACT",    WEAP_2H_IMPACT},
+    {"WEAP_2H_SLASH",     WEAP_2H_SLASH},
+    {"WEAP_2H_PIERCE",    WEAP_2H_PIERCE},
+    {"WEAP_2H_CLEAVE",    WEAP_2H_CLEAVE},
+    {"WEAP_POLE_IMPACT",  WEAP_POLE_IMPACT},
+    {"WEAP_POLE_SLASH",   WEAP_POLE_SLASH},
+    {"WEAP_POLE_PIERCE",  WEAP_POLE_PIERCE},
+    {"WEAP_POLE_CLEAVE",  WEAP_POLE_CLEAVE},
+    {"RANGE_WEAP_BOW",    RANGE_WEAP_BOW},
+    {"RANGE_WEAP_XBOWS",  RANGE_WEAP_XBOWS},
+    {"RANGE_WEAP_SLINGS", RANGE_WEAP_SLINGS},
+
     /* map loading modes (plugin_lua/include/plugin_lua.h) */
     {"MAP_CHECK", PLUGIN_MAP_CHECK},
     {"MAP_NEW",   PLUGIN_MAP_NEW},
