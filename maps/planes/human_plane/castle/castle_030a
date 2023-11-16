@@ -3,7 +3,7 @@ name Guild Hall
 msg
 Creator: Daimonin Map Editor
 Date:    7/16/2004
-Modified: 2022-03-13 _person_
+Modified: 2023-11-16 Karsten
 endmsg
 width 24
 height 24
@@ -2621,6 +2621,20 @@ end
 arch plant22
 x 15
 y 7
+end
+arch spawn_point
+x 15
+y 7
+arch dwarf_fighter
+name Gimli
+level 5
+friendly 1
+type 83
+arch event_obj
+subtype 13
+race guildhall/gimli.lua
+end
+end
 end
 arch floor_sand_w1
 x 15
