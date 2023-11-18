@@ -1,16 +1,16 @@
 arch map
 name Guild Hall - Abandoned Cellar
-background_music spokyspace.ogg
 msg
 Creator: Unislash
 Date:    2007-07-11
-Modified: 2008-09-24 Grommit
+Modified: 2023-11-18 Karsten
 endmsg
 width 24
 height 24
 difficulty 1
 darkness 3
 tile_path_3 merc_ants_0000
+background_music spokyspace.ogg
 end
 arch floor_earth1b
 end
@@ -182,7 +182,7 @@ x 1
 y 18
 end
 arch spawn_point
-last_grace 4
+last_grace 2
 x 1
 y 18
 arch spider_widow
@@ -200,6 +200,10 @@ attack_pierce 100
 direction 3
 end
 end
+arch dark1
+x 1
+y 18
+end
 arch floor_earth1a
 x 1
 y 19
@@ -215,10 +219,6 @@ x 1
 y 20
 end
 arch web_spider_d.101
-x 1
-y 20
-end
-arch dark2
 x 1
 y 20
 end
@@ -287,7 +287,6 @@ x 2
 y 5
 arch ant_soldier
 type 83
-exp 90
 dam 36
 maxhp 47
 wis 3
@@ -334,6 +333,10 @@ arch web_spider_c.101
 x 2
 y 14
 end
+arch dark1
+x 2
+y 14
+end
 arch floor_earth1d
 x 2
 y 15
@@ -342,19 +345,15 @@ arch small_stones
 x 2
 y 15
 end
-arch dark1
-x 2
-y 15
-end
 arch floor_earth1a
 x 2
 y 16
 end
-arch floor_earth1b
-x 2
-y 17
-end
 arch dark1
+x 2
+y 16
+end
+arch floor_earth1b
 x 2
 y 17
 end
@@ -377,6 +376,10 @@ x 2
 y 19
 end
 arch floor_earth1d
+x 2
+y 20
+end
+arch dark1
 x 2
 y 20
 end
@@ -516,7 +519,7 @@ arch web_spider_c.101
 x 3
 y 19
 end
-arch dark2
+arch dark1
 x 3
 y 19
 end
@@ -575,7 +578,6 @@ x 4
 y 3
 arch ant_soldier
 type 83
-exp 90
 dam 36
 maxhp 47
 wis 3
@@ -639,6 +641,10 @@ x 4
 y 13
 end
 arch pile_floor1
+x 4
+y 13
+end
+arch dark1
 x 4
 y 13
 end
@@ -793,6 +799,10 @@ blocksview 0
 x 5
 y 11
 end
+arch dark1
+x 5
+y 11
+end
 arch floor_earth1e
 x 5
 y 12
@@ -844,7 +854,6 @@ y 22
 arch ant_red
 name Ant Forager
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -1133,7 +1142,6 @@ x 7
 y 8
 arch ant_soldier
 type 83
-exp 90
 dam 36
 maxhp 47
 wis 3
@@ -1639,7 +1647,6 @@ y 11
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -1848,7 +1855,6 @@ y 6
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -2277,7 +2283,6 @@ x 15
 y 9
 arch ant_soldier
 type 83
-exp 90
 dam 36
 maxhp 47
 wis 3
@@ -2319,7 +2324,6 @@ y 14
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -2447,7 +2451,6 @@ y 11
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -2640,7 +2643,6 @@ y 20
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -2681,7 +2683,6 @@ y 2
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -2728,7 +2729,6 @@ x 18
 y 7
 arch ant_soldier
 type 83
-exp 90
 dam 36
 maxhp 47
 wis 3
@@ -2809,7 +2809,6 @@ y 18
 arch ant_red
 name Ant Scout
 type 83
-exp 79
 dam 33
 maxhp 43
 wis 3
@@ -3143,7 +3142,6 @@ y 1
 arch ant_red
 name Ant Worker
 type 83
-exp 80
 dam 33
 maxhp 45
 wis 3
@@ -3176,7 +3174,6 @@ y 4
 arch ant_red
 name Ant Scout
 type 83
-exp 79
 dam 33
 maxhp 43
 wis 3

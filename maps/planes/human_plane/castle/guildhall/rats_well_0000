@@ -1,14 +1,15 @@
 arch map
 name Stonehaven - Rat Infested Well
-background_music spokyspace.ogg
 msg
 Creator: Daimonin Map Editor
 Date:    10/12/2003
+Modified: 2023-11-17 Karsten
 endmsg
 width 24
 height 24
 difficulty 1
 darkness 1
+background_music spokyspace.ogg
 end
 arch floor_sand_d2
 end
@@ -173,15 +174,7 @@ arch water_still
 x 1
 y 1
 end
-arch water_still_deep_fmask.106
-x 1
-y 1
-end
 arch floor_sand_d2
-x 1
-y 2
-end
-arch water_still_fmask.205
 x 1
 y 2
 end
@@ -205,10 +198,6 @@ x 1
 y 3
 end
 arch floor_sand_d2
-x 1
-y 4
-end
-arch water_still_fmask.102
 x 1
 y 4
 end
@@ -368,10 +357,6 @@ arch floor_sand_d2
 x 2
 y 3
 end
-arch water_still_fmask.105
-x 2
-y 3
-end
 arch floor_sand_d2
 x 2
 y 4
@@ -457,6 +442,7 @@ x 2
 y 17
 end
 arch spawn_point
+last_grace 4
 x 2
 y 17
 arch rat_a
@@ -468,6 +454,8 @@ wis 3
 random_move 1
 item_race 6
 item_level 7
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -499,6 +487,7 @@ x 2
 y 22
 end
 arch spawn_point
+last_grace 4
 x 2
 y 22
 arch cube_gel
@@ -509,6 +498,8 @@ item_level 7
 unaggressive 1
 random_move 1
 wis 3
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -529,10 +520,6 @@ arch water_still
 x 3
 y 1
 end
-arch water_still_deep_fmask.104
-x 3
-y 1
-end
 arch wall_dungeon1.131
 x 3
 y 1
@@ -546,10 +533,6 @@ x 3
 y 2
 end
 arch floor_sand_d3
-x 3
-y 3
-end
-arch water_still_fmask.105
 x 3
 y 3
 end
@@ -989,15 +972,17 @@ y 4
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 6
 y 4
 arch rat_a
 type 83
-speed -0.03
 unaggressive 1
 random_move 1
 item_race 6
 item_level 2
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -1053,6 +1038,7 @@ x 6
 y 14
 end
 arch spawn_point
+last_grace 4
 x 6
 y 14
 arch rat_a
@@ -1061,6 +1047,8 @@ face rat_b.151
 animation rat_b
 level 2
 wis 3
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -1190,12 +1178,15 @@ x 7
 y 12
 end
 arch spawn_point
+last_grace 4
 x 7
 y 12
 arch rat_a
 type 83
 wis 3
 level 2
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -1219,12 +1210,15 @@ x 7
 y 16
 end
 arch spawn_point
+last_grace 4
 x 7
 y 16
 arch rat_a
 type 83
 wis 3
 level 2
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -1370,21 +1364,22 @@ x 8
 y 14
 end
 arch spawn_point
+last_grace 4
 x 8
 y 14
+arch rat_a
+name Royal Rat Guard
+type 83
+face rat_c.151
+animation rat_c
+level 4
+object_int1 7500
+wis 3
+end
 arch pudding_red
 type 83
 wis 3
 level 2
-end
-arch ant_red
-name Royal Ant Guard
-type 83
-level 4
-object_int1 7500
-wis 3
-unaggressive 0
-random_move 0
 end
 end
 arch light4
@@ -1897,12 +1892,12 @@ y 1
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 12
 y 1
 arch rat_a
 name Wounded Rat
 type 83
-exp 80
 speed -0.02
 dam 4
 ac 7
@@ -2158,12 +2153,17 @@ x 13
 y 16
 end
 arch spawn_point
+last_grace 4
 x 13
 y 16
 arch jelly_red
-type 83
-wis 3
 level 2
+dam 51
+wis 3
+attack_fire 50
+type 83
+arch ai_generic
+end
 end
 end
 arch light3
@@ -2372,6 +2372,7 @@ y 2
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 15
 y 2
 arch rat_a
@@ -3103,6 +3104,7 @@ y 1
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 20
 y 1
 arch rat_a
@@ -3270,6 +3272,7 @@ y 2
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 21
 y 2
 arch rat_a
@@ -3403,15 +3406,19 @@ x 21
 y 22
 end
 arch spawn_point
+last_grace 2
 x 21
 y 22
 arch rat_d
 name Rat King
-type 83
 level 3
-random_move 1
+dam 48
+maxhp 62
 item_race 3
 item_level 3
+type 83
+arch ai_generic
+end
 end
 end
 arch floor_sand_d2
@@ -3434,6 +3441,7 @@ y 1
 end
 arch spawn_point
 speed -0.006
+last_grace 4
 x 22
 y 1
 arch rat_a
@@ -3465,6 +3473,7 @@ y 3
 end
 arch spawn_point
 speed -0.01
+last_grace 4
 x 22
 y 3
 arch rat_a

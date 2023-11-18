@@ -1,15 +1,15 @@
 arch map
 name Cave
-background_music thonkdonk.ogg
 msg
 Creator: Sammy Broock
 Date:    2007-01-10
-Modified: 2008-09-24 Grommit
+Modified: 2023-11-18 Karsten
 endmsg
 width 24
 height 24
 difficulty 1
 darkness 1
+background_music thonkdonk.ogg
 end
 arch floor_grey6
 y 2
@@ -181,12 +181,14 @@ x 2
 y 12
 end
 arch spawn_point
+last_grace 2
 x 2
 y 12
 arch pirate
-type 83
 level 5
+dex 5
 friendly 0
+type 83
 arch quest_trigger
 name Merchant's Trouble
 subtype 3
@@ -347,13 +349,14 @@ x 4
 y 15
 end
 arch spawn_point
+last_grace 4
 x 4
 y 15
 arch hobgoblin
 name Hobgoblin Elite Mercenary
-type 83
 level 4
 sleep 1
+type 83
 end
 end
 arch prison_deco2.131
@@ -495,7 +498,7 @@ y 4
 end
 arch magic_mouth
 msg
-From the eastern corridor you can hear muffled grunts. Maybe they are some kind of wierd laughs.
+From the eastern corridor you can hear muffled grunts. Maybe they are some kind of weird laughs.
 In the southern corridor you just catch something large and furry scurrying away from the light of your torch.
 endmsg
 x 6
@@ -762,11 +765,12 @@ x 8
 y 10
 end
 arch spawn_point
+last_grace 4
 x 8
 y 10
 arch spider
 type 83
-level 5
+level 4
 speed -0.04
 random_move 1
 item_race 2
@@ -1317,16 +1321,6 @@ arch floor_grey6
 x 14
 y 4
 end
-arch spawn_point
-slaying guards
-x 14
-y 4
-arch hobgoblin
-name Hobgoblin Mercenary
-type 83
-level 3
-end
-end
 arch floor_grey6
 x 14
 y 5
@@ -1388,6 +1382,7 @@ x 15
 y 3
 end
 arch spawn_point
+last_grace 4
 slaying guards
 x 15
 y 3
@@ -1414,13 +1409,14 @@ x 15
 y 5
 end
 arch spawn_point
+last_grace 4
 slaying guards
 x 15
 y 5
 arch hobgoblin
 name Hobgoblin Mercenary
-type 83
 level 3
+type 83
 end
 end
 arch floor_grey6
@@ -1548,13 +1544,14 @@ x 16
 y 4
 end
 arch spawn_point
+last_grace 4
 slaying guards
 x 16
 y 4
 arch hobgoblin
 name Hobgoblin Mercenary
-type 83
 level 3
+type 83
 end
 end
 arch floor_grey6

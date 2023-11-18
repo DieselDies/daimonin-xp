@@ -1,15 +1,16 @@
 arch map
 name Under Guild Hall
-background_music spokyspace.ogg
 msg
 Creator: Unknown Combat Dummy
 Date:    2005-11-28
+Modified: 2023-11-18 Karsten
 endmsg
 width 24
 height 24
 difficulty 1
 darkness 1
 tile_path_2 guildhall_a_040a
+background_music spokyspace.ogg
 end
 arch floor_ostone4
 x 1
@@ -612,14 +613,14 @@ x 4
 y 21
 end
 arch spawn_point
-last_grace 3
+last_grace 2
 x 4
 y 21
 arch hobgoblin
 name Mahch
-type 83
-level 5
+level 4
 wis 3
+type 83
 arch quest_trigger
 name Rusty Rod Retrieval
 subtype 3
@@ -1066,12 +1067,12 @@ x 7
 y 21
 end
 arch spawn_point
-last_grace 5
+last_grace 4
 x 7
 y 21
 arch goblin
 type 83
-level 4
+level 3
 wis 2
 end
 end
@@ -1223,13 +1224,12 @@ x 8
 y 16
 end
 arch spawn_point
-last_grace 5
+last_grace 4
 x 8
 y 16
 arch slug_giant
 type 83
 level 2
-unaggressive 1
 wis 3
 end
 end
@@ -1319,6 +1319,7 @@ x 9
 y 2
 end
 arch spawn_point
+last_grace 4
 slaying bat nest
 x 9
 y 2
@@ -1470,12 +1471,12 @@ x 9
 y 20
 end
 arch spawn_point
-last_grace 5
+last_grace 4
 x 9
 y 20
 arch goblin
 type 83
-level 4
+level 3
 wis 2
 end
 end
@@ -1510,6 +1511,7 @@ x 10
 y 1
 end
 arch spawn_point
+last_grace 4
 slaying bat nest
 x 10
 y 1
@@ -1528,6 +1530,7 @@ x 10
 y 2
 end
 arch spawn_point
+last_grace 4
 slaying bat nest
 x 10
 y 2
@@ -2022,12 +2025,12 @@ x 12
 y 16
 end
 arch spawn_point
-last_grace 5
+last_grace 4
 x 12
 y 16
 arch slug_giant
 type 83
-level 3
+level 2
 wis 3
 end
 end
@@ -2064,11 +2067,12 @@ x 12
 y 21
 end
 arch spawn_point
+last_grace 4
 x 12
 y 21
 arch slug_giant
 type 83
-level 3
+level 2
 wis 4
 end
 end
@@ -2107,12 +2111,13 @@ x 13
 y 2
 end
 arch spawn_point
+last_grace 4
 x 13
 y 2
 arch slug_giant
-type 83
 level 2
-unaggressive 1
+wis 3
+type 83
 end
 end
 arch earth_brown3
@@ -2890,10 +2895,6 @@ arch earth_brown3
 x 17
 y 14
 end
-arch box2.101
-x 17
-y 14
-end
 arch earth_brown1
 x 17
 y 15
@@ -3068,6 +3069,10 @@ arch small_stones
 x 18
 y 12
 end
+arch box2.101
+x 18
+y 12
+end
 arch earth_brown4
 x 18
 y 13
@@ -3077,6 +3082,7 @@ x 18
 y 13
 end
 arch spawn_point
+last_grace 4
 x 18
 y 13
 arch goblin
@@ -3107,10 +3113,9 @@ x 18
 y 16
 arch pudding_black
 name shivering black pudding
+level 5
+wis 2
 type 83
-level 6
-unaggressive 1
-wis 1
 end
 end
 arch earth_brown3
@@ -3328,11 +3333,12 @@ x 19
 y 21
 end
 arch spawn_point
+last_grace 4
 x 19
 y 21
 arch slug_giant
 type 83
-level 3
+level 2
 wis 3
 end
 end
@@ -3382,13 +3388,13 @@ x 20
 y 3
 end
 arch spawn_point
+last_grace 4
 x 20
 y 3
 arch slug_giant
-type 83
 level 2
-unaggressive 1
 wis 3
+type 83
 end
 end
 arch earth_brown1
@@ -3517,11 +3523,12 @@ x 20
 y 19
 end
 arch spawn_point
+last_grace 4
 x 20
 y 19
 arch slug_giant
 type 83
-level 3
+level 2
 wis 3
 end
 end
@@ -3572,13 +3579,13 @@ x 21
 y 2
 end
 arch spawn_point
+last_grace 4
 x 21
 y 2
 arch slug_giant
-type 83
 level 2
-unaggressive 1
 wis 3
+type 83
 end
 end
 arch earth_brown3

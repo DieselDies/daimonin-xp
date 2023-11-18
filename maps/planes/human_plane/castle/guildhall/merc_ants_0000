@@ -3,7 +3,7 @@ name Guild Hall - Abandoned Cellar
 msg
 Creator: Unknown Combat Dummy
 Date:    2005-11-28
-Modified: 2022-03-14 _person_
+Modified: 2023-11-17 Karsten
 endmsg
 width 24
 height 24
@@ -348,13 +348,12 @@ x 6
 y 5
 end
 arch spawn_point
-last_grace 3
+last_grace 2
 x 6
 y 5
 arch ant_red
 name Ant Scout Leader
 level 2
-exp 100
 dam 7
 maxhp 35
 con 3
@@ -424,7 +423,6 @@ arch cube_gel
 type 83
 wis 2
 dam 30
-exp 75
 end
 end
 arch fstone1c
@@ -707,7 +705,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch fstone1b
@@ -920,7 +917,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch fstone1b
@@ -1056,7 +1052,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch fstone1a
@@ -1181,7 +1176,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch fstone1b
@@ -1675,7 +1669,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch plant_mushroom1
@@ -1741,7 +1734,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch fstone1b
@@ -1774,7 +1766,6 @@ type 83
 wis 3
 dam 30
 maxhp 40
-exp 75
 end
 end
 arch light5
