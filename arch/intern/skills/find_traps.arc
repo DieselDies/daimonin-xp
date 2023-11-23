@@ -20,7 +20,7 @@ subtype 1
 face skill.101
 inv_face sk_002.101
 sys_object 1
-last_eat 2
+last_eat 1
 no_drop 1
 sp 2
 level 1

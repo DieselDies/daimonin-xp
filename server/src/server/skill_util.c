@@ -272,7 +272,7 @@ int do_skill(object_t *op, int dir, char *string)
           success = find_traps(op, op->chosen_skill->level);
           break;
         case SK_REMOVE_TRAP:
-          success = remove_trap(op, dir, op->chosen_skill->level);
+          success = disarm_traps(op, dir, op->chosen_skill->level);
           break;
         case SK_THROWING:
           ndi(NDI_UNIQUE, 0, op, "This skill is not usable in this way.");

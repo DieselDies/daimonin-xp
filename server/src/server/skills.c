@@ -218,7 +218,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
         // Face the target.
         rv_t dir;
         int tmp_dir;
-        
+
         if (!targets[1])
         {
             tmp_dir = op->facing;
@@ -241,10 +241,10 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
 
             tmp_dir = dir.direction;
         }
-        
+
 
         // Polearm weapons hit the targeted foe (or direction), plus 1 on either side of it
-        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE && 
+        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
             op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
             CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
         {
@@ -341,108 +341,77 @@ int SK_level(object_t *op)
     return level;
 }
 
-/* The FIND_TRAPS skill. This routine is taken mostly from the
- * command_search loop. It seemed easier to have a separate command,
- * rather than overhaul the existing code - this makes sure things
- * still work for those people who don't want to have skill code
- * implemented. */
+// Find non container traps in range.
 int find_traps(object_t *op, int level)
 {
-    uint8 i,
-          found = 0,
-          aware = 0;
+    uint8 i, found = 0;
 
     /* Search the squares in the 8 directions. */
     for (i = 0; i < 9; i++)
     {
-        map_t  *m = op->map;
-        sint16      x = op->x + OVERLAY_X(i),
-                    y = op->y + OVERLAY_Y(i);
-        msp_t   *msp = MSP_GET2(m, x, y);
-        object_t     *next,
-                   *this;
+        map_t *m = op->map;
+        sint16 x = op->x + OVERLAY_X(i),
+               y = op->y + OVERLAY_Y(i);
+        msp_t *msp = MSP_GET2(m, x, y);
+        object_t *next,
+                 *this;
 
         /* Ensure the square isn't out of bounds. */
         if (!msp)
         {
             continue;
         }
- 
-        next = msp->first;
 
-        while ((this = next))
+        // check the square
+        FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            /* this is the object on the map, that is the current object under
-             * consideration. */
-            object_t *that = this;
-
-            next = this->below;
-
-            /* op and entities are opaque to find traps. */
-            if (that == op ||
-                that->type == PLAYER ||
-                that->type == MONSTER)
+            if (this == op ||
+                this->type == PLAYER ||
+                this->type == MONSTER)
             {
                 continue;
             }
 
-            /* Otherwise, check that and (if necessary) inventory of that. */
-            while (that)
+            if (this->type == RUNE && this->stats.Cha > 1) // hidden trap
             {
-                if (that->type == RUNE && that->stats.Cha > 1)
+                if (trap_find(op, this, level))
                 {
-                    if (trap_see(op, that, level))
-                    {
-                        trap_show(that, this);
-                        found++;
-                    }
-                    else if (that->level <= (level * 1.8f))
-                    {
-                        aware = 1;
-                    }
+                    trap_show(this, this);
+                    found++;
                 }
-
-                that = find_next_object(that, RUNE, FNO_MODE_CONTAINERS, that);
             }
         }
     }
 
-   /* Only players get messages. */
-    if (op->type == PLAYER &&
-        CONTR(op))
+    if (op->type == PLAYER && CONTR(op))
     {
         if (!found)
         {
-            ndi(NDI_UNIQUE, 0, op, "You find no new traps this time%s...",
-                (aware) ? ", but you find signs of traps hidden beyond your skill" : "");
+            ndi(NDI_UNIQUE, 0, op, "You find no new traps this time.");
         }
         else
         {
-            ndi(NDI_UNIQUE, 0, op, "You find %d new traps%s!",
-                found,
-                (aware) ? " and signs of more traps hidden beyond your skill" : "");
+            ndi(NDI_UNIQUE, 0, op, "You find %d new traps!", found);
         }
     }
 
     return 0;
 }
 
-/* remove_trap() - This skill will disarm any previously discovered trap
- * the algorithm is based (almost totally) on the old command_disarm() - b.t.
- */
-
-int remove_trap(object_t *op, int dir, int level)
+// Disarm previously discovered non container traps in range, but only one each skill use.
+// We don't use direction, but I let this in here, perhaps we want change this skill to a direction used skill later?
+int disarm_traps(object_t *op, int dir, int level)
 {
     uint8 i;
 
     for (i = 0; i < 9; i++)
     {
         map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(i),
-                   y = op->y + OVERLAY_Y(i);
-        msp_t  *msp = MSP_GET2(m, x, y);
-        object_t    *this,
-                  *next;
+        sint16 x = op->x + OVERLAY_X(i),
+               y = op->y + OVERLAY_Y(i);
+        msp_t *msp = MSP_GET2(m, x, y);
+        object_t *this,
+                 *next;
 
         if (!msp)
         {
@@ -451,35 +420,23 @@ int remove_trap(object_t *op, int dir, int level)
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            object_t *that,
-                   *next2;
-
-            FOREACH_OBJECT_IN_OBJECT(that, this, next2)
+            if (this == op ||
+                this->type == PLAYER ||
+                this->type == MONSTER)
             {
-                if (that->type == RUNE &&
-                    that->stats.Cha <= 1)
-                {
-                    this = that;
-                    break;
-                }
+                continue;
             }
-
-            if (this->type == RUNE &&
-                this->stats.Cha <= 1)
+            if (this->type == RUNE && this->stats.Cha <= 1)
             {
-                if (QUERY_FLAG(this, FLAG_SYS_OBJECT) ||
-                    QUERY_FLAG(this, FLAG_IS_INVISIBLE))
-                {
-                    trap_show(this, this);
-                }
-
-                trap_disarm(op, this, 1);
+                trap_disarm(op, this, level);
                 return 0;
             }
         }
     }
-
-    ndi(NDI_UNIQUE, 0, op, "You have found no nearby traps to remove yet!");
+    if (op->type == PLAYER && CONTR(op))
+    {
+        ndi(NDI_UNIQUE, 0, op, "You have found no nearby traps to remove yet!");
+    }
     return 0;
 }
 

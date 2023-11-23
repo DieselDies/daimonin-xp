@@ -37,157 +37,12 @@ extern char    *sys_errlist[];
 extern int      sys_nerr;
 #endif
 
-/*  peterm:
-    write_rune:
-    op:  rune writer
-    dir:  orientation of rune, direction rune's contained spell will
-        be cast in, if applicable
-    inspell:  the spell index of the spell in the rune (if any)
-    level:  level of casting of the rune
-    runename:  name of the rune or message displayed by the rune for
-        a rune of marking
-
-*/
-/* FIXME: This is probably broken. */
-
-int write_rune(object_t *op, int dir, int inspell, int level, char *runename)
-{
-    archetype_t *at = NULL;
-    map_t *m;
-    sint16     x,
-               y;
-    msp_t  *msp;
-    object_t    *this,
-              *next;
-    char       buf[MEDIUM_BUF];
-
-    if (!dir)
-    {
-        dir = 1;
-    }
-
-    m = op->map;
-    x = op->x + OVERLAY_X(dir);
-    y = op->y + OVERLAY_Y(dir);
-
-    if (msp_blocked(op, m, x, y))
-    {
-        ndi(NDI_UNIQUE, 0, op, "Can't make a rune there!");
-        return 0;
-    }
-
-    msp = MSP_GET2(m, x, y);
-
-    FOREACH_OBJECT_IN_MSP(this, msp, next)
-    {
-        if (this->type == RUNE)
-        {
-            ndi(NDI_UNIQUE, 0, op, "You can't write a rune there.");
-            return 0;
-        }
-    }
-
-    if (inspell)
-    {
-        /* can't have runes of small fireball!!!  */
-        if (inspell == -1)
-        {
-            ndi(NDI_UNIQUE, 0, op, "You can't make a rune containing a spell you don't know.");
-            return 0;
-        }
-        at = find_archetype(runename);
-
-        /* What it compares to should probably be expanded.  But basically,
-         * creating a rune of sword should not be allowed. */
-        if (at && at->clone.type != RUNE)
-        {
-            ndi(NDI_UNIQUE, 0, op, "You can't make a rune of %s", runename);
-            return 0;
-        }
-        /* next it attempts to look up a rune_archetype for this spell
-        by doing some string manipulations */
-        if (!at)
-        {
-            char    insp[MEDIUM_BUF];
-            int     i;
-            strcpy(insp, spells[inspell].name);
-            for (i = 0; i < (int) strlen(insp); i++)
-                if (insp[i] == ' ')
-                    insp[i] = '_';
-            sprintf(buf, "%s%s", "rune_", insp);
-            at = find_archetype(buf);
-        }
-
-        if (!at)
-            this = get_archetype("generic_rune");
-        else
-            this = arch_to_object(at);
-
-        this->stats.sp = inspell; /* the spell it contains */
-
-        sprintf(buf, "You set off a rune of %s", spells[inspell].name);
-        SHSTR_FREE_AND_ADD_STRING(this->msg, buf);
-        at = NULL;
-
-
-        /*  the at=find_archetye(runename) is neccessary because
-         * this=get_archetype returns a singulirity, not a null,
-         * when it cannot find the archetype.
-         * note: if some smartass
-         * cast rune of marking, and gives the exact name
-         * of a powerful rune, it won't do him any good,
-         *  because a rune of marking will have level 0
-         * and will thus never detonate.
-         */
-    }
-    else if (level == -2 || (at = find_archetype(runename)) == NULL)
-    {
-        char    rune[HUGE_BUF];
-
-        level = 0;
-        this = get_archetype("rune_mark"); /* this is a rune of marking */
-        at = NULL;
-        if (runename)
-        {
-            if (strstr(runename, "endmsg"))
-            {
-                LOG(llevInfo, "write_rune: player %s tried to write bogus rune\n",
-                    STRING_OBJ_NAME(op));
-                return 0;
-            }
-            strncpy(rune, runename, HUGE_BUF - 2);
-            rune[HUGE_BUF - 2] = 0;
-            strcat(rune, "\n");
-        }
-        else
-        {
-            /* Not totally efficient, but keeps code simpler */
-            strcpy(rune, "There is no message\n");
-        }
-        SHSTR_FREE_AND_ADD_STRING(this->msg, rune);
-    }
-    if (at)
-        this = get_archetype(runename);
-    this->stats.Cha = op->level / 2;  /* the invisibility parameter */
-    this->x = x;
-    this->y = y;
-    this->map = op->map;
-    this->direction = dir;  /* where any spell will go upon detonation */
-    this->level = SK_level(op);  /* what level to cast the spell at */
-    if (inspell || this->stats.dam)
-        set_owner(this, op); /* runes without need no owner */
-    insert_ob_in_map(this, op->map, op, 0);
-    return 1;
-}
-
-
 /*  peterm: rune_attack
  *
  * function handles those runes which detonate but do not cast spells.
  * Remember: at this point we KNOW the trap will hit the victim -
  * so no need for wce.
- * all we need is dam and a attack form
- */
+ * all we need is dam and a attack form */
 void rune_attack(object_t *op, object_t *victim)
 {
     int dam = op->stats.dam; /* save damage */
@@ -196,8 +51,7 @@ void rune_attack(object_t *op, object_t *victim)
      * For rune, the damage will *not* get additional
      * level range boni
      * we do here a more simple system like the normal monster damage.
-     * with the hard set float we can control the damage a bit better.
-     */
+     * with the hard set float we can control the damage a bit better. */
     op->stats.dam = (sint16) ((float) dam * (LEVEL_DAMAGE(op->level) * 0.925f));
 
     if (victim)
@@ -238,55 +92,37 @@ void rune_attack(object_t *op, object_t *victim)
     op->stats.dam = dam;
 }
 
-/* check a object marked with
- * FLAG_IS_TRAPED has still a known
- * trap in it!
- */
+// set/unset FLAG_IS_TRAPED in relation to if object has traps in inventory, do a client update if necessary
 void set_traped_flag(object_t *op)
 {
-    object_t *tmp,
-           *next;
-    int     flag;
+    // null, player & monsters are not marked
+    if (!op || op->type == PLAYER || op->type == MONSTER) return;
 
-    if (!op)
-        return;
-
-    /* player & monsters are not marked */
-    if (op->type == PLAYER || op->type == MONSTER)
-        return;
-
-    flag = QUERY_FLAG(op, FLAG_IS_TRAPED);
-
+    int flag = QUERY_FLAG(op, FLAG_IS_TRAPED);
+    object_t *tmp, *next;
     FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
     {
-        /* must be a rune AND visible */
-        if (tmp->type == RUNE && tmp->stats.Cha <= 1)
+        if (tmp->type == RUNE && tmp->stats.Cha <= 1) // must be a rune and visible
         {
             SET_FLAG(op, FLAG_IS_TRAPED);
-            if (!flag)
-                goto set_traped_view;
+            if (!flag) OBJECT_UPDATE_UPD(op, UPD_FLAGS);
             return;
         }
     }
 
-    CLEAR_FLAG(op, FLAG_IS_TRAPED); /* clean */
-    if (!flag)
-        return;
-
-    set_traped_view:
-    OBJECT_UPDATE_UPD(op, UPD_FLAGS);
+    CLEAR_FLAG(op, FLAG_IS_TRAPED);
+    if (flag) OBJECT_UPDATE_UPD(op, UPD_FLAGS);
 }
 
-/*  This function generalizes attacks by runes/traps.  This ought to make
-    it possible for runes to attack from the inventory,
-    it'll spring the trap on the victim.  */
-
+/* This function generalizes attacks by runes/traps. This ought to make
+   it possible for runes to attack from the inventory,
+   it'll spring the trap on the victim. */
 void spring_trap(object_t *trap, object_t *victim)
 {
     object_t *env;
     tag_t   trap_tag    = trap->count;
 
-    if (!trap->stats.hp ||      // prevents recursion
+    if (!trap->stats.hp || // prevents recursion
         (GET_GMASTER_MODE(victim) & GMASTER_MODE_SA))
     {
         return;
@@ -298,9 +134,8 @@ void spring_trap(object_t *trap, object_t *victim)
     }
 
     /* Only entities can trigger runes that don't cast spells, as
-    * doing direct damage to a non-entity doesn't work anyway.
-    * Typical example is an arrow attacking a door.
-    */
+     * doing direct damage to a non-entity doesn't work anyway.
+     * Typical example is an arrow attacking a door. */
     if (victim->type != PLAYER &&
         victim->type != MONSTER &&
         !trap->stats.sp)
@@ -315,21 +150,19 @@ void spring_trap(object_t *trap, object_t *victim)
     if (victim && victim->type == PLAYER && trap->msg)
         ndi(NDI_UNIQUE, 0, victim, "%s", trap->msg);
 
-    /* Flash an image of the trap on the map so the poor sod
-    *   knows what hit him.
-    */
+    /* Flash an image of the trap on the map. */
     for (env = trap; env->env != NULL; env = env->env)
         ;
 
     if(trap->subtype != SUBTYPE_TRAP_NO_SHOW)
         trap_show(trap, env);
 #if 0
-    trap->type = MISC_OBJECT;  /* make the trap impotent */
+    trap->type = MISC_OBJECT; /* make the trap impotent */
     CLEAR_FLAG(trap, FLAG_FLY_ON);
     CLEAR_FLAG(trap, FLAG_WALK_ON);
     SHSTR_FREE(trap->msg);
-    trap->stats.food = 20;  /* make it stick around until its spells are gone */
-    SET_FLAG(trap, FLAG_IS_USED_UP);    /* ok, let the trap wear off */
+    trap->stats.food = 20; /* make it stick around until its spells are gone */
+    SET_FLAG(trap, FLAG_IS_USED_UP); /* ok, let the trap wear off */
     trap->speed = trap->speed_left = 1.0f;
     update_ob_speed(trap);
 #endif
@@ -392,85 +225,11 @@ void spring_trap(object_t *trap, object_t *victim)
     }
 }
 
-/*  dispel_rune:  by peterm
-    dispels the target rune, depending on the level of the actor
-and the level of the rune  risk flag, if true, means that there is
-a chance that the trap/rune will detonate */
-
-int dispel_rune(object_t *op, int dir, int risk)
-{
-    map_t *m = op->map;
-    sint16     x = op->x + OVERLAY_X(dir),
-               y = op->y + OVERLAY_Y(dir);
-    msp_t  *msp = MSP_GET2(m, x, y);
-    object_t    *this,
-              *next;
-
-    if (!msp)
-    {
-        return 0;
-    }
-
-    FOREACH_OBJECT_IN_MSP(this, msp, next)
-    {
-        if (this->type != RUNE)
-        {
-            object_t *that,
-                   *next2;
-
-            FOREACH_OBJECT_IN_OBJECT(that, this, next2)
-            {
-                if (that->type == RUNE)
-                {
-                    this = that;
-                    break;
-                }
-            }
-        }
-
-        if (this->type == RUNE)
-        {
-            break;
-        }
-    }
-
-    if (this)
-    {
-        trap_disarm(op, this, risk);
-        return 1;
-    }
-
-    ndi(NDI_UNIQUE, 0, op, "There's no trap there!");
-    return 0;
-}
-
-int trap_see(object_t *op, object_t *trap, int level)
-{
-    int     chance;
-
-    chance = RANDOM_ROLL(0, 99);
-
-    /*  decide if we see the rune or not */
-    if ((trap->level <= level && RANDOM() % 10)
-     || trap->stats.Cha
-     == 1
-     || (chance
-       > MIN(95,
-             MAX(5,
-                 ((int) ((float) (op->map->difficulty + trap->level + trap->stats.Cha - op->level) / 10.0 * 50.0))))))
-    {
-        // ndi(NDI_UNIQUE, 0, op, "You spot a %s (lvl %d)!", trap->name, trap->level);
-        return 1;
-    }
-    return 0;
-}
-
-/* I changed the use of this function... Now, this function deos what the
+/* I changed the use of this function... Now, this function does what the
  * name says: He get a trap and makes them visible and reinsert it.
- * This can be used from trigger but
- * also from detection sources - just be sure you set FLAG_IS_USED_UP in
- * your trigger functions as speed when you want start the auto destroy. MT-2003
- */
+ * This can be used from trigger but also from detection sources.
+ * just be sure you set FLAG_IS_USED_UP in your trigger functions as speed
+ * when you want start the auto destroy. MT-2003 */
 int trap_show(object_t *trap, object_t *where)
 {
     object_t *env;
@@ -486,14 +245,11 @@ int trap_show(object_t *trap, object_t *where)
      * There are only 2 ways to make then visible - fire them by moving/apply them
      * or use a "see/unhide traps" skill/spell.
      * For that, we set sys_object 0 and layer 4. Don't forget to set the player
-     * because level 0 is really a special thing.
-     */
+     * because level 0 is really a special thing. */
     env = trap->env;
     /* FIXME: Not entirely sure we really need do a full remove/insert any
      * more, but certainly careful msp_set_slices()/update_ob() OR
      * esrv_send_item(), depending on if trap->map or trap->env, is needed.
-     *
-     *
      * -- Smacky 20130228 */
     remove_ob(trap); /* we must remove and reinsert it.. */
     CLEAR_FLAG(trap, FLAG_SYS_OBJECT);
@@ -518,67 +274,126 @@ int trap_show(object_t *trap, object_t *where)
     return 1;
 }
 
-int trap_disarm(object_t *disarmer, object_t *trap, int risk)
+// We use 2 different rolls, one for "see trap" against hiddenness(trap->stats.Cha) of trap, other for "id trap" against trap level.
+// Where the logic to reveal the trap is outside by calling trap_show, handling the id flag is inside here.
+// Normally this function should not be called for visible traps, but if so we handle this.
+// We only grant exp on successfully rolls against hiddenness and level.
+// ID roll against trap level is only, when we can see the trap.
+// Return is 1, if we can see this trap and 0 if we can't.
+int trap_find(object_t *op, object_t *trap, int level)
 {
-    object_t *env             = trap->env;
-    int     trapworth;  /* need to compute the experience worth of the trap
-                           before we kill it */
-    int     disarmer_level  = SK_level(disarmer);
+    int see_trap = 0, id_trap = 0, exp_trap = 0;
+    int chance, roll;
 
-    /* this formula awards a more reasonable amount of exp */
-    trapworth = MAX(1, trap->level) * disarmer->map->difficulty * SQR(MAX(trap->stats.dam, spells[trap->stats.sp].sp))
-              / disarmer_level;
-
-    if ((trap->level <= disarmer_level && (RANDOM() % 10))
-     || !(RANDOM_ROLL(0, (MAX(2, MIN(20, trap->level - disarmer_level + 5 - disarmer->stats.Dex / 2)) - 1))))
+    // did we see trap?
+    ndi(NDI_UNIQUE, 0, op, "Trap cha : %d lvl : %d dam : %d", trap->stats.Cha, trap->level, trap->stats.dam);
+    if (trap->stats.Cha <= 1) // this should normally not happen, but if so we allow to id visible but unidentified traps
     {
-        ndi(NDI_UNIQUE, 0, disarmer, "You successfuly remove the %s (lvl %d)!", trap->name, trap->level);
-        remove_ob(trap);
-        move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
-        set_traped_flag(env);
-        /* If it is your own trap, (or any players trap), don't you don't
-           * get exp for it.
-           */
-        if (trap->owner && trap->owner->type != PLAYER && risk)
-            return trapworth;
-        else
-            return 1; /* give minimal exp and say success */
+        see_trap = 1;
     }
     else
     {
-        ndi(NDI_UNIQUE, 0, disarmer, "You fail to remove the %s (lvl %d).", trap->name, trap->level);
-        if ((trap->level > disarmer_level * 1.4f || (RANDOM() % 3)))
+        chance = max(min(50 + op->stats.Dex + level - trap->stats.Cha, 100), 0);
+        roll = RANDOM_ROLL(0, 99);
+        ndi(NDI_UNIQUE, 0, op, "find trap : roll %d < chance %d)?", roll, chance);
+        if (roll < chance)
         {
-            if (!(RANDOM_ROLL(0, (MAX(2, disarmer_level - trap->level + disarmer->stats.Dex / 2 - 6)) - 1))
-             && risk)
+            see_trap = 1;
+            exp_trap = MAX(1, (trap->stats.Cha)) * MAX(1, trap->stats.dam);
+        }
+    }
+
+    if (see_trap)
+    {
+        if (!QUERY_FLAG(trap, FLAG_IDENTIFIED))
+        {
+            // did we id trap?
+            chance = max(min(50 + op->stats.Dex + level - trap->level, 100),0);
+            roll = RANDOM_ROLL(0, 99);
+            ndi(NDI_UNIQUE, 0, op, "id trap : roll %d < chance %d)?", roll, chance);
+
+            if (roll < chance)
             {
-                ndi(NDI_UNIQUE, 0, disarmer, "In fact, you set it off!");
-                spring_trap(trap, disarmer);
+                id_trap = 1;
+                SET_FLAG(trap, FLAG_IDENTIFIED);
+                exp_trap += MAX(1, trap->level) * MAX(1, trap->stats.dam);
             }
         }
-        return 0;
+
+        if (op->type == PLAYER)
+        {
+            if (id_trap)
+            {
+                ndi(NDI_UNIQUE, 0, op, "You spot a %s (lvl %d)!", trap->name, trap->level);
+            }
+            else
+            {
+                ndi(NDI_UNIQUE, 0, op, "You spot a trap, but can't identify it!");
+            }
+
+            if (exp_trap > 0)
+            {
+                exp_adjust(CONTR(op), SK_FIND_TRAPS, exp_trap, EXP_FLAG_CAP );
+            }
+        }
+        return 1;
     }
+    return 0;
 }
 
-/*  traps need to be adjusted for the difficulty of the map.  The
-default traps are too strong for wimpy level 1 players, and
-unthreatening to anyone of high level */
+// Trap disarm of unidentified traps is harder, but gives double exp when success.
+// Return 1 on success, 0 on fail.
+// Calling trap_disarm on a hidden trap, we handle as bug.
+int trap_disarm(object_t *op, object_t *trap, int level)
+{
+    if (trap->stats.Cha > 1) // this should not happen
+    {
+        LOG(llevBug, "BUG: trap-disarm called for a hidden trap.\n");
+        return 0;
+    }
 
+    // only to be save
+    if (QUERY_FLAG(trap, FLAG_SYS_OBJECT) || QUERY_FLAG(trap, FLAG_IS_INVISIBLE))
+    {
+        trap_show(trap, trap);
+    }
+
+    int id_trap = QUERY_FLAG(trap, FLAG_IDENTIFIED);
+
+    // for identifying traps our base chance "skill level 1 against trap level 1" is 50%
+    // for unidentified traps this chance is 0%, so we need for sure higher skill level or good dexterity
+    int chance = max(min((id_trap?50:0) + op->stats.Dex + level - trap->level, 100),0);
+    int roll = RANDOM_ROLL(0, 99);
+    ndi(NDI_UNIQUE, 0, op, "disarm trap : roll %d < chance %d)?", roll, chance);
+
+    if (roll<chance)
+    {
+        int trap_exp = MAX(1, trap->level) * MAX(1, trap->stats.dam);
+        if (!id_trap) trap_exp *= 2; // we grant double exp, if player managed to disarm an unidentified trap
+
+        ndi(NDI_UNIQUE, 0, op, "You successfuly remove the %s (lvl %d)!", trap->name, trap->level);
+        remove_ob(trap);
+        move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+        set_traped_flag(trap->env); // clear env flag and update client if necessary
+        exp_adjust(CONTR(op), SK_REMOVE_TRAP, trap_exp, EXP_FLAG_CAP );
+        return 1;
+    }
+
+    ndi(NDI_UNIQUE, 0, op, "You fail to remove the %s (lvl %d).", trap->name, trap->level);
+    spring_trap(trap, op);
+    return 0;
+}
+
+// Adjusts trap level and trap hiddenness (stats.Cha) in relation to map difficulty
 void trap_adjust(object_t *trap, int difficulty)
 {
-    int off;
+    if (difficulty < 1) difficulty = 1;
 
-    if (difficulty < 1)
-        difficulty = 1;
-
-    off = (int) ((float) difficulty * 0.2f);
+    int off = difficulty / 5;
 
     trap->level = RANDOM_ROLL(difficulty - off, difficulty + off);
-    if (trap->level < 1)
-        trap->level = 1;
+    // if (trap->level < 1) trap->level = 1; // above formula can not reach < 1
 
-    /* set the hiddenness of the trap, similar formula to above */
-    trap->stats.Cha = RANDOM_ROLL(0, 19) + RANDOM_ROLL(difficulty - off, difficulty + off);
-    if (trap->stats.Cha < 1)
-        trap->stats.Cha = 1;
+    trap->stats.Cha = RANDOM_ROLL(difficulty - off, difficulty + off);
+    // if (trap->stats.Cha < 1) trap->stats.Cha = 1; // above formula can not reach < 1
 }

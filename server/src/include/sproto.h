@@ -292,14 +292,12 @@ void                        send_link_spawn_signal(object_t *spawn, object_t *ta
 /* player.c */
 /* plugins.c */
 /* rune.c */
-int                         write_rune(object_t *op, int dir, int inspell, int level, char *runename);
 void                        rune_attack(object_t *op, object_t *victim);
 void                        set_traped_flag(object_t *op);
 void                        spring_trap(object_t *trap, object_t *victim);
-int                         dispel_rune(object_t *op, int dir, int risk);
-int                         trap_see(object_t *op, object_t *trap, int level);
+int                         trap_find(object_t *op, object_t *trap, int level);
 int                         trap_show(object_t *trap, object_t *where);
-int                         trap_disarm(object_t *disarmer, object_t *trap, int risk);
+int                         trap_disarm(object_t *op, object_t *trap, int level);
 void                        trap_adjust(object_t *trap, int difficulty);
 /* shop.c */
 sint64                      query_cost(object_t *tmp, object_t *who, int flag);
@@ -319,7 +317,7 @@ int                         skill_attack(object_t *tmp, object_t *pl, int dir, c
 int                         do_skill_attack(object_t *tmp, object_t *op, char *string);
 int                         SK_level(object_t *op);
 int                         find_traps(object_t *pl, int level);
-int                         remove_trap(object_t *op, int dir, int level);
+int                         disarm_traps(object_t *op, int dir, int level);
 int                         rage(object_t *op, int dir, int level);
 /* skill_util.c */
 void                        init_skills(void);
