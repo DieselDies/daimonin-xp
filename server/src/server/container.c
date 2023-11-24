@@ -195,7 +195,7 @@ int container_link(player_t *const pl, object_t *const sack)
             FOREACH_OBJECT_IN_OBJECT(this, sack, next)
             {
                 // we only precheck race, we don't want the messages here from thing_pick_up
-                if (this->race == mark->race)
+                if (!mark->race || mark->race == this->race)
                 {
                     // thing_pick_up handle all other. it's also adjust nrof, when we have nrof 0 items.
                     thing_pick_up(pl->ob, this, mark, this->nrof);
