@@ -642,7 +642,7 @@ enum msp_slice_t
     else if ((_O_)->type == MONSTER) \
     { \
         (_M_) |= MSP_FLAG_MONSTER; \
-        if (OBJECT_VALID((_O_)->owner, (_O_)->owner_count) && \
+        if (OBJECT_VALID_OR_REMOVED((_O_)->owner, (_O_)->owner_count) && \
            (_O_)->owner->type == PLAYER) \
         { \
             (_M_) |= MSP_FLAG_PET; \

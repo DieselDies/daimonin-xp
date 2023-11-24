@@ -2044,6 +2044,8 @@ object_t *insert_summon(object_t *mob, object_t *owner)
         return NULL;
     }
 
+    mob->owner = owner;
+    mob->owner_count = owner->count;
     destination = MSP_KNOWN(owner);
 
     if (!destination || enter_map(mob, destination, NULL, 0, OVERLAY_FIRST_AVAILABLE))
@@ -2051,8 +2053,6 @@ object_t *insert_summon(object_t *mob, object_t *owner)
         return NULL;
     }
 
-    mob->owner = owner;
-    mob->owner_count = owner->count;
     mob->chosen_skill = owner->chosen_skill; // ensure owner gets EXP in the correct skill
     setup_behaviours(mob);
     make_mob_homeless(mob);
