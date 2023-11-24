@@ -435,7 +435,7 @@ int disarm_traps(object_t *op, int dir, int level)
     }
     if (op->type == PLAYER && CONTR(op))
     {
-        ndi(NDI_UNIQUE, 0, op, "You have found no nearby traps to remove yet!");
+        ndi(NDI_UNIQUE, 0, op, "You have found no nearby traps to disarm yet!");
     }
     return 0;
 }

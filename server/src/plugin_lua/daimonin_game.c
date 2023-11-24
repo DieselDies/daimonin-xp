@@ -439,7 +439,8 @@ static struct constant_decl preset_game_constants[] =
     {"SKILL_RANGE_BOW",          SK_RANGE_BOW},
     {"SKILL_RANGE_SLING",        SK_RANGE_SLING},
     {"SKILL_RANGE_XBOW",         SK_RANGE_XBOW},
-    {"SKILL_REMOVE_TRAP",        SK_REMOVE_TRAP},
+    {"SKILL_REMOVE_TRAP",        SK_DISARM_TRAPS}, // deprecated use SKILL_DISARM_TRAPS
+    {"SKILL_DISARM_TRAPS",       SK_DISARM_TRAPS},
     {"SKILL_THROWING",           SK_THROWING},
     {"SKILL_WIZARDRY_SPELLS",    SK_WIZARDRY_SPELLS},
     {"SKILL_RAGE",               SK_RAGE},

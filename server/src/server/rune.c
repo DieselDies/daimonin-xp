@@ -286,7 +286,7 @@ int trap_find(object_t *op, object_t *trap, int level)
     int chance, roll;
 
     // did we see trap?
-    ndi(NDI_UNIQUE, 0, op, "Trap cha : %d lvl : %d dam : %d", trap->stats.Cha, trap->level, trap->stats.dam);
+    // ndi(NDI_UNIQUE, 0, op, "Trap cha : %d lvl : %d dam : %d", trap->stats.Cha, trap->level, trap->stats.dam);
     if (trap->stats.Cha <= 1) // this should normally not happen, but if so we allow to id visible but unidentified traps
     {
         see_trap = 1;
@@ -295,7 +295,7 @@ int trap_find(object_t *op, object_t *trap, int level)
     {
         chance = max(min(50 + op->stats.Dex + level - trap->stats.Cha, 100), 0);
         roll = RANDOM_ROLL(0, 99);
-        ndi(NDI_UNIQUE, 0, op, "find trap : roll %d < chance %d)?", roll, chance);
+        // ndi(NDI_UNIQUE, 0, op, "find trap : roll %d < chance %d)?", roll, chance);
         if (roll < chance)
         {
             see_trap = 1;
@@ -310,7 +310,7 @@ int trap_find(object_t *op, object_t *trap, int level)
             // did we id trap?
             chance = max(min(50 + op->stats.Dex + level - trap->level, 100),0);
             roll = RANDOM_ROLL(0, 99);
-            ndi(NDI_UNIQUE, 0, op, "id trap : roll %d < chance %d)?", roll, chance);
+            // ndi(NDI_UNIQUE, 0, op, "id trap : roll %d < chance %d)?", roll, chance);
 
             if (roll < chance)
             {
@@ -364,22 +364,22 @@ int trap_disarm(object_t *op, object_t *trap, int level)
     // for unidentified traps this chance is 0%, so we need for sure higher skill level or good dexterity
     int chance = max(min((id_trap?50:0) + op->stats.Dex + level - trap->level, 100),0);
     int roll = RANDOM_ROLL(0, 99);
-    ndi(NDI_UNIQUE, 0, op, "disarm trap : roll %d < chance %d)?", roll, chance);
+    // ndi(NDI_UNIQUE, 0, op, "disarm trap : roll %d < chance %d)?", roll, chance);
 
     if (roll<chance)
     {
         int trap_exp = MAX(1, trap->level) * MAX(1, trap->stats.dam);
         if (!id_trap) trap_exp *= 2; // we grant double exp, if player managed to disarm an unidentified trap
 
-        ndi(NDI_UNIQUE, 0, op, "You successfuly remove the %s (lvl %d)!", trap->name, trap->level);
+        ndi(NDI_UNIQUE, 0, op, "You successfully disarm the %s (lvl %d)!", trap->name, trap->level);
         remove_ob(trap);
         move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
         set_traped_flag(trap->env); // clear env flag and update client if necessary
-        exp_adjust(CONTR(op), SK_REMOVE_TRAP, trap_exp, EXP_FLAG_CAP );
+        exp_adjust(CONTR(op), SK_DISARM_TRAPS, trap_exp, EXP_FLAG_CAP );
         return 1;
     }
 
-    ndi(NDI_UNIQUE, 0, op, "You fail to remove the %s (lvl %d).", trap->name, trap->level);
+    ndi(NDI_UNIQUE, 0, op, "You fail to disarm the %s (lvl %d).", trap->name, trap->level);
     spring_trap(trap, op);
     return 0;
 }

@@ -103,7 +103,7 @@ typedef enum
 #define SK_RANGE_BOW          12
 #define SK_RANGE_SLING        13
 #define SK_RANGE_XBOW         14
-#define SK_REMOVE_TRAP        15
+#define SK_DISARM_TRAPS       15
 #define SK_THROWING           16
 #define SK_WIZARDRY_SPELLS    17
 #define SK_RAGE               18

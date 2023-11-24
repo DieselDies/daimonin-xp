@@ -271,7 +271,7 @@ int do_skill(object_t *op, int dir, char *string)
         case SK_FIND_TRAPS:
           success = find_traps(op, op->chosen_skill->level);
           break;
-        case SK_REMOVE_TRAP:
+        case SK_DISARM_TRAPS:
           success = disarm_traps(op, dir, op->chosen_skill->level);
           break;
         case SK_THROWING:

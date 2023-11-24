@@ -127,7 +127,7 @@ int container_link(player_t *const pl, object_t *const sack)
     {
         // auto find/disarm trap - check for traps in container and trigger skills
         object_t *skill_find_traps = pl->skill_ptr[SK_FIND_TRAPS];
-        object_t *skill_disarm_traps = pl->skill_ptr[SK_REMOVE_TRAP];
+        object_t *skill_disarm_traps = pl->skill_ptr[SK_DISARM_TRAPS];
 
         int break_opening = 0;
         object_t *this, *next;
