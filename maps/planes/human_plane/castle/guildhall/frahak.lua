@@ -1,194 +1,222 @@
--- Ogre Chief Frah'aks Letter Quest using template for a "item quest" script
-require("topic_list")
-require("quest_builder")
+player = event.activator
+npc = event.me
+
 require("interface_builder")
+ib = InterfaceBuilder()
+require("quest_builder")
+qb = QuestBuilder()
 
-local pl        = event.activator
-local me        = event.me
-local msg       = string.lower(event.message)
-local qb        = QuestBuilder()
-local skill     = game:GetSkillNr('find traps')
+-- skill_name must be the correct lua definition for the skill, icon must be a valid icon
+to_train =
+{
+  {skill_name = "Find Traps", icon = "tspikes.101"},
+  {skill_name = "Remove Trap", icon = "tspikes.101"},
+}
 
-local function questGoal(questnr)
-    qb:AddQuestItem(questnr, 1, "quest_object", "letter.101", "Frah'aks Letter")
-    pl:Sound(0, 0, 2, 0)
-    pl:Write("You take the quest '".. qb:GetName(questnr) .."'.", game.COLOR_NAVY)
+quests =
+{
+    {name = "Ogre Chief Frah'aks Letter", type = game.QUEST_ITEM},
+    {name = "Frah'aks Mushrooms", type = game.QUEST_KILLITEM},
+    {name = "Kill Kobold Shaman", type = game.QUEST_KILLITEM}
+}
+
+quest_items =
+{
+    {questnr=1, amount=1, type = "quest_object", icon = "letter.101", name = "Frah'aks Letter"}
+}
+
+quest_targets =
+{
+    {questnr=2, chance=2, amount=2, arch="fungus", name="Giant Fungus", id=1},
+    {questnr=3, chance=1, amount=1, arch="kobold_shaman", name="Kobold Shaman", id=2}
+}
+
+quest_kill_items =
+{
+    {id=1, amount=2, type = "quest_object", icon = "plant_mushroom1.101", name = "Mushroom"},
+    {id=2, amount=1, type = "quest_object", icon = "tooth.101", name = "Shaman tooth"}
+}
+
+function quest_description(questnr)
+    if questnr == 1 then
+        ib:SetDesc("Kill kobold chief. Bring Frah'ak his note.")
+        ib:AddIcon("Find Traps Skill", "skill.101", "")
+    elseif questnr == 2 then
+        ib:SetDesc("Kill big mushrooms. Bring Frah'ak some mushrooms.")
+        ib:AddIcon("Frah'aks Amulet", "amulet.101", "")
+    elseif questnr == 3 then
+        ib:SetDesc("Kill kobold shaman. Bring Frah'ak a shaman tooth.")
+        ib:AddIcon("Remove Traps Skill", "skill.101", "")
+    end
 end
 
-local function questReward(questnr)
-    pl:Sound(0, 0, 2, 0)
-    pl:AcquireSkill(skill, game.LEARN)
+function quest_reward(questnr)
+    if questnr == 1 then
+        ib:SetMsg("Ashahk! Yo bring me note!\nKobold chief bad time now, ha?\nNow me will teach you find traps!\n")
+        local skill_number = game:GetSkillNr('find traps')
+        local skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+        if skill == nil then
+            ib:AddMsg("|Frah'ak teaches you an ancient skill.|")
+            player:AcquireSkill(skill_number, game.LEARN)
+        else
+            ib:AddMsg("|Frah'ak teaches you some of his tricks.|")
+            player:SetSkill(game.TYPE_SKILL, skill_number, 0, 1000) -- +exp
+        end
+    elseif questnr == 2 then
+        ib:SetMsg("Ashahk! Yo bring me mushrooms!\nNow me will give you mighty amulet!\n")
+        ib:AddMsg("|Frah'ak gives you an amulet.|")
+        local amulet = game:LoadObject("arch amulet_generic\nidentified 1\nname Frah'ak Amulet\nresist_weaponmagic 20\nitem_level 5\nend")
+        assert(amulet, "Could not create amulet!")
+        amulet.message = "Best amulet in world! From mighty Frah'ak. Ogre chief!"
+        amulet:MakeEgo(game.EGOITEM_MODE_PLAYER, player.name)
+        amulet:InsertInside(player)
+    elseif questnr == 3 then
+        ib:SetMsg("Ashahk! Yo bring me tooth from shaman!\nKobold shaman bad time now, ha?\nNow me will teach you remove traps!\n")
+        local skill_number = game:GetSkillNr('remove trap')
+        local skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+        if skill == nil then
+            ib:AddMsg("|Frah'ak teaches you an ancient skill.|")
+            player:AcquireSkill(skill_number, game.LEARN)
+        else
+            ib:AddMsg("|Frah'ak teaches you some of his tricks.|")
+            player:SetSkill(game.TYPE_SKILL, skill_number, 0, 1000) -- +exp
+        end
+    end
 end
 
--- quest names must be unique
-qb:AddQuest("Ogre Chief Frah'aks Letter", game.QUEST_ITEM, nil, nil, nil,
-            nil, 1, questGoal, questReward)
-
-local questnr = qb:Build(pl)
-local qstat   = qb:GetStatus(1)
-
-local ib = InterfaceBuilder()
+require("scripts/npc_quest.lua")
+addQuests()
+questnr = qb:Build(player)
 
 local function topicDefault()
-    if qstat < game.QSTAT_DONE and pl:FindSkill(skill) == nil then
-        if qstat == game.QSTAT_NO then
-            ib:SetHeader("st_001", me)
-            ib:SetTitle("Ogre Chief Frah'ak")
-            ib:AddMsg("\nYo shut up.\nYo grack zhal hihzuk alshzu...\nMe mighty ogre chief.\nMe ^warrior^ ,will destroy yo. They come.\nGuard and ^kobolds^ will die then.")
-        else
-            ib:SetHeader("st_001", me)
-            ib:SetTitle("Ogre Chief Frah'aks Letter Quest solved?")
-            ib:AddMsg("You have the letter?")
-            ib:AddLink("Finish Ogre Chief Frah'aks Letter Quest", "checkq1")
-        end
-    else
-        ib:SetHeader("st_005", me)
-        ib:SetTitle("Yo Want More Teaching")
-        ib:AddMsg("\nAshahk! Yo want me teaching yo more ^find traps^?\nWill teach for money.\n")
-        ib:AddLink("Buy More Find Trap Skill", "find traps")
-    end
-end
+  ib:SetTitle("Ogre Chief Frah'ak")
 
--- quest body (added to player quest obj for quest list)
-local function quest_icons1()
-    ib:AddIcon("Find Traps Skill", "skill.101", " ")
-end
+  if questnr==0 then
+    ib:AddMsg("Ashahk! Yo want me teaching yo more trap skills?\nWill teach for money.\n")
+    ib:AddLink("Yeah, show me your skills.", "training")
+    return
+  end
 
-local function quest_body1()
-    ib:SetMsg("Get Frah'aks Letter.")
-    ib:SetDesc("Bring Frah'ak his note from kobolds", 0, 0, 0, 0)
-end
-
--- start: accept or decline the quest
-local function topStartQ1()
-    if qstat ~= game.QSTAT_NO then
-        topicDefault()
-        return
-    end
-    ib:SetHeader("st_003", me)
-    ib:SetTitle(qb:GetName(questnr))
-    quest_body1()
-    quest_icons1()
-    ib:SetAccept(nil, "acceptq1")
-    ib:SetDecline(nil, "hi")
-end
-
--- accepted: start the quest
-local function topAcceptQ1()
-    if qstat ~= game.QSTAT_NO then
-        topicDefault()
-        return
-    end
-    ib:SetHeader("st_003", me)
-    quest_body1()
-    quest_icons1()
-    qb:RegisterQuest(questnr, me, ib)
-end
-
--- try to finish: check the quest
-local function topCheckQ1()
+  if questnr==1 then
+    local qstat = qb:GetStatus(questnr)
     if qstat == game.QSTAT_NO then
-        topicDefault()
-        return
-    end
-    ib:SetHeader("st_003", me)
-    ib:SetTitle("Ogre Chief Frah'aks Letter Quest")
-    --ib:SetMsg("The quest status is: ".. qstat .."\n\n")
-    if qstat ~= game.QSTAT_SOLVED then
-        ib:AddMsg("\nNah, bring Frah'ak note from ^kobolds^ first!\n")
-        ib:SetButton("Back", "hi")
+      ib:SetMsg("Yo shut up.\nYo grack zhal hihzuk alshzu...\nMe mighty ogre chief.\nMe ^warrior^, will destroy yo. They come.\nGuard and ^kobolds^ will die then.")
+      ib:AddLink("Kobolds?", "kobolds")
     else
-        ib:AddMsg("\nAshahk! Yo bring me note!\nKobold chief bad time now, ha?\nNow me will teach you!\n")
-        ib:SetDesc("here it is...", 0, 0, 0, 0)
-        quest_icons1()
-        ib:SetAccept(nil, "finishq1")
-        ib:SetDecline(nil, "hi")
+      ib:SetMsg("^^quest^")
+      ib:AddMsg("You have the letter from ^kobolds^?")
+      ib:AddLink("Yes", "finish quest")
     end
-end
+  end
 
--- done: finish quest and give reward
-local function topFinishQ1()
-    if qstat ~= game.QSTAT_SOLVED then
-        topicDefault()
-        return
-    end
-    qb:Finish(1)
-
-    ib:SetTitle("Quest Completed")
-    ib:SetMsg("Frah'ak teaches you an ancient skill.")
-    ib:SetButton("Ok", "hi")
-end
-
-local function topFindtraps()
-    local sobj = pl:GetSkill(game.TYPE_SKILL, skill)
-    local slevel = sobj.level + 1
-    local eobj = pl:GetSkill(game.TYPE_SKILLGROUP, game.SKILLGROUP_AGILITY)
-    if  eobj ~= nil and eobj.level >= slevel then
-        ib:SetHeader("st_005", me)
-        ib:SetTitle("Find Traps Skill Cost")
-        ib:SetMsg("\nYou have " .. pl:ShowCost(pl:GetMoney()) .. "\n ")
-        ib:AddMsg("\nFind traps lvl "..slevel.." will cost you \n" .. pl:ShowCost( slevel * slevel * (50+slevel) * 3).." .")
-        ib:AddLink("Pay For More Find Trap Skill", "teach traps")
-        ib:SetButton("Ok", "hi")
+  if questnr==2 then
+    local qstat = qb:GetStatus(questnr)
+    if qstat == game.QSTAT_NO then
+      ib:SetMsg("Down there is shitty shaman. You kill him!\n\nDo this for mighty ogre chief Frah'ak. But first bring me some ^mushrooms^. Frah'ak needs mushrooms. You help Frah'ak, me help you!")
+      ib:AddLink("Mushrooms?", "mushrooms")
     else
-        ib:SetHeader("st_005", me)
-        ib:SetTitle("Find Traps Skill Cost")
-        ib:SetMsg("Ho, yo agility to low to teach!!" )
-        ib:SetButton("Ok", "hi")
+      ib:SetMsg("^^quest^")
+      ib:AddMsg("You have ^mushrooms^?")
+      ib:AddLink("Yes", "finish quest")
     end
-end
+  end
 
-local function topTeachtraps()
-    local sobj = pl:GetSkill(game.TYPE_SKILL, skill)
-    local slevel = sobj.level + 1
-    local eobj = pl:GetSkill(game.TYPE_SKILLGROUP, game.SKILLGROUP_AGILITY)
-    ib:SetHeader("st_005", me)
-    ib:SetTitle("Teach Find	Traps")
-    ib:SetMsg("\nYou have " .. pl:ShowCost(pl:GetMoney()) .. "\n ")
-    if  eobj == nil or eobj.level < slevel then
-        ib:AddMsg("\nHo, yo agility too low to teach!!\n" )
+  if questnr==3 then
+    local qstat = qb:GetStatus(questnr)
+    if qstat == game.QSTAT_NO then
+      ib:AddMsg("Down there is shitty shaman. You kill him!\n\nDo this for mighty ogre chief Frah'ak. And Frah'ak teach you Remove Traps skill!")
+      ib:AddLink("Shaman?", "shaman")
     else
-        local amount = slevel * slevel * (50+slevel) * 3
-        if pl:PayAmount(amount) == 1 then
-            ib:AddMsg("\nYou pay Frah'ak " .. pl:ShowCost(amount) .. "\n")
-            ib:AddMsg("Here we go!\n")
-            ib:AddMsg("Frah'ak teach some ancient skill.\n")
-            pl:SetSkill(game.TYPE_SKILL, skill, 1, 0) -- setskill needs relativ level so we need 1 (for +1) here
-        else
-            ib:AddMsg("\nHo, yo not enough money to pay Frah'ak!!" )
-        end
+      ib:SetMsg("^^quest^")
+      ib:AddMsg("You have killed nasty ^shaman^?")
+      ib:AddLink("Yes", "finish quest")
     end
-    ib:SetButton("Ok", "hi")
+  end
 end
 
-local function topWarrior()
-    ib:SetHeader("st_002", me)
+local function topicWarrior()
     ib:SetTitle("Warrior")
-    ib:AddMsg("\nMe big chief. Me ogre destroy you.\nStomp on. Dragon kakka." )
     ib:SetButton("Back", "Hi")
+    if questnr==1 then
+        ib:AddMsg("Me big chief. Me ogre destroy you.\nStomp on. Dragon kakka." )
+    else
+        ib:AddMsg("Me big chief. You proved Frah'ak you are strong warrior.")
+    end
 end
 
-local function topKobolds()
-    ib:SetHeader("st_002", me)
-    ib:SetTitle("Kolbolds")
-    ib:AddMsg("\nKobolds traitors!\nGive gold for note, kobolds don't bring note to ogres.\nMe tell you: Kill kobold chief!\nMe will teach you find traps skill!\nShow me note i will teach you.\nKobolds in hole next room. Secret entry in wall." )
-    ib:AddLink("Start the Ogre Chief Frah'aks Letter Quest", "startq1")
+local function topicKobolds()
+    ib:SetTitle("Kobolds")
     ib:SetButton("Back", "Hi")
+    if questnr==1 then
+        ib:SetMsg("^^quest^")
+        local qstat = qb:GetStatus(questnr)
+        ib:AddMsg("Kobolds traitors!\nGive gold for note, kobolds don't bring note to ogres.\nMe tell you: Kill kobold chief!\nMe will teach you find traps skill!\nShow me note i will teach you.\nKobolds in hole next room. Secret entry in wall." )
+        ib:AddMsg("\n\nGet Frah'aks Letter.")
+        quest_description(questnr)
+
+        if qstat == game.QSTAT_NO then
+            ib:AddLink("Start the Ogre Chief Frah'aks Letter Quest", "accept quest")
+        elseif qstat == game.QSTAT_SOLVED then
+            ib:AddLink("Finish Ogre Chief Frah'aks Letter Quest", "finish quest")
+        end
+    else
+        ib:AddMsg("Haha, you slaying kobolds was fun.")
+    end
 end
 
+local function topicMushrooms()
+    ib:SetTitle("Mushrooms")
+    ib:SetButton("Back", "Hi")
+    if questnr==2 then
+        ib:SetMsg("^^quest^")
+        local qstat = qb:GetStatus(questnr)
+        ib:AddMsg("Go down, search cauldron with stinky kobold soup, go hidden hole, kobolds are sneaky!\n\nYou kill big mushrooms! Bring mushrooms to Frah'ak. Frah'aks gives you mighty amulet. Best amulet in world!")
+        quest_description(questnr)
+
+        if qstat == game.QSTAT_NO then
+            ib:AddLink("Start Frah'aks Mushrooms Quest", "accept quest")
+        elseif qstat == game.QSTAT_SOLVED then
+            ib:AddLink("Finish Frah'aks Mushrooms Quest", "finish quest")
+        end
+
+    elseif questnr == 0 or questnr > 2 then
+        ib:AddMsg("Haha, you bringing mushrooms. Frah'ak laughing the hole day!")
+    else
+        ib:AddMsg("|Frah'ak looks angry.|")
+    end
+end
+
+local function topicShaman()
+    ib:SetTitle("Shaman")
+    ib:SetButton("Back", "Hi")
+    if questnr==3 then
+        ib:SetMsg("^^quest^")
+        local qstat = qb:GetStatus(questnr)
+        ib:AddMsg("Go down. Find shaman. You kill him! Bring me his tooth.\n\nDo this for mighty ogre chief Frah'ak. And me teach you remove traps!")
+        quest_description(questnr)
+
+        if qstat == game.QSTAT_NO then
+            ib:AddLink("Start Kill Shaman quest for Frah'ak", "accept quest")
+        elseif qstat == game.QSTAT_SOLVED then
+            ib:AddLink("Finish Frah'aks Shaman Quest", "finish quest")
+        end
+    elseif questnr==0 then
+        ib:AddMsg("Haha, you slaying shaman. Frah'ak is pleased. Frah'ak loves shaman tooth!")
+    else
+        ib:AddMsg("|Frah'ak looks angry.|")
+    end
+end
+
+require("/scripts/npc_trainer.lua")
+require("topic_list")
 tl = TopicList()
-tl:AddGreeting(nil, topicDefault)
 tl:SetDefault(topicDefault)
+tl:AddTopics("warrior", topicWarrior)
+tl:AddTopics("kobolds", topicKobolds)
+tl:AddTopics("mushrooms", topicMushrooms)
+tl:AddTopics("shaman", topicShaman)
 
-if qb:GetStatus(1) < game.QSTAT_DONE then
-    tl:AddTopics("startq1", topStartQ1)
-    tl:AddTopics("acceptq1", topAcceptQ1)
-    tl:AddTopics("checkq1", topCheckQ1)
-    tl:AddTopics("finishq1", topFinishQ1)
-end
+tl = trainerAddTopics(tl)
+tl = questAddTopics(tl)
 
-tl:AddTopics("find traps", topFindtraps)
-tl:AddTopics("teach traps", topTeachtraps)
-tl:AddTopics("warrior", topWarrior)
-tl:AddTopics("kobolds", topKobolds)
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
