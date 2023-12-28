@@ -1,150 +1,139 @@
--- template for a "normal (state based) quest" script
-require("topic_list")
-require("quest_manager")
+player = event.activator
+npc = event.me
+
 require("interface_builder")
+ib = InterfaceBuilder()
 
-local pl        = event.activator
-local me        = event.me
-local msg       = string.lower(event.message)
--- quest names must be unique, the player will store the name forever
--- level and skill are optional
-local q_mgr_1   = QuestManager(pl, "Concerned Woman")
+require("quest_builder")
+qb = QuestBuilder()
 
-local ib = InterfaceBuilder()
-ib:SetHeader(me, me.name)
+quests =
+{
+    {name = "Explore the hole", type = game.QUEST_KILL},
+    {name = "Slay some kobolds", type = game.QUEST_KILLITEM}
+}
 
-local function topicDefault()
-    if q_mgr_1:GetStatus() < game.QSTAT_DONE then
-        if q_mgr_1:GetStatus() == game.QSTAT_NO then
-            ib:SetTitle("Concerned Woman")
-            ib:AddMsg("Oh, hello. Uhm... I, I... can I ask something of you?")
-            ib:SetAccept("Sure", "Sure")
-            ib:SetDecline("I'm busy...", "") 
-        else
-            ib:SetTitle("Concerned Woman")
-            ib:AddMsg("[pending] You have done the quest?")
-            ib:AddLink("Finish Normal Test Quest", "checkq1")
-        end
-    else
-        pl:Write("Hello again. Thanks for the help earlier.")
-        pl:Interface(game.GUI_NPC_MODE_NO) 
-        return
+quest_targets =
+{
+    -- ugly, but currently this is easiest way to allow all kobolds down there trigger same questkill count.
+    {questnr=1, chance=1, amount=1, arch="kobold", name="Kobold"},
+    {questnr=2, chance=2, amount=10, arch="kobold", name="Kobold", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_big", name="Big Kobold", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_guard", name="Kobold Guard", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_shaman", name="Kobold Shaman", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_guard", name="kobold post", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_guard", name="elite kobold guard", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_shaman", name="elite kobold shaman", id=1},
+    {questnr=2, chance=2, amount=10, arch="kobold_big", name="kobold elite", id=1}
+}
+
+quest_kill_items =
+{
+  {id=1, amount=10, type = "quest_object", icon = "tail_rat.101", name = "Kobold Tail"}
+}
+
+function quest_description(questnr)
+    if questnr == 1 then
+        ib:SetDesc("Explore the hole in the floorboards under the bed.")
+    elseif questnr == 2 then
+        ib:SetDesc("Slay some kobolds. Bring me their tails.", 0, 10, 0, 0)
     end
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-local function topicDefault()
-    if q_mgr_1:GetStatus() < game.QSTAT_DONE then
-        if q_mgr_1:GetStatus() == game.QSTAT_NO then
-            ib:SetTitle("Concerned Woman")
-            ib:AddMsg("Oh, hello. Uhm... I, I... can I ask something of you?")
-            ib:SetAccept("Sure", "Sure")
-            ib:SetDecline("I'm busy...", "") 
-        else
-            ib:SetTitle("Normal Test Quest solved?")
-            ib:AddMsg("[pending] You have done the quest?")
-            ib:AddLink("Finish Normal Test Quest", "checkq1")
-        end
-    else
-        pl:Write(me.name .." has nothing to say.", game.COLOR_NAVY)
-        pl:Interface(game.GUI_NPC_MODE_NO) 
-        return
+function quest_reward(questnr)
+    if questnr == 1 then
+        ib:SetMsg("What kobolds under my bed? Unbelievable. Please slay them for me.")
+    elseif questnr == 2 then
+        ib:SetMsg("All these tails? Here are the coins I promised you. I think I can sleep a lot better this night.")
+        ib:SetCoins(0, 10, 0, 0)
+        player:AddMoney(0, 10, 0, 0)
     end
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-local function topSure()
+require("scripts/npc_quest.lua")
+addQuests()
+questnr = qb:Build(player)
+
+local function topicDefault()
     ib:SetTitle("Concerned Woman")
-    ib:AddMsg("Well, I have been hearing noises every night for the last few weeks. Last night, my husband ended up sleeping at the bar and I was slept alone with the noises. I couldn't take it; I decided to try to find what was making the noise. When I started moving the furniture around, I found a hole in the floorboards under a bed. Please, see where it leads!")
-    ib:AddLink("d","d")
-end
-
--- quest body (added to player quest obj for quest list)
-local function quest_icons1()
-    ib:AddIcon("quest-reward-name", "shield.101", "i am the stats/description line") 
-end
-local function quest_body1()
-    ib:SetMsg("[WHY] This quest is a 'normal' (itemless) test quest example.")
-    ib:SetDesc("[WHAT] Open and examine the °Chest°.\nThen return to me.", 1, 2, 0, 0)
-end
-
--- start: accept or decline the quest
-local function topStartQ1()
-    if q_mgr_1:GetStatus() ~= game.QSTAT_NO then
-        topicDefault()
+    if questnr==0 then
+        ib:AddMsg("Hello again. Thanks for your help with the kobolds.")
         return
     end
-    ib:SetTitle(q_mgr_1.name)
-    quest_body1()
-    quest_icons1()
-    ib:SetAccept(nil, "acceptq1")
-    ib:SetDecline(nil, "hi") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
+
+    if questnr == 1 then
+        local qstat = qb:GetStatus(questnr)
+        if qstat == game.QSTAT_NO then
+            ib:AddMsg("Oh, hello. Uhm... I, I... can I ask something of you?")
+            ib:AddLink("Sure", "hole")
+        elseif qstat == game.QSTAT_ACTIVE or qstat == game.QSTAT_SOLVED then
+            ib:SetMsg("^^quest^")
+            ib:AddMsg("Have you explored the ^hole^?")
+            ib:AddLink("Yes", "finish quest")
+        end
+    elseif questnr == 2 then
+        local qstat = qb:GetStatus(questnr)
+        if qstat == game.QSTAT_NO then
+            ib:AddMsg("^Kobolds^ under my bed? Can you help me?")
+            ib:AddLink("Sure", "kobolds")
+        elseif qstat == game.QSTAT_ACTIVE or qstat == game.QSTAT_SOLVED then
+            ib:SetMsg("^^quest^")
+            ib:AddMsg("Have you slayed the ^kobolds^?")
+            ib:AddLink("Yes", "finish quest")
+        end
+    end
 end
 
--- accepted: start the quest
-local function topAcceptQ1()
-    if q_mgr_1:GetStatus() ~= game.QSTAT_NO then
-        topicDefault()
-        return
-    end
-    quest_body1()
-    quest_icons1()
-    --here we set the steps required to finish the quest
-    q_mgr_1:SetFinalStep(1)
-    if q_mgr_1:RegisterQuest(game.QUEST_NORMAL, ib) then
-        pl:Sound(0, 0, 2, 0)
-        pl:Write("You take the quest '"..q_mgr_1.name.."'.", game.COLOR_NAVY)
-    end
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
-end
+function topicHole()
+    ib:SetTitle("Explore a hole")
+    ib:SetButton("Back", "Hi")
+    if questnr == 1 then
+        ib:SetMsg("^^quest^")
+        local qstat = qb:GetStatus(questnr)
+        ib:AddMsg("Well, I have been hearing noises every night for the last few weeks." ..
+        " Last night, my husband ended up sleeping at the bar and I was slept alone with the noises." ..
+        " I couldn't take it. I decided to try to find what was making the noise." ..
+        " When I started moving the furniture around, I found a hole in the floorboards under a bed. Please, see where it leads!")
+        quest_description(questnr)
 
--- try to finish: check the quest
-local function topCheckQ1()
-    if q_mgr_1:GetStatus() == game.QSTAT_NO then
-        topicDefault()
-        return
-    end
-    ib:SetTitle("FINAL CHECK: Normal Test Quest")
-    ib:SetMsg("[DEVMSG] The quest status is: ".. q_mgr_1:GetStatus() .."\n\n")
-    if q_mgr_1:GetStatus() ~= game.QSTAT_SOLVED then
-        ib:AddMsg("[not-done-text] You have not looked in the chest?!\n")
-        ib:AddQuestChecklist(q_mgr_1)
-        ib:SetButton("Back", "hi") 
+        if qstat == game.QSTAT_NO then
+            ib:AddLink("Start Explore the hole Quest", "accept quest")
+        elseif qstat == game.QSTAT_SOLVED then
+            ib:AddLink("Finish Explore the hole Quest", "finish quest")
+        end
+    elseif questnr == 2 then
+        ib:AddMsg("Kobolds under my bed? Unbelievable.")
     else
-        ib:AddMsg("[final-text] Very well done! You opened the chest!\n")
-        ib:SetDesc("here it is...", 1, 2, 0, 0)
-        quest_icons1()
-        ib:AddQuestChecklist(q_mgr_1)
-        ib:SetAccept(nil, "finishq1") 
-        ib:SetDecline(nil, "hi") 
+        ib:AddMsg("Thanks for helping me.")
     end
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
--- done: finish quest and give reward
-local function topFinishQ1()
-    if q_mgr_1:GetStatus() ~= game.QSTAT_SOLVED then
-        topicDefault()
-        return
+function topicKobolds()
+    ib:SetTitle("Slay kobolds")
+    ib:SetButton("Back", "Hi")
+    if questnr == 1 then
+        ib:AddMsg("What you are talking about?")
+    elseif questnr == 2 then
+        ib:SetMsg("^^quest^")
+        local qstat = qb:GetStatus(questnr)
+        ib:AddMsg("That can't be that the game developers build a hole under my bed with kobolds in!" ..
+        " Please help me. Slay at least some kobolds, so I can sleep saver for a while. I give you some silver coins.")
+        quest_description(questnr)
+
+        if qstat == game.QSTAT_NO then
+            ib:AddLink("Start Slay kobolds Quest", "accept quest")
+        elseif qstat == game.QSTAT_SOLVED then
+            ib:AddLink("Finish Slay kobolds Quest", "finish quest")
+        end
+    else
+        ib:AddMsg("Thanks for slaying at least some of this beasts.")
     end
-    q_mgr_1:Finish()
-    pl:Sound(0, 0, 2, 0)
-    pl:CreateObjectInsideEx("shield", 1,1)
-    pl:AddMoneyEx(1,2,0,0)
-    ib:SetTitle("QUEST END: Normal Test Quest")
-    ib:SetMsg("Very well done! Here is your reward!")
-    ib:SetButton("Ok", "hi") 
-    pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
 
-tl = TopicList()
-tl:AddGreeting(nil, topicDefault)
+require("topic_list")
+local tl = TopicList()
 tl:SetDefault(topicDefault)
-if q_mgr_1:GetStatus() < game.QSTAT_DONE then
-    tl:AddTopics("startq1", topStartQ1) 
-    tl:AddTopics("acceptq1", topAcceptQ1) 
-    tl:AddTopics("checkq1", topCheckQ1) 
-    tl:AddTopics("finishq1", topFinishQ1) 
-end
-tl:CheckMessage(event)
+tl:AddTopics("hole", topicHole)
+tl:AddTopics("kobolds", topicKobolds)
+tl = questAddTopics(tl)
+ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
