@@ -1,9 +1,9 @@
 arch map
 name Woman's Basement
-background_music barrenlands.ogg
 msg
-Created:  2005-11-28 Unislash
-Modified: 2009-03-29 smacky
+Creator: Unislash
+Date:    2005-11-28
+Modified: 2023-12-28 Karsten
 endmsg
 width 24
 height 24
@@ -11,6 +11,7 @@ enter_x 4
 enter_y 16
 difficulty 1
 darkness 1
+background_music barrenlands.ogg
 end
 arch blocked
 end
@@ -90,7 +91,7 @@ arch blocked
 x 1
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 2
 end
@@ -98,7 +99,7 @@ arch wall_dungeon1.181
 x 1
 y 2
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 3
 end
@@ -106,7 +107,7 @@ arch wall_dungeon1.131
 x 1
 y 3
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 4
 end
@@ -119,7 +120,7 @@ direction 7
 x 1
 y 4
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 5
 end
@@ -127,7 +128,7 @@ arch wall_dungeon1.131
 x 1
 y 5
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 6
 end
@@ -143,7 +144,7 @@ arch blocked
 x 1
 y 8
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 9
 end
@@ -151,7 +152,7 @@ arch wall_dungeon1.181
 x 1
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 10
 end
@@ -164,7 +165,7 @@ direction 7
 x 1
 y 10
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 11
 end
@@ -177,7 +178,7 @@ direction 7
 x 1
 y 11
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 12
 end
@@ -185,7 +186,7 @@ arch wall_dungeon1.131
 x 1
 y 12
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 13
 end
@@ -198,7 +199,7 @@ direction 7
 x 1
 y 13
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 14
 end
@@ -206,7 +207,7 @@ arch wall_dungeon1.131
 x 1
 y 14
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 15
 end
@@ -214,7 +215,7 @@ arch wall_dungeon1.131
 x 1
 y 15
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 16
 end
@@ -227,7 +228,7 @@ direction 7
 x 1
 y 16
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 17
 end
@@ -235,7 +236,7 @@ arch wall_dungeon1.131
 x 1
 y 17
 end
-arch floor_wood3d
+arch blocked
 x 1
 y 18
 end
@@ -270,7 +271,7 @@ arch blocked
 x 2
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 2
 y 2
 end
@@ -310,7 +311,7 @@ arch wall_dungeon1.111
 x 2
 y 6
 end
-arch floor_wood3d
+arch blocked
 x 2
 y 7
 end
@@ -318,7 +319,7 @@ arch wall_dungeon1.131
 x 2
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 2
 y 8
 end
@@ -331,7 +332,7 @@ direction 7
 x 2
 y 8
 end
-arch floor_wood3d
+arch blocked
 x 2
 y 9
 end
@@ -442,7 +443,7 @@ arch blocked
 x 3
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 3
 y 2
 end
@@ -471,11 +472,12 @@ x 3
 y 5
 end
 arch spawn_point
+last_grace 4
 x 3
 y 5
 arch kobold_big
 type 83
-level 2
+level 4
 wis 2
 end
 end
@@ -516,11 +518,12 @@ x 3
 y 13
 end
 arch spawn_point
+last_grace 4
 x 3
 y 13
 arch kobold
 type 83
-level 2
+level 4
 wis 1
 end
 end
@@ -579,7 +582,7 @@ arch blocked
 x 4
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 4
 y 2
 end
@@ -600,11 +603,12 @@ x 4
 y 4
 end
 arch spawn_point
+last_grace 4
 x 4
 y 4
 arch kobold
 type 83
-level 2
+level 4
 wis 1
 end
 end
@@ -629,11 +633,12 @@ x 4
 y 9
 end
 arch spawn_point
+last_grace 4
 x 4
 y 9
 arch kobold
 type 83
-level 2
+level 4
 wis 1
 end
 end
@@ -734,7 +739,7 @@ arch blocked
 x 5
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 5
 y 2
 end
@@ -807,11 +812,12 @@ x 5
 y 12
 end
 arch spawn_point
+last_grace 4
 x 5
 y 12
 arch kobold_big
 type 83
-level 2
+level 4
 wis 2
 end
 end
@@ -878,7 +884,7 @@ arch blocked
 x 6
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 6
 y 2
 end
@@ -894,7 +900,7 @@ arch floor_wood2_d2
 x 6
 y 4
 end
-arch floor_wood2_d2
+arch blocked
 x 6
 y 5
 end
@@ -902,7 +908,7 @@ arch wall_dungeon1.181
 x 6
 y 5
 end
-arch floor_wood2_d2
+arch blocked
 x 6
 y 6
 end
@@ -922,7 +928,7 @@ arch blocked
 x 6
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 6
 y 10
 end
@@ -1021,7 +1027,7 @@ arch blocked
 x 7
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 7
 y 2
 end
@@ -1041,7 +1047,7 @@ arch floor_wood2_d2
 x 7
 y 4
 end
-arch floor_wood2_d2
+arch blocked
 x 7
 y 5
 end
@@ -1057,7 +1063,7 @@ arch blocked
 x 7
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 7
 y 8
 end
@@ -1065,7 +1071,7 @@ arch wall_dungeon1.181
 x 7
 y 8
 end
-arch floor_wood3d
+arch blocked
 x 7
 y 9
 end
@@ -1073,7 +1079,7 @@ arch wall_dungeon1.131
 x 7
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 7
 y 10
 end
@@ -1202,7 +1208,7 @@ arch blocked
 x 8
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 8
 y 2
 end
@@ -1218,7 +1224,7 @@ arch floor_wood2_d2
 x 8
 y 4
 end
-arch floor_wood2_d1
+arch blocked
 x 8
 y 5
 end
@@ -1234,7 +1240,7 @@ arch blocked
 x 8
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 8
 y 8
 end
@@ -1353,7 +1359,7 @@ arch blocked
 x 9
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 9
 y 2
 end
@@ -1373,7 +1379,7 @@ arch water_floor
 x 9
 y 4
 end
-arch floor_wood2_d1
+arch blocked
 x 9
 y 5
 end
@@ -1389,7 +1395,7 @@ arch blocked
 x 9
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 9
 y 8
 end
@@ -1414,11 +1420,12 @@ x 9
 y 10
 end
 arch spawn_point
+last_grace 4
 x 9
 y 10
 arch kobold_guard
 type 83
-level 2
+level 4
 end
 end
 arch floor_wood2_d2
@@ -1442,11 +1449,16 @@ x 9
 y 13
 end
 arch spawn_point
+last_grace 4
 x 9
 y 13
 arch kobold_shaman
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
+level 4
 type 83
-level 2
+arch ability_cause_lig_wound
+last_grace 3
+end
 end
 end
 arch floor_wood2_d1
@@ -1516,7 +1528,7 @@ arch blocked
 x 10
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 10
 y 2
 end
@@ -1540,7 +1552,7 @@ arch floor_wood2_d2
 x 10
 y 4
 end
-arch floor_wood2_d1
+arch blocked
 x 10
 y 5
 end
@@ -1556,7 +1568,7 @@ arch blocked
 x 10
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 10
 y 8
 end
@@ -1564,7 +1576,7 @@ arch wall_dungeon1.111
 x 10
 y 8
 end
-arch floor_wood2_d1
+arch blocked
 x 10
 y 9
 end
@@ -1589,11 +1601,12 @@ x 10
 y 12
 end
 arch spawn_point
+last_grace 4
 x 10
 y 12
 arch kobold_guard
 type 83
-level 2
+level 4
 end
 end
 arch floor_wood2_d2
@@ -1621,11 +1634,12 @@ x 10
 y 16
 end
 arch spawn_point
+last_grace 4
 x 10
 y 16
 arch kobold_guard
 type 83
-level 2
+level 5
 end
 end
 arch floor_wood2_d1
@@ -1640,7 +1654,7 @@ arch wall_dungeon1.111
 x 10
 y 18
 end
-arch floor_wood3d
+arch blocked
 x 10
 y 19
 end
@@ -1653,7 +1667,7 @@ direction 7
 x 10
 y 19
 end
-arch floor_wood3d
+arch blocked
 x 10
 y 20
 end
@@ -1666,7 +1680,7 @@ direction 7
 x 10
 y 20
 end
-arch floor_wood3d
+arch blocked
 x 10
 y 21
 end
@@ -1689,7 +1703,7 @@ arch blocked
 x 11
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 11
 y 2
 end
@@ -1717,7 +1731,7 @@ arch wall_dungeon1.111
 x 11
 y 5
 end
-arch floor_wood3d
+arch blocked
 x 11
 y 6
 end
@@ -1730,7 +1744,7 @@ direction 7
 x 11
 y 6
 end
-arch floor_wood3d
+arch blocked
 x 11
 y 7
 end
@@ -1738,7 +1752,7 @@ arch wall_dungeon1.131
 x 11
 y 7
 end
-arch floor_wood3d
+arch blocked
 x 11
 y 8
 end
@@ -1750,7 +1764,7 @@ arch blocked
 x 11
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 11
 y 10
 end
@@ -1849,7 +1863,7 @@ arch blocked
 x 12
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 12
 y 2
 end
@@ -1905,7 +1919,7 @@ arch blocked
 x 12
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 12
 y 10
 end
@@ -1950,11 +1964,12 @@ x 12
 y 15
 end
 arch spawn_point
+last_grace 4
 x 12
 y 15
 arch kobold_guard
 type 83
-level 2
+level 5
 end
 end
 arch floor_wood2_d2
@@ -2012,7 +2027,7 @@ arch blocked
 x 13
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 13
 y 2
 end
@@ -2029,11 +2044,12 @@ x 13
 y 4
 end
 arch spawn_point
+last_grace 4
 x 13
 y 4
 arch kobold_big
 type 83
-level 2
+level 4
 wis 2
 end
 end
@@ -2050,11 +2066,12 @@ x 13
 y 7
 end
 arch spawn_point
+last_grace 4
 x 13
 y 7
 arch kobold_guard
 type 83
-level 2
+level 4
 end
 end
 arch floor_wood2_d2
@@ -2069,7 +2086,7 @@ arch blocked
 x 13
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 13
 y 10
 end
@@ -2160,7 +2177,7 @@ arch blocked
 x 14
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 14
 y 2
 end
@@ -2172,7 +2189,7 @@ arch plant1_wall.151
 x 14
 y 2
 end
-arch floor_wood2_d1
+arch blocked
 x 14
 y 3
 end
@@ -2180,7 +2197,7 @@ arch wall_dungeon1.131
 x 14
 y 3
 end
-arch floor_wood2_d2
+arch blocked
 x 14
 y 4
 end
@@ -2216,7 +2233,7 @@ arch wall_dungeon1.111
 x 14
 y 8
 end
-arch floor_wood3d
+arch blocked
 x 14
 y 9
 end
@@ -2229,7 +2246,7 @@ direction 7
 x 14
 y 9
 end
-arch floor_wood3d
+arch blocked
 x 14
 y 10
 end
@@ -2286,10 +2303,6 @@ arch blocked
 x 14
 y 17
 end
-arch floor_wood3d
-x 14
-y 18
-end
 arch wall_dungeon1.111
 x 14
 y 18
@@ -2322,7 +2335,7 @@ arch wall_dungeon1.111
 x 14
 y 21
 end
-arch floor_wood3d
+arch blocked
 x 14
 y 22
 end
@@ -2335,7 +2348,7 @@ direction 7
 x 14
 y 22
 end
-arch floor_wood3d
+arch blocked
 x 14
 y 23
 end
@@ -2362,10 +2375,6 @@ arch blocked
 x 15
 y 4
 end
-arch floor_wood3d
-x 15
-y 5
-end
 arch wall_dungeon1.111
 x 15
 y 5
@@ -2387,11 +2396,12 @@ x 15
 y 8
 end
 arch spawn_point
+last_grace 4
 x 15
 y 8
 arch kobold_big
 type 83
-level 2
+level 4
 wis 2
 end
 end
@@ -2435,7 +2445,7 @@ arch blocked
 x 15
 y 17
 end
-arch floor_wood3d
+arch blocked
 x 15
 y 18
 end
@@ -2452,11 +2462,12 @@ x 15
 y 20
 end
 arch spawn_point
+last_grace 4
 x 15
 y 20
 arch kobold_guard
 type 83
-level 2
+level 5
 end
 end
 arch floor_wood2_d1
@@ -2479,13 +2490,13 @@ arch wall_dungeon1.111
 x 15
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 16
 end
 arch wall_dungeon1.181
 x 16
 end
-arch floor_wood3d
+arch blocked
 x 16
 y 1
 end
@@ -2498,7 +2509,7 @@ direction 7
 x 16
 y 1
 end
-arch floor_wood3d
+arch blocked
 x 16
 y 2
 end
@@ -2511,7 +2522,7 @@ direction 7
 x 16
 y 2
 end
-arch floor_wood3d
+arch blocked
 x 16
 y 3
 end
@@ -2523,7 +2534,7 @@ arch blocked
 x 16
 y 4
 end
-arch floor_wood3d
+arch blocked
 x 16
 y 5
 end
@@ -2599,7 +2610,7 @@ arch blocked
 x 16
 y 17
 end
-arch floor_wood3d
+arch blocked
 x 16
 y 18
 end
@@ -2639,7 +2650,7 @@ arch wall_dungeon1.111
 x 16
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 17
 end
 arch wall_dungeon1.111
@@ -2657,12 +2668,13 @@ x 17
 y 1
 end
 arch spawn_point
+last_grace 2
 x 17
 y 1
 arch goblin
 name Hagvash
 type 83
-level 5
+level 7
 wis 3
 end
 end
@@ -2687,10 +2699,6 @@ direction 7
 x 17
 y 3
 end
-arch floor_wood3d
-x 17
-y 4
-end
 arch wall_dungeon1.131
 x 17
 y 4
@@ -2700,7 +2708,7 @@ direction 7
 x 17
 y 4
 end
-arch floor_wood3d
+arch blocked
 x 17
 y 5
 end
@@ -2712,7 +2720,7 @@ arch blocked
 x 17
 y 6
 end
-arch floor_wood3d
+arch blocked
 x 17
 y 7
 end
@@ -2792,7 +2800,7 @@ arch blocked
 x 17
 y 19
 end
-arch floor_wood3d
+arch blocked
 x 17
 y 20
 end
@@ -2820,7 +2828,7 @@ arch wall_dungeon1.111
 x 17
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 18
 end
 arch wall_dungeon1.111
@@ -2854,12 +2862,13 @@ x 18
 y 3
 end
 arch spawn_point
+last_grace 4
 x 18
 y 3
 arch kobold_big
 name kobold elite
 type 83
-level 3
+level 6
 wis 2
 end
 end
@@ -2931,7 +2940,7 @@ arch blocked
 x 18
 y 19
 end
-arch floor_wood3d
+arch blocked
 x 18
 y 20
 end
@@ -2967,7 +2976,7 @@ arch wall_dungeon1.111
 x 18
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 19
 end
 arch wall_dungeon1.111
@@ -2977,11 +2986,6 @@ arch wall_blood2
 x 19
 end
 arch floor_wood2_d1
-x 19
-y 1
-end
-arch arch_misc
-face corpse_pl.101
 x 19
 y 1
 end
@@ -3004,11 +3008,6 @@ x 19
 y 3
 end
 arch light1
-x 19
-y 3
-end
-arch arch_misc
-face corpse_pl.101
 x 19
 y 3
 end
@@ -3048,31 +3047,19 @@ arch blocked
 x 19
 y 10
 end
-arch floor_wood3d
-x 19
-y 11
-end
 arch wall_dungeon1.181
 x 19
 y 11
 end
-arch floor_wood3d
+arch wall_dungeon1.131
 x 19
 y 12
 end
 arch wall_dungeon1.131
 x 19
-y 12
-end
-arch floor_wood3d
-x 19
 y 13
 end
-arch wall_dungeon1.131
-x 19
-y 13
-end
-arch floor_wood3d
+arch blocked
 x 19
 y 14
 end
@@ -3080,7 +3067,7 @@ arch wall_dungeon1.131
 x 19
 y 14
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 15
 end
@@ -3093,7 +3080,7 @@ direction 7
 x 19
 y 15
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 16
 end
@@ -3106,7 +3093,7 @@ direction 7
 x 19
 y 16
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 17
 end
@@ -3114,7 +3101,7 @@ arch wall_dungeon1.131
 x 19
 y 17
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 18
 end
@@ -3122,7 +3109,7 @@ arch wall_dungeon1.131
 x 19
 y 18
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 19
 end
@@ -3135,7 +3122,7 @@ direction 7
 x 19
 y 19
 end
-arch floor_wood3d
+arch blocked
 x 19
 y 20
 end
@@ -3148,12 +3135,13 @@ x 19
 y 21
 end
 arch spawn_point
+last_grace 4
 x 19
 y 21
 arch kobold_guard
 name kobold post
 type 83
-level 2
+level 5
 dam 54
 maxhp 60
 end
@@ -3170,7 +3158,7 @@ arch wall_dungeon1.111
 x 19
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 20
 end
 arch wall_dungeon1.111
@@ -3203,6 +3191,10 @@ arch floor_wood2_d2
 x 20
 y 3
 end
+arch light1
+x 20
+y 3
+end
 arch candlelight4.101
 x 20
 y 3
@@ -3223,10 +3215,6 @@ arch wall_dungeon1.111
 x 20
 y 5
 end
-arch floor_wood3d
-x 20
-y 6
-end
 arch wall_dungeon1.131
 x 20
 y 6
@@ -3235,10 +3223,6 @@ arch wall_blood3
 direction 7
 x 20
 y 6
-end
-arch floor_wood3d
-x 20
-y 7
 end
 arch wall_dungeon1.131
 x 20
@@ -3249,10 +3233,6 @@ direction 7
 x 20
 y 7
 end
-arch floor_wood3d
-x 20
-y 8
-end
 arch wall_dungeon1.131
 x 20
 y 8
@@ -3262,17 +3242,9 @@ direction 7
 x 20
 y 8
 end
-arch floor_wood3d
-x 20
-y 9
-end
 arch wall_dungeon1.131
 x 20
 y 9
-end
-arch floor_wood3d
-x 20
-y 10
 end
 arch wall_dungeon1.131
 x 20
@@ -3282,10 +3254,6 @@ arch plant1_wall.151
 direction 7
 x 20
 y 10
-end
-arch floor_wood3d
-x 20
-y 11
 end
 arch wall_dungeon1.141
 x 20
@@ -3349,12 +3317,13 @@ x 20
 y 19
 end
 arch spawn_point
+last_grace 4
 x 20
 y 19
 arch kobold_guard
 name kobold post
 type 83
-level 2
+level 5
 dam 54
 maxhp 60
 end
@@ -3383,7 +3352,7 @@ arch wall_dungeon1.111
 x 20
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 21
 end
 arch wall_dungeon1.111
@@ -3413,13 +3382,18 @@ x 21
 y 3
 end
 arch spawn_point
+last_grace 4
 x 21
 y 3
 arch kobold_shaman
 name elite kobold shaman
-type 83
-level 3
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_misc&d27
+level 6
 wis 4
+type 83
+arch ability_cause_lig_wound
+last_grace 3
+end
 end
 end
 arch floor_wood2_d2
@@ -3443,12 +3417,13 @@ x 21
 y 6
 end
 arch spawn_point
+last_grace 4
 x 21
 y 6
 arch kobold_guard
 name elite kobold guard
 type 83
-level 3
+level 6
 wis 3
 end
 end
@@ -3544,7 +3519,7 @@ arch wall_dungeon1.111
 x 21
 y 23
 end
-arch floor_wood3d
+arch blocked
 x 22
 end
 arch wall_dungeon1.111
@@ -3725,7 +3700,7 @@ arch blocked
 x 23
 y 2
 end
-arch floor_wood3d
+arch blocked
 x 23
 y 3
 end
