@@ -3,7 +3,34 @@ npc = event.me
 require("interface_builder")
 ib = InterfaceBuilder()
 
-local MONEY_EXP_FACTOR = 100 -- this means 1 copper is worth 100 royal experience
+local MAX = game.MAXLEVEL
+
+local real_level = player.level
+local drain = player:PresentArchInOb("_drain")
+if drain then
+    real_level = real_level + drain.level
+end
+
+local MONEY_EXP_FACTOR = 100 -- this means 1 copper costs 100 royal experience
+
+-- this is not targeted by npc_trainer, instead we use it intern here
+to_train =
+{
+  {skill_name = "Punching", icon = "sk_011.101"},
+  {skill_name = "Cleave Weapons", icon = "sk_005.101"},
+  {skill_name = "Impact Weapons", icon = "sk_006.101"},
+  {skill_name = "Pierce Weapons", icon = "sk_007.101"},
+  {skill_name = "Slash Weapons", icon = "sk_008.101"},
+  {skill_name = "Throwing", icon = "sk_016.101"},
+  {skill_name = "bow archery", icon = "sk_012.101"},
+  {skill_name = "crossbow archery", icon = "sk_014.101"},
+  {skill_name = "sling archery", icon = "sk_013.101"},
+  {skill_name = "Find Traps", icon = "sk_002.101"},
+  {skill_name = "Remove Trap", icon = "sk_015.101"},
+  {skill_name = "Divine Prayers", icon = "sk_001.101"},
+  {skill_name = "Wizardry Spells", icon = "sk_017.101"},
+  {skill_name = "Magic Devices", icon = "sk_004.101"}
+}
 
 -- this is easiest solution atm to add this skill to players, could be done better
 local sk_fame = player:GetSkill(game.TYPE_SKILL, game.SKILL_ROYAL_FAME)
@@ -73,7 +100,25 @@ local function toValue(text)
   end
   value = value + toVal(s_amount, s_name) -- for the last text pair
   return value
+end
 
+-- calculate the experience, we need to reach next skill level
+local function to_pay(skill)
+  local sobj = player:GetSkill(game.TYPE_SKILL, skill)
+
+  if sobj == nil then
+    return 0 -- we simply return 0 here, only to avoid crash, normally the checks for the skills are outside this function
+  end
+
+  local slevel = sobj.level + 1
+
+  local costs = 0
+  local exp_threshold = game:GetExpThreshold(slevel);
+  if (exp_threshold) then
+    local sexp = sobj.experience
+    costs = exp_threshold - sexp
+  end
+  return costs
 end
 
 local function topicDefault()
@@ -83,14 +128,13 @@ local function topicDefault()
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    --force.experience=170; -- for fast script testing MAX 2000000000
+    -- force.experience=1000000000; -- for fast script testing MAX 2000000000
     ib:SetMsg("The royal family thanks you for fighting against our enemies.\n\n")
     ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
     ib:AddMsg("What do you want to do with this?")
     ib:AddLink("I want money!", "bounty hunter")
-    -- ib:AddLink("I want train skills!", "")
-    -- ib:AddLink("I want special currency for the royal shop!", "")
     ib:AddLink("I want royal fame!","royal fame")
+    ib:AddLink("I want train my skills!", "training")
   end
 end
 
@@ -279,6 +323,300 @@ function topicCommitFame(what)
   end
 end
 
+function topicTraining()
+  ib:SetTitle( "Train Skills" )
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil or force.experience == 0 then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.")
+
+    for index, data in to_train do
+      local skill_number = game:GetSkillNr(data.skill_name)
+      if skill_number == -1 then
+        ib:AddMsg("\n\nERROR : There is no definition for " .. data.skill_name .."!")
+      else
+        local skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+        -- players can only train skills when they know them. Other we ignore here.
+        if skill ~= nil then
+          local slevel = skill.level + 1 -- level to train
+          if (slevel < MAX) then
+            if (slevel <= sk_fame.level) then
+              if real_level >= slevel then
+                -- We have skill names including space char, but space is also the separator when sending SENTIence commands
+                -- I bypass this problem here by replacing space with underline char and later undo this.
+                ib:AddSelect("Train " .. data.skill_name .. " Level " .. slevel .. " - " .. to_pay(skill_number) .. " exp" , "train " .. string.gsub(data.skill_name," ","_"), data.icon, "I can train you in " .. data.skill_name)
+              else
+                ib:AddSelect("Train " .. data.skill_name .. " Level " .. slevel .. " - " .. to_pay(skill_number) .. " exp" , "training" , data.icon, "Increase your main level.")
+               end
+            else
+              ib:AddSelect("Train " .. data.skill_name .. " Level " .. slevel .. " - " .. to_pay(skill_number) .. " exp" , "training", data.icon, "Increase your fame level.")
+            end
+          else
+            ib:AddSelect("Train " .. data.skill_name, "training", data.icon, "Who in the world should train you? You are really a master!")
+          end
+        end
+      end
+    end
+  end
+end
+
+-- show the skills defined in array and learned by player, build links
+local function topicTrain(skill_name)
+  if skill_name ~= nil then
+    skill_name = string.gsub(skill_name,"_"," ")
+  end
+  ib:SetTitle("Train " .. skill_name)
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil or force.experience == 0 then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+
+    if skill_name ~= nil then
+      for i, data in to_train do
+        if string.lower(data.skill_name) == skill_name then
+          local skill_number = game:GetSkillNr(to_train[i].skill_name)
+          if skill_number ~= -1 then
+            skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+            if skill == nil then
+              ib:SetMsg("You like to troll me?\n\nYou better learn this skill first, before try to train it.")
+              return
+            end
+
+            local slevel = skill.level + 1
+            if (slevel > sk_fame.level) then
+              ib:SetMsg("Increase your fame level.")
+              return
+            end
+            if (slevel > MAX) then
+              ib:SetMsg("Who in the world should train you? You are really a master!")
+              return
+            end
+
+            if real_level >= slevel then
+              local costs = to_pay(skill_number)
+              ib:AddMsg("Your " .. skill.name .. " is level ~" .. skill.level .. "~ exp ~".. skill.experience .."~.\n\n")
+
+              ib:AddMsg("You need ~" .. costs .. "~ exp for " .. skill.name .. " level ~".. slevel .."~.\n\n")
+              ib:AddMsg("Enter the amount of exp you want to transfer\n")
+              ib:AddMsg("or ~train " .. skill.name .. " all~ to transfer all your exp.\n\n")
+
+              local name = string.gsub(skill.name," ","_")
+              if costs <= force.experience then
+                ib:AddLink("Train " .. skill.name .. " to level " .. slevel, "train " .. name .. " " .. costs)
+              end
+              ib:AddLink("Train " .. skill.name .. " all", "train " .. name .. " " .. force.experience)
+              ib:SetTextfield("train " .. name .. " ")
+              return
+
+            else
+              ib:SetMsg("Increase your main level.")
+            end
+            return
+          end
+          ib:SetMsg("Skill definition error.")
+          return
+        end
+      end
+    end
+  ib:SetMsg("I don't know this skill.")
+  end
+end
+
+-- this logic need to handle all kind of wrong user input, it adjusts to the max possible allowed transfer, it allows partial exp transfer
+local function topicTrainExp(skill_name, transfer)
+  if skill_name ~= nil then
+    skill_name = string.gsub(skill_name,"_"," ")
+  end
+
+  ib:SetTitle("Train " .. skill_name)
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil or force.experience == 0 then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    transfer = tonumber(transfer)
+    if transfer==nil then
+      ib:AddMsg("WHAT did you said? You are mumbling.")
+      return
+    elseif transfer<=0 or transfer>2000000000 then
+      ib:AddMsg("Is this a typo or a troll?\n\nYou can't transfer this.")
+      return
+    end
+
+    if skill_name ~= nil then
+      for i, data in to_train do
+        if string.lower(data.skill_name) == skill_name then
+          local skill_number = game:GetSkillNr(to_train[i].skill_name)
+          if skill_number ~= -1 then
+            skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+            if skill == nil then
+              ib:SetMsg("You like to troll me?\n\nYou better learn this skill first, before try to train it.")
+              return
+            end
+
+            local level = skill.level + 1
+            if (level > MAX) then
+              ib:SetMsg("Who in the world should train you? You are really a master!")
+              return
+            end
+
+            ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+            ib:AddMsg("You want to transfer ~" .. transfer .. "~ royal experience.\n\n")
+
+            -- use a loop to find out, how high we are allowed to train (main level and fame level cap)
+            local allowed_transfer = 0
+            repeat
+              if (level > real_level) then
+                ib:AddMsg("You cannot train higher than your main level ~" .. real_level .. "~.\n\n")
+                break
+              end
+              if (level > sk_fame.level) then
+                ib:AddMsg("You cannot train higher than your fame level ~" .. sk_fame.level .. "~.\n\n")
+                break
+              end
+
+              local exp_threshold = game:GetExpThreshold(level);
+              if (exp_threshold) then
+                local costs = exp_threshold - skill.experience - allowed_transfer -- ugly, this whole logic could be improved
+
+                if costs > transfer then -- we allow also transfer exp without reaching next level
+                  costs = transfer
+                end
+
+                if costs > 0 then
+                  allowed_transfer = allowed_transfer + costs
+                  transfer = transfer - costs
+                else
+                  -- we handle negative costs, same as zero costs, we ignore this and break the loop
+                  break
+                end
+
+                if transfer > 0 then -- this means for sure we have enough exp to reach next level
+                  level = level + 1
+                end
+              else
+                break  -- this is ugly, but prevent us from endless loop, when we have exp_threshold == nil
+              end
+            until (transfer <= 0)
+
+            if allowed_transfer > 0 then
+              if transfer > 0 then
+                ib:AddMsg("You can only transfer ~" .. allowed_transfer .. "~ royal experience.\n\n")
+              end
+              ib:AddMsg("Transfer ~" .. allowed_transfer .."~ royal experience to " .. skill_name .."?\n\n")
+              ib:AddMsg("You are sure? You can't reverse this!")
+              ib:AddLink("Yes, transfer the royal experience!", "commit train " .. string.gsub(skill_name," ","_") .. " " .. allowed_transfer)
+            end
+            return
+          end
+          ib:SetMsg("Skill definition error.")
+          return
+        end
+      end
+    end
+  ib:SetMsg("I don't know this skill.")
+  end
+
+
+end
+
+-- this is a lot of redundancy to topicTrainExp
+local function topicCommitTrainExp(skill_name, transfer)
+  if skill_name ~= nil then
+    skill_name = string.gsub(skill_name,"_"," ")
+  end
+  ib:SetTitle("Commit Train " .. skill_name)
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil or force.experience == 0 then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    transfer = tonumber(transfer)
+    if transfer==nil then
+      ib:AddMsg("WHAT did you said? You are mumbling.")
+      return
+    elseif transfer<=0 or transfer>2000000000 then
+      ib:AddMsg("Is this a typo or a troll?\n\nYou can't transfer this.")
+      return
+    end
+
+    if skill_name ~= nil then
+      for i, data in to_train do
+        if string.lower(data.skill_name) == skill_name then
+          local skill_number = game:GetSkillNr(to_train[i].skill_name)
+          if skill_number ~= -1 then
+            skill = player:GetSkill(game.TYPE_SKILL, skill_number)
+            if skill == nil then
+              ib:SetMsg("You like to troll me?\n\nYou better learn this skill first, before try to train it.")
+              return
+            end
+
+            local level = skill.level + 1
+            if (level > MAX) then
+              ib:SetMsg("Who in the world should train you? You are really a master!")
+              return
+            end
+
+            -- use a loop to find out, how high we are allowed to train (main level and fame level cap)
+            local allowed_transfer = 0
+            repeat
+              if (level > real_level) then
+                ib:AddMsg("You cannot train higher than your main level ~" .. real_level .. "~.\n\n")
+                break
+              end
+              if (level > sk_fame.level) then
+                ib:AddMsg("You cannot train higher than your fame level ~" .. sk_fame.level .. "~.\n\n")
+                break
+              end
+
+              local exp_threshold = game:GetExpThreshold(level);
+              if (exp_threshold) then
+                local costs = exp_threshold - skill.experience - allowed_transfer
+
+                if costs > transfer then -- we allow also transfer exp without reaching next level
+                  costs = transfer
+                end
+
+                if costs > 0 then
+                  allowed_transfer = allowed_transfer + costs
+                  transfer = transfer - costs
+                else
+                  -- we handle negative costs, same as zero costs, we ignore this and break the loop
+                  break
+                end
+
+                if transfer > 0 then -- this means for sure we have enough exp to reach next level
+                  level = level + 1
+                end
+              else
+                break  -- this is ugly, but prevent us from endless loop, when we have exp_threshold == nil
+              end
+            until (transfer <= 0)
+
+            if allowed_transfer > 0 then
+              if (transfer > 0) then
+                ib:AddMsg("You can only transfer ~" .. allowed_transfer .. "~ royal experience.")
+                return
+              end
+              player:SetSkill(game.TYPE_SKILL, skill_number, 0, allowed_transfer) -- SetSkill wants relative parameter so +exp here
+              force.experience = force.experience - allowed_transfer
+              ib:AddMsg("You transfered ~" .. allowed_transfer .."~ royal experience to " .. skill_name ..".\n\n")
+            end
+            return
+          end
+          ib:SetMsg("Skill definition error.")
+          return
+        end
+      end
+    end
+  ib:SetMsg("I don't know this skill.")
+  end
+end
+
 require("topic_list")
 local tl = TopicList()
 tl:AddGreeting(nil, topicDefault)
@@ -288,8 +626,13 @@ tl:AddTopics("bounty hunter",topicBountyHunter)
 tl:AddTopics("money (.*)", topicMoney)
 tl:AddTopics("commit money (.*)", topicCommitMoney)
 
-tl:AddTopics("royal fame",topicRoyalFame)
-tl:AddTopics("fame (.*)",topicFame)
-tl:AddTopics("commit fame (.*)",topicCommitFame)
+tl:AddTopics("royal fame", topicRoyalFame)
+tl:AddTopics("fame (.*)", topicFame)
+tl:AddTopics("commit fame (.*)", topicCommitFame)
+
+tl:AddTopics("training", topicTraining)
+tl:AddTopics("train (.*)", topicTrain)
+tl:AddTopics("train (.*) (.*)", topicTrainExp)
+tl:AddTopics("commit train (.*) (.*)", topicCommitTrainExp)
 
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
