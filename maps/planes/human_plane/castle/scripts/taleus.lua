@@ -39,9 +39,9 @@ end
 
 function quest_reward(questnr)
     if questnr == 1 then
-			  ib:SetMsg("Very well done! It was worse than I thought. I wonder where those kobolds came from? I thought we'd driven most of them out.\n\n")
-		  	ib:AddMsg("I will take the crystal you found to Jahrlen, he might be able to understand it.\n\n")
-			  ib:AddMsg("Now what you want to learn?")
+        ib:SetMsg("Very well done! It was worse than I thought. I wonder where those kobolds came from? I thought we'd driven most of them out.\n\n")
+        ib:AddMsg("I will take the crystal you found to Jahrlen, he might be able to understand it.\n\n")
+        ib:AddMsg("Now what you want to learn?")
         ib:AddSelect("Learn Archery skill of Sling ", "reward sling", "sling_small.101", "Fastest, but hits lowest of the three")
         ib:AddSelect("Learn Archery skill of Bow ", "reward bow", "bow_short.101", "Balanced between fast and strong")
         ib:AddSelect("Learn Archery skill of Crossbow ", "reward crossbow", "crossbow_small.101", "Strongest, but slowest of the three")
@@ -63,7 +63,7 @@ function topicReward(name)
             skill_number = game:GetSkillNr("sling archery")
         else
             ib:SetTitle("Reward")
-			      ib:SetMsg("|".. npc.name .." looks confused.|\n\nReward " .. name .."?")
+            ib:SetMsg("|".. npc.name .." looks confused.|\n\nReward " .. name .."?")
             return
         end
 
@@ -96,19 +96,9 @@ function topicReward(name)
         qb:Finish(1)
     else
         ib:SetTitle("Reward")
-			  ib:SetMsg("I only give rewards to players doing quests for me.")
+        ib:SetMsg("I only give rewards to players doing quests for me.")
     end
 end
-
-
-if not module_guildsLOADED then
-    require("module/guilds")
-end
-local gstat = module_guildsGetStatus("Mercenary", player)
-
-local skill_bow = game:GetSkillNr("bow archery")
-local skill_cbow = game:GetSkillNr("crossbow archery")
-local skill_sling = game:GetSkillNr("sling archery")
 
 require("scripts/npc_quest.lua")
 addQuests()
@@ -119,29 +109,25 @@ local QStatus = qb:GetStatus(1)
 function topicDefault()
     ib:SetTitle("Greetings")
     if questnr==0 then
-        ib:AddMsg("Hello again. Thanks for your help with the kobolds.")
+        ib:AddMsg("Hello again. Thanks for your help with the kobolds.\n\n")
+        ib:AddMsg("You need me to ^train^ your ^archery^ skills?")
+        ib:AddLink("Sure", "training")
         return
     end
 
-    -- taleus only give quest to mercenaries or guildless chars
-    if gstat == game.GUILD_IN or module_guildsPlayerGuildless(player) then
-        if questnr == 1 then
-            local qstat = qb:GetStatus(questnr)
-            if qstat == game.QSTAT_NO then
-                ib:SetMsg("Hello, mercenary. I am Archery Commander Taleus.\n\n")
-                ib:AddMsg("I have taken over from my mentor, ^Chereth^, since she lost her eyes.\n\n")
-                ib:AddMsg("Well, I know a lot about ^archery^ and I ^train^ members of the mercenary guild.\n\n")
-                ib:AddMsg("Perhaps you can help me on a ^problem^?")
-                ib:AddLink("Problem", "problem")
-            elseif qstat == game.QSTAT_ACTIVE or qstat == game.QSTAT_SOLVED then
-                ib:SetMsg("^^quest^")
-                ib:AddMsg("Could you solve the ^problem^?")
-                ib:AddLink("Yes", "finish quest")
-            end
+    if questnr == 1 then
+        local qstat = qb:GetStatus(questnr)
+        if qstat == game.QSTAT_NO then
+            ib:SetMsg("Hello. I am Archery Commander Taleus.\n\n")
+            ib:AddMsg("I have taken over from my mentor, ^Chereth^, since she lost her eyes.\n\n")
+            ib:AddMsg("Well, I know a lot about ^archery^ and I can ^train^ you in this.\n\n")
+            ib:AddMsg("Perhaps you can help me on a ^problem^?")
+            ib:AddLink("Problem", "problem")
+        elseif qstat == game.QSTAT_ACTIVE or qstat == game.QSTAT_SOLVED then
+            ib:SetMsg("^^quest^")
+            ib:AddMsg("Could you solve the ^problem^?")
+            ib:AddLink("Yes", "finish quest")
         end
-    else
-        ib:SetMsg("I'm sorry, but I cannot teach you due to your guild.")
-        ib:AddMsg(" You can either join the Mercenary guild or leave your current guild.")
     end
 end
 
