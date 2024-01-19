@@ -229,7 +229,7 @@ struct view_msp_t
 {
     int     count;
     short   faces[MSP_CLAYER_NROF];
-    uint16  fflag[MSP_CLAYER_NROF];
+    uint32  fflag[MSP_CLAYER_NROF];
     uint8   ff_probe[MSP_CLAYER_NROF];
     uint8   quick_pos[MSP_CLAYER_NROF];
 };
