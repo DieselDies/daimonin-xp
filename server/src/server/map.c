@@ -3923,7 +3923,7 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 */
 static uint32 IsBlocked(msp_t *msp, object_t *what)
 {
-    uint32    inflags = msp->flags;
+    uint32    inflags;
     uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED | MSP_FLAG_CHECK_INV;
     sint32    terrain;
     object_t *this;
@@ -3934,6 +3934,8 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
     {
         return MSP_FLAG_OUT_OF_MAP;
     }
+
+    inflags = msp->flags;
 
     if (what)
     {
