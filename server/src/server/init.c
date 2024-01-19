@@ -1271,10 +1271,9 @@ char *version_string(void)
 
     if (buf[0] == '\0')
     {
-        sprintf(buf, "Daimonin v%d.%d.%d%s%s (protocol version %d)",
+        sprintf(buf, "Daimonin v%d.%d.%d%s%s",
                 DAI_VERSION_RELEASE, DAI_VERSION_MAJOR, DAI_VERSION_MINOR,
-                (DAI_VERSION_INTERIM == "") ? "" : "-", DAI_VERSION_INTERIM,
-                PROTOCOL_VERSION);
+                (DAI_VERSION_INTERIM == "") ? "" : "-", DAI_VERSION_INTERIM);
     }
 
     return buf;

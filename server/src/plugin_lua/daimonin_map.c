@@ -734,7 +734,7 @@ static int Map_ActivateConnection(lua_State *L)
                *connected,
                *activator,
                *originator;
-    int         connection;
+    sint64      connection;
 
     activator = NULL;
     originator = NULL;

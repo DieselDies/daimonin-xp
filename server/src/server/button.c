@@ -34,8 +34,8 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
                *ol;
     object_t     *tmp;
     int         raceval = 0,
-                sound_id,
-                connection;
+                sound_id;
+    sint64      connection;
 
     /* tmp->weight_limit == state of trigger */
 
@@ -912,7 +912,7 @@ static objectlink_t *get_first_button_link(object_t *button, uint8 mode)
  */
 
 /* Get the "connection id" for a button */
-int get_button_value(object_t *button)
+sint64 get_button_value(object_t *button)
 {
     objectlink_t   *obp;
     objectlink_t *ol;

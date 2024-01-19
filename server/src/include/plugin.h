@@ -289,7 +289,7 @@ struct plugin_hooklist
     void (*free_mempool)(struct mempool *);
     /* G */
     object_t *(*get_archetype)(const char *);
-    int (*get_button_value)(object_t *);
+    sint64 (*get_button_value)(object_t *);
     int (*get_friendship)(object_t *, object_t *);
     int (*get_money_from_string)(char *, struct moneyblock_t *);
     uint32 (*get_nrof_quest_item)(const object_t *, const char *,

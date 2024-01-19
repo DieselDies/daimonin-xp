@@ -5128,7 +5128,7 @@ static int GameObject_GetConnection(lua_State *L)
 
     get_lua_args(L, "O", &self);
 
-    lua_pushnumber(L, hooks->get_button_value(WHO));
+    lua_pushnumber(L, (lua_Number)hooks->get_button_value(WHO));
 
     return 1;
 }

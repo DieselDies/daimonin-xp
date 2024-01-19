@@ -79,7 +79,7 @@ struct objectlink_t
     objectlink_t               *next;
 
     tag_t                       id;
-    int                         value;
+    sint64                      value;
     uint32                      flags;
     uint32                      ref_count;
     union

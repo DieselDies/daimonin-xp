@@ -44,7 +44,7 @@ extern int              check_trigger(object_t *op, object_t *cause, object_t *o
 extern void             add_button_links(object_t *button, map_t *map, char *connected);
 extern void             add_button_link(object_t *button, map_t *map, int connected);
 extern void             remove_button_link(object_t *op);
-extern int              get_button_value(object_t *button);
+extern sint64           get_button_value(object_t *button);
 extern sint32           check_inv(object_t *entity, object_t *checker);
 extern void             verify_button_links(map_t *map);
 /* exp.c */
