@@ -258,7 +258,6 @@ typedef struct NewSocket_struct
     uint32              inactive_when;        /* if someone is to long idle in the login, we kick him here! */
     int                 mapx, mapy;         /* How large a map the client wants */
     int                 mapx_2, mapy_2;     /* same like above but /2 */
-    uint32              protocol_version;
     int                 pwd_try;            /* simple password guessing security */
     char                ip_host[40];        /* IP as string */
     enum Sock_Status    status;

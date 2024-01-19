@@ -647,12 +647,6 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
                     DAI_VERSION_RELEASE, DAI_VERSION_MAJOR, DAI_VERSION_MINOR);
             strcat(cmdback, tmpbuf);
         }
-        else if (!strcmp(cmd, "pv"))
-        {
-            ns->protocol_version = (uint32)strtoul(param, (char **)NULL, 10);
-            sprintf(tmpbuf, "%d", PROTOCOL_VERSION);
-            strcat(cmdback, tmpbuf);
-        }
         else if (!strcmp(cmd, "sn"))
         {
             char   *cp;
@@ -890,16 +884,6 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         ns->status = Ns_Zombie; /* we hold the socket open for a *bit* */
         ns->inactive_flag = 1;
 
-        return;
-    }
-
-    if (PROTOCOL_VERSION != ns->protocol_version)
-    {
-        LOG(llevInfo, "Protocol version mismatch client:(%u) server:(%u)\n",
-            ns->protocol_version, PROTOCOL_VERSION);
-        ns->inactive_when = ROUND_TAG + INACTIVE_ZOMBIE * pticks_second;
-        ns->status = Ns_Zombie; /* we hold the socket open for a *bit* */
-        ns->inactive_flag = 1;
         return;
     }
 }

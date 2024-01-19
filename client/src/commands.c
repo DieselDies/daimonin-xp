@@ -357,33 +357,6 @@ void SetupCmd(char *buf, int len)
                 textwin_showstring(COLOR_ORANGE, "You can still connect and play but you might encounter minor problems or new features may not work properly.");
             }
         }
-        else if (!strcmp(cmd, "pv"))
-        {
-            uint32 pv = (uint32)strtoul(param, NULL, 10);
-
-            options.server_protocol = pv;
-
-            if (pv != PROTOCOL_VERSION)
-            {
-                char tmpbuf[TINY_BUF];
-
-                textwin_showstring(COLOR_RED, "Mismatched protocol versions (server: %u, client: %u)",
-                                   pv, PROTOCOL_VERSION);
-
-                if (pv < PROTOCOL_VERSION)
-                    sprintf(tmpbuf, "The server is outdated!\nSelect a different one!");
-                else
-                    sprintf(tmpbuf, "Your client is outdated!\nUpdate your client!");
-
-                LOG(LOG_ERROR, "%s\n", tmpbuf);
-                textwin_showstring(COLOR_RED, tmpbuf);
-                SOCKET_CloseSocket(csocket.fd);
-                GameStatus = GAME_STATUS_START;
-                SDL_Delay(3250);
-
-                return;
-            }
-        }
         else if (!strcmp(cmd, "ac"))
         {
         }
