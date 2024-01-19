@@ -1332,7 +1332,7 @@ void PlayerCmd(char *data, int len)
 void ItemXYCmd(char *data, int len, int bflag)
 {
     int     weight, loc, tag, face, flags, pos = 0, nlen, anim, nrof, dmode;
-    uint8   itype, stype, item_qua, item_con, item_skill, item_level;
+    uint8   itype, stype, item_qua = 0, item_con = 0, item_skill = 0, item_level = 0;
     uint8   animspeed, direction = 0;
     char    name[MAX_BUF];
 
@@ -1394,7 +1394,7 @@ void ItemXYCmd(char *data, int len, int bflag)
             itype = data[pos++];
             stype = data[pos++];
 
-            if (loc)
+            if (!(flags & F_UNIDENTIFIED))
             {
                 item_qua = data[pos++];
                 item_con = data[pos++];

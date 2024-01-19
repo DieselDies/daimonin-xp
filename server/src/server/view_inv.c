@@ -614,14 +614,15 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
             *((uint8 *)cp++) = op->facing;
         }
 
+        *((uint8 *)cp++) = op->type;
+        *((uint8 *)cp++) = op->subtype;
+
         /* When we're sending an item and it is in an env, add any identified
          * info .*/
         /* TODO: Several issues here. */
-        if (cmd == SERVER_CMD_ITEMX || // ITEMX means below
+        if (//cmd == SERVER_CMD_ITEMX || // ITEMX means below
             cmd == SERVER_CMD_ITEMY)
         {
-            *((uint8 *)cp++) = op->type;
-            *((uint8 *)cp++) = op->subtype;
 
             if (QUERY_FLAG(op, FLAG_IDENTIFIED))
             {
@@ -629,15 +630,6 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
                 *((uint8 *)cp++) = op->item_condition;
                 *((uint8 *)cp++) = op->item_level;
                 *((uint8 *)cp++) = op->item_skill;
-            }
-            else
-            {
-                // Unidentified items server is sending 255 for each above stats.
-                // Client is checking for 255 item_qua to show yellow question mark (unidentified).
-                // This is ugly, with new F_UNIDENTIFIED we don't need this anymore.
-                // We should remove this when we jump to a 0.11.x version, atm we need this to be compatible to older 0.10.x clients
-                *((uint32 *)cp) = 0xffffffff;
-                cp += 4;
             }
         }
 
