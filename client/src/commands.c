@@ -1391,12 +1391,11 @@ void ItemXYCmd(char *data, int len, int bflag)
             face = GetSINT32_String(data + pos); pos += 4;
             request_face(face);
             direction = data[pos++];
+            itype = data[pos++];
+            stype = data[pos++];
 
             if (loc)
             {
-                itype = data[pos++];
-                stype = data[pos++];
-
                 item_qua = data[pos++];
                 item_con = data[pos++];
                 item_level = data[pos++];

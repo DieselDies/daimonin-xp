@@ -617,12 +617,9 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
         /* When we're sending an item and it is in an env, add any identified
          * info .*/
         /* TODO: Several issues here. */
-        if (//cmd == SERVER_CMD_ITEMX || // ITEMX means below
+        if (cmd == SERVER_CMD_ITEMX || // ITEMX means below
             cmd == SERVER_CMD_ITEMY)
         {
-            /* TODO: type and subtype should always be sent for ITEMX/Y,
-             * regardless of where. However, 0.10.z clients assume the values
-             * are not sent for below items so to do so requires a Y update. */
             *((uint8 *)cp++) = op->type;
             *((uint8 *)cp++) = op->subtype;
 
