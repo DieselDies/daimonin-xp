@@ -1381,10 +1381,10 @@ void ItemXYCmd(char *data, int len, int bflag)
     if (dmode == -4) /* send item flag */
     {
         if (loc == cpl.container_tag)
-        {
+	{
             loc = -1; /* and redirect it to our invisible sack */
-        }
-        bflag = 0;
+	}
+	bflag = 0;
     }
     else if (dmode == -1)   /* container flag! */
     {
@@ -1721,7 +1721,8 @@ void Map2Cmd(char *data, int len)
     static int     map_w=0, map_h=0,mx=0,my=0;
     static int      step = 0;
     int     mask, x, y, pos = 0, ext_flag, xdata;
-    int     mapstat, ext1, ext2, ext3, probe;
+    uint32  ext1, ext2, ext3;
+    int     mapstat, probe;
     int     map_new_flag    = 0;
     int     ff0, ff1, ff2, ff3, ff_flag, xpos, ypos;
 
@@ -1929,7 +1930,8 @@ void Map2Cmd(char *data, int len)
             if (ext_flag & 0x08)
             {
                 probe = 0;
-                ext3 = (int) (data[pos++]);
+                ext3 = GetUINT32_String(data + pos); pos += 4;
+
                 if (ext3 & FFLAG_PROBE)
                 {
                     probe = (int) (data[pos++]);
@@ -1940,7 +1942,8 @@ void Map2Cmd(char *data, int len)
             if (ext_flag & 0x10)
             {
                 probe = 0;
-                ext2 = (int) (data[pos++]);
+                ext2 = GetUINT32_String(data + pos); pos += 4;
+
                 if (ext2 & FFLAG_PROBE)
                 {
                     probe = (int) (data[pos++]);
@@ -1950,7 +1953,8 @@ void Map2Cmd(char *data, int len)
             if (ext_flag & 0x20)
             {
                 probe = 0;
-                ext1 = (int) (data[pos++]);
+                ext1 = GetUINT32_String(data + pos); pos += 4;
+
                 if (ext1 & FFLAG_PROBE)
                 {
                     probe = (int) (data[pos++]);

@@ -75,7 +75,7 @@ struct MapCell
     short   faces[MAXFACES];
     short   pos[MAXFACES];
     uint8 fog_of_war;
-    uint8   ext[MAXFACES];
+    uint32  ext[MAXFACES];
     char    pname[MAXFACES][32];
     uint8   probe[MAXFACES];
     struct anim_list *anim[MAXFACES];
@@ -113,7 +113,7 @@ extern void             display_mapscroll(int dx, int dy);
 extern void             InitMapData(int xl, int yl, int px, int py);
 extern void             UpdateMapName(char *name);
 extern void             UpdateMapMusic(char *music);
-extern void             set_map_ext(int x, int y, int layer, int ext, int probe);
+extern void             set_map_ext(int x, int y, int layer, uint32 ext, int probe);
 extern void             map_draw_map_clear(void);
 extern void             load_mapdef_dat(void);
 extern void             adjust_map_cache(int x, int y);
