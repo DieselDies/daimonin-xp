@@ -745,13 +745,14 @@ static uint8 CommandCheck(char *cmd, char *params)
             sprintf(buf, "UNKNOWN!");
         }
 
-        textwin_showstring(COLOR_WHITE, "~Client version~: %u.%u.%u (%s)",
+        textwin_showstring(COLOR_WHITE, "~Client version~: %u.%u.%u / %u (%s)",
                            DAI_VERSION_RELEASE, DAI_VERSION_MAJOR,
-                           DAI_VERSION_MINOR, buf);
-        textwin_showstring(COLOR_WHITE, "~Server version~: %u.%u.%u",
+                           DAI_VERSION_MINOR, PROTOCOL_VERSION, buf);
+        textwin_showstring(COLOR_WHITE, "~Server version~: %u.%u.%u / %u",
                            options.server_version_release,
                            options.server_version_major,
-                           options.server_version_minor);
+                           options.server_version_minor,
+                           options.server_protocol);
 
         return 1;
     }
@@ -1234,9 +1235,9 @@ void SendSetupCmd(void)
     else
         strcpy(tmpbuf, "0");
 
-    sprintf(buf, "dv %u.%u.%u sn %s mz %dx%d skf %d|%x spf %d|%x bpf %d|%x stf %d|%x amf %d|%x",
+    sprintf(buf, "dv %u.%u.%u pv %u sn %s mz %dx%d skf %d|%x spf %d|%x bpf %d|%x stf %d|%x amf %d|%x",
             DAI_VERSION_RELEASE, DAI_VERSION_MAJOR, DAI_VERSION_MINOR,
-            tmpbuf, MapStatusX, MapStatusY,
+            PROTOCOL_VERSION, tmpbuf, MapStatusX, MapStatusY,
             srv_client_files[SRV_CLIENT_SKILLS].len, srv_client_files[SRV_CLIENT_SKILLS].crc,
             srv_client_files[SRV_CLIENT_SPELLS].len, srv_client_files[SRV_CLIENT_SPELLS].crc,
             srv_client_files[SRV_CLIENT_BMAPS].len, srv_client_files[SRV_CLIENT_BMAPS].crc,
