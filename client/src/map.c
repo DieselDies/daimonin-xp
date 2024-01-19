@@ -262,7 +262,7 @@ void InitMapData(int xl, int yl, int px, int py)
     }
 }
 
-void set_map_ext(int x, int y, int layer, uint32 ext, int probe)
+void set_map_ext(int x, int y, int layer, int ext, int probe)
 {
 //    register struct MapCell                    *map;
     int             xreal, yreal;
@@ -990,10 +990,10 @@ static void ShowEffects(uint32 flags, uint16 x, uint16 y)
           nrof = 0;
 
     /* Inclusive effects: */
-    if ((flags & FFLAG_BLINDED))
-    {
-        nrof++;
-    }
+//    if ((flags & FFLAG_BLIND))
+//    {
+//        nrof++;
+//    }
 
     if ((flags & FFLAG_CONFUSED))
     {
@@ -1030,12 +1030,12 @@ static void ShowEffects(uint32 flags, uint16 x, uint16 y)
                            NULL, NULL, 0);
             flags &= ~FFLAG_CONFUSED;
         }
-        else if ((flags & FFLAG_BLINDED))
-        {
-            sprite_blt_map(Bitmaps[BITMAP_BLIND], x - skindef.effect_width * (i + 1), y,
-                           NULL, NULL, 0);
-            flags &= ~FFLAG_BLINDED;
-        }
+//        else if ((flags & FFLAG_BLINDED))
+//        {
+//            sprite_blt_map(Bitmaps[BITMAP_BLIND], x - skindef.effect_width * (i + 1), y,
+//                           NULL, NULL, 0);
+//            flags &= ~FFLAG_BLINDED;
+//        }
     }
 
     /* Exclusive effects: */

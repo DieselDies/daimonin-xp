@@ -334,12 +334,13 @@ enum
 #define A_APPLIED 5
 
 /* Item flags. */
-/* TODO: Why the huge gap between F_APPLIED and F_ETHEREAL? F_ETHEREAL could be
- * 1<<5 or 1<<6. Then we could fit these flags into a uint16 whereas now we
- * need uint32.
- *
- * -- Smacky 20130305 */
+/* Why the huge gap between F_APPLIED and F_ETHEREAL? F_ETHEREAL could be 1<<5 or 1<<6.
+ * Then we could fit these flags into a uint16 whereas now we need uint32. * -- Smacky 20130305 */
+ // We should keep uint32, I have inserted F_IDENTIFIED on 1<<6 and this would mean we have mainly used all uint16 space up.
+ // Only implementing one more flag and we need to change this back to unit32.
+ // Client is also not interested in F_NOPICK, I didn't found any logic in client in relation to this flag
 #define F_APPLIED   ((1 << 4) - 1)
+#define F_UNIDENTIFIED (1 << 6)
 #define F_ETHEREAL  (1 <<  7)
 #define F_INVISIBLE (1 <<  8)
 #define F_UNPAID    (1 <<  9)
@@ -359,8 +360,20 @@ enum
 #define FFLAG_EATING    (1 << 4) // eating
 #define FFLAG_INVISIBLE (1 << 5) // invisible (normal or gmaster)
 #define FFLAG_ETHEREAL  (1 << 6) // ethereal
+/* TODO: Unfortunately EATING was added in place of BLINDED at some point in
+ * the past. As SERVER_CMD_MAP2 only allows a uint8 here, there is not room to
+ * now readd BLINDED -- so we need to tweak the protocol to send/receive extra
+ * data (probably a whole byte). This requires a Y update. Still, the rest of
+ * the server has been tweaked in this commit (r7297) so it should be a simple
+ * case of removing this #if 0 9and updating the client).
+ *
+ * -- Smacky 20130305 */
+#if 0
 #define FFLAG_BLINDED   (1 << 7) // blinded
 #define FFLAG_PROBE     (1 << 8) // probed !Flag is set by map2 cmd!
+#else
+#define FFLAG_PROBE     (1 << 7) // probed !Flag is set by map2 cmd!
+#endif
 
 /* maximum reachable level */
 #define MAXLEVEL 110
