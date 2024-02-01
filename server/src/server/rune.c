@@ -109,7 +109,6 @@ void set_traped_flag(object_t *op)
             return;
         }
     }
-
     CLEAR_FLAG(op, FLAG_IS_TRAPED);
     if (flag) OBJECT_UPDATE_UPD(op, UPD_FLAGS);
 }
@@ -372,9 +371,10 @@ int trap_disarm(object_t *op, object_t *trap, int level)
         if (!id_trap) trap_exp *= 2; // we grant double exp, if player managed to disarm an unidentified trap
 
         ndi(NDI_UNIQUE, 0, op, "You successfully disarm the %s (lvl %d)!", trap->name, trap->level);
+        object_t *env = trap->env;
         remove_ob(trap);
         move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
-        set_traped_flag(trap->env); // clear env flag and update client if necessary
+        set_traped_flag(env); // clear env flag and update client if necessary
         exp_adjust(CONTR(op), SK_DISARM_TRAPS, trap_exp, EXP_FLAG_CAP );
         return 1;
     }
