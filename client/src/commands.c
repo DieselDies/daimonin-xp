@@ -985,8 +985,12 @@ void StatsCmd(char *data, int len)
                     WIDGET_REDRAW(STATS_ID);
                     break;
                 case CS_STAT_MAXHP:
-
                     cpl.stats.maxhp = GetSINT32_String(data + i);
+                    i += 4;
+                    WIDGET_REDRAW(STATS_ID);
+                    break;
+                case CS_STAT_RESERVED_HP:
+                    cpl.stats.reserved_hp = GetSINT32_String(data + i);
                     i += 4;
                     WIDGET_REDRAW(STATS_ID);
                     break;
@@ -1003,6 +1007,11 @@ void StatsCmd(char *data, int len)
                     i += 2;
                     WIDGET_REDRAW(STATS_ID);
                     break;
+                case CS_STAT_RESERVED_SP:
+                    cpl.stats.reserved_sp = GetUINT16_String(data + i);
+                    i += 2;
+                    WIDGET_REDRAW(STATS_ID);
+                    break;
                 case CS_STAT_GRACE:
                     temp = GetUINT16_String(data + i);
                     cpl.stats.tempgrace = temp-cpl.stats.grace;
@@ -1013,6 +1022,11 @@ void StatsCmd(char *data, int len)
                     break;
                 case CS_STAT_MAXGRACE:
                     cpl.stats.maxgrace = GetUINT16_String(data + i);
+                    i += 2;
+                    WIDGET_REDRAW(STATS_ID);
+                    break;
+                case CS_STAT_RESERVED_GRACE:
+                    cpl.stats.reserved_grace = GetUINT16_String(data + i);
                     i += 2;
                     WIDGET_REDRAW(STATS_ID);
                     break;

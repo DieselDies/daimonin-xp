@@ -84,14 +84,17 @@ typedef struct Stat_struct
     int  hp;         /* Hit Points. */
     int  maxhp;
     int  temphp;
+    int  reserved_hp;
     uint32 hptick;
     int  sp;         /* Spell points.  Used to cast spells. */
     int  maxsp;      /* Max spell points. */
     int  tempsp;
+    int  reserved_sp;
     uint32 sptick;
     int  grace;      /* Spell points.  Used to cast spells. */
     int  maxgrace;       /* Max spell points. */
     int  tempgrace;
+    int  reserved_grace;
     uint32 gracetick;
     int  exp_level;
     int  exp;            /* Experience */

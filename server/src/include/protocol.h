@@ -309,8 +309,12 @@ enum
 #define CS_STAT_SKILLEXP_WISDOM     128
 #define CS_STAT_SKILLEXP_WILEVEL    129
 
-#define CS_STAT_RES_START           130
-#define CS_STAT_RES_END             (130+NROFATTACKS-1)
+#define CS_STAT_RESERVED_HP         130
+#define CS_STAT_RESERVED_SP         131
+#define CS_STAT_RESERVED_GRACE      132
+
+#define CS_STAT_RES_START           133
+#define CS_STAT_RES_END             (133+NROFATTACKS-1)
 
 #define UPD_LOCATION    (1 << 0)
 #define UPD_FLAGS       (1 << 1)

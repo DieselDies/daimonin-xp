@@ -369,7 +369,7 @@ void widget_player_stats(int x, int y)
                 tmp += (double)(abs(cpl.stats.temphp)*(1.0f-(double)(LastTick-cpl.stats.hptick)/1000.0f));
         }
 
-        temp = tmp / (double) cpl.stats.maxhp;
+        temp = tmp / (double)(cpl.stats.maxhp + cpl.stats.reserved_hp);
         box.x = 0;
         box.y = 0;
         box.h = Bitmaps[BITMAP_HP]->bitmap->h;
@@ -395,7 +395,7 @@ void widget_player_stats(int x, int y)
                 tmp += (double)(abs(cpl.stats.tempsp)*(1.0f-(double)(LastTick-cpl.stats.sptick)/1000.0f));
         }
 
-        temp = tmp / (double) cpl.stats.maxsp;
+        temp = tmp / (double)(cpl.stats.maxsp + cpl.stats.reserved_sp);
         box.x = 0;
         box.y = 0;
         box.h = Bitmaps[BITMAP_SP]->bitmap->h;
@@ -421,7 +421,7 @@ void widget_player_stats(int x, int y)
                 tmp += (double)(abs(cpl.stats.tempgrace)*(1.0f-(double)(LastTick-cpl.stats.gracetick)/1000.0f));
         }
 
-        temp = (double) tmp / (double) cpl.stats.maxgrace;
+        temp = (double) tmp / (double)(cpl.stats.maxgrace + cpl.stats.reserved_grace);
 
         box.x = 0;
         box.y = 0;

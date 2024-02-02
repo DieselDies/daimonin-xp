@@ -1213,13 +1213,16 @@ extern char     *describe_item(const object_t *const op);
 #define GROUP_BIT_DENY    (1 << 0) // deny /invites
 #define GROUP_BIT_NOQUEST (1 << 1) // no quest exp/drops
 
-#define GROUP_UPDATE_HP       (1 << 0) //
-#define GROUP_UPDATE_MAXHP    (1 << 1) //
-#define GROUP_UPDATE_SP       (1 << 2) //
-#define GROUP_UPDATE_MAXSP    (1 << 3) //
-#define GROUP_UPDATE_GRACE    (1 << 4) //
-#define GROUP_UPDATE_MAXGRACE (1 << 5) //
-#define GROUP_UPDATE_LEVEL    (1 << 6) //
+#define GROUP_UPDATE_HP             (1 << 0)
+#define GROUP_UPDATE_MAXHP          (1 << 1)
+#define GROUP_UPDATE_SP             (1 << 2)
+#define GROUP_UPDATE_MAXSP          (1 << 3)
+#define GROUP_UPDATE_GRACE          (1 << 4)
+#define GROUP_UPDATE_MAXGRACE       (1 << 5)
+#define GROUP_UPDATE_LEVEL          (1 << 6)
+#define GROUP_UPDATE_RESERVED_HP    (1 << 7)
+#define GROUP_UPDATE_RESERVED_SP    (1 << 8)
+#define GROUP_UPDATE_RESERVED_GRACE (1 << 9)
 
 extern int  command_party_invite ( object_t *pl, char *params);
 extern int  command_party_join ( object_t *pl, char *params);
