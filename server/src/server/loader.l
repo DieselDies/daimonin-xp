@@ -1094,30 +1094,30 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*   5 */ "is_invisible",
     /*   6 */ "is_ethereal",
     /*   7 */ "is_blind",
-    /*   8 */ "no_pick",
-    /*   9 */ "walk_on",
-    /*  10 */ "no_pass",
-    /*  11 */ "is_animated",
-    /*  12 */ NULL, // FLAG_INITIALIZED
-    /*  13 */ "flying",
+    /*   8 */ NULL, // FFLAG_PROBE - not a real server flag either
+    /*   9 */ NULL, // free
+    /*  10 */ NULL, // free
+    /*  11 */ NULL, // free
+    /*  12 */ NULL, // free
+    /*  13 */ NULL, // free
     /*  14 */ NULL, // free
-    /*  15 */ "friendly",
-    /*  16 */ NULL, // FLAG_REMOVED
-    /*  17 */ "been_applied",
-    /*  18 */ NULL, // FLAG_INSERTED
-    /*  19 */ "unidentifiable",
-    /*  20 */ "is_neutral",
-    /*  21 */ "see_invisible",
-    /*  22 */ "can_roll",
-    /*  23 */ "obscuresview",
-    /*  24 */ "is_turnable",
-    /*  25 */ "walk_off",
-    /*  26 */ "fly_on",
-    /*  27 */ "fly_off",
-    /*  28 */ "is_used_up",
-    /*  29 */ "identified",
-    /*  30 */ "reflecting",
-    /*  31 */ "changing",
+    /*  15 */ NULL, // free
+    /*  16 */ NULL, // free
+    /*  17 */ NULL, // free
+    /*  18 */ NULL, // free
+    /*  19 */ NULL, // free
+    /*  20 */ NULL, // free
+    /*  21 */ NULL, // free
+    /*  22 */ NULL, // free
+    /*  23 */ NULL, // free
+    /*  24 */ NULL, // free
+    /*  25 */ NULL, // free
+    /*  26 */ NULL, // free
+    /*  27 */ NULL, // free
+    /*  28 */ NULL, // free
+    /*  29 */ NULL, // free
+    /*  30 */ NULL, // free
+    /*  31 */ NULL, // free
     /*  32 */ "splitting",
     /*  33 */ "hitback",
     /*  34 */ "allowsview",
@@ -1222,6 +1222,30 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 133 */ NULL, // free
     /* 134 */ "no_save",
     /* 135 */ "pass_ethereal",
+    /* 136 */ "no_pick",
+    /* 137 */ "walk_on",
+    /* 138 */ "no_pass",
+    /* 139 */ "is_animated",
+    /* 140 */ NULL, // FLAG_INITIALIZED
+    /* 141 */ "flying",
+    /* 142 */ NULL, // free
+    /* 143 */ "friendly",
+    /* 144 */ NULL, // FLAG_REMOVED
+    /* 145 */ "been_applied",
+    /* 146 */ NULL, // FLAG_INSERTED
+    /* 147 */ "unidentifiable",
+    /* 148 */ "is_neutral",
+    /* 149 */ "see_invisible",
+    /* 150 */ "can_roll",
+    /* 151 */ "obscuresview",
+    /* 152 */ "is_turnable",
+    /* 153 */ "walk_off",
+    /* 154 */ "fly_on",
+    /* 155 */ "fly_off",
+    /* 156 */ "is_used_up",
+    /* 157 */ "identified",
+    /* 158 */ "reflecting",
+    /* 159 */ "changing",
 };
 
 void save_double(char *buf,char *name,double v)

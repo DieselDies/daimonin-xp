@@ -432,11 +432,11 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
     if (ob1->randomitems != ob2->randomitems
      || ob1->abilities != ob2->abilities
      || ob1->other_arch != ob2->other_arch
-     || (ob1->flags[0] | 0x70000) != (ob2->flags[0] | 0x70000)
-     ||   /* we ignore REMOVED and BEEN_APPLIED */
-        ob1->flags[1] != ob2->flags[1]
+     || ob1->flags[0] != ob2->flags[0]
+     || ob1->flags[1] != ob2->flags[1]
      || ob1->flags[3] != ob2->flags[3]
-     || ob1->flags[4] != ob2->flags[4]
+     || (ob1->flags[4] | 0x1c000) != (ob2->flags[4] | 0x1c000)
+        /* we ignore REMOVED and BEEN_APPLIED */
      || ob1->path_attuned != ob2->path_attuned
      || ob1->path_repelled != ob2->path_repelled
      || ob1->path_denied != ob2->path_denied

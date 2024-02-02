@@ -575,8 +575,8 @@
 /* NOTE: you MUST set the FLAG_xx to V_xxx array in loader.l too when
  * you change something here! Search for NUM_FLAGS in loader.l for more.
  */
-/* WARNING: The first 8 bit are used from the map2 cmd as direct mapped data.
- * The order must stay as it is here!
+/* NOTE: the first 32 bits are flags which are always sent to the client if set.
+ * Consequently they must remain in order, otherwise the client will misinterpret them.
  */
 #define FLAG_SLEEP          0 /* NPC is sleeping */
 #define FLAG_CONFUSED       1 /* confused... random dir when moving and problems to do actions */
@@ -586,51 +586,9 @@
 #define FLAG_IS_INVISIBLE   5 /* only THIS invisible can be seen with seen_invisible */
 #define FLAG_IS_ETHEREAL    6 /* object is etheral  - means transparent and special protected */
 #define FLAG_BLIND          7 /* If set, object cannot see (the map) with eyes */
+// 8 is reserved for FFLAG_PROBE - it doesn't work as a server FLAG but is used
+// to send target info to the client
 
-#define FLAG_NO_PICK        8 /* Object can't be picked up */
-#define FLAG_WALK_ON        9 /* Applied when it's walked upon */
-#define FLAG_NO_PASS        10 /* Nothing can pass */
-#define FLAG_ANIMATE        11 /* The object looks at archetype for faces */
-#define FLAG_INITIALIZED    12 /* Used by some types to keep track of initialiization after map load (never saved) */
-
-#define FLAG_FLYING         13 /* Not affected by WALK_ON or SLOW_MOVE) */
-#define FLAG_LIFELINKED     14 // Lifelinked objects damage their owner when damaged
-#define FLAG_FRIENDLY       15 /* Will help players */
-/*
- *  FLAG_INSERTED, REMOVED and BEEN_APPLIED are direct used from
- *  object.c/can_merge() - change it too when you move this flag! See also
- *  FLAG_APPLIED
- */
-#define FLAG_REMOVED        16 /* Object is not in any map or invenory */
-#define FLAG_BEEN_APPLIED   17 /* The object has been applied in the past - its "identified by using" */
-#define FLAG_INSERTED       18 /* Object is or has been in a map or invenory */
-#define FLAG_UNIDENTIFIABLE 19 /* Object should not be identified */
-#define FLAG_IS_NEUTRAL     20 /* alignment of this object: we need the explicit neutral setting for items */
-#define FLAG_SEE_INVISIBLE  21 /* Will see invisible player */
-#define FLAG_CAN_ROLL       22 /* Object can be rolled */
-#define FLAG_OBSCURESVIEW   23 /* Object obscures view */
-
-#define FLAG_IS_TURNABLE    24 /* Object can change face with direction */
-#define FLAG_WALK_OFF       25 /* Object is applied when left */
-#define FLAG_FLY_ON         26 /* As WALK_ON, but only with FLAG_FLYING */
-#define FLAG_FLY_OFF        27 /* As WALK_OFF, but only with FLAG_FLYING */
-#define FLAG_IS_USED_UP     28 /* When (--food<0) the object will exit */
-/* IDENTIFIED, KNOWN_CURSED, and KNOWN_MAGICAL are three distinct flags.
- * IDENTIFIED *implies* the other two, so it makes little sense to flag an
- * object as IDENTIFIED only, but the onus here is on the arch/map/function
- * setting the flags. It is not appropriate to set KNOWN_* on the presence of
- * IDENTIIFIED. To this end, the KNOWN flags should be queried directly, not
- * presumed by querying IDENTIFIED.
- * -- Smacky 20090312 */
-/* An UNIDENTIFIABLE object cannot be further identified (or known). But it
- * retains those flags set already and they may subsequently be cleared (but
- * not re-set).
- *
- * For example, object foo is KNOWN_MAGICAL, KNOWN_CURSED, and UNIDENTIFIABLE.
- * Foo's  */
-#define FLAG_IDENTIFIED     29 /* item is identified */
-#define FLAG_REFLECTING     30 /* Object reflects from walls (lightning) */
-#define FLAG_CHANGING       31 /* Changes to other_arch when anim is done*/
 
 /* Start of values in flags[1] */
 #define FLAG_SPLITTING      32 /* Object splits into stats.food other objs */
@@ -790,7 +748,55 @@
 #define FLAG_NO_SAVE            134     /* don't save this object - remove it before we save */
 #define FLAG_PASS_ETHEREAL      135     /* can_pass light for ethereal */
 
-#define NUM_FLAGS    135                    // should always be equal to the last defined flag
+#define FLAG_NO_PICK            136 /* Object can't be picked up */
+#define FLAG_WALK_ON            137 /* Applied when it's walked upon */
+#define FLAG_NO_PASS            138 /* Nothing can pass */
+#define FLAG_ANIMATE            139 /* The object looks at archetype for faces */
+#define FLAG_INITIALIZED        140 /* Used by some types to keep track of initialiization after map load (never saved) */
+
+#define FLAG_FLYING             141 /* Not affected by WALK_ON or SLOW_MOVE) */
+#define FLAG_LIFELINKED         142 // Lifelinked objects damage their owner when damaged
+#define FLAG_FRIENDLY           143 /* Will help players */
+/*
+ *  FLAG_INSERTED, REMOVED and BEEN_APPLIED are direct used from
+ *  object.c/can_merge() - change it too when you move this flag! See also
+ *  FLAG_APPLIED
+ */
+#define FLAG_REMOVED        144 /* Object is not in any map or invenory */
+#define FLAG_BEEN_APPLIED   145 /* The object has been applied in the past - its "identified by using" */
+#define FLAG_INSERTED       146 /* Object is or has been in a map or invenory */
+
+#define FLAG_UNIDENTIFIABLE 147 /* Object should not be identified */
+#define FLAG_IS_NEUTRAL     148 /* alignment of this object: we need the explicit neutral setting for items */
+#define FLAG_SEE_INVISIBLE  149 /* Will see invisible player */
+#define FLAG_CAN_ROLL       150 /* Object can be rolled */
+#define FLAG_OBSCURESVIEW   151 /* Object obscures view */
+
+#define FLAG_IS_TURNABLE    152 /* Object can change face with direction */
+#define FLAG_WALK_OFF       153 /* Object is applied when left */
+#define FLAG_FLY_ON         154 /* As WALK_ON, but only with FLAG_FLYING */
+#define FLAG_FLY_OFF        155 /* As WALK_OFF, but only with FLAG_FLYING */
+#define FLAG_IS_USED_UP     156 /* When (--food<0) the object will exit */
+ /* IDENTIFIED, KNOWN_CURSED, and KNOWN_MAGICAL are three distinct flags.
+  * IDENTIFIED *implies* the other two, so it makes little sense to flag an
+  * object as IDENTIFIED only, but the onus here is on the arch/map/function
+  * setting the flags. It is not appropriate to set KNOWN_* on the presence of
+  * IDENTIIFIED. To this end, the KNOWN flags should be queried directly, not
+  * presumed by querying IDENTIFIED.
+  * -- Smacky 20090312 */
+  /* An UNIDENTIFIABLE object cannot be further identified (or known). But it
+   * retains those flags set already and they may subsequently be cleared (but
+   * not re-set).
+   *
+   * For example, object foo is KNOWN_MAGICAL, KNOWN_CURSED, and UNIDENTIFIABLE.
+   * Foo's  */
+#define FLAG_IDENTIFIED     157 /* item is identified */
+#define FLAG_REFLECTING     158 /* Object reflects from walls (lightning) */
+#define FLAG_CHANGING       159 /* Changes to other_arch when anim is done*/
+/* Start of values in flags[5] */
+
+
+#define NUM_FLAGS    159                    // should always be equal to the last defined flag
 #define NUM_FLAGS_32 ((NUM_FLAGS / 32) + 1) // the number of uint32 we need to store all flags
 
 /* Values can go up to 127 before the size of the flags array in the

@@ -1394,13 +1394,14 @@ void ItemXYCmd(char *data, int len, int bflag)
             itype = data[pos++];
             stype = data[pos++];
 
-            if (!(flags & F_UNIDENTIFIED))
+            if (loc && (flags & F_IDENTIFIED))
             {
                 item_qua = data[pos++];
                 item_con = data[pos++];
                 item_level = data[pos++];
                 item_skill = data[pos++];
             }
+
             nlen = ((unsigned char *)data)[pos++];
             memcpy(name, (char *) data + pos, nlen);
             pos += nlen;

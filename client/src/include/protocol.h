@@ -335,6 +335,10 @@ enum
  // Only implementing one more flag and we need to change this back to unit32.
  // Client is also not interested in F_NOPICK, I didn't found any logic in client in relation to this flag
 #define F_APPLIED   ((1 << 4) - 1)
+// NOTE that IDENTIFIED and UNIDENTIFIED are specifically separate here. This allows us to tell the client whether
+// or not to expect the next bytes to be identified-only info, while also allowing us to hide the "unidentified" 
+// client icon for uninteresting scenery objects which aren't identified.
+#define F_IDENTIFIED (1 << 5)
 #define F_UNIDENTIFIED (1 << 6)
 #define F_ETHEREAL  (1 <<  7)
 #define F_INVISIBLE (1 <<  8)

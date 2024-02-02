@@ -331,8 +331,8 @@ static void AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
 
     if (cmd == SERVER_CMD_ITEMY)
     {
-       SockBuf_AddChar(sb, 0);
-       SockBuf_AddChar(sb, 0);
+    SockBuf_AddChar(sb, 0);
+    SockBuf_AddChar(sb, 0);
        SockBuf_AddChar(sb, 0);
        SockBuf_AddChar(sb, 0);
        SockBuf_AddChar(sb, 0);
@@ -771,6 +771,12 @@ static uint32 ClientFlags(object_t *op)
     if (op->layer == MSP_SLAYER_ITEMA && !QUERY_FLAG(op, FLAG_IDENTIFIED))
     {
         flags |= F_UNIDENTIFIED;
+    }
+
+    if (QUERY_FLAG(op, FLAG_IDENTIFIED))
+    {
+        // Note that this is separate from unidentified - reason described in protocol.h
+        flags |= F_IDENTIFIED;
     }
 
     if (QUERY_FLAG(op, FLAG_IS_ETHEREAL))
