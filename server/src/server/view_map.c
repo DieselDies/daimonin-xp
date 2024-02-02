@@ -319,15 +319,15 @@ void draw_client_map2(player_t *pl)
                           face_fmask = 0,
                           face_under = 0,
                           face_over = 0;
-             uint8        mpart_under = 0,
+            uint8         mpart_under = 0,
                           mpart_over = 0,
-                          flag_under = 0,
-                          flag_over = 0,
-                          probe_under = 0,
-                          probe_over = 0,
                           ext_flag = 0,
                           dmg_flag = 0;
-             sint16       dmg_self = 0,
+            uint16        probe_under = 0,
+                          probe_over = 0;
+            uint32        flag_under = 0,
+                          flag_over = 0;
+            sint16        dmg_self = 0,
                           dmg_under = 0,
                           dmg_over = 0;
 #ifdef USE_TILESTRETCHER
@@ -634,9 +634,7 @@ void draw_client_map2(player_t *pl)
             }
 
             /* CLAYER 2 - thing under. */
-            if ((show & (1 << MSP_CLAYER_UNDER)))
-            {
-            if (clayer_under)
+            if ((show & (1 << MSP_CLAYER_UNDER)) && clayer_under)
             {
                 object_t *head = (clayer_under->head) ? clayer_under->head : clayer_under;
 
@@ -676,7 +674,7 @@ void draw_client_map2(player_t *pl)
                      * client what direction and animation the player now has.
                      * Currently we can't handle client map animation, even it
                      * should not hard to be done. MT */
-                    flag_under = (clayer_under->flags[0] & 0x7f) |
+                    flag_under = clayer_under->flags[0] |
                         ((IS_GMASTER_INVIS(clayer_under)) ? FFLAG_INVISIBLE : 0);
 
                     if (clayer_under->last_damage != 0 &&
@@ -695,23 +693,26 @@ void draw_client_map2(player_t *pl)
                     }
 
                     /* show target to player (this is personlized data)*/
-                    if (pl->target_tag == head->count)
+                    if (pl->target_tag == head->count ||
+                        (QUERY_FLAG(head, FLAG_SENTIENT) && head->stats.hp < head->stats.maxhp))
                     {
                         flag_under |= FFLAG_PROBE;
 
                         if (head->stats.hp)
                         {
-                            probe_under = (uint8)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+                            probe_under = (sint16)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+                            
+                            if (pl->target_tag == head->count)
+                            {
+                                probe_under |= 0x8000;
+                            }
                         }
                     }
                 }
             }
-            }
 
             /* CLAYER 3 - thing over. */
-            if ((show & (1 << MSP_CLAYER_OVER)))
-            {
-            if (clayer_over)
+            if ((show & (1 << MSP_CLAYER_OVER)) && clayer_over)
             {
                 object_t *head = (clayer_over->head) ? clayer_over->head : clayer_over;
 
@@ -751,7 +752,7 @@ void draw_client_map2(player_t *pl)
                      * client what direction and animation the player now has.
                      * Currently we can't handle client map animation, even it
                      * should not hard to be done. MT */
-                    flag_over = (clayer_over->flags[0] & 0x7f) |
+                    flag_over = clayer_over->flags[0] |
                         ((IS_GMASTER_INVIS(clayer_over)) ? FFLAG_INVISIBLE : 0);
 
                     if (clayer_over->last_damage != 0 &&
@@ -770,17 +771,22 @@ void draw_client_map2(player_t *pl)
                     }
 
                     /* show target to player (this is personlized data)*/
-                    if (pl->target_tag == head->count)
+                    if (pl->target_tag == head->count || 
+                        (QUERY_FLAG(head, FLAG_SENTIENT) && head->stats.hp < head->stats.maxhp))
                     {
                         flag_over |= FFLAG_PROBE;
 
                         if (head->stats.hp)
                         {
-                            probe_over = (uint8)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+                            probe_over = (uint16)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+
+                            if (pl->target_tag == head->count)
+                            {
+                                probe_over |= 0x8000;
+                            }
                         }
                     }
                 }
-            }
             }
 
             if (view_msp->faces[MSP_CLAYER_FLOOR] != face_floor)
@@ -820,25 +826,9 @@ void draw_client_map2(player_t *pl)
             if (view_msp->fflag[MSP_CLAYER_UNDER] != flag_under ||
                 view_msp->ff_probe[MSP_CLAYER_UNDER] != probe_under)
             {
-                if (face_under)
-                {
-                    ext_flag |= EXT_FLAG_FLAGS_UNDER;
-                }
-
-                /* Does this make sense? I get the first part because we'll
-                 * have skipped the above ff_probe test if we passed the fflag
-                 * test. Well I sort of get it.  As ff_probe is reset here come
-                 * what may who cares if we test or not? And then the second
-                 * part means we turn on FFLAG_PROBE but only if it already is
-                 * on... */
-                if (view_msp->ff_probe[MSP_CLAYER_UNDER] != probe_under &&
-                    (flag_under & FFLAG_PROBE)) /* ugly, but we must test it twice to submit implicit changes right */
-                {
-                    flag_under |= FFLAG_PROBE;
-                }
-
                 view_msp->fflag[MSP_CLAYER_UNDER] = flag_under;
                 view_msp->ff_probe[MSP_CLAYER_UNDER] = probe_under;
+                ext_flag |= EXT_FLAG_FLAGS_UNDER;
             }
 
             if (view_msp->faces[MSP_CLAYER_OVER] != face_over ||
@@ -866,25 +856,9 @@ void draw_client_map2(player_t *pl)
             if (view_msp->fflag[MSP_CLAYER_OVER] != flag_over ||
                 view_msp->ff_probe[MSP_CLAYER_OVER] != probe_over)
             {
-                if (face_over)
-                {
-                    ext_flag |= EXT_FLAG_FLAGS_OVER;
-                }
-
-                /* Does this make sense? I get the first part because we'll
-                 * have skipped the above ff_probe test if we passed the fflag
-                 * test. Well I sort of get it.  As ff_probe is reset here come
-                 * what may who cares if we test or not? And then the second
-                 * part means we turn on FFLAG_PROBE but only if it already is
-                 * on... */
-                if (view_msp->ff_probe[MSP_CLAYER_OVER] != probe_over &&
-                    (flag_over & FFLAG_PROBE)) /* ugly, but we must test it twice to submit implicit changes right */
-                {
-                    flag_over |= FFLAG_PROBE;
-                }
-
                 view_msp->fflag[MSP_CLAYER_OVER] = flag_over;
                 view_msp->ff_probe[MSP_CLAYER_OVER] = probe_over;
+                ext_flag |= EXT_FLAG_FLAGS_OVER;
             }
 
             /* perhaps we smashed some on this map position */
@@ -959,21 +933,21 @@ void draw_client_map2(player_t *pl)
 
             if ((ext_flag & EXT_FLAG_FLAGS_UNDER))
             {
-                SockBuf_AddChar(sbptr, flag_under);
+                SockBuf_AddInt(sbptr, flag_under);
 
                 if ((flag_under & FFLAG_PROBE))
                 {
-                    SockBuf_AddChar(sbptr, probe_under);
+                    SockBuf_AddShort(sbptr, probe_under);
                 }
             }
 
             if ((ext_flag & EXT_FLAG_FLAGS_OVER))
             {
-                SockBuf_AddChar(sbptr, flag_over);
+                SockBuf_AddInt(sbptr, flag_over);
 
                 if ((flag_over & FFLAG_PROBE))
                 {
-                    SockBuf_AddChar(sbptr, probe_over);
+                    SockBuf_AddShort(sbptr, probe_over);
                 }
             }
 

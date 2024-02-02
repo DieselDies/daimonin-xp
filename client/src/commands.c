@@ -1694,7 +1694,8 @@ void Map2Cmd(char *data, int len)
     static int      step = 0;
     int     mask, x, y, pos = 0, ext_flag, xdata;
     uint32  ext1, ext2, ext3;
-    int     mapstat, probe;
+    int     mapstat;
+    uint16  probe;
     int     map_new_flag    = 0;
     int     ff0, ff1, ff2, ff3, ff_flag, xpos, ypos;
 
@@ -1869,9 +1870,6 @@ void Map2Cmd(char *data, int len)
                     pos += 2;
                     c = (data[pos++]);
                 }
-
-
-
             }
             if (ext_flag & 0x40) /* damage add on the map */
             {
@@ -1906,7 +1904,9 @@ void Map2Cmd(char *data, int len)
 
                 if (ext3 & FFLAG_PROBE)
                 {
-                    probe = (int) (data[pos++]);
+                    
+                    probe = GetUINT16_String(data + pos);
+                    pos += 2;
                 }
 
                 set_map_ext(x, y, 3, ext3, probe);
@@ -1918,7 +1918,8 @@ void Map2Cmd(char *data, int len)
 
                 if (ext2 & FFLAG_PROBE)
                 {
-                    probe = (int) (data[pos++]);
+                    probe = GetUINT16_String(data + pos);
+                    pos += 2;
                 }
                 set_map_ext(x, y, 2, ext2, probe);
             }
@@ -1929,7 +1930,8 @@ void Map2Cmd(char *data, int len)
 
                 if (ext1 & FFLAG_PROBE)
                 {
-                    probe = (int) (data[pos++]);
+                    probe = GetUINT16_String(data + pos);
+                    pos += 2;
                 }
                 set_map_ext(x, y, 1, ext1, probe);
             }

@@ -77,7 +77,7 @@ struct MapCell
     uint8 fog_of_war;
     uint32  ext[MAXFACES];
     char    pname[MAXFACES][32];
-    uint8   probe[MAXFACES];
+    uint16  probe[MAXFACES];
     struct anim_list *anim[MAXFACES];
     uint8   darkness;
     sint16  height;   /* height of this maptile */

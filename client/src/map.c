@@ -265,41 +265,10 @@ void InitMapData(int xl, int yl, int px, int py)
 void set_map_ext(int x, int y, int layer, uint32 ext, int probe)
 {
 //    register struct MapCell                    *map;
-    int             xreal, yreal;
-    static sint16 px = -1, py = -1, pl = -1;
-    uint8 i;
-
-    if (ext & FFLAG_PROBE)
-    {
-        if (px != -1 && py != -1 && pl != -1)
-        {
-            for (i = 0; i < MAXFACES; i++)
-            {
-                the_map.cells[px][py].ext[i] &= ~FFLAG_PROBE;
-                the_map.cells[px][py].probe[i] = 0;
-
-                
-            }
-        }
-
-        if (x == -1 || y == -1 || layer == -1)
-        {
-            for (i = 0; i < MAXFACES; i++)
-            {
-                the_map.cells[px][py].ext[i] &= ~FFLAG_PROBE;
-                the_map.cells[px][py].probe[i] = 0;
-            }
-            return;
-        }
-
-        px = x;
-        py = y;
-        pl = layer;
-    }
+    int     xreal, yreal;
 
     the_map.cells[x][y].ext[layer] = ext;
-    if (probe != -1)
-        the_map.cells[x][y].probe[layer] = probe;
+    the_map.cells[x][y].probe[layer] = probe;
 
     xreal = MapData.posx + (x - (MAP_MAX_SIZE - 1) / 2) + MapData.xlen;
     yreal = MapData.posy + (y - (MAP_MAX_SIZE - 1) / 2) + MapData.ylen;
@@ -435,8 +404,6 @@ void set_map_face(int x, int y, int layer, int face, int pos, int ext, char *nam
     the_map.cells[x][y].faces[layer] = face;
     if (!face)
         ext = 0;
-    if (ext != -1)
-        the_map.cells[x][y].ext[layer] = ext;
     the_map.cells[x][y].pos[layer] = pos;
 
     strcpy(the_map.cells[x][y].pname[layer], name);
@@ -560,17 +527,23 @@ void map_draw_map(void)
     SDL_Rect    rect;
     sint16      left = 0,
                 right = 0,
-                t = -1,
-                t_left = 0,
-                t_right = 0,
-                t_bar = 0,
-                t_xl = 0,
-                t_yl = 0,
                 p = -1,
                 p_xl = 0,
                 p_yl = 0;
-    uint32      t_flags = 0,
-                p_flags = 0;
+    uint32      p_flags = 0;
+
+    // We may run into limitations here with raids.
+    // This number can be raised if necessary.
+#define MAX_TARGETS 64
+    sint16      t_left[MAX_TARGETS],
+                t_right[MAX_TARGETS],
+                t_bar[MAX_TARGETS],
+                t_xl[MAX_TARGETS],
+                t_yl[MAX_TARGETS];
+    uint32      t_flags[MAX_TARGETS];
+    uint8       t_value[MAX_TARGETS];
+    uint16      t_i;
+    char        num_probes = 0;
 
     /* we should move this later to a better position, this only for testing here */
     _Sprite     player_dummy;
@@ -835,17 +808,24 @@ void map_draw_map(void)
                                 }
                                 else if ((map->ext[k] & FFLAG_PROBE))
                                 {
-                                    if (face_sprite && cpl.target_code)
+                                    if (face_sprite)
                                     {
-                                        t = k;
-                                        t_bar = (sint32)((double)right /
-                                                100.0 * (double)MAX(1,
-                                                MIN(map->probe[k], 100))) + 1;
-                                        t_left = left + (xmpos - 5);
-                                        t_right = right + t_left;
-                                        t_xl = xmpos + left + right / 2 - 10;
-                                        t_yl = yl - skindef.effect_height;
-                                        t_flags = map->ext[k];
+                                        t_value[num_probes] = MAX(1, 
+                                            MIN((map->probe[k] & ~0xff00), 100));
+                                        t_bar[num_probes] = (sint32)((double)right /
+                                            100.0 * (double)t_value[num_probes]) + 1;
+                                        t_left[num_probes] = left + (xmpos - 5);
+                                        t_right[num_probes] = right + t_left[num_probes];
+                                        t_xl[num_probes] = xmpos + left + right / 2 - 10;
+                                        t_yl[num_probes] = yl - skindef.effect_height;
+                                        t_flags[num_probes] = map->ext[k];
+
+                                        if (!(map->probe[k] & 0x8000))
+                                        {
+                                            t_value[num_probes] |= 0x80;
+                                        }
+
+                                        num_probes++;
                                     }
                                 }
                                 else
@@ -912,75 +892,89 @@ void map_draw_map(void)
     /* Have we drawn a target above? Now show the effects, name, and hp bar.
      * This way they are drawn on top of the map and are not obscured by walls,
      * etc. */
-    if (t >= 0)
+    if (num_probes >= 0)
     {
         uint8   hp_col;
         uint32  sdl_col;
 
-        if (cpl.target_hp > 90)
+        for (t_i = 0; t_i < num_probes; t_i++)
         {
-            hp_col = COLOR_GREEN;
-        }
-        else if (cpl.target_hp > 75)
-        {
-            hp_col = COLOR_DGOLD;
-        }
-        else if (cpl.target_hp > 50)
-        {
-            hp_col = COLOR_HGOLD;
-        }
-        else if (cpl.target_hp > 25)
-        {
-            hp_col = COLOR_ORANGE;
-        }
-        else if (cpl.target_hp > 10)
-        {
-            hp_col = COLOR_YELLOW;
-        }
-        else
-        {
-            hp_col = COLOR_RED;
-        }
+            if (t_value[t_i])
+            {
+                if ((t_value[t_i] & ~0x80) > 90)
+                {
+                    hp_col = COLOR_GREEN;
+                }
+                else if ((t_value[t_i] & ~0x80) > 75)
+                {
+                    hp_col = COLOR_DGOLD;
+                }
+                else if ((t_value[t_i] & ~0x80) > 50)
+                {
+                    hp_col = COLOR_HGOLD;
+                }
+                else if ((t_value[t_i] & ~0x80) > 25)
+                {
+                    hp_col = COLOR_ORANGE;
+                }
+                else if ((t_value[t_i] & ~0x80) > 10)
+                {
+                    hp_col = COLOR_YELLOW;
+                }
+                else
+                {
+                    hp_col = COLOR_RED;
+                }
 
-        sdl_col = SDL_MapRGB(ScreenSurfaceMap->format,
-                             Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].r,
-                             Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].g,
-                             Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].b);
-        ShowEffects(t_flags, t_xl, t_yl);
-        // hp% line
-        rect.x = t_left;
-        rect.y = t_yl - 5;
-        rect.w = t_bar;
-        rect.h = 1;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // top horizontal line of left bracket
-        rect.x = t_left - 2;
-        rect.y = t_yl - 7;
-        rect.w = 3;
-        rect.h = 1;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // bottom horizontal line of left bracket
-        rect.y = t_yl - 3;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // bottom horizontal line of right bracket
-        rect.x = t_right;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // top horizontal line of right bracket
-        rect.y = t_yl - 7;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // vertical line of left bracket
-        rect.x = t_left - 2;
-        rect.y = t_yl - 7;
-        rect.w = 1;
-        rect.h = 5;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        // vertical line of right bracket
-        rect.x = t_right + 2;
-        SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
-        string_blt(ScreenSurfaceMap, &font_small_out, cpl.target_name,
-                   t_xl - string_width(&font_small_out, cpl.target_name) / 2,
-                   t_yl - font_small_out.line_height - 8, cpl.target_color,
-                   NULL, NULL);
+                sdl_col = SDL_MapRGB(ScreenSurfaceMap->format,
+                    Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].r,
+                    Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].g,
+                    Bitmaps[BITMAP_PALETTE]->bitmap->format->palette->colors[hp_col].b);
+
+                // status indicators
+                ShowEffects(t_flags[t_i], t_xl[t_i], t_yl[t_i]);
+
+                // hp% line
+                rect.x = t_left[t_i];
+                rect.y = t_yl[t_i] - 5;
+                rect.w = t_bar[t_i];
+                rect.h = 2;
+                SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+
+                if (!(t_value[t_i] & 0x80))
+                {
+                    // top horizontal line of left bracket
+                    rect.x = t_left[t_i] - 2;
+                    rect.y = t_yl[t_i] - 7;
+                    rect.w = 3;
+                    rect.h = 1;
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+                    // bottom horizontal line of left bracket
+                    rect.y = t_yl[t_i] - 2;
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+                    // bottom horizontal line of right bracket
+                    rect.x = t_right[t_i];
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+                    // top horizontal line of right bracket
+                    rect.y = t_yl[t_i] - 7;
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+                    // vertical line of left bracket
+                    rect.x = t_left[t_i] - 2;
+                    rect.y = t_yl[t_i] - 6;
+                    rect.w = 1;
+                    rect.h = 5;
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+                    // vertical line of right bracket
+                    rect.x = t_right[t_i] + 2;
+                    SDL_FillRect(ScreenSurfaceMap, &rect, sdl_col);
+
+                    string_blt(ScreenSurfaceMap, &font_small_out, cpl.target_name,
+                        t_xl[t_i] - string_width(&font_small_out, cpl.target_name) / 2,
+                        t_yl[t_i] - font_small_out.line_height - 8, cpl.target_color,
+                        NULL, NULL);
+                }
+            }
+        }
     }
 }
 
