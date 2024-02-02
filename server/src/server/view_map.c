@@ -931,16 +931,6 @@ void draw_client_map2(player_t *pl)
                 }
             }
 
-            if ((ext_flag & EXT_FLAG_FLAGS_UNDER))
-            {
-                SockBuf_AddInt(sbptr, flag_under);
-
-                if ((flag_under & FFLAG_PROBE))
-                {
-                    SockBuf_AddShort(sbptr, probe_under);
-                }
-            }
-
             if ((ext_flag & EXT_FLAG_FLAGS_OVER))
             {
                 SockBuf_AddInt(sbptr, flag_over);
@@ -948,6 +938,16 @@ void draw_client_map2(player_t *pl)
                 if ((flag_over & FFLAG_PROBE))
                 {
                     SockBuf_AddShort(sbptr, probe_over);
+                }
+            }
+
+            if ((ext_flag & EXT_FLAG_FLAGS_UNDER))
+            {
+                SockBuf_AddInt(sbptr, flag_under);
+
+                if ((flag_under & FFLAG_PROBE))
+                {
+                    SockBuf_AddShort(sbptr, probe_under);
                 }
             }
 
