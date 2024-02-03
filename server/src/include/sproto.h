@@ -387,4 +387,6 @@ void                        stats_event(stats_event_type type, ...);
 extern object_t *sparkly_create(archetype_t *at, object_t *who, sint16 t, sint16 nr, uint8 stype);
 extern void      sparkly_move(object_t *effect);
 
+extern int load_object_(void *fp, object_t *op, int bufstate, int mapflags);
+
 #endif /* ifndef __SPROTO_H */

@@ -2236,20 +2236,18 @@ static char *PathToName(shstr_t *path_sh)
 */
 static void LoadObjects(map_t *m, FILE *fp, int mapflags)
 {
-    int         i;
-    archetype_t  *tail;
-    void       *mybuffer;
-    object_t     *op,
-               *prev = NULL,
-               *last_more = NULL,
-               *tmp;
-    msp_t      *msp;
+    int          i;
+    archetype_t *tail;
+    object_t    *op,
+                *prev = NULL,
+                *last_more = NULL,
+                *tmp;
+    msp_t       *msp;
 
     op = get_object();
     op->map = m; /* To handle buttons correctly */
-    mybuffer = create_loader_buffer(fp);
 
-    while ((i = load_object(fp, op, mybuffer, LO_REPEAT, mapflags)))
+    while ((i = load_object_(fp, op, LO_REPEAT, mapflags)))
     {
         msp = MSP_KNOWN(op);
 
@@ -2535,8 +2533,6 @@ next:
         op = get_object();
         op->map = m;
     }
-
-    delete_loader_buffer(mybuffer);
 
     /* this MUST be set here or check_light_source_list()
     * will fail. If we set this to early, the recursive called map
@@ -2843,7 +2839,7 @@ static void SaveObjects(map_t *m, FILE *fp)
                             else
                             {
                                 /* Some spawn points may be susceptible to duplicating mobs if
-                                 * the map is swapped while the mob is outside of its spawn 
+                                 * the map is swapped while the mob is outside of its spawn
                                  * map. This may happen with waypoints, or possibly for boss
                                  * monsters which are fought on a large, multi-map arena. */
                                 if (!QUERY_FLAG(head, FLAG_IS_MAGICAL))
@@ -3849,7 +3845,7 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
             }
 
             /* FIXME: Refs to what should be part?
-             * 
+             *
              * -- Smacky 20201012 */
             if (!part2) /* if this is NULL, part will move in a new node */
             {

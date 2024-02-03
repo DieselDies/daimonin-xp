@@ -191,15 +191,13 @@ archetype_t * get_archetype_struct()
  */
 void first_arch_pass(FILE *fp)
 {
-    object_t     *op;
-    void       *mybuffer;
-    archetype_t  *at, *prev = NULL, *last_more = NULL;
-    int         i;
+    object_t    *op;
+    archetype_t *at, *prev = NULL, *last_more = NULL;
+    int          i;
 
     op = get_object();
     op->arch = first_archetype = at = get_archetype_struct();
-    mybuffer = create_loader_buffer(fp);
-    while ((i = load_object(fp, op, mybuffer, LO_REPEAT, MAP_STATUS_STYLE)))
+    while ((i = load_object_(fp, op, LO_REPEAT, MAP_STATUS_STYLE)))
     {
         if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
         {
@@ -275,7 +273,6 @@ void first_arch_pass(FILE *fp)
                   last_more->clone.more = &at->clone;
               }
               last_more = at;
-
               break;
         }
         /*CLEAR_FLAG((&at->clone), FLAG_CLIENT_SENT);*/ /* we using this flag for debugging - ignore */
@@ -284,7 +281,6 @@ void first_arch_pass(FILE *fp)
         initialize_object(op); /* clear - op is only temp. buffer for at->clone */
         op->arch = at;
     }
-    delete_loader_buffer(mybuffer);
     free(at);
 }
 

@@ -2984,39 +2984,36 @@ object_t *present_arch_in_ob_temp(archetype_t *at, object_t *op)
 /* but it was simple to make and allows reusing the load_object function.    */
 /* Remember not to use load_object_str in a time-critical situation.         */
 /* Also remember that multiparts objects are not supported for now.          */
-/* Rewritten to read the object deefinition from a string as the name suggests
+/* Rewritten to read the object definition from a string as the name suggests
  * rather than a file (uses LO_MEMORYMODE), which should avoid the above speed
  * issues and potential problems with the file being overwritten by a
  * concurrent call to load_object_str() (ie, via scripts using
  * game:LoadObject()). Also, multipart object loading is supported in Dai.
  * -- Smacky 20090314 */
-object_t * load_object_str(char *obstr)
+
+object_t *load_object_str(char *obstr)
 {
     object_t *ob;
 
-    /* Basic checks that obstr is reasonable. */
-    if (strncmp(obstr, "arch ", 5) ||
-        strcmp(obstr + strlen(obstr) - 4, "\nend"))
+    // check for a valid "arch...\nend" block
+    if (strncmp(obstr, "arch ", 5) || strcmp(obstr + strlen(obstr) - 4, "\nend"))
     {
-        LOG(llevBug, "BUG:: %s/load_object_str(): invalid form of object definition string: >%s<\n",
-            __FILE__, obstr);
-
+        LOG(llevBug, "BUG:: %s/load_object_str(): invalid form of object definition string: >%s<\n", __FILE__, obstr);
         return NULL;
     }
 
     ob = get_object();
-
-    if (!load_object(obstr, ob, NULL, LO_MEMORYMODE, 0))
+    if (!load_object_(obstr, ob, LO_MEMORYMODE, 0))
     {
-        LOG(llevBug, "BUG:: %s/load_object_str(): load_object() failed!",
-            __FILE__);
+        LOG(llevBug, "BUG:: %s/load_object_str(): load_object() failed!", __FILE__);
         remove_ob(ob);
-
         return NULL;
     }
 
+    // LOG(llevInfo," load completed, object=%s %s (%d - %d)\n", ob->name, ob->title, ob->item_quality, ob->item_condition);
     return ob;
 }
+
 
 /** Tries to locate a beacon.
  * @return the named beacon object if it was in memory,

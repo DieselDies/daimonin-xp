@@ -339,3 +339,1882 @@ void door_close(object_t *what)
         }
     }
 }
+
+// --- new loader ---
+// later this should be transferred back to loader.c (when flex is removed)
+
+typedef struct _flags
+{
+    char *const name;
+    int index;
+}_flags;
+
+// at some point we should define these flags somehow only once, atm we have at least 3 definitions for global init, for loader and for saver
+
+// global flag array is using NUM_FLAGS to define MAX
+// this is different from our array, atm we use a "NULL", 0 definition to mark the end
+// global flag array has also NULL entries and has only one flag each index
+
+struct _flags flags[] =
+{
+    { "sleep"                , FLAG_SLEEP }, // LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",op->name)
+    { "confused"             , FLAG_CONFUSED },
+    { "paralyzed"            , FLAG_PARALYZED },
+    { "scared"               , FLAG_SCARED },
+    { "is_invisible"         , FLAG_IS_INVISIBLE },
+    { "is_ethereal"          , FLAG_IS_ETHEREAL },
+    { "is_blind"             , FLAG_BLIND },
+    { "no_pick"              , FLAG_NO_PICK },
+    { "walk_on"              , FLAG_WALK_ON },
+    { "no_pass"              , FLAG_NO_PASS },
+    { "is_animated"          , FLAG_ANIMATE }, // see end fixes
+    { "flying"               , FLAG_FLYING },
+    { "friendly"             , FLAG_FRIENDLY },
+    { "been_applied"         , FLAG_BEEN_APPLIED },
+    { "unidentifiable"       , FLAG_UNIDENTIFIABLE },
+    { "is_neutral"           , FLAG_IS_NEUTRAL },
+    { "see_invisible"        , FLAG_SEE_INVISIBLE },
+    { "can_roll"             , FLAG_CAN_ROLL },
+    { "obscuresview"         , FLAG_OBSCURESVIEW },
+    { "is_turnable"          , FLAG_IS_TURNABLE },
+    { "walk_off"             , FLAG_WALK_OFF },
+    { "fly_on"               , FLAG_FLY_ON },
+    { "fly_off"              , FLAG_FLY_OFF },
+    { "is_used_up"           , FLAG_IS_USED_UP },
+    { "identified"           , FLAG_IDENTIFIED },
+    { "reflecting"           , FLAG_REFLECTING },
+    { "changing"             , FLAG_CHANGING },
+    { "splitting"            , FLAG_SPLITTING },
+    { "hitback"              , FLAG_HITBACK },
+    { "allowsview"           , FLAG_ALLOWSVIEW },
+    { "blocksview"           , FLAG_BLOCKSVIEW },
+    { "undead"               , FLAG_UNDEAD },
+    { "unaggressive"         , FLAG_UNAGGRESSIVE },
+    { "reflect_missile"      , FLAG_REFL_MISSILE }, // deprecated, use can_reflect_missile
+    { "can_reflect_missile"  , FLAG_REFL_MISSILE },
+    { "reflect_spell"        , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
+    { "can_reflect_spell"    , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
+    { "can_reflect_castable" , FLAG_REFL_CASTABLE },
+    { "no_spells"            , FLAG_NO_SPELLS },
+    { "no_fix_player"        , FLAG_NO_FIX_PLAYER },
+    { "is_evil"              , FLAG_IS_EVIL },
+    { "tear_down"            , FLAG_TEAR_DOWN },
+    { "pass_thru"            , FLAG_PASS_THRU },
+    { "can_pass_thru"        , FLAG_CAN_PASS_THRU },
+    { "feared"               , FLAG_FEARED },
+    { "is_good"              , FLAG_IS_GOOD },
+    { "no_drop"              , FLAG_NO_DROP },
+    { "reg_f"                , FLAG_FIGHT_HPREG },
+    { "has_ready_spell"      , FLAG_READY_SPELL },
+    { "surrendered"          , FLAG_SURRENDERED },
+    { "rooted"               , FLAG_ROOTED },
+    { "slowed"               , FLAG_SLOWED },
+    { "can_use_armour"       , FLAG_USE_ARMOUR },
+    { "can_use_weapon"       , FLAG_USE_WEAPON },
+    { "can_use_ring"         , FLAG_USE_RING },
+    { "has_ready_bow"        , FLAG_READY_BOW },
+    { "xrays"                , FLAG_XRAYS },
+    { "can_stack"            , FLAG_CAN_STACK }, // see end fixes
+    { "lifesave"             , FLAG_LIFESAVE },
+    { "is_magical"           , FLAG_IS_MAGICAL },
+    { "alive"                , FLAG_SENTIENT }, // deprecated, use sentient
+    { "sentient"             , FLAG_SENTIENT },
+    { "stand_still"          , FLAG_STAND_STILL },
+    { "random_move"          , FLAG_RANDOM_MOVE },
+    { "only_attack"          , FLAG_ONLY_ATTACK },
+    { "no_send"              , FLAG_NO_SEND },
+    { "stealth"              , FLAG_STEALTH },
+    { "cursed"               , FLAG_CURSED },
+    { "damned"               , FLAG_DAMNED },
+    { "see_anywhere"         , FLAG_SEE_ANYWHERE },
+    { "known_magical"        , FLAG_KNOWN_MAGICAL },
+    { "known_cursed"         , FLAG_KNOWN_CURSED },
+    { "can_open_door"        , FLAG_CAN_OPEN_DOOR },
+    { "is_thrown"            , FLAG_IS_THROWN },
+    { "egolock"              , FLAG_EGOLOCK },  // we don't use this, we could deprecate this
+    { "is_male"              , FLAG_IS_MALE },
+    { "is_female"            , FLAG_IS_FEMALE },
+    { "applied"              , FLAG_APPLIED },
+    { "inv_locked"           , FLAG_INV_LOCKED },
+    { "is_wooded"            , FLAG_IS_WOODED },
+    { "is_hilly"             , FLAG_IS_HILLY },
+    { "levitate"             , FLAG_LEVITATE },
+    { "has_ready_weapon"     , FLAG_READY_WEAPON }, // internal player only flag
+    { "use_dmg_info"         , FLAG_USE_DMG_INFO },
+    { "can_see_in_dark"      , FLAG_SEE_IN_DARK },
+    { "is_cauldron"          , FLAG_IS_CAULDRON },
+    { "is_dust"              , FLAG_DUST },
+    { "no_steal"             , FLAG_NO_STEAL },
+    { "one_hit"              , FLAG_ONE_HIT },
+    { "berserk"              , FLAG_BERSERK },
+    { "no_attack"            , FLAG_NO_ATTACK },
+    { "invulnerable"         , FLAG_INVULNERABLE },
+    { "quest_item"           , FLAG_QUEST_ITEM },
+    { "is_traped"            , FLAG_IS_TRAPED },
+    { "proof_phy"            , FLAG_PROOF_PHYSICAL },
+    { "proof_ele"            , FLAG_PROOF_ELEMENTAL },
+    { "proof_mag"            , FLAG_PROOF_MAGICAL },
+    { "proof_sph"            , FLAG_PROOF_SPHERICAL },
+    { "no_inv"               , FLAG_NO_INVENTORY },
+    { "is_donation"          , FLAG_DONATION_ITEM },
+    { "sys_object"           , FLAG_SYS_OBJECT }, // see end fixes
+    { "unpaid"               , FLAG_UNPAID },
+    { "is_aged"              , FLAG_IS_AGED },
+    { "make_invisible"       , FLAG_MAKE_INVISIBLE },
+    { "make_ethereal"        , FLAG_MAKE_ETHEREAL },
+    { "is_named"             , FLAG_IS_NAMED },
+    { "no_teleport"          , FLAG_NO_TELEPORT },
+    { "corpse"               , FLAG_CORPSE },
+    { "corpse_forced"        , FLAG_CORPSE_FORCED },
+    { "player_only"          , FLAG_PLAYER_ONLY },
+    { "no_prayers"           , FLAG_NO_PRAYERS },
+    { "one_drop"             , FLAG_ONE_DROP },
+    { "cursed_perm"          , FLAG_PERM_CURSED }, // see end fixes
+    { "damned_perm"          , FLAG_PERM_DAMNED }, // see end fixes
+    { "door_closed"          , FLAG_DOOR_CLOSED },
+    { "was_reflected"        , FLAG_WAS_REFLECTED },
+    { "is_missile"           , FLAG_IS_MISSILE },
+    { "is_assassin"          , FLAG_IS_ASSASSINATION },
+    { "no_save"              , FLAG_NO_SAVE },
+    { "pass_ethereal"        , FLAG_PASS_ETHEREAL },
+    { NULL                   , 0 }
+};
+
+typedef struct _attack_resists_types
+{
+    char *const name;
+    int index;
+}_attack_resists_types;
+
+#define ATTACK_RESISTS_TYPES_MAX 32
+struct _attack_resists_types attack_resists_types[ATTACK_RESISTS_TYPES_MAX] =
+{
+    { "impact"       , ATNR_IMPACT },
+    { "fire"         , ATNR_FIRE },
+    { "electricity"  , ATNR_ELECTRICITY },
+    { "cold"         , ATNR_COLD },
+    { "confusion"    , ATNR_CONFUSION },
+    { "acid"         , ATNR_ACID },
+    { "drain"        , ATNR_DRAIN },
+    { "weaponmagic"  , ATNR_WEAPONMAGIC },
+    { "poison"       , ATNR_POISON },
+    { "slow"         , ATNR_SLOW },
+    { "paralyze"     , ATNR_PARALYZE },
+    { "fear"         , ATNR_FEAR },
+    { "cancellation" , ATNR_CANCELLATION },
+    { "depletion"    , ATNR_DEPLETION },
+    { "death"        , ATNR_DEATH },
+    { "chaos"        , ATNR_CHAOS },
+    { "countermagic" , ATNR_COUNTERMAGIC },
+    { "godpower"     , ATNR_GODPOWER },
+    { "internal"     , ATNR_INTERNAL },
+    { "lifesteal"    , ATNR_LIFESTEAL },
+    { "slash"        , ATNR_SLASH },
+    { "cleave"       , ATNR_CLEAVE },
+    { "pierce"       , ATNR_PIERCE },
+    { "nether"       , ATNR_NETHER },
+    { "sonic"        , ATNR_SONIC },
+    { "psionic"      , ATNR_PSIONIC },
+    { "light"        , ATNR_LIGHT },
+    { "channelling"  , ATNR_CHANNELLING },
+    { "aether"       , ATNR_AETHER },
+    { "snare"        , ATNR_SNARE },
+    { "shadow"       , ATNR_SHADOW },
+    { "corruption"   , ATNR_CORRUPTION }
+};
+
+// instead of global variables, we have an extended object structure during loader processing
+// so each object has his own work environment, we only need to pass a pointer to this structure from function to function
+// this is still not optimal, but allow theoretically "endless" recursions
+// some values are used to pass info to load_object call, some are only used inside parsing,
+// some are needed to send back values to the outside
+// we could optimize here much more, this is mainly a first step to clean/remove old loader logics around flex
+struct _obX
+{
+  char *sp; // pointer to a memory string we want parse
+  FILE *fp; // pointer to an (open) file we want to parse
+
+  int fix; // set to 1 when we want the special fix after object load
+  artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
+  int object_load_flag; // 1 object mode, only used around speed fixing
+  int mpart; // 0 singlepart detected, 1 multipart detected
+  int mapflags; // used for some fixing, see fix_after_load_special
+  float old_sleft; // used for some fixing, see fix_after_load_special
+};
+
+// todo this should go other place later
+extern int load_objectX(object_t *ob, struct _obX *obX);
+
+// we do this always when reaching "end"
+int fix_after_load_always(object_t *ob, struct _obX *obX)
+{
+        // parsing extensionally amask should really be done only once and at the right place,
+        // thinking of this like we parse more lines in our object, this can undo ALL fixes we done before.
+        // so I think this should be able to undo all previous parsed lines from our object,
+        // but should not be able to undo fixes after text parsing.
+        if (obX->amask_art)
+        {
+            // todo
+            // here we parse in more lines in our object and we trigger another "end"
+            // so we have unnecessary redundant fixing calls for our object
+            give_artifact_abilities(ob, obX->amask_art);
+        }
+
+        if (ob->egomode > 0 && !ob->egoname)
+        {
+            egoitem_old_to_new(ob);
+        }
+
+        // missing op->name, we take name from op->arch->name, see parse_cmd "object"
+        if (!ob->name)
+        {
+            // we can only do this, if we have a linked arch
+            if (ob->arch && ob->arch->name)
+            {
+                // LOG(llevInfo, "INFO: fix_after_load_always: no name, fix to %s\n", op->arch->name);
+                SHSTR_FREE_AND_ADD_STRING(ob->name, ob->arch->name);
+            }
+        }
+
+        // now we have perhaps a container object with FLAG_NO_INVENTORY and a ton of items in ...
+        // we break this, this could also happen when we have a missing "end" between objects
+        if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
+        {
+            if (ob->type == CONTAINER)
+            {
+                LOG(llevError, "ERROR: fix_after_load(): Container object %s with inventory flagged with FLAG_NO_INVENTORY\n", ob->name);
+                return -1;
+            }
+
+            if (ob->buffed) // temporary log this
+            {
+                 LOG(llevInfo, "INFO: fix_after_load(): buffed Object %s with FLAG_NO_INVENTORY\n", ob->name);
+            }
+            // ignore other possible ob->inv situations
+            // I think FLAG_NO_INVENTORY should only forbid ob->inv for containers?
+        }
+
+        if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
+        {
+            /* FIXME: All system objects should be unidentifiable but these are (and
+             * must be) distinct flags. Eventually I will add 'unidentifiable 1' as
+             * appropriate to arches, etc. But for now this will do.
+             *
+             * -- Smacky 20200816 */
+             // todo, we could simplify this, go in identify logics and make a check there for system objects?
+             // but looks like we have also redundant extra checks for this at other places
+            SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
+        }
+
+        if (QUERY_FLAG(ob, FLAG_CAN_STACK))
+        {
+            if (ob->nrof == 0) ob->nrof = 1;
+        }
+
+        if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
+        {
+            SET_FLAG(ob, FLAG_CURSED);
+        }
+
+        if (QUERY_FLAG(ob, FLAG_PERM_DAMNED))
+        {
+            SET_FLAG(ob, FLAG_DAMNED);
+        }
+
+        // debug feature if needed (is this still working?)
+        /*if (QUERY_FLAG(ob, FLAG_ANIMATE))
+        {
+            SET_FLAG(ob, FLAG_CLIENT_SENT);
+        }*/
+
+        // we still need to remember this codeline?
+        /*if (QUERY_FLAG(ob, FLAG_SLEEP))
+        {
+            //(LOG(llevDebug," Warning: Object %s has sleep set in arch.\n", ob->name);
+        }*/
+}
+
+// this was only done in old loader when we were in mode LO_REPEAT, LO_MEMORYMODE and not in mode LO_LINEMODE
+void fix_after_load_special(object_t *ob, struct _obX *obX)
+{
+    // when item_quality is 0, take the material_real quality value when there is one
+    if (ob->material && !ob->item_quality && ob->material_real >= 0)
+    {
+        ob->item_quality = material_real[ob->material_real].quality;
+    }
+
+    // when item_condition is 0, adjust it to 100
+    if (!ob->item_condition)
+    {
+        ob->item_condition = 100;
+    }
+
+    /* ok... now we have our old speed values and our new ones. */
+    if (!(obX->mapflags & MAP_STATUS_STYLE))
+    {
+        /* if set, our old speed values comes from a valid source (arches?) outside. */
+        if (obX->object_load_flag)
+        {
+            /* ok - ONLY change something when we
+             * a.) don't have fix set speed_left in the loading
+             * b.) we have negative speed
+             */
+            if (obX->old_sleft==ob->speed_left && ob->speed<0.0f)
+            {
+                /* if we have now a negative speed - use default arch speed left for new random set */
+                if (ob->speed < 0.0f)
+                    ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
+            }
+        }
+        else /* arch load... perhaps a map */
+        {
+            /* only do this when we have not loaded a fix speed_left and speed is <0 */
+            if (ob->speed < 0.0f && ob->speed_left == ob->arch->clone.speed_left)
+                ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
+        }
+
+        // I think this should be done for sure earlier and only once in fix_after_load_always
+        // this could undo all our necessary fixes we made before, I don't think this is right place here
+        /*if(obX.amask_art)
+            give_artifact_abilities(op, opX.amask_art);*/
+
+        update_ob_speed(ob);
+
+        // what is this line ???
+        if (object_initializers[ob->type] != NULL)
+            object_initializers[ob->type](ob);
+
+        if (ob->buffed && ob->inv)
+        {
+            buff_fix_stats(ob);
+        }
+    }
+}
+
+// we return 1 when we have a valid end
+// for "More" we have now opX.mpart we can toogle to 1 for multipart
+// we return 0, when we have other valid cmd or we want to ignore a non valid cmd
+// we return -1 for errors
+// handling all around msg and endmsg is done in parse_line
+// parse_line don't send empty cmd or empty val, if they are not NULL, they have at least one non \0 char in
+int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
+{
+#define CMD(x) (strcmp(cmd, x) == 0)
+#define VAL(x) (strcmp(val, x) == 0)
+#define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
+#define LVAL atol(val) // same here
+#define FVAL (float) atof(val) // and here
+
+    // LOG(llevInfo, "---INFO_CMD: %s %s\n", cmd?cmd:"NULL", val?val:"NULL");
+    if (!cmd)
+    {
+        LOG(llevError, "ERROR: parse_cmd(): called with no cmd.\n");
+        return -1;
+    }
+    else if (CMD("end"))  // if (strcmp(cmd, "end") == 0)
+    {
+        if (val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
+        }
+
+        // A full object has been successfully read in.
+        // we do now all extensional adjustments after a full object load (reaching "end")
+        // doing this here, means some additionally if checks, but leads to a cleaner loader logic.
+        fix_after_load_always(ob, obX);
+
+        // old loader doesn't triggered this in LO_LINEMODE
+        if (obX->fix)
+        {
+            fix_after_load_special(ob, obX);
+        }
+        return 1; // we have a valid "end"
+    }
+    else if (CMD("More"))
+    {
+        if (val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd: invalid chars behind more: %s\n", val);
+        }
+
+        if (obX->mpart)
+        {
+            LOG(llevError, "ERROR: parse_cmd: previous not finished more definition.\n");
+            return -1;
+        }
+        obX->mpart = 1;
+    }
+    else if (CMD("arch"))
+    {
+        if (ob->arch) // this is probably start of a new object we need to put in ob->inv (inventory/buffed item)
+        {
+            if (!val)
+            {
+                LOG(llevError, "ERROR: parse_cmd(): arch without name.\n");
+                return -1;
+            }
+
+            // to go recursive we need a new object and a new obX environment
+            object_t *tmp = NULL;
+            tmp = get_object();
+
+            if ((tmp->arch = find_archetype(val)))
+            {
+                copy_object_data(&tmp->arch->clone, tmp);
+            }
+            else
+            {
+                tmp = create_singularity(val); // we start with our fail save arch definition
+            }
+
+            struct _obX tmp_obX = { obX->sp, obX->fp, obX->fix, NULL, 0, 0, obX->mapflags, 0.0f };
+            // todo send 0.0f for non speed_left ???
+
+            // start recursion
+            if (load_objectX(tmp, &tmp_obX) == 1)
+            {
+                // we could forbid or log this, but could be, the type definition of parent object
+                // is behind the child definitions, then we would fail here to find this
+                /* if (tmp->type == CONTAINER && ob->type == CONTAINER)
+                {
+                    LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", val, ob->name);
+                }*/
+
+                if (!insert_ob_in_ob(tmp, ob))
+                {
+                    LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", val, ob->name);
+                }
+
+                // to check at this place for FLAG_NO_INVENTORY is unlogic.
+                // if someone defines this flag in parent object after the inventory object block,
+                // then the inventory object would be inserted before logic could react on FLAG_NO_INVENTORY!
+                // this is reason we must do such checks at the "end" of the parent object
+                // see fix_after_load_always
+            }
+        }
+        else // archetype definition for the current object
+        {
+            ob->arch = find_archetype(val);
+            if (ob->arch)
+                copy_object_data(&ob->arch->clone, ob);
+            else
+            {
+                // we can't create singularity direct to ob pointer,
+                // because create_singularity would create a new object, where old object would be lost in memory
+                object_t *tmp;
+                tmp = create_singularity(val);
+                copy_object_data(tmp, ob); // copy_object_data re(initialize) ob before copying
+            }
+        }
+    }
+    else if (CMD("Object"))
+    {
+        // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
+        if (val == NULL)
+        {
+            LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
+            return -1;
+        }
+
+        // if we have ob->name we refuse to parse
+        // this would lead only to trouble, because this could mean multiply "Object" commands, (double used or missing "end")
+        // or a possible "name" command before our "object" command
+        // theoretically this could also mean an object in an object, but our current design don't support this
+        // for this we use "arch" command to load items in container items
+        // old loader has not this check, if this leads to loader problems we must remove this additionally check
+        if (ob->name)
+        {
+            LOG(llevError, "ERROR: parse_cmd(): Object is already named by %s, cancel %s %s\n", ob->name, cmd, val );
+            return -1;
+        }
+
+        // to be compatible to old loader we must set the arch name here.
+        // this means first object definition is used for arch name.
+        // -> this happens, when we read in "archetypes", where "object" marks the start of the object block
+        if (ob->arch != NULL)
+        {
+            SHSTR_FREE_AND_ADD_STRING(ob->arch->name, val);
+        }
+
+        // I removed setting ob->name
+        // Setting ob->name here, allows to create objects without additionally "name" definitions.
+        // I found a lot "object" and "name" definitions with same values in archetypes file
+        // this was leading to a unnecessary redundant setting of ob->name
+        // old logic also prevented the possibility to locate double "name" definitions
+        // I change this to the following rule:
+        // We don't set the name here and instead check for this in fix_after_load_always when we reached "end"
+        // If we have no ob->name we copy ob->arch->name to ob->name, if this is possible
+        // If this leads to compatible problems, we need undo this
+        // SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+
+        obX->object_load_flag = 1; // this is only used to toggle the speed_fix to "fix_speed for object if necessary"
+    }
+    else if (CMD("amask"))
+    {
+        if (val == NULL)
+        {
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask without val.\n");
+            return 0;
+        }
+
+        if (obX->amask_art)
+        {
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", cmd, val );
+            return 0;
+        }
+
+        if (!(obX->amask_art = find_artifact(val)))
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", STRING_SAFE(val));
+    }
+    else if (CMD("name"))
+    {
+        if (val == NULL)
+        {
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): name without val.\n");
+            return 0;
+        }
+
+        // when loading maps, we could have a lot items, named first to default arches and then replaced by unique names
+        /* if (ob->name)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): name is already %s, overwriting to %s.\n", ob->name, val);
+        }*/
+
+        SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+        // we don't handle old egoitems here anymore, we do this when we reach "end" in fix_after_load_always
+    }
+    else if (CMD("title"))
+    {
+        if (val == NULL)
+        {
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): title without value.\n");
+            return 0;
+        }
+        SHSTR_FREE_AND_ADD_STRING(ob->title, val);
+    }
+    else if (CMD("race"))
+    {
+        SHSTR_FREE_AND_ADD_STRING(ob->race, val);
+    }
+    else if (CMD("slaying"))
+    {
+        SHSTR_FREE_AND_ADD_STRING(ob->slaying, val);
+    }
+    else if (CMD("other_arch"))
+    {
+        ob->other_arch = find_archetype(val);
+    }
+    else if (CMD("animation"))
+    {
+        ob->animation_id = VAL("NONE")?0:find_animation (val);
+        /*if (VAL("NONE"))
+            ob->animation_id = 0;
+        else
+            ob->animation_id = find_animation (val);*/
+    }
+    else if (CMD("inv_animation"))
+    {
+        ob->inv_animation_id = VAL("NONE")?0:find_animation (val);
+        /*if (VAL("NONE"))
+            ob->inv_animation_id = 0;
+        else
+            ob->inv_animation_id = find_animation (val);*/
+    }
+    else if (CMD("object_int1"))
+    {
+        ob->enemy_count = IVAL;
+    }
+    else if (CMD("object_int2"))
+    {
+        ob->attacked_by_count = IVAL;
+    }
+    else if (CMD("object_int3"))
+    {
+        ob->owner_count = IVAL;
+    }
+    else if (CMD("last_heal"))
+    {
+        ob->last_heal = IVAL;
+    }
+    else if (CMD("+last_heal"))
+    {
+        ob->last_heal += IVAL;
+    }
+    else if (CMD("%last_heal"))
+    {
+        ob->last_heal += (int)(FVAL * ob->last_heal);
+    }
+    else if (CMD("last_sp"))
+    {
+        ob->last_sp = IVAL;
+    }
+    else if (CMD("+last_sp") || CMD("last_sp_add")) // we should choose one syntax and deprecate the other
+    {
+        ob->last_sp += IVAL;
+    }
+    else if (CMD("%last_sp"))
+    {
+        ob->last_sp += (int)(FVAL * ob->last_sp);
+    }
+    else if (CMD("last_grace"))
+    {
+        ob->last_grace = IVAL;
+    }
+    else if (CMD("+last_grace"))
+    {
+        ob->last_grace += IVAL;
+    }
+    else if (CMD("%last_grace"))
+    {
+        ob->last_grace += (int)(FVAL * ob->last_grace);
+    }
+    else if (CMD("last_eat"))
+    {
+        ob->last_eat = IVAL;
+    }
+    else if (CMD("+last_eat"))
+    {
+        ob->last_eat += IVAL;
+    }
+    else if (CMD("%last_eat"))
+    {
+        ob->last_eat += (int)(FVAL * ob->last_eat);
+    }
+    else if (CMD("speed"))
+    {
+        ob->speed = FVAL;
+    }
+    else if (CMD("+speed"))
+    {
+        ob->speed += FVAL;
+    }
+    else if (CMD("%speed"))
+    {
+        ob->speed += FVAL * ob->speed;
+    }
+    else if (CMD("deflect_spell")) // ?deprecated, use deflect_castable
+    {
+        ob->deflect_castable = IVAL;
+    }
+    else if (CMD("deflect_castable"))
+    {
+        ob->deflect_castable = IVAL;
+    }
+    else if (CMD("+deflect_castable"))
+    {
+        ob->deflect_castable += IVAL;
+    }
+    else if (CMD("%deflect_castable"))
+    {
+        ob->deflect_castable += (int)(FVAL * ob->deflect_castable);
+    }
+    else if (CMD("deflect_missile"))
+    {
+        ob->deflect_missile = IVAL;
+    }
+    else if (CMD("+deflect_missile"))
+    {
+        ob->deflect_missile += IVAL;
+    }
+    else if (CMD("%deflect_missile"))
+    {
+        ob->deflect_missile += (int)(FVAL * ob->deflect_missile);
+    }
+    else if (CMD("speed_left"))
+    {
+        ob->speed_left = FVAL;
+    }
+    else if (CMD("face"))
+    {
+        // we really need register here?
+        register int _face_ = FindFace(val, 0);
+        ob->face = &new_faces[_face_ ];
+
+        if(!_face_)
+            LOG(llevMapbug,"MAPBUG: Object %s - can't find face %s.\n",
+                ob->arch?(ob->arch->name?ob->arch->name:"<no arch name>"):"<no ->arch>", val);
+    }
+    else if (CMD("inv_face"))
+    {
+        // we really need register here?
+        register int _face_ = FindFace(val, 0);
+        ob->inv_face = &new_faces[_face_ ];
+
+        if (!_face_)
+            LOG(llevMapbug,"MAPBUG: Object %s - can't find inv_face %s.\n",
+                ob->arch?(ob->arch->name?ob->arch->name:"<no arch name>"):"<no ->arch>" ,val);
+    }
+    else if (CMD("str"))
+    {
+        ob->stats.Str = IVAL;
+    }
+    else if (CMD("+str"))
+    {
+        ob->stats.Str += IVAL;
+    }
+    else if (CMD("%str"))
+    {
+        ob->stats.Str += (int)(FVAL * ob->stats.Str);
+    }
+    else if (CMD("dex"))
+    {
+        ob->stats.Dex = IVAL;
+    }
+    else if (CMD("+dex"))
+    {
+        ob->stats.Dex += IVAL;
+    }
+    else if (CMD("%dex"))
+    {
+        ob->stats.Dex += (int)(FVAL * ob->stats.Dex);
+    }
+    else if (CMD("con"))
+    {
+        ob->stats.Con = IVAL;
+    }
+    else if (CMD("+con"))
+    {
+        ob->stats.Con += IVAL;
+    }
+    else if (CMD("%con"))
+    {
+        ob->stats.Con += (int)(FVAL * ob->stats.Con);
+    }
+    else if (CMD("wis"))
+    {
+        ob->stats.Wis = IVAL;
+    }
+    else if (CMD("+wis"))
+    {
+        ob->stats.Wis += IVAL;
+    }
+    else if (CMD("%wis"))
+    {
+        ob->stats.Wis += (int)(FVAL * ob->stats.Wis);
+    }
+    else if (CMD("cha"))
+    {
+        ob->stats.Cha = IVAL;
+    }
+    else if (CMD("+cha"))
+    {
+        ob->stats.Cha += IVAL;
+    }
+    else if (CMD("%cha"))
+    {
+        ob->stats.Cha += (int)(FVAL * ob->stats.Cha);
+    }
+    else if (CMD("int"))
+    {
+        ob->stats.Int = IVAL;
+    }
+    else if (CMD("+int"))
+    {
+        ob->stats.Int += IVAL;
+    }
+    else if (CMD("%int"))
+    {
+        ob->stats.Int += (int)(FVAL * ob->stats.Int);
+    }
+    else if (CMD("pow"))
+    {
+        ob->stats.Pow = IVAL;
+    }
+    else if (CMD("+pow"))
+    {
+        ob->stats.Pow += IVAL;
+    }
+    else if (CMD("%pow"))
+    {
+        ob->stats.Pow += (int)(FVAL * ob->stats.Pow);
+    }
+    else if (CMD("hp"))
+    {
+        ob->stats.hp = IVAL;
+    }
+    else if (CMD("+hp"))
+    {
+        ob->stats.hp += IVAL;
+    }
+    else if (CMD("%hp"))
+    {
+        ob->stats.hp += (int)(FVAL * ob->stats.hp);
+    }
+    else if (CMD("maxhp"))
+    {
+        ob->stats.maxhp = IVAL;
+    }
+    else if (CMD("+maxhp"))
+    {
+        ob->stats.maxhp += IVAL;
+    }
+    else if (CMD("%maxhp"))
+    {
+        ob->stats.maxhp += (int)(FVAL * ob->stats.maxhp);
+    }
+    else if (CMD("sp"))
+    {
+        ob->stats.sp = IVAL;
+    }
+    else if (CMD("+sp"))
+    {
+        ob->stats.sp += IVAL;
+    }
+    else if (CMD("%sp"))
+    {
+        ob->stats.sp += (int)(FVAL * ob->stats.sp);
+    }
+    else if (CMD("maxsp"))
+    {
+        ob->stats.maxsp = IVAL;
+    }
+    else if (CMD("+maxsp"))
+    {
+        ob->stats.maxsp += IVAL;
+    }
+    else if (CMD("%maxsp"))
+    {
+        ob->stats.maxsp += (int)(FVAL * ob->stats.maxsp);
+    }
+    else if (CMD("grace"))
+    {
+        ob->stats.grace = IVAL;
+    }
+    else if (CMD("+grace"))
+    {
+        ob->stats.grace += IVAL;
+    }
+    else if (CMD("%grace"))
+    {
+        ob->stats.grace += (int)(FVAL * ob->stats.grace);
+    }
+    else if (CMD("maxgrace"))
+    {
+        ob->stats.maxgrace = IVAL;
+    }
+    else if (CMD("+maxgrace"))
+    {
+        ob->stats.maxgrace += IVAL;
+    }
+    else if (CMD("%maxgrace"))
+    {
+        ob->stats.maxgrace += (int)(FVAL * ob->stats.maxgrace);
+    }
+    else if (CMD("exp"))
+    {
+        ob->stats.exp = IVAL;
+    }
+    else if (CMD("+exp"))
+    {
+        ob->stats.exp += IVAL;
+    }
+    else if (CMD("%exp"))
+    {
+        ob->stats.exp += (int)(FVAL * ob->stats.exp);
+    }
+    else if (CMD("food"))
+    {
+        ob->stats.food = IVAL;
+    }
+    else if (CMD("+food"))
+    {
+        ob->stats.food += IVAL;
+    }
+    else if (CMD("%food"))
+    {
+        ob->stats.food += (int)(FVAL * ob->stats.food);
+    }
+    else if (CMD("dam"))
+    {
+        ob->stats.dam = IVAL;
+    }
+    else if (CMD("+dam") || CMD("dam_add"))  // we should choose one syntax and deprecate the other
+    {
+        ob->stats.dam += IVAL;
+    }
+    else if (CMD("%dam"))
+    {
+        ob->stats.dam += (int)(FVAL * ob->stats.dam);
+    }
+    else if (CMD("wc"))
+    {
+        ob->stats.wc = IVAL;
+    }
+    else if (CMD("+wc") || CMD("wc_add"))  // we should choose one syntax and deprecate the other
+    {
+        ob->stats.wc += IVAL;
+    }
+    else if (CMD("%wc"))
+    {
+        ob->stats.wc += (int)(FVAL * ob->stats.wc);
+    }
+    else if (CMD("ac"))
+    {
+        ob->stats.ac = IVAL;
+    }
+    else if (CMD("+ac") || CMD("ac_add"))  // we should choose one syntax and deprecate the other
+    {
+        ob->stats.ac += IVAL;
+    }
+    else if (CMD("%ac"))
+    {
+        ob->stats.ac += (int)(FVAL * ob->stats.ac);
+    }
+    else if (CMD("thac0"))
+    {
+        ob->stats.thac0 = IVAL;
+    }
+    else if (CMD("+thac0"))
+    {
+        ob->stats.thac0 += IVAL;
+    }
+    else if (CMD("%thac0"))
+    {
+        ob->stats.thac0 += (int)(FVAL * ob->stats.thac0);
+    }
+    else if (CMD("thacm"))
+    {
+        ob->stats.thacm = IVAL;
+    }
+    else if (CMD("+thacm"))
+    {
+        ob->stats.thacm += IVAL;
+    }
+    else if (CMD("%thacm"))
+    {
+        ob->stats.thacm += (int)(FVAL * ob->stats.thacm);
+    }
+    else if (CMD("x"))
+    {
+        ob->x = IVAL;
+#ifdef POSITION_DEBUG
+        ob->ox = ob->x;
+#endif
+    }
+    else if (CMD("y"))
+    {
+        ob->y = IVAL;
+#ifdef POSITION_DEBUG
+        ob->oy= ob->y;
+#endif
+    }
+    else if (CMD("z"))
+    {
+#ifdef USE_TILESTRETCHER
+        ob->z = IVAL;
+#ifdef POSITION_DEBUG
+        ob->oz= ob->z;
+#endif
+#endif
+    }
+    else if (CMD("can_stack"))
+    {
+        if (IVAL && !ob->nrof)
+            ob->nrof = 1;
+        SET_OR_CLEAR_FLAG(ob, FLAG_CAN_STACK, IVAL);
+    }
+    else if (CMD("max_buffs"))
+    {
+        ob->max_buffs = IVAL;
+    }
+    else if (CMD("buffed"))
+    {
+        ob->buffed = IVAL;
+    }
+    else if (CMD("nrof"))
+    {
+        ob->nrof = LVAL;
+    }
+    else if (CMD("level"))
+    {
+        ob->level = IVAL;
+    }
+    else if (CMD("direction"))
+    {
+        ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9; // (IVAL%9)
+    }
+    else if (CMD("type"))
+    {
+        ob->type = IVAL;
+    }
+    else if (CMD("material"))
+    {
+        ob->material = IVAL;
+    }
+    else if (CMD("value"))
+    {
+        ob->value = FVAL;
+    }
+    else if (CMD("weight"))
+    {
+        ob->weight = FVAL;
+    }
+    else if (CMD("path_attuned"))
+    {
+        ob->path_attuned = IVAL;
+    }
+    else if (CMD("path_repelled"))
+    {
+        ob->path_repelled = IVAL;
+    }
+    else if (CMD("path_denied"))
+    {
+        ob->path_denied = IVAL;
+    }
+    else if (CMD("magic"))
+    {
+        ob->magic = IVAL;
+    }
+    else if (CMD("state"))
+    {
+        ob->state = IVAL;
+    }
+    else if (CMD("layer"))
+    {
+        ob->layer = IVAL;
+    }
+    else if (CMD("ego")) // deprecated, use egomode
+    {
+        if (ob->egomode == 0 && IVAL != 0)
+        {
+            ob->egomode = EGOITEM_MODE_UNBOUND;
+        }
+    }
+    else if (CMD("egobound")) // deprecated, use egomode
+    {
+        if (ob->egomode <= 0 && IVAL != 0)
+        {
+            ob->egomode = EGOITEM_MODE_PLAYER;
+
+            if (ob->name && !ob->egoname)
+            {
+                egoitem_old_to_new(ob);
+            }
+        }
+    }
+    else if (CMD("egoclan")) // deprecated, use egomode
+    {
+        if (IVAL != 0)
+        {
+            ob->egomode = EGOITEM_MODE_CLAN;
+        }
+    }
+    else if (CMD("egomode"))
+    {
+        ob->egomode = IVAL;
+    }
+    else if (CMD("egoname"))
+    {
+        SHSTR_FREE_AND_ADD_STRING(ob->egoname, val);
+    }
+    else if (CMD("run_away"))
+    {
+        ob->run_away = IVAL;
+    }
+    else if (CMD("anim_speed"))
+    {
+        ob->anim_speed = IVAL;
+    }
+    else if (CMD("container"))
+    {
+        ob->weight_limit = IVAL;
+    }
+    else if (CMD("connected"))
+    {
+        add_button_links(ob, ob->map, val);
+    }
+    else if (CMD("glow_radius"))
+    {
+        ob->glow_radius = IVAL;
+    }
+    else if (CMD("randomitems"))
+    {
+        ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
+    }
+    else if (CMD("+randomitems"))
+    {
+        ob->randomitems = link_treasurelists(ob->randomitems, val, OBJLNK_FLAG_REF);
+    }
+    else if (CMD("abilities"))
+    {
+        ob->abilities = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
+    }
+    else if (CMD("+abilities"))
+    {
+        ob->abilities = link_treasurelists(ob->abilities, val, OBJLNK_FLAG_REF);
+    }
+    else if (CMD("masks"))
+    {
+        ob->masks = load_mask_list(val);
+    }
+    else if (CMD("editor_folder"))
+    {
+        // this is needed for editor only, we ignore this here
+    }
+    else if (CMD("sub_type") || CMD("subtype")) // sub_type deprecated, use subtype
+    {
+        ob->subtype = IVAL;
+    }
+    else if (CMD("terrain_flag"))
+    {
+        ob->terrain_flag = IVAL;
+    }
+    else if (CMD("terrain_type"))
+    {
+        ob->terrain_type = IVAL;
+    }
+    else if (CMD("block_movement"))
+    {
+        ob->block_movement = IVAL;
+    }
+    else if (CMD("item_quality"))
+    {
+        ob->item_quality = IVAL;
+    }
+    else if (CMD("item_condition"))
+    {
+        ob->item_condition = IVAL;
+    }
+    else if (CMD("item_race"))
+    {
+        ob->item_race = IVAL;
+    }
+    else if (CMD("item_skill"))
+    {
+        ob->item_skill = IVAL;
+    }
+    else if (CMD("item_level"))
+    {
+        ob->item_level = IVAL;
+    }
+    else if (CMD("item_level_art"))
+    {
+         /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
+         int ival_tmp = IVAL;
+         /* when we have a artifact which has a min. use level of 10
+         * but we give it a mithril armour of default use level 50,
+         * we will create artifact mithril armour usable for level 10!
+         * this command prevent it
+         */
+         // ! this is messy, using this also needs define item_level before item_level_art
+         if (ival_tmp <= 0 ) // this is forcing the value!
+             ob->item_level = -ival_tmp;
+         else if (ival_tmp > ob->item_level)
+             ob->item_level = ival_tmp;
+    }
+    else if (CMD("material_real"))
+    {
+        ob->material_real;
+    }
+    else if (CMD("mpart_id"))
+    {
+        ob->quick_pos |= (((char)IVAL)<<4);
+    }
+    else if (CMD("mpart_nr"))
+    {
+        ob->quick_pos |= (char)IVAL;
+    }
+    else if (CMD("weapon_speed"))
+    {
+        ob->weapon_speed = FVAL;
+        ob->weapon_speed_left = 0; // doing this here is surely wrong place
+    }
+    else
+    {
+        // parsing flags, some flags need special handling, this will be done after full object is loaded, when we reach end command
+        int i;
+        for (i = 0; flags[i].name != NULL; i++)
+        {
+            if (strcmp(cmd, flags[i].name) == 0)
+            {
+                SET_OR_CLEAR_FLAG(ob, flags[i].index, IVAL);
+                return 0;
+            }
+        }
+
+        // parsing attack/resists
+        if (strncmp(cmd, "attack_", 7) == 0)
+        {
+            char *tmp;
+            tmp = cmd + 7;
+            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
+            {
+                if (strcmp(tmp, attack_resists_types[i].name) == 0)
+                {
+                    ob->attack[attack_resists_types[i].index] = IVAL;
+                    return 0;
+                }
+            }
+        }
+
+        if (strncmp(cmd, "+attack_", 8) == 0)
+        {
+            char *tmp;
+            tmp = cmd + 8;
+            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
+            {
+                if (strcmp(tmp, attack_resists_types[i].name) == 0)
+                {
+                    ob->attack[attack_resists_types[i].index] += IVAL;
+                    return 0;
+                }
+            }
+        }
+
+        if (strncmp(cmd, "resist_", 7) == 0)
+        {
+            char *tmp;
+            tmp = cmd + 7;
+            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
+            {
+                if (strcmp(tmp, attack_resists_types[i].name) == 0)
+                {
+                    ob->resist[attack_resists_types[i].index] = IVAL;
+                    return 0;
+                }
+            }
+        }
+
+        if (strncmp(cmd, "+resist_", 8) == 0)
+        {
+            char *tmp;
+            tmp = cmd + 8;
+            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
+            {
+                if (strcmp(tmp, attack_resists_types[i].name) == 0)
+                {
+                    ob->attack[attack_resists_types[i].index] += IVAL;
+                    return 0;
+                }
+            }
+        }
+        // if we can't parse a cmd, we give info and ignore this line
+        LOG(llevInfo, "INFO: parse_cmd: unknown command: %s %s\n", cmd, STRING_SAFE(val)); // cmd can't be NULL, but val
+    }
+    return 0;
+}
+
+// we use this function in parse_line function to compare located cmd without the need to \0 terminate this first
+// mem_end should be point on ending char \n or \0 we DON't compare
+int mem_str_cmp(char* mem_start, char *mem_end, char *string_to_compare)
+{
+     char *mem_pos;
+     char *str_pos;
+     str_pos = string_to_compare;
+     mem_pos = mem_start;
+     while (mem_pos < mem_end)
+     {
+         if (*str_pos == '\0') return 0; // we are longer
+         if (*mem_pos != *str_pos) return 0; // we are not equal
+         mem_pos++;
+         str_pos++;
+     }
+     if (*str_pos != '\0') return 0; // we are shorter
+     return 1; // we are equal
+}
+
+// try to parse a line to get command and value
+// we don't use extra buffer strings for our cmd and our val
+// we use mem_str_cmp to compare for cmd inside line buffer string
+// parsing messages is done here, we don't call parse_cmd
+// messages are not used recursive, a message in a message makes no sense
+// so should be enough to handle this static global
+// we return same way, as parse_cmd (-1 error, 0 parsed a line, 1 parsed an end line)
+static int msg_end = -1; // we use msg_len -1 also as flag and we can check for buffer overflow before we produce one
+#define PARSE_MESSAGE_BUFFER_MAX (HUGE_BUF * 5)
+static char msg_buffer[PARSE_MESSAGE_BUFFER_MAX];
+
+
+// medium buffer(256) is is to small, object boots_killrin_priest has a 266 char line, let's try LARGE_BUF(1024)
+#define PARSE_LINE_BUFFER_MAX LARGE_BUF
+static char line_buffer[PARSE_LINE_BUFFER_MAX];
+// we work with static line buffer, we don't need this buffer to work recursive.
+// we return same as parse_cmd (-1 ERROR, 0 parsed/ignored, 1 END)
+int parse_line(char *line, object_t *ob, struct _obX *obX)
+{
+    if (!line)
+    {
+        LOG(llevError, "ERROR: parse_line: line is NULL.\n");
+        return -1;
+    }
+    // LOG(llevInfo, "---INFO_LINE: %s\n", line);
+
+    char *cmd = NULL; // pointer to start of command in our line
+    char *val = NULL; // pointer to start of value in our line
+
+    // we use this as flags and to know the end of our non null terminated cmd and val here
+    char *cmd_end = NULL; // pointer to end of command in our line
+    char *val_end = NULL; // pointer to end of value in our line
+
+    char *i;
+    for (i = line; ; i++) // we have no break condition in here, we break inside the loop
+    {
+        if (*i == '\0') // handling endline
+        {
+            if (cmd_end == NULL)
+            {
+                if (cmd != NULL)
+                {
+                    cmd_end = i; // we have a command without value line
+                    if (msg_end >= 0)
+                    {
+                        // this is one extra check, but reduces line parsing for message lines to necessary limit
+                        // in message mode we only need to scan for "endmsg"
+                        // everything else is a message line we can break line parsing
+                        if (!mem_str_cmp(cmd, cmd_end, "endmsg")) break;
+                    }
+                }
+            }
+            else if (val_end == NULL)
+            {
+                if (val != NULL)
+                {
+                    val_end = i; // we have a command with value line
+                }
+            }
+            break;
+        }
+
+        if (*i == ' '  || *i == '\t') // check for separators like space or tab and react
+        {
+            if (cmd == NULL) continue; // ignore line leading space/tabs
+
+            if (cmd_end == NULL) // mark end of cmd
+            {
+                cmd_end = i;
+                if (msg_end >= 0)
+                {
+                    if (!mem_str_cmp(cmd, cmd_end, "endmsg")) break;
+                }
+                continue;
+            }
+
+            if (val == NULL) continue; // ignore space/tabs between cmd and val
+
+            if (val_end == NULL)
+            {
+                val_end = i;
+            }
+            continue;
+        }
+        else if (*i == '#') // this is nearly same than handling space/tabs, except we don't continue line parsing after finding a #
+        {
+            if (cmd == NULL) break;
+
+            if (cmd_end == NULL)
+            {
+                cmd_end = i;
+            }
+            if (val == NULL) break;
+
+            if (val_end == NULL)
+            {
+                val_end = i;
+            }
+            break;
+        }
+        else // all other chars
+        {
+            if (cmd == NULL) // no cmd?
+            {
+                cmd = i; // then set cmd pointer to this position
+            }
+            else if (cmd_end == NULL)
+            {
+                continue; // this char belongs to our command
+            }
+            else if (val == NULL) // no value?
+            {
+                val = i; // then set val pointer to this position
+            }
+            else if (val_end == NULL)
+            {
+                continue; // this char belongs to our value
+            }
+            else
+            {
+                // some commands allow val with multiply spaces in
+                // we undo the end mark and continue read in
+                val_end = NULL;
+                continue;
+            }
+        }
+    }
+
+    // in message mode, we need to check for endmsg first, before we handle message lines
+    if (cmd && mem_str_cmp(cmd, cmd_end, "endmsg"))
+    {
+        if (val)
+        {
+            LOG(llevInfo, "INFO: parse_line: invalid chars behind endmsg\n");
+        }
+
+        if (msg_end < 0)
+        {
+            LOG(llevError, "ERROR: parse_line: endmsg without msg block.\n");
+            return -1;
+        }
+
+        SHSTR_FREE_AND_ADD_STRING(ob->msg, msg_buffer);
+
+        msg_end = -1;
+        return 0;
+    }
+
+    // we are in message mode
+    if (msg_end >= 0)
+    {
+        // copy line to buffer, if buffer is big enough
+        int len = strlen(line);
+        if (len + msg_end + 1 > PARSE_MESSAGE_BUFFER_MAX) // +1 for \n
+        {
+              LOG(llevError, "ERROR: parse_line: message buffer overflow\n");
+              return -1;
+        }
+        else
+        {
+            // we have another line, we write a \n first
+            msg_buffer[msg_end] = '\n';
+
+            char *j;
+            for (j = line; ; j++)
+            {
+              msg_end++;
+              msg_buffer[msg_end] = *j;
+              if (*j == '\0') break;
+            }
+            return 0;
+        }
+    }
+
+    if (mem_str_cmp(cmd, cmd_end, "msg"))
+    {
+        if (val)
+        {
+            LOG(llevInfo, "INFO: parse_line: invalid chars behind msg\n");
+        }
+
+        if (msg_end >= 0)
+        {
+             LOG(llevError, "ERROR: parse_line: previous msg without endmsg block\n");
+             return -1;
+        }
+
+        msg_end = 0; // toggle message mode on (>=0) and init to 0
+        *msg_buffer = '\0'; // till now we have an empty message
+        return 0;
+    }
+
+    // handle all in relation to no messages
+    if (cmd)
+    {
+        // first \0 terminate cmd and val if we have
+        // this will "destroy" the line string, so if we want the full line for debugging messages
+        // we need to remember the two chars we changed to undo this later
+        /*
+        // two "one char" buffers to restore the line
+        char cmd_tmp;
+        char val_tmp;
+        cmd_tmp = *cmd_end;
+        val_tmp = *val_end;
+        */
+
+        if (cmd) *cmd_end = '\0';
+        if (val) *val_end = '\0';
+
+        return (parse_cmd(cmd, val, ob, obX)); // val could be NULL for single commands like "end"
+    }
+
+    return 0; // cmd == NULL means empty lines, or space/comment lines, we ignore outside message mode
+}
+
+// parse string is currently used from two calls
+// load_object_str its mainly a full object in "arch...\nend" block
+// give_artifact_abilities is mainly a full "...\nend" block without the leading "object" line
+// we return -1 ERROR, 0 parsed to end of string without finding END, 1 END
+int parse_string(object_t *ob, struct _obX *obX)
+{
+    if (!obX->sp || !ob)
+    {
+        LOG(llevError, "ERROR: parse_string: sanity failed.\n");
+        return -1;
+    }
+
+    int i = 0; // index in line buffer and also len of this
+    char *pos; // extensional pointer in line buffer to speed up the comparisons
+    // -> where (i)ndex is increasing each loop to next index, pos pointer stays on last copied char
+    char *pos_str; // position in string to parse
+    int return_value = 0;
+
+    pos_str = obX->sp; // init this pointer to start of string
+    while(1) // endless outer loop, we break when we reach 0 in our string
+    {
+        i = 0; // (re)set to start of line buffer (index)
+        pos = line_buffer; // .. and (pointer)
+
+        while(1) // inner loop we break when we reach end of line, 0 or when buffer is full
+        {
+            if (i < PARSE_LINE_BUFFER_MAX)
+            {
+                line_buffer[i] = *pos_str;
+                pos = line_buffer + i;
+                pos_str++;
+
+                // theoretically we could have 3 different line breaks \r \n and \r\n, here we don't handle \r and focus on \r\n and \n
+                if (*pos == '\r') continue; // if we are sure, we have clean \n line breaks we could work without this line
+                // but better use this check, risk is to high to handle files with windows line breaks
+                // so we mainly ignore \r and don't increase i, wait for \n, 0 or EOF
+
+                i++;
+                if (*pos == '\n' || *pos == 0)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                LOG(llevError, "ERROR: parse_string: line to long for buffer.\n");
+                return -1;
+            }
+        }
+
+        if (*pos == '\n')
+        {
+            *pos = '\0';
+            // obX->sp = pos + 1; // if we want to extend string parsing to read in more objects
+            int return_value = parse_line(line_buffer, ob, obX);
+
+            if (return_value)
+            {
+                // we break on all, except 0
+                // so we break on end, end(more), EOF and ERROR
+                // so if parse_cmd wants us to continue parsing, when it got an invalid line to ignore it should better send 0
+                return return_value;
+            }
+            continue; // try to get next line
+        }
+        else if (*pos == '\0')
+        {
+            // obX->sp = NULL;  // if we want to extend string parsing to read in more objects
+            return parse_line(line_buffer, ob, obX);  // stop file parsing
+        }
+        else
+        {
+            // this should not be reached
+            LOG(llevError, "ERROR: parse_string:  unexpected error. stop file parsing.\n");
+            return -1;
+        }
+    }
+}
+
+// getc() has a read-buffer filled by the I/O system.
+// so no need to care about file buffering, we use getc till we find "\n", EOF or "\0"
+
+// parse_file, needs a valid file pointer (obX.fp) to an open file
+// handles \r\n and \n to call parse_line only with complete lines, function don't support \r end lines (old macs)
+int parse_file(object_t *ob, struct _obX *obX)
+{
+    if (!obX->fp || !ob)
+    {
+        LOG(llevError, "ERROR: parse_file: sanity failed.\n");
+        return -1;
+    }
+
+    int i = 0; // index in line buffer and also len of this
+    char *pos; // extensional pointer in line buffer to speed up the comparisons
+    // -> where (i)ndex is increasing each loop to next index, pos pointer stays on last copied char
+
+    while(1) // outer loop we break when we reach EOF or 0 in our file
+    {
+        i = 0; // (re)set to start of line buffer (index)
+        pos = line_buffer; // .. and (pointer)
+
+        while(1) // inner loop we break when we reach end of line, EOF, 0 or when buffer is full
+        {
+            if (i < PARSE_LINE_BUFFER_MAX)
+            {
+                line_buffer[i] = getc(obX->fp);
+                pos = line_buffer + i;
+
+                // theoretically we could have 3 different line breaks \r \n and \r\n, here we don't handle \r and focus on \r\n and \n
+                if (*pos == '\r') continue; // if we are sure, we have clean \n line breaks we could work without this line
+                // but better use this check, risk is to high to handle files with windows line breaks
+                // so we mainly ignore \r and don't increase i, wait for \n, 0 or EOF
+
+                i++;
+                if (*pos == '\n' || *pos < 1) // pos < 1 is EOF and "\0" check in once (I hope)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                LOG(llevError, "ERROR: parse_file: line to long for buffer.\n");
+                return -1;
+            }
+        }
+
+        if (*pos == '\n')
+        {
+            *pos = '\0';
+            int return_value = parse_line(line_buffer, ob, obX);
+
+            if (return_value)
+            {
+                // we break on all, except 0
+                // so we break on end, end(more), EOF and ERROR
+                // so if parse_cmd wants us to continue parsing, when it got an invalid line to ignore it should better send 0
+                return return_value;
+            }
+            continue; // try to get next line
+        }
+        else if (*pos == EOF)
+        {
+            // reaching end of file, makes no sense to parse anything any more, without reaching a valid end this whole object is incomplete
+            return 0;
+            // this means we skip a possible unfinished object parsing (missing END reaching EOF) silently
+            // todo we could build in a message here, but we don't need error messages,
+            // when we have only comments or empty lines behind last END
+        }
+        else if (*pos == '\0') // if last char is 0, we have an invalid file
+        {
+            LOG(llevError, "ERROR: parse_file: found \\0 in file. stop file parsing\n");
+            return -1;
+        }
+        else
+        {
+            // this should not be reached, but to be save we should do something here
+            LOG(llevError, "ERROR: parse_file: unexpected error. stop file parsing\n");
+            return -1;
+        }
+    }
+}
+
+// old comments load_object for some infos in relation to compatibility
+/* Loads an object from the given file-pointer.
+ * Variables will be read and parsed and patched into the object
+ * until the string "end" is reached, or the end of the file. // TODO, how we handle error breaks
+ *
+ * bufstat is used to determine various file attributes:
+ *  LO_REPEAT (0): We are reading from the same buffer as the last call.
+ *  LO_LINEMODE (1): file that is being read from is multi purpose (ie, other functions
+ *    will also be reading from this (treasure file, artifacts.)
+ *  LO_MEMORYMODE (4): read from a memory buffer instead of a file.
+ */
+
+/* load_object() is now recursive safe - this kind of call can happens when a multi
+ * arch is expanded after loading in a map and out_of_map() triggers a map loading for
+ * parts in a different map. Because we don't need any order of objects when we load a map,
+ * this will work fine.
+ * Note: load_object can be called with fp = FILE * and fp = char * - so we have here void used
+ */
+
+/* note: at this point we have perhaps a "arch" parse or a "object"
+ * parse - we don't know. "arch" parse means, arches are loaded - we
+ * hit a arch command and pre-load our object data - then we go on and
+ * parse the difference in. If we hit a "object" command, we had outside
+ * this function pre-loaded the arch. in the first case, the next 2
+ * values are undefined - in the last case, these values are the arch
+ * pre sets. We need to track this down to adjust for the "real ingame"
+ * object the right speed & speed_left.
+ */
+
+// old LO_REPEAT loops in flex_load, LO_LINEMODE loops in load_object
+// -> unnecessary redundant logic, we loop both now in parse_file
+// but LO_LINEMODE skips behind adjustments in load_object, where LO_REPEAT is doing this (we keep this logic for compatibility)
+
+// compatible jump in, temporary jumpin to test new loader
+// this should replace the loader.c load_object function
+// at some point it would be better to jump in load_objectX, but this needs changes in the calling functions
+int load_object_(void *fp, object_t *ob, int bufstate, int mapflags)
+{
+    // we replace bufstate by this logic
+    // LO_MEMORYMODE sets obX.sp string pointer
+    // LO_REPEAT and LO_LINEMODE sets obX.fp file pointer
+    // when we call new load_objectX with both pointers non NULL, we prefer handling the string pointer first
+    // we adjust obX.fix for LO_MEMORYMODE and LO_REPEAT, but not for LO_LINEMODE
+
+    struct _obX obX = { NULL, NULL, 0, NULL, 0, 0, mapflags, ob->speed_left };
+    // we replace static global with this structure, so we can go real recursive
+    // we can keep msg_buffer and line_buffer static, they don't go recursive
+    // obX.amask_art = NULL; // normally we should init this with NULL, but theoretically we could send also an amask from outside
+    // obX.object_load_flag = 0; // 0=arch load (default) 1=object load
+    // obX.mpart = 0; // we need to init this always 0
+    // obX.mapflags = mapflags; // mapflags from outside
+    // obX.old_sleft = op->speed_left; // see fix_after_load_special()
+
+    if (bufstate == LO_MEMORYMODE)
+    {
+      obX.sp = (char*)fp;
+      obX.fix = 1;
+    }
+    else if (bufstate == LO_REPEAT)
+    {
+      obX.fp = (FILE*)fp;
+      obX.fix = 1;
+    }
+    else if (bufstate == LO_LINEMODE)
+    {
+      obX.fp = (FILE*)fp;
+      obX.fix = 0;
+    }
+    else
+    {
+        LOG(llevError, "ERROR: load_object: call with not supported bufstate.\n");
+        return 0; // we need to return 0 here, only 0 skips/undo outside logics
+    }
+
+    // temporary compatible return, later we want only return 0 or 1 for valid end, perhaps a -1 for errors
+    int return_value = load_objectX(ob, &obX);
+    // LOG(llevInfo," load completed, object=%s %s (%d - %d)\n", ob->name, ob->title, ob->item_quality, ob->item_condition);
+    if (return_value > 0) // object with valid "end"
+    {
+        if (obX.mpart)
+            return LL_MORE;
+        else
+            return LL_NORMAL;
+    }
+    else
+    {
+        // we handle all critical errors like 0, this is the only return value outside calling functions skip or undo
+        // but we also LOG our errors, so server will shutdown on critical errors
+        return 0;
+    }
+}
+
+// object memory handling should be outside, also when calling this function recursive
+// same for the obX structure, we want this outside, so we can go recursive and pass parameters from higher object to here
+// so for sure, we want obX.sp and/or obX.fp from outside
+// and obX.fix and obX.mapflags from outside
+int load_objectX(object_t *ob, struct _obX *obX)
+{
+    // *msgbuf = '\0'; // with msg_end = -1 we don't need this buffer init anymore
+    msg_end = -1; // to be save, init this for parse_line logic message parsing
+    // msgbuf and msg_end are still static global, we have no messages in messages, so no problems with recursion
+
+    // when we have sp and fp, we prefer parsing the string instead the file
+    if (obX->sp)
+    {
+        return parse_string(ob, obX);
+    }
+    else if (obX->fp)
+    {
+        return parse_file(ob, obX);
+    }
+    else
+    {
+        LOG(llevError, "ERROR: load_objectX: nothing to parse.\n");
+        return -1;
+    }
+}
+/*
+obX struct
+char *sp; // pointer to a memory string we want parse
+FILE *fp; // pointer to an (open) file we want to parse
+int fix; // 1 when we want fix_after_load_special
+artifact_t *amask_art; // pointer to an artifact should used to be as a mask (init NULL)
+int object_load_flag; // goes 1, when we start reading the object, is needed for speed fixing only (init 0)
+int mpart; // init 0, returns 1 when we are multipart
+int mapflags; // comes from outside, used for special_fix
+float old_sleft; // to store old values, when coming from artifacts parsing
+very unclean code spread everywhere around speed fixing
+
+=====================
+loader targeted by functions in this order
+---------------------
+1. read in archetypes
+---------------------
+arch.c void first_arch_pass(FILE *fp)
+-> all items here are non active items
+-> this is first time we read in arches in our arch list
+-> our arches are defined in "Object...\nend" blocks
+-> normally we should not have an "arch" cmd in here
+--> I don' think it makes sense to build arches here with container inv or buffed inv
+-> singularity makes no sense here
+-> amask makes no sense here
+
+! we need for sure handle "More" here
+! we do the special_fix (because old loader has done this here), but
+-> both object and op->arch are starting default clean, so no need to fix speed values?
+-> here we work with object_load_flag = 1 (this is toggled on when we reach the Object lines)
+-> call a update_ob_speed makes only sense on active objects?, we are still preloading our arches here
+!fix item_condition/item_quality : we do this (because old loader has done this here)
+
+---------------------
+1. read in artifacts
+---------------------
+artifact.c static void init_artifacts(FILE *fp)
+-> all items here are non active items
+-> we continue read in arches in our arch list
+-> but the whole artifact is more a kind of mask, where we derive from previous load in arches
+-> preparsing is done outside loader and is very strict in order of commands before reaching "object"
+--> # comment lines fail with leading spaces and are not allowed behind commands, tabs are not supported
+-> call to loader is after "object" so we load in with object_load_flag = 0
+-> old loader also used LO_LINEMODE here, this means we totally skip special fixes
+-> so no speed fixing, no buff items
+-> normally called loader should not reach an "arch" cmd
+--> "arch" is handled outside and we should not have inv/buff "arch" definition in here
+-> this function only handle return 0 as an error, so it doesn't handle more
+-> singularity makes no sense here
+-> amask makes no sense here
+--> but this is the place, where we build the art->parse_text string buffer
+---> so using amask later makes only sense on artifacts and not on archetypes?
+
+---------------------
+3. give artifact abilities / handling amask
+---------------------
+artifact.c void give_artifact_abilities(object_t *op, artifact_t *art)
+-> this is called first time, when we need to parse in an amask for artifacts
+-> but is also called in several other situations
+give artifact abilities is calling in LO_MEMORYMODE, -> using string pointer, allowing special fix
+-> i don't think "more" makes sense here
+-> i don't think loading recursive for inv items (containers/buffed items) makes sense
+-> it don't know it it makes sense to make singularities
+
+----------------------
+// second_arch_pass(FILE *fp_start)
+// uses own file scanner
+// can not handle #(comments) at line ends, can not handle leading space before # lines
+// can not handle tabs
+// can not handle more than one space between variable(cmd) and argument(val)
+// trims back spaces by overwriting all with \0
+----------------------
+
+---------------------
+4. read in player
+---------------------
+login.c
+addme_login_msg player_load(NewSocket *ns, const char *name)
+-> no return value check, no loop around this, so we only load one item, perhaps with inventory?
+
+---------------------
+5. read in maps
+---------------------
+map.c
+static void LoadObjects(map_t *m, FILE *fp, int mapflags)
+while ((i = load_object(fp, op, mybuffer, LO_REPEAT, mapflags)))
+skips more items (MAPBUG)
+maps should have inventories and I think also buffed items
+
+---------------------
+6. read in objects by using "arch...\nend" strings
+---------------------
+object.c
+object_t * load_object_str(char *obstr)
+load_object_str is calling in LO_MEMORYMODE, -> using string pointer, allowing special fix
+-> i don't think "more" makes sense here
+-> loading recursive for inv and buff items could make sense
+-> if we want create a container with a pile of gold in one string
+-> could make sense to allow buffing
+
+---------------------
+singularity is mainly a kind of default arch we fall back for unknown archetypes, see arch.c create_singularity()
+testing singularity
+we get an arch "empty_archetype"
+-> we could go here for an arch "singularity" later
+overwriting title with "(singularity)" is not the best solution
+-> when our item themselves has a title in, this would undo previous logic
+-> also when we have no layer definitions in our created object, our singularity derives from layer 0
+--> player visible items won't be recognized any more by players and players could think instead of a lost items
+
+*/

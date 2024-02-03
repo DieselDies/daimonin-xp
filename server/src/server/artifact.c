@@ -97,15 +97,15 @@ static void fill_artifact_table(void)
 /* first pass artifacts load */
 static void init_artifacts(FILE *fp)
 {
-    archetype_t      *atemp;
+    archetype_t    *atemp;
     long            old_pos, file_pos;
     char            buf[LARGE_BUF], *cp, *next; // buf must be large so we can have a big Allowed line.
-    artifact_t       *art             = NULL;
-    shstr_linked_t    *tmp;
+    artifact_t     *art = NULL;
+    shstr_linked_t *tmp;
     int             lcount, value, none_flag = 0, editor_flag = 0;
-    artifactlist_t   *al;
+    artifactlist_t *al;
     char            buf_text[10 * 1024]; /* ok, 10k arch text... if we bug here, we have a design problem */
-    object_t            *dummy_obj=get_object(), *parse_obj;
+    object_t       *dummy_obj=get_object(), *parse_obj;
 
     /* start read in the artifact list */
     while (fgets(buf, LARGE_BUF, fp) != NULL)
@@ -203,49 +203,38 @@ static void init_artifacts(FILE *fp)
             }
 
             /* parse the new fake arch clone with the artifact values */
-            if (!load_object(fp, parse_obj, NULL, LO_LINEMODE, MAP_STATUS_STYLE))
+            if (!load_object_(fp, parse_obj, LO_LINEMODE, MAP_STATUS_STYLE))
                 LOG(llevError, "ERROR: Init_Artifacts: Could not load object.\n");
 
-            /* ok, now lets catch & copy the commands to our artifacts buffer.
-             * lets do some file magic here - thats the easiest way.
-             */
+            // get the file block behind "object" line till "end" line and copy this to art->parse_text buffer
             file_pos = ftell(fp);
 
             if (fseek(fp, old_pos, SEEK_SET))
                 LOG(llevError, "ERROR: Init_Artifacts: Could not fseek(fp,%ld,SEEK_SET).\n", old_pos);
 
-            /* the lex reader will bug when it don't get feed with a <text>+0x0a+0 string.
-             * so, we do it here and in the lex part we simple do a strlen and point
-             * to every part without copy it.
-             */
-            lcount = 0;
-            while (fgets(buf, MEDIUM_BUF - 3, fp))
-            {
-                strcpy(buf_text + lcount, buf);
-                lcount += strlen(buf) + 1;
-                if (ftell(fp) == file_pos)
-                    break;
-                if (ftell(fp) > file_pos) /* should not possible! */
-                    LOG(llevError, "ERROR: Init_Artifacts: fgets() read to much data! (%ld - %ld)\n", file_pos, ftell(fp));
-            };
-
-            /* now store the parse text in the artifacts list entry */
+            lcount = (int) file_pos - old_pos;
             if ((art->parse_text = malloc(lcount)) == NULL)
             {
                 LOG(llevError, "ERROR: Init_Artifacts: out of memory in ->parse_text (size %d)\n", lcount);
                 return;
             }
 
-            memcpy(art->parse_text, buf_text, lcount);
+            int i;
+            for (i = 0; i < lcount; i++)
+            {
+                art->parse_text[i] = fgetc(fp);
+            }
+            art->parse_text[lcount - 1] = '\0';
 
             if(art->flags&ARTIFACT_FLAG_HAS_DEF_ARCH)
             {
-                SHSTR_FREE_AND_ADD_STRING(art->def_at.name, art->name); /* finally, change the archetype name of
-                                                                  * our fake arch to the fake arch name.
-                                                                  * without it, treasures will get the
-                                                                  * original arch, not this (hm, this
-                                                                  * can be a glitch in treasures too...)
-                                                                  */
+                SHSTR_FREE_AND_ADD_STRING(art->def_at.name, art->name);
+                /* finally, change the archetype name of
+                 * our fake arch to the fake arch name.
+                 * without it, treasures will get the
+                 * original arch, not this (hm, this
+                 * can be a glitch in treasures too...)
+                 */
             }
 
             /* now handle the <Allowed none> in the artifact to create
@@ -294,8 +283,8 @@ static void init_artifacts(FILE *fp)
 
 void second_artifact_pass(FILE *fp)
 {
-    char            buf[MEDIUM_BUF], *variable = buf, *argument, *cp;
-    archetype_t      *at =  NULL, *other;
+    char buf[MEDIUM_BUF], *variable = buf, *argument, *cp;
+    archetype_t *at =  NULL, *other;
 
     while (fgets(buf, MEDIUM_BUF, fp) != NULL)
     {
@@ -335,7 +324,7 @@ void second_artifact_pass(FILE *fp)
             {
                 unlink_treasurelists(at->clone.randomitems, 0);
             }
-                
+
             at->clone.randomitems = other->clone.randomitems;
 
             if (at->clone.randomitems && (at->clone.randomitems->flags & OBJLNK_FLAG_REF))
@@ -612,7 +601,7 @@ void give_artifact_abilities(object_t *op, artifact_t *art)
 
     op->value = 0;
 
-    if (!load_object(art->parse_text, op, NULL, LO_MEMORYMODE, 0))
+    if (!load_object_(art->parse_text, op, LO_MEMORYMODE, 0))
         LOG(llevError, "ERROR: give_artifact_abilities(): load_object() error (ob: %s art: %s).\n", op->name, art->name);
 
     /* this will solve the problem to adjust the value for different items
