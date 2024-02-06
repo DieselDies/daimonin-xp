@@ -5,7 +5,7 @@ type 79
 identified 1
 item_quality 100
 item_condition 100
-dno_pick 1
+no_pick 1
 material 64
 weight 200000
 value 40
