@@ -203,6 +203,7 @@ static void init_artifacts(FILE *fp)
             }
 
             /* parse the new fake arch clone with the artifact values */
+
             if (!load_object_(fp, parse_obj, LO_LINEMODE, MAP_STATUS_STYLE))
                 LOG(llevError, "ERROR: Init_Artifacts: Could not load object.\n");
 
@@ -213,7 +214,7 @@ static void init_artifacts(FILE *fp)
                 LOG(llevError, "ERROR: Init_Artifacts: Could not fseek(fp,%ld,SEEK_SET).\n", old_pos);
 
             lcount = (int) file_pos - old_pos;
-            if ((art->parse_text = malloc(lcount)) == NULL)
+            if ((art->parse_text = malloc(lcount + 1)) == NULL) // +1 if we have a last line with no endline
             {
                 LOG(llevError, "ERROR: Init_Artifacts: out of memory in ->parse_text (size %d)\n", lcount);
                 return;
@@ -224,7 +225,14 @@ static void init_artifacts(FILE *fp)
             {
                 art->parse_text[i] = fgetc(fp);
             }
-            art->parse_text[lcount - 1] = '\0';
+            if (art->parse_text[lcount - 1] == '\n') // last line has endline, replace this with 0
+            {
+                art->parse_text[lcount - 1] = '\0';
+            }
+            else  // last line has no endline, write the 0 behind it
+            {
+                art->parse_text[lcount] = '\0';
+            }
 
             if(art->flags&ARTIFACT_FLAG_HAS_DEF_ARCH)
             {

@@ -791,6 +791,8 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
                 // this is reason we must do such checks at the "end" of the parent object
                 // see fix_after_load_always
             }
+            // we need update the outer string pointer, when we have read in recursive
+            obX->sp = tmp_obX.sp;
         }
         else // archetype definition for the current object
         {
@@ -992,7 +994,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
     {
         ob->speed += FVAL * ob->speed;
     }
-    else if (CMD("deflect_spell")) // ?deprecated, use deflect_castable
+    else if (CMD("deflect_spell")) // deprecated, use deflect_castable
     {
         ob->deflect_castable = IVAL;
     }
@@ -1042,7 +1044,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
 
         if (!_face_)
             LOG(llevMapbug,"MAPBUG: Object %s - can't find inv_face %s.\n",
-                ob->arch?(ob->arch->name?ob->arch->name:"<no arch name>"):"<no ->arch>" ,val);
+                ob->arch?(ob->arch->name?ob->arch->name:"<no arch name>"):"<no ->arch>" , val);
     }
     else if (CMD("str"))
     {
@@ -1307,12 +1309,6 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
 #endif
 #endif
     }
-    else if (CMD("can_stack"))
-    {
-        if (IVAL && !ob->nrof)
-            ob->nrof = 1;
-        SET_OR_CLEAR_FLAG(ob, FLAG_CAN_STACK, IVAL);
-    }
     else if (CMD("max_buffs"))
     {
         ob->max_buffs = IVAL;
@@ -1331,7 +1327,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
     }
     else if (CMD("direction"))
     {
-        ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9; // (IVAL%9)
+        ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9;
     }
     else if (CMD("type"))
     {
@@ -1517,7 +1513,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
     else if (CMD("weapon_speed"))
     {
         ob->weapon_speed = FVAL;
-        ob->weapon_speed_left = 0; // doing this here is surely wrong place
+        ob->weapon_speed_left = 0; // doing this here is not best place
     }
     else
     {
@@ -1624,9 +1620,8 @@ static int msg_end = -1; // we use msg_len -1 also as flag and we can check for 
 #define PARSE_MESSAGE_BUFFER_MAX (HUGE_BUF * 5)
 static char msg_buffer[PARSE_MESSAGE_BUFFER_MAX];
 
-
-// medium buffer(256) is is to small, object boots_killrin_priest has a 266 char line, let's try LARGE_BUF(1024)
-#define PARSE_LINE_BUFFER_MAX LARGE_BUF
+// LARGE_BUF(1024) is to small, demon_plane.art has a 1351 char line, let's try HUGE_BUF(4096)
+#define PARSE_LINE_BUFFER_MAX HUGE_BUF
 static char line_buffer[PARSE_LINE_BUFFER_MAX];
 // we work with static line buffer, we don't need this buffer to work recursive.
 // we return same as parse_cmd (-1 ERROR, 0 parsed/ignored, 1 END)
@@ -1832,6 +1827,7 @@ int parse_line(char *line, object_t *ob, struct _obX *obX)
 // load_object_str its mainly a full object in "arch...\nend" block
 // give_artifact_abilities is mainly a full "...\nend" block without the leading "object" line
 // we return -1 ERROR, 0 parsed to end of string without finding END, 1 END
+// we update obX_sp here, so we can go recursive
 int parse_string(object_t *ob, struct _obX *obX)
 {
     if (!obX->sp || !ob)
@@ -1846,9 +1842,9 @@ int parse_string(object_t *ob, struct _obX *obX)
     char *pos_str; // position in string to parse
     int return_value = 0;
 
-    pos_str = obX->sp; // init this pointer to start of string
     while(1) // endless outer loop, we break when we reach 0 in our string
     {
+        pos_str = obX->sp; // set pointer to next unread char in string
         i = 0; // (re)set to start of line buffer (index)
         pos = line_buffer; // .. and (pointer)
 
@@ -1878,10 +1874,12 @@ int parse_string(object_t *ob, struct _obX *obX)
             }
         }
 
+
+
         if (*pos == '\n')
         {
             *pos = '\0';
-            // obX->sp = pos + 1; // if we want to extend string parsing to read in more objects
+            obX->sp = pos_str; // keep this pointer up to date, so recursion works
             int return_value = parse_line(line_buffer, ob, obX);
 
             if (return_value)
@@ -1895,7 +1893,7 @@ int parse_string(object_t *ob, struct _obX *obX)
         }
         else if (*pos == '\0')
         {
-            // obX->sp = NULL;  // if we want to extend string parsing to read in more objects
+            obX->sp = NULL; // keep this pointer up to date, so recursion works
             return parse_line(line_buffer, ob, obX);  // stop file parsing
         }
         else
@@ -1970,13 +1968,11 @@ int parse_file(object_t *ob, struct _obX *obX)
         }
         else if (*pos == EOF)
         {
-            // reaching end of file, makes no sense to parse anything any more, without reaching a valid end this whole object is incomplete
-            return 0;
-            // this means we skip a possible unfinished object parsing (missing END reaching EOF) silently
-            // todo we could build in a message here, but we don't need error messages,
-            // when we have only comments or empty lines behind last END
+            // reaching end of file, parse this line and stop here for sure
+            *pos = '\0';
+            return parse_line(line_buffer, ob, obX);
         }
-        else if (*pos == '\0') // if last char is 0, we have an invalid file
+        else if (*pos == '\0') // if last char is 0, we have an invalid text file
         {
             LOG(llevError, "ERROR: parse_file: found \\0 in file. stop file parsing\n");
             return -1;
