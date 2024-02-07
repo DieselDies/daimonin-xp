@@ -791,8 +791,11 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
                 // this is reason we must do such checks at the "end" of the parent object
                 // see fix_after_load_always
             }
-            // we need update the outer string pointer, when we have read in recursive
-            obX->sp = tmp_obX.sp;
+            // update the outer string pointer if necessary
+            if (obX->sp)
+            {
+                obX->sp = tmp_obX.sp;
+            }
         }
         else // archetype definition for the current object
         {
@@ -1500,7 +1503,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
     }
     else if (CMD("material_real"))
     {
-        ob->material_real;
+        ob->material_real = IVAL;
     }
     else if (CMD("mpart_id"))
     {
