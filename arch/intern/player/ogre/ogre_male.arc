@@ -30,7 +30,6 @@ thac0 85
 thacm 5
 can_use_armour 1
 can_use_weapon 1
-is_player 1
 weight 85000
 food 750
 is_named 1
