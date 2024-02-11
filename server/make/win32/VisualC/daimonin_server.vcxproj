@@ -99,6 +99,7 @@
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
       <DataExecutionPrevention>
       </DataExecutionPrevention>
+      <MapExports>true</MapExports>
     </Link>
     <PostBuildEvent>
       <Command>copy ReleaseLog\*.exe ..\..\..\*.exe</Command>
@@ -117,7 +118,8 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <AdditionalIncludeDirectories>..\..\..\src\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_WINSOCK_DEPRECATED_NO_WARNINGS;_CONSOLE;DEBUG;DEBUG_MOVEATTACK;WIN32;NDEBUG;LUA_PLUGIN_EXPORTS;_CRT_SECURE_NO_DEPRECATE;DAI_DEVELOPMENT_CODE;DAI_DEVELOPMENT_CONTENT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <MinimalRebuild>true</MinimalRebuild>
+      <MinimalRebuild>
+      </MinimalRebuild>
       <ExceptionHandling>
       </ExceptionHandling>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
@@ -158,6 +160,7 @@
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
       <DataExecutionPrevention>
       </DataExecutionPrevention>
+      <MapExports>true</MapExports>
     </Link>
     <PostBuildEvent>
       <Command>copy Debug\*.exe ..\..\..\*.exe</Command>
@@ -169,6 +172,7 @@
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">.\Debug\server/</ObjectFileName>
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'">.\ReleaseLog\server/</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\..\..\src\server\interface.c" />
     <ClCompile Include="..\..\..\src\server\sha256.c" />
     <ClCompile Include="..\..\..\src\socket\account.c" />
     <ClCompile Include="..\..\..\src\socket\commands.c" />
@@ -404,6 +408,7 @@
     <ClInclude Include="..\..\..\src\include\god.h" />
     <ClInclude Include="..\..\..\src\include\hashfunc.h" />
     <ClInclude Include="..\..\..\src\include\hashtable.h" />
+    <ClInclude Include="..\..\..\src\include\interface.h" />
     <ClInclude Include="..\..\..\src\include\ipcompare.h" />
     <ClInclude Include="..\..\..\src\include\libproto.h" />
     <ClInclude Include="..\..\..\src\include\links.h" />

@@ -40,6 +40,7 @@ SRCS = \
 	holy.c\
 	image.c \
 	info.c \
+	interface.c \
 	item.c\
 	links.c\
 	living.c\

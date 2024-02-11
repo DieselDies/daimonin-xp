@@ -222,6 +222,7 @@
 		<Unit filename="../../../src/include/god.h" />
 		<Unit filename="../../../src/include/hashfunc.h" />
 		<Unit filename="../../../src/include/hashtable.h" />
+		<Unit filename="../../../src/include/interface.h" />
 		<Unit filename="../../../src/include/ipcompare.h" />
 		<Unit filename="../../../src/include/libproto.h" />
 		<Unit filename="../../../src/include/links.h" />
@@ -315,6 +316,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../../src/server/init.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../src/server/interface.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../../src/server/ipcompare.c">
