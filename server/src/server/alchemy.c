@@ -771,18 +771,20 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
             // todo send 0.0f for non speed_left ???
 
             // start recursion
+            // !after starting the recursion, we can't use cmd and val pointers any more
+            // both pointers target the static line_buffer, we use for all recursion same
             if (load_objectX(tmp, &tmp_obX) == 1)
             {
                 // we could forbid or log this, but could be, the type definition of parent object
                 // is behind the child definitions, then we would fail here to find this
                 /* if (tmp->type == CONTAINER && ob->type == CONTAINER)
                 {
-                    LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", val, ob->name);
+                    LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
                 }*/
 
                 if (!insert_ob_in_ob(tmp, ob))
                 {
-                    LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", val, ob->name);
+                    LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
                 }
 
                 // to check at this place for FLAG_NO_INVENTORY is unlogic.
@@ -869,7 +871,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
         }
 
         if (!(obX->amask_art = find_artifact(val)))
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", STRING_SAFE(val));
+            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", val);
     }
     else if (CMD("name"))
     {
@@ -1593,7 +1595,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
     return 0;
 }
 
-// we use this function in parse_line function to compare located cmd without the need to \0 terminate this first
+// function to compare a memory area with a string (used from parse_line)
 // mem_end should be point on ending char \n or \0 we DON't compare
 int mem_str_cmp(char* mem_start, char *mem_end, char *string_to_compare)
 {
@@ -1626,7 +1628,10 @@ static char msg_buffer[PARSE_MESSAGE_BUFFER_MAX];
 // LARGE_BUF(1024) is to small, demon_plane.art has a 1351 char line, let's try HUGE_BUF(4096)
 #define PARSE_LINE_BUFFER_MAX HUGE_BUF
 static char line_buffer[PARSE_LINE_BUFFER_MAX];
-// we work with static line buffer, we don't need this buffer to work recursive.
+// we work with static line_buffer, we don't need this buffer to work recursive, but ...
+// ... at the moment we start a recursion in parse_cmd "arch", we can't use parent line, cmd, val pointers any more
+// so all debug messages behind our call to parse_line and parse_cmd should not target line_buffer any more
+
 // we return same as parse_cmd (-1 ERROR, 0 parsed/ignored, 1 END)
 int parse_line(char *line, object_t *ob, struct _obX *obX)
 {
@@ -1806,17 +1811,6 @@ int parse_line(char *line, object_t *ob, struct _obX *obX)
     // handle all in relation to no messages
     if (cmd)
     {
-        // first \0 terminate cmd and val if we have
-        // this will "destroy" the line string, so if we want the full line for debugging messages
-        // we need to remember the two chars we changed to undo this later
-        /*
-        // two "one char" buffers to restore the line
-        char cmd_tmp;
-        char val_tmp;
-        cmd_tmp = *cmd_end;
-        val_tmp = *val_end;
-        */
-
         if (cmd) *cmd_end = '\0';
         if (val) *val_end = '\0';
 
@@ -1876,8 +1870,6 @@ int parse_string(object_t *ob, struct _obX *obX)
                 return -1;
             }
         }
-
-
 
         if (*pos == '\n')
         {
