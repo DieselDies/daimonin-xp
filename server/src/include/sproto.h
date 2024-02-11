@@ -208,6 +208,7 @@ int                         command_dm_light(object_t *op, char *params);
 int                         command_password(object_t *op, char *params);
 int                         command_bonus(object_t *op, char *params);
 int                         command_change_attribute(object_t *op, char *params);
+int                         command_waypoint(object_t *op, char *params);
 /* commands.c */
 void                        init_commands(void);
 /* container.c */
@@ -251,6 +252,11 @@ void                        init_library(void);
 void                        free_strings(void);
 void                        set_pticks_time(sint32 t);
 void                        free_lists_and_tables(void);
+/* interface.c */
+uint8_t                     interface_create(interface_t *ifc, const char *name);
+uint8_t                     interface_add_control(interface_t *ifc, char *name, char type, char *value);
+void                        interface_get_response(char *buf, int len, NewSocket *ns);
+void                        interface_show(object_t *op, interface_t *ifc);
 /* ipcompare.c */
 int                         parse_ip(const char * ip, unsigned char ip_terms[], int mask_pos[]);
 int                         ip_compare(const char *ban_tmp, const char *ip_temp);
@@ -386,7 +392,5 @@ void                        stats_event(stats_event_type type, ...);
 /* swamp.c */
 extern object_t *sparkly_create(archetype_t *at, object_t *who, sint16 t, sint16 nr, uint8 stype);
 extern void      sparkly_move(object_t *effect);
-
-extern int load_object_(void *fp, object_t *op, int bufstate, int mapflags);
 
 #endif /* ifndef __SPROTO_H */

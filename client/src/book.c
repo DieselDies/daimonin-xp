@@ -584,3 +584,31 @@ void show_book(int x, int y)
     }
 }
 
+void show_book_map(int x, int y)
+{
+    int xoff, yoff;
+    int mx, my;
+    int i;
+
+    SDL_GetMouseState(&mx, &my);
+
+    sprite_blt(Bitmaps[BITMAP_JOURNAL], x, y, NULL, NULL);
+    sprite_blt(Bitmaps[BITMAP_WPMENU], x, y, NULL, NULL);
+
+    for (i = 0; i < gui_interface_map.num_controls; i++)
+    {
+        xoff = gui_interface_map.x[i];
+        yoff = gui_interface_map.y[i];
+        sprite_blt(Bitmaps[BITMAP_WPDEST], x + xoff, y + yoff, NULL, NULL);
+
+        if (mx >= x + xoff
+            && mx < x + xoff + Bitmaps[BITMAP_WPDEST]->bitmap->w
+            && my >= y + yoff
+            && my < y + yoff + Bitmaps[BITMAP_WPDEST]->bitmap->w)
+        {
+            show_tooltip(mx, my, gui_interface_map.waypoint[i]);
+        }
+    }
+
+    add_close_button(x + 27, y + 2, MENU_BOOK_MAP, 0);
+}

@@ -54,6 +54,13 @@ typedef struct gui_book_struct
 }
 _gui_book_struct;
 
+typedef struct gui_map_struct
+{
+    uint8_t num_controls;
+    int x[16];
+    int y[16];
+    char waypoint[16][16];
+} _gui_map_struct;
 
 typedef struct gui_book_page
 {
@@ -66,5 +73,6 @@ extern _global_book_data global_book_data;
 
 extern _gui_book_struct *load_book_interface(int mode, char *data, int len);
 extern void show_book(int x, int y);
+extern void show_book_map(int x, int y);
 
 #endif /* ifndef __BOOK_H */

@@ -1443,3 +1443,18 @@ void client_send_login(int mode, char *name, char *pass)
     send_socklist_binary(&sl);
 }
 
+void client_send_waypoint(char *waypoint)
+{
+    SockList sl;
+    uint8_t i;
+
+    SockList_INIT(&sl, NULL);
+    SockList_COMMAND(&sl, CLIENT_CMD_DYNAMIC_INTERFACE, 0);
+    SockList_AddString(&sl, "wayp");
+    SockList_AddChar(&sl, 1);
+    SockList_AddChar(&sl, 'b');
+    SockList_AddString(&sl, waypoint);
+    
+    send_socklist_binary(&sl);
+}
+

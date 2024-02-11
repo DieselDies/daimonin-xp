@@ -125,6 +125,7 @@ typedef enum client_cmd {
     CLIENT_CMD_MARK,
     CLIENT_CMD_FIRE,
     CLIENT_CMD_GENERIC,
+    CLIENT_CMD_DYNAMIC_INTERFACE,
 
     CLIENT_CMD_MAX_NROF
 } _client_cmd;
@@ -174,6 +175,7 @@ typedef enum server_client_cmd {
 #ifdef USE_CHANNELS
     SERVER_CMD_CHANNELMSG,
 #endif
+    SERVER_CMD_DYNAMIC_INTERFACE,
 
     BINAR_CMD /* last entry */
 } _server_client_cmd;

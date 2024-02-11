@@ -682,6 +682,8 @@ typedef enum _bitmap_index
     BITMAP_TEXTINPUT,
     BITMAP_STIMER,
     BITMAP_CLOSEBUTTON,
+    BITMAP_WPMENU,
+    BITMAP_WPDEST,
 
     BITMAP_INIT
 }
@@ -711,6 +713,7 @@ extern int                    interface_mode;
 extern struct _Sprite      *Bitmaps[];
 
 extern struct gui_book_struct    *gui_interface_book;
+extern struct gui_map_struct      gui_interface_map;
 
 extern _face_struct         FaceList[MAX_FACE_TILES];   /* face data */
 

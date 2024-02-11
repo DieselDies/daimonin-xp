@@ -2658,3 +2658,19 @@ int command_change_attribute(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_ERROR;
 }
+
+/* Shows the waypoint menu to the player, with hardcoded image coordinates
+ * on a client-side image. Eventually this should be replaced with a proper
+ * overview generator and synced with the client at login.
+ */
+int command_waypoint(object_t *op, char *params)
+{
+    interface_t ifc;
+
+    interface_create(&ifc, "wayp");
+    interface_add_control(&ifc, "Stoneglow", (char)'b', "135,260");
+    interface_add_control(&ifc, "Illuma", (char)'b', "80,150");
+    interface_show(op, &ifc);
+
+    return COMMANDS_RTN_VAL_OK;
+}

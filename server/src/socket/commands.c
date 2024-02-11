@@ -50,6 +50,7 @@ _CmdMapping cs_commands[]    =
     {4,         cs_cmd_mark},
     {-1,        cs_cmd_fire},
     {-1,        cs_cmd_generic},
+    {-1,        cs_cmd_interface},
 
     {1,         NULL}   /* terminator */
 };
@@ -237,6 +238,7 @@ CommArray_s CommandsMM[] =
     {"set_map_light", command_setmaplight, 0.0f, 1, NULL},
 #endif
     {"gmasterfile",   command_gmasterfile, 0.0f, 1, CHANNEL_NAME_MM},
+    {"waypoint",      command_waypoint, 0.0f, 1, CHANNEL_NAME_MM},
 };
 
 CommArray_s CommandsSA[] =
@@ -1893,4 +1895,17 @@ void cs_cmd_delchar(char *buf, int len, NewSocket *ns)
 
     /* we just refresh a valid account, so force an OK status */
     account_send_client(ns, ACCOUNT_STATUS_OK);
+}
+
+void cs_cmd_interface(char *buf, int len, NewSocket *ns)
+{
+    /* if the cmd isn't perfect, kill the socket. */
+    if (len > MAX_INTERFACE_SIZE ||
+        ns->status != Ns_Playing)
+    {
+        ns->status = Ns_Dead;
+        return;
+    }
+
+    interface_get_response(buf, len, ns);
 }

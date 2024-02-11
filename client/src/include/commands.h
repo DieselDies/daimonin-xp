@@ -57,6 +57,7 @@ extern void InterfaceCmd(char *data, int len);
 extern void TargetObject(char *data, int len);
 extern void DataCmd(char *data, int len);
 extern void AccountCmd(char *data, int len);
+extern void DynamicInterfaceCmd(char *data, int len);
 
 #ifdef USE_CHANNELS
 extern void ChannelMsgCmd(char *data, int len);

@@ -555,7 +555,9 @@ int Event_PollInputDevice(void)
     int             x, y, done = 0;
     static int      active_scrollbar    = 0;
     static Uint32   Ticks               = 0;
-    itemExamined        = 0; /* only print text once per dnd */
+    uint8_t         i;
+
+    itemExamined = 0; /* only print text once per dnd */
 
     if ((SDL_GetTicks() - Ticks > 10) || !Ticks)
     {
@@ -620,6 +622,23 @@ int Event_PollInputDevice(void)
                         check_menu_keys(MENU_BOOK, SDLK_RIGHT);
                     else
                         check_menu_keys(MENU_BOOK, SDLK_LEFT);
+                }
+            }
+            else if (cpl.menustatus == MENU_BOOK_MAP)
+            {
+                for (i = 0; i < gui_interface_map.num_controls; i++)
+                {
+                    int xoff = 400 - Bitmaps[BITMAP_JOURNAL]->bitmap->w / 2;
+                    int yoff = 300 - Bitmaps[BITMAP_JOURNAL]->bitmap->h / 2;
+
+                    if (x >= gui_interface_map.x[i] + xoff
+                        && x < gui_interface_map.x[i] + xoff + Bitmaps[BITMAP_WPDEST]->bitmap->w
+                        && y >= gui_interface_map.y[i] + yoff
+                        && y < gui_interface_map.y[i] + yoff + Bitmaps[BITMAP_WPDEST]->bitmap->w)
+                    {
+                        client_send_waypoint(gui_interface_map.waypoint[i]);
+                        break;
+                    }
                 }
             }
 
@@ -2771,6 +2790,17 @@ void check_menu_keys(int menu, int key)
                 sound_play_effect(SOUNDTYPE_CLIENT, SOUND_PAGE, 0, 0, MENU_SOUND_VOL);
             }
             break;
+        }
+        break;
+
+    case MENU_BOOK_MAP:
+        switch (key)
+        {
+            case SDLK_ESCAPE:
+                cpl.menustatus = MENU_NO;
+                map_udate_flag = 2;
+                reset_keys();
+                break;
         }
         break;
 

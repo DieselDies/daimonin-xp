@@ -62,6 +62,7 @@ void            cs_cmd_talk(char *data, int len, NewSocket *ns);
 void            cs_cmd_fire(char *params, int len, NewSocket *ns);
 void            cs_cmd_checkname(char *buf, int len, NewSocket *ns);
 void            cs_cmd_login(char *buf, int len, NewSocket *ns);
+void            cs_cmd_interface(char *buf, int len, NewSocket *ns);
 /* image.c */
 #ifdef SERVER_SEND_FACES
 int             is_valid_faceset(int fsn);

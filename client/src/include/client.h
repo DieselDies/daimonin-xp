@@ -191,5 +191,6 @@ extern void     send_mark_command(int tag);
 extern void     send_fire_command(int num, int mode, char *tmp_name);
 extern void     client_send_checkname(char *buf);
 extern void     client_send_login(int mode, char *name, char *pass);
+extern void     client_send_waypoint(char *waypoint);
 
 #endif /* ifndef __CLIENT_H */

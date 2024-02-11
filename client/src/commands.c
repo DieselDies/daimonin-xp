@@ -81,6 +81,7 @@ struct CmdMapping commands[]  =
 #ifdef USE_CHANNELS
     { ChannelMsgCmd },
 #endif
+    { DynamicInterfaceCmd },
     //        { ModAnimCmd },
 };
 
@@ -2504,5 +2505,63 @@ void AccountCmd(char *data, int len)
 
         GameStatus = GAME_STATUS_ACCOUNT;
         LoginInputStep = LOGIN_STEP_NOTHING;
+    }
+}
+
+void DynamicInterfaceCmd(char *data, int len)
+{
+    char interface[8];
+    size_t pos;
+    size_t buflen;
+    uint8_t num_controls;
+    uint8_t i;
+    uint8_t type;
+    char name[16];
+    char value[32];
+
+    if (strlen(data) > 7)
+    {
+        textwin_showstring(COLOR_RED, "Received improper interface data from server.\n");
+        return;
+    }
+
+    buflen = strlen(data) + 1;
+    strncpy(&interface, data, buflen);
+    interface[buflen] = 0;
+    pos = buflen;
+
+    // This isn't nearly as clean as it could be. One unified struct should be created
+    // which works with all interfaces, but IMO that's unnecessary since this client
+    // will be obsolete anyway.
+    if (!strncmp(interface, "wayp", 8))
+    {
+        gui_interface_map.num_controls = data[pos++];
+        
+        for (i = 0; i < gui_interface_map.num_controls; i++)
+        {
+            type = GetUINT8_String(data + pos++);
+
+            // Get the name of the UI control
+            buflen = strlen(data + pos) + 1;
+            strncpy(&name, data + pos, buflen);
+            name[buflen] = 0;
+            pos += buflen;
+
+            // Data associated with this control
+            buflen = strlen(data + pos) + 1;
+            strncpy(&value, data + pos, buflen);
+            value[buflen] = 0;
+            pos += buflen;
+
+            char *split = strchr(value, ',');
+            gui_interface_map.y[i] = atoi(split + 1);
+
+            *split = 0;
+            gui_interface_map.x[i] = atoi(value);
+            strncpy(&gui_interface_map.waypoint[i], name, strlen(name) + 1);
+
+        }
+
+        cpl.menustatus = MENU_BOOK_MAP;
     }
 }

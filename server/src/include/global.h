@@ -531,6 +531,7 @@ typedef struct attack_name_t     attack_name_t;
 typedef struct ban_t             ban_t;
 typedef struct godlink_t         godlink_t;
 typedef struct hashtable_t       hashtable_t;
+typedef struct interface_t       interface_t;
 typedef struct living_t          living_t;
 typedef struct map_t             map_t;
 typedef struct mob_pathfinding_t mob_pathfinding_t;
@@ -1054,6 +1055,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
 #include "pathfinder.h"
 #include "gmaster.h"
 #include "timeutils.h"
+#include "interface.h"
 
 /* statistical events */
 #include "stats.h"
@@ -1461,6 +1463,7 @@ EXTERN struct shstr_constants
     shstr_t *plugin_script_player_death;
     shstr_t *plugin_script_player_logout;
     shstr_t *plugin_script_help;
+    shstr_t *interface_waypoint;
 } shstr_cons;
 
 EXTERN Animations              *animations;

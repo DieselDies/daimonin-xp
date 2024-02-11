@@ -89,6 +89,7 @@ uint16     endian_int16;      /* thats the 0x0201 short endian */
 
 
 struct gui_book_struct *gui_interface_book;
+struct gui_map_struct   gui_interface_map;
 
 _bmaptype          *bmap_table[BMAPTABLE];
 
@@ -326,6 +327,8 @@ static _bitmap_name BitmapName[BITMAP_INIT]    =
     {"textinput.png",PIC_TYPE_DEFAULT},
     {"stimer.png", PIC_TYPE_DEFAULT},
     {"closeb.png", PIC_TYPE_DEFAULT},
+    {"wpmenu.png", PIC_TYPE_TRANS},
+    {"waypoint_dest.png", PIC_TYPE_TRANS},
 };
 
 #define BITMAP_MAX (int)(sizeof(BitmapName)/sizeof(struct _bitmap_name))
@@ -454,6 +457,9 @@ void init_game_data(void)
     RangeFireMode = 0;
     gui_npc = NULL;
     gui_interface_book = NULL;
+
+    memset(&gui_interface_map, 0, sizeof(struct gui_map_struct));
+
     LoginInputStep = LOGIN_STEP_NAME;
 
     options.cli_account[0] = '\0';

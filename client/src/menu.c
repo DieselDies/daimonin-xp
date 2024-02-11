@@ -536,6 +536,8 @@ void show_menu(void)
         show_keybind();
     else if (cpl.menustatus == MENU_BOOK)
         show_book(400-Bitmaps[BITMAP_JOURNAL]->bitmap->w/2,300-Bitmaps[BITMAP_JOURNAL]->bitmap->h/2);
+    else if (cpl.menustatus == MENU_BOOK_MAP)
+        show_book_map(400 - Bitmaps[BITMAP_JOURNAL]->bitmap->w / 2, 300 - Bitmaps[BITMAP_JOURNAL]->bitmap->h / 2);
     else if (cpl.menustatus == MENU_NPC)
     {
         int x,
