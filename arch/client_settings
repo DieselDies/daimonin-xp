@@ -19,10 +19,10 @@ elf_male.151 8 3 3 0 0 0
 0 x x
 0 x x
 12 15 11 13 11 15 11
-+-----------------------------+
-|   This space intentionally  |
-|         left blank          |
-+-----------------------------+
+Elves joined the humans without hesitation, when hearing of the
+fight against Moroch's forces. Elves can live very long. They
+have a strong connection to the life themselves. Elves are very
+agile and known to become powerful mages.
 char Half-Elf
 half_elf_male.151 8 3 3 0 0 0
 1 half_elf_male half_elf_male.151
@@ -52,7 +52,7 @@ ogre_male.151 8 3 3 0 0 0
 0 x x
 0 x x
 19 12 15 11 10 10 10
-+-----------------------------+
-|   This space intentionally  |
-|         left blank          |
-+-----------------------------+
+When ogres joined the fight against Moroch this was a surprise.
+Normally they fight for Moroch. Ogres are small giants. They are
+strong and healthy and known to be fiercy fighters. Seeing ogres
+fighting by your side looks irritating and motivating same time.
