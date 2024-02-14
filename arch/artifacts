@@ -16552,7 +16552,7 @@ artifact 861_cloak_0_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of inferior castable deflection
-deflect_spell 4
+deflect_castable 4
 is_magical 1
 item_level 9
 type 87
@@ -16567,7 +16567,7 @@ artifact 862_cloak_1_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of lesser castable deflection
-deflect_spell 8
+deflect_castable 8
 is_magical 1
 item_level 17
 type 87
@@ -16582,7 +16582,7 @@ artifact 863_cloak_2_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of small castable deflection
-deflect_spell 12
+deflect_castable 12
 is_magical 1
 item_level 25
 type 87
@@ -16597,7 +16597,7 @@ artifact 864_cloak_3_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of medium castable deflection
-deflect_spell 16
+deflect_castable 16
 is_magical 1
 item_level 33
 type 87
@@ -16612,7 +16612,7 @@ artifact 865_cloak_4_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of large castable deflection
-deflect_spell 20
+deflect_castable 20
 is_magical 1
 item_level 41
 type 87
@@ -16627,7 +16627,7 @@ artifact 866_cloak_5_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of greater castable deflection
-deflect_spell 24
+deflect_castable 24
 is_magical 1
 item_level 49
 type 87
@@ -16642,7 +16642,7 @@ artifact 867_cloak_6_castable_deflection-item
 editor 2:items/armour/cloak
 Object
 title of superior castable deflection
-deflect_spell 28
+deflect_castable 28
 is_magical 1
 item_level 57
 type 87
@@ -16762,7 +16762,7 @@ artifact 875_bracers_0_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of inferior castable deflection
-deflect_spell 4
+deflect_castable 4
 is_magical 1
 item_level 9
 type 104
@@ -16777,7 +16777,7 @@ artifact 876_bracers_1_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of lesser castable deflection
-deflect_spell 8
+deflect_castable 8
 is_magical 1
 item_level 17
 type 104
@@ -16792,7 +16792,7 @@ artifact 877_bracers_2_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of small castable deflection
-deflect_spell 12
+deflect_castable 12
 is_magical 1
 item_level 25
 type 104
@@ -16807,7 +16807,7 @@ artifact 878_bracers_3_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of medium castable deflection
-deflect_spell 16
+deflect_castable 16
 is_magical 1
 item_level 33
 type 104
@@ -16822,7 +16822,7 @@ artifact 879_bracers_4_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of large castable deflection
-deflect_spell 20
+deflect_castable 20
 is_magical 1
 item_level 41
 type 104
@@ -16837,7 +16837,7 @@ artifact 880_bracers_5_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of greater castable deflection
-deflect_spell 24
+deflect_castable 24
 is_magical 1
 item_level 49
 type 104
@@ -16852,7 +16852,7 @@ artifact 881_bracers_6_castable_deflection-item
 editor 2:items/armour/bracers
 Object
 title of superior castable deflection
-deflect_spell 28
+deflect_castable 28
 is_magical 1
 item_level 57
 type 104
@@ -16972,7 +16972,7 @@ artifact 889_shield_0_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of inferior castable deflection
-deflect_spell 4
+deflect_castable 4
 is_magical 1
 item_level 9
 type 33
@@ -16987,7 +16987,7 @@ artifact 890_shield_1_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of lesser castable deflection
-deflect_spell 8
+deflect_castable 8
 is_magical 1
 item_level 17
 type 33
@@ -17002,7 +17002,7 @@ artifact 891_shield_2_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of small castable deflection
-deflect_spell 12
+deflect_castable 12
 is_magical 1
 item_level 25
 type 33
@@ -17017,7 +17017,7 @@ artifact 892_shield_3_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of medium castable deflection
-deflect_spell 16
+deflect_castable 16
 is_magical 1
 item_level 33
 type 33
@@ -17032,7 +17032,7 @@ artifact 893_shield_4_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of large castable deflection
-deflect_spell 20
+deflect_castable 20
 is_magical 1
 item_level 41
 type 33
@@ -17047,7 +17047,7 @@ artifact 894_shield_5_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of greater castable deflection
-deflect_spell 24
+deflect_castable 24
 is_magical 1
 item_level 49
 type 33
@@ -17062,7 +17062,7 @@ artifact 895_shield_6_castable_deflection-item
 editor 2:items/armour/shield
 Object
 title of superior castable deflection
-deflect_spell 28
+deflect_castable 28
 is_magical 1
 item_level 57
 type 33
