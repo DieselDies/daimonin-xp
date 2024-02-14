@@ -35,7 +35,7 @@
  * may be unreadable by the player as the tail of the message
  * can scroll over the beginning (as of v0.92.2).  */
 
-#define BOOK_BUF        (HUGE_BUF-256)
+#define BOOK_BUF        (8192-256)
 
 /* if little books arent getting enough text generated, enlarge this */
 
