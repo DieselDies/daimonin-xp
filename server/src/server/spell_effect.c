@@ -649,7 +649,7 @@ void check_fired_arch(object_t *op)
             if (head->deflect_missile)
             {
                 dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_missile / 100.0f)));
-                deflected = TRUE;
+                deflected = 1;
             }
         }
         else
@@ -657,7 +657,7 @@ void check_fired_arch(object_t *op)
             if (head->deflect_castable)
             {
                 dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_castable / 100.0f)));
-                deflected = TRUE;
+                deflected = 1;
             }
         }
 
