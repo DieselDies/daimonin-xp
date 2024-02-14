@@ -123,6 +123,7 @@ typedef enum client_cmd {
     CLIENT_CMD_FIRE,
     CLIENT_CMD_GENERIC,
     CLIENT_CMD_DYNAMIC_INTERFACE,
+    CLIENT_CMD_MOVETO,
 
     CLIENT_CMD_MAX_NROF
 } _client_cmd;

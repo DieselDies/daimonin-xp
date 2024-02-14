@@ -51,6 +51,7 @@ _CmdMapping cs_commands[]    =
     {-1,        cs_cmd_fire},
     {-1,        cs_cmd_generic},
     {-1,        cs_cmd_interface},
+    {-1,        cs_cmd_moveto},
 
     {1,         NULL}   /* terminator */
 };
@@ -1908,4 +1909,16 @@ void cs_cmd_interface(char *buf, int len, NewSocket *ns)
     }
 
     interface_get_response(buf, len, ns);
+}
+
+void cs_cmd_moveto(char *buf, int len, NewSocket *ns)
+{
+    if (len != 2 ||
+        ns->status != Ns_Playing)
+    {
+        ns->status = Ns_Dead;
+        return;
+    }
+
+    // TODO: implement
 }
