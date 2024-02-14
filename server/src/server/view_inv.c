@@ -331,6 +331,14 @@ static void AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
     SockBuf_AddChar(sb, 0);
     SockBuf_AddChar(sb, 0);
 
+    if (cmd == SERVER_CMD_ITEMY)
+    {
+       SockBuf_AddChar(sb, 0);
+       SockBuf_AddChar(sb, 0);
+       SockBuf_AddChar(sb, 0);
+       SockBuf_AddChar(sb, 0);
+    }
+
     sprintf(buf, "%s", name);
     len = (uint8)strlen(buf);
     SockBuf_AddChar(sb, len + 1);
