@@ -585,7 +585,7 @@ void check_fired_arch(object_t *op)
              *next,
              *owner;
     tag_t     op_tag;
-    uint8     deflected = FALSE;
+    uint8     deflected = 0;
 
     /* we return here if we have NOTHING blocking here */
     if (!msp_blocked(op, op->map, op->x, op->y))
