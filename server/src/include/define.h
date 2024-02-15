@@ -660,7 +660,7 @@
 
 // Keep these 2 together for can_merge()
 #define FLAG_APPLIED        85 /* Object is ready for use by living */
-#define FLAG_APPLIED_LSHIFT 0b1 << (FLAG_APPLIED - (FLAG_APPLIED / 32 * 32))
+#define FLAG_APPLIED_LSHIFT (0b1 << (FLAG_APPLIED - (FLAG_APPLIED / 32 * 32)))
 
 #define FLAG_INV_LOCKED     86 /* Item will not be dropped from inventory */
 #define FLAG_IS_WOODED      87 /* Item is wooded terrain */
@@ -765,7 +765,7 @@
 #define FLAG_REMOVED        144 /* Object is not in any map or invenory */
 #define FLAG_BEEN_APPLIED   145 /* The object has been applied in the past - its "identified by using" */
 #define FLAG_INSERTED       146 /* Object is or has been in a map or invenory */
-#define FLAG_REMOVED_LSHIFT 0b111 << (FLAG_REMOVED - (FLAG_REMOVED / 32 * 32))
+#define FLAG_REMOVED_LSHIFT (0b111 << (FLAG_REMOVED - (FLAG_REMOVED / 32 * 32)))
 
 #define FLAG_UNIDENTIFIABLE 147 /* Object should not be identified */
 #define FLAG_IS_NEUTRAL     148 /* alignment of this object: we need the explicit neutral setting for items */
