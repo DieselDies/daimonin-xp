@@ -292,7 +292,7 @@ int trap_find(object_t *op, object_t *trap, int level)
     }
     else
     {
-        chance = max(min(50 + op->stats.Dex + level - trap->stats.Cha, 100), 0);
+        chance = MAX(MIN(50 + op->stats.Dex + level - trap->stats.Cha, 100), 0);
         roll = RANDOM_ROLL(0, 99);
         // ndi(NDI_UNIQUE, 0, op, "find trap : roll %d < chance %d)?", roll, chance);
         if (roll < chance)
@@ -307,7 +307,7 @@ int trap_find(object_t *op, object_t *trap, int level)
         if (!QUERY_FLAG(trap, FLAG_IDENTIFIED))
         {
             // did we id trap?
-            chance = max(min(50 + op->stats.Dex + level - trap->level, 100),0);
+            chance = MAX(MIN(50 + op->stats.Dex + level - trap->level, 100),0);
             roll = RANDOM_ROLL(0, 99);
             // ndi(NDI_UNIQUE, 0, op, "id trap : roll %d < chance %d)?", roll, chance);
 
@@ -361,7 +361,7 @@ int trap_disarm(object_t *op, object_t *trap, int level)
 
     // for identifying traps our base chance "skill level 1 against trap level 1" is 50%
     // for unidentified traps this chance is 0%, so we need for sure higher skill level or good dexterity
-    int chance = max(min((id_trap?50:0) + op->stats.Dex + level - trap->level, 100),0);
+    int chance = MAX(MIN((id_trap?50:0) + op->stats.Dex + level - trap->level, 100),0);
     int roll = RANDOM_ROLL(0, 99);
     // ndi(NDI_UNIQUE, 0, op, "disarm trap : roll %d < chance %d)?", roll, chance);
 
