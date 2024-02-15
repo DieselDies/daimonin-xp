@@ -15,18 +15,24 @@ local for_sale =
 {
     water = {title = "water", price = 5, icon = "water.101", arch = "drink_generic", weight = 250},
     booze = {title = "booze", price = 8, icon = "booze.101", arch = "booze_generic", weight = 300},
-    food =  {title = "food",  price =10, icon = "food.101", arch = "food_generic", weight = 400}
+    food =  {title = "food",  price =10, icon = "food.101", arch = "food_generic", weight = 400},
+    homestone = {title = "homestone",  price = 100, icon = "homestone.101", arch = "homestone", weight = 10}
 }
+-- lua iterates "wild" on above table, so we define an extra order array
+local order = {'water', 'booze', 'food', 'homestone'}
+
+
+table.sort(for_sale)
 
 local function topicDefault()
     ib:SetTitle("Tavern")
     ib:SetMsg("Hello! I am " .. npc.name ..".")
     ib:AddMsg("\nWelcome to " .. tavern .. ". We serve drinks and food here.")
     ib:AddMsg("\nWhat do you want?")
-    for what, data in for_sale do
-        ib:AddLink("Buy  1 "..data.title.. " for "..player:ShowCost(data.price), "buy 1 "..data.title)
-        ib:AddLink("Buy 10 "..data.title.. " for "..player:ShowCost(data.price*10), "buy 10 "..data.title)
-        ib:AddLink("Buy 25 "..data.title.. " for "..player:ShowCost(data.price*25), "buy 25 "..data.title)
+    for _, key in ipairs(order) do
+        ib:AddLink("Buy  1 "..for_sale[key].title.. " for "..player:ShowCost(for_sale[key].price), "buy 1 "..for_sale[key].title)
+        ib:AddLink("Buy 10 "..for_sale[key].title.. " for "..player:ShowCost(for_sale[key].price*10), "buy 10 "..for_sale[key].title)
+        ib:AddLink("Buy 25 "..for_sale[key].title.. " for "..player:ShowCost(for_sale[key].price*25), "buy 25 "..for_sale[key].title)
     end
     player:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
 end
