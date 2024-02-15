@@ -26,7 +26,7 @@
 
 #define DAI_VERSION_RELEASE 0
 #define DAI_VERSION_MAJOR 11
-#define DAI_VERSION_MINOR 0
+#define DAI_VERSION_MINOR 1
 
 /* min & max length of player & account names & password
 * important - for a login server this must snyced up with it too
