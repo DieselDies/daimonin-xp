@@ -2,7 +2,8 @@ Object demon_green
 name Green Demon
 face demon_green.151
 race demon
-randomitems spells_demilich;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d8
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d8
+abilities spells_demilich
 type 80
 layer 6
 identified 1

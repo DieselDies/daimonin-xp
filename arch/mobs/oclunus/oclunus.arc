@@ -2,7 +2,8 @@ Object oclunus
 name Oclunus
 face oclunus.151
 race demon
-randomitems spells_beholder;loot;wealth_normal&D67;loot_base&D30;loot_magic&d9;loot_melee&d8
+randomitems loot;wealth_normal&D67;loot_base&D30;loot_magic&d9;loot_melee&d8
+abilities spells_beholder
 mpart_id 3
 type 80
 layer 6

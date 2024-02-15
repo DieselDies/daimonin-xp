@@ -2,7 +2,8 @@ Object seether
 name Seether
 race humanoid
 face seether.101
-randomitems spells_mage;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d10
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d10
+abilities spells_mage
 type 80
 layer 6
 identified 1

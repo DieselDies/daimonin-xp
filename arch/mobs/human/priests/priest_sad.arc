@@ -2,7 +2,8 @@ Object sadpriest
 name Sad Priest
 race humanoid
 face sadpriest.161
-randomitems spells_priest;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
+abilities spells_priest
 type 80
 layer 6
 identified 1

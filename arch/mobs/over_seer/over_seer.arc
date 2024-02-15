@@ -2,7 +2,8 @@ Object over_seer
 name Dread Over Seer
 face over_seer.151
 race demon
-randomitems spells_beholder;loot;wealth_normal&D67;loot_base&D15;loot_magic&d11;loot_melee&d14
+randomitems loot;wealth_normal&D67;loot_base&D15;loot_magic&d11;loot_melee&d14
+abilities spells_beholder
 mpart_id 3
 type 80
 layer 6

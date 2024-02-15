@@ -2,7 +2,8 @@ Object druj_skull
 name Skull Druj
 face druj_skull.151
 race undead
-randomitems spells_demilich;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d8
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d8
+abilities spells_demilich
 type 80
 layer 6
 identified 1

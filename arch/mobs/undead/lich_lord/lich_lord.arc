@@ -2,7 +2,8 @@ Object lich_lord
 name Lich Lord
 face lich_lord.151
 race undead
-randomitems spells_wizard;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d10
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d10
+abilities spells_wizard
 type 80
 layer 6
 identified 1

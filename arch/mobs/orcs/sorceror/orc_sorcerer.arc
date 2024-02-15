@@ -2,7 +2,8 @@ Object orc_sorcerer
 name Orc Sorcerer
 face orc_sorcerer.151
 race humanoid
-randomitems spells_sorcerer;loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d15
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d9;loot_melee&d15
+abilities spells_sorcerer
 type 80
 layer 6
 identified 1
