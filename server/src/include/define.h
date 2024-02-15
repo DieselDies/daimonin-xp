@@ -657,8 +657,11 @@
 /* flag 82 is free */
 #define FLAG_IS_MALE        83 /* gender flags. it effects only player & mobs */
 #define FLAG_IS_FEMALE      84 /* is not female nor male, it is a neuter */
-/* don't move flag_applied without adjusting object.c/can_merge()! */
+
+// Keep these 2 together for can_merge()
 #define FLAG_APPLIED        85 /* Object is ready for use by living */
+#define FLAG_APPLIED_LSHIFT 0b1 << (FLAG_APPLIED - (FLAG_APPLIED / 32 * 32))
+
 #define FLAG_INV_LOCKED     86 /* Item will not be dropped from inventory */
 #define FLAG_IS_WOODED      87 /* Item is wooded terrain */
 
@@ -757,14 +760,12 @@
 #define FLAG_FLYING             141 /* Not affected by WALK_ON or SLOW_MOVE) */
 #define FLAG_LIFELINKED         142 // Lifelinked objects damage their owner when damaged
 #define FLAG_FRIENDLY           143 /* Will help players */
-/*
- *  FLAG_INSERTED, REMOVED and BEEN_APPLIED are direct used from
- *  object.c/can_merge() - change it too when you move this flag! See also
- *  FLAG_APPLIED
- */
+
+// Keep these 4 all together and in the same uint32 boundaries for can_merge()
 #define FLAG_REMOVED        144 /* Object is not in any map or invenory */
 #define FLAG_BEEN_APPLIED   145 /* The object has been applied in the past - its "identified by using" */
 #define FLAG_INSERTED       146 /* Object is or has been in a map or invenory */
+#define FLAG_REMOVED_LSHIFT 0b111 << (FLAG_REMOVED - (FLAG_REMOVED / 32 * 32))
 
 #define FLAG_UNIDENTIFIABLE 147 /* Object should not be identified */
 #define FLAG_IS_NEUTRAL     148 /* alignment of this object: we need the explicit neutral setting for items */

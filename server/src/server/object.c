@@ -420,12 +420,15 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
     {
         if(ob1->type == ARROW)
         {
-            if((ob1->flags[2] | 0x200000) != (ob2->flags[2] | 0x200000))
+            if ((ob1->flags[2] | FLAG_APPLIED_LSHIFT) != (ob2->flags[2] | FLAG_APPLIED_LSHIFT))
+            {
                 return 0;
-
+            }
         }
         else
+        {
             return 0;
+        }
     }
 
 
@@ -435,8 +438,8 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      || ob1->flags[0] != ob2->flags[0]
      || ob1->flags[1] != ob2->flags[1]
      || ob1->flags[3] != ob2->flags[3]
-     || (ob1->flags[4] | 0x1c000) != (ob2->flags[4] | 0x1c000)
-        /* we ignore REMOVED and BEEN_APPLIED */
+        // Filter out REMOVED, BEEN_APPLIED, and INSERTED as these inherently won't match during merging.
+     || (ob1->flags[4] | FLAG_REMOVED_LSHIFT) != (ob2->flags[4] | FLAG_REMOVED_LSHIFT)
      || ob1->path_attuned != ob2->path_attuned
      || ob1->path_repelled != ob2->path_repelled
      || ob1->path_denied != ob2->path_denied
