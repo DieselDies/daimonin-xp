@@ -77,7 +77,6 @@ uint8_t interface_add_control(interface_t *ifc, char *name, char type, char *val
 void interface_get_response(char *buf, int len, NewSocket *ns)
 {
     interface_t ifc;
-    const char *name = "", *value = "";
     int pos = 0;
     int i;
 
@@ -88,6 +87,8 @@ void interface_get_response(char *buf, int len, NewSocket *ns)
 
     for (i = 0; i < ifc.num_controls; i++)
     {
+        const char *name = NULL, *value = NULL;
+
         ifc.controls[i].type = *(buf + pos++);
         SHSTR_FREE_AND_ADD_STRING(name, buf + pos);
         pos += strlen(name) + 1;
