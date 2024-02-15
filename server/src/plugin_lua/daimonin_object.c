@@ -342,30 +342,30 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*   5 */ "f_is_invisible",
     /*   6 */ "f_is_ethereal",
     /*   7 */ "f_is_blind",
-    /*   8 */ "f_no_pick",
-    /*   9 */ "f_walk_on",
-    /*  10 */ "f_no_pass",
-    /*  11 */ "f_is_animated",
-    /*  12 */ "?f_is_initialized",
-    /*  13 */ "f_flying",
+    /*   8 */ NULL, // FFLAG_PROBE - not a real server flag either
+    /*   9 */ NULL, // free
+    /*  10 */ NULL, // free
+    /*  11 */ NULL, // free
+    /*  12 */ NULL, // free
+    /*  13 */ NULL, // free
     /*  14 */ NULL, // free
-    /*  15 */ "f_friendly",
-    /*  16 */ "?f_is_removed",
-    /*  17 */ "f_been_applied",
-    /*  18 */ "?f_inserted",
-    /*  19 */ "f_unidentifiable",
-    /*  20 */ "f_is_neutral",
-    /*  21 */ "f_see_invisible",
-    /*  22 */ "f_can_roll",
-    /*  23 */ "f_obscuresview",
-    /*  24 */ "f_is_turnable",
-    /*  25 */ "f_walk_off",
-    /*  26 */ "f_fly_on",
-    /*  27 */ "f_fly_off",
-    /*  28 */ "f_is_used_up",
-    /*  29 */ "f_identified",
-    /*  30 */ "f_reflecting",
-    /*  31 */ "f_changing",
+    /*  15 */ NULL, // free
+    /*  16 */ NULL, // free
+    /*  17 */ NULL, // free
+    /*  18 */ NULL, // free
+    /*  19 */ NULL, // free
+    /*  20 */ NULL, // free
+    /*  21 */ NULL, // free
+    /*  22 */ NULL, // free
+    /*  23 */ NULL, // free
+    /*  24 */ NULL, // free
+    /*  25 */ NULL, // free
+    /*  26 */ NULL, // free
+    /*  27 */ NULL, // free
+    /*  28 */ NULL, // free
+    /*  29 */ NULL, // free
+    /*  30 */ NULL, // free
+    /*  31 */ NULL, // free
     /*  32 */ "f_splitting",
     /*  33 */ "f_hitback",
     /*  34 */ "f_allowsview",
@@ -396,7 +396,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  59 */ "?f_in_activelist",
     /*  60 */ "f_has_ready_bow",
     /*  61 */ "f_xrays",
-    /*  62 */ "?no_apply",
+    /*  62 */ "?f_no_apply",
     /*  63 */ "f_can_stack",
     /*  64 */ "f_lifesave",
     /*  65 */ "f_is_magical",
@@ -406,7 +406,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /*  69 */ "f_only_attack",
     /*  70 */ "?f_no_send",
     /*  71 */ "f_stealth",
-    /*  72 */ "?is_giving",
+    /*  72 */ "?f_is_giving",
     /*  73 */ "?f_is_linked",
     /*  74 */ "f_cursed",
     /*  75 */ "f_damned",
@@ -450,7 +450,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /* 113 */ "f_is_aged",
     /* 114 */ "f_make_invisible" ,
     /* 115 */ "f_make_ethereal",
-    /* 116 */ NULL, // free
+    /* 116 */ "f_spawn_immune",
     /* 117 */ "f_is_named",
     /* 118 */ "?f_spawn_mob",
     /* 119 */ "f_no_teleport",
@@ -470,7 +470,30 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /* 133 */ NULL, // free
     /* 134 */ "?f_no_save",
     /* 135 */ "f_pass_ethereal",
-
+    /* 136 */ "f_no_pick",
+    /* 137 */ "f_walk_on",
+    /* 138 */ "f_no_pass",
+    /* 139 */ "f_is_animated",
+    /* 140 */ "?f_is_initialized",
+    /* 141 */ "f_flying",
+    /* 142 */ "f_lifelinked",
+    /* 143 */ "f_friendly",
+    /* 144 */ "f_is_removed",
+    /* 145 */ "f_been_applied",
+    /* 146 */ "?f_inserted",
+    /* 147 */ "f_unidentifiable",
+    /* 148 */ "f_is_neutral",
+    /* 149 */ "f_see_invisible",
+    /* 150 */ "f_can_roll",
+    /* 151 */ "f_obscuresview",
+    /* 152 */ "f_is_turnable",
+    /* 153 */ "f_walk_off",
+    /* 154 */ "f_fly_on",
+    /* 155 */ "f_fly_off",
+    /* 156 */ "f_is_used_up",
+    /* 157 */ "f_identified",
+    /* 158 */ "f_reflecting",
+    /* 159 */ "f_changing",
     FLAGLIST_END_MARKER
 };
 

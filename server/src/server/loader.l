@@ -1090,7 +1090,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*   1 */ "confused",
     /*   2 */ "paralyzed",
     /*   3 */ "scared",
-    /*   4 */ NULL, // FLAG_EATING
+    /*   4 */ NULL, // "is_eating"
     /*   5 */ "is_invisible",
     /*   6 */ "is_ethereal",
     /*   7 */ "is_blind",
@@ -1123,7 +1123,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  34 */ "allowsview",
     /*  35 */ "blocksview",
     /*  36 */ "undead",
-    /*  37 */ NULL, // FLAG_FIX_PLAYER
+    /*  37 */ NULL, // "fix_player"
     /*  38 */ "unaggressive",
     /*  39 */ "can_reflect_missile",
     /*  40 */ "can_reflect_castable",
@@ -1145,10 +1145,10 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  56 */ "can_use_armour",
     /*  57 */ "can_use_weapon",
     /*  58 */ "can_use_ring",
-    /*  59 */ NULL, // FLAG_IN_ACTIVELIST
+    /*  59 */ NULL, // "in_activelist"
     /*  60 */ "has_ready_bow",
     /*  61 */ "xrays",
-    /*  62 */ NULL, // FLAG_NO_APPLY
+    /*  62 */ NULL, // "no_apply"
     /*  63 */ "can_stack",
     /*  64 */ "lifesave",
     /*  65 */ "is_magical",
@@ -1158,8 +1158,8 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /*  69 */ "only_attack",
     /*  70 */ "no_send",
     /*  71 */ "stealth",
-    /*  72 */ NULL, // FLAG_IS_GIVING
-    /*  73 */ NULL, // FLAG_IS_LINKED
+    /*  72 */ NULL, // "is_giving"
+    /*  73 */ NULL, // "is_linked"
     /*  74 */ "cursed",
     /*  75 */ "damned",
     /*  76 */ "see_anywhere",
@@ -1197,14 +1197,14 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 108 */ "no_inv",
     /* 109 */ "is_donation",
     /* 110 */ "sys_object",
-    /* 111 */ NULL, // FLAG_HOMELESS_MOB
+    /* 111 */ NULL, // "homeless_mob"
     /* 112 */ "unpaid",
     /* 113 */ "is_aged",
     /* 114 */ "make_invisible" ,
     /* 115 */ "make_ethereal",
-    /* 116 */ NULL, // free
+    /* 116 */ NULL, // "spawn_immune"
     /* 117 */ "is_named",
-    /* 118 */ NULL, // FLAG_SPAWN_MOB
+    /* 118 */ NULL, // "spawn_mob"
     /* 119 */ "no_teleport",
     /* 120 */ "corpse",
     /* 121 */ "corpse_forced",
@@ -1226,13 +1226,13 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 137 */ "walk_on",
     /* 138 */ "no_pass",
     /* 139 */ "is_animated",
-    /* 140 */ NULL, // FLAG_INITIALIZED
+    /* 140 */ NULL, // "is_initialized"
     /* 141 */ "flying",
-    /* 142 */ NULL, // free
+    /* 142 */ "lifelinked",
     /* 143 */ "friendly",
-    /* 144 */ NULL, // FLAG_REMOVED
+    /* 144 */ NULL, // "is_removed"
     /* 145 */ "been_applied",
-    /* 146 */ NULL, // FLAG_INSERTED
+    /* 146 */ NULL, // "inserted"
     /* 147 */ "unidentifiable",
     /* 148 */ "is_neutral",
     /* 149 */ "see_invisible",

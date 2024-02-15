@@ -574,7 +574,7 @@
 
 /* NOTE: you MUST set the FLAG_xx to V_xxx array in loader.l too when
  * you change something here! Search for NUM_FLAGS in loader.l for more.
- */
+ * Same for lua flags in daimonin_object.c */
 /* NOTE: the first 32 bits are flags which are always sent to the client if set.
  * Consequently they must remain in order, otherwise the client will misinterpret them.
  */
@@ -630,7 +630,7 @@
 #define FLAG_READY_BOW      60 /* mob or player has a bow readied */
 #define FLAG_XRAYS          61 /* X-ray vision */
 #define FLAG_NO_APPLY       62 /* Avoids step_on/fly_on to this object_t */
-#define FLAG_CAN_STACK        63 /* a clean flag to mark stackable items */
+#define FLAG_CAN_STACK      63 /* a clean flag to mark stackable items */
 
 /* Start of values in flags[2] */
 #define FLAG_LIFESAVE       64 /* Saves a players' life once, then destr. */
