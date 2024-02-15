@@ -21,9 +21,6 @@ local for_sale =
 -- lua iterates "wild" on above table, so we define an extra order array
 local order = {'water', 'booze', 'food', 'homestone'}
 
-
-table.sort(for_sale)
-
 local function topicDefault()
     ib:SetTitle("Tavern")
     ib:SetMsg("Hello! I am " .. npc.name ..".")
