@@ -9,7 +9,7 @@ maxhp -25
 maxsp 25
 item_quality 100
 resist_fire -25
-can_reflect_missile 1
+deflect_missile 15
 is_named 1
 is_magical 1
 layer 3

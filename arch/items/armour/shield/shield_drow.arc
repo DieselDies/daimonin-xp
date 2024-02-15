@@ -4,7 +4,7 @@ item_level 50
 str 2
 con 4
 cha 2
-can_reflect_missile 1
+deflect_missile 15
 material_real 74
 item_quality 90
 resist_impact 20

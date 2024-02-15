@@ -26,7 +26,7 @@ grace 5
 maxgrace 50
 maxhp 100
 resist_sonic 20
-can_reflect_missile 1
+deflect_missile 20
 path_denied 4
 material 256
 material_real 0

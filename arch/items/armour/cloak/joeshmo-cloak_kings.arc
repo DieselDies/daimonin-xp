@@ -3,7 +3,7 @@ ac 6
 item_level 75
 str 3
 con 3
-can_reflect_castable 1
+deflect_castable 10
 material 128
 material_real 462
 item_quality 89

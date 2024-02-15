@@ -12,7 +12,7 @@ item_level 90
 item_skill 1
 dex 4
 dam 5
-can_reflect_castable 1
+deflect_castable 15
 path_denied 6
 material 0
 material_real -1
