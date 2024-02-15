@@ -12,26 +12,53 @@
 ; These are failsafes and should be set on the commandline with the /D switch:
 ; FLAVOUR should be one of "dev" or "main".
 ; VERSION should be the correct "x.y.z".
-!define \ifndef FLAVOUR "dummy"
-!define \ifndef VERSION "?.?.?"
+; !define \ifndef FLAVOUR "dummy"
+!ifndef VERSION
+  !define VERSION "0.11.0"
+!endif
+
+; Copy from previous Y-versions, as the client stores settings in Y-version folders
+!ifndef VERSION_COPYFROM
+  !define VERSION_COPYFROM "0.10"
+!endif
+
+!ifndef VERSION_COPYTO
+  !define VERSION_COPYTO "0.11"
+!endif
 
 ; The name of the installer
-Name "Daimonin Client (${FLAVOUR})"
+!ifndef FLAVOUR
+  Name "Daimonin Client"
+!else
+  Name "Daimonin Client (${FLAVOUR})"
+!endif
 
 ; The file to write
-OutFile "Daimonin-${FLAVOUR}-${VERSION}.exe"
+!ifndef FLAVOUR
+  OutFile "Daimonin-${VERSION}.exe"
+!else
+  OutFile "Daimonin-${FLAVOUR}-${VERSION}.exe"
+!endif
 
 ; The default installation directory
 ; We need a warning to users not to install to \Program Files\ etc as this
 ; will prevent the updater working in Vista or later.
-InstallDir C:\Daimonin\client-${FLAVOUR}
+!ifndef FLAVOUR
+  InstallDir C:\Daimonin\client
+!else
+  InstallDir C:\Daimonin\client-${FLAVOUR}
+!endif
 
 ; License file
 LicenseData License
 
 ; Registry key to check for directory (so if you install again, it will 
 ; overwrite the old one automatically)
-InstallDirRegKey HKLM "Software\Daimonin-${FLAVOUR}" "Install_Dir"
+!ifndef FLAVOUR
+  InstallDirRegKey HKLM "Software\Daimonin" "Install_Dir"
+!else
+  InstallDirRegKey HKLM "Software\Daimonin-${FLAVOUR}" "Install_Dir"
+!endif
 
 ; Branding text
 BrandingText "Created by Daimonin Dev Team"
@@ -56,9 +83,10 @@ Section "Client (required)"
   ; Set output path to the installation directory.
   SetOutPath $INSTDIR
   ; Files
-;  File "daimonin_start.exe"
+  File "daimonin_start.exe"
   File "daimonin.exe"
   File "*.dll"
+  File "*.pem"
   File "License"
   File "*.dat"
   File "README.txt"
@@ -115,22 +143,50 @@ Section "Client (required)"
   SetOutPath $INSTDIR
   
   ; Write the installation path into the registry
-  WriteRegStr HKLM SOFTWARE\Daimonin-${FLAVOUR} "Install_Dir" "$INSTDIR"
+  !ifndef FLAVOUR
+    WriteRegStr HKLM SOFTWARE\Daimonin "Install_Dir" "$INSTDIR"
+  !else
+    WriteRegStr HKLM SOFTWARE\Daimonin-${FLAVOUR} "Install_Dir" "$INSTDIR"
+  !endif
   
   ; Write the uninstall keys for windoze
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "DisplayName" "Daimonin Client (${FLAVOUR})"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "UninstallString" '"$INSTDIR\uninstall.exe"'
-  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "NoModify" 1
-  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "NoRepair" 1
+  !ifndef FLAVOUR
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin" "DisplayName" "Daimonin Client"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin" "UninstallString" '"$INSTDIR\uninstall.exe"'
+    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin" "NoModify" 1
+    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin" "NoRepair" 1
+  !else
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "DisplayName" "Daimonin Client (${FLAVOUR})"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "NoModify" 1
+    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}" "NoRepair" 1
+  !endif
   WriteUninstaller "uninstall.exe"
+
+!ifdef VERSION_COPYFROM
+  !ifdef VERSION_COPYTO
+    IfFileExists "$APPDATA\Daimonin\${VERSION_COPYTO}\settings" +4 0
+      IfFileExists "$APPDATA\Daimonin\${VERSION_COPYFROM}\settings" 0 +3
+        SetOutPath "$APPDATA\Daimonin\${VERSION_COPYTO}\settings"
+        CopyFiles "$APPDATA\Daimonin\${VERSION_COPYFROM}\settings\*" "$APPDATA\Daimonin\${VERSION_COPYTO}\settings"
+  !endif
+!endif
+
+
 SectionEnd
 
 ; Optional section (can be disabled by the user)
 Section "Start Menu Shortcuts"
-  CreateDirectory "$SMPROGRAMS\Daimonin-${FLAVOUR}"
-  CreateShortCut "$SMPROGRAMS\Daimonin-${FLAVOUR}\Uninstall.lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\uninstall.exe" 0
-;  CreateShortCut "$SMPROGRAMS\Daimonin-${FLAVOUR}\Daimonin Client (${FLAVOUR}).lnk" "$INSTDIR\daimonin_start.exe" "" "$INSTDIR\daimonin_start.exe" 0
-  CreateShortCut "$SMPROGRAMS\Daimonin-${FLAVOUR}\Daimonin Client (${FLAVOUR}).lnk" "$INSTDIR\daimonin.exe" "" "$INSTDIR\daimonin.exe" 0
+  !ifndef FLAVOUR
+    CreateDirectory "$SMPROGRAMS\Daimonin"
+    CreateShortCut "$SMPROGRAMS\Daimonin\Uninstall.lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\uninstall.exe" 0
+    CreateShortCut "$SMPROGRAMS\Daimonin\Daimonin Client.lnk" "$INSTDIR\daimonin_start.exe" "" "$INSTDIR\daimonin_start.exe" 0
+  !else
+    CreateDirectory "$SMPROGRAMS\Daimonin-${FLAVOUR}"
+    CreateShortCut "$SMPROGRAMS\Daimonin-${FLAVOUR}\Uninstall.lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\uninstall.exe" 0
+    CreateShortCut "$SMPROGRAMS\Daimonin-${FLAVOUR}\Daimonin Client (${FLAVOUR}).lnk" "$INSTDIR\daimonin_start.exe" "" "$INSTDIR\daimonin_start.exe" 0
+  !endif
+  
 SectionEnd
 
 ;--------------------------------
@@ -139,11 +195,20 @@ SectionEnd
 
 Section "Uninstall"
   ; Remove registry keys
-  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}"
-  DeleteRegKey HKLM SOFTWARE\Daimonin-${FLAVOUR}
+  !ifndef FLAVOUR
+    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin"
+    DeleteRegKey HKLM SOFTWARE\Daimonin
+  !else
+    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Daimonin-${FLAVOUR}"
+    DeleteRegKey HKLM SOFTWARE\Daimonin-${FLAVOUR}
+  !endif
 
   ; Remove shortcuts, if any
-  RMDir /r /REBOOTOK "$SMPROGRAMS\Daimonin-${FLAVOUR}"
+  !ifndef FLAVOUR
+    RMDir /r /REBOOTOK "$SMPROGRAMS\Daimonin"
+  !else
+    RMDir /r /REBOOTOK "$SMPROGRAMS\Daimonin-${FLAVOUR}"
+  !endif
 
   RMDir /r /REBOOTOK "$INSTDIR"
 SectionEnd
