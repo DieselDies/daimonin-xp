@@ -32,7 +32,6 @@ blocksview 1
 layer 5
 type 77
 no_pick 1
-no_pass 1
 end
 Object doorway_stone_wide_right
 name stone wall
@@ -41,7 +40,6 @@ blocksview 1
 layer 5
 type 77
 no_pick 1
-no_pass 1
 end
 Object doorway_stone_wide_middle
 name stone wall
@@ -57,7 +55,6 @@ blocksview 1
 layer 5
 type 77
 no_pick 1
-no_pass 1
 end
 Object doorway_stone_wide_righta
 name stone wall
@@ -66,7 +63,6 @@ blocksview 1
 layer 5
 type 77
 no_pick 1
-no_pass 1
 end
 Object doorway_stone_wide_middlea
 name stone wall
