@@ -416,7 +416,7 @@ float distance_heuristic(path_node *start, path_node *current, path_node *goal, 
 }
 
 /* Find a path for op from location (x1,y1) on map1 to location (x2,y2) on map2 */
-path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, int x2, int y2)
+path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, int x2, int y2, char exact)
 {
     /* Closed nodes have been examined. Open are to be examined */
     path_node      *open_list, *closed_list;
@@ -478,8 +478,8 @@ path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, in
         insert_node(tmp, &closed_list);
 
         /* Reached the goal? (Or at least the tile next to it?) */
-        /* if(tmp->x == x2 && tmp->y == y2 && tmp->map == map2) { */
-        if (tmp->heuristic <= 1.2)
+        if((exact && (tmp->x == x2 && tmp->y == y2 && tmp->map == map2)) ||
+           (!exact && tmp->heuristic <= 1.2))
         {
             path_node  *tmp2;
 
@@ -588,12 +588,19 @@ static int FindNeighbours(path_node *node, path_node **open_list,
             }
 
             m->bitmap[x / 32 + ((MAP_WIDTH(m) + 31) / 32) * y] |= (1U << (x % 32));
+            block = msp_blocked(op, NULL, OVERLAY_X(i), OVERLAY_Y(i));
+
 #ifdef DEBUG_PATHFINDING
             searched_nodes++;
 #endif
-            block = msp_blocked(op, NULL, OVERLAY_X(i), OVERLAY_Y(i));
 
-            /* msp_blocked() returnis MSP_FLAG_DOOR_CLOSED if the msp is
+            // wizpass players can bypass all checks, except out of map
+            if (IS_GMASTER_WIZPASS(op) && block != MSP_FLAG_OUT_OF_MAP)
+            {
+                block = 0;
+            }
+
+            /* msp_blocked() returns MSP_FLAG_DOOR_CLOSED if the msp is
              * blocked ONLY by a door which op CAN open. */
             /* TODO: increase path cost if we have to open doors? */
             if (!block ||

@@ -362,6 +362,10 @@ struct player_t
     /* All pets owned by this player */
     objectlink_t   *pets;
     sint32          tadoffset; // offset of the last visited map
+    
+    msp_t *path_dest; // player's current pathfinding destination
+    struct path_segment *path_start; // start node of player's pathfinding
+    struct path_segment *path_at; // current node of player's pathfinding
 };
 
 extern player_t *find_player(char *plname);
@@ -383,5 +387,8 @@ extern void      reset_instance_data(player_t *pl);
 extern char     *get_online_players_info(player_t *who, player_t *diff, uint8 force);
 extern void      increment_pvp_counter(object_t *op, int counter);
 extern int       command_pvp_stats(object_t *op, char *params);
+extern void      player_fire_command(player_t *pl, altact_mode_t mode, int dir, char *params);
+extern void      player_path_update(player_t *pl, msp_t *destination);
+extern void      player_path_navigate(player_t *pl);
 
 #endif /* ifndef __PLAYER_H */

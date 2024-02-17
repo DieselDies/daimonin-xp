@@ -264,16 +264,18 @@ static char *GetActiveRangeSkillName()
         }
         return fire_mode_tab[RangeFireMode].spell->name;
     }
-    else
+    else if (RangeFireMode == FIRE_MODE_BOW)
     {
-        if (RangeFireMode == FIRE_MODE_BOW)
+        if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
         {
-            if (fire_mode_tab[FIRE_MODE_BOW].item == FIRE_ITEM_NO)
-            {
-                textwin_showstring(COLOR_WHITE, "No range weapon selected.");
-                return NULL;
-            }
+            textwin_showstring(COLOR_WHITE, "No range weapon selected.");
+            return NULL;
         }
+        else
+        {
+            return "ammo";
+        }
+
     }
 
     return NULL;
@@ -282,18 +284,11 @@ static char *GetActiveRangeSkillName()
 /******************************************************************
  move our hero with mouse.
 ******************************************************************/
-int hero_keep_moving = 0;
-int hero_keep_moving_x = 0;
-int hero_keep_moving_y = 0;
-static void mouse_moveHero()
+static void mouse_moveHero(int event)
 {
-    int         x, y, tx, ty;
-    static int  delta = 0;
+    int         x, y;
+    uint8_t     tx, ty;
 
-    if (0)
-        return; /* disable until we have smooth moving - people think this IS the real mouse moving */
-    if (delta++ & 7)
-        return; /* dont move to fast */
     SDL_GetMouseState(&x, &y);
     if (get_widget_owner(x, y) != -1)
         return;
@@ -305,129 +300,23 @@ static void mouse_moveHero()
         return;
     if (textwin_flags & (TW_RESIZE + TW_SCROLL))
         return; /* textwin events */
-    /* textwin has high priority, so dont move if playfield is overlapping */
-    /* widget function handle this... */
-    // if ((options.use_TextwinSplit) && x > 538 && y > 560 - (txtwin[TW_MSG].size + txtwin[TW_CHAT].size) * 10)
-    // return;
 
-    if (SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_RIGHT))
+    if (event == LB_UP || event == RB_UP)
     {
-        int tx, ty;
-        float theta;
-        char *name = GetActiveRangeSkillName();
-
-        get_tile_position(x, y, &tx, &ty);
-        tx -= MY_POS;
-        ty -= MY_POS;
-        theta = atan2(ty, tx) / M_PI + 1;
-
-        if (tx == 0 && ty == 0)
-        {
-            send_fire_command(5, RangeFireMode, name);
-        }
-        else if (theta < 0.125f || theta >= 1.875f)
-        {
-            send_fire_command(4, RangeFireMode, name);
-        }
-        else if (theta < 0.375f && theta >= 0.125f)
-        {
-            send_fire_command(7, RangeFireMode, name);
-        }
-        else if (theta < 0.625f && theta >= 0.375f)
-        {
-            send_fire_command(8, RangeFireMode, name);
-        }
-        else if (theta < 0.875f && theta >= 0.625f)
-        {
-            send_fire_command(9, RangeFireMode, name);
-        }
-        else if (theta < 1.125f && theta >= 0.875f)
-        {
-            send_fire_command(6, RangeFireMode, name);
-        }
-        else if (theta < 1.375f && theta >= 1.125f)
-        {
-            send_fire_command(3, RangeFireMode, name);
-        }
-        else if (theta < 1.625f && theta >= 1.375f)
-        {
-            send_fire_command(2, RangeFireMode, name);
-        }
-        else if (theta < 1.875f && theta >= 1.625f)
-        {
-            send_fire_command(1, RangeFireMode, name);
-        }
-
-        return;
-    }
-
-    if (!(SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_LEFT)))
-    {
-        delta = 0;
-        if (!hero_keep_moving)
-            return;
-    }
-    else
-    {
-        hero_keep_moving = hero_keep_moving_x = hero_keep_moving_y = 0;
         if (get_tile_position(x, y, &tx, &ty))
-            return;
-
-        hero_keep_moving = 1;
-        hero_keep_moving_x = -MY_POS + tx;
-        hero_keep_moving_y = -MY_POS + ty;
-
-    }
-
-    if (hero_keep_moving) {
-        if (hero_keep_moving_x == 0) {
-            if (hero_keep_moving_y == 0) {
-                hero_keep_moving = 0;
-                //process_macro_keys(KEYFUNC_MOVE, 5);
-            }
-            else if (hero_keep_moving_y > 0) {
-                hero_keep_moving_y -= 1;
-                process_macro_keys(KEYFUNC_MOVE, 2);
-            }
-            else
-            {
-                hero_keep_moving_y += 1;
-                process_macro_keys(KEYFUNC_MOVE, 8);
-            }
-        }
-        else if (hero_keep_moving_x < 0) {
-            hero_keep_moving_x += 1;
-            if (hero_keep_moving_y == 0) {
-                process_macro_keys(KEYFUNC_MOVE, 4);
-            }
-            else if (hero_keep_moving_y > 0) {
-                hero_keep_moving_y -= 1;
-                process_macro_keys(KEYFUNC_MOVE, 1);
-            }
-            else
-            {
-                hero_keep_moving_y += 1;
-                process_macro_keys(KEYFUNC_MOVE, 7);
-            }
-        }
-        else
         {
-            hero_keep_moving_x -= 1;
-            if (hero_keep_moving_y == 0) {
-                process_macro_keys(KEYFUNC_MOVE, 6);
-            }
-            else if (hero_keep_moving_y > 0) {
-                hero_keep_moving_y -= 1;
-                process_macro_keys(KEYFUNC_MOVE, 3);
-            }
-            else
-            {
-                hero_keep_moving_y += 1;
-                process_macro_keys(KEYFUNC_MOVE, 9);
-            }
+            return;
         }
 
-        return;
+        if (event == RB_UP)
+        {
+            client_send_moveto(tx, ty, (0x400 << RangeFireMode), GetActiveRangeSkillName());
+        }
+        else if (event == LB_UP)
+        {
+            client_send_moveto(tx, ty, 0, NULL);
+        }
+        
     }
 }
 
@@ -566,8 +455,6 @@ int Event_PollInputDevice(void)
         {
             if (InputStringFlag && cpl.input_mode == INPUT_MODE_NUMBER)
                 mouse_InputNumber();
-            else if (!active_scrollbar && !cursor_type)
-                mouse_moveHero();
         }
     }
 
@@ -691,6 +578,7 @@ int Event_PollInputDevice(void)
             }
             draggingInvItem(DRAG_NONE);
             itemExamined = 0; /* ready for next item */
+            mouse_moveHero(MouseEvent);
             break;
 
         case SDL_MOUSEMOTION:
@@ -859,7 +747,7 @@ int Event_PollInputDevice(void)
                 // here we could go in and build auto target npc's/players client sided for left and right button
                 if ((SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(SDL_BUTTON_MIDDLE)))
                 {
-                    int  tx, ty;
+                    uint8_t  tx, ty;
                     char tbuf[TINY_BUF];
 
                     cpl.inventory_win = IWIN_BELOW;
@@ -2415,9 +2303,6 @@ static void move_keys(int num)
     else if (cpl.firekey_on || cpl.fire_on)
     {
         char *tmp_name = GetActiveRangeSkillName();
-
-        // In case of mouse movement ...
-        hero_keep_moving = hero_keep_moving_x = hero_keep_moving_y = 0;
 
         /* atm we only use direction, mode and the skill/spell name */
         send_fire_command(num, RangeFireMode, tmp_name);

@@ -1414,8 +1414,12 @@ void send_fire_command(int num, int mode, char *tmp_name)
     SockList_COMMAND(&sl, CLIENT_CMD_FIRE, 0);
     SockList_AddInt(&sl, move_dir[num]);
     SockList_AddInt(&sl, mode);
-    if(tmp_name)
+
+    if (tmp_name)
+    {
         SockList_AddBuffer(&sl, tmp_name, strlen(tmp_name));
+    }
+
     SockList_AddChar(&sl, 0); /* be sure we finish with zero - server will check it */
     send_socklist_binary(&sl);
 
@@ -1449,12 +1453,32 @@ void client_send_waypoint(char *waypoint)
     uint8_t i;
 
     SockList_INIT(&sl, NULL);
-    SockList_COMMAND(&sl, CLIENT_CMD_DYNAMIC_INTERFACE, 0);
+    SockList_COMMAND(&sl, CLIENT_CMD_DYNAMIC_INTERFACE, SEND_CMD_FLAG_DYNAMIC);
     SockList_AddString(&sl, "wayp");
     SockList_AddChar(&sl, 1);
     SockList_AddChar(&sl, 'b');
     SockList_AddString(&sl, waypoint);
     
+    send_socklist_binary(&sl);
+}
+
+void client_send_moveto(uint8_t x, uint8_t y, uint16_t flags, char *skill)
+{
+    SockList sl;
+
+    flags |= y & 0x1F;
+    flags |= (x & 0x1F) << 5;
+
+    SockList_INIT(&sl, NULL);
+    SockList_COMMAND(&sl, CLIENT_CMD_MOVETO, SEND_CMD_FLAG_DYNAMIC);
+    SockList_AddShort(&sl, flags);
+
+    if (skill)
+    {
+        SockList_AddString(&sl, skill);
+        SockList_AddChar(&sl, 0); // null terminator
+    }
+
     send_socklist_binary(&sl);
 }
 

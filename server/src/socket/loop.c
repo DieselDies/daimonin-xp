@@ -767,9 +767,9 @@ void doeric_server(int update, struct timeval *timeout)
         else
         {
             /* this will be triggered when its POSSIBLE to read
-                     * from the socket - this tells us not there is really
-                     * something!
-                     */
+             * from the socket - this tells us not there is really
+             * something!
+             */
             if (FD_ISSET(pl->socket.fd, &tmp_read))
             {
                 if (read_socket_buffer(&pl->socket) < 0)
@@ -790,6 +790,9 @@ void doeric_server(int update, struct timeval *timeout)
             }
             else
             {
+                // Perform pathfinding if the player has a destination.
+                player_path_navigate(pl);
+
                 /* Update the players stats once per tick.  More efficient than
                  * sending them whenever they change, and probably just as useful
                  * (why is update the stats per tick more efficent as we set a update sflag??? MT)

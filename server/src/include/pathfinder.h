@@ -65,7 +65,7 @@ extern struct path_segment *encode_path(path_node *path, struct path_segment **l
 extern int                  get_path_next(const char *buf, sint16 *off, const char **mappath, map_t **map, int *x, int *y);
 extern path_node           *compress_path(path_node *path);
 extern float                distance_heuristic(path_node *start, path_node *current, path_node *goal, object_t *op1, object_t *op2);
-extern path_node           *find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, int x2, int y2);
+extern path_node           *find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, int x2, int y2, char exact);
 extern void                 pathfinder_free_path(struct path_segment *p);
 
 #endif /* ifndef __PATHFINDER_H */

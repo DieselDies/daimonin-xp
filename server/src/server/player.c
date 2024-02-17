@@ -350,12 +350,14 @@ void flee_player(object_t *op)
  * if flag is 1, the function will do a step/walk and call move_ob(),
  * if 0 (used from fire/range code), the function will return with status.
  * Return values:
+ * -2 = move failed due to player having no speed left for the move
  * -1 = doing the move failed (rotted, paralyzed...)
  * 0-x = move will go in that direction
  */
 int move_player(object_t * const op, int dir, const int flag)
 {
     player_t *pl = CONTR(op);
+    char blocked = 0;
 
     pl->rest_sitting = pl->rest_mode = 0;
 
@@ -365,7 +367,7 @@ int move_player(object_t * const op, int dir, const int flag)
 
     if (op->speed_left <= 0)
     {
-        return -1;
+        return -2;
     }
 
     if ((dir = absdir(dir)))
@@ -382,6 +384,7 @@ int move_player(object_t * const op, int dir, const int flag)
         if (move_ob(op, dir, NULL) != MOVE_RETURN_SUCCESS)
         {
             op->anim_enemy_dir = dir;
+            blocked = 1;
         }
         else
         {
@@ -395,11 +398,10 @@ int move_player(object_t * const op, int dir, const int flag)
         }
 
         animate_object(op, 0);
+        op->speed_left -= 0.1f;
     }
 
-    op->speed_left -= 0.1f;
-
-    return dir;
+    return blocked ? -1 : dir;
 }
 
 /* regeneration helper functions - cleaner as a macro */
@@ -901,3 +903,204 @@ int command_pvp_stats(object_t *op, char *params)
     return 0;
 }
 
+void player_fire_command(player_t *pl, altact_mode_t mode, int dir, char *params)
+{
+    object_t   *op = pl->ob;
+    object_t   *weapon, *ammo;
+    float       ticks = -1.0;
+
+    // Check that the action can be done and set the player's direction
+    if ((dir = move_player(op, dir, 0)) < 0)
+    {
+        return;
+    }
+
+    // I'm not sure which commit is meant to remove the need for this, but
+    // as of 0.11.0 this is still required because the client only supports
+    // 3 of the 6 fire modes. Removing this would likely require implementing
+    // the other 3 fire modes.
+    /* TODO: Remove at 0.11.0. Compatibility code for pre-0.10.6 clients. */
+    if (mode == ALTACT_MODE_ARCHERY)
+    {
+        object_t *weapon;
+
+        if (!(weapon = pl->equipment[PLAYER_EQUIP_BOW]))
+        {
+            return;
+        }
+
+        if (IS_DEVICE(weapon))
+        {
+            mode = ALTACT_MODE_DEVICE;
+        }
+        else if (weapon->type == ARROW)
+        {
+            mode = ALTACT_MODE_THROWING;
+        }
+    }
+    else if (mode == ALTACT_MODE_PRAYER)
+    {
+        mode = ALTACT_MODE_SPELL;
+    }
+
+    switch (mode)
+    {
+        case ALTACT_MODE_ARCHERY:
+            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
+                (ammo = pl->equipment[PLAYER_EQUIP_AMUN]) &&
+                weapon->type == BOW &&
+                ammo->type == ARROW &&
+                ((weapon->subtype == RANGE_WEAP_BOW &&
+                    ammo->subtype == SUBTYPE_MISSILE_BOW &&
+                    change_skill(op, SK_RANGE_BOW)) ||
+                    (weapon->subtype == RANGE_WEAP_XBOWS &&
+                        ammo->subtype == SUBTYPE_MISSILE_CBOW &&
+                        change_skill(op, SK_RANGE_XBOW)) ||
+                    (weapon->subtype == RANGE_WEAP_SLINGS &&
+                        ammo->subtype == SUBTYPE_MISSILE_SSTONE &&
+                        change_skill(op, SK_RANGE_SLING))))
+            {
+                if (check_skill_action_time(op, op->chosen_skill))
+                {
+                    ticks = fire_bow(op, dir);
+                }
+            }
+
+            break;
+
+        case ALTACT_MODE_SPELL:
+            command_cast_spell(op, params); // handles action_time internally
+
+            break;
+
+        case ALTACT_MODE_SKILL:
+            command_uskill(op, params); // handles action_time internally
+
+            break;
+
+        case ALTACT_MODE_DEVICE:
+            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
+                IS_DEVICE(weapon) &&
+                change_skill(op, SK_MAGIC_DEVICES))
+            {
+                if (check_skill_action_time(op, op->chosen_skill))
+                {
+                    ticks = fire_magic_tool(op, weapon, dir);
+                }
+            }
+
+            break;
+
+        case ALTACT_MODE_THROWING:
+            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
+                weapon->type == ARROW &&
+                (weapon->subtype & SUBTYPE_MISSILE_THROW) &&
+                change_skill(op, SK_THROWING))
+            {
+                if (check_skill_action_time(op, op->chosen_skill))
+                {
+                    ticks = do_throw(op, dir);
+                }
+            }
+
+            break;
+    }
+
+    if (ticks >= 0.0)
+    {
+        set_action_time(op, ticks);
+    }
+
+    op->anim_enemy_dir = (dir) ? dir : op->facing;
+}
+
+/* Clears the player's current cached navigation path and sets their new path
+ * to the specified path.
+ */
+void player_path_update(player_t *pl, msp_t *destination)
+{
+    PATHFINDER_FREE_PATH(pl->path_start);
+    pl->path_dest = destination;
+}
+
+/* Called during doeric_server() to move the player toward pl->move_dest.
+ * This will occur based on the player's movement speed after accounting for
+ * actions taken this tick. 
+ */
+void player_path_navigate(player_t *pl)
+{
+    if (pl->path_dest)
+    {
+        rv_t rv;
+        int move_status = 0;
+        map_t *map;
+        msp_t *msp;
+
+        // If we don't have a cached path, create one.
+        if (!pl->path_start)
+        {
+            pl->path_start = encode_path(compress_path(find_path(pl->ob,
+                pl->ob->map, pl->ob->x, pl->ob->y,
+                pl->path_dest->map, pl->path_dest->x, pl->path_dest->y, 1)), NULL);
+            pl->path_at = pl->path_start;
+        }
+
+        // Loop until the player has reached their destination or runs out of speed_left for this tick.
+        while (1)
+        {
+            if ((msp = MSP_KNOWN(pl->ob)) == pl->path_dest)
+            {
+                break;
+            }
+
+            // Discard the path if it is not valid.
+            if (!pl->path_at ||
+                !(map = map_is_ready(pl->path_at->map)) ||
+                !(msp = MSP_GET2(map, pl->path_at->x, pl->path_at->y)) ||
+                !RV_GET_OBJ_TO_MSP(pl->ob, msp, &rv, RV_FLAG_DIAGONAL_D))
+            {
+                break;
+            }
+
+            // If we've reached a new node, re-calculate the RV
+            if (rv.distance < 1)
+            {
+                pl->path_at = pl->path_at->next;
+
+                // Discard the path if it is not valid.
+                if (!pl->path_at ||
+                    !(map = map_is_ready(pl->path_at->map)) ||
+                    !(msp = MSP_GET2(map, pl->path_at->x, pl->path_at->y)) ||
+                    !RV_GET_OBJ_TO_MSP(pl->ob, msp, &rv, RV_FLAG_DIAGONAL_D))
+                {
+                    break;
+                }
+            }
+
+            // Check if the player has run out of speed_left. If so, try again next tick.
+            if ((move_status = move_player(pl->ob, rv.direction, 0)) == -2)
+            {
+                return;
+            }
+            else if (move_status >= 0)
+            {
+                // Perform the actual move.
+                if (move_player(pl->ob, rv.direction, 1) < 0)
+                {
+                    pl->path_at = NULL;
+                }
+            }
+
+            // Player has been blocked. End pathfinding.
+            if (pl->path_at == NULL)
+            {
+                break;
+            }
+        }
+    }
+
+    // The only case in which it's not appropriate to clear pathfinding is when the move is ended
+    // by insufficient speed_left, which doesn't make it this far into the function.
+    PATHFINDER_FREE_PATH(pl->path_start);
+    pl->path_dest = NULL;
+}

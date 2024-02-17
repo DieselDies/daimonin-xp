@@ -1290,108 +1290,8 @@ void cs_cmd_fire(char *params, int len, NewSocket *ns)
 
     dir = GetInt_Buffer(params);
     mode = GetInt_Buffer(params);
-    /* third param is a string, params points to it start now - a '\0' is at
-     * the end as tested at start */
 
-    /* first, call move_player() to determinate we CAN move.
-     * have in mind we are perhaps confused - so dir can change! */
-    if ((dir = move_player(op, dir, 0)) == -1)
-    {
-        return;
-    }
-
-    /* TODO: Remove at 0.11.0. Compatibility code for pre-0.10.6 clients. */
-    if (mode == ALTACT_MODE_ARCHERY)
-    {
-        if (!(weapon = pl->equipment[PLAYER_EQUIP_BOW]))
-        {
-            return;
-        }
-
-        if (IS_DEVICE(weapon))
-        {
-            mode = ALTACT_MODE_DEVICE;
-        }
-        else if (weapon->type == ARROW)
-        {
-            mode = ALTACT_MODE_THROWING;
-        }
-    }
-    else if (mode == ALTACT_MODE_PRAYER)
-    {
-        mode = ALTACT_MODE_SPELL;
-    }
-
-    switch (mode)
-    {
-        case ALTACT_MODE_ARCHERY:
-            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
-                (ammo = pl->equipment[PLAYER_EQUIP_AMUN]) &&
-                weapon->type == BOW &&
-                ammo->type == ARROW &&
-                ((weapon->subtype == RANGE_WEAP_BOW &&
-                  ammo->subtype == SUBTYPE_MISSILE_BOW &&
-                  change_skill(op, SK_RANGE_BOW)) ||
-                 (weapon->subtype == RANGE_WEAP_XBOWS &&
-                  ammo->subtype == SUBTYPE_MISSILE_CBOW &&
-                  change_skill(op, SK_RANGE_XBOW)) ||
-                 (weapon->subtype == RANGE_WEAP_SLINGS &&
-                  ammo->subtype == SUBTYPE_MISSILE_SSTONE &&
-                  change_skill(op, SK_RANGE_SLING))))
-            {
-                if (check_skill_action_time(op, op->chosen_skill))
-                {
-                    ticks = fire_bow(op, dir);
-                }
-            }
-
-            break;
-
-        case ALTACT_MODE_SPELL:
-            command_cast_spell(op, params); // handles action_time internally
-
-            break;
-
-        case ALTACT_MODE_SKILL:
-            command_uskill(op, params); // handles action_time internally
-
-            break;
-
-        case ALTACT_MODE_DEVICE:
-            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
-                IS_DEVICE(weapon) &&
-                change_skill(op, SK_MAGIC_DEVICES))
-            {
-                if (check_skill_action_time(op, op->chosen_skill))
-                {
-                    ticks = fire_magic_tool(op, weapon, dir);
-                }
-            }
-
-            break;
-
-        case ALTACT_MODE_THROWING:
-            if ((weapon = pl->equipment[PLAYER_EQUIP_BOW]) &&
-                weapon->type == ARROW &&
-                (weapon->subtype & SUBTYPE_MISSILE_THROW) &&
-                change_skill(op, SK_THROWING))
-            {
-                if (check_skill_action_time(op, op->chosen_skill))
-                {
-                    ticks = do_throw(op, dir);
-                }
-            }
-
-            break;
-    }
-
-    if (ticks >= 0.0)
-    {
-        LOG(llevDebug, "AC-fire: %2.2f\n", ticks);
-        set_action_time(op, ticks);
-    }
-
-    op->anim_enemy_dir = (dir) ? dir : op->facing;
+    player_fire_command(pl, mode, dir, params);
 }
 
 
@@ -1913,12 +1813,76 @@ void cs_cmd_interface(char *buf, int len, NewSocket *ns)
 
 void cs_cmd_moveto(char *buf, int len, NewSocket *ns)
 {
-    if (len != 2 ||
-        ns->status != Ns_Playing)
+    player_t *pl = ns->pl;
+    int16_t x, y;
+    msp_t *msp;
+    map_t *map;
+    uint16_t pos;
+    uint16_t mode;
+
+    if (!pl ||
+        !pl->ob ||
+        ns->status != Ns_Playing ||
+        !buf ||
+        len < 2)
     {
         ns->status = Ns_Dead;
         return;
     }
 
-    // TODO: implement
+    // sanity check - player should always be on a loaded tile while cmds
+    // are being processed
+    if (!(msp = MSP_KNOWN(ns->pl->ob)))
+    {
+        return;
+    }
+
+    // 5 least significant bits are Y position, next 5 are X
+    // upper 6 bits are fire mode
+    pos = GetShort_Buffer(buf);
+    x = (pos & 0x3E0) >> 5;
+    y = pos & 0x1F;
+    mode = (pos & 0xFC00) >> 11;
+
+    // Custom-modified clients cannot allow movement past maximum
+    if (x >= MAP_CLIENT_X || y >= MAP_CLIENT_Y)
+    {
+        ns->status = Ns_Dead;
+        return;
+    }
+
+    x = msp->x + x - MAP_CLIENT_X / 2;
+    y = msp->y + y - MAP_CLIENT_Y / 2;
+    map = msp->map;
+
+    // cancel pathfinding if this node is not valid.
+    if (!(msp = MSP_GET2(map, x, y)))
+    {
+        player_path_update(ns->pl, NULL);
+        return;
+    }
+
+    // Check if the client also supplied a string.
+    // If so, assume the upper 6 bytes are fire mode.
+    if (len > 2)
+    {
+        // client tried to send a non-terminated string
+        if (buf[len - 3])
+        {
+            ns->status = Ns_Dead;
+            return;
+        }
+
+        rv_t rv;
+        RV_GET_OBJ_TO_MSP(pl->ob, msp, &rv, RV_FLAG_DIAGONAL_D);
+
+        player_fire_command(pl, mode, rv.direction, buf);
+        return;
+    }
+
+    // pathfind to the node the player has clicked
+    if (msp != MSP_KNOWN(ns->pl->ob))
+    {
+        player_path_update(ns->pl, msp);
+    }
 }

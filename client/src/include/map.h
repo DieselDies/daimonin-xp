@@ -117,6 +117,6 @@ extern void             set_map_ext(int x, int y, int layer, uint32 ext, int pro
 extern void             map_draw_map_clear(void);
 extern void             load_mapdef_dat(void);
 extern void             adjust_map_cache(int x, int y);
-extern int              get_tile_position(int mx, int my, int *tx, int *ty);
+extern int              get_tile_position(int mx, int my, uint8_t *tx, uint8_t *ty);
 
 #endif /* ifndef __MAP_H */

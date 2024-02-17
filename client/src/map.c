@@ -1097,7 +1097,7 @@ static uint16 ShowExclusiveEffect(uint16 x, uint16 y, uint16 xoff, uint16 w,
 * clac the tile-pos(tx,ty) from mouse-pos(x,y).
 * ret: 0 ok  ;  <0 not a valid position.
 ******************************************************************/
-int get_tile_position(int x, int y, int *tx, int *ty)
+int get_tile_position(int x, int y, uint8_t *tx, uint8_t *ty)
 {
 //    x +=2*MAP_TILE_POS_XOFF;
 //    y +=142+options.mapstart_y;

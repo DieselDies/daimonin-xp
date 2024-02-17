@@ -945,7 +945,7 @@ void object_accept_path(object_t *op)
     }
 
     /* 2) Do the actual pathfinding: find a path and compress it */
-    path = compress_path(find_path(op, op->map, op->x, op->y, goal_m, goal_x, goal_y));
+    path = compress_path(find_path(op, op->map, op->x, op->y, goal_m, goal_x, goal_y, 0));
 
     if (path && path->next)
     {
