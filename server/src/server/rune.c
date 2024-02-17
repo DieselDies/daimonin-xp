@@ -85,6 +85,7 @@ void rune_attack(object_t *op, object_t *victim)
 
         if (!OBJECT_VALID(op, tag))
         {
+            // I think this is ugly here, we miss to redo the damage manipulating? But I don't touch this atm todo
             return;
         }
     }
@@ -298,7 +299,12 @@ int trap_find(object_t *op, object_t *trap, int level)
         if (roll < chance)
         {
             see_trap = 1;
-            exp_trap = MAX(1, (trap->stats.Cha)) * MAX(1, trap->stats.dam);
+            // I take the damage adjustments from rune_attack
+            // rolling chance against hiddenness is ok, but use hiddenness for exp calculation is to much atm
+            // we have 2 20 and one 64 hiddeness trap in fanrir cellar on level 1 traps
+            // that would be 1600 exp on the last trap there
+            // lets calculate exp against the trap level first
+            exp_trap = MAX(1, (trap->level)) * MAX(1, (int)(0.925f * trap->stats.dam * LEVEL_DAMAGE(trap->level)));
         }
     }
 
@@ -315,7 +321,8 @@ int trap_find(object_t *op, object_t *trap, int level)
             {
                 id_trap = 1;
                 SET_FLAG(trap, FLAG_IDENTIFIED);
-                exp_trap += MAX(1, trap->level) * MAX(1, trap->stats.dam);
+                // I take the damage adjustments from rune_attack
+                exp_trap += MAX(1, trap->level) * MAX(1, (int)(0.925f * trap->stats.dam * LEVEL_DAMAGE(trap->level)));
             }
         }
 
@@ -367,7 +374,8 @@ int trap_disarm(object_t *op, object_t *trap, int level)
 
     if (roll<chance)
     {
-        int trap_exp = MAX(1, trap->level) * MAX(1, trap->stats.dam);
+        // I take the damage adjustments from rune_attack
+        int trap_exp = MAX(1, trap->level) * MAX(1, (int) (0.925f * trap->stats.dam * LEVEL_DAMAGE(trap->level)));
         if (!id_trap) trap_exp *= 2; // we grant double exp, if player managed to disarm an unidentified trap
 
         ndi(NDI_UNIQUE, 0, op, "You successfully disarm the %s (lvl %d)!", trap->name, trap->level);
