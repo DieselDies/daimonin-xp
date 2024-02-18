@@ -1791,7 +1791,7 @@ char *get_ob_diff(const object_t *op, const object_t *op2)
 
     if (op->abilities != op2->abilities)
     {
-        val = sprintf(pos, "randomitems ");
+        val = sprintf(pos, "abilities ");
         if (val > 0 ) pos += val;
         append_treasure_string(op->abilities, pos);
         // we don't get a return from append_treasure_string, so we must re adjust pos by count length of buf
