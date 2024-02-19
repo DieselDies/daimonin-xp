@@ -407,27 +407,21 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
     /* So get the msp. */
     msp = MSP_KNOWN(this);
 
-    /* Final sanity check. This saves a LOT of time -- no players here, nothing
-     * to do. */
+    /* Final sanity check. This saves a LOT of time -- no players here, nothing to do. */
     if (!(msp->flags & MSP_FLAG_PLAYER))
     {
         return;
     }
 
-    /* Browse msp for players, sending cmd to each valid client as
-     * appropriate. */
+    /* Browse msp for players, sending cmd to each valid client as appropriate. */
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
+        // FOREACH_OBJECT_IN_MSP starts looping from highest layer
+        if (this->layer < MSP_SLAYER_PLAYER) break; // no need to search below player layer
+
         player_t *pl;
 
-        /* Once we reach the first sys object there can be no more players, so
-         * abort. */
-        if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
-        {
-            break;
-        }
-
-        /* Found a player/client? If not, continue. Alsso, no need to update
+        /* Found a player/client? If not, continue. Also, no need to update
          * the client about its own avatar. */
         if (!(pl = (this->type == PLAYER) ? CONTR(this) : NULL) ||
             pl->ob == op)
