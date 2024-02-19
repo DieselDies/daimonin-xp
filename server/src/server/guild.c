@@ -103,15 +103,16 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
         {
             SHSTR_FREE(guild->slaying);
         }
-
-        guild->last_eat = s1_group;
-        guild->last_sp = s2_group;
-        guild->last_heal = s3_group;
-
-        guild->last_grace = s1_value;
-        guild->magic = s2_value;
-        guild->state = s3_value;
     }
+
+    // update for sure to the latest exp bonus values, we have defined in guild.lua
+    guild->last_eat = s1_group;
+    guild->last_sp = s2_group;
+    guild->last_heal = s3_group;
+
+    guild->last_grace = s1_value;
+    guild->magic = s2_value;
+    guild->state = s3_value;
 
     guild->subtype = SUBTYPE_GUILD_IN;
     pl->socket.ext_title_flag = 1;
