@@ -46,7 +46,8 @@ extern void  yy_load_buffer_state(void);
 extern int   yyerror(char *s);
 extern void  delete_loader_buffer(void *buffer);
 extern void *create_loader_buffer(void *fp);
-extern int   load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapflags);
+extern int   load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapflags); // todo remove this later
+extern int   load_object_(void *fp, object_t *op, int bufstate, int mapflags); // todo rename this later
 extern int   set_variable(object_t *op, char *buf);
 extern void  save_double(char *buf, char *name, double v);
 extern void  init_vars(void);
