@@ -879,28 +879,6 @@ static char *yval()
     return cp;
 }
 
-/* This takes a buffer, scans it for variables, and sets those variables
- * as appropriate in op.
- *
- * This function appears to be used in only 2 places - in crossedit to
- * override values and in c_wiz to mutate values.
- */
-int set_variable(object_t *op,char *buf) {
-    YY_BUFFER_STATE  yybufstate,yycurbuf=YY_CURRENT_BUFFER;
-    int retval;
-
-    strcpy(msgbuf, "");
-    yy_push_state(INITIAL);
-    yybufstate=yy_scan_string(buf);
-    retval=lex_load(op,0);
-    if(yycurbuf)
-        yy_switch_to_buffer(yycurbuf);
-    yy_delete_buffer(yybufstate);
-    yy_pop_state();
-    return retval;
-}
-
-
 /* This is a list of pointers that correspond to the FLAG_.. values.
  * This is a simple 1:1 mapping - if FLAG_FRIENDLY is 15, then
  * the 15'th element of this array should match that name.
@@ -2062,8 +2040,11 @@ void fix_after_load_special(object_t *ob, struct _obX *obX)
 
 // we return 1 when we have a valid end
 // for "More" we have now opX.mpart we can toogle to 1 for multipart
-// we return 0, when we have other valid cmd or we want to ignore a non valid cmd
-// we return -1 for errors
+// we return 0, when we have other valid cmd
+// we "return" -1 for errors, but all critical errors should shutdown server before
+// so we mainly return -1 for non valid cmd, most loading code should ignore this (handled by parse_line)
+// but c_wiz.c CreateObject() wants to react on this situation
+
 // handling all around msg and endmsg is done in parse_line
 // parse_line don't send empty cmd or empty val, if they are not NULL, they have at least one non \0 char in
 int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
@@ -2230,13 +2211,13 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
         if (val == NULL)
         {
             LOG(llevMapbug, "MAPBUG: parse_cmd(): amask without val.\n");
-            return 0;
+            return -1;
         }
 
         if (obX->amask_art)
         {
             LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", cmd, val );
-            return 0;
+            return -1;
         }
 
         if (!(obX->amask_art = find_artifact(val)))
@@ -2247,7 +2228,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
         if (val == NULL)
         {
             LOG(llevMapbug, "MAPBUG: parse_cmd(): name without val.\n");
-            return 0;
+            return -1;
         }
 
         // when loading maps, we could have a lot items, named first to default arches and then replaced by unique names
@@ -2264,7 +2245,7 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
         if (val == NULL)
         {
             LOG(llevMapbug, "MAPBUG: parse_cmd(): title without value.\n");
-            return 0;
+            return -1;
         }
         SHSTR_FREE_AND_ADD_STRING(ob->title, val);
     }
@@ -2958,10 +2939,10 @@ int parse_cmd(char *cmd, char *val, object_t *ob, struct _obX *obX)
                 }
             }
         }
-        // if we can't parse a cmd, we give info and ignore this line
+
         LOG(llevInfo, "INFO: parse_cmd: unknown command: %s %s\n", cmd, STRING_SAFE(val)); // cmd can't be NULL, but val
     }
-    return 0;
+    return -1;
 }
 
 // function to compare a memory area with a string (used from parse_line)
@@ -2989,7 +2970,7 @@ int mem_str_cmp(char* mem_start, char *mem_end, char *string_to_compare)
 // parsing messages is done here, we don't call parse_cmd
 // messages are not used recursive, a message in a message makes no sense
 // so should be enough to handle this static global
-// we return same way, as parse_cmd (-1 error, 0 parsed a line, 1 parsed an end line)
+// we return -1 error, 0 parsed a line, 1 parsed an end line
 static int msg_end = -1; // we use msg_len -1 also as flag and we can check for buffer overflow before we produce one
 #define PARSE_MESSAGE_BUFFER_MAX (HUGE_BUF * 5)
 static char msg_buffer[PARSE_MESSAGE_BUFFER_MAX];
@@ -3183,7 +3164,9 @@ int parse_line(char *line, object_t *ob, struct _obX *obX)
         if (cmd) *cmd_end = '\0';
         if (val) *val_end = '\0';
 
-        return (parse_cmd(cmd, val, ob, obX)); // val could be NULL for single commands like "end"
+        int retval = parse_cmd(cmd, val, ob, obX); // val could be NULL for single commands like "end"
+        if (retval < 0) return 0; // we ignore all "minor" errors
+        return retval;
     }
 
     return 0; // cmd == NULL means empty lines, or space/comment lines, we ignore outside message mode
@@ -3467,6 +3450,19 @@ int load_objectX(object_t *ob, struct _obX *obX)
         return -1;
     }
 }
+
+/* 
+ * This function appears to be used in only 2 places - in crossedit to
+ * override values and in c_wiz to mutate values.
+ */
+// todo where is the crossedit call, is this removed ??? 
+// todo rename this later, set_variable is flex intern we need remove first
+int set_variable_(char *var, char *val, object_t *ob)
+{
+    struct _obX obX = { NULL, NULL , 0, NULL, 0, 0, 0, 0.0f };
+    return parse_cmd(var, val, ob, &obX);
+}
+
 /*
 obX struct
 char *sp; // pointer to a memory string we want parse

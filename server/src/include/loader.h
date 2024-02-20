@@ -44,8 +44,8 @@ extern int   lex_load(object_t *op, int mapflags);
 extern void  yyrestart(FILE *input_file);
 extern void  yy_load_buffer_state(void);
 extern int   yyerror(char *s);
-extern int   load_object(void *fp, object_t *op, int bufstate, int mapflags);
-extern int   set_variable(object_t *op, char *buf);
+extern int   load_object(void *fp, object_t *ob, int bufstate, int mapflags);
+extern int   set_variable_(char *cmd, char *val, object_t *ob); // todo rename
 extern void  init_vars(void);
 extern char *get_ob_diff(const object_t *op, const object_t *op2);
 extern void  save_object(FILE *fp, object_t *op, int flag);

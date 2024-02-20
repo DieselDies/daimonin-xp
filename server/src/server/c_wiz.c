@@ -587,10 +587,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
                     // Check for restrictions
                     if (CheckAttributeValue(var, val, mode))
                     {
-                        // set_variable needs param to look like "param value"
-                        sprintf(buf, "%s %s", var, val);
-
-                        if (set_variable(tmp, buf) == -1)
+                        if (set_variable_(var, val, tmp) < 0)
                             ndi(NDI_UNIQUE, 0, op, "Unknown variable '%s'", var);
                         else
                             ndi(NDI_UNIQUE, 0, op, "(%s#%d)->%s=%s",
