@@ -81,9 +81,6 @@
 			<Add library="nsl" />
 			<Add library="crypt" />
 		</Linker>
-		<ExtraCommands>
-			<Add before="flex -i -t ../../../src/server/loader.l &gt; ../../../src/server/loader.c" />
-		</ExtraCommands>
 		<Unit filename="readme.txt" />
 		<Unit filename="../../../src/porting/linux.c">
 			<Option compilerVar="CC" />
@@ -144,10 +141,6 @@
 		</Unit>
 		<Unit filename="../../../src/server/loader.c">
 			<Option compilerVar="CC" />
-			<Option compiler="gcc" use="0" buildCommand="\n" />
-		</Unit>
-		<Unit filename="../../../src/server/loader.l">
-			<Option compiler="gcc" use="0" buildCommand="\n" />
 		</Unit>
 		<Unit filename="../../../src/server/logger.c">
 			<Option compilerVar="CC" />

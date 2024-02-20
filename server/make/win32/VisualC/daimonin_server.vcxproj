@@ -173,6 +173,7 @@
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'">.\ReleaseLog\server/</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\..\..\src\server\interface.c" />
+    <ClCompile Include="..\..\..\src\server\loader.c" />
     <ClCompile Include="..\..\..\src\server\sha256.c" />
     <ClCompile Include="..\..\..\src\socket\account.c" />
     <ClCompile Include="..\..\..\src\socket\commands.c" />
@@ -201,7 +202,6 @@
     <ClCompile Include="..\..\..\src\server\item.c" />
     <ClCompile Include="..\..\..\src\server\links.c" />
     <ClCompile Include="..\..\..\src\server\living.c" />
-    <ClCompile Include="..\..\..\src\server\loader.c" />
     <ClCompile Include="..\..\..\src\server\logger.c" />
     <ClCompile Include="..\..\..\src\server\los.c" />
     <ClCompile Include="..\..\..\src\server\map.c" />
@@ -371,16 +371,6 @@
     <ClCompile Include="..\..\..\src\3rdparty\zlib\deflate.c" />
     <ClCompile Include="..\..\..\src\3rdparty\zlib\trees.c" />
     <ClCompile Include="..\..\..\src\3rdparty\zlib\zutil.c" />
-  </ItemGroup>
-  <ItemGroup>
-    <CustomBuild Include="..\..\..\src\server\loader.l">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\flex.exe -i  -o"%(RootDir)%(Directory)%(Filename).c" "%(FullPath)"
-</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(RootDir)%(Directory)%(Filename).c;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'">..\flex.exe -i  -o%(RootDir)%(Directory)%(Filename).c %(FullPath)
-</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='ReleaseLog|Win32'">%(RootDir)%(Directory)%(Filename).c;%(Outputs)</Outputs>
-    </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\src\3rdparty\zlib\crc32.h" />

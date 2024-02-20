@@ -104,7 +104,6 @@ static void init_artifacts(FILE *fp)
     shstr_linked_t *tmp;
     int             lcount, value, none_flag = 0, editor_flag = 0;
     artifactlist_t *al;
-    char            buf_text[10 * 1024]; /* ok, 10k arch text... if we bug here, we have a design problem */
     object_t       *dummy_obj=get_object(), *parse_obj;
 
     /* start read in the artifact list */

@@ -418,8 +418,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
                str[MEDIUM_BUF],
               *start,
                var[LARGE_BUF] = "",
-               val[LARGE_BUF] = "",
-               buf[LARGE_BUF];
+               val[LARGE_BUF] = "";
     object_t    *tmp = NULL;
     archetype_t *at;
     artifact_t  *art = NULL;

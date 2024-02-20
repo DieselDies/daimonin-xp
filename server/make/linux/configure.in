@@ -62,15 +62,6 @@ AC_PROG_RANLIB
 AC_ARG_ENABLE(old-layout, [  --enable-old-layout    Use the old (0.95.3 and earlier) install layout],
 	old_layout=yes, old_layout=no)
 
-dnl Our lexer isn't compatible with lex. We _require_ flex
-AC_PATH_PROG(FLEX, flex)
-if test -z "$FLEX" ; then
-    AC_ERROR([flex is not installed. It is required to build from source.])
-fi
-if ! `echo $FLEX | grep -q flex` || ! `$FLEX --version | grep -q flex`; then
-    AC_ERROR("I wanted flex but got $FLEX. Flex is require to build from source.")
-fi
-
 dnl check for some other programs
 AC_PATH_PROG(MKDIR, mkdir)
 AC_PATH_PROG(TAR, tar)
