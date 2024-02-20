@@ -110,7 +110,7 @@ SRCS = \
 	pathfinder.c\
 	calendar.c
 
-ALLFILES = loader.l $(SRCS) Makefile.in
+ALLFILES = $(SRCS) Makefile.in
 
 RANLIB = @RANLIB@
 
@@ -178,14 +178,11 @@ archive:
 	@if [ ! -d $(ARCHIVE)/server ]; then $(MKDIR) $(ARCHIVE)/server; fi
 	$(CP) $(ALLFILES) $(ARCHIVE)/server
 
-loader.c: loader.l
-	$(FLEX) -i -t loader.l > loader.c
-
 clean::
 	$(RM) -f daimonin_server $(OBJS) Makefile.bak
 
 distclean:: clean
-	$(RM) -f Makefile loader.c
+	$(RM) -f Makefile
 
 .c.o:
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
