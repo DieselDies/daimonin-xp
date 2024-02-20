@@ -22,9 +22,6 @@
 					<Add library="wsock32" />
 					<Add library="winmm" />
 				</Linker>
-				<ExtraCommands>
-					<Add before="..\flex.exe -i -o..\..\..\src\server\loader.c  ..\..\..\src\server\loader.l" />
-				</ExtraCommands>
 			</Target>
 			<Target title="Debug">
 				<Option output="..\..\..\daimonin_server.exe" prefix_auto="0" extension_auto="0" />
@@ -43,9 +40,6 @@
 					<Add library="wsock32" />
 					<Add library="winmm" />
 				</Linker>
-				<ExtraCommands>
-					<Add before="..\flex.exe -i -o..\..\..\src\server\loader.c  ..\..\..\src\server\loader.l" />
-				</ExtraCommands>
 			</Target>
 		</Build>
 		<VirtualTargets>
