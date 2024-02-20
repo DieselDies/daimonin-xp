@@ -879,185 +879,6 @@ static char *yval()
     return cp;
 }
 
-/* buffer functions - needed to make load_object()
- * recursive save.
- */
-void delete_loader_buffer(void *buffer)
-{
-    if(buffer)
-        yy_delete_buffer(buffer);
-    else
-        yy_delete_buffer(YY_CURRENT_BUFFER);
-    cur_buffer = NULL;
-}
-
-void *create_loader_buffer(void *fp)
-{
-    cur_buffer = yy_create_buffer(fp, YY_BUF_SIZE);
-    yy_switch_to_buffer(cur_buffer);
-    return cur_buffer;
-}
-
-
-/*
- * Loads an object from the given file-pointer.
- * Variables will be read and parsed and patched into the object
- * until the string "end" is reached, or the end of the file.
- *
- * bufstat is used to determine various file attributes:
- *  LO_REPEAT (0): We are reading from the same buffer as the last call.
- *  LO_LINEMODE (1): file that is being read from is multi purpose (ie, other functions
- *    will also be reading from this (treasure file, artifacts.)
- *  LO_NEWFILE (2): disabled
- *  LO_NOREAD (3): disabled
- *  LO_MEMORYMODE (4): read from a memory buffer instead of a file.
- */
-/* load_object() is now recursive safe - this kind of call can happens when a multi
- * arch is expanded after loading in a map and out_of_map() triggers a map loading for
- * parts in a different map. Because we don't need any order of objects when we load a map,
- * this will work fine.
- * Note: load_object can be called with fp = FILE * and fp = char * - so we have here void used
- */
-int load_object(void *fp, object_t *op, void *mybuffer, int bufstate, int mapflags) {
-    int retval = 0;
-    float old_speed, old_sleft;
-    char inbuf[MEDIUM_BUF];
-
-    /* note: at this point we have perhaps a "arch" parse or a "object"
-     * parse - we don't know. "arch" parse means, arches are loaded - we
-     * hit a arch command and pre-load our object data - then we go on and
-     * parse the difference in. If we hit a "object" command, we had outside
-     * this function pre-loaded the arch. in the first case, the next 2
-     * values are undefined - in the last case, these values are the arch
-     * pre sets. We need to track this down to adjust for the "real ingame"
-     * object the right speed & speed_left.
-     */
-    singularity = NULL;
-    amask_art = NULL;
-    old_speed=op->speed;
-    old_sleft=op->speed_left;
-    object_load_flag = 0; /* we assume a "arch" load as default */
-
-    *msgbuf='\0';
-
-    if (bufstate==LO_REPEAT)
-    {
-        if(cur_buffer != mybuffer) /* be sure we work on the right buffer */
-        {
-            cur_buffer = mybuffer;
-            yy_switch_to_buffer(mybuffer);
-        }
-        retval=lex_load(op, mapflags);
-    }
-    else if (bufstate==LO_MEMORYMODE)
-    {
-        char *strptr = (char*)fp;
-        YY_BUFFER_STATE  yybufstate;
-        int lcount=0;
-        object_load_flag = 1; /* we are object load but object is not called */
-        while (1) /* we can be sure this will work - InitArtifact has tested this before */
-        {
-            strptr +=lcount;
-            lcount = strlen(strptr)+1; /*we can even put this value at string start to save the strlen */
-            yybufstate=yy_scan_string(strptr);
-            retval=lex_load(op, mapflags); /* hopefully we have here a "end" - or we stay in this while a bit */
-            yy_delete_buffer(yybufstate);
-            if (retval==LL_NORMAL)
-                break;
-        }
-        if(cur_buffer) /* be sure we work on the right buffer */
-            yy_switch_to_buffer(cur_buffer);
-    }
-    else /* if (bufstate==LO_LINEMODE) */
-    {
-        YY_BUFFER_STATE  yybufstate;
-        while (fgets(inbuf, MEDIUM_BUF-3, (FILE *)fp))
-        {
-            yybufstate=yy_scan_string(inbuf);
-            retval=lex_load(op, mapflags);
-            yy_delete_buffer(yybufstate);
-            if (retval==LL_NORMAL)
-            {
-                if(cur_buffer) /* be sure we work on the right buffer */
-                    yy_switch_to_buffer(cur_buffer);
-                return retval;
-            }
-        }
-        LOG(llevMapbug,"MAPBUG: Got eof while scanning strings (%d)\n",retval);
-        if(cur_buffer) /* be sure we work on the right buffer */
-            yy_switch_to_buffer(cur_buffer);
-        return LL_EOF;
-    }
-
-    if(singularity) /* we have a singularity - create one (new NEED the op->arch set after load_object()! */
-    {
-        singularity->x = op->x; /* we want them on the right map spot so we can watch them in DM mode */
-        singularity->y = op->y;
-        copy_object_data(singularity,op); /* yep, this is right - op is a reference from outside */
-    }
-
-    /* we set here the material real values.
-     * we do: If item_quality == 0 AND material defines a base
-     * material, then use material_real to set quality.
-     * So, we don't set it for floor or walls or some else objects
-     * were we don't need it.
-     */
-    if(op->material && !op->item_quality && op->material_real >= 0)
-    {
-        op->item_quality = material_real[op->material_real].quality;
-    }
-
-    if (!op->item_condition)
-    {
-        op->item_condition = 100;
-    }
-
-    /* ok... now we have our old speed values and our new ones.
-     */
-    if (!(mapflags & MAP_STATUS_STYLE))
-    {
-        /* if set, our old speed values comes from a valid source (arches?) outside. */
-        if(object_load_flag)
-        {
-            /* ok - ONLY change something when we
-             * a.) don't have fix set speed_left in the loading
-             * b.) we have negative speed
-             */
-            if(old_sleft==op->speed_left && op->speed<0.0f)
-            {
-                /* if we have now a negative speed - use default arch
-                 * speed left for new random set
-                 */
-                if(op->speed<0.0f)
-                    op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
-            }
-        }
-        else /* arch load... perhaps a map */
-        {
-            /* only do this when we have not loaded a fix speed_left and speed is <0 */
-            if(op->speed<0.0f && op->speed_left==op->arch->clone.speed_left)
-                op->speed_left=op->speed_left+(float)(RANDOM()%90)/100.0f;
-        }
-
-        if(amask_art)
-            give_artifact_abilities(op, amask_art);
-
-        update_ob_speed(op);
-
-        if(object_initializers[op->type] != NULL)
-            object_initializers[op->type](op);
-
-        if (op->buffed && op->inv)
-        {
-            buff_fix_stats(op);
-        }
-    }
-
-    /*LOG(llevDebug," load completed, object=%s %s (%d - %d)\n",op->name,op->title, op->item_quality, op->item_condition);*/
-    return retval;
-}
-
-
 /* This takes a buffer, scans it for variables, and sets those variables
  * as appropriate in op.
  *
@@ -1248,73 +1069,13 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 159 */ "changing",
 };
 
-void save_double(char *buf,char *name,double v)
-{
-  char tbuf[200];
-
-  sprintf(tbuf,"%s %f\n",name,v);
-  strcat(buf,tbuf);
-}
-
 /*
  * Initialises the array of variable-names.  Needed before any
  * objects can be loaded.  Called by init_library().
  */
-
-void init_vars() {
-}
-
-/* Append a single-line string like name, title, race or slaying.
- * Makes sure no newlines makes it into the destination buffer.
- * Returns the new end of the destination buffer */
-static inline char *append_line(char *buf, const char *str)
+// todo remove this, if we removed full flex
+void init_vars()
 {
-    char c;
-    while((c = *buf++ = *str++))
-        if(c == '\n')
-        {
-            LOG(llevBug, "BUG: Detected (and replaced) '\\n' in basic object string while saving.\n");
-            buf[-1] = ' ';
-        }
-    return buf-1;
-}
-
-/* Append a multi-line string like message.
- * Newlines are allowed, but not stand-alone "endmsg" strings.
- * Returns the new end of the destination buffer */
-static inline char *append_multiline(char *buf, const char *str)
-{
-    char c;
-    char first = *str;
-
-    while((c = *buf++ = *str++))
-    {
-        if(c == '\n')
-        {
-            while(strncasecmp(str, "endmsg", 6) == 0)
-            {
-                LOG(llevBug, "BUG: Detected 'endmsg' in msg string.\n");
-                str += 6; /* Just skip it... */
-            }
-        }
-    }
-
-    /* Mantis bug #000050 */
-    /* Ensure there's a newline before endmsg */
-    if(first == '\0' || buf[-2] != '\n') {
-        buf[-1] = '\n'; /* Replace old null */
-        *buf++ = '\0';
-    }
-
-    return buf-1;
-}
-
-/* Append any null-terminated string and return the new end of buf */
-static inline char *append_simple(char *buf, const char *str)
-{
-    while((*buf++ = *str++))
-        ;
-    return buf-1;
 }
 
 /* Returns a pointer to a static string which contains all variables
@@ -3625,7 +3386,7 @@ int parse_file(object_t *ob, struct _obX *obX)
 // compatible jump in, temporary jumpin to test new loader
 // this should replace the loader.c load_object function
 // at some point it would be better to jump in load_objectX, but this needs changes in the calling functions
-int load_object_(void *fp, object_t *ob, int bufstate, int mapflags)
+int load_object(void *fp, object_t *ob, int bufstate, int mapflags)
 {
     // we replace bufstate by this logic
     // LO_MEMORYMODE sets obX.sp string pointer

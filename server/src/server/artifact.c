@@ -204,7 +204,7 @@ static void init_artifacts(FILE *fp)
 
             /* parse the new fake arch clone with the artifact values */
 
-            if (!load_object_(fp, parse_obj, LO_LINEMODE, MAP_STATUS_STYLE))
+            if (!load_object(fp, parse_obj, LO_LINEMODE, MAP_STATUS_STYLE))
                 LOG(llevError, "ERROR: Init_Artifacts: Could not load object.\n");
 
             // get the file block behind "object" line till "end" line and copy this to art->parse_text buffer
@@ -609,7 +609,7 @@ void give_artifact_abilities(object_t *op, artifact_t *art)
 
     op->value = 0;
 
-    if (!load_object_(art->parse_text, op, LO_MEMORYMODE, 0))
+    if (!load_object(art->parse_text, op, LO_MEMORYMODE, 0))
         LOG(llevError, "ERROR: give_artifact_abilities(): load_object() error (ob: %s art: %s).\n", op->name, art->name);
 
     /* this will solve the problem to adjust the value for different items

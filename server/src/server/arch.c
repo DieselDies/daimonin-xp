@@ -197,7 +197,7 @@ void first_arch_pass(FILE *fp)
 
     op = get_object();
     op->arch = first_archetype = at = get_archetype_struct();
-    while ((i = load_object_(fp, op, LO_REPEAT, MAP_STATUS_STYLE)))
+    while ((i = load_object(fp, op, LO_REPEAT, MAP_STATUS_STYLE)))
     {
         if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
         {

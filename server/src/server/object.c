@@ -3006,7 +3006,7 @@ object_t *load_object_str(char *obstr)
     }
 
     ob = get_object();
-    if (!load_object_(obstr, ob, LO_MEMORYMODE, 0))
+    if (!load_object(obstr, ob, LO_MEMORYMODE, 0))
     {
         LOG(llevBug, "BUG:: %s/load_object_str(): load_object() failed!", __FILE__);
         remove_ob(ob);

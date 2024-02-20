@@ -576,7 +576,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     SET_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     /* this loads the standard objects values. */
-    load_object_(fp, op, LO_REPEAT, 0);
+    load_object(fp, op, LO_REPEAT, 0);
     fclose(fp);
 
     op->custom_attrset = pl;
