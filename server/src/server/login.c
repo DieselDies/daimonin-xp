@@ -293,10 +293,9 @@ static player_t *get_player_struct(void)
  */
 addme_login_msg player_load(NewSocket *ns, const char *name)
 {
-    player_t      *pl;
-    object_t      *op;
-    FILE        *fp;
-    void        *mybuffer;
+    player_t   *pl;
+    object_t   *op;
+    FILE       *fp;
     char        filename[MEDIUM_BUF];
     char        buf[MEDIUM_BUF], bufall[MEDIUM_BUF];
     int         i, value;
@@ -577,9 +576,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     SET_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     /* this loads the standard objects values. */
-    mybuffer = create_loader_buffer(fp);
-    load_object(fp, op, mybuffer, LO_REPEAT, 0);
-    delete_loader_buffer(mybuffer);
+    load_object_(fp, op, LO_REPEAT, 0);
     fclose(fp);
 
     op->custom_attrset = pl;
@@ -711,7 +708,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
 static void reorder_inventory(object_t * op)
 {
     object_t * tmp, *tmp2;
-    
+
     tmp2 = op->inv->below;
     op->inv->above = NULL;
     op->inv->below = NULL;
