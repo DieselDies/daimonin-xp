@@ -183,7 +183,7 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
         /* Update hittee's friendship level towards hitter */
         object_t *root_hitter;
         struct mob_known_obj *enemy;
-        
+
         if (QUERY_FLAG(hitter, FLAG_LIFELINKED))
         {
             root_hitter = hitter;
@@ -273,49 +273,6 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
     return aggro;
 }
 
-// this is no more used
-/*static int give_default_guild_exp(player_t *pl, int base_exp)
-{
-    object_t *skill;
-    int e1 = 0;
-    int e2 = 0;
-    int e3 = 0;
-
-    if (pl->base_skill_group[0] >= 0 &&
-        (skill = pl->highest_skill[pl->base_skill_group[0]]) &&
-        skill->level > 1)
-    {
-        e1 = (int) ((float) base_exp * 0.55f);
-        e1 = exp_from_base_skill(pl, e1, skill->stats.sp);
-        exp_adjust(pl, skill->stats.sp, e1, EXP_FLAG_CAP);
-    }
-
-    if (pl->base_skill_group[1] >= 0 &&
-        (skill = pl->highest_skill[pl->base_skill_group[1]]) &&
-        skill->level > 1)
-    {
-        e2 = (int) ((float) base_exp * 0.30f);
-        e2 = exp_from_base_skill(pl, e2, skill->stats.sp);
-        exp_adjust(pl, skill->stats.sp, e2, EXP_FLAG_CAP);
-    }
-
-    if (pl->base_skill_group[2] >= 0 &&
-        (skill = pl->highest_skill[pl->base_skill_group[2]]) &&
-        skill->level > 1)
-    {
-        e3 = (int) ((float) base_exp * 0.15f);
-        e3 = exp_from_base_skill(pl, e3, skill->stats.sp);
-        exp_adjust(pl, skill->stats.sp, e3, EXP_FLAG_CAP);
-    }
-
-    if (e1 > 0 || e2 > 0 || e3 > 0)
-    {
-        ndi(NDI_UNIQUE | NDI_WHITE, 0, pl->ob, "You didn't fight this time.\nYou trained your default guild skills.");
-    }
-
-    return 1;
-}*/
-
 // we have a full history, with inflicted damage on target for each skill
 // we count the max inflicted damage and calc the % for each skill
 // aggro is history of highest_hitter
@@ -327,20 +284,20 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int total_
     object_t *index, *next;
     int exp; // we use multiply times in loop and later for royal exp
     float factor; // we use multiply times in loop
-    int real_level=0; // used as flag and also to remember player level when we are single player
+    int real_level = 0; // used as flag and also to remember player level when we are single player
 
     // this is for single player only
-    if (total_damage<0) // we count total damage on enemy here, when not in group
+    if (total_damage < 0) // we count total damage on enemy here, when not in group
     {
         // loop the full aggro object / exp_calc_obj
         total_damage = 0;
         FOREACH_OBJECT_IN_OBJECT(index, aggro, next)
         {
-            total_damage+=index->stats.hp;
+            total_damage += index->stats.hp;
         }
         // we need real level
         object_t *drain;
-        real_level=pl->ob->level;
+        real_level = pl->ob->level;
         if (drain = present_arch_in_ob(archetype_global._drain, pl->ob)) real_level+= drain->level;
 
         // check kill quests for single player, group play has own checks
@@ -350,7 +307,7 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int total_
 
     int given_exp = 0;
     // savety check if total is 0, we don't need loop, also don't want division by zero errors
-    if (total_damage>0)
+    if (total_damage > 0)
     {
         // now we can calculate the % for EACH skill
         FOREACH_OBJECT_IN_OBJECT(index, aggro, next)
@@ -372,20 +329,25 @@ static inline int aggro_exp_single(object_t *victim, object_t *aggro, int total_
     // this is for single player only
     if (real_level > 0)
     {
-        // work passive bonus, we calc from player+drain level here instead of skill level
+        // passive bonus, we calc independent from player level, but we cap against player level
         exp = calc_royal_exp(pl->ob, victim, 0.10f, real_level); // 10% - if you adjust here, adjust also in aggro_exp_group to keep balance
 
-        if (exp>0)
+        if (exp > 0)
         {
             ndi(NDI_UNIQUE | NDI_YELLOW, 0, pl->ob, "You gain %d royal experience!", exp);
-            given_exp+=exp;
+            given_exp += exp;
         }
-    }
 
-    // if *all* possible skill exp has been zero because mob was to low - drop a message
-    if (given_exp==0)
-    {
-        ndi(NDI_UNIQUE | NDI_GREY, 0, pl->ob, "Your enemy was too low for exp.");
+        // if *all* possible skill exp has been zero because mob was to low - drop a message
+        // this makes only sense for single player here.
+        // Could be in group play a player hits a monster but inflicted that low damage
+        // in relation to other in group, he ends with 0 exp and because royal exp in group
+        // is calculated outside, this message triggers only irritating players.
+        // also could be never triggered now, when a fanrir mouse gives for sure always 1 royal exp
+        if (given_exp == 0)
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, pl->ob, "Your enemy was too low for exp.");
+        }
     }
 
     // there is no need to return exp, only 0 for no loot or !0 for loot is important
@@ -489,7 +451,7 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
     // TODO is it possible to count total damage on target, also from non group members and npc's?
     // this would mean guards/players helping inflicting <50% damage would also lower the exp for agro player/groups
     // atm we can use guards/other players to finish our mobs and get full exp.
-    for(member=leader;member;member=CONTR(member)->group_next)
+    for(member = leader; member; member = CONTR(member)->group_next)
     {
         player_t *pl = CONTR(member);
         // only pre calculate players in range, if 2 players want group for chat, but play at different areas, we won't punish them
@@ -520,7 +482,7 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
         }
     }
 
-    for(member=leader;member;member=CONTR(member)->group_next)
+    for(member = leader; member; member = CONTR(member)->group_next)
     {
         player_t *pl = CONTR(member);
 
@@ -551,10 +513,10 @@ static inline int aggro_exp_group(object_t *victim, object_t *aggro)
         // exp is 10% for each player, but this is also split up in relation to level and group level
         float factor = 0.10f * total_group_count / total_group_level * real_level;  // 10% - if you adjust here, adjust also in aggro_exp_single to keep balance
 
-        // passiv bonus, we calc from player real_level(level+drain)
+        // passiv bonus, we calc independent from player levels, but we cap against player level
         exp = calc_royal_exp(member, victim, factor, real_level);
 
-        if (exp>0)
+        if (exp > 0)
         {
             ndi(NDI_UNIQUE | NDI_YELLOW, 0, member, "You gain %d royal experience!", exp);
         }

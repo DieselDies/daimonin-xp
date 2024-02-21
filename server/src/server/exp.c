@@ -814,9 +814,11 @@ int exp_from_base_skill(player_t *pl, int base_exp, int sk)
 // calc royal experience, also update royal_experience system object
 int calc_royal_exp(object_t *who, object_t *op, float mod, int level)
 {
-    int exp = calc_skill_exp(who, op, mod, level);
+    // passive bonus, we calc independent from player level, but we cap against player level
+    int exp = (int) (GLOBAL_EXP_FACTOR * (float) op->stats.exp * LevExp[op->level] * mod); // this is ugly here, this is automated monster exp adjust in here
+    // this should be not calculated for each player(also in group) when killing a monster, should be calculated when monster spawns
 
-    if (exp>0)
+    if (exp > 0)
     {
         exp = MIN(exp, (exp_threshold[level + 1] - exp_threshold[level]) / 4); // cap the exp, when necessary
         // and store in royal_experience object
@@ -824,8 +826,8 @@ int calc_royal_exp(object_t *who, object_t *op, float mod, int level)
         if (!obj) obj = insert_ob_in_ob(arch_to_object(archetype_global._royal_experience), who);
         if (obj)
         {
-          obj->stats.exp+=exp;
-          if (obj->stats.exp>ROYAL_MAXEXP) obj->stats.exp=ROYAL_MAXEXP;
+            obj->stats.exp += exp;
+            if (obj->stats.exp>ROYAL_MAXEXP) obj->stats.exp=ROYAL_MAXEXP;
         }
     }
     return exp;
