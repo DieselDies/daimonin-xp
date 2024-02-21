@@ -1315,7 +1315,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     else if (CMD("Object"))
     {
         // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
-        if (val == NULL)
+        if (!val)
         {
             LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
             return -1;
@@ -1356,9 +1356,9 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("amask"))
     {
-        if (val == NULL)
+        if (!val)
         {
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask without val.\n");
+            LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
             return -1;
         }
 
@@ -1373,9 +1373,9 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("name"))
     {
-        if (val == NULL)
+        if (!val)
         {
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): name without val.\n");
+            LOG(llevInfo, "INFO: parse_cmd(): name without val.\n");
             return -1;
         }
 
@@ -1390,27 +1390,47 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("title"))
     {
-        if (val == NULL)
+        if (!val)
         {
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): title without value.\n");
+            LOG(llevInfo, "INFO: parse_cmd(): title without val.\n");
             return -1;
         }
         SHSTR_FREE_AND_ADD_STRING(ob->title, val);
     }
     else if (CMD("race"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): race without val.\n");
+            return -1;
+        }
         SHSTR_FREE_AND_ADD_STRING(ob->race, val);
     }
     else if (CMD("slaying"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): slaying without val.\n");
+            return -1;
+        }
         SHSTR_FREE_AND_ADD_STRING(ob->slaying, val);
     }
     else if (CMD("other_arch"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): other_arch without val.\n");
+            return -1;
+        }
         ob->other_arch = find_archetype(val);
     }
     else if (CMD("animation"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): animation without val.\n");
+            return -1;
+        }
         ob->animation_id = VAL("NONE") ? 0 : find_animation(val);
         /*if (VAL("NONE"))
             ob->animation_id = 0;
@@ -1419,6 +1439,11 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("inv_animation"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): inv_animation without val.\n");
+            return -1;
+        }
         ob->inv_animation_id = VAL("NONE") ? 0 : find_animation(val);
         /*if (VAL("NONE"))
             ob->inv_animation_id = 0;
@@ -1531,6 +1556,11 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("face"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): face without val.\n");
+            return -1;
+        }
         // we really need register here?
         register int _face_ = FindFace(val, 0);
         ob->face = &new_faces[_face_];
@@ -1541,6 +1571,11 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("inv_face"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): inv_face without val.\n");
+            return -1;
+        }
         // we really need register here?
         register int _face_ = FindFace(val, 0);
         ob->inv_face = &new_faces[_face_];
@@ -1904,6 +1939,11 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("egoname"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): egoname without val.\n");
+            return -1;
+        }
         SHSTR_FREE_AND_ADD_STRING(ob->egoname, val);
     }
     else if (CMD("run_away"))
@@ -1920,6 +1960,11 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("connected"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "INFO: parse_cmd(): connected without val.\n");
+            return -1;
+        }
         add_button_links(ob, ob->map, val);
     }
     else if (CMD("glow_radius"))
@@ -1928,22 +1973,47 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     }
     else if (CMD("randomitems"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "Info: parse_cmd(): randomitems without value\n");
+            return -1;
+        }
         ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
     }
     else if (CMD("+randomitems"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "Info: parse_cmd(): +randomitems without value\n");
+            return -1;
+        }
         ob->randomitems = link_treasurelists(ob->randomitems, val, OBJLNK_FLAG_REF);
     }
     else if (CMD("abilities"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "Info: parse_cmd(): abilities without value\n");
+            return -1;
+        }
         ob->abilities = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
     }
     else if (CMD("+abilities"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "Info: parse_cmd(): +abilities without val\n");
+            return -1;
+        }
         ob->abilities = link_treasurelists(ob->abilities, val, OBJLNK_FLAG_REF);
     }
     else if (CMD("masks"))
     {
+        if (!val)
+        {
+            LOG(llevInfo, "Info: parse_cmd(): masks without val\n");
+            return -1;
+        }
         ob->masks = load_mask_list(val);
     }
     else if (CMD("editor_folder"))
@@ -2603,7 +2673,7 @@ int load_objectX(object_t * ob, struct _obX *obX)
  * This function appears to be used in only 2 places - in crossedit to
  * override values and in c_wiz to mutate values.
  */
- // todo where is the crossedit call, is this removed ??? 
+ // todo where is the crossedit call, is this removed ???
  // todo rename this later, set_variable is flex intern we need remove first
 int set_variable_(char *var, char *val, object_t * ob)
 {
