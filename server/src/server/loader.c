@@ -195,15 +195,6 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 159 */ "changing",
 };
 
-/*
- * Initialises the array of variable-names.  Needed before any
- * objects can be loaded.  Called by init_library().
- */
- // todo remove this, if we removed full flex
-void init_vars()
-{
-}
-
 /* Returns a pointer to a static string which contains all variables
  * which are different in the two given objects.  op is the what object
  * the different values will be taken from.  This function is
@@ -836,7 +827,28 @@ void save_object(FILE * fp, object_t * op, int flag)
 }
 
 // --- new loader ---
-// later this should be transferred to loader.c (when flex is removed)
+
+// instead of global variables, we have an extended object structure during loader processing
+// so each object has his own work environment, we only need to pass a pointer to this structure from function to function
+// this is still not optimal, but allow theoretically "endless" recursions
+// some values are used to pass info to load_object call, some are only used inside parsing,
+// some are needed to send back values to the outside
+// we could optimize here much more, this is mainly a first step to clean/remove old loader logics around flex
+struct _obX
+{
+    char *sp; // pointer to a memory string we want parse
+    FILE *fp; // pointer to an (open) file we want to parse
+
+    int fix; // set to 1 when we want the special fix after object load
+    artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
+    int object_load_flag; // 1 object mode, only used around speed fixing
+    int mpart; // 0 singlepart detected, 1 multipart detected
+    int mapflags; // used for some fixing, see fix_after_load_special
+    float old_sleft; // used for some fixing, see fix_after_load_special
+};
+
+// this should be better in h file, but this needs also a definition of struct _obX there todo
+extern int load_objectX(object_t * ob, struct _obX *obX);
 
 typedef struct _flags
 {
@@ -972,6 +984,7 @@ struct _flags flags[] =
     { "is_assassin"          , FLAG_IS_ASSASSINATION },
     { "no_save"              , FLAG_NO_SAVE },
     { "pass_ethereal"        , FLAG_PASS_ETHEREAL },
+    { "lifelinked"           , FLAG_LIFELINKED },
     { NULL                   , 0 }
 };
 
@@ -1017,28 +1030,6 @@ struct _attack_resists_types attack_resists_types[ATTACK_RESISTS_TYPES_MAX] =
     { "shadow"       , ATNR_SHADOW },
     { "corruption"   , ATNR_CORRUPTION }
 };
-
-// instead of global variables, we have an extended object structure during loader processing
-// so each object has his own work environment, we only need to pass a pointer to this structure from function to function
-// this is still not optimal, but allow theoretically "endless" recursions
-// some values are used to pass info to load_object call, some are only used inside parsing,
-// some are needed to send back values to the outside
-// we could optimize here much more, this is mainly a first step to clean/remove old loader logics around flex
-struct _obX
-{
-    char *sp; // pointer to a memory string we want parse
-    FILE *fp; // pointer to an (open) file we want to parse
-
-    int fix; // set to 1 when we want the special fix after object load
-    artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
-    int object_load_flag; // 1 object mode, only used around speed fixing
-    int mpart; // 0 singlepart detected, 1 multipart detected
-    int mapflags; // used for some fixing, see fix_after_load_special
-    float old_sleft; // used for some fixing, see fix_after_load_special
-};
-
-// todo this should go other place later
-extern int load_objectX(object_t * ob, struct _obX *obX);
 
 // we do this always when reaching "end"
 void fix_after_load_always(object_t * ob, struct _obX *obX)
@@ -2674,8 +2665,7 @@ int load_objectX(object_t * ob, struct _obX *obX)
  * override values and in c_wiz to mutate values.
  */
  // todo where is the crossedit call, is this removed ???
- // todo rename this later, set_variable is flex intern we need remove first
-int set_variable_(char *var, char *val, object_t * ob)
+int set_variable(char *var, char *val, object_t * ob)
 {
     struct _obX obX = { NULL, NULL , 0, NULL, 0, 0, 0, 0.0f };
     return parse_cmd(var, val, ob, &obX);

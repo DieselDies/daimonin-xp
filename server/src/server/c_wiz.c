@@ -586,7 +586,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
                     // Check for restrictions
                     if (CheckAttributeValue(var, val, mode))
                     {
-                        if (set_variable_(var, val, tmp) < 0)
+                        if (set_variable(var, val, tmp) < 0)
                             ndi(NDI_UNIQUE, 0, op, "Unknown variable '%s'", var);
                         else
                             ndi(NDI_UNIQUE, 0, op, "(%s#%d)->%s=%s",

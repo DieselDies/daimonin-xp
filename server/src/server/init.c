@@ -1429,7 +1429,6 @@ void init_library()
     shstr_init(); /* inits the shstr_t system */
     init_globals();
     init_mempools();   /* Inits the mempool manager and the object system */
-    init_vars();
     LOG(llevInfo, "%s.\nCopyright (C) 2002-2009 Michael Toennies.\n",
         version_string());
     ReadBmapNames();
