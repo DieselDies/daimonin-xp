@@ -1857,8 +1857,6 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     /* TODO: Needs tidyup. */
     if (victim->level >= MAX(3, ABS(settings.stat_loss) / 5))
     {
-        sint32 exp;
-
         /* Stat loss may not apply depending on server settings. */
         if (settings.stat_loss)
         {
@@ -1912,12 +1910,8 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
             }
         }
 
-        /* Exp loss is handled elsewhere. */
-        if ((exp = exp_death_penalty(pl)) > 0)
-        {
-            ndi(NDI_UNIQUE, 0, victim, "You lose ~%d~ exp across skills!",
-                exp);
-        }
+        // handle exp loose
+        exp_death_penalty(pl);
     }
 
     /* STEP 3: Reset victim's health. */

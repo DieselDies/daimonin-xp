@@ -330,11 +330,11 @@ _level_color level_color[MAXMOBLEVEL + 1] =
  *   -> this is more a kind of EXP_FLAG_BONUS, so using EXP_FLAG_CAP calculates first bonus exp and then caps this
  *   EXP_FLAG_NOSCRIPT  do not run player script
  *
- * The cap, which should be used except for gmaster commands, limits an
- * indirect skill to gaining no more than 25% of the current level's worth of
+ * The cap, which should be used except for gmaster commands, limits a
+ * skill to gaining no more than 25% of the current level's worth of
  * exp or losing the same amount or enough to reduce to the level's threshold,
- * whichever is lesser. Direct skills will neither gain nor lose more than 1
- * level. */ //<- is this still working this way? Did our gmaster commands fail on setting skills like trap find/disarm TODO
+ * whichever is lesser.
+ */
 sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 {
     object_t *skill;
@@ -392,93 +392,36 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     }
 
     /* Calculate bonus exp, bexp, and skill exp, sexp. */
-    //if (skill->last_eat == INDIRECT)
-    //{
-        if (exp > 0)
+    if (exp > 0)
+    {
+        // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
+        if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
         {
-            // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
-            if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
-            {
-                bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
-                if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
+            bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
+            if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
+            bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
+            // todo change exp_from_base_skill to send back only bonus exp and not total exp
+            // but atm its also used by old guild exp logic
 
-                bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
-                // todo change exp_from_base_skill to send back only bonus exp and not total exp
-                // but atm its also used by old guild exp logic
-
-                sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
-                // we need to reduce shown bexp when we capped somehow, whole logic could be improved
-                if (sexp<exp+bexp) bexp=sexp-exp;
-            }
-            else
-            {
-             bexp = 0;
-             sexp = exp;
-            }
-            // sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
+            sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
+            // we need to reduce shown bexp when we capped somehow, whole logic could be improved
+            if (sexp<exp+bexp) bexp=sexp-exp;
         }
-        else // if (exp < 0)
+        else
         {
             bexp = 0;
-            sexp = ((mask & EXP_FLAG_CAP)) ? MAX(-(skill->stats.exp - exp_threshold[skill->level]), MAX(exp, -EXP_ADJUST_CAP(skill))) : exp;
+            sexp = exp;
         }
-    //}
-    //else // if (skill->last_eat == DIRECT)
-    //{
-      // this logic is totally broken, looks like a relict from past
-      // it caps level up/down by one level, also for SA command set level
-      // everything here, makes totally no sense ???
-      // adjust exp should handle direct skills like indirect skills
-      // also saying direct skills have no exp, but then pre calcalute the level outside to send correct exp here is funny
-      // intern there is no difference between direct and indirect skills, when both need the exp parameter to adjust them
-      // when outside are no mechanics to level exp for direct skills and it needs always a pre calculated exp in relation to level
-      // then its stupid to do this all here
-      // when SA command or script are saying adjust to +/-x exp then we adjust to +/-x exp
-      // so direct is same logic than indirect without bonus and cap
-      /* if (exp > 0)
-        {
-            bexp = 0;
-            sexp = exp_threshold[skill->level + 1] - exp_threshold[skill->level];
-            skill->stats.exp = exp_threshold[skill->level];
-
-            if (!(mask & EXP_FLAG_CAP) &&
-                exp < sexp)
-            {
-                for (slev = 2; skill->level + slev <= MAXLEVEL; slev++)
-                {
-                    sexp = exp_threshold[skill->level + slev] - exp_threshold[skill->level];
-
-                    if (exp >= sexp)
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-        else // if (exp < 0)
-        {
-            bexp = 0;
-            sexp = exp_threshold[skill->level - 1] - exp_threshold[skill->level];
-            skill->stats.exp = exp_threshold[skill->level - 1];
-
-            if (!(mask & EXP_FLAG_CAP) &&
-                exp >= sexp)
-            {
-                for (slev = 2; skill->level - slev >= 1; slev++)
-                {
-                    sexp = exp_threshold[skill->level - slev] - exp_threshold[skill->level];
-
-                    if (exp < sexp)
-                    {
-                        break;
-                    }
-                }
-            }
-        }*/
-    //}
+        // sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
+    }
+    else // if (exp < 0)
+    {
+        bexp = 0;
+        sexp = ((mask & EXP_FLAG_CAP)) ? MAX(-(skill->stats.exp - exp_threshold[skill->level]), MAX(exp, -EXP_ADJUST_CAP(skill))) : exp;
+    }
 
     /* Adjust the skill's actual exp by sexp and tweak both values if too
-     * much has been gsined/lost. */
+     * much has been gained/lost. */
     skill->stats.exp += sexp;
 
     if (skill->stats.exp < 0)
@@ -661,36 +604,26 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
     return sexp;
 }
 
-/* exp_death_penalty() causes pl to lose a percentage of accumulated
- * exp (according to that skill's level) in every indirect skill.
- *
- * The old notes seem important:
- *   we are now VERY friendly - but not because we want. With the
- *   new sytem, we never lose level, just % of the exp we gained for
- *   the next level. Why? Because dropping the level on purpose by
- *   dying again & again will allow under some special circumstances
- *   rich players to use exploits.
- *
- *   This here is newbie friendly and it allows to make the higher
- *   level simply harder. By losing increased levels at high levels
- *   you need at last to make recover easy. Now you will not lose much
- *   but it will be hard in any case to get exp in high levels.
- *   This is a just a design adjustment.
- *
- * TODO: This is is a slightly cumbersome function because it removes exp from
- * multiple skills, calling exp_adjust() each time. That function then loops
- * through all pl's skills and skillgroups to propagate the reduced figure
- * EVERY time. */
+/* exp_death_penalty() causes players to lose a percentage of accumulated
+ * exp (according to that skill's level) in his best indirect skill.
+ * Royal Fame, Find Traps, Disarm Traps are excluded to loose exp.
+ */
 sint32 exp_death_penalty(player_t *pl)
 {
+    object_t *skill;
     sint16 nr;
+    sint32 exp;
+    sint32 best_exp = 0;
+    sint16 best_nr = 0;
+    float perc;
     sint32 lost = 0;
 
     for (nr = 0; nr < NROFSKILLS; nr++)
     {
-        object_t *skill = pl->skill_ptr[nr];
-        sint32    exp;
-        float     perc;
+        // for sure removing exp from royal fame is a no go,
+        // also slow to level skills like traps skills we better exclude
+        if (nr == SK_ROYAL_FAME || nr == SK_FIND_TRAPS || nr == SK_DISARM_TRAPS) continue;
+        skill = pl->skill_ptr[nr];
 
         if (!skill ||
             skill->last_eat != INDIRECT ||
@@ -700,10 +633,24 @@ sint32 exp_death_penalty(player_t *pl)
         {
             continue;
         }
+        // now we have a valid skill and we know the exp, player grind on his way to next level
+        if (exp > best_exp)
+        {
+            best_exp = exp;
+            best_nr = nr;
+        }
+    }
 
+    if (best_exp > 0)
+    {
+        skill = pl->skill_ptr[best_nr];
         perc = 0.927f - ((float)skill->level / 5.0f) * 0.00337f;
-        exp = MAX(1, exp - (sint32)((float)exp * perc));
-        lost -= exp_adjust(pl, nr, -exp, EXP_FLAG_CAP | EXP_FLAG_NOSCRIPT);
+        exp = MAX(1, best_exp - (sint32)((float)best_exp * perc));
+        lost -= exp_adjust(pl, best_nr, -exp, EXP_FLAG_CAP | EXP_FLAG_NOSCRIPT);
+        if (lost > 0 )
+        {
+            ndi(NDI_UNIQUE, 0, pl->ob, "You lose %d exp in %s!", lost, skill->name); // not save
+        }
     }
 
     return lost;
