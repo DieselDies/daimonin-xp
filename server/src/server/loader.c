@@ -2328,6 +2328,14 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
     {
         // copy line to buffer, if buffer is big enough
         int len = strlen(line);
+        // !emergency somehow msg got longer and longer
+        // clean out all empty lines at start of message TODO find out where this bug comes from
+        if (msg_end == 0 && len == 0)
+        {
+            // skip this line
+            return 0;
+        }
+
         if (len + msg_end + 1 > PARSE_MESSAGE_BUFFER_MAX) // +1 for \n
         {
             LOG(llevError, "ERROR: parse_line: message buffer overflow\n");
