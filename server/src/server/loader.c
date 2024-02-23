@@ -2209,29 +2209,22 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
     char *val_end = NULL; // pointer to end of value in our line
 
     char *i;
-    for (i = line; ; i++) // we have no break condition in here, we break inside the loop
+    for (i = line; ; i++) // we break inside the loop
     {
-        if (*i == '\0') // handling endline
+        if (*i == '\0') // endline
         {
-            if (cmd_end == NULL)
+            if (cmd)
             {
-                if (cmd != NULL)
+                if (!cmd_end) // we have a cmd only line
                 {
-                    cmd_end = i; // we have a command without value line
-                    if (msg_end >= 0)
-                    {
-                        // this is one extra check, but reduces line parsing for message lines to necessary limit
-                        // in message mode we only need to scan for "endmsg"
-                        // everything else is a message line we can break line parsing
-                        if (!mem_str_cmp(cmd, cmd_end, "endmsg")) break;
-                    }
+                    cmd_end = i;
                 }
-            }
-            else if (val_end == NULL)
-            {
-                if (val != NULL)
+                else if(val)
                 {
-                    val_end = i; // we have a command with value line
+                    if (!val_end) // we have a cmd and val line
+                    {
+                        val_end = i;
+                    }
                 }
             }
             break;
@@ -2239,21 +2232,19 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
 
         if (*i == ' ' || *i == '\t') // check for separators like space or tab and react
         {
-            if (cmd == NULL) continue; // ignore line leading space/tabs
+            if (!cmd) continue; // ignore line leading space/tabs
 
-            if (cmd_end == NULL) // mark end of cmd
+            if (!cmd_end) // we have a cmd
             {
                 cmd_end = i;
-                if (msg_end >= 0)
-                {
-                    if (!mem_str_cmp(cmd, cmd_end, "endmsg")) break;
-                }
+                 // in message mode we only need to scan for "endmsg", no need to search the line for more infos, if we have a cmd
+                if (msg_end >= 0) break;
                 continue;
             }
 
-            if (val == NULL) continue; // ignore space/tabs between cmd and val
+            if (!val) continue; // ignore space/tabs between cmd and val
 
-            if (val_end == NULL)
+            if (!val_end)
             {
                 val_end = i;
             }
@@ -2261,37 +2252,39 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
         }
         else if (*i == '#') // this is nearly same than handling space/tabs, except we don't continue line parsing after finding a #
         {
-            if (cmd == NULL) break;
-
-            if (cmd_end == NULL)
+            if (cmd)
             {
-                cmd_end = i;
-            }
-            if (val == NULL) break;
-
-            if (val_end == NULL)
-            {
-                val_end = i;
+                if (!cmd_end)
+                {
+                    cmd_end = i;
+                }
+                else if (val)
+                {
+                    if (!val_end)
+                    {
+                        val_end = i;
+                    }
+                }
             }
             break;
         }
         else // all other chars
         {
-            if (cmd == NULL) // no cmd?
+            if (!cmd)
             {
-                cmd = i; // then set cmd pointer to this position
+                cmd = i; // set cmd pointer
             }
-            else if (cmd_end == NULL)
+            else if (!cmd_end)
             {
-                continue; // this char belongs to our command
+                continue; // this char belongs to our cmd
             }
-            else if (val == NULL) // no value?
+            else if (!val)
             {
-                val = i; // then set val pointer to this position
+                val = i; // set val pointer
             }
-            else if (val_end == NULL)
+            else if (!val_end)
             {
-                continue; // this char belongs to our value
+                continue; // this char belongs to our val
             }
             else
             {
@@ -2306,10 +2299,11 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
     // in message mode, we need to check for endmsg first, before we handle message lines
     if (cmd && mem_str_cmp(cmd, cmd_end, "endmsg"))
     {
-        if (val)
+        // this make no more sense, in msg mode we break above, when we have our cmd, so we don't care what's behind
+        /*if (val)
         {
             LOG(llevInfo, "INFO: parse_line: invalid chars behind endmsg\n");
-        }
+        }*/
 
         if (msg_end < 0)
         {
@@ -2317,7 +2311,7 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
             return -1;
         }
 
-        if (msg_end > 0) // don't react on empty msg/endmsg definition in data
+        if (msg_end > 0) // don't react on empty msg/endmsg definitions in data
         {
             SHSTR_FREE_AND_ADD_STRING(ob->msg, msg_buffer);
         }
