@@ -2317,7 +2317,10 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
             return -1;
         }
 
-        SHSTR_FREE_AND_ADD_STRING(ob->msg, msg_buffer);
+        if (msg_end > 0) // don't react on empty msg/endmsg definition in data
+        {
+            SHSTR_FREE_AND_ADD_STRING(ob->msg, msg_buffer);
+        }
 
         msg_end = -1;
         return 0;
@@ -2328,14 +2331,14 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
     {
         // copy line to buffer, if buffer is big enough
         int len = strlen(line);
-        // !emergency somehow msg got longer and longer
-        // clean out all empty lines at start of message TODO find out where this bug comes from
+        // clean out all empty lines at start of message
+        // this was added, to clean player data, because of the bug adding additionally empty lines
+        // if all is cleaned later, we can remove this lines
         if (msg_end == 0 && len == 0)
         {
             // skip this line
             return 0;
         }
-
         if (len + msg_end + 1 > PARSE_MESSAGE_BUFFER_MAX) // +1 for \n
         {
             LOG(llevError, "ERROR: parse_line: message buffer overflow\n");
@@ -2343,15 +2346,20 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
         }
         else
         {
-            // we have another line, we write a \n first
-            msg_buffer[msg_end] = '\n';
+            // we have another line, we write a \n first, except we are the first line
+            if (msg_end > 0)
+            {
+                msg_buffer[msg_end] = '\n';
+                msg_end++;
+            }
 
+            // copy line to message buffer
             char *j;
             for (j = line; ; j++)
             {
-                msg_end++;
                 msg_buffer[msg_end] = *j;
                 if (*j == '\0') break;
+                msg_end++;
             }
             return 0;
         }
