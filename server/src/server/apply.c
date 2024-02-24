@@ -613,11 +613,11 @@ static void ApplyShopMat(object_t *shop_mat, object_t *op)
             {
                 char buf[LARGE_BUF];
 
-                sprintf(buf, "%s", shop->msg);
+                int val = sprintf(buf, "%s", shop->msg);
 
                 if (shop->name)
                 {
-                    sprintf(strrchr(buf, '\n'), " %s!\n", shop->name);
+                    sprintf(buf + val, " %s!\n", shop->name);
                 }
 
                 ndi(NDI_UNIQUE, 0, op, "%s", buf);
