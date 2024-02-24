@@ -94,7 +94,7 @@ map_t *map_is_in_memory(shstr_t *path)
 
     for (map = first_map; map; map = map->next)
     {
-        if (path == map->path)
+        if (path == map->path || path == map->orig_path)
         {
             break;
         }
@@ -3933,166 +3933,166 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
 
     inflags = msp->flags;
 
-    if (what)
-    {
-        if (msp->floor_direction_block &&
-            (msp->floor_direction_block & (1 << absdir(what->direction))))
+        if (what)
+        {
+            if (msp->floor_direction_block &&
+                (msp->floor_direction_block & (1 << absdir(what->direction))))
+            {
+                return (inflags & outflags) | MSP_FLAG_NO_PASS;
+            }
+
+            /* Flying/levitating allows us to stay over more terrains */
+            /* TODO: Terrain types will change. */
+            terrain = what->terrain_flag;
+
+            if (QUERY_FLAG(what, FLAG_FLYING))
+            {
+                terrain |= (TERRAIN_WATERWALK | TERRAIN_CLOUDWALK);
+            }
+            else if (QUERY_FLAG(what, FLAG_LEVITATE))
+            {
+                terrain |= TERRAIN_WATERWALK;
+            }
+        }
+        else
+        {
+            terrain = TERRAIN_ALL;
+        }
+
+        /* If we don't have a valid terrain flag, msp is forbidden to enter. */
+        if ((msp->move_flags & ~terrain))
         {
             return (inflags & outflags) | MSP_FLAG_NO_PASS;
         }
 
-        /* Flying/levitating allows us to stay over more terrains */
-        /* TODO: Terrain types will change. */
-        terrain = what->terrain_flag;
-
-        if (QUERY_FLAG(what, FLAG_FLYING))
+        /* A.) MSP_FLAG_MONSTER - we leave without question. */
+        if ((inflags & MSP_FLAG_MONSTER))
         {
-            terrain |= (TERRAIN_WATERWALK | TERRAIN_CLOUDWALK);
-        }
-        else if (QUERY_FLAG(what, FLAG_LEVITATE))
-        {
-            terrain |= TERRAIN_WATERWALK;
-        }
-    }
-    else
-    {
-        terrain = TERRAIN_ALL;
-    }
-
-    /* If we don't have a valid terrain flag, msp is forbidden to enter. */
-    if ((msp->move_flags & ~terrain))
-    {
-        return (inflags & outflags) | MSP_FLAG_NO_PASS;
-    }
-
-    /* A.) MSP_FLAG_MONSTER - we leave without question. */
-    if ((inflags & MSP_FLAG_MONSTER))
-    {
-        /* If this is a player pet, all players can pass it on non-pvp maps */
-        if (!what ||
-            what->type != PLAYER ||
-            !(inflags & MSP_FLAG_PET) ||
-            (inflags & MSP_FLAG_PVP))
-        {
-            return (inflags & outflags);
-        }
-    }
-
-    outflags &= ~MSP_FLAG_MONSTER;
-
-    /* a.) perhaps is a player in and we are a monster or the player is in a pvp area. */
-    if ((inflags & MSP_FLAG_PLAYER))
-    {
-        /* ok... we leave here when
-        * a.) what == NULL (because we can't check for what==PLAYER then)
-        * b.) MSP_FLAG_PVP
-        */
-        if (!what ||
-            (inflags & MSP_FLAG_PVP))
-
-        {
-            return (inflags & outflags);
-        }
-
-        outflags &= ~MSP_FLAG_PVP;
-
-        if (what->type != PLAYER)
-        {
-            return (inflags & outflags);
-        }
-    }
-
-    // No player on that square, so don't worry about PvP.
-    outflags &= ~MSP_FLAG_PVP;
-    outflags &= ~MSP_FLAG_PLAYER;
-
-    /* B.) MSP_FLAG_NO_PASS - if set we leave here when no PASS_THRU is set and/or the passer has no CAN_PASS_THRU. */
-    if ((inflags & MSP_FLAG_NO_PASS))
-    {
-        /* logic is: no_pass when..
-        * - no PASS_THRU... or
-        * - PASS_THRU set but what==NULL (no PASS_THRU check possible)
-        * - PASS_THRU set and object has no CAN_PASS_THRU
-        * - the same for PASS_ETHEREAL and IS_ETHEREAL
-        */
-        if (!what ||
-            ((!(inflags & MSP_FLAG_PASS_THRU) ||
-                !QUERY_FLAG(what, FLAG_CAN_PASS_THRU)) &&
-                (!(inflags & MSP_FLAG_PASS_ETHEREAL) ||
-                !QUERY_FLAG(what, FLAG_IS_ETHEREAL))))
-        {
-            return (inflags & outflags);
-        }
-    }
-
-    outflags &= ~(MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL);
-
-    if (what) /* we have a object ptr - do some last checks */
-    {
-        /* player only space and not a player... */
-        if ((inflags & MSP_FLAG_PLAYER_ONLY) &&
-            what->type != PLAYER)
-        {
-            return (inflags & outflags);
-        }
-
-        outflags &= ~MSP_FLAG_PLAYER_ONLY;
-
-        /* closed door and can't open doors or locked and no key */
-        if ((inflags & MSP_FLAG_DOOR_CLOSED))
-        {
-            if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+            /* If this is a player pet, all players can pass it on non-pvp maps */
+            if (!what ||
+                what->type != PLAYER ||
+                !(inflags & MSP_FLAG_PET) ||
+                (inflags & MSP_FLAG_PVP))
             {
                 return (inflags & outflags);
             }
-            else
+        }
+
+        outflags &= ~MSP_FLAG_MONSTER;
+
+        /* a.) perhaps is a player in and we are a monster or the player is in a pvp area. */
+        if ((inflags & MSP_FLAG_PLAYER))
+        {
+            /* ok... we leave here when
+            * a.) what == NULL (because we can't check for what==PLAYER then)
+            * b.) MSP_FLAG_PVP
+            */
+            if (!what ||
+                (inflags & MSP_FLAG_PVP))
+
+            {
+                return (inflags & outflags);
+            }
+
+            outflags &= ~MSP_FLAG_PVP;
+
+            if (what->type != PLAYER)
+            {
+                return (inflags & outflags);
+            }
+        }
+
+        // No player on that square, so don't worry about PvP.
+        outflags &= ~MSP_FLAG_PVP;
+        outflags &= ~MSP_FLAG_PLAYER;
+
+        /* B.) MSP_FLAG_NO_PASS - if set we leave here when no PASS_THRU is set and/or the passer has no CAN_PASS_THRU. */
+        if ((inflags & MSP_FLAG_NO_PASS))
+        {
+            /* logic is: no_pass when..
+            * - no PASS_THRU... or
+            * - PASS_THRU set but what==NULL (no PASS_THRU check possible)
+            * - PASS_THRU set and object has no CAN_PASS_THRU
+            * - the same for PASS_ETHEREAL and IS_ETHEREAL
+            */
+            if (!what ||
+                ((!(inflags & MSP_FLAG_PASS_THRU) ||
+                  !QUERY_FLAG(what, FLAG_CAN_PASS_THRU)) &&
+                 (!(inflags & MSP_FLAG_PASS_ETHEREAL) ||
+                  !QUERY_FLAG(what, FLAG_IS_ETHEREAL))))
+            {
+                return (inflags & outflags);
+            }
+        }
+
+        outflags &= ~(MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL);
+
+        if (what) /* we have a object ptr - do some last checks */
+        {
+            /* player only space and not a player... */
+            if ((inflags & MSP_FLAG_PLAYER_ONLY) &&
+                what->type != PLAYER)
+            {
+               return (inflags & outflags);
+            }
+
+            outflags &= ~MSP_FLAG_PLAYER_ONLY;
+
+            /* closed door and can't open doors or locked and no key */
+            if ((inflags & MSP_FLAG_DOOR_CLOSED))
+            {
+                if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+                {
+                    return (inflags & outflags);
+                }
+                else
+                {
+                    FOREACH_OBJECT_IN_MSP(this, msp, next)
+                    {
+                        if (this->type == TYPE_DOOR &&
+                            !door_open(what, this, DOOR_MODE_TEST))
+                        {
+                            return (inflags & outflags);
+                        }
+                    }
+                }
+            }
+
+            /* and here is our CHECK_INV. */
+                    /* Note: we only do this check here because the last_grace cause the
+                     * CHECK_INV to block the space. The check_inv is called again in
+                     * move_apply() - there it will do the trigger and so on. This here is only
+                     * for testing the tile - not for invoking the check_inv power! */
+            if ((inflags & MSP_FLAG_CHECK_INV) &&
+                (what->type == PLAYER ||
+                 what->type == MONSTER))
             {
                 FOREACH_OBJECT_IN_MSP(this, msp, next)
                 {
-                    if (this->type == TYPE_DOOR &&
-                        !door_open(what, this, DOOR_MODE_TEST))
+                    if (this->type == CHECK_INV &&
+                        this->last_grace != 0)
                     {
-                        return (inflags & outflags);
+                        sint32 moveon = (IS_AIRBORNE(what))
+                            ? QUERY_FLAG(this, FLAG_FLY_ON)
+                            : QUERY_FLAG(this, FLAG_WALK_ON);
+
+                        if (moveon == 1 &&
+                            check_inv(what, this) == 0)
+                        {
+                            return (inflags & outflags);
+                        }
                     }
                 }
             }
-        }
 
-        /* and here is our CHECK_INV. */
-                /* Note: we only do this check here because the last_grace cause the
-                    * CHECK_INV to block the space. The check_inv is called again in
-                    * move_apply() - there it will do the trigger and so on. This here is only
-                    * for testing the tile - not for invoking the check_inv power! */
-        if ((inflags & MSP_FLAG_CHECK_INV) &&
-            (what->type == PLAYER ||
-                what->type == MONSTER))
+            outflags &= ~MSP_FLAG_CHECK_INV;
+        }
+        else
         {
-            FOREACH_OBJECT_IN_MSP(this, msp, next)
-            {
-                if (this->type == CHECK_INV &&
-                    this->last_grace != 0)
-                {
-                    sint32 moveon = (IS_AIRBORNE(what))
-                        ? QUERY_FLAG(this, FLAG_FLY_ON)
-                        : QUERY_FLAG(this, FLAG_WALK_ON);
-
-                    if (moveon == 1 &&
-                        check_inv(what, this) == 0)
-                    {
-                        return (inflags & outflags);
-                    }
-                }
-            }
+            outflags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_CHECK_INV);
         }
 
-        outflags &= ~MSP_FLAG_CHECK_INV;
-    }
-    else
-    {
-        outflags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_CHECK_INV);
-    }
-
-    return (inflags & outflags);
+        return (inflags & outflags);
 }
 
 /* TODO: Below here is stuff for the overlay system. This will eventually be
