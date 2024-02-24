@@ -244,7 +244,11 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
     }
     if (op->msg && op->msg != op2->msg)
     {
-        val = sprintf(pos, "msg\n%s", op->msg);
+        // bug in loader added mistakenly additionally endlines before the messages. filter this out
+        char *tmp; tmp = (char *)op->msg; // op->msg is const, type cast removes compiler warnings
+        while (*tmp == '\n') tmp++;
+        val = sprintf(pos, "msg\n%s", tmp); // <- op->msg
+
         if (val > 0) pos += val;
         val = sprintf(pos, "%sendmsg\n", (pos[-1] == '\n') ? "" : "\n"); // Mantis bug #000050 - Ensure there's a newline before endmsg
         if (val > 0) pos += val;
@@ -2310,7 +2314,7 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
             return -1;
         }
 
-        if (msg_end > 0) // don't react on empty msg/endmsg definitions in data
+        if (msg_end >= 0) // allow the loading of empty msg/endmsg
         {
             SHSTR_FREE_AND_ADD_STRING(ob->msg, msg_buffer);
         }
@@ -2324,12 +2328,6 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
     {
         // copy line to buffer, if buffer is big enough
         int len = strlen(line);
-        // clean out all empty lines at start of message
-        // we need this so long we are producing this extra line in below code ***
-        if (msg_end == 0 && len == 0)
-        {
-            return 0; // skip this line
-        }
         if (len + msg_end + 1 > PARSE_MESSAGE_BUFFER_MAX) // +1 for \n
         {
             LOG(llevError, "ERROR: parse_line: message buffer overflow\n");
@@ -2337,22 +2335,8 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
         }
         else
         {
-            // !go back to failsave here, somehow other logic crashes stoneglow shop teleporter
-
-            // we have another line, we write a \n first
-            msg_buffer[msg_end] = '\n'; // *** this is wrong, adds one more line, but at least prevent the crash
-
-            char *j;
-            for (j = line; ; j++)
-            {
-                msg_end++;
-                msg_buffer[msg_end] = *j;
-                if (*j == '\0') break;
-            }
-            return 0;
-
             // we have another line, we write a \n first, except we are the first line
-            /*if (msg_end > 0)
+            if (msg_end > 0)
             {
                 msg_buffer[msg_end] = '\n';
                 msg_end++;
@@ -2366,7 +2350,7 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
                 if (*j == '\0') break;
                 msg_end++;
             }
-            return 0;*/
+            return 0;
         }
     }
 
