@@ -2335,20 +2335,8 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
         }
         else
         {
-            // go back to failsave here, somehow other logic crashes stoneglow shop teleporter
-            msg_buffer[msg_end] = '\n'; // this is wrong, adds one more line at start of message
-            // but at least prevent the stoneglow shop teleporter crash
-
-            char *j;
-            for (j = line; ; j++)
-            {
-                msg_end++;
-                msg_buffer[msg_end] = *j;
-                if (*j == '\0') break;
-            }
-            return 0;
-
-            /*if (msg_end > 0)
+            // we have another line, we write a \n first, except we are the first line
+            if (msg_end > 0)
             {
                 msg_buffer[msg_end] = '\n';
                 msg_end++;
@@ -2362,7 +2350,7 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
                 if (*j == '\0') break;
                 msg_end++;
             }
-            return 0;*/
+            return 0;
         }
     }
 
