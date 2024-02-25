@@ -447,9 +447,12 @@ static void ApplyContainer(object_t *op, object_t *sack)
                 return;
             }
 
-            ndi(NDI_UNIQUE, 0, op, "You unlock %s with %s.",
-                query_name(sack, op, ARTICLE_DEFINITE, 0),
-                QUERY_SHORT_NAME(key, op));
+            if (!QUERY_FLAG(key, FLAG_SYS_OBJECT))
+            {
+                ndi(NDI_UNIQUE, 0, op, "You unlock %s with %s.",
+                    query_name(sack, op, ARTICLE_DEFINITE, 0),
+                    QUERY_SHORT_NAME(key, op));
+            }
         }
         else
         {

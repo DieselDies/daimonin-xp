@@ -157,8 +157,11 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
             }
             else if (mode == DOOR_MODE_OPEN)
             {
-                ndi(NDI_UNIQUE | NDI_BROWN, 0, who, "You unlock %s with %s.",
-                    QUERY_SHORT_NAME(what, who), QUERY_SHORT_NAME(key, who));
+                if (!QUERY_FLAG(key, FLAG_SYS_OBJECT))
+                {
+                    ndi(NDI_UNIQUE | NDI_BROWN, 0, who, "You unlock %s with %s.",
+                        QUERY_SHORT_NAME(what, who), QUERY_SHORT_NAME(key, who));
+                }
             }
         }
 
