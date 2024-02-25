@@ -288,6 +288,7 @@ struct plugin_hooklist
 #endif
     void (*free_mempool)(struct mempool *);
     /* G */
+    object_t *(*generate_treasure)(struct objectlink_t *, int, object_t *);
     object_t *(*get_archetype)(const char *);
     sint64 (*get_button_value)(object_t *);
     int (*get_friendship)(object_t *, object_t *);
@@ -328,6 +329,7 @@ struct plugin_hooklist
     object_t *(*kill_object)(object_t *, object_t *, const char *, const char *);
     /* L */
     int (*learn_skill)(object_t *, int);
+    objectlink_t *(*link_treasurelists)(objectlink_t *, char *, uint32);
     object_t *(*load_object_str)(char *);
     object_t *(*locate_beacon)(shstr_t *);
     sint8 (*LOG)(log_t, char *, ...) DAI_GNUC_PRINTF(2, 3);

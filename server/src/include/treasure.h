@@ -158,7 +158,7 @@ extern objectlink_t   *link_treasurelists(objectlink_t *base, char *liststring, 
 extern objectlink_t   *branch_treasurelist(objectlink_t *tl);
 extern void            append_treasure_string(const objectlink_t *link, char *buf);
 extern void            unlink_treasurelists(objectlink_t *list, int flag);
-extern object_t       *generate_treasure(struct objectlink_t *t, int difficulty);
+extern object_t       *generate_treasure(struct objectlink_t *t, int difficulty, object_t *where);
 extern void            create_treasure_list(struct objectlink_t *t, object_t *op, int flag, int difficulty, int a_chance, int tries);
 extern int             create_treasure(treasurelist_t *t, object_t *op, int flag, int difficulty, int t_style, int a_chance, int magic, int magic_chance, int tries, struct _change_arch *change_arch);
 extern int             create_all_treasures(treasure_t *t, object_t *op, int flag, int difficulty, int t_style, int a_chance,  int magic, int magic_chance, int tries, struct _change_arch *change_arch);

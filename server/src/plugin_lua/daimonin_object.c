@@ -61,6 +61,7 @@ static struct method_decl GameObject_methods[] =
     {"CreateObjectInsideEx",   (lua_CFunction) GameObject_CreateObjectInsideEx},
     {"CreatePlayerForce",      (lua_CFunction) GameObject_CreatePlayerForce},
     {"CreatePlayerInfo",       (lua_CFunction) GameObject_CreatePlayerInfo},
+    {"CreateTreasureInside",   (lua_CFunction) GameObject_CreateTreasureInside},
     {"DecreaseNrOf",           (lua_CFunction) GameObject_DecreaseNrOf},
     {"DeleteInstance",         (lua_CFunction) GameObject_DeleteInstance},
     {"Deposit",                (lua_CFunction) GameObject_Deposit},
@@ -3522,6 +3523,57 @@ static int GameObject_CreateObjectInsideEx(lua_State *L)
     }
 
     return push_object(L, &GameObject, myob);
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_CreateTreasureInside                                  */
+/* Lua    : object:CreateTreasureInside(treasurelist, difficulty)            */
+/* Info   : Generates the contents of a specified treasurelist string.       */
+/*****************************************************************************/
+static int GameObject_CreateTreasureInside(lua_State *L)
+{
+    lua_object     *self;
+    char           *list;
+    int             difficulty = 0;
+    objectlink_t   *tl;
+    object_t       *treasure;
+    int             treasure_count = 0;
+
+    get_lua_args(L, "Os|i", &self, &list, &difficulty);
+
+    if (!list)
+    {
+        char buf[MEDIUM_BUF];
+
+        sprintf(buf, "object:CreateTreasureInside(): No treasurelist specified!");
+        return luaL_error(L, buf);
+    }
+
+    tl = hooks->link_treasurelists(NULL, list, OBJLNK_FLAG_STATIC);
+
+    // generate_treasure iterates through the list only until it successfully generates loot
+    while (tl)
+    {
+        // script-specified difficulty is top priority, if that's not specified then use map difficulty or 1 if no map.
+        treasure = hooks->generate_treasure(tl, difficulty ? difficulty : ((WHO->map) ? WHO->map->difficulty : 1), WHO);
+
+        if (treasure)
+        {
+            // wealth is inserted by generate_treasure (ultimately create_all_treasures) but 
+            // other items must still be inserted here.
+            if (!treasure->env)
+            {
+                hooks->insert_ob_in_ob(treasure, WHO);
+            }
+
+            treasure_count++;
+        }
+
+        tl = tl ? tl->next : NULL;
+    }
+    
+    lua_pushnumber(L, treasure_count);
+    return 0;
 }
 
 /* help function for GameObject_CheckInventory

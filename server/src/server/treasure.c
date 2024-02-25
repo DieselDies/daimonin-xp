@@ -874,11 +874,12 @@ void unlink_treasurelists(objectlink_t *list, int flag)
  * We break if we have a item or we are at the end of the list.
  * MT-2005
  */
-object_t * generate_treasure(struct objectlink_t *t, int difficulty)
+object_t * generate_treasure(struct objectlink_t *t, int difficulty, object_t *where)
 {
     struct _change_arch *captr;
     int t_style, a_chance, flag, magic, magic_chance;
-    object_t*ob =     get_object(), *tmp = NULL;
+    object_t *tmp = NULL;
+    object_t *ob = (where) ? where : get_object();
 
     while (t)
     {
@@ -924,7 +925,7 @@ object_t * generate_treasure(struct objectlink_t *t, int difficulty)
         /* Don't want to free the object we are about to return */
         tmp = ob->inv;
         remove_ob(tmp); /* remove from inv - no move off */
-        if (ob->inv)
+        if (!where && ob->inv)
         {
             LOG(llevBug, "BUG: generate treasure(): created multiple objects for tlist %s.\n",
                 STRING_SAFE(t->objlink.tl->listname));

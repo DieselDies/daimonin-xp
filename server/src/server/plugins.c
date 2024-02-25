@@ -78,6 +78,7 @@ struct plugin_hooklist  hooklist    =
     fix_player,
     free_mempool,
     /* G */
+    generate_treasure,
     get_archetype,
     get_button_value,
     get_friendship,
@@ -109,6 +110,7 @@ struct plugin_hooklist  hooklist    =
     kill_object,
     /* L */
     learn_skill,
+    link_treasurelists,
     load_object_str,
     locate_beacon,
     LOG,

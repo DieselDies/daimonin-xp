@@ -63,6 +63,7 @@ static int  GameObject_CreateObjectInside(lua_State *L);
 static int  GameObject_CreateObjectInsideEx(lua_State *L);
 static int  GameObject_CreatePlayerForce(lua_State *L);
 static int  GameObject_CreatePlayerInfo(lua_State *L);
+static int  GameObject_CreateTreasureInside(lua_State *L);
 static int  GameObject_DecreaseNrOf(lua_State *L);
 static int  GameObject_DeleteInstance(lua_State *L);
 static int  GameObject_Deposit(lua_State *L);
