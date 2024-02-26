@@ -199,7 +199,6 @@ function Dungeon:SeparateRooms()
     for _, room in ipairs(self.rooms) do
         for _, room2 in ipairs(self.rooms) do
             if room ~= room2 and room:Intersects(room2) then
-                print("Rooms intersected after separation.")
                 return false
             end
         end
@@ -219,29 +218,6 @@ end
 function Dungeon:OutlineRooms()
     for _, room in ipairs(self.rooms) do
         room:Generate(self.tilesets[room.biome].shape)
-    end
-end
-
--- Currently unused, and may be replaced by a drunken walk algorithm.
--- Essentially adds "fake rooms" which cause corridors to be generated
--- in a non-linear fashion.
-function Dungeon:GenerateExtraNodes()
-    local addfake
-    for i = 1, self.extra_nodes do
-        addfake = true
-        local x = math.floor(math.random(self.width))
-        local y = math.floor(math.random(self.height))
-
-        for _, room in ipairs(self.rooms) do
-            if room:ContainsPoint(x, y) then
-                addfake = false
-                break
-            end
-        end
-
-        if addfake then
-            table.insert(self.fakerooms, delaunay.Point(x, y))
-        end
     end
 end
 

@@ -325,6 +325,82 @@ return
                     order = 
                     {
                         "maxhp",
+                        "con",
+                        "reg_f",
+                        "dam",
+                        "wc",
+                        "ac",
+                        "exp",
+                        "speed",
+                        "weapon_speed",
+                        "maxsp",
+                        "pow",
+                        "magic",
+                        "wis",
+                        "deflect_missile",
+                        "deflect_castable",
+                        "attack_impact",
+                        "attack_slash",
+                        "attack_cleave",
+                        "attack_pierce",
+                        "attack_fire",
+                        "attack_cold",
+                        "attack_electricity",
+                        "attack_poison",
+                        "attack_acid",
+                        "attack_sonic",
+                        "attack_channelling",
+                        "attack_corruption",
+                        "attack_psionic",
+                        "attack_light",
+                        "attack_shadow",
+                        "attack_lifesteal",
+                        "attack_aether",
+                        "attack_nether",
+                        "attack_chaos",
+                        "attack_death",
+                        "attack_weaponmagic",
+                        "attack_godpower",
+                        "attack_drain",
+                        "attack_depletion",
+                        "attack_countermagic",
+                        "attack_cancellation",
+                        "attack_confusion",
+                        "attack_fear",
+                        "attack_slow",
+                        "attack_paralyze",
+                        "attack_snare",
+                        "resist_impact",
+                        "resist_slash",
+                        "resist_cleave",
+                        "resist_pierce",
+                        "resist_fire",
+                        "resist_cold",
+                        "resist_electricity",
+                        "resist_poison",
+                        "resist_acid",
+                        "resist_sonic",
+                        "resist_channelling",
+                        "resist_corruption",
+                        "resist_psionic",
+                        "resist_light",
+                        "resist_shadow",
+                        "resist_lifesteal",
+                        "resist_aether",
+                        "resist_nether",
+                        "resist_chaos",
+                        "resist_death",
+                        "resist_weaponmagic",
+                        "resist_godpower",
+                        "resist_drain",
+                        "resist_depletion",
+                        "resist_countermagic",
+                        "resist_cancellation",
+                        "resist_confusion",
+                        "resist_fear",
+                        "resist_slow",
+                        "resist_paralyze",
+                        "resist_snare",
                         "randomitems",
                     },
                     maxhp =
@@ -333,6 +409,476 @@ return
                         min = 1,
                         max = 200,
                         tooltip = "Maximum HP of this monster at level 1.",
+                    },
+                    con =
+                    {
+                        type = "int",
+                        min = 1,
+                        max = 50,
+                        tooltip = "Life regeneration rate of this monster.",
+                    },
+                    reg_f =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 1,
+                        tooltip = "Whether this monster regenerates life during combat.",
+                    },
+                    dam =
+                    {
+                        type = "int",
+                        min = 1,
+                        max = 200,
+                        tooltip = "Damage dealt by this monster's melee attacks at level 1.",
+                    },
+                    wc =
+                    {
+                        type = "int",
+                        min = 1,
+                        max = 100,
+                        tooltip = "Weapon class of this monster.",
+                    },
+                    ac =
+                    {
+                        type = "int",
+                        min = 1,
+                        max = 100,
+                        tooltip = "Armour class of this monster.",
+                    },
+                    exp =
+                    {
+                        type = "int",
+                        min = 1,
+                        max = 300,
+                        tooltip = "Experience points awarded for defeating this monster at level 1.",
+                    },
+                    speed =
+                    {
+                        type = "float",
+                        min = -5,
+                        max = 5,
+                        tooltip = "Speed of this monster. Negative values should normally be used, as negative values randomize the start time so all mobs aren't animated identically.",
+                    },
+                    weapon_speed =
+                    {
+                        type = "float",
+                        min = 0,
+                        max = 5,
+                        tooltip = "Cooldown after this monster's melee attack.",
+                    },
+                    maxsp =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 100,
+                        tooltip = "Maximum mana of this monster at level 1.",
+                    },
+                    pow =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 100,
+                        tooltip = "Mana regeneration rate of this monster.",
+                    },
+                    magic =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 20,
+                        tooltip = "Cooldown time (in ticks) after this monster casts a spell. Additive to spell's base cooldown.",
+                    },
+                    wis =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 20,
+                        tooltip = "Vision range of this monster",
+                    },
+                    deflect_missile =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 100,
+                        tooltip = "Percentage of damage deflected by this monster when hit by a missile. 0 means no deflection, 100 means all damage is deflected.",
+                    },
+                    deflect_castable =
+                    {
+                        type = "int",
+                        min = 0,
+                        max = 100,
+                        tooltip = "Percentage of damage deflected by this monster when hit by a castable. 0 means no deflection, 100 means all damage is deflected.",
+                    },
+                    attack_impact =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_slash =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_cleave =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_pierce =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_fire =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_cold =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_electricity =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_poison =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_acid =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_sonic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_channelling =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_corruption =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_psionic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_light =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_shadow =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_lifesteal =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_aether =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_nether =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_chaos =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_death =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_weaponmagic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_godpower =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_drain =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_depletion =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_countermagic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_cancellation =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_confusion =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_fear =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_slow =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_paralyze =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    attack_snare =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_impact =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_slash =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_cleave =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_pierce =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_fire =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_cold =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_electricity =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_poison =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_acid =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_sonic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_channelling =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_corruption =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_psionic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_light =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_shadow =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_lifesteal =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_aether =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_nether =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_chaos =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_death =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_weaponmagic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_godpower =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_drain =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_depletion =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_countermagic =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_cancellation =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_confusion =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_fear =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_slow =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_paralyze =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
+                    },
+                    resist_snare =
+                    {
+                        type = "int",
+                        min = -100,
+                        max = 100,
                     },
                     randomitems =
                     {

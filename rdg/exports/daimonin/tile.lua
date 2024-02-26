@@ -64,7 +64,7 @@ local function export_prefab(prefab, x, y, seed)
     local dump = string.gsub(prefab.def, "{{SEED}}", tostring(seed)) .. coords(x, y)
 
     for _, ob in pairs(prefab.children) do
-        dump = dump .. export_prefab(ob, nil, nil)
+        dump = dump .. export_prefab(ob, nil, nil, seed)
         dump = dump .. "end\n"
     end
 

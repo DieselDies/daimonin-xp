@@ -81,7 +81,7 @@ local function process_int(ref, name, data)
     min[0] = data.min
     max[0] = data.max
 
-    imgui.SliderScalar(name, imgui.ImGuiDataType_S16, ref, min, max, "%u")
+    imgui.SliderScalar(name, imgui.ImGuiDataType_S32, ref, min, max, "%d")
     tooltip(data)
 
     -- Snap to the closest proper increment
