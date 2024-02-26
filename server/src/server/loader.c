@@ -854,187 +854,6 @@ struct _obX
 // this should be better in h file, but this needs also a definition of struct _obX there todo
 extern int load_objectX(object_t * ob, struct _obX *obX);
 
-typedef struct _flags
-{
-    char *const name;
-    int index;
-}_flags;
-
-// at some point we should define these flags somehow only once, atm we have at least 3 definitions for global init, for loader and for saver
-
-// global flag array is using NUM_FLAGS to define MAX
-// this is different from our array, atm we use a "NULL", 0 definition to mark the end
-// global flag array has also NULL entries and has only one flag each index
-
-struct _flags flags[] =
-{
-    { "sleep"                , FLAG_SLEEP }, // LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",op->name)
-    { "confused"             , FLAG_CONFUSED },
-    { "paralyzed"            , FLAG_PARALYZED },
-    { "scared"               , FLAG_SCARED },
-    { "is_invisible"         , FLAG_IS_INVISIBLE },
-    { "is_ethereal"          , FLAG_IS_ETHEREAL },
-    { "is_blind"             , FLAG_BLIND },
-    { "no_pick"              , FLAG_NO_PICK },
-    { "walk_on"              , FLAG_WALK_ON },
-    { "no_pass"              , FLAG_NO_PASS },
-    { "is_animated"          , FLAG_ANIMATE }, // see end fixes
-    { "flying"               , FLAG_FLYING },
-    { "friendly"             , FLAG_FRIENDLY },
-    { "been_applied"         , FLAG_BEEN_APPLIED },
-    { "unidentifiable"       , FLAG_UNIDENTIFIABLE },
-    { "is_neutral"           , FLAG_IS_NEUTRAL },
-    { "see_invisible"        , FLAG_SEE_INVISIBLE },
-    { "can_roll"             , FLAG_CAN_ROLL },
-    { "obscuresview"         , FLAG_OBSCURESVIEW },
-    { "is_turnable"          , FLAG_IS_TURNABLE },
-    { "walk_off"             , FLAG_WALK_OFF },
-    { "fly_on"               , FLAG_FLY_ON },
-    { "fly_off"              , FLAG_FLY_OFF },
-    { "is_used_up"           , FLAG_IS_USED_UP },
-    { "identified"           , FLAG_IDENTIFIED },
-    { "reflecting"           , FLAG_REFLECTING },
-    { "changing"             , FLAG_CHANGING },
-    { "splitting"            , FLAG_SPLITTING },
-    { "hitback"              , FLAG_HITBACK },
-    { "allowsview"           , FLAG_ALLOWSVIEW },
-    { "blocksview"           , FLAG_BLOCKSVIEW },
-    { "undead"               , FLAG_UNDEAD },
-    { "unaggressive"         , FLAG_UNAGGRESSIVE },
-    { "reflect_missile"      , FLAG_REFL_MISSILE }, // deprecated, use can_reflect_missile
-    { "can_reflect_missile"  , FLAG_REFL_MISSILE },
-    { "reflect_spell"        , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
-    { "can_reflect_spell"    , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
-    { "can_reflect_castable" , FLAG_REFL_CASTABLE },
-    { "no_spells"            , FLAG_NO_SPELLS },
-    { "no_fix_player"        , FLAG_NO_FIX_PLAYER },
-    { "is_evil"              , FLAG_IS_EVIL },
-    { "tear_down"            , FLAG_TEAR_DOWN },
-    { "pass_thru"            , FLAG_PASS_THRU },
-    { "can_pass_thru"        , FLAG_CAN_PASS_THRU },
-    { "feared"               , FLAG_FEARED },
-    { "is_good"              , FLAG_IS_GOOD },
-    { "no_drop"              , FLAG_NO_DROP },
-    { "reg_f"                , FLAG_FIGHT_HPREG },
-    { "has_ready_spell"      , FLAG_READY_SPELL },
-    { "surrendered"          , FLAG_SURRENDERED },
-    { "rooted"               , FLAG_ROOTED },
-    { "slowed"               , FLAG_SLOWED },
-    { "can_use_armour"       , FLAG_USE_ARMOUR },
-    { "can_use_weapon"       , FLAG_USE_WEAPON },
-    { "can_use_ring"         , FLAG_USE_RING },
-    { "has_ready_bow"        , FLAG_READY_BOW },
-    { "xrays"                , FLAG_XRAYS },
-    { "can_stack"            , FLAG_CAN_STACK }, // see end fixes
-    { "lifesave"             , FLAG_LIFESAVE },
-    { "is_magical"           , FLAG_IS_MAGICAL },
-    { "alive"                , FLAG_SENTIENT }, // deprecated, use sentient
-    { "sentient"             , FLAG_SENTIENT },
-    { "stand_still"          , FLAG_STAND_STILL },
-    { "random_move"          , FLAG_RANDOM_MOVE },
-    { "only_attack"          , FLAG_ONLY_ATTACK },
-    { "no_send"              , FLAG_NO_SEND },
-    { "stealth"              , FLAG_STEALTH },
-    { "cursed"               , FLAG_CURSED },
-    { "damned"               , FLAG_DAMNED },
-    { "see_anywhere"         , FLAG_SEE_ANYWHERE },
-    { "known_magical"        , FLAG_KNOWN_MAGICAL },
-    { "known_cursed"         , FLAG_KNOWN_CURSED },
-    { "can_open_door"        , FLAG_CAN_OPEN_DOOR },
-    { "is_thrown"            , FLAG_IS_THROWN },
-    { "egolock"              , FLAG_EGOLOCK },  // we don't use this, we could deprecate this
-    { "is_male"              , FLAG_IS_MALE },
-    { "is_female"            , FLAG_IS_FEMALE },
-    { "applied"              , FLAG_APPLIED },
-    { "inv_locked"           , FLAG_INV_LOCKED },
-    { "is_wooded"            , FLAG_IS_WOODED },
-    { "is_hilly"             , FLAG_IS_HILLY },
-    { "levitate"             , FLAG_LEVITATE },
-    { "has_ready_weapon"     , FLAG_READY_WEAPON }, // internal player only flag
-    { "use_dmg_info"         , FLAG_USE_DMG_INFO },
-    { "can_see_in_dark"      , FLAG_SEE_IN_DARK },
-    { "is_cauldron"          , FLAG_IS_CAULDRON },
-    { "is_dust"              , FLAG_DUST },
-    { "no_steal"             , FLAG_NO_STEAL },
-    { "one_hit"              , FLAG_ONE_HIT },
-    { "berserk"              , FLAG_BERSERK },
-    { "no_attack"            , FLAG_NO_ATTACK },
-    { "invulnerable"         , FLAG_INVULNERABLE },
-    { "quest_item"           , FLAG_QUEST_ITEM },
-    { "is_traped"            , FLAG_IS_TRAPED },
-    { "proof_phy"            , FLAG_PROOF_PHYSICAL },
-    { "proof_ele"            , FLAG_PROOF_ELEMENTAL },
-    { "proof_mag"            , FLAG_PROOF_MAGICAL },
-    { "proof_sph"            , FLAG_PROOF_SPHERICAL },
-    { "no_inv"               , FLAG_NO_INVENTORY },
-    { "is_donation"          , FLAG_DONATION_ITEM },
-    { "sys_object"           , FLAG_SYS_OBJECT }, // see end fixes
-    { "unpaid"               , FLAG_UNPAID },
-    { "is_aged"              , FLAG_IS_AGED },
-    { "make_invisible"       , FLAG_MAKE_INVISIBLE },
-    { "make_ethereal"        , FLAG_MAKE_ETHEREAL },
-    { "is_named"             , FLAG_IS_NAMED },
-    { "no_teleport"          , FLAG_NO_TELEPORT },
-    { "corpse"               , FLAG_CORPSE },
-    { "corpse_forced"        , FLAG_CORPSE_FORCED },
-    { "player_only"          , FLAG_PLAYER_ONLY },
-    { "no_prayers"           , FLAG_NO_PRAYERS },
-    { "one_drop"             , FLAG_ONE_DROP },
-    { "cursed_perm"          , FLAG_PERM_CURSED }, // see end fixes
-    { "damned_perm"          , FLAG_PERM_DAMNED }, // see end fixes
-    { "door_closed"          , FLAG_DOOR_CLOSED },
-    { "was_reflected"        , FLAG_WAS_REFLECTED },
-    { "is_missile"           , FLAG_IS_MISSILE },
-    { "is_assassin"          , FLAG_IS_ASSASSINATION },
-    { "no_save"              , FLAG_NO_SAVE },
-    { "pass_ethereal"        , FLAG_PASS_ETHEREAL },
-    { "lifelinked"           , FLAG_LIFELINKED },
-    { NULL                   , 0 }
-};
-
-typedef struct _attack_resists_types
-{
-    char *const name;
-    int index;
-}_attack_resists_types;
-
-#define ATTACK_RESISTS_TYPES_MAX 32
-struct _attack_resists_types attack_resists_types[ATTACK_RESISTS_TYPES_MAX] =
-{
-    { "impact"       , ATNR_IMPACT },
-    { "fire"         , ATNR_FIRE },
-    { "electricity"  , ATNR_ELECTRICITY },
-    { "cold"         , ATNR_COLD },
-    { "confusion"    , ATNR_CONFUSION },
-    { "acid"         , ATNR_ACID },
-    { "drain"        , ATNR_DRAIN },
-    { "weaponmagic"  , ATNR_WEAPONMAGIC },
-    { "poison"       , ATNR_POISON },
-    { "slow"         , ATNR_SLOW },
-    { "paralyze"     , ATNR_PARALYZE },
-    { "fear"         , ATNR_FEAR },
-    { "cancellation" , ATNR_CANCELLATION },
-    { "depletion"    , ATNR_DEPLETION },
-    { "death"        , ATNR_DEATH },
-    { "chaos"        , ATNR_CHAOS },
-    { "countermagic" , ATNR_COUNTERMAGIC },
-    { "godpower"     , ATNR_GODPOWER },
-    { "internal"     , ATNR_INTERNAL },
-    { "lifesteal"    , ATNR_LIFESTEAL },
-    { "slash"        , ATNR_SLASH },
-    { "cleave"       , ATNR_CLEAVE },
-    { "pierce"       , ATNR_PIERCE },
-    { "nether"       , ATNR_NETHER },
-    { "sonic"        , ATNR_SONIC },
-    { "psionic"      , ATNR_PSIONIC },
-    { "light"        , ATNR_LIGHT },
-    { "channelling"  , ATNR_CHANNELLING },
-    { "aether"       , ATNR_AETHER },
-    { "snare"        , ATNR_SNARE },
-    { "shadow"       , ATNR_SHADOW },
-    { "corruption"   , ATNR_CORRUPTION }
-};
-
 // we do this always when reaching "end"
 void fix_after_load_always(object_t * ob, struct _obX *obX)
 {
@@ -1181,6 +1000,36 @@ void fix_after_load_special(object_t * ob, struct _obX *obX)
     }
 }
 
+// fast function to compare two strings
+// !has no check for NULL, so only call with valid strings
+int cmp(char *s1, char *s2)
+{
+    while (*s1 == *s2)
+    {
+        if (*s1 == '\0') return 1; // both are equal and end at same length
+        s1++;
+        s2++;
+    }
+    return 0;
+}
+
+// fast function to compare two strings
+// same as above, but compares only x chars
+// !has no check for NULL, so only call with valid strings
+// has no x==0 check, so call with x=0 is same than call with x=1
+int cmpX(char *s1, char *s2, int x)
+{
+    while (*s1 == *s2)
+    {
+        x--;
+        if (x < 1) return 1; // all x chars are same
+        if (*s1 == '\0') return 1; // both are equal and end at same length
+        s1++;
+        s2++;
+    }
+    return 0;
+}
+
 // we return 1 when we have a valid end
 // for "More" we have now opX.mpart we can toogle to 1 for multipart
 // we return 0, when we have other valid cmd
@@ -1198,964 +1047,993 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 #define LVAL atol(val) // same here
 #define FVAL (float) atof(val) // and here
 
-    // LOG(llevInfo, "---INFO_CMD: %s %s\n", cmd?cmd:"NULL", val?val:"NULL");
+    char *pos;
+    int error = 0;
     if (!cmd)
     {
         LOG(llevError, "ERROR: parse_cmd(): called with no cmd.\n");
         return -1;
     }
-    else if (CMD("end"))  // if (strcmp(cmd, "end") == 0)
+// %
+    else if (*cmd == '%')
     {
-        if (val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
-        }
-
-        // A full object has been successfully read in.
-        // we do now all extensional adjustments after a full object load (reaching "end")
-        // doing this here, means some additionally if checks, but leads to a cleaner loader logic.
-        fix_after_load_always(ob, obX);
-
-        // old loader doesn't triggered this in LO_LINEMODE
-        if (obX->fix)
-        {
-            fix_after_load_special(ob, obX);
-        }
-        return 1; // we have a valid "end"
+        pos = cmd + 1;
+        if (cmp(pos, "ac")) ob->stats.ac += (int)(FVAL * ob->stats.ac);
+        else if (cmp(pos, "sp")) ob->stats.sp += (int)(FVAL * ob->stats.sp);
+        else if (cmp(pos, "hp")) ob->stats.hp += (int)(FVAL * ob->stats.hp);
+        else if (cmp(pos, "wc")) ob->stats.wc += (int)(FVAL * ob->stats.wc);
+        else if (cmp(pos, "cha")) ob->stats.Cha += (int)(FVAL * ob->stats.Cha);
+        else if (cmp(pos, "con"))ob->stats.Con += (int)(FVAL * ob->stats.Con);
+        else if (cmp(pos, "dam")) ob->stats.dam += (int)(FVAL * ob->stats.dam);
+        else if (cmp(pos, "dex")) ob->stats.Dex += (int)(FVAL * ob->stats.Dex);
+        else if (cmp(pos, "exp")) ob->stats.exp += (int)(FVAL * ob->stats.exp);
+        else if (cmp(pos, "int")) ob->stats.Int += (int)(FVAL * ob->stats.Int);
+        else if (cmp(pos, "pow")) ob->stats.Pow += (int)(FVAL * ob->stats.Pow);
+        else if (cmp(pos, "str"))ob->stats.Str += (int)(FVAL * ob->stats.Str);
+        else if (cmp(pos, "wis")) ob->stats.Wis += (int)(FVAL * ob->stats.Wis);
+        else if (cmp(pos, "food")) ob->stats.food += (int)(FVAL * ob->stats.food);
+        else if (cmp(pos, "grace")) ob->stats.grace += (int)(FVAL * ob->stats.grace);
+        else if (cmp(pos, "maxhp")) ob->stats.maxhp += (int)(FVAL * ob->stats.maxhp);
+        else if (cmp(pos, "maxsp")) ob->stats.maxsp += (int)(FVAL * ob->stats.maxsp);
+        else if (cmp(pos, "speed")) ob->speed += FVAL * ob->speed;
+        else if (cmp(pos, "thac0")) ob->stats.thac0 += (int)(FVAL * ob->stats.thac0);
+        else if (cmp(pos, "thacm")) ob->stats.thacm += (int)(FVAL * ob->stats.thacm);
+        else if (cmp(pos, "last_sp")) ob->last_sp += (int)(FVAL * ob->last_sp);
+        else if (cmp(pos, "last_eat")) ob->last_eat += (int)(FVAL * ob->last_eat);
+        else if (cmp(pos, "maxgrace")) ob->stats.maxgrace += (int)(FVAL * ob->stats.maxgrace);
+        else if (cmp(pos, "last_heal")) ob->last_heal += (int)(FVAL * ob->last_heal);
+        else if (cmp(pos, "last_grace")) ob->last_grace += (int)(FVAL * ob->last_grace);
+        else if (cmp(pos, "deflect_missile")) ob->deflect_missile += (int)(FVAL * ob->deflect_missile);
+        else if (cmp(pos, "deflect_castable")) ob->deflect_castable += (int)(FVAL * ob->deflect_castable);
+        else error = -1;
     }
-    else if (CMD("More"))
+// +
+    else if (*cmd == '+')
     {
-        if (val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd: invalid chars behind more: %s\n", val);
-        }
-
-        if (obX->mpart)
-        {
-            LOG(llevError, "ERROR: parse_cmd: previous not finished more definition.\n");
-            return -1;
-        }
-        obX->mpart = 1;
-    }
-    else if (CMD("arch"))
-    {
-        if (ob->arch) // this is probably start of a new object we need to put in ob->inv (inventory/buffed item)
+        pos = cmd + 1;
+        if (cmp(pos, "ac")) ob->stats.ac += IVAL;
+        else if (cmp(pos, "hp")) ob->stats.hp += IVAL;
+        else if (cmp(pos, "sp")) ob->stats.sp += IVAL;
+        else if (cmp(pos, "wc")) ob->stats.wc += IVAL;
+        else if (cmp(pos, "cha")) ob->stats.Cha += IVAL;
+        else if (cmp(pos, "con")) ob->stats.Con += IVAL;
+        else if (cmp(pos, "dam")) ob->stats.dam += IVAL;
+        else if (cmp(pos, "dex")) ob->stats.Dex += IVAL;
+        else if (cmp(pos, "exp")) ob->stats.exp += IVAL;
+        else if (cmp(pos, "int")) ob->stats.Int += IVAL;
+        else if (cmp(pos, "pow")) ob->stats.Pow += IVAL;
+        else if (cmp(pos, "str")) ob->stats.Str += IVAL;
+        else if (cmp(pos, "wis")) ob->stats.Wis += IVAL;
+        else if (cmp(pos, "food")) ob->stats.food += IVAL;
+        else if (cmp(pos, "grace")) ob->stats.grace += IVAL;
+        else if (cmp(pos, "speed")) ob->speed += FVAL;
+        else if (cmp(pos, "thac0")) ob->stats.thac0 += IVAL;
+        else if (cmp(pos, "thacm")) ob->stats.thacm += IVAL;
+        else if (cmp(pos, "maxhp")) ob->stats.maxhp += IVAL;
+        else if (cmp(pos, "maxsp")) ob->stats.maxsp += IVAL;
+        else if (cmp(pos, "last_sp")) ob->last_sp += IVAL;
+        else if (cmp(pos, "last_eat")) ob->last_eat += IVAL;
+        else if (cmp(pos, "maxgrace")) ob->stats.maxgrace += IVAL;
+        else if (cmp(pos, "last_heal")) ob->last_heal += IVAL;
+        else if (cmp(pos, "abilities"))
         {
             if (!val)
             {
-                LOG(llevError, "ERROR: parse_cmd(): arch without name.\n");
+                LOG(llevInfo, "Info: parse_cmd(): +abilities without val\n");
+                return -1;
+            }
+            ob->abilities = link_treasurelists(ob->abilities, val, OBJLNK_FLAG_REF);
+        }
+        else if (cmp(pos, "last_grace")) ob->last_grace += IVAL;
+        else if (cmp(pos, "randomitems"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): +randomitems without value\n");
+                return -1;
+            }
+            ob->randomitems = link_treasurelists(ob->randomitems, val, OBJLNK_FLAG_REF);
+        }
+        else if (cmp(pos, "deflect_castable")) ob->deflect_castable += IVAL;
+        else if (cmp(pos, "deflect_missile")) ob->deflect_missile += IVAL;
+
+        else if (cmpX(pos, "resist_", 7))
+        {
+            pos += 7;
+            // I try here first ph, than elemental, than other, perhaps some more speed?
+            if (cmp(pos, "slash")) ob->resist[ATNR_SLASH] += IVAL;
+            else if (cmp(pos, "cleave")) ob->resist[ATNR_CLEAVE] += IVAL;
+            else if (cmp(pos, "pierce")) ob->resist[ATNR_PIERCE] += IVAL;
+            else if (cmp(pos, "impact")) ob->resist[ATNR_IMPACT] += IVAL;
+            else if (cmp(pos, "cold")) ob->resist[ATNR_COLD] += IVAL;
+            else if (cmp(pos, "fire")) ob->resist[ATNR_FIRE] += IVAL;
+            else if (cmp(pos, "acid")) ob->resist[ATNR_ACID] += IVAL;
+            else if (cmp(pos, "poison")) ob->resist[ATNR_POISON] += IVAL;
+            else if (cmp(pos, "electricity")) ob->resist[ATNR_ELECTRICITY] += IVAL;
+            else if (cmp(pos, "fear")) ob->resist[ATNR_FEAR] += IVAL;
+            else if (cmp(pos, "slow")) ob->resist[ATNR_SLOW] += IVAL;
+            else if (cmp(pos, "chaos")) ob->resist[ATNR_CHAOS] += IVAL;
+            else if (cmp(pos, "death")) ob->resist[ATNR_DEATH] += IVAL;
+            else if (cmp(pos, "drain")) ob->resist[ATNR_DRAIN] += IVAL;
+            else if (cmp(pos, "light")) ob->resist[ATNR_LIGHT] += IVAL;
+            else if (cmp(pos, "snare")) ob->resist[ATNR_SNARE] += IVAL;
+            else if (cmp(pos, "sonic")) ob->resist[ATNR_SONIC] += IVAL;
+            else if (cmp(pos, "aether")) ob->resist[ATNR_AETHER] += IVAL;
+            else if (cmp(pos, "nether")) ob->resist[ATNR_NETHER] += IVAL;
+            else if (cmp(pos, "shadow")) ob->resist[ATNR_SHADOW] += IVAL;
+            else if (cmp(pos, "psionic")) ob->resist[ATNR_PSIONIC] += IVAL;
+            else if (cmp(pos, "godpower")) ob->resist[ATNR_GODPOWER] += IVAL;
+            else if (cmp(pos, "internal")) ob->resist[ATNR_INTERNAL] += IVAL;
+            else if (cmp(pos, "paralyze")) ob->resist[ATNR_PARALYZE] += IVAL;
+            else if (cmp(pos, "confusion")) ob->resist[ATNR_CONFUSION] += IVAL;
+            else if (cmp(pos, "depletion")) ob->resist[ATNR_DEPLETION] += IVAL;
+            else if (cmp(pos, "lifesteal")) ob->resist[ATNR_LIFESTEAL] += IVAL;
+            else if (cmp(pos, "corruption")) ob->resist[ATNR_CORRUPTION] += IVAL;
+            else if (cmp(pos, "channelling")) ob->resist[ATNR_CHANNELLING] += IVAL;
+            else if (cmp(pos, "weaponmagic")) ob->resist[ATNR_WEAPONMAGIC] += IVAL;
+            else if (cmp(pos, "cancellation")) ob->resist[ATNR_CANCELLATION] += IVAL;
+            else if (cmp(pos, "countermagic")) ob->resist[ATNR_COUNTERMAGIC] += IVAL;
+            else error = -1;
+        }
+        else if (cmpX(pos, "attack_", 7))
+        {
+            pos += 7;
+            // I try here first ph, than elemental, than other, perhaps some more speed?
+            if (cmp(pos, "slash")) ob->attack[ATNR_SLASH] += IVAL;
+            else if (cmp(pos, "cleave")) ob->attack[ATNR_CLEAVE] += IVAL;
+            else if (cmp(pos, "pierce")) ob->attack[ATNR_PIERCE] += IVAL;
+            else if (cmp(pos, "impact")) ob->attack[ATNR_IMPACT] += IVAL;
+            else if (cmp(pos, "cold")) ob->attack[ATNR_COLD] += IVAL;
+            else if (cmp(pos, "fire")) ob->attack[ATNR_FIRE] += IVAL;
+            else if (cmp(pos, "acid")) ob->attack[ATNR_ACID] += IVAL;
+            else if (cmp(pos, "poison")) ob->attack[ATNR_POISON] += IVAL;
+            else if (cmp(pos, "electricity")) ob->attack[ATNR_ELECTRICITY] += IVAL;
+            else if (cmp(pos, "fear")) ob->attack[ATNR_FEAR] += IVAL;
+            else if (cmp(pos, "slow")) ob->attack[ATNR_SLOW] += IVAL;
+            else if (cmp(pos, "chaos")) ob->attack[ATNR_CHAOS] += IVAL;
+            else if (cmp(pos, "death")) ob->attack[ATNR_DEATH] += IVAL;
+            else if (cmp(pos, "drain")) ob->attack[ATNR_DRAIN] += IVAL;
+            else if (cmp(pos, "light")) ob->attack[ATNR_LIGHT] += IVAL;
+            else if (cmp(pos, "snare")) ob->attack[ATNR_SNARE] += IVAL;
+            else if (cmp(pos, "sonic")) ob->attack[ATNR_SONIC] += IVAL;
+            else if (cmp(pos, "aether")) ob->attack[ATNR_AETHER] += IVAL;
+            else if (cmp(pos, "nether")) ob->attack[ATNR_NETHER] += IVAL;
+            else if (cmp(pos, "shadow")) ob->attack[ATNR_SHADOW] += IVAL;
+            else if (cmp(pos, "psionic")) ob->attack[ATNR_PSIONIC] += IVAL;
+            else if (cmp(pos, "godpower")) ob->attack[ATNR_GODPOWER] += IVAL;
+            else if (cmp(pos, "internal")) ob->attack[ATNR_INTERNAL] += IVAL;
+            else if (cmp(pos, "paralyze")) ob->attack[ATNR_PARALYZE] += IVAL;
+            else if (cmp(pos, "confusion")) ob->attack[ATNR_CONFUSION] += IVAL;
+            else if (cmp(pos, "depletion")) ob->attack[ATNR_DEPLETION] += IVAL;
+            else if (cmp(pos, "lifesteal")) ob->attack[ATNR_LIFESTEAL] += IVAL;
+            else if (cmp(pos, "corruption")) ob->attack[ATNR_CORRUPTION] += IVAL;
+            else if (cmp(pos, "channelling")) ob->attack[ATNR_CHANNELLING] += IVAL;
+            else if (cmp(pos, "weaponmagic")) ob->attack[ATNR_WEAPONMAGIC] += IVAL;
+            else if (cmp(pos, "cancellation")) ob->attack[ATNR_CANCELLATION] += IVAL;
+            else if (cmp(pos, "countermagic")) ob->attack[ATNR_COUNTERMAGIC] += IVAL;
+            else error = -1;
+        }
+        else error = -1;
+    }
+// a
+    else if (*cmd == 'a')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "c")) ob->stats.ac = IVAL;
+        else if (cmp(pos, "rch"))
+        {
+            if (ob->arch) // this is probably start of a new object we need to put in ob->inv (inventory/buffed item)
+            {
+                if (!val)
+                {
+                    LOG(llevError, "ERROR: parse_cmd(): arch without name.\n");
+                    return -1;
+                }
+
+                // to go recursive we need a new object and a new obX environment
+                object_t *tmp = NULL;
+                tmp = get_object();
+
+                if ((tmp->arch = find_archetype(val)))
+                {
+                    copy_object_data(&tmp->arch->clone, tmp);
+                }
+                else
+                {
+                    tmp = create_singularity(val); // we start with our fail save arch definition
+                }
+
+                struct _obX tmp_obX = { obX->sp, obX->fp, obX->fix, NULL, 0, 0, obX->mapflags, 0.0f };
+                // todo send 0.0f for non speed_left ???
+
+                // start recursion
+                // !after starting the recursion, we can't use cmd and val pointers any more
+                // both pointers target the static line_buffer, we use for all recursion same
+                if (load_objectX(tmp, &tmp_obX) == 1)
+                {
+                    // we could forbid or log this, but could be, the type definition of parent object
+                    // is behind the child definitions, then we would fail here to find this
+                    /* if (tmp->type == CONTAINER && ob->type == CONTAINER)
+                    {
+                        LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
+                    }*/
+
+                    if (!insert_ob_in_ob(tmp, ob))
+                    {
+                        LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
+                    }
+
+                    // to check at this place for FLAG_NO_INVENTORY is unlogic.
+                    // if someone defines this flag in parent object after the inventory object block,
+                    // then the inventory object would be inserted before logic could react on FLAG_NO_INVENTORY!
+                    // this is reason we must do such checks at the "end" of the parent object
+                    // see fix_after_load_always
+                }
+                // update the outer string pointer if necessary
+                if (obX->sp)
+                {
+                    obX->sp = tmp_obX.sp;
+                }
+            }
+            else // archetype definition for the current object
+            {
+                ob->arch = find_archetype(val);
+                if (ob->arch)
+                    copy_object_data(&ob->arch->clone, ob);
+                else
+                {
+                    // we can't create singularity direct to ob pointer,
+                    // because create_singularity would create a new object, where old object would be lost in memory
+                    object_t *tmp;
+                    tmp = create_singularity(val);
+                    copy_object_data(tmp, ob); // copy_object_data re(initialize) ob before copying
+                }
+            }
+        }
+        else if (cmp(pos, "mask"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
                 return -1;
             }
 
-            // to go recursive we need a new object and a new obX environment
-            object_t *tmp = NULL;
-            tmp = get_object();
-
-            if ((tmp->arch = find_archetype(val)))
+            if (obX->amask_art)
             {
-                copy_object_data(&tmp->arch->clone, tmp);
-            }
-            else
-            {
-                tmp = create_singularity(val); // we start with our fail save arch definition
+                LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", cmd, val);
+                return -1;
             }
 
-            struct _obX tmp_obX = { obX->sp, obX->fp, obX->fix, NULL, 0, 0, obX->mapflags, 0.0f };
-            // todo send 0.0f for non speed_left ???
-
-            // start recursion
-            // !after starting the recursion, we can't use cmd and val pointers any more
-            // both pointers target the static line_buffer, we use for all recursion same
-            if (load_objectX(tmp, &tmp_obX) == 1)
+            if (!(obX->amask_art = find_artifact(val)))
+                LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", val);
+        }
+        else if (cmp(pos, "pplied")) SET_OR_CLEAR_FLAG(ob, FLAG_APPLIED , IVAL);
+        else if (cmpX(pos , "ttack_", 6))
+        {
+            pos += 6;
+            // I try here first ph, than elemental, than other, perhaps some more speed?
+            if (cmp(pos, "slash")) ob->attack[ATNR_SLASH] = IVAL;
+            else if (cmp(pos, "cleave")) ob->attack[ATNR_CLEAVE] = IVAL;
+            else if (cmp(pos, "pierce")) ob->attack[ATNR_PIERCE] = IVAL;
+            else if (cmp(pos, "impact")) ob->attack[ATNR_IMPACT] = IVAL;
+            else if (cmp(pos, "cold")) ob->attack[ATNR_COLD] = IVAL;
+            else if (cmp(pos, "fire")) ob->attack[ATNR_FIRE] = IVAL;
+            else if (cmp(pos, "acid")) ob->attack[ATNR_ACID] = IVAL;
+            else if (cmp(pos, "poison")) ob->attack[ATNR_POISON] = IVAL;
+            else if (cmp(pos, "electricity")) ob->attack[ATNR_ELECTRICITY] = IVAL;
+            else if (cmp(pos, "fear")) ob->attack[ATNR_FEAR] = IVAL;
+            else if (cmp(pos, "slow")) ob->attack[ATNR_SLOW] = IVAL;
+            else if (cmp(pos, "chaos")) ob->attack[ATNR_CHAOS] = IVAL;
+            else if (cmp(pos, "death")) ob->attack[ATNR_DEATH] = IVAL;
+            else if (cmp(pos, "drain")) ob->attack[ATNR_DRAIN] = IVAL;
+            else if (cmp(pos, "light")) ob->attack[ATNR_LIGHT] = IVAL;
+            else if (cmp(pos, "snare")) ob->attack[ATNR_SNARE] = IVAL;
+            else if (cmp(pos, "sonic")) ob->attack[ATNR_SONIC] = IVAL;
+            else if (cmp(pos, "aether")) ob->attack[ATNR_AETHER] = IVAL;
+            else if (cmp(pos, "nether")) ob->attack[ATNR_NETHER] = IVAL;
+            else if (cmp(pos, "shadow")) ob->attack[ATNR_SHADOW] = IVAL;
+            else if (cmp(pos, "psionic")) ob->attack[ATNR_PSIONIC] = IVAL;
+            else if (cmp(pos, "godpower")) ob->attack[ATNR_GODPOWER] = IVAL;
+            else if (cmp(pos, "internal")) ob->attack[ATNR_INTERNAL] = IVAL;
+            else if (cmp(pos, "paralyze")) ob->attack[ATNR_PARALYZE] = IVAL;
+            else if (cmp(pos, "confusion")) ob->attack[ATNR_CONFUSION] = IVAL;
+            else if (cmp(pos, "depletion")) ob->attack[ATNR_DEPLETION] = IVAL;
+            else if (cmp(pos, "lifesteal")) ob->attack[ATNR_LIFESTEAL] = IVAL;
+            else if (cmp(pos, "corruption")) ob->attack[ATNR_CORRUPTION] = IVAL;
+            else if (cmp(pos, "channelling")) ob->attack[ATNR_CHANNELLING] = IVAL;
+            else if (cmp(pos, "weaponmagic")) ob->attack[ATNR_WEAPONMAGIC] = IVAL;
+            else if (cmp(pos, "cancellation")) ob->attack[ATNR_CANCELLATION] = IVAL;
+            else if (cmp(pos, "countermagic")) ob->attack[ATNR_COUNTERMAGIC] = IVAL;
+            else error = -1;
+        }
+        else if (cmp(pos, "bilities"))
+        {
+            if (!val)
             {
-                // we could forbid or log this, but could be, the type definition of parent object
-                // is behind the child definitions, then we would fail here to find this
-                /* if (tmp->type == CONTAINER && ob->type == CONTAINER)
-                {
-                    LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
-                }*/
-
-                if (!insert_ob_in_ob(tmp, ob))
-                {
-                    LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
-                }
-
-                // to check at this place for FLAG_NO_INVENTORY is unlogic.
-                // if someone defines this flag in parent object after the inventory object block,
-                // then the inventory object would be inserted before logic could react on FLAG_NO_INVENTORY!
-                // this is reason we must do such checks at the "end" of the parent object
-                // see fix_after_load_always
+                LOG(llevInfo, "Info: parse_cmd(): abilities without value\n");
+                return -1;
             }
-            // update the outer string pointer if necessary
-            if (obX->sp)
+            ob->abilities = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
+        }
+        else if (cmp(pos, "nimation"))
+        {
+            if (!val)
             {
-                obX->sp = tmp_obX.sp;
+                LOG(llevInfo, "INFO: parse_cmd(): animation without val.\n");
+                return -1;
             }
+            ob->animation_id = VAL("NONE") ? 0 : find_animation(val);
         }
-        else // archetype definition for the current object
+        else if (cmp(pos, "nim_speed")) ob->anim_speed = IVAL;
+        else if (cmp(pos, "llowsview")) SET_OR_CLEAR_FLAG(ob, FLAG_ALLOWSVIEW , IVAL);
+        else if (cmp(pos, "c_add")) ob->stats.ac += IVAL; // we should choose one syntax and deprecate the other
+        else if (cmp(pos, "live")) SET_OR_CLEAR_FLAG(ob, FLAG_SENTIENT , IVAL); // deprecated, use sentient
+        else error = -1;
+    }
+// b
+    else if (*cmd == 'b')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "uffed")) ob->buffed = IVAL;
+        else if (cmp(pos, "erserk")) SET_OR_CLEAR_FLAG(ob, FLAG_BERSERK , IVAL);
+        else if (cmp(pos, "locksview")) SET_OR_CLEAR_FLAG(ob, FLAG_BLOCKSVIEW , IVAL);
+        else if (cmp(pos, "een_applied")) SET_OR_CLEAR_FLAG(ob, FLAG_BEEN_APPLIED , IVAL);
+        else if (cmp(pos, "lock_movement")) ob->block_movement = IVAL;
+        else error = -1;
+    }
+// c
+    else if (*cmd == 'c')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ha")) ob->stats.Cha = IVAL;
+        else if (cmp(pos, "on")) ob->stats.Con = IVAL;
+        else if (cmp(pos, "orpse")) SET_OR_CLEAR_FLAG(ob, FLAG_CORPSE , IVAL);
+        else if (cmp(pos, "ursed")) SET_OR_CLEAR_FLAG(ob, FLAG_CURSED , IVAL);
+        else if (cmp(pos, "an_roll")) SET_OR_CLEAR_FLAG(ob, FLAG_CAN_ROLL , IVAL);
+        else if (cmp(pos, "hanging")) SET_OR_CLEAR_FLAG(ob, FLAG_CHANGING , IVAL);
+        else if (cmp(pos, "onfused")) SET_OR_CLEAR_FLAG(ob, FLAG_CONFUSED , IVAL);
+        else if (cmp(pos, "an_stack")) SET_OR_CLEAR_FLAG(ob, FLAG_CAN_STACK , IVAL); // see end fixes
+        else if (cmp(pos, "onnected"))
         {
-            ob->arch = find_archetype(val);
-            if (ob->arch)
-                copy_object_data(&ob->arch->clone, ob);
-            else
+            if (!val)
             {
-                // we can't create singularity direct to ob pointer,
-                // because create_singularity would create a new object, where old object would be lost in memory
-                object_t *tmp;
-                tmp = create_singularity(val);
-                copy_object_data(tmp, ob); // copy_object_data re(initialize) ob before copying
+                LOG(llevInfo, "INFO: parse_cmd(): connected without val.\n");
+                return -1;
+            }
+            add_button_links(ob, ob->map, val);
+        }
+        else if (cmp(pos, "ontainer")) ob->weight_limit = IVAL;
+        else if (cmp(pos, "ursed_perm")) SET_OR_CLEAR_FLAG(ob, FLAG_PERM_CURSED , IVAL);
+        else if (cmp(pos, "an_use_ring")) SET_OR_CLEAR_FLAG(ob, FLAG_USE_RING , IVAL);
+        else if (cmp(pos, "an_open_door")) SET_OR_CLEAR_FLAG(ob, FLAG_CAN_OPEN_DOOR , IVAL);
+        else if (cmp(pos, "an_pass_thru")) SET_OR_CLEAR_FLAG(ob, FLAG_CAN_PASS_THRU , IVAL);
+        else if (cmp(pos, "orpse_forced")) SET_OR_CLEAR_FLAG(ob, FLAG_CORPSE_FORCED , IVAL);
+        else if (cmp(pos, "an_use_armour")) SET_OR_CLEAR_FLAG(ob, FLAG_USE_ARMOUR , IVAL);
+        else if (cmp(pos, "an_use_weapon")) SET_OR_CLEAR_FLAG(ob, FLAG_USE_WEAPON , IVAL);
+        else if (cmp(pos, "an_see_in_dark")) SET_OR_CLEAR_FLAG(ob, FLAG_SEE_IN_DARK , IVAL);
+        else if (cmp(pos, "an_reflect_missile")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_MISSILE , IVAL);
+        else if (cmp(pos, "an_reflect_castable")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_CASTABLE , IVAL);
+        else if (cmp(pos, "an_reflect_spell")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_CASTABLE , IVAL); // deprecated, use can_reflect_castable
+        else error = -1;
+    }
+// d
+    else if (*cmd == 'd')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "am")) ob->stats.dam = IVAL;
+        else if (cmp(pos, "ex")) ob->stats.Dex = IVAL;
+        else if (cmp(pos, "amned")) SET_OR_CLEAR_FLAG(ob, FLAG_DAMNED , IVAL);
+        else if (cmp(pos, "irection")) ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9;
+        else if (cmp(pos, "amned_perm")) SET_OR_CLEAR_FLAG(ob, FLAG_PERM_DAMNED , IVAL);
+        else if (cmp(pos, "oor_closed")) SET_OR_CLEAR_FLAG(ob, FLAG_DOOR_CLOSED , IVAL);
+        else if (cmp(pos, "eflect_missile")) ob->deflect_missile = IVAL;
+        else if (cmp(pos, "eflect_castable")) ob->deflect_castable = IVAL;
+        else if (cmp(pos, "am_add")) ob->stats.dam += IVAL; // deprecated use +dam
+        else if (cmp(pos, "eflect_spell")) ob->deflect_castable = IVAL; // deprecated, use deflect_castable
+        else error = -1;
+    }
+// e
+    else if (*cmd == 'e')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "nd"))
+        {
+            if (val) LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
+
+            // A full object has been successfully read in.
+            // we do now all extensional adjustments after a full object load (reaching "end")
+            // doing this here, means some additionally if checks, but leads to a cleaner loader logic.
+            fix_after_load_always(ob, obX);
+
+            // old loader doesn't triggered this in LO_LINEMODE
+            if (obX->fix)
+            {
+                fix_after_load_special(ob, obX);
+            }
+            return 1; // we have a valid "end"
+        }
+        else if (cmp(pos, "xp")) ob->stats.exp = IVAL;
+        else if (cmp(pos, "gomode")) ob->egomode = IVAL;
+        else if (cmp(pos, "goname"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): egoname without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->egoname, val);
+        }
+        else if (cmp(pos, "golock")) SET_OR_CLEAR_FLAG(ob, FLAG_EGOLOCK , IVAL);
+        else if (cmp(pos, "ditor_folder")); // this is needed for editor only, we ignore this here
+        else if (cmp(pos, "go")) // deprecated, use egomode
+        {
+            if (ob->egomode == 0 && IVAL != 0) ob->egomode = EGOITEM_MODE_UNBOUND;
+        }
+        else if (cmp(pos, "goclan")) // deprecated, use egomode
+        {
+            if (IVAL != 0) ob->egomode = EGOITEM_MODE_CLAN;
+        }
+        else if (cmp(pos, "gobound")) // deprecated, use egomode
+        {
+            if (ob->egomode <= 0 && IVAL != 0)
+            {
+                ob->egomode = EGOITEM_MODE_PLAYER;
+                if (ob->name && !ob->egoname) egoitem_old_to_new(ob);
             }
         }
+        else error = -1;
     }
-    else if (CMD("Object"))
+// f
+    else if (*cmd == 'f')
     {
-        // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
-        if (!val)
+        pos = cmd + 1;
+        if (cmp(pos, "ace"))
         {
-            LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
-            return -1;
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): face without val.\n");
+                return -1;
+            }
+            // we really need register here?
+            register int _face_ = FindFace(val, 0);
+            ob->face = &new_faces[_face_];
+
+            if (!_face_)
+                LOG(llevMapbug, "MAPBUG: Object %s - can't find face %s.\n",
+                    ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
+        }
+        else if (cmp(pos, "ood")) ob->stats.food = IVAL;
+        else if (cmp(pos, "eared")) SET_OR_CLEAR_FLAG(ob, FLAG_FEARED , IVAL);
+        else if (cmp(pos, "lying")) SET_OR_CLEAR_FLAG(ob, FLAG_FLYING , IVAL);
+        else if (cmp(pos, "ly_on")) SET_OR_CLEAR_FLAG(ob, FLAG_FLY_ON , IVAL);
+        else if (cmp(pos, "ly_off")) SET_OR_CLEAR_FLAG(ob, FLAG_FLY_OFF , IVAL);
+        else if (cmp(pos, "riendly")) SET_OR_CLEAR_FLAG(ob, FLAG_FRIENDLY , IVAL);
+        else error = -1;
+    }
+// g
+    else if (*cmd == 'g')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "race")) ob->stats.grace = IVAL;
+        else if (cmp(pos, "low_radius")) ob->glow_radius = IVAL;
+        else error = -1;
+    }
+// h
+    else if (*cmd == 'h')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "p")) ob->stats.hp = IVAL;
+        else if (cmp(pos, "itback")) SET_OR_CLEAR_FLAG(ob, FLAG_HITBACK , IVAL);
+        else if (cmp(pos, "as_ready_bow")) SET_OR_CLEAR_FLAG(ob, FLAG_READY_BOW , IVAL);
+        else if (cmp(pos, "as_ready_spell")) SET_OR_CLEAR_FLAG(ob, FLAG_READY_SPELL , IVAL);
+        else if (cmp(pos, "as_ready_weapon")) SET_OR_CLEAR_FLAG(ob, FLAG_READY_WEAPON , IVAL); // internal player only flag
+        else error = -1;
+    }
+// i
+    else if (*cmd == 'i')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "nt")) ob->stats.Int = IVAL;
+        else if (cmp(pos, "nv_face"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): inv_face without val.\n");
+                return -1;
+            }
+            // we really need register here?
+            register int _face_ = FindFace(val, 0);
+            ob->inv_face = &new_faces[_face_];
+
+            if (!_face_)
+                LOG(llevMapbug, "MAPBUG: Object %s - can't find inv_face %s.\n",
+                    ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
+        }
+        else if (cmp(pos, "tem_level")) ob->item_level = IVAL;
+        else if (cmp(pos, "tem_condition")) ob->item_condition = IVAL;
+        else if (cmp(pos, "tem_level_art"))
+        {
+            /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
+            int ival_tmp = IVAL;
+            /* when we have a artifact which has a min. use level of 10
+            * but we give it a mithril armour of default use level 50,
+            * we will create artifact mithril armour usable for level 10!
+            * this command prevent it
+            */
+            // ! this is messy, using this also needs define item_level before item_level_art
+            if (ival_tmp <= 0) // this is forcing the value!
+                ob->item_level = -ival_tmp;
+            else if (ival_tmp > ob->item_level)
+                ob->item_level = ival_tmp;
+        }
+        else if (cmp(pos, "nv_animation"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): inv_animation without val.\n");
+                return -1;
+            }
+            ob->inv_animation_id = VAL("NONE") ? 0 : find_animation(val);
         }
 
-        // if we have ob->name we refuse to parse
-        // this would lead only to trouble, because this could mean multiply "Object" commands, (double used or missing "end")
-        // or a possible "name" command before our "object" command
-        // theoretically this could also mean an object in an object, but our current design don't support this
-        // for this we use "arch" command to load items in container items
-        // old loader has not this check, if this leads to loader problems we must remove this additionally check
-        if (ob->name)
+
+        else if (cmp(pos, "tem_race")) ob->item_race = IVAL;
+        else if (cmp(pos, "tem_skill")) ob->item_skill = IVAL;
+        else if (cmp(pos, "dentified")) SET_OR_CLEAR_FLAG(ob, FLAG_IDENTIFIED , IVAL);
+        else if (cmp(pos, "nv_locked")) SET_OR_CLEAR_FLAG(ob, FLAG_INV_LOCKED , IVAL);
+        else if (cmp(pos, "nvulnerable")) SET_OR_CLEAR_FLAG(ob, FLAG_INVULNERABLE , IVAL);
+        else if (cmp(pos, "tem_quality")) ob->item_quality = IVAL;
+        else if (cmpX(pos, "s_", 2))
         {
-            LOG(llevError, "ERROR: parse_cmd(): Object is already named by %s, cancel %s %s\n", ob->name, cmd, val);
-            return -1;
+            pos += 2;
+            if (cmp(pos, "aged")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_AGED , IVAL);
+            else if (cmp(pos, "dust")) SET_OR_CLEAR_FLAG(ob, FLAG_DUST , IVAL);
+            else if (cmp(pos, "evil")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_EVIL , IVAL);
+            else if (cmp(pos, "good")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_GOOD , IVAL);
+            else if (cmp(pos, "male")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_MALE , IVAL);
+            else if (cmp(pos, "blind")) SET_OR_CLEAR_FLAG(ob, FLAG_BLIND , IVAL);
+            else if (cmp(pos, "hilly")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_HILLY , IVAL);
+            else if (cmp(pos, "named")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_NAMED , IVAL);
+            else if (cmp(pos, "female")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_FEMALE , IVAL);
+            else if (cmp(pos, "missile")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_MISSILE , IVAL);
+            else if (cmp(pos, "neutral")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_NEUTRAL , IVAL);
+            else if (cmp(pos, "thrown")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_THROWN , IVAL);
+            else if (cmp(pos, "traped")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_TRAPED , IVAL);
+            else if (cmp(pos, "wooded")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_WOODED , IVAL);
+            else if (cmp(pos, "magical")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_MAGICAL , IVAL);
+            else if (cmp(pos, "used_up")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_USED_UP , IVAL);
+            else if (cmp(pos, "animated")) SET_OR_CLEAR_FLAG(ob, FLAG_ANIMATE , IVAL); // see end fixes
+            else if (cmp(pos, "assassin")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_ASSASSINATION , IVAL);
+            else if (cmp(pos, "cauldron")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_CAULDRON , IVAL);
+            else if (cmp(pos, "donation")) SET_OR_CLEAR_FLAG(ob, FLAG_DONATION_ITEM , IVAL);
+            else if (cmp(pos, "ethereal")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_ETHEREAL , IVAL);
+            else if (cmp(pos, "turnable")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_TURNABLE , IVAL);
+            else if (cmp(pos, "invisible")) SET_OR_CLEAR_FLAG(ob, FLAG_IS_INVISIBLE , IVAL);
+            else error = -1;
+        }
+        else error = -1;
+    }
+// j
+    else if (*cmd == 'j')
+    {
+        error = -1;
+    }
+// k
+    else if (*cmd == 'k')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "nown_cursed")) SET_OR_CLEAR_FLAG(ob, FLAG_KNOWN_CURSED , IVAL);
+        else if (cmp(pos, "nown_magical")) SET_OR_CLEAR_FLAG(ob, FLAG_KNOWN_MAGICAL , IVAL);
+        else error = -1;
+    }
+// l
+    else if (*cmd == 'l')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ayer")) ob->layer = IVAL;
+        else if (cmp(pos, "evel")) ob->level = IVAL;
+        else if (cmp(pos, "ast_sp")) ob->last_sp = IVAL;
+        else if (cmp(pos, "ast_eat")) ob->last_eat = IVAL;
+        else if (cmp(pos, "evitate")) SET_OR_CLEAR_FLAG(ob, FLAG_LEVITATE , IVAL);
+        else if (cmp(pos, "ifesave")) SET_OR_CLEAR_FLAG(ob, FLAG_LIFESAVE , IVAL);
+        else if (cmp(pos, "ast_heal")) ob->last_heal = IVAL;
+        else if (cmp(pos, "ast_grace")) ob->last_grace = IVAL;
+        else if (cmp(pos, "ifelinked")) SET_OR_CLEAR_FLAG(ob, FLAG_LIFELINKED , IVAL);
+        else if (cmp(pos, "ast_sp_add")) ob->last_sp += IVAL; // deprecated use +last_sp
+        else error = -1;
+    }
+// m
+    else if (*cmd == 'm')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "agic")) ob->magic = IVAL;
+        else if (cmp(pos, "asks"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): masks without val\n");
+                return -1;
+            }
+            ob->masks = load_mask_list(val);
+        }
+        else if (cmp(pos, "axhp")) ob->stats.maxhp = IVAL;
+        else if (cmp(pos, "axsp")) ob->stats.maxsp = IVAL;
+        else if (cmp(pos, "aterial")) ob->material = IVAL;
+        else if (cmp(pos, "axgrace")) ob->stats.maxgrace = IVAL;
+        else if (cmp(pos, "part_id")) ob->quick_pos |= (((char)IVAL) << 4);
+        else if (cmp(pos, "part_nr")) ob->quick_pos |= (char)IVAL;
+        else if (cmp(pos, "ax_buffs")) ob->max_buffs = IVAL;
+        else if (cmp(pos, "aterial_real")) ob->material_real = IVAL;
+        else if (cmp(pos, "ake_ethereal")) SET_OR_CLEAR_FLAG(ob, FLAG_MAKE_ETHEREAL , IVAL);
+        else if (cmp(pos, "ake_invisible")) SET_OR_CLEAR_FLAG(ob, FLAG_MAKE_INVISIBLE , IVAL);
+        else error = -1;
+    }
+// n
+    else if (*cmd == 'n')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ame"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): name without val.\n");
+                return -1;
+            }
+
+            // when loading maps, we could have a lot items, named first to default arches and then replaced by unique names
+            // so we can't check for a possible double name definition
+            // if (ob->name) LOG(llevInfo, "INFO: parse_cmd(): name is already %s, overwriting to %s.\n", ob->name, val);
+
+            SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+            // we don't handle old egoitems here anymore, we do this when we reach "end" in fix_after_load_always
         }
 
-        // to be compatible to old loader we must set the arch name here.
-        // this means first object definition is used for arch name.
-        // -> this happens, when we read in "archetypes", where "object" marks the start of the object block
-        if (ob->arch != NULL)
+        else if (cmp(pos, "rof")) ob->nrof = LVAL;
+        else if (cmpX(pos, "o_", 2))
         {
-            SHSTR_FREE_AND_ADD_STRING(ob->arch->name, val);
+            pos += 2;
+            if (cmp(pos, "inv")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_INVENTORY , IVAL);
+            else if (cmp(pos, "pass")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_PASS , IVAL);
+            else if (cmp(pos, "pick")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_PICK , IVAL);
+            else if (cmp(pos, "drop")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_DROP , IVAL);
+            else if (cmp(pos, "save")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_SAVE , IVAL);
+            else if (cmp(pos, "send")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_SEND , IVAL);
+            else if (cmp(pos, "steal")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_STEAL , IVAL);
+            else if (cmp(pos, "spells")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_SPELLS , IVAL);
+            else if (cmp(pos, "attack")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_ATTACK , IVAL);
+            else if (cmp(pos, "prayers")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_PRAYERS , IVAL);
+            else if (cmp(pos, "teleport")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_TELEPORT , IVAL);
+            else if (cmp(pos, "fix_player")) SET_OR_CLEAR_FLAG(ob, FLAG_NO_FIX_PLAYER , IVAL);
+            else error = -1;
+        }
+        else error = -1;
+    }
+// o
+    else if (*cmd == 'o')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ne_hit")) SET_OR_CLEAR_FLAG(ob, FLAG_ONE_HIT , IVAL);
+        else if (cmp(pos, "ne_drop")) SET_OR_CLEAR_FLAG(ob, FLAG_ONE_DROP , IVAL);
+        else if (cmp(pos, "ther_arch"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): other_arch without val.\n");
+                return -1;
+            }
+            ob->other_arch = find_archetype(val);
+        }
+        else if (cmp(pos, "nly_attack")) SET_OR_CLEAR_FLAG(ob, FLAG_ONLY_ATTACK , IVAL);
+        else if (cmp(pos, "bject_int1")) ob->enemy_count = IVAL;
+        else if (cmp(pos, "bject_int2")) ob->attacked_by_count = IVAL;
+        else if (cmp(pos, "bject_int3")) ob->owner_count = IVAL;
+        else if (cmp(pos, "bscuresview")) SET_OR_CLEAR_FLAG(ob, FLAG_OBSCURESVIEW , IVAL);
+        else error = -1;
+    }
+// p
+    else if (*cmd == 'p')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ow")) ob->stats.Pow = IVAL;
+        else if (cmp(pos, "aralyzed")) SET_OR_CLEAR_FLAG(ob, FLAG_PARALYZED , IVAL);
+        else if (cmp(pos, "ass_thru")) SET_OR_CLEAR_FLAG(ob, FLAG_PASS_THRU , IVAL);
+        else if (cmp(pos, "roof_phy")) SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_PHYSICAL , IVAL);
+        else if (cmp(pos, "roof_ele")) SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_ELEMENTAL , IVAL);
+        else if (cmp(pos, "roof_mag")) SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_MAGICAL , IVAL);
+        else if (cmp(pos, "roof_sph")) SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_SPHERICAL , IVAL);
+        else if (cmp(pos, "ath_denied")) ob->path_denied = IVAL;
+        else if (cmp(pos, "layer_only")) SET_OR_CLEAR_FLAG(ob, FLAG_PLAYER_ONLY , IVAL);
+        else if (cmp(pos, "ath_attuned")) ob->path_attuned = IVAL;
+        else if (cmp(pos, "ath_repelled")) ob->path_repelled = IVAL;
+        else if (cmp(pos, "ass_ethereal")) SET_OR_CLEAR_FLAG(ob, FLAG_PASS_ETHEREAL , IVAL);
+        else error = -1;
+    }
+// q
+    else if (*cmd == 'q')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "uest_item")) SET_OR_CLEAR_FLAG(ob, FLAG_QUEST_ITEM , IVAL);
+        else error = -1;
+    }
+// r
+    else if (*cmd == 'r')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "ace"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): race without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->race, val);
+        }
+        else if (cmp(pos, "eg_f")) SET_OR_CLEAR_FLAG(ob, FLAG_FIGHT_HPREG , IVAL);
+        else if (cmp(pos, "ooted")) SET_OR_CLEAR_FLAG(ob, FLAG_ROOTED , IVAL);
+        else if (cmp(pos, "un_away")) ob->run_away = IVAL;
+        else if (cmp(pos, "eflecting")) SET_OR_CLEAR_FLAG(ob, FLAG_REFLECTING , IVAL);
+        else if (cmp(pos, "andom_move")) SET_OR_CLEAR_FLAG(ob, FLAG_RANDOM_MOVE , IVAL);
+        else if (cmp(pos, "andomitems"))
+        {
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): randomitems without value\n");
+                return -1;
+            }
+            ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
         }
 
-        // I removed setting ob->name
-        // Setting ob->name here, allows to create objects without additionally "name" definitions.
-        // I found a lot "object" and "name" definitions with same values in archetypes file
-        // this was leading to a unnecessary redundant setting of ob->name
-        // old logic also prevented the possibility to locate double "name" definitions
-        // I change this to the following rule:
-        // We don't set the name here and instead check for this in fix_after_load_always when we reached "end"
-        // If we have no ob->name we copy ob->arch->name to ob->name, if this is possible
-        // If this leads to compatible problems, we need undo this
-        // SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+        else if (cmp(pos, "eflect_spell")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_CASTABLE , IVAL); // deprecated, use can_reflect_castable
+        else if (cmp(pos, "eflect_missile")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_MISSILE , IVAL); // deprecated, use can_reflect_missile
 
-        obX->object_load_flag = 1; // this is only used to toggle the speed_fix to "fix_speed for object if necessary"
-    }
-    else if (CMD("amask"))
-    {
-        if (!val)
+        else if (cmpX(pos, "esist_", 6))
         {
-            LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
-            return -1;
+            pos += 6;
+            // I try here first ph, than elemental, than other, perhaps some more speed?
+            if (cmp(pos, "slash")) ob->resist[ATNR_SLASH] = IVAL;
+            else if (cmp(pos, "cleave")) ob->resist[ATNR_CLEAVE] = IVAL;
+            else if (cmp(pos, "pierce")) ob->resist[ATNR_PIERCE] = IVAL;
+            else if (cmp(pos, "impact")) ob->resist[ATNR_IMPACT] = IVAL;
+            else if (cmp(pos, "cold")) ob->resist[ATNR_COLD] = IVAL;
+            else if (cmp(pos, "fire")) ob->resist[ATNR_FIRE] = IVAL;
+            else if (cmp(pos, "acid")) ob->resist[ATNR_ACID] = IVAL;
+            else if (cmp(pos, "poison")) ob->resist[ATNR_POISON] = IVAL;
+            else if (cmp(pos, "electricity")) ob->resist[ATNR_ELECTRICITY] = IVAL;
+            else if (cmp(pos, "fear")) ob->resist[ATNR_FEAR] = IVAL;
+            else if (cmp(pos, "slow")) ob->resist[ATNR_SLOW] = IVAL;
+            else if (cmp(pos, "chaos")) ob->resist[ATNR_CHAOS] = IVAL;
+            else if (cmp(pos, "death")) ob->resist[ATNR_DEATH] = IVAL;
+            else if (cmp(pos, "drain")) ob->resist[ATNR_DRAIN] = IVAL;
+            else if (cmp(pos, "light")) ob->resist[ATNR_LIGHT] = IVAL;
+            else if (cmp(pos, "snare")) ob->resist[ATNR_SNARE] = IVAL;
+            else if (cmp(pos, "sonic")) ob->resist[ATNR_SONIC] = IVAL;
+            else if (cmp(pos, "aether")) ob->resist[ATNR_AETHER] = IVAL;
+            else if (cmp(pos, "nether")) ob->resist[ATNR_NETHER] = IVAL;
+            else if (cmp(pos, "shadow")) ob->resist[ATNR_SHADOW] = IVAL;
+            else if (cmp(pos, "psionic")) ob->resist[ATNR_PSIONIC] = IVAL;
+            else if (cmp(pos, "godpower")) ob->resist[ATNR_GODPOWER] = IVAL;
+            else if (cmp(pos, "internal")) ob->resist[ATNR_INTERNAL] = IVAL;
+            else if (cmp(pos, "paralyze")) ob->resist[ATNR_PARALYZE] = IVAL;
+            else if (cmp(pos, "confusion")) ob->resist[ATNR_CONFUSION] = IVAL;
+            else if (cmp(pos, "depletion")) ob->resist[ATNR_DEPLETION] = IVAL;
+            else if (cmp(pos, "lifesteal")) ob->resist[ATNR_LIFESTEAL] = IVAL;
+            else if (cmp(pos, "corruption")) ob->resist[ATNR_CORRUPTION] = IVAL;
+            else if (cmp(pos, "channelling")) ob->resist[ATNR_CHANNELLING] = IVAL;
+            else if (cmp(pos, "weaponmagic")) ob->resist[ATNR_WEAPONMAGIC] = IVAL;
+            else if (cmp(pos, "cancellation")) ob->resist[ATNR_CANCELLATION] = IVAL;
+            else if (cmp(pos, "countermagic")) ob->resist[ATNR_COUNTERMAGIC] = IVAL;
+            else error = 1;
         }
-
-        if (obX->amask_art)
+        else error = -1;
+    }
+// s
+    else if (*cmd == 's')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "p")) ob->stats.sp = IVAL;
+        else if (cmp(pos, "tr")) ob->stats.Str = IVAL;
+        else if (cmp(pos, "leep")) SET_OR_CLEAR_FLAG(ob, FLAG_SLEEP , IVAL);  // LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",ob->name)
+        else if (cmp(pos, "peed")) ob->speed = FVAL;
+        else if (cmp(pos, "lowed")) SET_OR_CLEAR_FLAG(ob, FLAG_SLOWED , IVAL);
+        else if (cmp(pos, "tate")) ob->state = IVAL;
+        else if (cmp(pos, "cared")) SET_OR_CLEAR_FLAG(ob, FLAG_SCARED , IVAL);
+        else if (cmp(pos, "laying"))
         {
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", cmd, val);
-            return -1;
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): slaying without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->slaying, val);
         }
-
-        if (!(obX->amask_art = find_artifact(val)))
-            LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", val);
+        else if (cmp(pos, "tealth")) SET_OR_CLEAR_FLAG(ob, FLAG_STEALTH , IVAL);
+        else if (cmp(pos, "ubtype")) ob->subtype = IVAL;
+        else if (cmp(pos, "entient")) SET_OR_CLEAR_FLAG(ob, FLAG_SENTIENT , IVAL);
+        else if (cmp(pos, "plitting")) SET_OR_CLEAR_FLAG(ob, FLAG_SPLITTING , IVAL);
+        else if (cmp(pos, "peed_left")) ob->speed_left = FVAL;
+        else if (cmp(pos, "tand_still")) SET_OR_CLEAR_FLAG(ob, FLAG_STAND_STILL , IVAL);
+        else if (cmp(pos, "ys_object")) SET_OR_CLEAR_FLAG(ob, FLAG_SYS_OBJECT , IVAL); // see end fixes
+        else if (cmp(pos, "urrendered")) SET_OR_CLEAR_FLAG(ob, FLAG_SURRENDERED , IVAL);
+        else if (cmp(pos, "ee_anywhere")) SET_OR_CLEAR_FLAG(ob, FLAG_SEE_ANYWHERE , IVAL);
+        else if (cmp(pos, "ee_invisible")) SET_OR_CLEAR_FLAG(ob, FLAG_SEE_INVISIBLE , IVAL);
+        else if (cmp(pos, "ub_type")) ob->subtype = IVAL; // deprecated, use subtype
+        else error = -1;
     }
-    else if (CMD("name"))
+// t
+    else if (*cmd == 't')
     {
-        if (!val)
+        pos = cmd + 1;
+        if (cmp(pos, "ype")) ob->type = IVAL;
+        else if (cmp(pos, "itle"))
         {
-            LOG(llevInfo, "INFO: parse_cmd(): name without val.\n");
-            return -1;
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): title without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->title, val);
         }
-
-        // when loading maps, we could have a lot items, named first to default arches and then replaced by unique names
-        /* if (ob->name)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): name is already %s, overwriting to %s.\n", ob->name, val);
-        }*/
-
-        SHSTR_FREE_AND_ADD_STRING(ob->name, val);
-        // we don't handle old egoitems here anymore, we do this when we reach "end" in fix_after_load_always
+        else if (cmp(pos, "hac0")) ob->stats.thac0 = IVAL;
+        else if (cmp(pos, "hacm")) ob->stats.thacm = IVAL;
+        else if (cmp(pos, "ear_down")) SET_OR_CLEAR_FLAG(ob, FLAG_TEAR_DOWN , IVAL);
+        else if (cmp(pos, "errain_flag")) ob->terrain_flag = IVAL;
+        else if (cmp(pos, "errain_type")) ob->terrain_type = IVAL;
+        else error = -1;
     }
-    else if (CMD("title"))
+// u
+    else if (*cmd == 'u')
     {
-        if (!val)
+        pos = cmd + 1;
+        if (cmp(pos, "ndead")) SET_OR_CLEAR_FLAG(ob, FLAG_UNDEAD , IVAL);
+        else if (cmp(pos, "npaid")) SET_OR_CLEAR_FLAG(ob, FLAG_UNPAID , IVAL);
+        else if (cmp(pos, "naggressive")) SET_OR_CLEAR_FLAG(ob, FLAG_UNAGGRESSIVE , IVAL);
+        else if (cmp(pos, "se_dmg_info")) SET_OR_CLEAR_FLAG(ob, FLAG_USE_DMG_INFO , IVAL);
+        else if (cmp(pos, "nidentifiable")) SET_OR_CLEAR_FLAG(ob, FLAG_UNIDENTIFIABLE , IVAL);
+        else error = -1;
+    }
+// v
+    else if (*cmd == 'v')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "alue")) ob->value = LVAL;
+        else error = -1;
+    }
+// w
+    else if (*cmd == 'w')
+    {
+        pos = cmd + 1;
+        if (cmp(pos, "c")) ob->stats.wc = IVAL;
+        else if (cmp(pos, "is")) ob->stats.Wis = IVAL;
+        else if (cmp(pos, "eight")) ob->weight = IVAL;
+        else if (cmp(pos, "alk_on")) SET_OR_CLEAR_FLAG(ob, FLAG_WALK_ON , IVAL);
+        else if (cmp(pos, "alk_off")) SET_OR_CLEAR_FLAG(ob, FLAG_WALK_OFF , IVAL);
+        else if (cmp(pos, "eapon_speed"))
         {
-            LOG(llevInfo, "INFO: parse_cmd(): title without val.\n");
-            return -1;
+            ob->weapon_speed = FVAL;
+            ob->weapon_speed_left = 0; // doing this here is not best place
         }
-        SHSTR_FREE_AND_ADD_STRING(ob->title, val);
+        else if (cmp(pos, "as_reflected")) SET_OR_CLEAR_FLAG(ob, FLAG_WAS_REFLECTED , IVAL);
+        else if (cmp(pos, "c_add")) ob->stats.wc += IVAL; // deprecated use +wc
+        else error = -1;
     }
-    else if (CMD("race"))
+// x
+    else if (*cmd == 'x')
     {
-        if (!val)
+        pos = cmd + 1;
+        if (*pos == '\0') // x
         {
-            LOG(llevInfo, "INFO: parse_cmd(): race without val.\n");
-            return -1;
-        }
-        SHSTR_FREE_AND_ADD_STRING(ob->race, val);
-    }
-    else if (CMD("slaying"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): slaying without val.\n");
-            return -1;
-        }
-        SHSTR_FREE_AND_ADD_STRING(ob->slaying, val);
-    }
-    else if (CMD("other_arch"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): other_arch without val.\n");
-            return -1;
-        }
-        ob->other_arch = find_archetype(val);
-    }
-    else if (CMD("animation"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): animation without val.\n");
-            return -1;
-        }
-        ob->animation_id = VAL("NONE") ? 0 : find_animation(val);
-        /*if (VAL("NONE"))
-            ob->animation_id = 0;
-        else
-            ob->animation_id = find_animation (val);*/
-    }
-    else if (CMD("inv_animation"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): inv_animation without val.\n");
-            return -1;
-        }
-        ob->inv_animation_id = VAL("NONE") ? 0 : find_animation(val);
-        /*if (VAL("NONE"))
-            ob->inv_animation_id = 0;
-        else
-            ob->inv_animation_id = find_animation (val);*/
-    }
-    else if (CMD("object_int1"))
-    {
-        ob->enemy_count = IVAL;
-    }
-    else if (CMD("object_int2"))
-    {
-        ob->attacked_by_count = IVAL;
-    }
-    else if (CMD("object_int3"))
-    {
-        ob->owner_count = IVAL;
-    }
-    else if (CMD("last_heal"))
-    {
-        ob->last_heal = IVAL;
-    }
-    else if (CMD("+last_heal"))
-    {
-        ob->last_heal += IVAL;
-    }
-    else if (CMD("%last_heal"))
-    {
-        ob->last_heal += (int)(FVAL * ob->last_heal);
-    }
-    else if (CMD("last_sp"))
-    {
-        ob->last_sp = IVAL;
-    }
-    else if (CMD("+last_sp") || CMD("last_sp_add")) // we should choose one syntax and deprecate the other
-    {
-        ob->last_sp += IVAL;
-    }
-    else if (CMD("%last_sp"))
-    {
-        ob->last_sp += (int)(FVAL * ob->last_sp);
-    }
-    else if (CMD("last_grace"))
-    {
-        ob->last_grace = IVAL;
-    }
-    else if (CMD("+last_grace"))
-    {
-        ob->last_grace += IVAL;
-    }
-    else if (CMD("%last_grace"))
-    {
-        ob->last_grace += (int)(FVAL * ob->last_grace);
-    }
-    else if (CMD("last_eat"))
-    {
-        ob->last_eat = IVAL;
-    }
-    else if (CMD("+last_eat"))
-    {
-        ob->last_eat += IVAL;
-    }
-    else if (CMD("%last_eat"))
-    {
-        ob->last_eat += (int)(FVAL * ob->last_eat);
-    }
-    else if (CMD("speed"))
-    {
-        ob->speed = FVAL;
-    }
-    else if (CMD("+speed"))
-    {
-        ob->speed += FVAL;
-    }
-    else if (CMD("%speed"))
-    {
-        ob->speed += FVAL * ob->speed;
-    }
-    else if (CMD("deflect_spell")) // deprecated, use deflect_castable
-    {
-        ob->deflect_castable = IVAL;
-    }
-    else if (CMD("deflect_castable"))
-    {
-        ob->deflect_castable = IVAL;
-    }
-    else if (CMD("+deflect_castable"))
-    {
-        ob->deflect_castable += IVAL;
-    }
-    else if (CMD("%deflect_castable"))
-    {
-        ob->deflect_castable += (int)(FVAL * ob->deflect_castable);
-    }
-    else if (CMD("deflect_missile"))
-    {
-        ob->deflect_missile = IVAL;
-    }
-    else if (CMD("+deflect_missile"))
-    {
-        ob->deflect_missile += IVAL;
-    }
-    else if (CMD("%deflect_missile"))
-    {
-        ob->deflect_missile += (int)(FVAL * ob->deflect_missile);
-    }
-    else if (CMD("speed_left"))
-    {
-        ob->speed_left = FVAL;
-    }
-    else if (CMD("face"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): face without val.\n");
-            return -1;
-        }
-        // we really need register here?
-        register int _face_ = FindFace(val, 0);
-        ob->face = &new_faces[_face_];
-
-        if (!_face_)
-            LOG(llevMapbug, "MAPBUG: Object %s - can't find face %s.\n",
-                ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
-    }
-    else if (CMD("inv_face"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): inv_face without val.\n");
-            return -1;
-        }
-        // we really need register here?
-        register int _face_ = FindFace(val, 0);
-        ob->inv_face = &new_faces[_face_];
-
-        if (!_face_)
-            LOG(llevMapbug, "MAPBUG: Object %s - can't find inv_face %s.\n",
-                ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
-    }
-    else if (CMD("str"))
-    {
-        ob->stats.Str = IVAL;
-    }
-    else if (CMD("+str"))
-    {
-        ob->stats.Str += IVAL;
-    }
-    else if (CMD("%str"))
-    {
-        ob->stats.Str += (int)(FVAL * ob->stats.Str);
-    }
-    else if (CMD("dex"))
-    {
-        ob->stats.Dex = IVAL;
-    }
-    else if (CMD("+dex"))
-    {
-        ob->stats.Dex += IVAL;
-    }
-    else if (CMD("%dex"))
-    {
-        ob->stats.Dex += (int)(FVAL * ob->stats.Dex);
-    }
-    else if (CMD("con"))
-    {
-        ob->stats.Con = IVAL;
-    }
-    else if (CMD("+con"))
-    {
-        ob->stats.Con += IVAL;
-    }
-    else if (CMD("%con"))
-    {
-        ob->stats.Con += (int)(FVAL * ob->stats.Con);
-    }
-    else if (CMD("wis"))
-    {
-        ob->stats.Wis = IVAL;
-    }
-    else if (CMD("+wis"))
-    {
-        ob->stats.Wis += IVAL;
-    }
-    else if (CMD("%wis"))
-    {
-        ob->stats.Wis += (int)(FVAL * ob->stats.Wis);
-    }
-    else if (CMD("cha"))
-    {
-        ob->stats.Cha = IVAL;
-    }
-    else if (CMD("+cha"))
-    {
-        ob->stats.Cha += IVAL;
-    }
-    else if (CMD("%cha"))
-    {
-        ob->stats.Cha += (int)(FVAL * ob->stats.Cha);
-    }
-    else if (CMD("int"))
-    {
-        ob->stats.Int = IVAL;
-    }
-    else if (CMD("+int"))
-    {
-        ob->stats.Int += IVAL;
-    }
-    else if (CMD("%int"))
-    {
-        ob->stats.Int += (int)(FVAL * ob->stats.Int);
-    }
-    else if (CMD("pow"))
-    {
-        ob->stats.Pow = IVAL;
-    }
-    else if (CMD("+pow"))
-    {
-        ob->stats.Pow += IVAL;
-    }
-    else if (CMD("%pow"))
-    {
-        ob->stats.Pow += (int)(FVAL * ob->stats.Pow);
-    }
-    else if (CMD("hp"))
-    {
-        ob->stats.hp = IVAL;
-    }
-    else if (CMD("+hp"))
-    {
-        ob->stats.hp += IVAL;
-    }
-    else if (CMD("%hp"))
-    {
-        ob->stats.hp += (int)(FVAL * ob->stats.hp);
-    }
-    else if (CMD("maxhp"))
-    {
-        ob->stats.maxhp = IVAL;
-    }
-    else if (CMD("+maxhp"))
-    {
-        ob->stats.maxhp += IVAL;
-    }
-    else if (CMD("%maxhp"))
-    {
-        ob->stats.maxhp += (int)(FVAL * ob->stats.maxhp);
-    }
-    else if (CMD("sp"))
-    {
-        ob->stats.sp = IVAL;
-    }
-    else if (CMD("+sp"))
-    {
-        ob->stats.sp += IVAL;
-    }
-    else if (CMD("%sp"))
-    {
-        ob->stats.sp += (int)(FVAL * ob->stats.sp);
-    }
-    else if (CMD("maxsp"))
-    {
-        ob->stats.maxsp = IVAL;
-    }
-    else if (CMD("+maxsp"))
-    {
-        ob->stats.maxsp += IVAL;
-    }
-    else if (CMD("%maxsp"))
-    {
-        ob->stats.maxsp += (int)(FVAL * ob->stats.maxsp);
-    }
-    else if (CMD("grace"))
-    {
-        ob->stats.grace = IVAL;
-    }
-    else if (CMD("+grace"))
-    {
-        ob->stats.grace += IVAL;
-    }
-    else if (CMD("%grace"))
-    {
-        ob->stats.grace += (int)(FVAL * ob->stats.grace);
-    }
-    else if (CMD("maxgrace"))
-    {
-        ob->stats.maxgrace = IVAL;
-    }
-    else if (CMD("+maxgrace"))
-    {
-        ob->stats.maxgrace += IVAL;
-    }
-    else if (CMD("%maxgrace"))
-    {
-        ob->stats.maxgrace += (int)(FVAL * ob->stats.maxgrace);
-    }
-    else if (CMD("exp"))
-    {
-        ob->stats.exp = IVAL;
-    }
-    else if (CMD("+exp"))
-    {
-        ob->stats.exp += IVAL;
-    }
-    else if (CMD("%exp"))
-    {
-        ob->stats.exp += (int)(FVAL * ob->stats.exp);
-    }
-    else if (CMD("food"))
-    {
-        ob->stats.food = IVAL;
-    }
-    else if (CMD("+food"))
-    {
-        ob->stats.food += IVAL;
-    }
-    else if (CMD("%food"))
-    {
-        ob->stats.food += (int)(FVAL * ob->stats.food);
-    }
-    else if (CMD("dam"))
-    {
-        ob->stats.dam = IVAL;
-    }
-    else if (CMD("+dam") || CMD("dam_add"))  // we should choose one syntax and deprecate the other
-    {
-        ob->stats.dam += IVAL;
-    }
-    else if (CMD("%dam"))
-    {
-        ob->stats.dam += (int)(FVAL * ob->stats.dam);
-    }
-    else if (CMD("wc"))
-    {
-        ob->stats.wc = IVAL;
-    }
-    else if (CMD("+wc") || CMD("wc_add"))  // we should choose one syntax and deprecate the other
-    {
-        ob->stats.wc += IVAL;
-    }
-    else if (CMD("%wc"))
-    {
-        ob->stats.wc += (int)(FVAL * ob->stats.wc);
-    }
-    else if (CMD("ac"))
-    {
-        ob->stats.ac = IVAL;
-    }
-    else if (CMD("+ac") || CMD("ac_add"))  // we should choose one syntax and deprecate the other
-    {
-        ob->stats.ac += IVAL;
-    }
-    else if (CMD("%ac"))
-    {
-        ob->stats.ac += (int)(FVAL * ob->stats.ac);
-    }
-    else if (CMD("thac0"))
-    {
-        ob->stats.thac0 = IVAL;
-    }
-    else if (CMD("+thac0"))
-    {
-        ob->stats.thac0 += IVAL;
-    }
-    else if (CMD("%thac0"))
-    {
-        ob->stats.thac0 += (int)(FVAL * ob->stats.thac0);
-    }
-    else if (CMD("thacm"))
-    {
-        ob->stats.thacm = IVAL;
-    }
-    else if (CMD("+thacm"))
-    {
-        ob->stats.thacm += IVAL;
-    }
-    else if (CMD("%thacm"))
-    {
-        ob->stats.thacm += (int)(FVAL * ob->stats.thacm);
-    }
-    else if (CMD("x"))
-    {
-        ob->x = IVAL;
+            ob->x = IVAL;
 #ifdef POSITION_DEBUG
-        ob->ox = ob->x;
+            ob->ox = ob->x;
 #endif
+        }
+        else if (cmp(pos, "rays")) SET_OR_CLEAR_FLAG(ob, FLAG_XRAYS , IVAL);
+        else error = 1;
     }
-    else if (CMD("y"))
+// y
+    else if (*cmd == 'y')
     {
-        ob->y = IVAL;
+        pos = cmd + 1;
+        if (*pos == '\0') // y
+        {
+            ob->y = IVAL;
 #ifdef POSITION_DEBUG
-        ob->oy = ob->y;
+            ob->oy = ob->y;
 #endif
+        }
+        else error = -1;
     }
-    else if (CMD("z"))
+// z
+    else if (*cmd == 'z')
     {
+        pos = cmd + 1;
+        if (*pos == '\0') // z
+        {
 #ifdef USE_TILESTRETCHER
-        ob->z = IVAL;
+            ob->z = IVAL;
 #ifdef POSITION_DEBUG
-        ob->oz = ob->z;
+            ob->oz = ob->z;
 #endif
 #endif
-    }
-    else if (CMD("max_buffs"))
-    {
-        ob->max_buffs = IVAL;
-    }
-    else if (CMD("buffed"))
-    {
-        ob->buffed = IVAL;
-    }
-    else if (CMD("nrof"))
-    {
-        ob->nrof = LVAL;
-    }
-    else if (CMD("level"))
-    {
-        ob->level = IVAL;
-    }
-    else if (CMD("direction"))
-    {
-        ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9;
-    }
-    else if (CMD("type"))
-    {
-        ob->type = IVAL;
-    }
-    else if (CMD("material"))
-    {
-        ob->material = IVAL;
-    }
-    else if (CMD("value"))
-    {
-        ob->value = LVAL;
-    }
-    else if (CMD("weight"))
-    {
-        ob->weight = IVAL;
-    }
-    else if (CMD("path_attuned"))
-    {
-        ob->path_attuned = IVAL;
-    }
-    else if (CMD("path_repelled"))
-    {
-        ob->path_repelled = IVAL;
-    }
-    else if (CMD("path_denied"))
-    {
-        ob->path_denied = IVAL;
-    }
-    else if (CMD("magic"))
-    {
-        ob->magic = IVAL;
-    }
-    else if (CMD("state"))
-    {
-        ob->state = IVAL;
-    }
-    else if (CMD("layer"))
-    {
-        ob->layer = IVAL;
-    }
-    else if (CMD("ego")) // deprecated, use egomode
-    {
-        if (ob->egomode == 0 && IVAL != 0)
-        {
-            ob->egomode = EGOITEM_MODE_UNBOUND;
         }
+        else error = -1;
     }
-    else if (CMD("egobound")) // deprecated, use egomode
+// M
+    else if (*cmd == 'M')
     {
-        if (ob->egomode <= 0 && IVAL != 0)
+        pos = cmd + 1;
+        if (cmp(pos, "ore"))
         {
-            ob->egomode = EGOITEM_MODE_PLAYER;
 
-            if (ob->name && !ob->egoname)
+            if (val)
             {
-                egoitem_old_to_new(ob);
+                LOG(llevInfo, "INFO: parse_cmd: invalid chars behind more: %s\n", val);
             }
+
+            if (obX->mpart)
+            {
+                LOG(llevError, "ERROR: parse_cmd: previous not finished more definition.\n");
+                return -1;
+            }
+            obX->mpart = 1;
         }
+        else error = -1;
     }
-    else if (CMD("egoclan")) // deprecated, use egomode
+// O
+    else if (*cmd == 'O')
     {
-        if (IVAL != 0)
+        pos = cmd + 1;
+        if (cmp(pos, "bject"))
         {
-            ob->egomode = EGOITEM_MODE_CLAN;
+            // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
+            if (!val)
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
+                return -1;
+            }
+
+            // if we have ob->name we refuse to parse
+            // this would lead only to trouble, because this could mean multiply "Object" commands, (double used or missing "end")
+            // or a possible "name" command before our "object" command
+            // theoretically this could also mean an object in an object, but our current design don't support this
+            // for this we use "arch" command to load items in container items
+            // old loader has not this check, if this leads to loader problems we must remove this additionally check
+            if (ob->name)
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object is already named by %s, cancel %s %s\n", ob->name, cmd, val);
+                return -1;
+            }
+
+            // to be compatible to old loader we must set the arch name here.
+            // this means first object definition is used for arch name.
+            // -> this happens, when we read in "archetypes", where "object" marks the start of the object block
+            if (ob->arch != NULL)
+            {
+                SHSTR_FREE_AND_ADD_STRING(ob->arch->name, val);
+            }
+
+            // I removed setting ob->name
+            // Setting ob->name here, allows to create objects without additionally "name" definitions.
+            // I found a lot "object" and "name" definitions with same values in archetypes file
+            // this was leading to a unnecessary redundant setting of ob->name
+            // old logic also prevented the possibility to locate double "name" definitions
+            // I change this to the following rule:
+            // We don't set the name here and instead check for this in fix_after_load_always when we reached "end"
+            // If we have no ob->name we copy ob->arch->name to ob->name, if this is possible
+            // If this leads to compatible problems, we need undo this
+            // SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+
+            obX->object_load_flag = 1; // this is only used to toggle the speed_fix to "fix_speed for object if necessary"
         }
-    }
-    else if (CMD("egomode"))
-    {
-        ob->egomode = IVAL;
-    }
-    else if (CMD("egoname"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): egoname without val.\n");
-            return -1;
-        }
-        SHSTR_FREE_AND_ADD_STRING(ob->egoname, val);
-    }
-    else if (CMD("run_away"))
-    {
-        ob->run_away = IVAL;
-    }
-    else if (CMD("anim_speed"))
-    {
-        ob->anim_speed = IVAL;
-    }
-    else if (CMD("container"))
-    {
-        ob->weight_limit = IVAL;
-    }
-    else if (CMD("connected"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "INFO: parse_cmd(): connected without val.\n");
-            return -1;
-        }
-        add_button_links(ob, ob->map, val);
-    }
-    else if (CMD("glow_radius"))
-    {
-        ob->glow_radius = IVAL;
-    }
-    else if (CMD("randomitems"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "Info: parse_cmd(): randomitems without value\n");
-            return -1;
-        }
-        ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
-    }
-    else if (CMD("+randomitems"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "Info: parse_cmd(): +randomitems without value\n");
-            return -1;
-        }
-        ob->randomitems = link_treasurelists(ob->randomitems, val, OBJLNK_FLAG_REF);
-    }
-    else if (CMD("abilities"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "Info: parse_cmd(): abilities without value\n");
-            return -1;
-        }
-        ob->abilities = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
-    }
-    else if (CMD("+abilities"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "Info: parse_cmd(): +abilities without val\n");
-            return -1;
-        }
-        ob->abilities = link_treasurelists(ob->abilities, val, OBJLNK_FLAG_REF);
-    }
-    else if (CMD("masks"))
-    {
-        if (!val)
-        {
-            LOG(llevInfo, "Info: parse_cmd(): masks without val\n");
-            return -1;
-        }
-        ob->masks = load_mask_list(val);
-    }
-    else if (CMD("editor_folder"))
-    {
-        // this is needed for editor only, we ignore this here
-    }
-    else if (CMD("sub_type") || CMD("subtype")) // sub_type deprecated, use subtype
-    {
-        ob->subtype = IVAL;
-    }
-    else if (CMD("terrain_flag"))
-    {
-        ob->terrain_flag = IVAL;
-    }
-    else if (CMD("terrain_type"))
-    {
-        ob->terrain_type = IVAL;
-    }
-    else if (CMD("block_movement"))
-    {
-        ob->block_movement = IVAL;
-    }
-    else if (CMD("item_quality"))
-    {
-        ob->item_quality = IVAL;
-    }
-    else if (CMD("item_condition"))
-    {
-        ob->item_condition = IVAL;
-    }
-    else if (CMD("item_race"))
-    {
-        ob->item_race = IVAL;
-    }
-    else if (CMD("item_skill"))
-    {
-        ob->item_skill = IVAL;
-    }
-    else if (CMD("item_level"))
-    {
-        ob->item_level = IVAL;
-    }
-    else if (CMD("item_level_art"))
-    {
-        /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
-        int ival_tmp = IVAL;
-        /* when we have a artifact which has a min. use level of 10
-        * but we give it a mithril armour of default use level 50,
-        * we will create artifact mithril armour usable for level 10!
-        * this command prevent it
-        */
-        // ! this is messy, using this also needs define item_level before item_level_art
-        if (ival_tmp <= 0) // this is forcing the value!
-            ob->item_level = -ival_tmp;
-        else if (ival_tmp > ob->item_level)
-            ob->item_level = ival_tmp;
-    }
-    else if (CMD("material_real"))
-    {
-        ob->material_real = IVAL;
-    }
-    else if (CMD("mpart_id"))
-    {
-        ob->quick_pos |= (((char)IVAL) << 4);
-    }
-    else if (CMD("mpart_nr"))
-    {
-        ob->quick_pos |= (char)IVAL;
-    }
-    else if (CMD("weapon_speed"))
-    {
-        ob->weapon_speed = FVAL;
-        ob->weapon_speed_left = 0; // doing this here is not best place
+        else error = -1;
     }
     else
     {
-        // parsing flags, some flags need special handling, this will be done after full object is loaded, when we reach end command
-        int i;
-        for (i = 0; flags[i].name != NULL; i++)
-        {
-            if (strcmp(cmd, flags[i].name) == 0)
-            {
-                SET_OR_CLEAR_FLAG(ob, flags[i].index, IVAL);
-                return 0;
-            }
-        }
-
-        // parsing attack/resists
-        if (strncmp(cmd, "attack_", 7) == 0)
-        {
-            char *tmp;
-            tmp = cmd + 7;
-            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
-            {
-                if (strcmp(tmp, attack_resists_types[i].name) == 0)
-                {
-                    ob->attack[attack_resists_types[i].index] = IVAL;
-                    return 0;
-                }
-            }
-        }
-
-        if (strncmp(cmd, "+attack_", 8) == 0)
-        {
-            char *tmp;
-            tmp = cmd + 8;
-            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
-            {
-                if (strcmp(tmp, attack_resists_types[i].name) == 0)
-                {
-                    ob->attack[attack_resists_types[i].index] += IVAL;
-                    return 0;
-                }
-            }
-        }
-
-        if (strncmp(cmd, "resist_", 7) == 0)
-        {
-            char *tmp;
-            tmp = cmd + 7;
-            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
-            {
-                if (strcmp(tmp, attack_resists_types[i].name) == 0)
-                {
-                    ob->resist[attack_resists_types[i].index] = IVAL;
-                    return 0;
-                }
-            }
-        }
-
-        if (strncmp(cmd, "+resist_", 8) == 0)
-        {
-            char *tmp;
-            tmp = cmd + 8;
-            for (i = 0; i < ATTACK_RESISTS_TYPES_MAX; i++)
-            {
-                if (strcmp(tmp, attack_resists_types[i].name) == 0)
-                {
-                    ob->attack[attack_resists_types[i].index] += IVAL;
-                    return 0;
-                }
-            }
-        }
-
-        LOG(llevInfo, "INFO: parse_cmd: unknown command: %s %s\n", cmd, STRING_SAFE(val)); // cmd can't be NULL, but val
+        error = -1;
     }
-    return -1;
+
+    if (error) LOG(llevInfo, "INFO: parse_cmd: unknown command: %s %s\n", cmd, STRING_SAFE(val)); // cmd can't be NULL, but val
+    return error;
 }
 
 // function to compare a memory area with a string (used from parse_line)
@@ -2501,7 +2379,7 @@ int parse_file(object_t * ob, struct _obX *obX)
                 // so we mainly ignore \r and don't increase i, wait for \n, 0 or EOF
 
                 i++;
-                if (*pos == '\n' || *pos < 1) // pos < 1 is EOF and "\0" check in once (I hope)
+                if (*pos == '\n' || *pos == '\0' || *pos == EOF)
                 {
                     break;
                 }
@@ -2598,7 +2476,7 @@ int load_object(void *fp, object_t * ob, int bufstate, int mapflags)
     // obX.object_load_flag = 0; // 0=arch load (default) 1=object load
     // obX.mpart = 0; // we need to init this always 0
     // obX.mapflags = mapflags; // mapflags from outside
-    // obX.old_sleft = op->speed_left; // see fix_after_load_special()
+    // obX.old_sleft = ob->speed_left; // see fix_after_load_special()
 
     if (bufstate == LO_MEMORYMODE)
     {
@@ -2704,7 +2582,7 @@ arch.c void first_arch_pass(FILE *fp)
 
 ! we need for sure handle "More" here
 ! we do the special_fix (because old loader has done this here), but
--> both object and op->arch are starting default clean, so no need to fix speed values?
+-> both object and ob->arch are starting default clean, so no need to fix speed values?
 -> here we work with object_load_flag = 1 (this is toggled on when we reach the Object lines)
 -> call a update_ob_speed makes only sense on active objects?, we are still preloading our arches here
 !fix item_condition/item_quality : we do this (because old loader has done this here)
@@ -2786,5 +2664,190 @@ overwriting title with "(singularity)" is not the best solution
 -> also when we have no layer definitions in our created object, our singularity derives from layer 0
 --> player visible items won't be recognized any more by players and players could think instead of a lost items
 
+*/
+
+// perhaps we could need this later
+/*
+
+typedef struct _flags
+{
+    char *const name;
+    int index;
+}_flags;
+
+// at some point we should define these flags somehow only once, atm we have at least 3 definitions for global init, for loader and for saver
+
+// global flag array is using NUM_FLAGS to define MAX
+// this is different from our array, atm we use a "NULL", 0 definition to mark the end
+// global flag array has also NULL entries and has only one flag each index
+
+struct _flags flags[] =
+{
+    { "sleep"                , FLAG_SLEEP }, // LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",ob->name)
+    { "confused"             , FLAG_CONFUSED },
+    { "paralyzed"            , FLAG_PARALYZED },
+    { "scared"               , FLAG_SCARED },
+    { "is_invisible"         , FLAG_IS_INVISIBLE },
+    { "is_ethereal"          , FLAG_IS_ETHEREAL },
+    { "is_blind"             , FLAG_BLIND },
+    { "no_pick"              , FLAG_NO_PICK },
+    { "walk_on"              , FLAG_WALK_ON },
+    { "no_pass"              , FLAG_NO_PASS },
+    { "is_animated"          , FLAG_ANIMATE }, // see end fixes
+    { "flying"               , FLAG_FLYING },
+    { "friendly"             , FLAG_FRIENDLY },
+    { "been_applied"         , FLAG_BEEN_APPLIED },
+    { "unidentifiable"       , FLAG_UNIDENTIFIABLE },
+    { "is_neutral"           , FLAG_IS_NEUTRAL },
+    { "see_invisible"        , FLAG_SEE_INVISIBLE },
+    { "can_roll"             , FLAG_CAN_ROLL },
+    { "obscuresview"         , FLAG_OBSCURESVIEW },
+    { "is_turnable"          , FLAG_IS_TURNABLE },
+    { "walk_off"             , FLAG_WALK_OFF },
+    { "fly_on"               , FLAG_FLY_ON },
+    { "fly_off"              , FLAG_FLY_OFF },
+    { "is_used_up"           , FLAG_IS_USED_UP },
+    { "identified"           , FLAG_IDENTIFIED },
+    { "reflecting"           , FLAG_REFLECTING },
+    { "changing"             , FLAG_CHANGING },
+    { "splitting"            , FLAG_SPLITTING },
+    { "hitback"              , FLAG_HITBACK },
+    { "allowsview"           , FLAG_ALLOWSVIEW },
+    { "blocksview"           , FLAG_BLOCKSVIEW },
+    { "undead"               , FLAG_UNDEAD },
+    { "unaggressive"         , FLAG_UNAGGRESSIVE },
+    { "reflect_missile"      , FLAG_REFL_MISSILE }, // deprecated, use can_reflect_missile
+    { "can_reflect_missile"  , FLAG_REFL_MISSILE },
+    { "reflect_spell"        , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
+    { "can_reflect_spell"    , FLAG_REFL_CASTABLE }, // deprecated, use can_reflect_castable
+    { "can_reflect_castable" , FLAG_REFL_CASTABLE },
+    { "no_spells"            , FLAG_NO_SPELLS },
+    { "no_fix_player"        , FLAG_NO_FIX_PLAYER },
+    { "is_evil"              , FLAG_IS_EVIL },
+    { "tear_down"            , FLAG_TEAR_DOWN },
+    { "pass_thru"            , FLAG_PASS_THRU },
+    { "can_pass_thru"        , FLAG_CAN_PASS_THRU },
+    { "feared"               , FLAG_FEARED },
+    { "is_good"              , FLAG_IS_GOOD },
+    { "no_drop"              , FLAG_NO_DROP },
+    { "reg_f"                , FLAG_FIGHT_HPREG },
+    { "has_ready_spell"      , FLAG_READY_SPELL },
+    { "surrendered"          , FLAG_SURRENDERED },
+    { "rooted"               , FLAG_ROOTED },
+    { "slowed"               , FLAG_SLOWED },
+    { "can_use_armour"       , FLAG_USE_ARMOUR },
+    { "can_use_weapon"       , FLAG_USE_WEAPON },
+    { "can_use_ring"         , FLAG_USE_RING },
+    { "has_ready_bow"        , FLAG_READY_BOW },
+    { "xrays"                , FLAG_XRAYS },
+    { "can_stack"            , FLAG_CAN_STACK }, // see end fixes
+    { "lifesave"             , FLAG_LIFESAVE },
+    { "is_magical"           , FLAG_IS_MAGICAL },
+    { "alive"                , FLAG_SENTIENT }, // deprecated, use sentient
+    { "sentient"             , FLAG_SENTIENT },
+    { "stand_still"          , FLAG_STAND_STILL },
+    { "random_move"          , FLAG_RANDOM_MOVE },
+    { "only_attack"          , FLAG_ONLY_ATTACK },
+    { "no_send"              , FLAG_NO_SEND },
+    { "stealth"              , FLAG_STEALTH },
+    { "cursed"               , FLAG_CURSED },
+    { "damned"               , FLAG_DAMNED },
+    { "see_anywhere"         , FLAG_SEE_ANYWHERE },
+    { "known_magical"        , FLAG_KNOWN_MAGICAL },
+    { "known_cursed"         , FLAG_KNOWN_CURSED },
+    { "can_open_door"        , FLAG_CAN_OPEN_DOOR },
+    { "is_thrown"            , FLAG_IS_THROWN },
+    { "egolock"              , FLAG_EGOLOCK },  // we don't use this, we could deprecate this
+    { "is_male"              , FLAG_IS_MALE },
+    { "is_female"            , FLAG_IS_FEMALE },
+    { "applied"              , FLAG_APPLIED },
+    { "inv_locked"           , FLAG_INV_LOCKED },
+    { "is_wooded"            , FLAG_IS_WOODED },
+    { "is_hilly"             , FLAG_IS_HILLY },
+    { "levitate"             , FLAG_LEVITATE },
+    { "has_ready_weapon"     , FLAG_READY_WEAPON }, // internal player only flag
+    { "use_dmg_info"         , FLAG_USE_DMG_INFO },
+    { "can_see_in_dark"      , FLAG_SEE_IN_DARK },
+    { "is_cauldron"          , FLAG_IS_CAULDRON },
+    { "is_dust"              , FLAG_DUST },
+    { "no_steal"             , FLAG_NO_STEAL },
+    { "one_hit"              , FLAG_ONE_HIT },
+    { "berserk"              , FLAG_BERSERK },
+    { "no_attack"            , FLAG_NO_ATTACK },
+    { "invulnerable"         , FLAG_INVULNERABLE },
+    { "quest_item"           , FLAG_QUEST_ITEM },
+    { "is_traped"            , FLAG_IS_TRAPED },
+    { "proof_phy"            , FLAG_PROOF_PHYSICAL },
+    { "proof_ele"            , FLAG_PROOF_ELEMENTAL },
+    { "proof_mag"            , FLAG_PROOF_MAGICAL },
+    { "proof_sph"            , FLAG_PROOF_SPHERICAL },
+    { "no_inv"               , FLAG_NO_INVENTORY },
+    { "is_donation"          , FLAG_DONATION_ITEM },
+    { "sys_object"           , FLAG_SYS_OBJECT }, // see end fixes
+    { "unpaid"               , FLAG_UNPAID },
+    { "is_aged"              , FLAG_IS_AGED },
+    { "make_invisible"       , FLAG_MAKE_INVISIBLE },
+    { "make_ethereal"        , FLAG_MAKE_ETHEREAL },
+    { "is_named"             , FLAG_IS_NAMED },
+    { "no_teleport"          , FLAG_NO_TELEPORT },
+    { "corpse"               , FLAG_CORPSE },
+    { "corpse_forced"        , FLAG_CORPSE_FORCED },
+    { "player_only"          , FLAG_PLAYER_ONLY },
+    { "no_prayers"           , FLAG_NO_PRAYERS },
+    { "one_drop"             , FLAG_ONE_DROP },
+    { "cursed_perm"          , FLAG_PERM_CURSED }, // see end fixes
+    { "damned_perm"          , FLAG_PERM_DAMNED }, // see end fixes
+    { "door_closed"          , FLAG_DOOR_CLOSED },
+    { "was_reflected"        , FLAG_WAS_REFLECTED },
+    { "is_missile"           , FLAG_IS_MISSILE },
+    { "is_assassin"          , FLAG_IS_ASSASSINATION },
+    { "no_save"              , FLAG_NO_SAVE },
+    { "pass_ethereal"        , FLAG_PASS_ETHEREAL },
+    { "lifelinked"           , FLAG_LIFELINKED },
+    { NULL                   , 0 }
+};
+
+typedef struct _attack_resists_types
+{
+    char *const name;
+    int index;
+}_attack_resists_types;
+
+#define ATTACK_RESISTS_TYPES_MAX 32
+struct _attack_resists_types attack_resists_types[ATTACK_RESISTS_TYPES_MAX] =
+{
+    { "impact"       , ATNR_IMPACT },
+    { "fire"         , ATNR_FIRE },
+    { "electricity"  , ATNR_ELECTRICITY },
+    { "cold"         , ATNR_COLD },
+    { "confusion"    , ATNR_CONFUSION },
+    { "acid"         , ATNR_ACID },
+    { "drain"        , ATNR_DRAIN },
+    { "weaponmagic"  , ATNR_WEAPONMAGIC },
+    { "poison"       , ATNR_POISON },
+    { "slow"         , ATNR_SLOW },
+    { "paralyze"     , ATNR_PARALYZE },
+    { "fear"         , ATNR_FEAR },
+    { "cancellation" , ATNR_CANCELLATION },
+    { "depletion"    , ATNR_DEPLETION },
+    { "death"        , ATNR_DEATH },
+    { "chaos"        , ATNR_CHAOS },
+    { "countermagic" , ATNR_COUNTERMAGIC },
+    { "godpower"     , ATNR_GODPOWER },
+    { "internal"     , ATNR_INTERNAL },
+    { "lifesteal"    , ATNR_LIFESTEAL },
+    { "slash"        , ATNR_SLASH },
+    { "cleave"       , ATNR_CLEAVE },
+    { "pierce"       , ATNR_PIERCE },
+    { "nether"       , ATNR_NETHER },
+    { "sonic"        , ATNR_SONIC },
+    { "psionic"      , ATNR_PSIONIC },
+    { "light"        , ATNR_LIGHT },
+    { "channelling"  , ATNR_CHANNELLING },
+    { "aether"       , ATNR_AETHER },
+    { "snare"        , ATNR_SNARE },
+    { "shadow"       , ATNR_SHADOW },
+    { "corruption"   , ATNR_CORRUPTION }
+};
 */
 
