@@ -6,7 +6,7 @@ type 75
 subtype 1
 material 1024
 material_real 643
-value 10000
+value 10
 weight 20
 item_quality 100
 identified 1
@@ -19,7 +19,7 @@ type 75
 subtype 1
 material 1024
 material_real 645
-value 100000
+value 100
 weight 20
 item_quality 100
 item_level 50
@@ -33,7 +33,7 @@ type 75
 subtype 1
 material 1024
 material_real 646
-value 1000000
+value 1000
 weight 20
 item_quality 100
 item_level 100
@@ -47,7 +47,7 @@ type 75
 subtype 1
 material 256
 material_real 514
-value 10000000
+value 10000
 weight 20
 item_quality 100
 item_level 110
