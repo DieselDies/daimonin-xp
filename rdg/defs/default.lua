@@ -314,8 +314,8 @@ return
             monsters =
             {
                 type = "monster distribution",
-                tooltip = "Select a monster (designed in the Mob Creator window) from the dropdown.\n" ..
-                    "Adjust the sliders to set the desired probability of each monster being generated.",
+                tooltip = "Select a monster arch from the dropdown and click \"Add\".\n" ..
+                    "Expand the monster's tree to set its generation chance and attributes.",
                 objtype = 80,
                 default = 0.0,
                 min = 0,

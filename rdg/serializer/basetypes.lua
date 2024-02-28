@@ -144,7 +144,7 @@ end
 local function setup_float(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("float[1]")
-        if data ~= nil then
+        if data ~= nil and data.default then
             base[name][0] = data.default
         else
             base[name][0] = 0.0

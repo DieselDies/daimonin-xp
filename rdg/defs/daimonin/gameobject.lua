@@ -10,6 +10,23 @@ local function setup_monster_distribution(base, name, data)
     end
 end
 
+-- from: https://www.lua.org/pil/19.3.html
+function pairsByKeys (t, f)
+    local a = {}
+    for n in pairs(t) do table.insert(a, n) end
+    table.sort(a, f)
+    local i = 0      -- iterator variable
+
+    local iter = function ()   -- iterator function
+      i = i + 1
+      if a[i] == nil then return nil
+      else return a[i], t[a[i]]
+      end
+    end
+
+    return iter
+end
+
 local function process_monster_distribution(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
         local objects = {}
@@ -22,7 +39,7 @@ local function process_monster_distribution(ref, name, data)
 
         if imgui.BeginCombo(name, ref._temp) then
             if objects ~= {} then
-                for arch, obj in pairs(objects) do
+                for arch, obj in pairsByKeys(objects) do
                     local selected = false
                     
                     if ffi.string(ref._temp) == v then
@@ -66,12 +83,12 @@ local function process_monster_distribution(ref, name, data)
 
         for k, v in pairs(ref) do
             if k ~= "_temp" then
-                process_float(ref[k], k.arch, data)
-                imgui.SameLine()
                 if imgui.Button("Remove###" .. tostring(k)) then
                     remove = k
                 else
-                    if imgui.TreeNodeEx_Str(k.arch) then                        
+                    imgui.SameLine()
+                    if imgui.TreeNodeEx_Str(k.arch) then
+                        process_float(ref[k], "generation chance", data)
                         Template.handlers["object"](k, data.attributes, ref)
                     end
 
