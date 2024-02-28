@@ -10,7 +10,7 @@ material 8
 material_real 193
 value 50
 weight 50
-container 5000
+container 10000
 weapon_speed 1.0
 nrof 1
 end
