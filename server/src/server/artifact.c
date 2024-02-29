@@ -102,7 +102,7 @@ static void init_artifacts(FILE *fp)
     char            buf[LARGE_BUF], *cp, *next; // buf must be large so we can have a big Allowed line.
     artifact_t     *art = NULL;
     shstr_linked_t *tmp;
-    int             lcount, value, none_flag = 0, editor_flag = 0;
+    int             lcount, value, none_flag = 0;
     artifactlist_t *al;
     object_t       *dummy_obj=get_object(), *parse_obj;
 
@@ -123,7 +123,6 @@ static void init_artifacts(FILE *fp)
         if (!strncmp(cp, "Allowed", 7))
         {
             art = get_empty_artifact();
-            editor_flag = 0;
             nrofartifacts++;
             none_flag = 0;
             cp+=8;
@@ -165,9 +164,6 @@ static void init_artifacts(FILE *fp)
         }
         else if (!strncmp(cp, "Object", 6)) /* all text after Object is now like a arch file until a end comes */
         {
-            if(editor_flag == 0)
-                LOG(llevError, "ERROR: Init_Artifacts: Artifact %s (%s) has no 'editor x:...' line!\n", STRING_SAFE(art->name),STRING_SAFE(art->def_at_name));
-
             if (!art->name)
                 LOG(llevError, "ERROR: Init_Artifacts: Artifact %s has no arch id name\n", STRING_SAFE(art->def_at_name));
 
@@ -264,7 +260,6 @@ static void init_artifacts(FILE *fp)
         }
         else if (!strncmp(cp, "editor", 6))
         {
-            editor_flag = 1;
             if(!strncmp(cp+7,"2:",2)) /* mask only */
                 /* Do nothing */;
             else if (!strcmp(cp + 7, "0") || !strncmp(cp + 7, "1:", 2) || !strncmp(cp + 7, "3:", 2)) /* use def arch def_at */
