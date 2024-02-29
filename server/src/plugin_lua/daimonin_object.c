@@ -32,7 +32,9 @@ static struct method_decl GameObject_methods[] =
     {"AcquireSkill",           (lua_CFunction) GameObject_AcquireSkill},
     {"AcquireSpell",           (lua_CFunction) GameObject_AcquireSpell},
     {"ActivateRune",           (lua_CFunction) GameObject_ActivateRune},
+    {"ActivateSpawnPoint",     (lua_CFunction) GameObject_ActivateSpawnPoint},
     {"AddBuff",                (lua_CFunction) GameObject_AddBuff},
+    {"AddMobMasks",            (lua_CFunction) GameObject_AddMobMasks},
     {"AddMoney",               (lua_CFunction) GameObject_AddMoney},
     {"AddMoneyEx",             (lua_CFunction) GameObject_AddMoneyEx},
     {"AddOneDropQuest",        (lua_CFunction) GameObject_AddOneDropQuest},
@@ -5372,6 +5374,51 @@ static int GameObject_PresentArchInOb(lua_State *L)
             return push_object(L, &GameObject, obj);
     }
   return 0;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_ActivateSpawnPoint                                    */
+/* Lua    : object:ActivateSpawnPoint()                                      */
+/* Info   : Activates the spawn point, causing it to spawn if it does not    */
+/*          already have a monster attached to it.                           */
+/*****************************************************************************/
+static int GameObject_ActivateSpawnPoint(lua_State *L)
+{
+    lua_object *self = NULL;
+
+    get_lua_args(L, "O", &self);
+
+    if (WHO->type != SPAWN_POINT)
+    {
+        return luaL_error(L, "object:ActivateSpawnPoint() can only be called on a spawn point!");
+    }
+
+    hooks->spawn_point(WHO);
+
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_AddMobMasks                                           */
+/* Lua    : object:AddMobMasks()                                             */
+/* Info   : When used on a spawn point, loads the provided string into its   */
+/*          ->masks. Cannot be used on objects other than spawn points.      */
+/*****************************************************************************/
+static int GameObject_AddMobMasks(lua_State *L)
+{
+    lua_object *self = NULL;
+    char       *masks;
+
+    get_lua_args(L, "Os", &self, &masks);
+
+    if (WHO->type != SPAWN_POINT)
+    {
+        return luaL_error(L, "object:AddMobMasks() can only be called on a spawn point!");
+    }
+
+    WHO->masks = hooks->load_mask_list(masks);
+
+    return 1;
 }
 
 /* FUNCTIONEND -- End of the GameObject methods. */

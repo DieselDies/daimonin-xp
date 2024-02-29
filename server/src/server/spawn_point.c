@@ -323,6 +323,8 @@ void spawn_point(object_t *op)
         this->y = msp->y + this->arch->clone.y + OVERLAY_Y(i);
     }
 
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_PRESPAWN, op, mob, NULL, NULL, 0, 0, 0);
+
     mask = mob->masks = op->masks;
 
     while (mask)

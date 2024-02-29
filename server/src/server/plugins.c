@@ -111,6 +111,7 @@ struct plugin_hooklist  hooklist    =
     /* L */
     learn_skill,
     link_treasurelists,
+    load_mask_list,
     load_object_str,
     locate_beacon,
     LOG,
@@ -170,6 +171,7 @@ struct plugin_hooklist  hooklist    =
     shstr_free,
     signal_connection,
     sparkly_create,
+    spawn_point,
     spring_trap,
     strdup_local,
     sum_weight,
@@ -233,7 +235,8 @@ int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, 
           eventnr == PLUGIN_EVENT_OBJECT_CLOSE ||
           eventnr == PLUGIN_EVENT_OBJECT_EXAMINE ||
           eventnr == PLUGIN_EVENT_OBJECT_TALK ||
-          eventnr == PLUGIN_EVENT_OBJECT_KNOWLEDGE))
+          eventnr == PLUGIN_EVENT_OBJECT_KNOWLEDGE ||
+          eventnr == PLUGIN_EVENT_OBJECT_PRESPAWN))
     {
         return 0;
     }

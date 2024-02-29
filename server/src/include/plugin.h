@@ -118,7 +118,7 @@
 #define PLUGIN_EVENT_OBJECT_EXAMINE    12 // object was examined
 #define PLUGIN_EVENT_OBJECT_TALK       13 // talk event for npc interface system
 #define PLUGIN_EVENT_OBJECT_KNOWLEDGE  14 // monster gains knowledge of object
-/* 15 is free. */
+#define PLUGIN_EVENT_OBJECT_PRESPAWN   15 // used to adjust mob stats before spawning
 /* 16 is free. */
 /* 17 is free. */
 /* 18 is free. */
@@ -330,6 +330,7 @@ struct plugin_hooklist
     /* L */
     int (*learn_skill)(object_t *, int);
     objectlink_t *(*link_treasurelists)(objectlink_t *, char *, uint32);
+    objectlink_t *(*load_mask_list)(char *masks);
     object_t *(*load_object_str)(char *);
     object_t *(*locate_beacon)(shstr_t *);
     sint8 (*LOG)(log_t, char *, ...) DAI_GNUC_PRINTF(2, 3);
@@ -389,6 +390,7 @@ struct plugin_hooklist
     void (*shstr_free)(const char *);
     void (*signal_connection)(object_t *, object_t *, object_t *, map_t *);
     object_t *(*sparkly_create)(archetype_t *, object_t *, sint16, sint16, uint8);
+    void (*spawn_point)(object_t *);
     void (*spring_trap)(object_t *, object_t *);
     char *(*strdup_local)(const char *);
     sint32 (*sum_weight)(object_t *);
