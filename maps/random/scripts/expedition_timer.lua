@@ -9,20 +9,23 @@
 -- same tile as the timer will be teleported there.
 -------------------------------------------------------------------------------
 
+-- Do this first to ensure if a crash occurs the NPC doesn't get stuck
+-- waiting on a timer that will never be removed.
 local me = event.me
+me:Remove()
+
 local gds = DataStore("random_dungeons")
 local rdg_setup_ds = DataStore("random_dungeon_setup")
 rdg_setup_ds:SetPersistence(false)
 local mapset = rdg_setup_ds:Get(me.name)
 local players = {}
 local highest_group_tier = 1
-local highest_level_player
+local highest_player_level = 1
 local solo_tier = 1
 
 local function fail(msg)
     game:Log(game.LOG_INFO, msg)
     rdg_setup_ds:Set(me.name, nil)
-    me:Remove()
 end
 
 if mapset == nil then
@@ -30,10 +33,12 @@ if mapset == nil then
     return
 end
 
+-- Loop through all players on the magic square, and use those players to
+-- calculate difficulty and tier of the dungeon to be loaded. While we're here,
+-- we also handle players who did not complete their last dungeon.
 for obj in map_objects(me.map, me.x, me.y) do
     if obj.type == game.TYPE_PLAYER then
         local pds = DataStore("random_dungeons", obj)
-        local group_tier = pds:Get("group_tier") or 1
 
         -- If the player is still assigned to a dungeon and they're trying to
         -- enter a new one, it must mean they failed to complete the last one.
@@ -46,6 +51,7 @@ for obj in map_objects(me.map, me.x, me.y) do
             end
         end
 
+        local group_tier = pds:Get("group_tier") or 1
         solo_tier = pds:Get("solo_tier") or 1
         table.insert(players, obj)
 
@@ -62,9 +68,8 @@ for obj in map_objects(me.map, me.x, me.y) do
             level = level + drain.level
         end
 
-        if highest_level_player == nil or level > highest_level_player.level then
-            highest_level_player = obj
-            event.me:Say(tostring(highest_level_player.level))
+        if level > highest_player_level then
+            highest_player_level = level
         end 
     end
 end
@@ -84,8 +89,6 @@ else
     game:Log(game.LOG_INFO, "Prepare to load random dungeon (group) at tier: " .. mod_tier)
 end
 
-local base_difficulties = 30
---local difficulty = math.ceil(highest_level_player.level / (110 / base_difficulties))
 local dds = DataStore("dungeon_list")
 local list = dds:Get("dungeons")
 local start_x, start_y, start_map, seed
@@ -113,7 +116,7 @@ dds:Set("dungeons", list)
 DataStore.Save("dungeon_list", true)
 
 local path = "/random/" .. mapset .. "/" .. tostring(seed) .. "/" .. start_map
-local map = highest_level_player:StartNewInstance(path, 0, game.MAP_NEW, highest_level_player.level)
+local map = players[1]:StartNewInstance(path, 0, game.MAP_NEW, highest_player_level)
 local player_names = {}
 
 if map ~= nil then
@@ -121,14 +124,19 @@ if map ~= nil then
     for _, player in ipairs(players) do
         table.insert(player_names, player.name)
         player:SetPosition(map, start_x, start_y)
+
+        -- store the current dungeon and party type for each player
+        -- this is used to keep track of when players fail dungeons.
+        local pds = DataStore("random_dungeons", player)
+        pds:Set("current_dungeon", tostring(seed))
+        pds:Set("current_party", table.getn(players) == 1 and "solo" or "group")
     end
 
-    game:Log(game.LOG_INFO, "Loaded expedition instance: " .. table.getn(players) .. 
-    " players. Base tier: " .. highest_level_player.level .. " Tier mod: " .. mod_tier)
+    game:Log(game.LOG_INFO, "Loaded expedition instance: " .. tostring(table.getn(players)) .. 
+    " players. Base tier: " .. tostring(highest_player_level) .. " Tier mod: " .. tostring(mod_tier))
 
     -- store info which will be needed inside the dungeon
     gds:Set(tostring(seed), {tier = mod_tier, exit = me.title, players = player_names})
 end
 
 rdg_setup_ds:Set(me.name, nil)
-me:Remove()

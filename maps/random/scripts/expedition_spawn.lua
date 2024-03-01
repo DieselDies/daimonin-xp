@@ -13,7 +13,7 @@
 local spawn = event.me
 local npc = event.activator
 local ds = DataStore("random_dungeons")
-local seed = string.match(npc.map.path, ".+/(%d+)/.*$")
+local seed = string.match(npc.map.path, ".+\$(%d+)\$.*$")
 local data = ds:Get(seed)
 
 -- map was directly accessed, so no ds info

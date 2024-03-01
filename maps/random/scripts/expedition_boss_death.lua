@@ -10,8 +10,8 @@
 
 local npc = event.me
 local ds = DataStore("random_dungeons")
-local seed = string.match(npc.map.path, ".+/(%d+)/.*$")
-local mapset = string.match(npc.map.path, "/random/(.-)/.*$")
+local seed = string.match(npc.map.path, ".+\$(%d+)\$.*$")
+local mapset = string.match(npc.map.path, "\$random\$(.-)\$.*$")
 local data = ds:Get(seed)
 
 -- map was directly accessed (e.g. /goto)
@@ -38,7 +38,7 @@ end
 
 local e_map, e_x, e_y = string.match(data.exit, "(.-) (%d-),(%d+)")
 local exit = game:LoadObject("arch exit\nslaying " .. e_map .. "\nhp " ..
-    e_x .. "\nsp " .. e_y .. "\nwalk_on 0\nend")
+    e_x .. "\nsp " .. e_y .. "\nwalk_on 0\nlast_eat 1\nend")
 
 local owner = nil
 
