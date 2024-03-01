@@ -1,10 +1,11 @@
 -------------------------------------------------------------------------------
 -- expedition_boss_death.lua | Event
--- DEATH on the final boss mob of any expedition map
+-- DEATH on the final boss mob of any expedition
 --
--- This handles giving the boss mob a scroll of the same map, 1 tier higher
--- to the player. Additionally, it will create an apply-able exit near where
--- the boss died.
+-- This handles incrementing the player or party's tier in the dungeon, and
+-- creating the exit portal for them to leave.
+-- NOTE: Since the exit portal is placed at the spawn point of the boss,
+-- the boss cannot spawn at a location which may be inaccessible.
 -------------------------------------------------------------------------------
 
 local npc = event.me
@@ -23,6 +24,7 @@ for _, name in data.players do
 
     if pl ~= nil then
         local pds = DataStore("random_dungeons", pl)
+        pds:Set("current_dungeon", nil)
 
         if table.getn(data.players) > 1 then
             local tier = pds:Get("group_tier") or 1
