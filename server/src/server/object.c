@@ -69,6 +69,7 @@ static void RemoveFromMap(object_t *op, msp_t *msp);
 static void Copy(object_t *from, object_t *to);
 static int  KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *headline, const char *detail);
 static void KillMonster(object_t *victim, object_t *killer, object_t *killer_owner);
+static void RecalculateEventFlags(object_t *op);
 
 /* find_dir_2(delta-x,delta-y) will return a direction in which
  * an object which has subtracted the x and y coordinates of another
@@ -1414,6 +1415,21 @@ void remove_ob(object_t *op)
     op->above = op->below = op->env = NULL;
 }
 
+static void RecalculateEventFlags(object_t *op)
+{
+    object_t *this, *next;
+
+    op->event_flags = 0;
+
+    FOREACH_OBJECT_IN_OBJECT(this, op, next)
+    {
+        if (this->type == TYPE_EVENT_OBJECT)
+        {
+            op->event_flags |= PLUGIN_EVENT_FLAG(this->subtype);
+        }
+    }
+}
+
 static void RemoveFromEnv(object_t *op)
 {
     object_t *env = op->env;
@@ -1452,6 +1468,11 @@ static void RemoveFromEnv(object_t *op)
     op->ox = op->x;
     op->oy = op->y;
 #endif
+
+    if (op->type == TYPE_EVENT_OBJECT)
+    {
+        RecalculateEventFlags(env);
+    }
 
     if (env->type == PLAYER &&
         !QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
@@ -1912,7 +1933,7 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
 
         // handle exp loose
         exp_death_penalty(pl);
-    }
+        }
 
     /* STEP 3: Reset victim's health. */
     /* Clear out any food forces so if the player died while eating a bad
