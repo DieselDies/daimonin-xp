@@ -15,12 +15,6 @@ local function daemon_setup(dspath)
         if list[file] == nil then
             list[file] = {}
         end
-
-        for diff = 1, RDG.BASE_DIFFICULTIES do
-            if list[file][diff] == nil then
-                list[file][diff] = {}
-            end
-        end
     end
 
     ds:Set("dungeons", list)
@@ -35,21 +29,19 @@ local function check_available_dungeons(dspath)
     local need = {}
 
     for name, v in pairs(list) do
-        for difficulty, v2 in pairs(v) do
-            if type(v2) == "table" then
-                local num_available = 0
+        if type(v) == "table" then
+            local num_available = 0
 
-                for seed, v3 in pairs(v2) do
-                    num_available = num_available + 1
+            for _ in pairs(v) do
+                num_available = num_available + 1
+            end
+
+            if num_available <= 5 then
+                if need[name] == nil then
+                    need[name] = {}
                 end
 
-                if num_available < 5 then
-                    if need[name] == nil then
-                        need[name] = {}
-                    end
-
-                    need[name][difficulty] = 5 - num_available
-                end
+                need[name] = 5 - num_available
             end
         end
     end
@@ -62,20 +54,22 @@ function DaemonLoop(dspath, mappath, project)
 
     while true do
         local needed = check_available_dungeons(dspath)
+        local needed_count = 0
 
         for name, v in pairs(needed) do
-            for diff in pairs(v) do
-                local def = require("saves." .. name)
-                local dungeon = CreateDungeon(nil, def, name)
+            needed_count = needed_count + 1
+            local def = require("saves." .. name)
+            local dungeon = CreateDungeon(nil, def, name)
 
-                if dungeon ~= nil and dungeon.completed then
-                    require("exports." .. project .. ".dungeon")
-                    dungeon:Export(mappath, diff)
-                    dungeon:UpdateDungeonList(dspath, diff)
-                end
+            if dungeon ~= nil and dungeon.completed then
+                require("exports." .. project .. ".dungeon")
+                dungeon:Export(mappath)
+                dungeon:UpdateDungeonList(dspath)
             end
         end
 
-        os.execute(package.config:sub(1,1) == "/" and "sleep 5" or "timeout 5")
+        if needed_count == 0 then
+            os.execute(package.config:sub(1,1) == "/" and "sleep 5" or "timeout 5")
+        end
     end
 end
