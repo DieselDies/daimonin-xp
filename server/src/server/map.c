@@ -56,9 +56,9 @@ static int MapTiledReverse[TILING_DIRECTION_NROF] =
 
 static map_t *GetLinkedMap(void);
 static void   AllocateMap(map_t *m);
-static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference);
+static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override);
 static map_t *LoadTemporaryMap(map_t *m);
-static int    LoadMapHeader(FILE *fp, map_t *m, uint32 flags);
+static int    LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_override);
 static void   FreeMap(map_t *m);
 static char  *PathToName(shstr_t *path_sh);
 static void   LoadObjects(map_t *m, FILE *fp, int mapflags);
@@ -1271,7 +1271,7 @@ map_t *ready_inherited_map(map_t *orig_map, shstr_t *new_map_path)
     new_map = ready_map_name((new_path) ? new_path : normalized_path,
                              normalized_path,
                              MAP_STATUS_TYPE(orig_map->status),
-                             orig_map->reference);
+                             orig_map->reference, MAP_DIFF_OVERRIDE(orig_map));
     SHSTR_FREE(normalized_path);
     SHSTR_FREE(new_path);
 
@@ -1295,7 +1295,7 @@ map_t *ready_inherited_map(map_t *orig_map, shstr_t *new_map_path)
  * If path_sh is NULL we will force a reload of the map even if it already
  * was in memory. (caller has to reset the map!) */
 map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
-                          shstr_t *reference)
+                          shstr_t *reference, uint16 difficulty_override)
 {
     map_t *m;
 
@@ -1344,7 +1344,7 @@ map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
 
         /* We are loading now a src map from maps/ or an unique/instance from
          * data/players/ or data/instances/. */
-        m = LoadMap(path_sh, orig_path_sh, MAP_STATUS_TYPE(flags), reference);
+        m = LoadMap(path_sh, orig_path_sh, MAP_STATUS_TYPE(flags), reference, difficulty_override);
     }
     /* If in this loop, we found a temporary map (so it was, and we are trying
      * to re-ready it as, a multi), so load it up. */
@@ -1368,7 +1368,7 @@ map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
  * don't add active objects, don't add to server managed map list.
  *
  * reference needs to be a player name for UNIQUE or MULTI maps. */
-static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference)
+static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override)
 {
     FILE      *fp;
     map_t     *m;
@@ -1473,7 +1473,7 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
     LOG(llevInfo, "Header... \n");
 #endif
 
-    if (LoadMapHeader(fp, m, flags))
+    if (LoadMapHeader(fp, m, flags, difficulty_override))
     {
 #ifdef DEBUG_MAP
         LOG(llevDebug, "DEBUG:: %s/LoadMap(): Error in map header, map will not be loaded!\n",
@@ -1561,7 +1561,7 @@ static map_t *LoadTemporaryMap(map_t *m)
         LOG(llevInfo, "Header... \n");
 #endif
 
-        if (LoadMapHeader(fp, m, MAP_STATUS_MULTI)) /* /tmp map = always normal multi maps */
+        if (LoadMapHeader(fp, m, MAP_STATUS_MULTI, 0)) /* /tmp map = always normal multi maps */
         {
 #ifdef DEBUG_MAP
             LOG(llevDebug, "DEBUG:: %s/LoadTemporaryMap(): Error in map header, map will not be loaded!\n",
@@ -1578,7 +1578,7 @@ static map_t *LoadTemporaryMap(map_t *m)
         LOG(llevInfo, " Fallback to original!\n");
         SHSTR_FREE_AND_ADD_REF(orig_path_sh, m->orig_path);
         delete_map(m);
-        m = LoadMap(NULL, orig_path_sh, MAP_STATUS_MULTI, NULL);
+        m = LoadMap(NULL, orig_path_sh, MAP_STATUS_MULTI, NULL, 0);
         SHSTR_FREE(orig_path_sh);
     }
     else
@@ -1632,7 +1632,7 @@ static map_t *LoadTemporaryMap(map_t *m)
  * NOTE: LoadMapHeader will setup status dynamically when flags
  * has not a valid MAP_STATUS_FLAG()
  * return 0 on success, 1 on failure.  */
-static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags)
+static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_override)
 {
     char   buf[HUGE_BUF],
            msgbuf[HUGE_BUF],
@@ -1857,13 +1857,26 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags)
          * 1. */
         else if (!strcmp(key, "difficulty"))
         {
-            int v = atoi(value);
+            // allow scripts to override difficulty in instanced or unique maps.
+            if ((flags & MAP_STATUS_MULTI) || difficulty_override == 0)
+            {
+                int v = atoi(value);
 
-            if (v < 1 || v > MAXLEVEL)
-               LOG(llevMapbug, "MAPBUG:: >%s<: Illegal map difficulty %d (must be 1 to %d, defaulting to 1)!\n",
-                   STRING_MAP_ORIG_PATH(m), v, MAXLEVEL);
+                if (v < 1 || v > MAXLEVEL)
+                {
+                    LOG(llevMapbug, "MAPBUG:: >%s<: Illegal map difficulty %d (must be 1 to %d, defaulting to 1)!\n",
+                        STRING_MAP_ORIG_PATH(m), v, MAXLEVEL);
+                }
+                else
+                {
+                    m->difficulty = v;
+                }
+            }
             else
-                m->difficulty = v;
+            {
+                m->difficulty = difficulty_override;
+                m->difficulty_override = difficulty_override;
+            }
         }
         else if (!strcmp(key, "darkness"))
         {
@@ -3452,7 +3465,7 @@ void map_check_in_memory(map_t *m)
                         clean_tmp_map(this);
                         delete_map(this);
                         this = ready_map_name(path_sh, orig_path_sh, status,
-                                              reference_sh);
+                                              reference_sh, 0);
 
                         /* Put any removed players back on the map (or emergency if
                          * for some reason it has failed to be ready).*/
@@ -3491,7 +3504,7 @@ void map_check_in_memory(map_t *m)
                         {
                             map_t *m = ready_map_name(shstr_cons.emergency_mappath,
                                                           shstr_cons.emergency_mappath,
-                                                          MAP_STATUS_MULTI, NULL);
+                                                          MAP_STATUS_MULTI, NULL, 0);
 
                             map_player_link(m, -1, -1, 1);
                         }
@@ -3919,19 +3932,22 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 */
 static uint32 IsBlocked(msp_t *msp, object_t *what)
 {
-    uint32    inflags;
-    uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED | MSP_FLAG_CHECK_INV;
-    sint32    terrain;
-    object_t *this;
-    object_t *next;
-
     /* if this new node is illegal - we can skip all */
     if (!msp)
     {
         return MSP_FLAG_OUT_OF_MAP;
     }
+    /* tricky: we use always head for tests - no need to copy any flags to the tail */
+    /* we should kick in here the door test - but we need to diff we are
+     * just testing here or we doing a real step!  */
+    else
+    {
+        uint32    inflags = msp->flags;
+        uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        sint32    terrain;
+        object_t *this;
+        object_t *next;
 
-    inflags = msp->flags;
 
         if (what)
         {
@@ -4093,6 +4109,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
         }
 
         return (inflags & outflags);
+    }
 }
 
 /* TODO: Below here is stuff for the overlay system. This will eventually be

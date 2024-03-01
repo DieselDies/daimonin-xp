@@ -295,6 +295,7 @@ enum map_memory_t
 #define MAP_SIZE(_M_)            (MAP_WIDTH(_M_) * MAP_HEIGHT(_M_))
 #define MAP_ENTER_X(_M_)         (_M_)->enter_x
 #define MAP_ENTER_Y(_M_)         (_M_)->enter_y
+#define MAP_DIFF_OVERRIDE(_M_)   (_M_)->difficulty_override
 
 /* MAP_SET_WHEN_SWAP() sets the swap time for M to the absolute value of T
  * seconds when T is non-zero, or never when T is zero. */
@@ -432,6 +433,7 @@ struct map_t
     sint16         enter_y;                 /* on the map if none are set in the exit */
     sint16         ambient_brightness;     // the brightness when this map is not marked as outdoors
     sint16         ambient_darkness;       // the darkness when this map is not marked as outdoors
+    uint16         difficulty_override;    // Difficulty value set for this map by a script
 };
 
 extern map_t  *map_is_in_memory(shstr_t *name);
@@ -446,7 +448,7 @@ extern void    delete_map(map_t *m);
 extern shstr_t  *create_safe_path_sh(const char *path);
 extern shstr_t  *create_unique_path_sh(shstr_t *reference, shstr_t *orig_path_sh);
 extern shstr_t  *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags);
-extern map_t  *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference);
+extern map_t  *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override);
 extern void    clean_tmp_map(map_t *m);
 extern void    free_all_maps(void);
 extern uint16  map_player_unlink(map_t *m, shstr_t *path_sh);

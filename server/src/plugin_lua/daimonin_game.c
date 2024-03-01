@@ -920,7 +920,7 @@ static int Game_ReadyMap(lua_State *L)
               (m->in_memory != MAP_MEMORY_LOADING &&
                m->in_memory != MAP_MEMORY_ACTIVE)))
     {
-        m = hooks->ready_map_name(NULL, orig_path_sh, MAP_STATUS_MULTI, NULL);
+        m = hooks->ready_map_name(NULL, orig_path_sh, MAP_STATUS_MULTI, NULL, 0);
     }
 
     SHSTR_FREE(orig_path_sh);

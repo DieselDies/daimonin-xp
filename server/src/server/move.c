@@ -796,7 +796,7 @@ sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, 
     }
 
     reference = (pl) ? who->name : NULL;
-    m = ready_map_name(path_sh, orig_path_sh, MAP_STATUS_TYPE(mflags), reference);
+    m = ready_map_name(path_sh, orig_path_sh, MAP_STATUS_TYPE(mflags), reference, 0);
 
     if (!m) /* map don't exists, fallback to savebed and/or emergency when possible */
     {
@@ -812,7 +812,7 @@ sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, 
         {
             LOG(llevBug, "BUG:: %s:enter_map_by_name(): pathname to map does not exist! player: %s[%d] (%s)\n",
                 __FILE__, STRING_OBJ_NAME(who), TAG(who), STRING_SAFE(orig_path_sh));
-            m = ready_map_name(pl->savebed_map, pl->orig_savebed_map, pl->bed_status, reference);
+            m = ready_map_name(pl->savebed_map, pl->orig_savebed_map, pl->bed_status, reference, 0);
             x = pl->bed_x;
             y = pl->bed_y;
 
@@ -820,7 +820,7 @@ sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, 
             if (!m)
             {
                 MAP_SET_PLAYER_BED_INFO_DEFAULT(pl);
-                m = ready_map_name(shstr_cons.emergency_mappath, shstr_cons.emergency_mappath, MAP_STATUS_MULTI, reference);
+                m = ready_map_name(shstr_cons.emergency_mappath, shstr_cons.emergency_mappath, MAP_STATUS_MULTI, reference, 0);
 
                 /* If we can't load the emergency map, something is probably really screwed up, so bail out now. */
                 if (!m)
@@ -1086,7 +1086,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
         }
     }
 
-    m = ready_map_name(exit_ob->race, exit_ob->slaying, mstatus, reference);
+    m = ready_map_name(exit_ob->race, exit_ob->slaying, mstatus, reference, 0);
     SHSTR_FREE(reference);
 
     if (!m)

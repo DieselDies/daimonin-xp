@@ -221,11 +221,12 @@ static int Map_ReadyInheritedMap(lua_State *L)
     lua_object *self;
     const char *path;
     int         mode = 0;
-    shstr_t      *orig_path_sh = NULL,
+    shstr_t    *orig_path_sh = NULL,
                *path_sh = NULL;
-    map_t  *m = NULL;
+    map_t      *m = NULL;
+    uint16      difficulty_override = 0;
 
-    get_lua_args(L, "Ms|i", &self, &path, &mode);
+    get_lua_args(L, "Ms|ii", &self, &path, &mode, &difficulty_override);
 
     if (!MAP_STATUS_TYPE(WHERE->status))
     {
@@ -291,7 +292,7 @@ static int Map_ReadyInheritedMap(lua_State *L)
         m = hooks->ready_map_name((path_sh) ? path_sh : orig_path_sh,
                                   orig_path_sh,
                                   MAP_STATUS_TYPE(WHERE->status),
-                                  WHERE->reference);
+                                  WHERE->reference, difficulty_override);
     }
 
     SHSTR_FREE(orig_path_sh);

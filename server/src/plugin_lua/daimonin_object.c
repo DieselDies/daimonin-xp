@@ -864,7 +864,7 @@ static int GameObject_ReadyUniqueMap(lua_State *L)
                m->in_memory != MAP_MEMORY_ACTIVE)))
     {
         m = hooks->ready_map_name(path_sh, orig_path_sh, MAP_STATUS_UNIQUE,
-                                  WHO->name);
+                                  WHO->name, 0);
     }
 
     SHSTR_FREE(path_sh);
@@ -907,12 +907,13 @@ static int GameObject_StartNewInstance(lua_State *L)
     const char *path;
     int         iflag,
                 mode = 0;
-    shstr_t      *orig_path_sh,
+    shstr_t    *orig_path_sh,
                *path_sh = NULL;
-    player_t     *pl;
-    map_t  *m = NULL;
+    player_t   *pl;
+    map_t      *m = NULL;
+    uint16      difficulty_override = 0;
 
-    get_lua_args(L, "Os|ii", &self, &path, &iflag, &mode);
+    get_lua_args(L, "Os|iii", &self, &path, &iflag, &mode, &difficulty_override);
 
     if (WHO->type != PLAYER ||
         !(pl = CONTR(WHO)))
@@ -961,7 +962,7 @@ static int GameObject_StartNewInstance(lua_State *L)
          * create a physical map - we let do it the calling script which will
          * know it by checking the return value = NULL. */
         m = hooks->ready_map_name(path_sh, orig_path_sh, MAP_STATUS_INSTANCE,
-                                  WHO->name);
+                                  WHO->name, difficulty_override);
 
         push_object(L, &Map, m);
     }
@@ -5400,7 +5401,7 @@ static int GameObject_ActivateSpawnPoint(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_AddMobMasks                                           */
-/* Lua    : object:AddMobMasks()                                             */
+/* Lua    : object:ActivateSpawnPoint()                                      */
 /* Info   : When used on a spawn point, loads the provided string into its   */
 /*          ->masks. Cannot be used on objects other than spawn points.      */
 /*****************************************************************************/

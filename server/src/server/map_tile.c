@@ -131,7 +131,7 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
     /* Nowadays the loader keeps track of tiling. Gecko 2006-12-31 */
     map_t *m = ready_map_name(orig_map->tiling.tile_path[tile_num],
         orig_map->tiling.orig_tile_path[tile_num],
-        MAP_STATUS_TYPE(orig_map->status), orig_map->reference);
+        MAP_STATUS_TYPE(orig_map->status), orig_map->reference, orig_map->difficulty_override);
 
     /* If loading or linking failed */
     if (!m ||

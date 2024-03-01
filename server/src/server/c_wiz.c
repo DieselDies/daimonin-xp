@@ -314,7 +314,7 @@ int command_goto(object_t *op, char *params)
         orig_path_sh = create_safe_path_sh(this->title);
         path_sh = create_unique_path_sh(other->ob->name, orig_path_sh);
         flags = MAP_STATUS_UNIQUE;
-        m = ready_map_name(path_sh, orig_path_sh, flags, op->name);
+        m = ready_map_name(path_sh, orig_path_sh, flags, op->name, 0);
         SHSTR_FREE(orig_path_sh);
         SHSTR_FREE(path_sh);
 
@@ -366,7 +366,7 @@ int command_goto(object_t *op, char *params)
 
         if (path_sh)
         {
-            m = ready_map_name(path_sh, orig_path_sh, flags, op->name);
+            m = ready_map_name(path_sh, orig_path_sh, flags, op->name, 0);
             SHSTR_FREE(orig_path_sh);
             SHSTR_FREE(path_sh);
         }
