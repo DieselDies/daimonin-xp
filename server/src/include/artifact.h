@@ -58,6 +58,7 @@ extern artifact_t     *find_artifact(const char *name);
 extern void            dump_artifacts(void);
 extern void            add_artifact_archetype_type(void);
 extern void            give_artifact_abilities(object_t *op, artifact_t *art);
+extern void            give_artifact_abilities_fix(object_t *op, artifact_t *art, int fix);
 extern int             generate_artifact(object_t *op, int difficulty, int t_style, int a_chance);
 extern void            free_artifactlist(artifactlist_t *al);
 extern int             legal_artifact_combination(object_t *op, artifact_t *art);

@@ -199,7 +199,7 @@ static void init_artifacts(FILE *fp)
 
             /* parse the new fake arch clone with the artifact values */
 
-            if (!load_object(fp, parse_obj, LO_LINEMODE, MAP_STATUS_STYLE))
+            if (!load_object(parse_obj, PARSE_ARTIFACTS, NULL, fp, PARSE_FIX , MAP_STATUS_STYLE))
                 LOG(llevError, "ERROR: Init_Artifacts: Could not load object.\n");
 
             // get the file block behind "object" line till "end" line and copy this to art->parse_text buffer
@@ -596,14 +596,21 @@ void add_artifact_archetype_type(void)
  * Fixes the given object, giving it the abilities and titles
  * it should have due to the second artifact-template.
  */
+// default jump in, we parse by default with PARSE_SPECIAL_FIX, this is also targeted by hooks system
 void give_artifact_abilities(object_t *op, artifact_t *art)
+{
+    give_artifact_abilities_fix(op, art, PARSE_SPECIAL_FIX);
+}
+// to keep compatibility and remove redundancy in loader, we use the fix parameter
+// so loader can jumpin here with PARSE_NO_FIX
+void give_artifact_abilities_fix(object_t *op, artifact_t *art, int fix)
 {
     sint64 tmp_value   = op->value;
     char treasure[HUGE_BUF] = "";
 
     op->value = 0;
 
-    if (!load_object(art->parse_text, op, LO_MEMORYMODE, 0))
+    if (!load_object(op, PARSE_ABILITIES, art->parse_text, NULL, fix, 0)) // parse file with fix send from outside
         LOG(llevError, "ERROR: give_artifact_abilities(): load_object() error (ob: %s art: %s).\n", op->name, art->name);
 
     /* this will solve the problem to adjust the value for different items

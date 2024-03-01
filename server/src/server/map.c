@@ -2260,7 +2260,7 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
     op = get_object();
     op->map = m; /* To handle buttons correctly */
 
-    while ((i = load_object(fp, op, LO_REPEAT, mapflags)))
+    while ((i = load_object( op, PARSE_MAP, NULL, fp, PARSE_SPECIAL_FIX, mapflags)))
     {
         msp = MSP_KNOWN(op);
 

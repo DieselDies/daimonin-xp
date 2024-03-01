@@ -837,38 +837,31 @@ void save_object(FILE * fp, object_t * op, int flag)
 // this is still not optimal, but allow theoretically "endless" recursions
 // some values are used to pass info to load_object call, some are only used inside parsing,
 // some are needed to send back values to the outside
-// we could optimize here much more, this is mainly a first step to clean/remove old loader logics around flex
+// we could optimize here more, we can remove the object_load_flag logic next
 struct _obX
 {
+    int parse_mode; // parse modes so we can better react in parse_cmd and fixes behind
     char *sp; // pointer to a memory string we want parse
     FILE *fp; // pointer to an (open) file we want to parse
+    int fix; // 0 no fix, 1 normal fix, 2 special fix
+    int mapflags; // used for some fixing, see fix_after_load
+    float old_sleft; // used for some fixing, see fix_after_load
 
-    int fix; // set to 1 when we want the special fix after object load
-    artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
     int object_load_flag; // 1 object mode, only used around speed fixing
+    artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
+
     int mpart; // 0 singlepart detected, 1 multipart detected
-    int mapflags; // used for some fixing, see fix_after_load_special
-    float old_sleft; // used for some fixing, see fix_after_load_special
 };
 
 // this should be better in h file, but this needs also a definition of struct _obX there todo
 extern int load_objectX(object_t * ob, struct _obX *obX);
 
-// we do this always when reaching "end"
-void fix_after_load_always(object_t * ob, struct _obX *obX)
+// this was done, when old loader set the attribute direct in line parsing
+// but old logic failed in situations, where we cross compare more attributes, when the order is twisted
+// so we do this now after all attributes were read in at "end"
+// we must see, if this leads somewhere to compatibility problems
+void fix_after_load(object_t * ob, struct _obX *obX)
 {
-    // parsing extensionally amask should really be done only once and at the right place,
-    // thinking of this like we parse more lines in our object, this can undo ALL fixes we done before.
-    // so I think this should be able to undo all previous parsed lines from our object,
-    // but should not be able to undo fixes after text parsing.
-    if (obX->amask_art)
-    {
-        // todo
-        // here we parse in more lines in our object and we trigger another "end"
-        // so we have unnecessary redundant fixing calls for our object
-        give_artifact_abilities(ob, obX->amask_art);
-    }
-
     if (ob->egomode > 0 && !ob->egoname)
     {
         egoitem_old_to_new(ob);
@@ -880,27 +873,30 @@ void fix_after_load_always(object_t * ob, struct _obX *obX)
         // we can only do this, if we have a linked arch
         if (ob->arch && ob->arch->name)
         {
-            // LOG(llevInfo, "INFO: fix_after_load_always: no name, fix to %s\n", op->arch->name);
+            // LOG(llevInfo, "INFO: fix_after_load: no name, fix to %s\n", op->arch->name);
             SHSTR_FREE_AND_ADD_STRING(ob->name, ob->arch->name);
         }
     }
 
     // now we have perhaps a container object with FLAG_NO_INVENTORY and a ton of items in ...
-    // we break this, this could also happen when we have a missing "end" between objects
+    // we launch an error in this case, this could also happen when we have a missing "end" between objects
     if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
     {
         if (ob->type == CONTAINER)
         {
             LOG(llevError, "ERROR: fix_after_load(): Container object %s with inventory flagged with FLAG_NO_INVENTORY\n", ob->name);
-            return;
+            return; // todo perhaps server stop is to hard here?
         }
-
+        // temporary log this
         if (ob->buffed) // temporary log this
         {
             LOG(llevInfo, "INFO: fix_after_load(): buffed Object %s with FLAG_NO_INVENTORY\n", ob->name);
         }
-        // ignore other possible ob->inv situations
-        // I think FLAG_NO_INVENTORY should only forbid ob->inv for containers?
+        else
+        {
+            LOG(llevInfo, "INFO: fix_after_load(): insert in non container/ non buffed Object %s with FLAG_NO_INVENTORY\n", ob->name);
+        }
+        // FLAG_NO_INVENTORY should only forbid ob->inv for containers?
     }
 
     if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
@@ -941,11 +937,10 @@ void fix_after_load_always(object_t * ob, struct _obX *obX)
     {
         //(LOG(llevDebug," Warning: Object %s has sleep set in arch.\n", ob->name);
     }*/
-}
 
-// this was only done in old loader when we were in mode LO_REPEAT, LO_MEMORYMODE and not in mode LO_LINEMODE
-void fix_after_load_special(object_t * ob, struct _obX *obX)
-{
+    // old loader didn't fixed condition and material when parsing artifacts, we keep this logic, but is this correct? todo
+    if (obX->parse_mode == PARSE_ARTIFACTS) return;
+
     // when item_quality is 0, take the material_real quality value when there is one
     if (ob->material && !ob->item_quality && ob->material_real >= 0)
     {
@@ -957,8 +952,23 @@ void fix_after_load_special(object_t * ob, struct _obX *obX)
     {
         ob->item_condition = 100;
     }
+}
 
-    /* ok... now we have our old speed values and our new ones. */
+// these fixes are now all the fixes connected to !MAP_STATUS_STYLE
+void fix_after_load_special(object_t * ob, struct _obX *obX)
+{
+    // PARSE_ARCHETYPES is called with MAP_STATUS_STYLE and get his obX->object_load_flag = 1, when parsing "object"
+    // with MAP_STATUS_STYLE it doesn't go in here
+    // PARSE_ARTIFACTS would theoretically also end here, but it stops before because of fix = 1
+
+    // looks like only PARSE_PLAYER, PARSE_MAP coming here, they have both no "object" cmd in
+    // so they always switch to obX->object_load_flag == 0 logic
+    // also funny we allow mainly only in PARSE_ARCHETYPES the "object" (in PARSE_ARTIFACTS we have object handled by outside parser)
+    // so instead of if (obX->object_load_flag) we could say if (obX->PARSE_ARCHETYPES)
+    // and then we can remove obX->object_load_flag
+    // but lets wait for this change first, lets keep it first this old messy way
+    // also the only mode with obX->object_load_flag == 1 never reaches here, because we parse PARSE_ARCHETYPES with MAP_STATUS_STYLE
+
     if (!(obX->mapflags & MAP_STATUS_STYLE))
     {
         /* if set, our old speed values comes from a valid source (arches?) outside. */
@@ -982,14 +992,9 @@ void fix_after_load_special(object_t * ob, struct _obX *obX)
                 ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
         }
 
-        // I think this should be done for sure earlier and only once in fix_after_load_always
-        // this could undo all our necessary fixes we made before, I don't think this is right place here
-        /*if(obX.amask_art)
-            give_artifact_abilities(op, opX.amask_art);*/
+        if (ob->speed)
+            update_ob_speed(ob);
 
-        update_ob_speed(ob);
-
-        // what is this line ???
         if (object_initializers[ob->type] != NULL)
             object_initializers[ob->type](ob);
 
@@ -1045,7 +1050,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 #define VAL(x) (strcmp(val, x) == 0)
 #define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
 #define LVAL atol(val) // same here
-#define FVAL (float) atof(val) // and here
+#define FVAL atof(val) // and here
 
     char *pos;
     int error = 0;
@@ -1222,7 +1227,20 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         if (cmp(pos, "c")) ob->stats.ac = IVAL;
         else if (cmp(pos, "rch"))
         {
-            if (ob->arch) // this is probably start of a new object we need to put in ob->inv (inventory/buffed item)
+            if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): arch in archetypes not allowed.\n");
+                return -1;
+            }
+
+            if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): arch in artifacts not parsed by outside parser.\n");
+                return -1;
+            }
+
+            // this is probably start of a new object, we need to put in ob->inv (inventory, buffed item, spawnpoint,...)
+            if (ob->arch)
             {
                 if (!val)
                 {
@@ -1243,31 +1261,40 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
                     tmp = create_singularity(val); // we start with our fail save arch definition
                 }
 
-                struct _obX tmp_obX = { obX->sp, obX->fp, obX->fix, NULL, 0, 0, obX->mapflags, 0.0f };
+                struct _obX tmp_obX = { PARSE_INV_OBJECT, obX->sp, obX->fp, PARSE_SPECIAL_FIX, obX->mapflags, 0.0f, 0, NULL, 0 };
                 // todo send 0.0f for non speed_left ???
 
-                // start recursion
+                tmp->env = ob; // we do same like in maps.c and add this pointer before we insert, so object initializers find their parent
+
                 // !after starting the recursion, we can't use cmd and val pointers any more
                 // both pointers target the static line_buffer, we use for all recursion same
                 if (load_objectX(tmp, &tmp_obX) == 1)
                 {
-                    // we could forbid or log this, but could be, the type definition of parent object
-                    // is behind the child definitions, then we would fail here to find this
-                    /* if (tmp->type == CONTAINER && ob->type == CONTAINER)
-                    {
-                        LOG(llevMapbug, "INFO: parse_cmd(): insert container %s in container %s.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
-                    }*/
-
-                    if (!insert_ob_in_ob(tmp, ob))
-                    {
-                        LOG(llevInfo, "INFO: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
-                    }
-
                     // to check at this place for FLAG_NO_INVENTORY is unlogic.
                     // if someone defines this flag in parent object after the inventory object block,
-                    // then the inventory object would be inserted before logic could react on FLAG_NO_INVENTORY!
-                    // this is reason we must do such checks at the "end" of the parent object
-                    // see fix_after_load_always
+                    // then the inventory object would be inserted, before logic could react on FLAG_NO_INVENTORY!
+                    // this is reason we must do such checks at the "end" of the the parent object
+                    // see fix_after_load
+                    if (!insert_ob_in_ob(tmp, ob))
+                    {
+                        // old loader has ignored this, and discard the object, without a message
+                        LOG(llevBug, "BUG: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
+                    }
+                    else
+                    {
+                        // todo? found this in old loader, we had only done this in "arch" inv parsing and not in load_object() parsing
+                        // so it could be this is not needed here, or we better do this also for all living objects
+                        if (tmp->type == CONTAINER) /* do some safety for containers */
+                        {
+                            tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
+                            tmp->attacked_by_count = 0;
+                        }
+                        //same here
+                        if (tmp->inv && !QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
+                            tmp->carrying = sum_weight(tmp); /* ensure right weight for inventories */
+                        else
+                            tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
+                    }
                 }
                 // update the outer string pointer if necessary
                 if (obX->sp)
@@ -1275,7 +1302,8 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
                     obX->sp = tmp_obX.sp;
                 }
             }
-            else // archetype definition for the current object
+            // archetype definition for the current object
+            else
             {
                 ob->arch = find_archetype(val);
                 if (ob->arch)
@@ -1292,6 +1320,18 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         }
         else if (cmp(pos, "mask"))
         {
+            if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): amask in archetypes not allowed.\n");
+                return -1;
+            }
+
+            if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): amask in artifacts not allowed.\n");
+                return -1;
+            }
+
             if (!val)
             {
                 LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
@@ -1441,15 +1481,25 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
             if (val) LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
 
             // A full object has been successfully read in.
-            // we do now all extensional adjustments after a full object load (reaching "end")
-            // doing this here, means some additionally if checks, but leads to a cleaner loader logic.
-            fix_after_load_always(ob, obX);
-
-            // old loader doesn't triggered this in LO_LINEMODE
-            if (obX->fix)
+            // parsing extensionally amask should really be done only once and at the right place,
+            // thinking of this like we parse more lines in our object, we do this now here before all the fixes
+            if (obX->amask_art)
             {
-                fix_after_load_special(ob, obX);
+                // we call with PARSE_NO_FIX here, we don't need redundant fix calls, when obX->amask_art triggers another "end"
+                give_artifact_abilities_fix(ob, obX->amask_art, PARSE_NO_FIX);
             }
+
+            // we do now all extensional adjustments after a full object load (reaching "end")
+            // doing this here, means some additionally if checks, but leads to cleaner loader logic.
+            if (obX->fix != PARSE_NO_FIX)
+            {
+                fix_after_load(ob, obX);
+                if (obX->fix == PARSE_SPECIAL_FIX)
+                {
+                    fix_after_load_special(ob, obX);
+                }
+            }
+
             return 1; // we have a valid "end"
         }
         else if (cmp(pos, "xp")) ob->stats.exp = IVAL;
@@ -1575,7 +1625,6 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
             }
             ob->inv_animation_id = VAL("NONE") ? 0 : find_animation(val);
         }
-
 
         else if (cmp(pos, "tem_race")) ob->item_race = IVAL;
         else if (cmp(pos, "tem_skill")) ob->item_skill = IVAL;
@@ -1985,6 +2034,12 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         pos = cmd + 1;
         if (cmp(pos, "bject"))
         {
+            if (obX->parse_mode != PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object in inside parsing only allowed in archetypes!\n");
+                return -1;
+            }
+
             // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
             if (!val)
             {
@@ -2425,24 +2480,7 @@ int parse_file(object_t * ob, struct _obX *obX)
     }
 }
 
-// old comments load_object for some infos in relation to compatibility
-/* Loads an object from the given file-pointer.
- * Variables will be read and parsed and patched into the object
- * until the string "end" is reached, or the end of the file. // TODO, how we handle error breaks
- *
- * bufstat is used to determine various file attributes:
- *  LO_REPEAT (0): We are reading from the same buffer as the last call.
- *  LO_LINEMODE (1): file that is being read from is multi purpose (ie, other functions
- *    will also be reading from this (treasure file, artifacts.)
- *  LO_MEMORYMODE (4): read from a memory buffer instead of a file.
- */
-
- /* load_object() is now recursive safe - this kind of call can happens when a multi
-  * arch is expanded after loading in a map and out_of_map() triggers a map loading for
-  * parts in a different map. Because we don't need any order of objects when we load a map,
-  * this will work fine.
-  * Note: load_object can be called with fp = FILE * and fp = char * - so we have here void used
-  */
+// old comments load_object for some infos in relation to compatibility.
 
   /* note: at this point we have perhaps a "arch" parse or a "object"
    * parse - we don't know. "arch" parse means, arches are loaded - we
@@ -2454,54 +2492,23 @@ int parse_file(object_t * ob, struct _obX *obX)
    * object the right speed & speed_left.
    */
 
-   // old LO_REPEAT loops in flex_load, LO_LINEMODE loops in load_object
-   // -> unnecessary redundant logic, we loop both now in parse_file
-   // but LO_LINEMODE skips behind adjustments in load_object, where LO_REPEAT is doing this (we keep this logic for compatibility)
-
-   // compatible jump in, temporary jumpin to test new loader
-   // this should replace the loader.c load_object function
-   // at some point it would be better to jump in load_objectX, but this needs changes in the calling functions
-int load_object(void *fp, object_t * ob, int bufstate, int mapflags)
+// we jump in here always first and handle the recursiv calls in load_objectX
+int load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int mapflags)
 {
-    // we replace bufstate by this logic
-    // LO_MEMORYMODE sets obX.sp string pointer
-    // LO_REPEAT and LO_LINEMODE sets obX.fp file pointer
-    // when we call new load_objectX with both pointers non NULL, we prefer handling the string pointer first
-    // we adjust obX.fix for LO_MEMORYMODE and LO_REPEAT, but not for LO_LINEMODE
-
-    struct _obX obX = { NULL, NULL, 0, NULL, 0, 0, mapflags, ob->speed_left };
+    struct _obX obX = {parse_mode, sp, fp, fix, mapflags, ob->speed_left, 0, NULL, 0 };
     // we replace static global with this structure, so we can go real recursive
     // we can keep msg_buffer and line_buffer static, they don't go recursive
+    // obx:parse_mode, obX.sp, obX.fp, obX.fix we get from outside
     // obX.amask_art = NULL; // normally we should init this with NULL, but theoretically we could send also an amask from outside
     // obX.object_load_flag = 0; // 0=arch load (default) 1=object load
     // obX.mpart = 0; // we need to init this always 0
     // obX.mapflags = mapflags; // mapflags from outside
-    // obX.old_sleft = ob->speed_left; // see fix_after_load_special()
+    // obX.old_sleft = ob->speed_left; // see fix_after_load()
 
-    if (bufstate == LO_MEMORYMODE)
-    {
-        obX.sp = (char *)fp;
-        obX.fix = 1;
-    }
-    else if (bufstate == LO_REPEAT)
-    {
-        obX.fp = (FILE *)fp;
-        obX.fix = 1;
-    }
-    else if (bufstate == LO_LINEMODE)
-    {
-        obX.fp = (FILE *)fp;
-        obX.fix = 0;
-    }
-    else
-    {
-        LOG(llevError, "ERROR: load_object: call with not supported bufstate.\n");
-        return 0; // we need to return 0 here, only 0 skips/undo outside logics
-    }
-
-    // temporary compatible return, later we want only return 0 or 1 for valid end, perhaps a -1 for errors
+    // compatible return, this could be optimized
     int return_value = load_objectX(ob, &obX);
-    // LOG(llevInfo," load completed, object=%s %s (%d - %d)\n", ob->name, ob->title, ob->item_quality, ob->item_condition);
+
+    // LOG(llevInfo," load completed, object = %s\n", ob->name);
     if (return_value > 0) // object with valid "end"
     {
         if (obX.mpart)
@@ -2550,73 +2557,80 @@ int load_objectX(object_t * ob, struct _obX *obX)
  // todo where is the crossedit call, is this removed ???
 int set_variable(char *var, char *val, object_t * ob)
 {
-    struct _obX obX = { NULL, NULL , 0, NULL, 0, 0, 0, 0.0f };
+    struct _obX obX = { PARSE_UNDEFINED, NULL, NULL , PARSE_NO_FIX, 0, 0.0f, 0, NULL, 0 };
     return parse_cmd(var, val, ob, &obX);
 }
 
 /*
 obX struct
+int parse_mode; // see pre compiler constants at start and in comment below
 char *sp; // pointer to a memory string we want parse
 FILE *fp; // pointer to an (open) file we want to parse
-int fix; // 1 when we want fix_after_load_special
-artifact_t *amask_art; // pointer to an artifact should used to be as a mask (init NULL)
-int object_load_flag; // goes 1, when we start reading the object, is needed for speed fixing only (init 0)
-int mpart; // init 0, returns 1 when we are multipart
+int fix; // 0 no fix, 1 normal fix, 2 special fix
 int mapflags; // comes from outside, used for special_fix
 float old_sleft; // to store old values, when coming from artifacts parsing
-very unclean code spread everywhere around speed fixing
+int object_load_flag; // goes 1, when we start reading the object, is needed for speed fixing only (init 0)
+artifact_t *amask_art; // pointer to an artifact should used to be as a mask (init NULL)
+int mpart; // init 0, returns 1 when we are multipart
 
-=====================
-loader targeted by functions in this order
 ---------------------
-1. read in archetypes
+INIT LOADING
+---------------------
+PARSE_ARCHETYPES
 ---------------------
 arch.c void first_arch_pass(FILE *fp)
--> all items here are non active items
 -> this is first time we read in arches in our arch list
+-> all items here are non active items, also no "arch" -> no singularities
 -> our arches are defined in "Object...\nend" blocks
--> normally we should not have an "arch" cmd in here
---> I don' think it makes sense to build arches here with container inv or buffed inv
--> singularity makes no sense here
--> amask makes no sense here
+-> we should not have "arch" in here -> no recursion -> no inventory/buff items
+-> we should not have "amask" in here, at the moment when we parse archetypes, we have no arches we can amask
 
 ! we need for sure handle "More" here
-! we do the special_fix (because old loader has done this here), but
--> both object and ob->arch are starting default clean, so no need to fix speed values?
--> here we work with object_load_flag = 1 (this is toggled on when we reach the Object lines)
--> call a update_ob_speed makes only sense on active objects?, we are still preloading our arches here
-!fix item_condition/item_quality : we do this (because old loader has done this here)
+! we use fix = 2 (because old loader has done this too), but with MAP_STATUS_STYLE we stop after fixing condition/material
+! NO speed fixing, no beacon init, no buff items
+
+-> we have other_arch definitions in here
 
 ---------------------
-1. read in artifacts
+PARSE_ARTIFACTS
 ---------------------
 artifact.c static void init_artifacts(FILE *fp)
--> all items here are non active items
+-> all items here are non active items and we are still in server init logics, , also "arch" is handled outside -> so no singularities we need to handle inside here
 -> we continue read in arches in our arch list
 -> but the whole artifact is more a kind of mask, where we derive from previous load in arches
 -> preparsing is done outside loader and is very strict in order of commands before reaching "object"
 --> # comment lines fail with leading spaces and are not allowed behind commands, tabs are not supported
--> call to loader is after "object" so we load in with object_load_flag = 0
--> old loader also used LO_LINEMODE here, this means we totally skip special fixes
--> so no speed fixing, no buff items
--> normally called loader should not reach an "arch" cmd
---> "arch" is handled outside and we should not have inv/buff "arch" definition in here
+-> call to loader is AFTER "object", so we load in with object_load_flag = 0
+-> we use fix = 1 (old loader LO_LINEMODE compatibility) -> no speed fixing, no condition/material fix (todo is this right?)
+-> we should not have "arch" in here -> no recursion -> no inventory/buff items
+-> we have no asmask in here, dunno if this would work? artifacts is a kind of mask themselves using derives from previous loaded arches
+
 -> this function only handle return 0 as an error, so it doesn't handle more
--> singularity makes no sense here
--> amask makes no sense here
---> but this is the place, where we build the art->parse_text string buffer
----> so using amask later makes only sense on artifacts and not on archetypes?
+-> this is the place, where we build the art->parse_text string buffer
+-> so using amask later makes only sense on artifacts and not on archetypes?
 
 ---------------------
-3. give artifact abilities / handling amask
+LIVING OBJECT LOADING
+---------------------
+PARSE_PLAYER
+---------------------
+login.c
+addme_login_msg player_load(NewSocket *ns, const char *name)
+-> no return value check, no loop around this, we load all in our player object and build his inventory
+-> more make no sense
+-> we need for sure singularities, inventory/buff items, fixing
+
+---------------------
+3. PARSE_ABILITIES
 ---------------------
 artifact.c void give_artifact_abilities(object_t *op, artifact_t *art)
--> this is called first time, when we need to parse in an amask for artifacts
--> but is also called in several other situations
-give artifact abilities is calling in LO_MEMORYMODE, -> using string pointer, allowing special fix
+-> this could be called from map loader to directly parse in extra informations, without producing redundancy
+-> but could also be called in several other situations
+-> to keep compatibility we keep all in PARSE_SPECIAL_FIX mode, except the one call from loader
+
 -> i don't think "more" makes sense here
 -> i don't think loading recursive for inv items (containers/buffed items) makes sense
--> it don't know it it makes sense to make singularities
+-> i don't know singularities makes sense here
 
 ----------------------
 // second_arch_pass(FILE *fp_start)
@@ -2628,28 +2642,18 @@ give artifact abilities is calling in LO_MEMORYMODE, -> using string pointer, al
 ----------------------
 
 ---------------------
-4. read in player
+5. PARSE_MAP
 ---------------------
-login.c
-addme_login_msg player_load(NewSocket *ns, const char *name)
--> no return value check, no loop around this, so we only load one item, perhaps with inventory?
+map.c static void LoadObjects(map_t *m, FILE *fp, int mapflags)
+load maps with mapflags, want for sure singularities, inv, buff items
+skips more objects via MAPBUG
 
 ---------------------
-5. read in maps
----------------------
-map.c
-static void LoadObjects(map_t *m, FILE *fp, int mapflags)
-while ((i = load_object(fp, op, mybuffer, LO_REPEAT, mapflags)))
-skips more items (MAPBUG)
-maps should have inventories and I think also buffed items
-
----------------------
-6. read in objects by using "arch...\nend" strings
+6. PARSE_OBJECT_STR by using "arch...\nend" strings
 ---------------------
 object.c
 object_t * load_object_str(char *obstr)
-load_object_str is calling in LO_MEMORYMODE, -> using string pointer, allowing special fix
--> i don't think "more" makes sense here
+-> I don't think "more" makes sense here
 -> loading recursive for inv and buff items could make sense
 -> if we want create a container with a pile of gold in one string
 -> could make sense to allow buffing
@@ -2850,4 +2854,3 @@ struct _attack_resists_types attack_resists_types[ATTACK_RESISTS_TYPES_MAX] =
     { "corruption"   , ATNR_CORRUPTION }
 };
 */
-

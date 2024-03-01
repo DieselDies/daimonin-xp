@@ -31,16 +31,22 @@
 #define LL_MORE     1
 #define LL_NORMAL   2
 
-/* see loader.l for more details on this */
-#define LO_REPEAT   0
-#define LO_LINEMODE 1
-#define LO_NEWFILE  2
-#define LO_NOREAD   3
-#define LO_MEMORYMODE 4
+#define PARSE_UNDEFINED   0
+#define PARSE_ARCHETYPES  1
+#define PARSE_ARTIFACTS   2
+#define PARSE_PLAYER      3
+#define PARSE_MAP         4
+#define PARSE_INV_OBJECT  5
+#define PARSE_OBJECT_STR  6
+#define PARSE_ABILITIES   7
+
+#define PARSE_NO_FIX      0
+#define PARSE_FIX         1
+#define PARSE_SPECIAL_FIX 2
 
 extern int   nroffiles, nrofpixmaps;
 
-extern int   load_object(void *fp, object_t *ob, int bufstate, int mapflags);
+extern int   load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int mapflags);
 extern int   set_variable(char *cmd, char *val, object_t *ob);
 extern char *get_ob_diff(const object_t *op, const object_t *op2);
 extern void  save_object(FILE *fp, object_t *op, int flag);
