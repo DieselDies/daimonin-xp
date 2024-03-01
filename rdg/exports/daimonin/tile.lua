@@ -130,7 +130,7 @@ function Tile:Export(x, y, tilesets, seed, neighbors)
             dump = dump .. coords(x, y)
             dump = dump .. export_ob_table(mob, true)
             dump = dump .. "end\n"
-            dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"
+            dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 15\nend\n"
             dump = dump .. "end\n"
         end
     end

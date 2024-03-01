@@ -1,7 +1,7 @@
 require("dungeon")
 require("conf")
 
-function Dungeon:UpdateDungeonList(dspath)
+function Dungeon:UpdateDungeonList(dspath, difficulty)
     require("tools.data_store")
 
     local ds = DataStore("dungeon_list", nil, dspath)
@@ -13,12 +13,14 @@ function Dungeon:UpdateDungeonList(dspath)
         list = {}
     end
 
+print("NAME: " .. tostring(self.template_name))
+
     if list[self.template_name] == nil then
         list[self.template_name] = {}
     end
 
-    if list[self.template_name][self.difficulty] == nil then
-        list[self.template_name][self.difficulty] = {}
+    if list[self.template_name][difficulty] == nil then
+        list[self.template_name][difficulty] = {}
     end
 
     local start_center, end_center
@@ -41,7 +43,7 @@ function Dungeon:UpdateDungeonList(dspath)
     end_center.x = end_center.x - e_map_x * 24
     end_center.y = end_center.y - e_map_y * 24
 
-    list[self.template_name][self.difficulty][self.seed] =
+    list[self.template_name][difficulty][self.seed] =
     {
         used = false,
         start_map = string.format("%s_%02d%02d", 
@@ -54,7 +56,7 @@ function Dungeon:UpdateDungeonList(dspath)
         end_y = end_center.y
     }
 
-    list[self.template_name]["name"] = self.name
+    list[self.template_name]["name"] = self.template_name
 
     ds:Set("dungeons", list)
     DataStore.Save("dungeon_list", true)

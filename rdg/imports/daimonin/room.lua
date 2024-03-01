@@ -89,22 +89,11 @@ end
 
 local function parse_object(file, arch)
     local arch_tmp = string.sub(arch, 6)
+    local object = {def = arch .. "\n", children = {}}
 
-    if not Archetypes[arch_tmp] then
-        while true do
-            local line = file:read("*line")
-
-            if line == "end" then
-                break
-            end
-        end
-
-        print("Unknown archetype: " .. arch)
-        return nil
+    if Archetypes[arch_tmp] then
+        object.type = Archetypes[arch_tmp].type
     end
-
-    local object = {def = arch .. "\n", children = {},
-        type = Archetypes[arch_tmp].type}
 
     for line in file:lines() do
         if line == "msg" then

@@ -38,4 +38,13 @@ local e_map, e_x, e_y = string.match(data.exit, "(.-) (%d-),(%d+)")
 local exit = game:LoadObject("arch exit\nslaying " .. e_map .. "\nhp " ..
     e_x .. "\nsp " .. e_y .. "\nwalk_on 0\nend")
 
-exit:SetPosition(npc.owner.map, npc.owner.x, npc.owner.y, game.OVERLAY_FIXED)
+local owner = nil
+
+for obj in obj_inventory(npc) do
+    if obj.type == game.TYPE_SPAWN_POINT_INFO then
+        owner = obj.owner
+        break
+    end
+end
+
+exit:SetPosition(owner.map, owner.x, owner.y, game.OVERLAY_FIXED)

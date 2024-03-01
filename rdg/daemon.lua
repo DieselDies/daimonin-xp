@@ -11,7 +11,7 @@ local function daemon_setup(dspath)
         list = {}
     end
 
-    for _, file in ipairs(templates) do       
+    for _, file in ipairs(templates) do
         if list[file] == nil then
             list[file] = {}
         end
@@ -29,7 +29,7 @@ end
 
 local function check_available_dungeons(dspath)
     local ds = DataStore("dungeon_list", nil, dspath)
-    
+
     local list = ds:Get("dungeons")
     DataStore.Close("dungeon_list")
     local need = {}
@@ -66,12 +66,12 @@ function DaemonLoop(dspath, mappath, project)
         for name, v in pairs(needed) do
             for diff in pairs(v) do
                 local def = require("saves." .. name)
-                local dungeon = CreateDungeon(nil, def)
+                local dungeon = CreateDungeon(nil, def, name)
 
                 if dungeon ~= nil and dungeon.completed then
                     require("exports." .. project .. ".dungeon")
                     dungeon:Export(mappath, diff)
-                    dungeon:UpdateDungeonList(dspath)
+                    dungeon:UpdateDungeonList(dspath, diff)
                 end
             end
         end

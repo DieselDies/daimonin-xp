@@ -1,0 +1,55 @@
+arch map
+name volcanic_decor1
+msg
+Created:  2023-07-30 _person_
+Modified: 2023-07-30 _person_
+endmsg
+width 3
+height 3
+difficulty 1
+darkness -1
+end
+arch floor_volcano_3
+end
+arch floor_volcano_2
+y 1
+end
+arch floor_volcano_3
+y 2
+end
+arch floor_volcano_1
+x 1
+end
+arch floor_volcano_2
+x 1
+y 1
+end
+arch obstacle_volcano_3
+x 1
+y 1
+end
+arch timer
+maxhp 4
+hp 4
+x 1
+y 1
+arch event_obj
+subtype 10
+race /random/volcanic_cave/flame_geyser.lua
+end
+end
+arch floor_volcano_1
+x 1
+y 2
+end
+arch floor_volcano_3
+x 2
+end
+arch floor_volcano_1
+x 2
+y 1
+end
+arch floor_volcano_4
+x 2
+y 2
+end

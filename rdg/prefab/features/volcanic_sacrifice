@@ -1,0 +1,184 @@
+arch map
+name volcanic_sacrifice
+msg
+Created:  2023-07-30 _person_
+Modified: 2024-02-29 _person_
+endmsg
+width 7
+height 7
+difficulty 1
+darkness -1
+end
+arch pillar_rune1
+end
+arch pillar_rune1
+y 6
+end
+arch abbys_stone13
+x 1
+y 2
+end
+arch abbys_stone13
+x 1
+y 3
+end
+arch blood_spatter_heavy_a_fmask
+x 1
+y 3
+end
+arch abbys_stone13
+x 1
+y 4
+end
+arch blood_spatter_heavy_a_fmask
+x 1
+y 5
+end
+arch abbys_stone12
+x 2
+y 1
+end
+arch floor_ostone9
+x 2
+y 2
+end
+arch blood_floor1
+x 2
+y 2
+end
+arch floor_ostone9
+x 2
+y 3
+end
+arch floor_ostone9
+x 2
+y 4
+end
+arch border_wall_n2
+x 2
+y 5
+end
+arch abbys_stone12
+x 3
+y 1
+end
+arch floor_ostone9
+x 3
+y 2
+end
+arch corpse_default
+face corpse_human.101
+x 3
+y 2
+end
+arch blood_spatter_medium_a_fmask
+x 3
+y 2
+end
+arch floor_ostone9
+x 3
+y 3
+end
+arch altar_trigger
+slaying decaying corpse
+food 1
+connected 1111
+last_sp 1
+x 3
+y 3
+end
+arch creator
+splitting 1
+connected 1111
+one_drop 1
+x 3
+y 3
+arch potion_magic
+nrof 3
+sp 0
+end
+arch potion_minor_res_fire
+nrof 3
+sp 0
+end
+arch mana_juice
+nrof 5
+end
+arch priest_shot
+nrof 5
+end
+arch warrior_stew
+nrof 5
+end
+end
+arch floor_ostone9
+x 3
+y 4
+end
+arch blood_floor1
+x 3
+y 4
+end
+arch border_wall_n1
+x 3
+y 5
+end
+arch abbys_stone12
+x 4
+y 1
+end
+arch floor_ostone9
+x 4
+y 2
+end
+arch blood_spatter_medium_a_fmask
+x 4
+y 2
+end
+arch floor_ostone9
+x 4
+y 3
+end
+arch floor_ostone9
+x 4
+y 4
+end
+arch border_wall_n1
+x 4
+y 5
+end
+arch blood_spatter_heavy_a_fmask
+x 5
+y 1
+end
+arch border_wall_w2
+x 5
+y 2
+end
+arch border_wall_w1
+x 5
+y 3
+end
+arch border_wall_w1
+x 5
+y 4
+end
+arch border_wall_nw2
+x 5
+y 5
+end
+arch pillar_rune1
+x 6
+end
+arch blood_spatter_medium_a_fmask
+x 6
+y 1
+end
+arch blood_floor1
+x 6
+y 4
+end
+arch pillar_rune1
+x 6
+y 6
+end

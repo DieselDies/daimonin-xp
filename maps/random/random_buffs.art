@@ -1,0 +1,99 @@
+Allowed none
+artifact rdg_healthy
+def_arch spawn_point
+Object
++maxhp 30
+end
+
+Allowed none
+artifact rdg_speedy
+def_arch spawn_point
+Object
++speed 0.04
+end
+
+Allowed none
+artifact rdg_phys_resistant
+def_arch spawn_point
+Object
++resist_slash 8
++resist_pierce 8
++resist_impact 8
++resist_cleave 8
+end
+
+Allowed none
+artifact rdg_ele_resistant
+def_arch spawn_point
+Object
++resist_fire 6
++resist_cold 6
++resist_electricity 6
++resist_poison 6
++resist_acid 6
++resist_sonic 6
+end
+
+Allowed none
+artifact rdg_destructive
+def_arch spawn_point
+Object
++dam 6
+end
+
+Allowed none
+artifact rdg_deflect_castables
+def_arch spawn_point
+Object
+deflect_castable 6
+end
+
+Allowed none
+artifact rdg_deflect_missiles
+def_arch spawn_point
+Object
+deflect_missile 6
+end
+
+Allowed none
+artifact rdg_fire_damage
+def_arch spawn_point
+Object
++attack_fire 5
+end
+
+Allowed none
+artifact rdg_cold_damage
+def_arch spawn_point
+Object
++attack_cold 5
+end
+
+Allowed none
+artifact rdg_electric_damage
+def_arch spawn_point
+Object
++attack_electricity 5
+end
+
+Allowed none
+artifact rdg_poison_damage
+def_arch spawn_point
+Object
++attack_poison 5
+end
+
+Allowed none
+artifact rdg_acid_damage
+def_arch spawn_point
+Object
++attack_acid 5
+end
+
+Allowed none
+artifact rdg_sonic_damage
+def_arch spawn_point
+Object
++attack_sonic 5
+end
+

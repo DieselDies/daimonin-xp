@@ -81,13 +81,13 @@ function YieldIfVisual()
     end
 end
 
-function CreateDungeon(input_seed, template)
+function CreateDungeon(input_seed, template, template_name)
     local dungeon
     local seedmod = test_seed_mod or 0
     local seed = input_seed or math.random(1, 1000000000)
 
     dungeon = Dungeon:Create(template, seed, difficulty)
-    dungeon.template_name = template
+    dungeon.template_name = template_name
     dungeon:LoadFeatures()
     dungeon:GenerateRooms()
 

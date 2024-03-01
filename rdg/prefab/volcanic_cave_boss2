@@ -1,0 +1,3183 @@
+arch map
+name boss room
+msg
+Created:  2021-09-25 scott
+Modified: 2024-02-29 _person_
+endmsg
+width 30
+height 30
+difficulty 1
+darkness -1
+end
+arch floor_volcano_2
+x 1
+y 3
+end
+arch fwall_cave1c
+x 1
+y 3
+end
+arch floor_volcano_1
+x 1
+y 4
+end
+arch fwall_cave1b
+x 1
+y 4
+end
+arch floor_volcano_2
+x 1
+y 5
+end
+arch fwall_cave1b
+x 1
+y 5
+end
+arch floor_volcano_1
+x 1
+y 6
+end
+arch fwall_cave1b
+x 1
+y 6
+end
+arch floor_volcano_2
+x 1
+y 7
+end
+arch fwall_cave1c
+x 1
+y 7
+end
+arch floor_volcano_1
+x 2
+y 2
+end
+arch fwall_cave1b
+x 2
+y 2
+end
+arch floor_volcano_2
+x 2
+y 3
+end
+arch fwall_cave1c
+x 2
+y 3
+end
+arch floor_volcano_2
+x 2
+y 4
+end
+arch floor_volcano_2
+x 2
+y 5
+end
+arch floor_volcano_1
+x 2
+y 6
+end
+arch floor_volcano_2
+x 2
+y 7
+end
+arch fwall_cave1b
+x 2
+y 7
+end
+arch floor_volcano_1
+x 2
+y 8
+end
+arch fwall_cave1a
+x 2
+y 8
+end
+arch floor_volcano_2
+x 2
+y 9
+end
+arch fwall_cave1b
+x 2
+y 9
+end
+arch floor_volcano_2
+x 2
+y 10
+end
+arch fwall_cave1b
+x 2
+y 10
+end
+arch floor_volcano_1
+x 3
+y 2
+end
+arch fwall_cave1c
+x 3
+y 2
+end
+arch floor_volcano_1
+x 3
+y 3
+end
+arch floor_volcano_1
+x 3
+y 4
+end
+arch floor_volcano_2
+x 3
+y 5
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 3
+y 5
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_1
+x 3
+y 6
+end
+arch floor_volcano_1
+x 3
+y 7
+end
+arch floor_volcano_1
+x 3
+y 8
+end
+arch floor_volcano_1
+x 3
+y 9
+end
+arch floor_volcano_1
+x 3
+y 10
+end
+arch fwall_cave1c
+x 3
+y 10
+end
+arch floor_volcano_1
+x 3
+y 11
+end
+arch fwall_cave1a
+x 3
+y 11
+end
+arch floor_volcano_1
+x 4
+y 2
+end
+arch fwall_cave1c
+x 4
+y 2
+end
+arch floor_volcano_1
+x 4
+y 3
+end
+arch floor_volcano_1
+x 4
+y 4
+end
+arch floor_volcano_2
+x 4
+y 5
+end
+arch floor_volcano_1
+x 4
+y 6
+end
+arch floor_volcano_2
+x 4
+y 7
+end
+arch floor_volcano_1
+x 4
+y 8
+end
+arch floor_volcano_1
+x 4
+y 9
+end
+arch floor_volcano_1
+x 4
+y 10
+end
+arch floor_volcano_2
+x 4
+y 11
+end
+arch fwall_cave1a
+x 4
+y 11
+end
+arch floor_volcano_1
+x 4
+y 12
+end
+arch fwall_cave1b
+x 4
+y 12
+end
+arch floor_volcano_1
+x 5
+y 2
+end
+arch fwall_cave1c
+x 5
+y 2
+end
+arch floor_volcano_2
+x 5
+y 3
+end
+arch floor_volcano_2
+x 5
+y 4
+end
+arch floor_volcano_2
+x 5
+y 5
+end
+arch floor_volcano_2
+x 5
+y 6
+end
+arch bones1
+x 5
+y 6
+end
+arch floor_volcano_1
+x 5
+y 7
+end
+arch floor_volcano_1
+x 5
+y 8
+end
+arch floor_volcano_1
+x 5
+y 9
+end
+arch floor_volcano_2
+x 5
+y 10
+end
+arch floor_volcano_2
+x 5
+y 11
+end
+arch floor_volcano_1
+x 5
+y 12
+end
+arch fwall_cave1c
+x 5
+y 12
+end
+arch floor_volcano_2
+x 5
+y 13
+end
+arch fwall_cave1a
+x 5
+y 13
+end
+arch floor_volcano_1
+x 6
+y 2
+end
+arch fwall_cave1a
+x 6
+y 2
+end
+arch floor_volcano_2
+x 6
+y 3
+end
+arch fwall_cave1a
+x 6
+y 3
+end
+arch floor_volcano_1
+x 6
+y 4
+end
+arch floor_volcano_1
+x 6
+y 5
+end
+arch floor_volcano_2
+x 6
+y 6
+end
+arch floor_volcano_1
+x 6
+y 7
+end
+arch floor_volcano_2
+x 6
+y 8
+end
+arch floor_volcano_2
+x 6
+y 9
+end
+arch floor_volcano_1
+x 6
+y 10
+end
+arch floor_volcano_2
+x 6
+y 11
+end
+arch floor_volcano_2
+x 6
+y 12
+end
+arch floor_volcano_2
+x 6
+y 13
+end
+arch fwall_cave1c
+x 6
+y 13
+end
+arch floor_volcano_2
+x 6
+y 14
+end
+arch fwall_cave1c
+x 6
+y 14
+end
+arch floor_volcano_1
+x 7
+y 3
+end
+arch fwall_cave1c
+x 7
+y 3
+end
+arch floor_volcano_1
+x 7
+y 4
+end
+arch fwall_cave1c
+x 7
+y 4
+end
+arch floor_volcano_2
+x 7
+y 5
+end
+arch blood_floor1
+x 7
+y 5
+end
+arch floor_volcano_2
+x 7
+y 6
+end
+arch blood_floor1
+x 7
+y 6
+end
+arch floor_volcano_2
+x 7
+y 7
+end
+arch floor_volcano_2
+x 7
+y 8
+end
+arch floor_volcano_1
+x 7
+y 9
+end
+arch floor_volcano_2
+x 7
+y 10
+end
+arch floor_volcano_2
+x 7
+y 11
+end
+arch floor_volcano_2
+x 7
+y 12
+end
+arch floor_volcano_1
+x 7
+y 13
+end
+arch floor_volcano_2
+x 7
+y 14
+end
+arch fwall_cave1a
+x 7
+y 14
+end
+arch blood_spatter_medium_a_wmask
+x 7
+y 14
+end
+arch floor_volcano_2
+x 7
+y 15
+end
+arch fwall_cave1a
+x 7
+y 15
+end
+arch floor_volcano_1
+x 7
+y 16
+end
+arch fwall_cave1a
+x 7
+y 16
+end
+arch floor_volcano_2
+x 8
+y 4
+end
+arch fwall_cave1c
+x 8
+y 4
+end
+arch floor_volcano_2
+x 8
+y 5
+end
+arch floor_volcano_1
+x 8
+y 6
+end
+arch floor_volcano_1
+x 8
+y 7
+end
+arch floor_volcano_2
+x 8
+y 8
+end
+arch floor_volcano_1
+x 8
+y 9
+end
+arch floor_volcano_3
+x 8
+y 10
+end
+arch floor_volcano_1
+x 8
+y 11
+end
+arch floor_volcano_2
+x 8
+y 12
+end
+arch floor_volcano_2
+x 8
+y 13
+end
+arch floor_volcano_2
+x 8
+y 14
+end
+arch blood_floor2
+x 8
+y 14
+end
+arch floor_volcano_1
+x 8
+y 15
+end
+arch floor_volcano_2
+x 8
+y 16
+end
+arch fwall_cave1b
+x 8
+y 16
+end
+arch floor_volcano_1
+x 8
+y 17
+end
+arch fwall_cave1b
+x 8
+y 17
+end
+arch blood_spatter_light_a_wmask
+x 8
+y 17
+end
+arch floor_volcano_2
+x 8
+y 18
+end
+arch fwall_fire1b
+x 8
+y 18
+end
+arch floor_volcano_1
+x 8
+y 19
+end
+arch fwall_fire1c
+x 8
+y 19
+end
+arch floor_volcano_1
+x 8
+y 20
+end
+arch fwall_cave1c
+x 8
+y 20
+end
+arch floor_volcano_2
+x 8
+y 21
+end
+arch fwall_cave1b
+x 8
+y 21
+end
+arch floor_volcano_1
+x 8
+y 22
+end
+arch fwall_cave1c
+x 8
+y 22
+end
+arch floor_volcano_1
+x 9
+y 4
+end
+arch fwall_cave1c
+x 9
+y 4
+end
+arch floor_volcano_3
+x 9
+y 5
+end
+arch floor_volcano_4
+x 9
+y 6
+end
+arch floor_volcano_1
+x 9
+y 7
+end
+arch floor_volcano_2
+x 9
+y 8
+end
+arch floor_volcano_1
+x 9
+y 9
+end
+arch floor_volcano_1
+x 9
+y 10
+end
+arch floor_volcano_2
+x 9
+y 11
+end
+arch floor_volcano_2
+x 9
+y 12
+end
+arch floor_volcano_1
+x 9
+y 13
+end
+arch floor_volcano_1
+x 9
+y 14
+end
+arch floor_volcano_2
+x 9
+y 15
+end
+arch floor_volcano_2
+x 9
+y 16
+end
+arch floor_volcano_1
+x 9
+y 17
+end
+arch floor_volcano_2
+x 9
+y 18
+end
+arch blood_floor2
+x 9
+y 18
+end
+arch floor_volcano_2
+x 9
+y 19
+end
+arch floor_volcano_1
+x 9
+y 20
+end
+arch floor_volcano_2
+x 9
+y 21
+end
+arch floor_volcano_2
+x 9
+y 22
+end
+arch fwall_cave1b
+x 9
+y 22
+end
+arch floor_volcano_1
+x 9
+y 23
+end
+arch fwall_cave1c
+x 9
+y 23
+end
+arch floor_volcano_2
+x 9
+y 24
+end
+arch fwall_cave1a
+x 9
+y 24
+end
+arch floor_volcano_1
+x 10
+y 4
+end
+arch fwall_fire1a
+x 10
+y 4
+end
+arch floor_volcano_1
+x 10
+y 5
+end
+arch floor_volcano_2
+x 10
+y 6
+end
+arch floor_volcano_1
+x 10
+y 7
+end
+arch floor_volcano_1
+x 10
+y 8
+end
+arch cave_wall_mu1
+x 10
+y 8
+end
+arch floor_volcano_1
+x 10
+y 9
+end
+arch floor_volcano_2
+x 10
+y 10
+end
+arch floor_lava_4
+x 10
+y 11
+end
+arch border_lava_nw1
+x 10
+y 11
+end
+arch floor_lava_4
+x 10
+y 12
+end
+arch fmask_lava_wall_w
+x 10
+y 12
+end
+arch floor_lava_4
+x 10
+y 13
+end
+arch border_lava_sw1
+x 10
+y 13
+end
+arch floor_volcano_2
+x 10
+y 14
+end
+arch floor_volcano_2
+x 10
+y 15
+end
+arch floor_volcano_1
+x 10
+y 16
+end
+arch floor_volcano_1
+x 10
+y 17
+end
+arch floor_volcano_4
+x 10
+y 18
+end
+arch floor_volcano_1
+x 10
+y 19
+end
+arch floor_volcano_1
+x 10
+y 20
+end
+arch floor_volcano_2
+x 10
+y 21
+end
+arch floor_volcano_2
+x 10
+y 22
+end
+arch floor_volcano_2
+x 10
+y 23
+end
+arch floor_volcano_2
+x 10
+y 24
+end
+arch fwall_cave1c
+x 10
+y 24
+end
+arch floor_volcano_2
+x 10
+y 25
+end
+arch fwall_cave1c
+x 10
+y 25
+end
+arch floor_volcano_2
+x 11
+y 4
+end
+arch fwall_fire1b
+x 11
+y 4
+end
+arch floor_volcano_2
+x 11
+y 5
+end
+arch floor_volcano_2
+x 11
+y 6
+end
+arch floor_volcano_2
+x 11
+y 7
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 11
+y 7
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_1
+x 11
+y 8
+end
+arch floor_lava_4
+x 11
+y 9
+end
+arch border_lava_nw1
+x 11
+y 9
+end
+arch floor_lava_4
+x 11
+y 10
+end
+arch border_lava_w1
+x 11
+y 10
+end
+arch floor_lava_4
+x 11
+y 11
+end
+arch border_lava_nw2
+x 11
+y 11
+end
+arch floor_lava_4
+x 11
+y 12
+end
+arch floor_lava_4
+x 11
+y 13
+end
+arch border_lava_s1
+x 11
+y 13
+end
+arch floor_volcano_2
+x 11
+y 14
+end
+arch floor_volcano_1
+x 11
+y 15
+end
+arch floor_volcano_2
+x 11
+y 16
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 11
+y 16
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_2
+x 11
+y 17
+end
+arch floor_volcano_2
+x 11
+y 18
+end
+arch floor_volcano_2
+x 11
+y 19
+end
+arch floor_volcano_2
+x 11
+y 20
+end
+arch floor_volcano_1
+x 11
+y 21
+end
+arch floor_volcano_1
+x 11
+y 22
+end
+arch floor_volcano_1
+x 11
+y 23
+end
+arch floor_volcano_1
+x 11
+y 24
+end
+arch floor_volcano_2
+x 11
+y 25
+end
+arch fwall_cave1a
+x 11
+y 25
+end
+arch floor_volcano_1
+x 12
+y 3
+end
+arch fwall_fire1c
+x 12
+y 3
+end
+arch floor_volcano_1
+x 12
+y 4
+end
+arch fwall_fire1b
+x 12
+y 4
+end
+arch floor_volcano_2
+x 12
+y 5
+end
+arch floor_volcano_1
+x 12
+y 6
+end
+arch floor_volcano_1
+x 12
+y 7
+end
+arch floor_lava_4
+x 12
+y 8
+end
+arch border_lava_nw1
+x 12
+y 8
+end
+arch floor_lava_4
+x 12
+y 9
+end
+arch border_lava_nw2
+x 12
+y 9
+end
+arch floor_lava_4
+x 12
+y 10
+end
+arch floor_lava_4
+x 12
+y 11
+end
+arch fmask_lava_blob
+x 12
+y 11
+end
+arch floor_lava_4
+x 12
+y 12
+end
+arch border_lava_se2
+x 12
+y 12
+end
+arch floor_lava_4
+x 12
+y 13
+end
+arch border_lava_se1
+x 12
+y 13
+end
+arch floor_volcano_1
+x 12
+y 14
+end
+arch cave_wall_m
+x 12
+y 14
+end
+arch floor_volcano_1
+x 12
+y 15
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 12
+y 15
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_2
+x 12
+y 16
+end
+arch floor_volcano_2
+x 12
+y 17
+end
+arch floor_volcano_4
+x 12
+y 18
+end
+arch floor_volcano_2
+x 12
+y 19
+end
+arch floor_volcano_1
+x 12
+y 20
+end
+arch floor_volcano_2
+x 12
+y 21
+end
+arch floor_volcano_1
+x 12
+y 22
+end
+arch floor_volcano_1
+x 12
+y 23
+end
+arch floor_volcano_2
+x 12
+y 24
+end
+arch floor_volcano_2
+x 12
+y 25
+end
+arch fwall_cave1c
+x 12
+y 25
+end
+arch floor_volcano_1
+x 12
+y 26
+end
+arch fwall_cave1a
+x 12
+y 26
+end
+arch floor_volcano_2
+x 13
+y 3
+end
+arch fwall_fire1b
+x 13
+y 3
+end
+arch floor_volcano_1
+x 13
+y 4
+end
+arch floor_volcano_2
+x 13
+y 5
+end
+arch floor_volcano_2
+x 13
+y 6
+end
+arch floor_volcano_2
+x 13
+y 7
+end
+arch floor_lava_4
+x 13
+y 8
+end
+arch border_lava_n1
+x 13
+y 8
+end
+arch floor_lava_4
+x 13
+y 9
+end
+arch floor_lava_4
+x 13
+y 10
+end
+arch fmask_lava_blob
+x 13
+y 10
+end
+arch floor_lava_4
+x 13
+y 11
+end
+arch floor_lava_4
+x 13
+y 12
+end
+arch border_lava_s1
+x 13
+y 12
+end
+arch floor_volcano_1
+x 13
+y 13
+end
+arch floor_volcano_2
+x 13
+y 14
+end
+arch floor_volcano_1
+x 13
+y 15
+end
+arch floor_volcano_1
+x 13
+y 16
+end
+arch floor_volcano_1
+x 13
+y 17
+end
+arch floor_volcano_1
+x 13
+y 18
+end
+arch floor_volcano_1
+x 13
+y 19
+end
+arch bone_skull
+x 13
+y 19
+end
+arch floor_volcano_2
+x 13
+y 20
+end
+arch floor_volcano_2
+x 13
+y 21
+end
+arch floor_volcano_1
+x 13
+y 22
+end
+arch floor_volcano_1
+x 13
+y 23
+end
+arch floor_volcano_1
+x 13
+y 24
+end
+arch floor_volcano_1
+x 13
+y 25
+end
+arch floor_volcano_1
+x 13
+y 26
+end
+arch fwall_cave1c
+x 13
+y 26
+end
+arch floor_volcano_1
+x 14
+y 3
+end
+arch fwall_cave1b
+x 14
+y 3
+end
+arch floor_volcano_2
+x 14
+y 4
+end
+arch blood_floor2
+x 14
+y 4
+end
+arch floor_volcano_4
+x 14
+y 5
+end
+arch spawn_point
+slaying volcanic_cave_boss
+cha 2
+x 14
+y 5
+arch demon_sfire
+randomitems loot;wealth_rich&D65;loot_base&D34;loot_magic&d7;loot_melee&d10
+abilities spells_fire
+exp 80
+is_male 0
+is_female 1
+dam 75
+maxhp 125
+con 12
+reg_f 1
+terrain_flag 25
+resist_impact 15
+resist_slash 15
+resist_cleave 15
+resist_pierce 15
+resist_fire 100
+type 83
+arch event_obj
+sub_type 3
+race /random/scripts/expedition_boss_death.lua
+end
+arch ai_generic
+msg
+# This is a generic AI that can be used for most mobs
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+# stand_still
+sleep
+# run_away_from_enemy hp_threshold=6
+step_back_after_swing
+avoid_line_of_fire
+keep_distance_to_enemy min_dist=1 max_dist=4
+move_towards_enemy_last_known_pos
+search_for_lost_enemy
+move_towards_waypoint
+# move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+bow_attack_enemy
+spell_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_1
+x 14
+y 6
+end
+arch floor_volcano_2
+x 14
+y 7
+end
+arch floor_lava_4
+x 14
+y 8
+end
+arch border_lava_ne1
+x 14
+y 8
+end
+arch floor_lava_4
+x 14
+y 9
+end
+arch border_lava_e1
+x 14
+y 9
+end
+arch floor_lava_4
+x 14
+y 10
+end
+arch border_lava_ne21
+x 14
+y 10
+end
+arch floor_lava_4
+x 14
+y 11
+end
+arch border_lava_se2
+x 14
+y 11
+end
+arch floor_lava_4
+x 14
+y 12
+end
+arch border_lava_se1
+x 14
+y 12
+end
+arch floor_volcano_1
+x 14
+y 13
+end
+arch floor_volcano_2
+x 14
+y 14
+end
+arch floor_volcano_1
+x 14
+y 15
+end
+arch floor_volcano_4
+x 14
+y 16
+end
+arch floor_volcano_2
+x 14
+y 17
+end
+arch floor_volcano_2
+x 14
+y 18
+end
+arch floor_volcano_1
+x 14
+y 19
+end
+arch floor_volcano_1
+x 14
+y 20
+end
+arch floor_volcano_1
+x 14
+y 21
+end
+arch floor_volcano_2
+x 14
+y 22
+end
+arch floor_volcano_2
+x 14
+y 23
+end
+arch floor_volcano_2
+x 14
+y 24
+end
+arch floor_volcano_2
+x 14
+y 25
+end
+arch floor_volcano_2
+x 14
+y 26
+end
+arch fwall_cave1a
+x 14
+y 26
+end
+arch floor_volcano_2
+x 14
+y 27
+end
+arch fwall_cave1a
+x 14
+y 27
+end
+arch floor_volcano_2
+x 15
+y 3
+end
+arch fwall_cave1a
+x 15
+y 3
+end
+arch floor_volcano_2
+x 15
+y 4
+end
+arch floor_volcano_2
+x 15
+y 5
+end
+arch floor_volcano_2
+x 15
+y 6
+end
+arch floor_volcano_1
+x 15
+y 7
+end
+arch floor_volcano_2
+x 15
+y 8
+end
+arch floor_volcano_2
+x 15
+y 9
+end
+arch floor_lava_4
+x 15
+y 10
+end
+arch border_lava_ne1
+x 15
+y 10
+end
+arch floor_lava_4
+x 15
+y 11
+end
+arch border_lava_se1
+x 15
+y 11
+end
+arch floor_volcano_1
+x 15
+y 12
+end
+arch floor_volcano_3
+x 15
+y 13
+end
+arch floor_volcano_1
+x 15
+y 14
+end
+arch floor_volcano_1
+x 15
+y 15
+end
+arch floor_volcano_2
+x 15
+y 16
+end
+arch floor_volcano_1
+x 15
+y 17
+end
+arch floor_volcano_1
+x 15
+y 18
+end
+arch floor_volcano_2
+x 15
+y 19
+end
+arch floor_volcano_1
+x 15
+y 20
+end
+arch floor_volcano_1
+x 15
+y 21
+end
+arch blood_floor1
+x 15
+y 21
+end
+arch floor_volcano_1
+x 15
+y 22
+end
+arch floor_volcano_4
+x 15
+y 23
+end
+arch floor_volcano_2
+x 15
+y 24
+end
+arch floor_volcano_1
+x 15
+y 25
+end
+arch floor_volcano_2
+x 15
+y 26
+end
+arch marker
+slaying rdg_bossroom
+speed 5.0
+food 30
+hp 999999
+x 15
+y 26
+end
+arch floor_volcano_2
+x 15
+y 27
+end
+arch fwall_cave1b
+x 15
+y 27
+end
+arch floor_volcano_2
+x 15
+y 28
+end
+arch fwall_cave1c
+x 15
+y 28
+end
+arch arch_misc
+name 1
+x 15
+y 28
+end
+arch floor_volcano_1
+x 16
+y 3
+end
+arch fwall_cave1b
+x 16
+y 3
+end
+arch floor_volcano_1
+x 16
+y 4
+end
+arch floor_volcano_2
+x 16
+y 5
+end
+arch floor_volcano_1
+x 16
+y 6
+end
+arch floor_volcano_2
+x 16
+y 7
+end
+arch bone_ribs
+x 16
+y 7
+end
+arch floor_volcano_1
+x 16
+y 8
+end
+arch floor_volcano_2
+x 16
+y 9
+end
+arch floor_volcano_1
+x 16
+y 10
+end
+arch floor_volcano_1
+x 16
+y 11
+end
+arch floor_volcano_2
+x 16
+y 12
+end
+arch floor_volcano_1
+x 16
+y 13
+end
+arch floor_volcano_2
+x 16
+y 14
+end
+arch floor_volcano_2
+x 16
+y 15
+end
+arch floor_volcano_2
+x 16
+y 16
+end
+arch floor_volcano_2
+x 16
+y 17
+end
+arch floor_volcano_2
+x 16
+y 18
+end
+arch floor_volcano_1
+x 16
+y 19
+end
+arch floor_volcano_4
+x 16
+y 20
+end
+arch blood_floor2
+x 16
+y 20
+end
+arch floor_volcano_2
+x 16
+y 21
+end
+arch floor_volcano_2
+x 16
+y 22
+end
+arch floor_volcano_1
+x 16
+y 23
+end
+arch floor_volcano_2
+x 16
+y 24
+end
+arch floor_volcano_1
+x 16
+y 25
+end
+arch floor_volcano_1
+x 16
+y 26
+end
+arch marker
+slaying rdg_bossroom
+speed 5.0
+food 30
+hp 999999
+x 16
+y 26
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 16
+y 26
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_1
+x 16
+y 27
+end
+arch bluebottles
+animation meffect_purple
+x 16
+y 27
+end
+arch check_inv
+slaying rdg_bossroom
+sp 1
+last_sp 0
+last_grace 1
+x 16
+y 27
+end
+arch floor_volcano_1
+x 16
+y 28
+end
+arch floor_volcano_1
+x 17
+y 3
+end
+arch fwall_cave1a
+x 17
+y 3
+end
+arch floor_volcano_1
+x 17
+y 4
+end
+arch floor_volcano_1
+x 17
+y 5
+end
+arch floor_volcano_1
+x 17
+y 6
+end
+arch floor_volcano_2
+x 17
+y 7
+end
+arch floor_volcano_1
+x 17
+y 8
+end
+arch floor_volcano_2
+x 17
+y 9
+end
+arch floor_volcano_1
+x 17
+y 10
+end
+arch floor_volcano_2
+x 17
+y 11
+end
+arch floor_volcano_1
+x 17
+y 12
+end
+arch floor_volcano_1
+x 17
+y 13
+end
+arch floor_volcano_1
+x 17
+y 14
+end
+arch floor_volcano_2
+x 17
+y 15
+end
+arch floor_volcano_1
+x 17
+y 16
+end
+arch bones1
+x 17
+y 16
+end
+arch floor_volcano_1
+x 17
+y 17
+end
+arch floor_volcano_2
+x 17
+y 18
+end
+arch floor_volcano_1
+x 17
+y 19
+end
+arch cave_wall_mu1
+x 17
+y 19
+end
+arch floor_volcano_2
+x 17
+y 20
+end
+arch floor_volcano_2
+x 17
+y 21
+end
+arch floor_volcano_2
+x 17
+y 22
+end
+arch floor_volcano_2
+x 17
+y 23
+end
+arch floor_volcano_2
+x 17
+y 24
+end
+arch floor_volcano_1
+x 17
+y 25
+end
+arch floor_volcano_2
+x 17
+y 26
+end
+arch marker
+slaying rdg_bossroom
+speed 5.0
+food 30
+hp 999999
+x 17
+y 26
+end
+arch floor_volcano_1
+x 17
+y 27
+end
+arch bluebottles
+animation meffect_purple
+x 17
+y 27
+end
+arch check_inv
+slaying rdg_bossroom
+sp 1
+last_sp 0
+last_grace 1
+x 17
+y 27
+end
+arch floor_volcano_1
+x 17
+y 28
+end
+arch bone_broken
+x 17
+y 28
+end
+arch arch_misc
+name 1
+nrof 6
+weight 270
+x 17
+y 28
+end
+arch floor_volcano_1
+x 18
+y 3
+end
+arch fwall_cave1c
+x 18
+y 3
+end
+arch floor_volcano_2
+x 18
+y 4
+end
+arch floor_volcano_2
+x 18
+y 5
+end
+arch floor_volcano_2
+x 18
+y 6
+end
+arch floor_volcano_2
+x 18
+y 7
+end
+arch floor_volcano_1
+x 18
+y 8
+end
+arch floor_volcano_1
+x 18
+y 9
+end
+arch floor_volcano_3
+x 18
+y 10
+end
+arch floor_volcano_1
+x 18
+y 11
+end
+arch floor_volcano_1
+x 18
+y 12
+end
+arch floor_volcano_1
+x 18
+y 13
+end
+arch floor_volcano_2
+x 18
+y 14
+end
+arch floor_volcano_2
+x 18
+y 15
+end
+arch floor_volcano_1
+x 18
+y 16
+end
+arch floor_volcano_1
+x 18
+y 17
+end
+arch floor_volcano_1
+x 18
+y 18
+end
+arch floor_volcano_2
+x 18
+y 19
+end
+arch floor_volcano_2
+x 18
+y 20
+end
+arch floor_volcano_2
+x 18
+y 21
+end
+arch floor_volcano_2
+x 18
+y 22
+end
+arch floor_volcano_2
+x 18
+y 23
+end
+arch floor_volcano_2
+x 18
+y 24
+end
+arch floor_volcano_2
+x 18
+y 25
+end
+arch floor_volcano_1
+x 18
+y 26
+end
+arch marker
+slaying rdg_bossroom
+speed 5.0
+food 30
+hp 999999
+x 18
+y 26
+end
+arch floor_volcano_1
+x 18
+y 27
+end
+arch bluebottles
+animation meffect_purple
+x 18
+y 27
+end
+arch check_inv
+slaying rdg_bossroom
+sp 1
+last_sp 0
+last_grace 1
+x 18
+y 27
+end
+arch floor_volcano_1
+x 18
+y 28
+end
+arch floor_volcano_1
+x 19
+y 3
+end
+arch fwall_cave1b
+x 19
+y 3
+end
+arch floor_volcano_2
+x 19
+y 4
+end
+arch fwall_cave1a
+x 19
+y 4
+end
+arch floor_volcano_2
+x 19
+y 5
+end
+arch floor_volcano_2
+x 19
+y 6
+end
+arch floor_volcano_1
+x 19
+y 7
+end
+arch floor_volcano_1
+x 19
+y 8
+end
+arch blood_floor2
+x 19
+y 8
+end
+arch floor_volcano_1
+x 19
+y 9
+end
+arch floor_volcano_2
+x 19
+y 10
+end
+arch floor_volcano_2
+x 19
+y 11
+end
+arch floor_volcano_1
+x 19
+y 12
+end
+arch floor_volcano_3
+x 19
+y 13
+end
+arch blood_floor1
+x 19
+y 13
+end
+arch floor_volcano_2
+x 19
+y 14
+end
+arch floor_volcano_1
+x 19
+y 15
+end
+arch floor_volcano_2
+x 19
+y 16
+end
+arch floor_volcano_1
+x 19
+y 17
+end
+arch floor_volcano_2
+x 19
+y 18
+end
+arch floor_volcano_2
+x 19
+y 19
+end
+arch floor_volcano_2
+x 19
+y 20
+end
+arch floor_volcano_2
+x 19
+y 21
+end
+arch floor_volcano_2
+x 19
+y 22
+end
+arch floor_volcano_1
+x 19
+y 23
+end
+arch floor_volcano_1
+x 19
+y 24
+end
+arch floor_volcano_1
+x 19
+y 25
+end
+arch floor_volcano_2
+x 19
+y 26
+end
+arch marker
+slaying rdg_bossroom
+speed 5.0
+food 30
+hp 999999
+x 19
+y 26
+end
+arch floor_volcano_2
+x 19
+y 27
+end
+arch fwall_cave1b
+x 19
+y 27
+end
+arch floor_volcano_1
+x 19
+y 28
+end
+arch fwall_cave1b
+x 19
+y 28
+end
+arch arch_misc
+name 1
+x 19
+y 28
+end
+arch floor_volcano_1
+x 20
+y 4
+end
+arch fwall_cave1a
+x 20
+y 4
+end
+arch floor_volcano_2
+x 20
+y 5
+end
+arch fwall_cave1a
+x 20
+y 5
+end
+arch floor_volcano_2
+x 20
+y 6
+end
+arch floor_volcano_1
+x 20
+y 7
+end
+arch floor_volcano_1
+x 20
+y 8
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 20
+y 8
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_1
+x 20
+y 9
+end
+arch floor_volcano_1
+x 20
+y 10
+end
+arch cave_wall_m
+x 20
+y 10
+end
+arch floor_volcano_2
+x 20
+y 11
+end
+arch floor_volcano_2
+x 20
+y 12
+end
+arch floor_volcano_2
+x 20
+y 13
+end
+arch floor_volcano_2
+x 20
+y 14
+end
+arch floor_volcano_1
+x 20
+y 15
+end
+arch floor_volcano_2
+x 20
+y 16
+end
+arch floor_volcano_2
+x 20
+y 17
+end
+arch floor_volcano_2
+x 20
+y 18
+end
+arch floor_volcano_2
+x 20
+y 19
+end
+arch fwall_cave1a
+x 20
+y 19
+end
+arch floor_volcano_2
+x 20
+y 20
+end
+arch floor_volcano_2
+x 20
+y 21
+end
+arch floor_volcano_3
+x 20
+y 22
+end
+arch floor_volcano_1
+x 20
+y 23
+end
+arch floor_volcano_2
+x 20
+y 24
+end
+arch floor_volcano_1
+x 20
+y 25
+end
+arch floor_volcano_1
+x 20
+y 26
+end
+arch floor_volcano_1
+x 20
+y 27
+end
+arch fwall_cave1c
+x 20
+y 27
+end
+arch floor_volcano_2
+x 21
+y 5
+end
+arch fwall_cave1c
+x 21
+y 5
+end
+arch floor_volcano_2
+x 21
+y 6
+end
+arch fwall_cave1b
+x 21
+y 6
+end
+arch floor_volcano_2
+x 21
+y 7
+end
+arch floor_volcano_2
+x 21
+y 8
+end
+arch floor_volcano_1
+x 21
+y 9
+end
+arch floor_volcano_1
+x 21
+y 10
+end
+arch floor_volcano_2
+x 21
+y 11
+end
+arch floor_volcano_1
+x 21
+y 12
+end
+arch floor_volcano_2
+x 21
+y 13
+end
+arch floor_volcano_1
+x 21
+y 14
+end
+arch floor_volcano_1
+x 21
+y 15
+end
+arch floor_volcano_2
+x 21
+y 16
+end
+arch fwall_cave1a
+x 21
+y 16
+end
+arch floor_volcano_2
+x 21
+y 17
+end
+arch fwall_cave1a
+x 21
+y 17
+end
+arch floor_volcano_2
+x 21
+y 18
+end
+arch fwall_cave1b
+x 21
+y 18
+end
+arch floor_volcano_2
+x 21
+y 19
+end
+arch fwall_cave1c
+x 21
+y 19
+end
+arch floor_volcano_2
+x 21
+y 20
+end
+arch fwall_cave1a
+x 21
+y 20
+end
+arch floor_volcano_1
+x 21
+y 21
+end
+arch fwall_cave1b
+x 21
+y 21
+end
+arch floor_volcano_2
+x 21
+y 22
+end
+arch floor_volcano_2
+x 21
+y 23
+end
+arch floor_volcano_2
+x 21
+y 24
+end
+arch floor_volcano_2
+x 21
+y 25
+end
+arch floor_volcano_1
+x 21
+y 26
+end
+arch floor_volcano_1
+x 21
+y 27
+end
+arch fwall_cave1b
+x 21
+y 27
+end
+arch floor_volcano_1
+x 22
+y 6
+end
+arch fwall_cave1a
+x 22
+y 6
+end
+arch floor_volcano_1
+x 22
+y 7
+end
+arch floor_volcano_1
+x 22
+y 8
+end
+arch floor_volcano_1
+x 22
+y 9
+end
+arch floor_volcano_1
+x 22
+y 10
+end
+arch floor_volcano_2
+x 22
+y 11
+end
+arch bone_broken
+x 22
+y 11
+end
+arch floor_volcano_1
+x 22
+y 12
+end
+arch floor_volcano_1
+x 22
+y 13
+end
+arch floor_volcano_1
+x 22
+y 14
+end
+arch floor_volcano_1
+x 22
+y 15
+end
+arch floor_volcano_1
+x 22
+y 16
+end
+arch floor_volcano_2
+x 22
+y 17
+end
+arch fwall_cave1a
+x 22
+y 17
+end
+arch floor_volcano_1
+x 22
+y 18
+end
+arch floor_volcano_1
+x 22
+y 19
+end
+arch floor_volcano_2
+x 22
+y 20
+end
+arch floor_volcano_2
+x 22
+y 21
+end
+arch fwall_cave1b
+x 22
+y 21
+end
+arch floor_volcano_2
+x 22
+y 22
+end
+arch floor_volcano_1
+x 22
+y 23
+end
+arch floor_volcano_2
+x 22
+y 24
+end
+arch floor_volcano_2
+x 22
+y 25
+end
+arch floor_volcano_1
+x 22
+y 26
+end
+arch floor_volcano_2
+x 22
+y 27
+end
+arch fwall_cave1b
+x 22
+y 27
+end
+arch floor_volcano_1
+x 22
+y 28
+end
+arch fwall_cave1a
+x 22
+y 28
+end
+arch floor_volcano_1
+x 23
+y 6
+end
+arch fwall_cave1b
+x 23
+y 6
+end
+arch floor_volcano_1
+x 23
+y 7
+end
+arch floor_volcano_1
+x 23
+y 8
+end
+arch fwall_cave1a
+x 23
+y 8
+end
+arch floor_volcano_2
+x 23
+y 9
+end
+arch fwall_cave1b
+x 23
+y 9
+end
+arch floor_volcano_2
+x 23
+y 10
+end
+arch fwall_cave1a
+x 23
+y 10
+end
+arch floor_volcano_1
+x 23
+y 11
+end
+arch floor_volcano_2
+x 23
+y 12
+end
+arch floor_volcano_2
+x 23
+y 13
+end
+arch floor_volcano_1
+x 23
+y 14
+end
+arch floor_volcano_2
+x 23
+y 15
+end
+arch floor_volcano_1
+x 23
+y 16
+end
+arch floor_volcano_2
+x 23
+y 17
+end
+arch fwall_cave1b
+x 23
+y 17
+end
+arch floor_volcano_1
+x 23
+y 18
+end
+arch fwall_cave1b
+x 23
+y 18
+end
+arch floor_volcano_2
+x 23
+y 19
+end
+arch fwall_cave1b
+x 23
+y 19
+end
+arch floor_volcano_2
+x 23
+y 20
+end
+arch fwall_cave1a
+x 23
+y 20
+end
+arch floor_volcano_1
+x 23
+y 21
+end
+arch fwall_cave1b
+x 23
+y 21
+end
+arch floor_volcano_2
+x 23
+y 22
+end
+arch floor_volcano_2
+x 23
+y 23
+end
+arch floor_volcano_4
+x 23
+y 24
+end
+arch spawn_point
+slaying volcanic_cave_boss
+x 23
+y 24
+arch jelly_red
+speed -0.07
+type 83
+arch ai_generic
+msg
+processes:
+look_for_other_mobs
+friendship
+choose_enemy
+
+moves:
+sleep
+move_towards_enemy
+move_towards_enemy_last_known_pos
+move_randomly xlimit=5 ylimit=5
+move_towards_home
+
+actions:
+melee_attack_enemy
+endmsg
+end
+end
+arch event_obj
+sub_type 15
+race /random/scripts/expedition_spawn.lua
+end
+end
+arch floor_volcano_2
+x 23
+y 25
+end
+arch floor_volcano_1
+x 23
+y 26
+end
+arch floor_volcano_1
+x 23
+y 27
+end
+arch floor_volcano_2
+x 23
+y 28
+end
+arch fwall_cave1b
+x 23
+y 28
+end
+arch floor_volcano_1
+x 24
+y 6
+end
+arch fwall_cave1c
+x 24
+y 6
+end
+arch floor_volcano_2
+x 24
+y 7
+end
+arch fwall_cave1b
+x 24
+y 7
+end
+arch floor_volcano_1
+x 24
+y 8
+end
+arch fwall_cave1b
+x 24
+y 8
+end
+arch floor_volcano_1
+x 24
+y 10
+end
+arch fwall_cave1a
+x 24
+y 10
+end
+arch floor_volcano_1
+x 24
+y 11
+end
+arch fwall_fire1c
+x 24
+y 11
+end
+arch floor_volcano_2
+x 24
+y 12
+end
+arch fwall_cave1a
+x 24
+y 12
+end
+arch floor_volcano_1
+x 24
+y 13
+end
+arch fwall_cave1c
+x 24
+y 13
+end
+arch floor_volcano_1
+x 24
+y 14
+end
+arch floor_volcano_1
+x 24
+y 15
+end
+arch floor_volcano_1
+x 24
+y 16
+end
+arch floor_volcano_2
+x 24
+y 17
+end
+arch floor_volcano_1
+x 24
+y 18
+end
+arch floor_volcano_2
+x 24
+y 19
+end
+arch floor_volcano_1
+x 24
+y 20
+end
+arch floor_volcano_1
+x 24
+y 21
+end
+arch floor_volcano_1
+x 24
+y 22
+end
+arch floor_volcano_3
+x 24
+y 23
+end
+arch floor_volcano_1
+x 24
+y 24
+end
+arch floor_volcano_2
+x 24
+y 25
+end
+arch floor_volcano_2
+x 24
+y 26
+end
+arch floor_volcano_1
+x 24
+y 27
+end
+arch floor_volcano_2
+x 24
+y 28
+end
+arch fwall_cave1c
+x 24
+y 28
+end
+arch floor_volcano_2
+x 25
+y 13
+end
+arch fwall_cave1c
+x 25
+y 13
+end
+arch floor_volcano_2
+x 25
+y 14
+end
+arch fwall_cave1c
+x 25
+y 14
+end
+arch floor_volcano_2
+x 25
+y 15
+end
+arch fwall_cave1c
+x 25
+y 15
+end
+arch floor_volcano_1
+x 25
+y 16
+end
+arch floor_volcano_1
+x 25
+y 17
+end
+arch floor_volcano_1
+x 25
+y 18
+end
+arch floor_volcano_1
+x 25
+y 19
+end
+arch floor_volcano_3
+x 25
+y 20
+end
+arch floor_volcano_1
+x 25
+y 21
+end
+arch floor_volcano_1
+x 25
+y 22
+end
+arch floor_volcano_2
+x 25
+y 23
+end
+arch floor_volcano_2
+x 25
+y 24
+end
+arch floor_volcano_2
+x 25
+y 25
+end
+arch floor_volcano_2
+x 25
+y 26
+end
+arch floor_volcano_2
+x 25
+y 27
+end
+arch floor_volcano_2
+x 25
+y 28
+end
+arch fwall_cave1c
+x 25
+y 28
+end
+arch floor_volcano_2
+x 26
+y 15
+end
+arch fwall_cave1a
+x 26
+y 15
+end
+arch floor_volcano_1
+x 26
+y 16
+end
+arch fwall_cave1b
+x 26
+y 16
+end
+arch floor_volcano_2
+x 26
+y 17
+end
+arch fwall_cave1b
+x 26
+y 17
+end
+arch floor_volcano_1
+x 26
+y 18
+end
+arch floor_volcano_1
+x 26
+y 19
+end
+arch floor_volcano_2
+x 26
+y 20
+end
+arch floor_volcano_1
+x 26
+y 21
+end
+arch floor_volcano_2
+x 26
+y 22
+end
+arch floor_volcano_2
+x 26
+y 23
+end
+arch floor_volcano_1
+x 26
+y 24
+end
+arch floor_volcano_2
+x 26
+y 25
+end
+arch floor_volcano_1
+x 26
+y 26
+end
+arch floor_volcano_2
+x 26
+y 27
+end
+arch floor_volcano_1
+x 26
+y 28
+end
+arch fwall_cave1b
+x 26
+y 28
+end
+arch floor_volcano_1
+x 27
+y 17
+end
+arch fwall_cave1b
+x 27
+y 17
+end
+arch floor_volcano_1
+x 27
+y 18
+end
+arch fwall_cave1b
+x 27
+y 18
+end
+arch floor_volcano_1
+x 27
+y 19
+end
+arch fwall_cave1c
+x 27
+y 19
+end
+arch floor_volcano_1
+x 27
+y 20
+end
+arch floor_volcano_2
+x 27
+y 21
+end
+arch floor_volcano_1
+x 27
+y 22
+end
+arch floor_volcano_1
+x 27
+y 23
+end
+arch floor_volcano_2
+x 27
+y 24
+end
+arch floor_volcano_1
+x 27
+y 25
+end
+arch floor_volcano_1
+x 27
+y 26
+end
+arch floor_volcano_2
+x 27
+y 27
+end
+arch fwall_cave1c
+x 27
+y 27
+end
+arch floor_volcano_1
+x 27
+y 28
+end
+arch fwall_cave1c
+x 27
+y 28
+end
+arch floor_volcano_1
+x 28
+y 19
+end
+arch fwall_cave1b
+x 28
+y 19
+end
+arch floor_volcano_2
+x 28
+y 20
+end
+arch fwall_cave1b
+x 28
+y 20
+end
+arch floor_volcano_1
+x 28
+y 21
+end
+arch fwall_cave1b
+x 28
+y 21
+end
+arch floor_volcano_1
+x 28
+y 22
+end
+arch floor_volcano_1
+x 28
+y 23
+end
+arch floor_volcano_1
+x 28
+y 24
+end
+arch floor_volcano_1
+x 28
+y 25
+end
+arch fwall_cave1c
+x 28
+y 25
+end
+arch floor_volcano_2
+x 28
+y 26
+end
+arch fwall_cave1b
+x 28
+y 26
+end
+arch floor_volcano_2
+x 28
+y 27
+end
+arch fwall_cave1a
+x 28
+y 27
+end
+arch floor_volcano_1
+x 29
+y 21
+end
+arch fwall_cave1a
+x 29
+y 21
+end
+arch floor_volcano_1
+x 29
+y 22
+end
+arch fwall_cave1a
+x 29
+y 22
+end
+arch floor_volcano_1
+x 29
+y 23
+end
+arch fwall_cave1b
+x 29
+y 23
+end
+arch floor_volcano_2
+x 29
+y 24
+end
+arch fwall_cave1c
+x 29
+y 24
+end
+arch floor_volcano_1
+x 29
+y 25
+end
+arch fwall_cave1b
+x 29
+y 25
+end
