@@ -2,7 +2,7 @@ arch map
 name boss room
 msg
 Created:  2021-09-24 scott
-Modified: 2022-02-15 scott
+Modified: 2024-03-01 _person_
 endmsg
 width 30
 height 30
@@ -51,7 +51,7 @@ x 3
 y 6
 end
 arch check_inv
-slaying rdg_bossroom
+slaying rdg_bossroom_{{SEED}}
 sp 1
 last_sp 0
 last_grace 1
@@ -113,7 +113,7 @@ x 4
 y 5
 end
 arch check_inv
-slaying rdg_bossroom
+slaying rdg_bossroom_{{SEED}}
 sp 1
 last_sp 0
 last_grace 1
@@ -130,7 +130,7 @@ x 4
 y 6
 end
 arch check_inv
-slaying rdg_bossroom
+slaying rdg_bossroom_{{SEED}}
 sp 1
 last_sp 0
 last_grace 1
@@ -142,10 +142,10 @@ x 4
 y 7
 end
 arch marker
-slaying rdg_bossroom
+hp 999999
+slaying rdg_bossroom_{{SEED}}
 speed 5.0
 food 30
-hp 999999
 x 4
 y 7
 end
@@ -194,10 +194,10 @@ x 5
 y 6
 end
 arch marker
-slaying rdg_bossroom
+hp 999999
+slaying rdg_bossroom_{{SEED}}
 speed 5.0
 food 30
-hp 999999
 x 5
 y 6
 end
@@ -206,10 +206,10 @@ x 5
 y 7
 end
 arch marker
-slaying rdg_bossroom
+hp 999999
+slaying rdg_bossroom_{{SEED}}
 speed 5.0
 food 30
-hp 999999
 x 5
 y 7
 end
@@ -793,7 +793,7 @@ endmsg
 end
 end
 arch event_obj
-sub_type 1
+subtype 15
 race /random/scripts/expedition_spawn.lua
 end
 end
@@ -1235,7 +1235,7 @@ endmsg
 end
 end
 arch event_obj
-sub_type 1
+subtype 15
 race /random/scripts/expedition_spawn.lua
 end
 end
@@ -1599,8 +1599,8 @@ cha 2
 x 19
 y 16
 arch demon_sfire
-randomitems loot;wealth_rich&D65;loot_base&D34;loot_magic&d7;loot_melee&d10
 abilities spells_fire
+randomitems loot;wealth_rich&D65;loot_base&D34;loot_magic&d7;loot_melee&d10
 exp 80
 is_male 0
 is_female 1
@@ -1614,9 +1614,10 @@ resist_slash 15
 resist_cleave 15
 resist_pierce 15
 resist_fire 100
+wis 15
 type 83
 arch event_obj
-sub_type 3
+subtype 3
 race /random/scripts/expedition_boss_death.lua
 end
 arch ai_generic
@@ -1648,7 +1649,7 @@ endmsg
 end
 end
 arch event_obj
-sub_type 1
+subtype 15
 race /random/scripts/expedition_spawn.lua
 end
 end
@@ -1796,7 +1797,7 @@ endmsg
 end
 end
 arch event_obj
-sub_type 1
+subtype 15
 race /random/scripts/expedition_spawn.lua
 end
 end

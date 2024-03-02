@@ -103,7 +103,9 @@ return
             },
             ["boss_room_templates"] = 
             {
-                ["volcanic_cave_boss2"] = 1,
+                ["volcanic_cave_boss1"] = 0.33,
+                ["volcanic_cave_boss2"] = 0.34,
+                ["volcanic_cave_boss3"] = 0.33,
             },
             ["floors"] = 
             {
@@ -168,6 +170,20 @@ return
                         {
                         },
                 }] = 0.39800000190735,
+                [{
+                    ["max_generations"] = 1,
+                    ["file_path"] = "abandoned_campsite",
+                    ["child"] = 
+                    {
+                    },
+                }] = 0.15,
+                [{
+                    ["max_generations"] = 1,
+                    ["file_path"] = "volcanic_wall1",
+                    ["child"] = 
+                    {
+                    },
+                }] = 0.7,
             },
             ["monoaxial_connection"] = false,
             ["prefabs"] = 
