@@ -312,7 +312,6 @@ function Dungeon:AddBiomes()
     local num_transitions = #self.tilesets - 1
 
     for i = 1, num_transitions do
-        local path_size = main_path:size()
         -- TODO: Consider making this range configurable
         local variance = i / (num_transitions + 1) + math.random() * 0.2 - 0.1
         transition_nodes[math.ceil(main_path:size() * variance)] = i
@@ -509,7 +508,7 @@ function Dungeon:PopulateMobs()
 
             if tile.floor == true and not tile.wall and not tile.decor then
                 if math.random() <= self.mob_density then
-                    if not self.start_room:ContainsPoint(x, y) and 
+                    if not self.start_room:ContainsPoint(x, y) and
                         not self.end_room:ContainsPoint(x, y) then
                             tile.mob = true
                     end
@@ -677,4 +676,6 @@ function Dungeon:AddFeatures()
             end
         end
     end
+
+    return true
 end

@@ -7,7 +7,6 @@
 print(_VERSION)
 
 local test_seed
-local test_seed_mod
 local dungeon_template
 local nrof_dungeons
 local difficulty
@@ -83,7 +82,6 @@ end
 
 function CreateDungeon(input_seed, template, template_name)
     local dungeon
-    local seedmod = test_seed_mod or 0
     local seed = input_seed or math.random(1, 1000000000)
 
     dungeon = Dungeon:Create(template, seed, difficulty)
@@ -123,7 +121,12 @@ function CreateDungeon(input_seed, template, template_name)
 
     dungeon:TransitionBiomes()
     dungeon:Decorate()
-    dungeon:AddFeatures()
+
+    if not dungeon:AddFeatures() then
+        print("Dungeon generation failed: Feature addition failed.")
+        return dungeon
+    end
+
     dungeon:PopulateMobs()
 
     if not dungeon:VerifyPaths() then
