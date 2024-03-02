@@ -6,74 +6,74 @@ white_list =
 {
     {name = "Demon lords pendant"},
 
-    {artifact = "hat_warlock"},
-    {artifact = "cloak_warlock"},
-    {artifact = "shoulder_warlock"},
-    {artifact = "bracers_warlock"},
-    {artifact = "gauntlets_warlock"},
-    {artifact = "armour_warlock"},
-    {artifact = "belt_warlock"},
-    {artifact = "legs_warlock"},
-    {artifact = "boots_warlock"},
-    {artifact = "shield_warlock"},
+    {arch = "hat_warlock"},
+    {arch = "cloak_warlock"},
+    {arch = "shoulder_warlock"},
+    {arch = "bracers_warlock"},
+    {arch = "gauntlets_warlock"},
+    {arch = "armour_warlock"},
+    {arch = "belt_warlock"},
+    {arch = "legs_warlock"},
+    {arch = "boots_warlock"},
+    {arch = "shield_warlock"},
 
-    {artifact = "helmet_life"},
-    {artifact = "cloak_life"},
-    {artifact = "shoulder_life"},
-    {artifact = "bracers_life"},
-    {artifact = "gauntlets_life"},
-    {artifact = "armour_life"},
-    {artifact = "belt_life"},
-    {artifact = "legs_life"},
-    {artifact = "boots_life"},
-    {artifact = "shield_life"},
+    {arch = "helmet_life"},
+    {arch = "cloak_life"},
+    {arch = "shoulder_life"},
+    {arch = "bracers_life"},
+    {arch = "gauntlets_life"},
+    {arch = "armour_life"},
+    {arch = "belt_life"},
+    {arch = "legs_life"},
+    {arch = "boots_life"},
+    {arch = "shield_life"},
 
-    {artifact = "helmet_moroch"},
-    {artifact = "cloak_moroch"},
-    {artifact = "shoulder_moroch"},
-    {artifact = "bracers_moroch"},
-    {artifact = "gauntlets_moroch"},
-    {artifact = "armour_moroch"},
-    {artifact = "belt_moroch"},
-    {artifact = "legs_moroch"},
-    {artifact = "boots_moroch"},
-    {artifact = "shield_moroch"},
+    {arch = "helmet_moroch"},
+    {arch = "cloak_moroch"},
+    {arch = "shoulder_moroch"},
+    {arch = "bracers_moroch"},
+    {arch = "gauntlets_moroch"},
+    {arch = "armour_moroch"},
+    {arch = "belt_moroch"},
+    {arch = "legs_moroch"},
+    {arch = "boots_moroch"},
+    {arch = "shield_moroch"},
 
-    {artifact = "helmet_shadow"},
-    {artifact = "cloak_shadow"},
-    {artifact = "shoulder_shadow"},
-    {artifact = "bracers_leather"},
-    {artifact = "gauntlets_shadow"},
-    {artifact = "armour_shadow"},
-    {artifact = "belt_shadow"},
-    {artifact = "legs_shadow"},
-    {artifact = "boots_shadow"},
-    {artifact = "shield_shadow"},
+    {arch = "helmet_shadow"},
+    {arch = "cloak_shadow"},
+    {arch = "shoulder_shadow"},
+    {arch = "bracers_leather"},
+    {arch = "gauntlets_shadow"},
+    {arch = "armour_shadow"},
+    {arch = "belt_shadow"},
+    {arch = "legs_shadow"},
+    {arch = "boots_shadow"},
+    {arch = "shield_shadow"},
 
-    {artifact = "pendant_agrion"},
-    {artifact = "pendant_agrion_priest"},
+    {arch = "pendant_agrion"},
+    {arch = "pendant_agrion_priest"},
 
-    {artifact = "shoulders_wizard"},
+    {arch = "shoulders_wizard"},
 
-    {artifact = "ring_mystique"},
-    {artifact = "ring_agrion"},
-    {artifact = "ring_priest"},
-    {artifact = "ring_combat"},
-    {artifact = "ring_strife"},
+    {arch = "ring_mystique"},
+    {arch = "ring_agrion"},
+    {arch = "ring_priest"},
+    {arch = "ring_combat"},
+    {arch = "ring_strife"},
 
-    {artifact = "shield_demonic"},
-    {artifact = "helm_raas"},
+    {arch = "shield_demonic"},
+    {arch = "helm_raas"},
 
     -- dragon silencer
-    {artifact = "cleave_dragon"},
-    {artifact = "impact_dragon"},
-    {artifact = "pierce_dragon"},
-    {artifact = "slash_dragon"},
+    {arch = "cleave_dragon"},
+    {arch = "impact_dragon"},
+    {arch = "pierce_dragon"},
+    {arch = "slash_dragon"},
 
     -- of the elven hunters
-    {artifact = "crossbow_rare"},
-    {artifact = "bow_rare"},
-    {artifact = "sling_rare"}
+    {arch = "crossbow_rare"},
+    {arch = "bow_rare"},
+    {arch = "sling_rare"}
 
 }
 
@@ -167,7 +167,7 @@ function topicGreetings()
                 ib:AddMsg("Or sis? No, not sis.\n\n")
                 ib:AddMsg("|**Carthson is so drunken, he can barley read it.**|\n\n")
 
-                if is_in_list(obj) then
+                if is_in_list(obj) == 1 then
                     ib:AddMsg("Yes. sis is in list. Yer want me remove sis ego?")
                     ib:AddLink("Yes, remove ego.", "remove ego")
                 else
@@ -198,7 +198,7 @@ function topicRemoveEgo()
         local obj = player:FindMarkedObject()
         if obj ~= nil then
             if obj.egomode == game.EGOITEM_MODE_UNBOUND or obj.egomode == game.EGOITEM_MODE_PLAYER then
-                if is_in_list(obj) then
+                if is_in_list(obj) == 1 then
                     ib:SetTitle("Remove Ego")
                     ib:AddMsg("|**Carthson graps your item and focus it.**|\n\n")
                     ib:AddMsg("bssupsm\n\n")
