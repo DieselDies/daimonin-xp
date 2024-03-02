@@ -28,6 +28,7 @@ local buffstr = ""
 
 for i = 1, tier do
     buffstr = buffstr .. RDGBuffs[math.random(1, table.getn(RDGBuffs))] .. ";"
+    npc:CreateTreasureInside(RDGTreasures[math.random(1, table.getn(RDGTreasures))])
 end
 
 spawn:AddMobMasks(buffstr)

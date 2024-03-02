@@ -1,8 +1,9 @@
 -------------------------------------------------------------------------------
 -- buff_list.lua | Utility
 --
--- Returns a list of mob masks which can be applied to mobs in random dungeons.
--- These masks come from random_buffs.art
+-- RDGBuffs: A list of buffs that can be applied to mobs in random dungeons.
+-- RDGTreasures: A list of treasurelist strings that can be applied to mobs in
+-- random dungeons.
 -------------------------------------------------------------------------------
 
 RDGBuffs = 
@@ -20,4 +21,10 @@ RDGBuffs =
     "rdg_poison_damage",
     "rdg_acid_damage",
     "rdg_sonic_damage",
+}
+
+RDGTreasures =
+{
+    "wealth_nugget&d10",
+
 }
