@@ -1067,18 +1067,20 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
 /* repair the item */
 void material_repair_item(object_t *item, uint8 amount)
 {
-    if (amount < 0)
-    {
-        item->item_condition = 100;
-    }
-    else
-    {
+    // amount can not be negative here because of uint8
+
+    //if (amount < 0)
+    //{
+    //    item->item_condition = 100;
+    //}
+    //else
+    //{
         item->item_condition += amount;
         if (item->item_condition > 100)
         {
             item->item_condition = 100;
         }
-    }
+    //}
 }
 
 /* Adjust material in relation to quality.                            */
@@ -1089,12 +1091,12 @@ void material_repair_item(object_t *item, uint8 amount)
 int material_adjust_real(object_t *item, int checkonly)
 {
     int m_start, m_best, m_max, m_index, quality;
-    
+
     if (item->material_real<=0)
     {
       return -1;
     }
-  
+
     // first material (first entry in material table) in relation to our item
     m_start = (int)(item->material_real / NROFMATERIALS_REAL) * NROFMATERIALS_REAL + 1;
 
