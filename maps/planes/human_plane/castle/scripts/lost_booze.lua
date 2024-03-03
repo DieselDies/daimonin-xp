@@ -79,35 +79,34 @@ white_list =
 
 -- we need at least one match, if more attributes are in list, all must match
 function is_in_list(obj)
-    local found = 0
+    local arch_name = obj:GetArchName()
+    if arch_name == nil then
+       player:Write("That's bad. This item has no arch name!", game.COLOR_RED)
+       return 0
+    end
+
     for index, data in white_list do
+        local found = 0
+
         if data.arch ~= nil then
-            if data.arch ~= obj.arch then
-                break;
-            else
+            if data.arch == arch_name then
                 found = 1
             end
         end
 
         if data.name ~= nil then
-            if data.name ~= obj.name then
-                found = 0
-                break
-            else
+            if data.name == obj.name then
                 found = 1
+            else
+                found = 0
             end
         end
 
-        if data.title ~= nil then
-            if data.title ~= obj.title then
-                found = 0
-                break
-            else
-                found = 1
-            end
+        if found == 1 then
+            return 1
         end
     end
-    return found
+    return 0
 end
 
 require("interface_builder")
