@@ -1,7 +1,7 @@
 Object bed_save
 name save bed
 type 106
-layer 3
+layer 4
 face bed_save.111
 weight 200000
 value 1
