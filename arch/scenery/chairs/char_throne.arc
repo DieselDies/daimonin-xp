@@ -5,6 +5,7 @@ animation stone_throne
 is_turnable 1
 direction 1
 type 79
-layer 3
+layer 4
+no_pick 1
 obscuresview 1
 end
