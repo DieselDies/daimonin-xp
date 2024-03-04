@@ -1,80 +1,10 @@
--- script using npc_quest.lua, for more information see quest_example.lua and npc_quest.lua
+-- lost_booze quest and unego items when in white_list
 player = event.activator
 npc = event.me
 
 white_list =
 {
-    {name = "Demon lords pendant"},
-
-    {arch = "hat_warlock"},
-    {arch = "cloak_warlock"},
-    {arch = "shoulder_warlock"},
-    {arch = "bracers_warlock"},
-    {arch = "gauntlets_warlock"},
-    {arch = "armour_warlock"},
-    {arch = "belt_warlock"},
-    {arch = "legs_warlock"},
-    {arch = "boots_warlock"},
-    {arch = "shield_warlock"},
-
-    {arch = "helmet_life"},
-    {arch = "cloak_life"},
-    {arch = "shoulder_life"},
-    {arch = "bracers_life"},
-    {arch = "gauntlets_life"},
-    {arch = "armour_life"},
-    {arch = "belt_life"},
-    {arch = "legs_life"},
-    {arch = "boots_life"},
-    {arch = "shield_life"},
-
-    {arch = "helmet_moroch"},
-    {arch = "cloak_moroch"},
-    {arch = "shoulder_moroch"},
-    {arch = "bracers_moroch"},
-    {arch = "gauntlets_moroch"},
-    {arch = "armour_moroch"},
-    {arch = "belt_moroch"},
-    {arch = "legs_moroch"},
-    {arch = "boots_moroch"},
-    {arch = "shield_moroch"},
-
-    {arch = "helmet_shadow"},
-    {arch = "cloak_shadow"},
-    {arch = "shoulder_shadow"},
-    {arch = "bracers_leather"},
-    {arch = "gauntlets_shadow"},
-    {arch = "armour_shadow"},
-    {arch = "belt_shadow"},
-    {arch = "legs_shadow"},
-    {arch = "boots_shadow"},
-    {arch = "shield_shadow"},
-
-    {arch = "pendant_agrion"},
-    {arch = "pendant_agrion_priest"},
-
-    {arch = "shoulders_wizard"},
-
-    {arch = "ring_mystique"},
-    {arch = "ring_agrion"},
-    {arch = "ring_priest"},
-    {arch = "ring_combat"},
-    {arch = "ring_strife"},
-
-    {arch = "shield_demonic"},
-    {arch = "helm_raas"},
-
-    -- dragon silencer
-    {arch = "cleave_dragon"},
-    {arch = "impact_dragon"},
-    {arch = "pierce_dragon"},
-    {arch = "slash_dragon"},
-
-    -- of the elven hunters
-    {arch = "crossbow_rare"},
-    {arch = "bow_rare"},
-    {arch = "sling_rare"}
-
+    {name = "example", title = "of example"}
 }
 
 -- we need at least one match, if more attributes are in list, all must match
@@ -96,6 +26,14 @@ function is_in_list(obj)
 
         if data.name ~= nil then
             if data.name == obj.name then
+                found = 1
+            else
+                found = 0
+            end
+        end
+
+        if data.title ~= nil then
+            if data.title == obj.title then
                 found = 1
             else
                 found = 0
