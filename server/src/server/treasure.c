@@ -2001,6 +2001,8 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   if (temp < 1)
                       temp = 1;
               }
+              
+              op->level = temp;
               /* op->value = (int) (85.0f * spells[op->stats.sp].value_mul);*/
               /* op->nrof=RANDOM()%spells[op->stats.sp].scrolls+1;*/
               break;
