@@ -2,7 +2,7 @@ arch map
 name volcanic_treasure
 msg
 Created:  2023-07-30 _person_
-Modified: 2024-02-29 _person_
+Modified: 2024-03-04 _person_
 endmsg
 width 8
 height 9
@@ -197,7 +197,7 @@ y 2
 arch event_obj
 subtype 1
 race /random/scripts/lootchest.lua
-slaying wealth_rich&x200;wealth_jewel;wealth_nugget
+slaying wealth_rich;loot_misc&d10,a40,m3,M20,I;wealth_special&d3
 end
 end
 arch floor_volcano_1
@@ -261,7 +261,7 @@ y 2
 arch event_obj
 subtype 1
 race /random/scripts/lootchest.lua
-slaying wealth_rich&x200;wealth_jewel;wealth_nugget
+slaying wealth_rich;loot_misc&d10,a40,m3,M20,I;wealth_special&d3
 end
 end
 arch floor_volcano_4

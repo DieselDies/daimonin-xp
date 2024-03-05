@@ -2,7 +2,7 @@ arch map
 name bossroom 3
 msg
 Created:  2024-03-01 _person_
-Modified: 2024-03-02 _person_
+Modified: 2024-03-04 _person_
 endmsg
 width 24
 height 24
@@ -267,8 +267,8 @@ hp 4
 x 3
 y 10
 arch event_obj
-sub_type 10
-race /random/volcanic_cave/flame_geyser.lua
+subtype 10
+race /random/scripts/volcanic_cave/flame_geyser.lua
 end
 end
 arch floor_volcano_1
@@ -1217,16 +1217,6 @@ arch floor_volcano_2
 x 12
 y 14
 end
-arch timer
-maxhp 4
-hp 4
-x 12
-y 14
-arch event_obj
-sub_type 10
-race /random/volcanic_cave/flame_geyser.lua
-end
-end
 arch obstacle_volcano_3
 x 12
 y 14
@@ -1554,6 +1544,16 @@ end
 arch obstacle_volcano_5
 x 16
 y 8
+end
+arch timer
+maxhp 4
+hp 4
+x 16
+y 8
+arch event_obj
+subtype 10
+race /random/scripts/volcanic_cave/flame_geyser.lua
+end
 end
 arch floor_volcano_1
 x 16

@@ -2,7 +2,7 @@ arch map
 name volcanic_decor1
 msg
 Created:  2023-07-30 _person_
-Modified: 2023-07-30 _person_
+Modified: 2024-03-04 _person_
 endmsg
 width 3
 height 3
@@ -35,7 +35,7 @@ x 1
 y 1
 arch event_obj
 subtype 10
-race /random/volcanic_cave/flame_geyser.lua
+race /random/scripts/volcanic_cave/flame_geyser.lua
 end
 end
 arch floor_volcano_1

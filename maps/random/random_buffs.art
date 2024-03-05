@@ -45,14 +45,14 @@ Allowed none
 artifact rdg_deflect_castables
 def_arch spawn_point
 Object
-deflect_castable 6
++deflect_castable 6
 end
 
 Allowed none
 artifact rdg_deflect_missiles
 def_arch spawn_point
 Object
-deflect_missile 6
++deflect_missile 6
 end
 
 Allowed none

@@ -184,6 +184,13 @@ return
                     {
                     },
                 }] = 0.7,
+                [{
+                    ["max_generations"] = 4,
+                    ["file_path"] = "bones1",
+                    ["child"] = 
+                    {
+                    },
+                }] = 0.2,
             },
             ["monoaxial_connection"] = false,
             ["prefabs"] = 
