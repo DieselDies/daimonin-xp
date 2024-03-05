@@ -9,4 +9,5 @@ type 63
 layer 4
 food -1
 value 250000
+weight 20000
 end

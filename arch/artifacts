@@ -3,7 +3,7 @@
 # The Artifacts file looks very similiar to CF
 # list file but its used in an advanced way.
 # Instead of creating dummy items and compare the values
-# of this item to the base objects we parse the 
+# of this item to the base objects we parse the
 # values in the copy of the base arch at runtime.
 # This allows to use EVERY feature a normal arch command
 # has excluding the anim/mina command - this is handled
@@ -15,35 +15,35 @@
 # will overrule the base item name.
 #
 # The Artifacts file has 2 uses in Daimonin:
-# 
+#
 # A.) Using the <name> of a artifact definition, the single
 # artifacts are used as a kind generic arches. They
 # are listed in the arch list and can be called and
 # used as normal arches. To do this, the server/Editor
 # are loading the <def_arch> given in every artifacts
 # definition, overwrite the old commands with the new
-# commands and store it under <name> in the arch list. 
-# 
+# commands and store it under <name> in the arch list.
+#
 # B.) The artifacts are used as masks from random item
-# generator or the treasure list. After these functions 
-# generate a (normal) item, the look in the artifacts 
-# list and using the <type>, <allowed>, <difficulty> 
+# generator or the treasure list. After these functions
+# generate a (normal) item, the look in the artifacts
+# list and using the <type>, <allowed>, <difficulty>
 # and <chance> to alter the old arch. In this case,
 # the items are still from old arch type.
-# The artifact list is sorted by types - from types info 
+# The artifact list is sorted by types - from types info
 # are build the lists for every arch type.
 #
 # By using <Allowed none> setting the item is excluded from
 # masking by random items or treasure list but can still
 # be forced by hand. This is useful for unique items like
-# Stormbringer. 
+# Stormbringer.
 #
 # For every fake arch, the def_arch is stored in the arch list
 # entry. Functions like disenchant can access it. This will allow
 # to 'disenchant' these items. For normal masked items, the def_item
 # entry is null in the arch list - we simple reset them to default.
 # For fake arch, we use def_arch and have so also a 'unmagical' base
-# items. This would be not possible when we define Stormbringer as 
+# items. This would be not possible when we define Stormbringer as
 # a normal arch.
 #
 # In Daimonin, only the def arch is pre parsed - for a "normal" artifactr
@@ -53,13 +53,13 @@
 # and a negative value is used a ABS() floating point value and used
 # as multiplier.
 #
-# SKILLS: If skills ever defined here, get_skill_archetype() in arch.c 
+# SKILLS: If skills ever defined here, get_skill_archetype() in arch.c
 # must be extended to search this arches too.
 #
 # The t_style setting
 # --------------------
 #
-# A t_style is a kind of sub class identifier for the artifacts. 
+# A t_style is a kind of sub class identifier for the artifacts.
 # It is used to part the single artifact masks (is has no real use for
 # unique artifacts) of a Allowed xxx group in sub groups.
 #
@@ -72,10 +72,10 @@
 # t_style <= -1 : Only style ABS(t_style) or unset or 0
 # t_style >= 1  : Only items matching that style
 #
-# Use: 
+# Use:
 # A fire giant should be drop fire releated items and artifacts. For example
 # only red gems, fire releated potions and magic items or fire based weapons
-# or armour. So, all fire releated artifacts are signed as t_style = 1 
+# or armour. So, all fire releated artifacts are signed as t_style = 1
 # (thats the artifacts file default setting for fire releated items).
 # Now the treasures of the fire giant are signed to "t_style 1" too.
 # If he drops a artifact then it will be a fire releated.
@@ -97,7 +97,7 @@
 # editor 2: = this is a mask entry
 # editor 3: = this is used as fake arch and also as mask entry
 # fake arch = the server will add the entry to the arch list as it would be a file in /arch
-# the path behind the ':' is used as a directory inside /arch - the editor will use it to sort them 
+# the path behind the ':' is used as a directory inside /arch - the editor will use it to sort them
 #
 # edit 6/5/07 by Thomas Hetz
 # edit update 17/07/07 by Daniel Liptrot
@@ -106,7 +106,7 @@
 # Major Stat = stat +5, Great stat = stat +6, Greater stat = stat +7, Supreme stat = stat +8?
 # like Feathered Hat of Medium Strength would be Str +4, or Helm of Greater Constitution would be Con +7
 #
-# In the same manner, items with attack or resist types other than physical 
+# In the same manner, items with attack or resist types other than physical
 # (example of ** cold/of ** cold protection):
 # Minor type = +5%, Lesser type = +10%, Small type = +15%, Medium type = +20%
 # Major Type = +25%, Great type = +30%, Greater type = +35%
@@ -1107,7 +1107,7 @@ material_real 133
 value 5000
 type 116
 end
-# 
+#
 Allowed all
 chance 30
 difficulty 20
@@ -1182,7 +1182,7 @@ material_real 132
 value 3000
 type 116
 end
-# 
+#
 Allowed all
 chance 30
 difficulty 20
@@ -1197,7 +1197,7 @@ material_real 132
 value 75000
 type 116
 end
-# 
+#
 Allowed all
 chance 20
 difficulty 30
@@ -1258,7 +1258,7 @@ material_real 139
 value 4000
 type 116
 end
-# 
+#
 Allowed all
 chance 30
 difficulty 20
@@ -1273,7 +1273,7 @@ material_real 139
 value 82500
 type 116
 end
-# 
+#
 Allowed all
 chance 20
 difficulty 30
@@ -1573,7 +1573,7 @@ last_sp 350
 str -3
 dex -3
 msg
-What strange boots, they look very 
+What strange boots, they look very
 protective, but amazingly heavy.
 There also doesn't appear to be
 any laces, you wonder how you're ever
@@ -1893,7 +1893,7 @@ end
 #
 # Rings
 #
-# Rings are handled special. 
+# Rings are handled special.
 # Default arch ring is ring_generic... Normal
 # artifact ring generation use this ring to get
 # for example a "ring of ice".
@@ -1908,7 +1908,7 @@ end
 # special powers.
 #
 # dummy ring - read above.
-# 
+#
 Allowed none
 chance 100
 artifact ring_normal
@@ -2084,12 +2084,12 @@ value 225000
 resist_cold 30
 path_attuned 4
 msg
-This elemental ring is one of those made at 
-the Guild of Magicks by the powerful wizards 
+This elemental ring is one of those made at
+the Guild of Magicks by the powerful wizards
 who survived the ancient war of the elementals.
-The wielder is surrounded by a thin, almost 
-invisible, globe of warmth; which protects 
-against cold.  It also grants its holder 
+The wielder is surrounded by a thin, almost
+invisible, globe of warmth; which protects
+against cold.  It also grants its holder
 greater control of cold spells.
 endmsg
 end
@@ -2114,14 +2114,14 @@ value 225000
 resist_fire 30
 path_attuned 4
 msg
-This elemental ring is one of those 
-made at the Guild of Magicks by the 
-powerful wizards who survived the 
+This elemental ring is one of those
+made at the Guild of Magicks by the
+powerful wizards who survived the
 ancient war of the elementals.
-The wielder is surrounded by a thin, 
-almost invisible, globe of coolness; 
+The wielder is surrounded by a thin,
+almost invisible, globe of coolness;
 which protects against heat.  It also
-grants the holder greater facility 
+grants the holder greater facility
 with fire spells.
 endmsg
 end
@@ -2146,12 +2146,12 @@ value 225000
 resist_electricity 30
 path_attuned 4
 msg
-This elemental ring is one of those made 
-at the Guild of Magicks by the powerful 
-wizards who survived the ancient war 
-of the elementals.  The wielder is 
-surrounded by a thin, almost invisible, 
-grid of force; which protects against 
+This elemental ring is one of those made
+at the Guild of Magicks by the powerful
+wizards who survived the ancient war
+of the elementals.  The wielder is
+surrounded by a thin, almost invisible,
+grid of force; which protects against
 electricity.  It also gives facility
 with electricity spells.
 endmsg
@@ -2181,13 +2181,13 @@ resist_electricity 30
 path_attuned 4
 msg
 This elemental ring is one of those more
-rare ones made at the Guild of Magicks by 
-the powerful  wizards who survived the 
+rare ones made at the Guild of Magicks by
+the powerful  wizards who survived the
 ancient war of the elementals.  The wielder
-is  surrounded by a thin, almost invisible, 
-grid of force; which protects against 
+is  surrounded by a thin, almost invisible,
+grid of force; which protects against
 electricity and allows electric attacks.
-It also gives facility with electricity 
+It also gives facility with electricity
 spells and resists.
 endmsg
 end
@@ -2521,8 +2521,8 @@ Object
 title of assassinating
 slaying none
 msg
-These missiles are inscribed with 
-powerful runes for the bane of 
+These missiles are inscribed with
+powerful runes for the bane of
 their victims.
 endmsg
 value 850
@@ -2549,7 +2549,7 @@ is_magical 1
 weight 80
 wc_add 4
 end
-# Scrolls 
+# Scrolls
 #
 #
 Allowed all
@@ -2704,7 +2704,7 @@ is_magical 1
 value 20
 end
 #
-# Potions (incl. dusts and balms)  
+# Potions (incl. dusts and balms)
 #
 #
 Allowed potion_generic
@@ -3010,17 +3010,16 @@ end
 # Tradeskill items
 #
 Allowed anvil_111
+chance 1
 artifact anvil_portable
 def_arch anvil_111
 editor 3:/scenery/tools
 Object
-food 15
-value 200000
-weight 20000
+food 50
 no_pick 0
 end
 #
-# SPECIAL AREA 
+# SPECIAL AREA
 # All items with <Allowed none> are excluded from masking
 # Define here unique items
 #
@@ -3035,7 +3034,7 @@ Object
 title human age force (artifacts generic)
 # we start at age 21
 hp 21
-# this is our max age 
+# this is our max age
 # we count as "aged" if we are older as 60% of the max age
 maxhp 80
 # we are not unnatural aged by default
