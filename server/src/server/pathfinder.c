@@ -595,7 +595,7 @@ static int FindNeighbours(path_node *node, path_node **open_list,
 #endif
 
             // wizpass players can bypass all checks, except out of map
-            if (IS_GMASTER_WIZPASS(op) && block != MSP_FLAG_OUT_OF_MAP)
+            if (IS_GMASTER_WIZPASS(op) && block != (uint32)MSP_FLAG_OUT_OF_MAP)
             {
                 block = 0;
             }
