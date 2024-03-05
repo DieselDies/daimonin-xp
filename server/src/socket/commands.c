@@ -1801,7 +1801,7 @@ void cs_cmd_delchar(char *buf, int len, NewSocket *ns)
 void cs_cmd_interface(char *buf, int len, NewSocket *ns)
 {
     /* if the cmd isn't perfect, kill the socket. */
-    if (len > MAX_INTERFACE_SIZE ||
+    if (len < 0 || (unsigned int)len > MAX_INTERFACE_SIZE ||
         ns->status != Ns_Playing)
     {
         ns->status = Ns_Dead;
