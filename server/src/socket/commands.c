@@ -1851,8 +1851,8 @@ void cs_cmd_moveto(char *buf, int len, NewSocket *ns)
         return;
     }
 
-    x = msp->x + x - MAP_CLIENT_X / 2;
-    y = msp->y + y - MAP_CLIENT_Y / 2;
+    x = msp->x + x - MAP_CLIENT_X / 2 + 1;
+    y = msp->y + y - MAP_CLIENT_Y / 2 + 1;
     map = msp->map;
 
     // cancel pathfinding if this node is not valid.
