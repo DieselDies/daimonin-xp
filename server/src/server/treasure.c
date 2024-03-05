@@ -1345,6 +1345,11 @@ static void set_magic(int difficulty, object_t *op, int max_magic, int fix_magic
 {
     int i;
 
+    if (max_magic == 0)
+    {
+        return;
+    }
+
     if (fix_magic) /* if we have a fixed value, force it */
         i = fix_magic;
     else
