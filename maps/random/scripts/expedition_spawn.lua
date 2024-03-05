@@ -2,12 +2,18 @@
 -- expedition_spawn.lua | Event
 -- PRESPAWN event on any mob in Expeditions (procedural dungeons)
 --
--- When a mob attempts to spawn, the spawn will be cancelled and buffs will be
--- applied to the spawn point mob within the spawn point. The spawn point is
--- then renamed and the renamed spawn point will bypass this process.
--- After the mob is updated, the spawn point is configured to spawn again
--- on the next tick. After a 0.5 sec delay, the spawn point's speed and
--- chance to spawn are reverted to normal values.
+-- When a mob is spawned in an Expedition, it is given a set of buffs randomly
+-- chosen based on dungeon tier, and a treasurelist call is made to add loot
+-- based on dungeon tier. Treasures generated this way are not guaranteed to
+-- drop anything, because we can use standard treasurelist calls including drop
+-- chance, artifact chance, treasure style, etc.
+--
+-- The spawn point is also disabled to encourage players to progress to higher
+-- difficulty tiers, rather than safely farming the same tier repeatedly.
+--
+-- TODO: It is possible that calling CreateTreasureInside so frequently could
+-- have a large performance penalty. If this is the case, we can combine
+-- treasurelist calls to the same treasurelist into 1 call with higher drop chance.
 -------------------------------------------------------------------------------
 
 local spawn = event.me
@@ -21,15 +27,13 @@ if data == nil or not spawn then
     return
 end
 
-local tier = data.tier
-
 require("/random/scripts/buff_list")
 local buffstr = ""
 
-for i = 1, tier do
+for i = 1, data.tier do
     buffstr = buffstr .. RDGBuffs[math.random(1, table.getn(RDGBuffs))] .. ";"
     npc:CreateTreasureInside(RDGTreasures[math.random(1, table.getn(RDGTreasures))])
 end
 
 spawn:AddMobMasks(buffstr)
-spawn.speed = 0
+spawn.speed = 0 -- disable respawn

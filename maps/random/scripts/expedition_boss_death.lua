@@ -4,21 +4,73 @@
 --
 -- This handles incrementing the player or party's tier in the dungeon, and
 -- creating the exit portal for them to leave.
+-- We also keep the leaderboards updated here.
 -- NOTE: Since the exit portal is placed at the spawn point of the boss,
 -- the boss cannot spawn at a location which may be inaccessible.
 -------------------------------------------------------------------------------
-
 local npc = event.me
 local ds = DataStore("random_dungeons")
 local seed = string.match(npc.map.path, ".+\$(%d+)\$.*$")
 local mapset = string.match(npc.map.path, "\$random\$(.-)\$.*$")
 local data = ds:Get(seed)
+ds:Set(seed, nil) -- remove this dungeon from the datastore to keep the file size small
 
 -- map was directly accessed (e.g. /goto)
 if data == nil then
     return
 end
 
+local function update_leaderboards(player, tier)
+    local new_top = {}
+    local change = false
+
+    npc:Say("Tier " .. tostring(tier) .. " completed by " .. player.name)
+
+    -- only care about players in high-level dungeons
+    if npc.map.difficulty >= game.MAXLEVEL - 10 then
+        local top = ds:Get(mapset)
+        local pos = 1
+
+        if top ~= nil then
+            for pos, entry in ipairs(top) do
+                npc:Say("Top " .. tostring(pos) .. ": " .. entry.name .. " - " .. tostring(entry.tier))
+                -- player is not higher than this one - keep the old entry
+                if tier <= entry.tier then
+                    table.insert(new_top, entry)
+                else
+                    npc:Say("New top " .. tostring(pos) .. ": " .. player.name .. " - " .. tostring(tier))
+                    -- player is higher than this one - insert the new entry
+                    table.insert(new_top, {name = player.name, tier = tier})
+                    change = true
+
+                    -- and insert the old, but only if it's in the top 10 and
+                    -- not another entry for the same player
+                    if pos < 10 and player.name ~= entry.name then
+                        table.insert(new_top, entry)
+                    end
+
+                    -- don't spam - only announce the highest-tier player, and 
+                    -- only when they complete every 5 tiers.
+                    if pos == 1 and math.mod(tier, 5) == 0 then
+                        player:ChannelMsg("PA", "is the first player to reach |" ..
+                            npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
+                            game.CHANNEL_MODE_EMOTE)
+                    end
+                end
+            end
+        else
+            -- first player to complete this dungeon - guaranteed #1
+            table.insert(new_top, {name = player.name, tier = tier})
+            change = true
+        end
+
+        if change then
+            ds:Set(mapset, new_top)
+        end
+    end
+end
+
+-- Raise the tier of each player
 for _, name in data.players do
     local pl = game:FindPlayer(name)
 
@@ -32,21 +84,29 @@ for _, name in data.players do
         else
             local tier = pds:Get("solo_tier") or 1
             pds:Set("solo_tier", tier + 1)
+
+            update_leaderboards(pl, tier)
         end
     end
 end
 
+-- Create the exit portal
 local e_map, e_x, e_y = string.match(data.exit, "(.-) (%d-),(%d+)")
 local exit = game:LoadObject("arch exit\nslaying " .. e_map .. "\nhp " ..
     e_x .. "\nsp " .. e_y .. "\nwalk_on 0\nlast_eat 1\nend")
 
-local owner = nil
-
+-- Find where to put the exit portal
+local spawn = nil
 for obj in obj_inventory(npc) do
     if obj.type == game.TYPE_SPAWN_POINT_INFO then
-        owner = obj.owner
+        spawn = obj.owner
         break
     end
 end
 
-exit:SetPosition(owner.map, owner.x, owner.y, game.OVERLAY_FIXED)
+if spawn then
+   exit:SetPosition(spawn.map, spawn.x, spawn.y, game.OVERLAY_FIXED)
+else
+    game:Log(game.LOG_INFO, "RDG: Unable to find boss spawn point. Falling back to boss location.")
+    exit:SetPosition(npc.map, npc.x, npc.y, game.OVERLAY_FIXED)
+end

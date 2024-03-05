@@ -9,27 +9,24 @@
 -- same tile as the timer will be teleported there.
 -------------------------------------------------------------------------------
 
--- Do this first to ensure if a crash occurs the NPC doesn't get stuck
--- waiting on a timer that will never be removed.
 local me = event.me
-me:Remove()
-
-local gds = DataStore("random_dungeons")
 local rdg_setup_ds = DataStore("random_dungeon_setup")
 rdg_setup_ds:SetPersistence(false)
 local mapset = rdg_setup_ds:Get(me.name)
+local gds = DataStore("random_dungeons")
 local players = {}
 local highest_group_tier = 1
 local highest_player_level = 1
 local solo_tier = 1
+local mod_tier
 
-local function fail(msg)
-    game:Log(game.LOG_INFO, msg)
-    rdg_setup_ds:Set(me.name, nil)
-end
+-- Clear all our setup info first to prevent the NPC from being locked up
+-- if this script crashes.
+me:Remove()
+rdg_setup_ds:Set(me.name, nil)
 
 if mapset == nil then
-    fail("RDG: Unable to retrieve mapset ID.")
+    game:Log(game.LOG_INFO, "RDG: Unable to retrieve mapset ID.")
     return
 end
 
@@ -75,18 +72,14 @@ for obj in map_objects(me.map, me.x, me.y) do
 end
 
 if table.getn(players) == 0 then
-    fail("RDG: Attempted to load dungeon without players.")
+    game:Log(game.LOG_INFO, "RDG: Attempted to load dungeon without players.")
     return
-end
-
-local mod_tier
-
-if table.getn(players) == 1 then
+elseif table.getn(players) == 1 then
     mod_tier = solo_tier
-    game:Log(game.LOG_INFO, "Prepare to load random dungeon (solo) at tier: " .. mod_tier)
+    game:Log(game.LOG_INFO, "RDG: Prepare to load random dungeon (solo) at tier: " .. mod_tier)
 else
     mod_tier = highest_group_tier
-    game:Log(game.LOG_INFO, "Prepare to load random dungeon (group) at tier: " .. mod_tier)
+    game:Log(game.LOG_INFO, "RDG: Prepare to load random dungeon (group) at tier: " .. mod_tier)
 end
 
 local dds = DataStore("dungeon_list")
@@ -108,7 +101,7 @@ for s, dungeon in pairs(list[mapset]) do
 end
 
 if start_map == nil then
-    fail("RDG: No random dungeons available for use!")
+    game:Log(game.LOG_INFO, "RDG: No random dungeons available for use!")
     return
 end
 
@@ -132,11 +125,9 @@ if map ~= nil then
         pds:Set("current_party", table.getn(players) == 1 and "solo" or "group")
     end
 
-    game:Log(game.LOG_INFO, "Loaded expedition instance: " .. tostring(table.getn(players)) .. 
+    game:Log(game.LOG_INFO, "RDG: Loaded expedition instance: " .. tostring(table.getn(players)) .. 
     " players. Base tier: " .. tostring(highest_player_level) .. " Tier mod: " .. tostring(mod_tier))
 
     -- store info which will be needed inside the dungeon
     gds:Set(tostring(seed), {tier = mod_tier, exit = me.title, players = player_names})
 end
-
-rdg_setup_ds:Set(me.name, nil)
