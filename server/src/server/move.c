@@ -121,10 +121,10 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                         {
                             if (this->type == TYPE_DOOR)
                             {
-                                (void)door_open(who, this, DOOR_MODE_OPEN);
-                                /* Most likely there's only one door here but JIC be
-                                 * sure to open them all. */
-                                // return MOVE_RETURN_SUCCESS;
+                                if (!door_open(who, this, DOOR_MODE_OPEN))
+                                {
+                                    return MOVE_RETURN_INSERTION_FAILED;
+                                }
                             }
                         }
                     }
@@ -144,10 +144,10 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                 {
                     if (this->type == TYPE_DOOR)
                     {
-                        (void)door_open(who, this, DOOR_MODE_OPEN);
-                        /* Most likely there's only one door here but JIC be
-                         * sure to open them all. */
-                        // return MOVE_RETURN_SUCCESS;
+                        if (!door_open(who, this, DOOR_MODE_OPEN))
+                        {
+                            return MOVE_RETURN_INSERTION_FAILED;
+                        }
                     }
                 }
             }

@@ -4054,31 +4054,19 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
 
             outflags &= ~MSP_FLAG_PLAYER_ONLY;
 
-            /* closed door and can't open doors or locked and no key */
+            // Previously we would test door_open() here, but with as often as this function
+            // is called it makes much more sense to move the door lock check to move_ob().
+            // Checking door_open() can be very expensive, and this function is called often by mobs.
             if ((inflags & MSP_FLAG_DOOR_CLOSED))
             {
-                if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
-                {
-                    return (inflags & outflags);
-                }
-                else
-                {
-                    FOREACH_OBJECT_IN_MSP(this, msp, next)
-                    {
-                        if (this->type == TYPE_DOOR &&
-                            !door_open(what, this, DOOR_MODE_TEST))
-                        {
-                            return (inflags & outflags);
-                        }
-                    }
-                }
+                return (inflags & outflags);
             }
 
             /* and here is our CHECK_INV. */
-                    /* Note: we only do this check here because the last_grace cause the
-                     * CHECK_INV to block the space. The check_inv is called again in
-                     * move_apply() - there it will do the trigger and so on. This here is only
-                     * for testing the tile - not for invoking the check_inv power! */
+            /* Note: we only do this check here because the last_grace cause the
+             * CHECK_INV to block the space. The check_inv is called again in
+             * move_apply() - there it will do the trigger and so on. This here is only
+             * for testing the tile - not for invoking the check_inv power! */
             if ((inflags & MSP_FLAG_CHECK_INV) &&
                 (what->type == PLAYER ||
                  what->type == MONSTER))

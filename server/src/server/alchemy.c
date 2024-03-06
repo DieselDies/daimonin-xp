@@ -149,13 +149,13 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
         object_t *key = door_find_key(who, what);
 
         /* Message players as appropriate. */
-        if (who->type == PLAYER)
+        if (who->type == PLAYER && mode == DOOR_MODE_OPEN)
         {
             if (!key)
             {
                 ndi(NDI_UNIQUE | NDI_NAVY, 0, who, "%s", what->msg);
             }
-            else if (mode == DOOR_MODE_OPEN)
+            else
             {
                 if (!QUERY_FLAG(key, FLAG_SYS_OBJECT))
                 {
