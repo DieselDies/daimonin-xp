@@ -1,5 +1,6 @@
 Object critter_generic
 name Toy mob
+title of the Demon lord
 value 5000
 material 128
 material_real -1
@@ -8,6 +9,8 @@ ego 1
 is_named 1
 identified 1
 face critter_lord.101
+animation critter_lord
+anim_speed 3
 is_animated 1
 speed 1
 type 79
