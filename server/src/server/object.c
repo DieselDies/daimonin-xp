@@ -336,6 +336,10 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      || ob1->stats.food != ob2->stats.food)
         return 0;
 
+    // never merge containers, also no need to browse inv->pointer in this case
+    if (ob1->type == CONTAINER)
+        return 0;
+
     /* Gecko: added bad special check for event objects
      * Idea is: if inv is identical events only then go ahead and merge)
      * This goes hand in hand with the event keeping addition in get_split_ob()
@@ -454,16 +458,28 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      || ob1->max_buffs != ob2->max_buffs)
         return 0;
 
-    /* face can be difficult - but inv_face should never different or obj is different! */
-    if (ob1->face != ob2->face
-     || ob1->inv_face != ob2->inv_face
+    // face rotates on animated objects in relation to state.
+    // we can compare face only on not animated objects.
+    // inv_face should be 0 when these animated objects animate also on floor
+    // or not 0 when we have items with no animation on floor, like some potions.
+    // animation_id or inv_animation_id should be independent from animation state
+
+    if (ob1->inv_face != ob2->inv_face
      || ob1->animation_id != ob2->animation_id
      || ob1->inv_animation_id != ob2->inv_animation_id)
         return 0;
 
-    /* We should avoid merging empty containers too. Gecko 2005-10-09 */
-    if (ob1->type == CONTAINER)
-        return 0;
+    // both must be animated or (not animated with identical face)
+    if (QUERY_FLAG(ob1, FLAG_ANIMATE))
+    {
+        if (!QUERY_FLAG(ob2, FLAG_ANIMATE)) return 0;
+    }
+    else
+    {
+        if (QUERY_FLAG(ob2, FLAG_ANIMATE)
+         || ob1->face != ob2->face)
+            return 0;
+    }
 
     /* some stuff we should not need to test:
      * carrying: because container merge isa big nono - and we tested ->inv before. better no double use here.
