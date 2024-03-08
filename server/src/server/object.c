@@ -3673,7 +3673,7 @@ int buff_remove(object_t *item, char *name, uint32 nrof)
  *
  * Qualified name means (often) much more than just what->name.
  *
- * If who is non-NULL thennn what will be named from who's perspective, where
+ * If who is non-NULL then what will be named from who's perspective, where
  * appropriate.
  *
  * The article of the name has a somewhat broader, and narrower at the same
@@ -3685,7 +3685,7 @@ int buff_remove(object_t *item, char *name, uint32 nrof)
  *   ARTICLE_POSSESSIVE means the possessive article ("your") and nrof.
  *
  * While ARTICLE_NONE and ARTICLE_POSSESSIVE force the above, both
- * ARTICLE_INDEFINITE and ARTICLE_DEFINITE can be overidden if who is specified
+ * ARTICLE_INDEFINITE and ARTICLE_DEFINITE can be overridden if who is specified
  * and what is an applied item in who's inventory or who is the owner of what.
  *
  * Furthermore, the last three are overridden if what is named, in which case
@@ -3693,13 +3693,17 @@ int buff_remove(object_t *item, char *name, uint32 nrof)
  *
  * TODO: status will probably be removed and handled client-side in future.
  *
- * NOTE: Capitalisation, pluralisation and other string mungeing will be
+ * NOTE: Capitalisation, pluralisation and other string munging will be
  * handled client-side. */
+
+#define QUERY_NAME_BUFFER 512 // MEDIUM_BUF * 2
 char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
 {
-    static char   buf[5][MEDIUM_BUF];
+    static char   buf[5][QUERY_NAME_BUFFER];
     static uint8  n = 0;
     char         *cp;
+    char         *pos; // position to write next text in buffer
+    int           val; // how many chars sprintf has written (-1 error, we ignore here)
 
     if (!what)
     {
@@ -3707,27 +3711,28 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     }
 
     /* We use 5 alternating static buffers to hold the qualified name. This
-     * means  we can have up to 5 query_name()s in the same format string
+     * means we can have up to 5 query_name()s in the same format string
      * (which should be ample; I think the most currently used is 3). */
     *(cp = buf[(n = (n + 1) % 5)]) = '\0';
+    pos = cp;
+    val = 0;
 
-    /* A bound egoitem will override any or no article with its
-     * emphasised egoname. */
+    /* A bound egoitem will override any or no article with its emphasised egoname. */
     if (what->egomode > 0 &&
         what->type != PLAYER &&
         what->type != MONSTER)
     {
         if (what->egomode == EGOITEM_MODE_PLAYER || what->egomode == EGOITEM_MODE_FUN)
         {
-            sprintf(cp, "|%s's| ", STRING_SAFE(what->egoname));
+            val = sprintf(pos, "|%s's| ", STRING_SAFE(what->egoname));
         }
         else if (what->egomode == EGOITEM_MODE_ACCOUNT)
         {
-            sprintf(cp, "|ACCOUNT%s's| ", STRING_SAFE(what->egoname));
+            val = sprintf(pos, "|ACCOUNT%s's| ", STRING_SAFE(what->egoname));
         }
         else
         {
-            sprintf(cp, "~%s%s's~ ",
+            val = sprintf(pos, "~%s%s's~ ",
                 (what->egoname == shstr_cons.any) ? "any" : STRING_SAFE(what->egoname),
                 (what->egomode == EGOITEM_MODE_GUILD) ? " Guild" : " Clan");
         }
@@ -3742,31 +3747,34 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
              QUERY_FLAG(what, FLAG_APPLIED) ||
              get_owner(what) == who))
         {
-            sprintf(cp, "your ");
+            val = sprintf(pos, "your ");
         }
         /* Indefinite. */
         else if (article == ARTICLE_INDEFINITE)
         {
-            sprintf(cp, "a ");
+            val = sprintf(pos, "a ");
         }
         /* Definite. */
         else // if (article == ARTICLE_DEFINITE)
         {
-            sprintf(cp, "the ");
+            val = sprintf(pos, "the ");
         }
     }
+    if (val > 0) pos += val;
 
     /* Quantity if > 1 (ie, don't call with article = 1 if what->nrof > 1). */
     if (article != ARTICLE_NONE &&
         what->nrof > 1)
     {
-        sprintf(strchr(cp, '\0'), "%u ", what->nrof);
+        val = sprintf(pos, "%u ", what->nrof);
+        if (val > 0) pos += val;
     }
 
     if (what->subtype == ARROW &&
         what->type == MISC_OBJECT) /* special neutralized arrow! */
     {
-        sprintf(strchr(cp, '\0'), "broken ");
+        val = sprintf(pos, "broken ");
+        if (val > 0) pos += val;
     }
 
     if(!QUERY_FLAG(what, FLAG_IS_NAMED)) /* named items has no prefix */
@@ -3780,7 +3788,8 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
              what->type != TYPE_BASE_INFO) &&
             (prefix = item_race_table[what->item_race].name) != "")
         {
-            sprintf(strchr(cp, '\0'), "%s", prefix);
+            val = sprintf(pos, "%s", prefix);
+            if (val > 0) pos += val;
         }
 
         /* we add the real material name as prefix. Because real_material == 0 is
@@ -3790,7 +3799,8 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             QUERY_FLAG(what, FLAG_IDENTIFIED) &&
             (prefix = material_real[what->material_real].name) != "")
         {
-            sprintf(strchr(cp, '\0'), "%s", prefix);
+            val = sprintf(pos, "%s", prefix);
+            if (val > 0) pos += val;
         }
     }
 
@@ -3799,50 +3809,66 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     {
         player_t * pl = CONTR(what);
 
-        sprintf(strchr(cp, '\0'), "|%s", STRING_OBJ_NAME(what));
+        val = sprintf(pos, "|%s", STRING_OBJ_NAME(what));
+        if (val > 0) pos += val;
 
         if (what->title)
         {
-            sprintf(strchr(cp, '\0'), " %s", what->title);
+            val = sprintf(pos, " %s", what->title);
+            if (val > 0) pos += val;
         }
 
         if ((pl->gmaster_mode & GMASTER_MODE_SA))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "SA");
+            val = sprintf(pos, "[%s]", "SA");
+            if (val > 0) pos += val;
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_MM))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "MM");
+            val = sprintf(pos, "[%s]", "MM");
+            if (val > 0) pos += val;
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_MW))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "MW");
+            val = sprintf(pos, "[%s]", "MW");
+            if (val > 0) pos += val;
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_GM))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "GM");
+            val = sprintf(pos, "[%s]", "GM");
+            if (val > 0) pos += val;
         }
         else if ((pl->gmaster_mode & GMASTER_MODE_VOL))
         {
-            sprintf(strchr(cp, '\0'), "[%s]", "VOL");
+            val = sprintf(pos, "[%s]", "VOL");
+            if (val > 0) pos += val;
         }
 
-        sprintf(strchr(cp, '\0'), "|");
+        sprintf(pos, "|"); // pos++
+        if (val > QUERY_NAME_BUFFER - 1) // > QUERY_NAME_BUFFER
+            LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
     else if (what->type == TYPE_QUEST_TRIGGER)
     {
-        sprintf(strchr(cp, '\0'), "~'%s'~", STRING_OBJ_NAME(what));
+        val = sprintf(pos, "~'%s'~", STRING_OBJ_NAME(what));
+        if (val > 0) pos += val;
+        if (val > QUERY_NAME_BUFFER)
+            LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
     else if (what->type == TYPE_SKILL ||
         what->type == TYPE_SKILLGROUP)
     {
-        sprintf(strchr(cp, '\0'), "~%s~", STRING_OBJ_NAME(what));
+        val = sprintf(pos, "~%s~", STRING_OBJ_NAME(what));
+        if (val > 0) pos += val;
+        if (val > QUERY_NAME_BUFFER)
+            LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
 
-    sprintf(strchr(cp, '\0'), "%s", STRING_OBJ_NAME(what));
+    val = sprintf(pos, "%s", STRING_OBJ_NAME(what));
+    if (val > 0) pos += val;
 
     if (QUERY_FLAG(what, FLAG_IDENTIFIED))
     {
@@ -3853,17 +3879,20 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             {
                 if (what->slaying)
                 {
-                    sprintf(strchr(cp, '\0'), " of %s", what->slaying);
+                    val = sprintf(pos, " of %s", what->slaying);
+                    if (val > 0) pos += val;
                 }
                 else
                 {
-                    sprintf(strchr(cp, '\0'), " of %s",
+                    val = sprintf(pos, " of %s",
                         (what->stats.sp == SP_NO_SPELL) ? "nothing" : spells[what->stats.sp].name);
+                    if (val > 0) pos += val;
                 }
             }
             else
             {
-                sprintf(strchr(cp, '\0'), " %s", what->title);
+                val = sprintf(pos, " %s", what->title);
+                if (val > 0) pos += val;
             }
             break;
 
@@ -3874,34 +3903,40 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             case POTION:
             if (!what->title)
             {
-                sprintf(strchr(cp, '\0'), " of %s",
+                val = sprintf(pos, " of %s",
                     (what->stats.sp == SP_NO_SPELL) ? "nothing" : spells[what->stats.sp].name);
+                if (val > 0) pos += val;
             }
             else
             {
-                sprintf(strchr(cp, '\0'), " %s", what->title);
+                val = sprintf(pos, " %s", what->title);
+                if (val > 0) pos += val;
             }
 
-            sprintf(strchr(cp, '\0'), " (lvl %d)", what->level);
+            val = sprintf(pos, " (lvl %d)", what->level);
+            if (val > 0) pos += val;
             break;
 
             case MONSTER:
             case TYPE_BASE_INFO:
             if (what->title)
             {
-                sprintf(strchr(cp, '\0'), " %s", what->title);
+                val = sprintf(pos, " %s", what->title);
+                if (val > 0) pos += val;
             }
             break;
 
             default:
             if (what->magic)
             {
-                sprintf(strchr(cp, '\0'), " %+d", what->magic);
+                val = sprintf(pos, " %+d", what->magic);
+                if (val > 0) pos += val;
             }
 
             if (what->title)
             {
-                sprintf(strchr(cp, '\0'), " %s", what->title);
+                val = sprintf(pos, " %s", what->title);
+                if (val > 0) pos += val;
             }
 
             if ((what->type == ARROW ||
@@ -3909,7 +3944,8 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
                   what->subtype == ARROW)) && // special neutralized arrow
                 what->slaying)
             {
-                sprintf(strchr(cp, '\0'), " %s", what->slaying);
+                val = sprintf(pos, " %s", what->slaying);
+                if (val > 0) pos += val;
             }
         }
     }
@@ -3921,15 +3957,17 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         {
             if (what->slaying)
             {
-                sprintf(strchr(cp, '\0'), " (bounty of %s%s)",
+                val = sprintf(pos, " (bounty of %s%s)",
                     what->slaying,
                     ((who &&
                         who->name == what->slaying) &&
                         QUERY_FLAG(what, FLAG_BEEN_APPLIED)) ? ", SEARCHED" : "");
+                if (val > 0) pos += val;
             }
             else if (QUERY_FLAG(what, FLAG_BEEN_APPLIED))
             {
-                sprintf(strchr(cp, '\0'), " (SEARCHED)");
+                val = sprintf(pos, " (SEARCHED)");
+                if (val > 0) pos += val;
             }
         }
     }
@@ -3938,48 +3976,58 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     {
         if (QUERY_FLAG(what, FLAG_UNPAID))
         {
-            sprintf(strchr(cp, '\0'), " |U|");
+            val = sprintf(pos, " |U|");
+            if (val > 0) pos += val;
         }
 
         if (QUERY_FLAG(what, FLAG_INV_LOCKED))
         {
-            sprintf(strchr(cp, '\0'), " |*|");
+            val = sprintf(pos, " |*|");
+            if (val > 0) pos += val;
         }
 
         if (QUERY_FLAG(what, FLAG_NO_DROP))
         {
-            sprintf(strchr(cp, '\0'), " (~no-drop~)");
+            val = sprintf(pos, " (~no-drop~)");
+            if (val > 0) pos += val;
         }
 
         if (QUERY_FLAG(what, FLAG_QUEST_ITEM))
         {
-            sprintf(strchr(cp, '\0'), " (~quest~)");
+            val = sprintf(pos, " (~quest~)");
+            if (val > 0) pos += val;
         }
 
         if (QUERY_FLAG(what, FLAG_KNOWN_CURSED))
         {
             if (QUERY_FLAG(what, FLAG_PERM_DAMNED))
             {
-                sprintf(strchr(cp, '\0'), " (perm. damned)");
+                val = sprintf(pos, " (perm. damned)");
+                if (val > 0) pos += val;
             }
             else if (QUERY_FLAG(what, FLAG_DAMNED))
             {
-                sprintf(strchr(cp, '\0'), " (damned)");
+                val = sprintf(pos, " (damned)");
+                if (val > 0) pos += val;
             }
             if (QUERY_FLAG(what, FLAG_PERM_CURSED))
             {
-                sprintf(strchr(cp, '\0'), " (perm. cursed)");
+                val = sprintf(pos, " (perm. cursed)");
+                if (val > 0) pos += val;
             }
             else if (QUERY_FLAG(what, FLAG_CURSED))
             {
-                sprintf(strchr(cp, '\0'), " (cursed)");
+                val = sprintf(pos, " (cursed)");
+                if (val > 0) pos += val;
             }
         }
     }
-
+ 
     /* No status so we're done. */
     if (!status)
     {
+        if (val > QUERY_NAME_BUFFER)
+            LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
 
@@ -4006,7 +4054,8 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         case CONTAINER:
         if (!what->title && !QUERY_FLAG(what, FLAG_IS_NAMED))
         {
-            sprintf(strchr(cp, '\0'), " %s", describe_item(what));
+            val = sprintf(pos, "---%s", describe_item(what));
+            if (val > 0) pos += val;
         }
         break;
     }
@@ -4023,10 +4072,10 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             case WAND:
             case ROD:
             case HORN:
-            sprintf(strchr(cp, '\0'), " (readied)");
+            val = sprintf(pos, " (readied)");
             break;
             case WEAPON:
-            sprintf(strchr(cp, '\0'), " (wielded)");
+            val = sprintf(pos, " (wielded)");
             break;
             case ARMOUR:
             case SHOULDER:
@@ -4040,24 +4089,27 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             case GIRDLE:
             case BRACERS:
             case CLOAK:
-            sprintf(strchr(cp, '\0'), " (worn)");
+            val = sprintf(pos, " (worn)");
             break;
             case CONTAINER:
             if (what->attacked_by &&
                 what->attacked_by->type == PLAYER)
             {
-                sprintf(strchr(cp, '\0'), " (open)");
+                val = sprintf(pos, " (open)");
             }
             else
             {
-                sprintf(strchr(cp, '\0'), " (ready)");
+                val = sprintf(pos, " (ready)");
             }
             break;
             default:
-            sprintf(strchr(cp, '\0'), " (applied)");
+            val = sprintf(pos, " (applied)");
         }
+        if (val > 0) pos += val;
     }
 
+    if (val > QUERY_NAME_BUFFER)
+        LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
     return cp;
 }
 
