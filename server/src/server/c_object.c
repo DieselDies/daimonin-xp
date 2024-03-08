@@ -344,7 +344,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
     {
         sprintf(buf, "%s %s",
             (tmp->nrof > 1) ? "Those are" : "That is",
-            query_name(tmp, op, tmp->nrof, 1));
+            query_name(tmp, op, tmp->nrof, 0));
     }
 
     /* only add this for usable items, not for objects like walls or floors for example */
@@ -383,7 +383,8 @@ char *examine(object_t *op, object_t *tmp, int flag)
         else if (QUERY_FLAG(tmp, FLAG_IS_NEUTRAL))
             strcat(buf_out, "It is neutral aligned\n.");
 
-        if (tmp->item_level)
+        // redundant, we have this at start of description
+        /*if (tmp->item_level)
         {
             if (tmp->item_skill)
             {
@@ -396,7 +397,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
                 sprintf(buf, "It needs a level of %d to use.\n", tmp->item_level);
                 strcat(buf_out, buf);
             }
-        }
+        }*/
 
         if (tmp->item_quality)
         {
