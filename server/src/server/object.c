@@ -4022,7 +4022,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             }
         }
     }
- 
+
     /* No status so we're done. */
     if (!status)
     {
@@ -4054,7 +4054,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         case CONTAINER:
         if (!what->title && !QUERY_FLAG(what, FLAG_IS_NAMED))
         {
-            val = sprintf(pos, "---%s", describe_item(what));
+            val = sprintf(pos, "%s", describe_item(what));
             if (val > 0) pos += val;
         }
         break;
