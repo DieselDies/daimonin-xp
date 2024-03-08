@@ -1024,7 +1024,8 @@ char * describe_item(const object_t *const op)
             {
                 sprintf(strchr(retbuf, '\0'), "(req. level %d in %s)",
                     op->item_level,
-                    STRING_OBJ_NAME(skillgroups[op->item_skill - 1]));
+                    // STRING_OBJ_NAME(skillgroups[op->item_skill - 1]));
+                    STRING_SAFE(skillgroups[op->item_skill - 1]->clone.name));
             }
             else
             {
@@ -1213,13 +1214,15 @@ char * describe_item(const object_t *const op)
                              strcat(retbuf, buf);
                          }
                      }
+
+                     // trigger this no more on unidentified items
+                     sprintf(buf, "%s", describe_resistance(op, 0));
+                     strcat(retbuf, buf);
+
+                     // this is redundant here, we handle attack at the end
+                     //sprintf(buf, "%s", describe_attack(op, 0));
+                     //strcat(retbuf, buf);
                  }
-
-                 sprintf(buf, "%s", describe_resistance(op, 0));
-                 strcat(retbuf, buf);
-
-                 sprintf(buf, "%s", describe_attack(op, 0));
-                 strcat(retbuf, buf);
                  break;
 
             case FOOD:
