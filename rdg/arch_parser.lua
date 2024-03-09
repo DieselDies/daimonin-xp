@@ -1,6 +1,11 @@
 -- Read the input file and return the contents as a string.
 local function read_archetypes(filepath)
     local f = io.open(filepath, "r")
+
+    if f == nil then
+        return
+    end
+
     local s = f:read("*all")
     f:close()
     return s
@@ -25,6 +30,11 @@ end
 function LoadImageData()
     local images = {}
     local input = io.open("facetree", "r")
+
+    if input == nil then
+        return
+    end
+
     local lines = input:lines()
 
     for line in lines do
@@ -43,8 +53,13 @@ end
 Autojoin = {}
 AutojoinArches = {}
 
-function LoadAutojoin()
-    local input = io.open("autojoin.txt", "r")
+function LoadAutojoin(filepath)
+    local input = io.open(filepath, "r")
+
+    if input == nil then
+        return
+    end
+
     local lines = input:lines()
 
     for line in lines do

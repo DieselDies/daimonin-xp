@@ -12,6 +12,8 @@ local nrof_dungeons
 local difficulty
 local mappath
 local dspath
+local archpath
+local autojoinpath
 local daemon
 
 for n = 1, #arg do
@@ -42,6 +44,12 @@ for n = 1, #arg do
     if not dspath then
         _, _, dspath = string.find(arg[n], "--dspath=(%S+)")
     end
+    if not archpath then
+        _, _, archpath = string.find(arg[n], "--archpath=(%S+)")
+    end
+    if not autojoinpath then
+        _, _, autojoinpath = string.find(arg[n], "--autojoinpath=(%S+)")
+    end
     if not daemon then
         daemon = string.find(arg[n], "--daemon")
         if daemon ~= nil then
@@ -55,6 +63,8 @@ difficulty = difficulty or 1
 nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
 dspath = dspath or "."
+archpath = archpath or "../arch"
+autojoinpath = autojoinpath or "../arch/dev/editor"
 format = format or "daimonin"
 require("tools.mkdir")(dspath)
 
@@ -67,7 +77,7 @@ require("tools.table_getrandom")
 require("54compat")
 require("dungeon")
 
-Archetypes = parse_archetypes("../arch/archetypes")
+Archetypes = parse_archetypes(archpath .. "/archetypes")
 LoadAutojoin()
 
 if love then
