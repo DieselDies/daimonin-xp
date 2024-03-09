@@ -78,7 +78,7 @@ require("54compat")
 require("dungeon")
 
 Archetypes = parse_archetypes(archpath .. "/archetypes")
-LoadAutojoin()
+LoadAutojoin(autojoinpath .. "/autojoin.txt")
 
 if love then
     Images = LoadImageData()
