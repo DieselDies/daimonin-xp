@@ -24,8 +24,6 @@ local function update_leaderboards(player, tier)
     local new_top = {}
     local change = false
 
-    npc:Say("Tier " .. tostring(tier) .. " completed by " .. player.name)
-
     -- only care about players in high-level dungeons
     if npc.map.difficulty >= game.MAXLEVEL - 10 then
         local top = ds:Get(mapset)
@@ -33,12 +31,10 @@ local function update_leaderboards(player, tier)
 
         if top ~= nil then
             for pos, entry in ipairs(top) do
-                npc:Say("Top " .. tostring(pos) .. ": " .. entry.name .. " - " .. tostring(entry.tier))
                 -- player is not higher than this one - keep the old entry
                 if tier <= entry.tier then
                     table.insert(new_top, entry)
                 else
-                    npc:Say("New top " .. tostring(pos) .. ": " .. player.name .. " - " .. tostring(tier))
                     -- player is higher than this one - insert the new entry
                     table.insert(new_top, {name = player.name, tier = tier})
                     change = true

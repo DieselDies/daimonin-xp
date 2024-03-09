@@ -2,7 +2,7 @@ arch map
 name boss room
 msg
 Created:  2021-09-24 scott
-Modified: 2024-03-04 _person_
+Modified: 2024-03-09 _person_
 endmsg
 width 30
 height 30
@@ -1475,10 +1475,15 @@ arch obstacle_volcano_6
 x 18
 y 10
 end
-arch arch_misc
-name 1
+arch timer
+maxhp 4
+hp 4
 x 18
 y 10
+arch event_obj
+subtype 10
+race /random/scripts/volcanic_cave/flame_geyser.lua
+end
 end
 arch floor_volcano_2
 x 18
