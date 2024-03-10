@@ -1,9 +1,9 @@
 anim mud_hand_ud
 facings 25
-trans.101
-trans.101
-trans.101
-trans.101
+dummy.111
+dummy.111
+dummy.111
+dummy.111
 mud_hand_ud.101
 mud_hand_ud.101
 mud_hand_ud.101
