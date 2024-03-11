@@ -18,6 +18,7 @@ RDG =
     Scripts =
     {
         SPAWN = "/random/scripts/expedition_spawn.lua",
+        DEATH = "/random/scripts/expedition_death.lua",
         BOSS_DEATH = "/random/scripts/expedition_boss_death.lua",
     },
 
