@@ -1475,6 +1475,7 @@ void move_marker(object_t *op)
                 {
                     current->speed = 0.01f;
                     current->speed_left = (float)-op->stats.food;
+                    SET_FLAG(current, FLAG_IS_USED_UP);
                 }
                 else
                 {
