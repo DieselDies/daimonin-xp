@@ -35,4 +35,7 @@ end
 ---------------------------------------
 -- Announce on the PA channel.
 ---------------------------------------
-player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
+
+if drop.type ~= game.TYPE_KEY then
+    player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
+end
