@@ -2,7 +2,7 @@ arch map
 name volcanic treasure key room
 msg
 Created:  2023-07-30 _person_
-Modified: 2024-02-29 _person_
+Modified: 2024-03-10 _person_
 endmsg
 width 9
 height 9
@@ -42,6 +42,10 @@ last_heal 3
 y 7
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -64,6 +68,10 @@ last_heal 3
 x 1
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -94,6 +102,10 @@ x 1
 y 3
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -178,6 +190,10 @@ x 3
 y 2
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -227,6 +243,10 @@ x 4
 y 1
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -284,6 +304,10 @@ x 4
 y 7
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -376,6 +400,10 @@ x 6
 y 8
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -436,6 +464,10 @@ x 8
 y 1
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -474,6 +506,10 @@ x 8
 y 6
 arch jelly_red
 type 83
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15

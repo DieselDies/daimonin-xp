@@ -2,7 +2,7 @@ arch map
 name bossroom 3
 msg
 Created:  2024-03-01 _person_
-Modified: 2024-03-04 _person_
+Modified: 2024-03-10 _person_
 endmsg
 width 24
 height 24
@@ -331,6 +331,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
@@ -790,6 +794,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
@@ -1755,6 +1763,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj

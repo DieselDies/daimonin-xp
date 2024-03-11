@@ -2,7 +2,7 @@ arch map
 name boss room
 msg
 Created:  2021-09-25 scott
-Modified: 2024-03-01 _person_
+Modified: 2024-03-10 _person_
 endmsg
 width 30
 height 30
@@ -153,6 +153,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
@@ -849,6 +853,10 @@ actions:
 melee_attack_enemy
 endmsg
 end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -931,6 +939,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
@@ -1086,6 +1098,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
@@ -2241,6 +2257,10 @@ actions:
 melee_attack_enemy
 endmsg
 end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
+end
 end
 arch event_obj
 subtype 15
@@ -2715,6 +2735,10 @@ move_towards_home
 actions:
 melee_attack_enemy
 endmsg
+end
+arch event_obj
+subtype 3
+race /random/scripts/expedition_death.lua
 end
 end
 arch event_obj
