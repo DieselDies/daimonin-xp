@@ -118,6 +118,12 @@ if map ~= nil then
         table.insert(player_names, player.name)
         player:SetPosition(map, start_x, start_y)
 
+        if table.getn(players) == 1 then
+            player:Write("Expedition map: ~" .. mapset .. "~ solo tier: ~" .. tostring(mod_tier) .. "~")
+        else
+            player:Write("Expedition map: ~" .. mapset .. "~ party tier: ~" .. tostring(mod_tier) .. "~")
+        end
+
         -- store the current dungeon and party type for each player
         -- this is used to keep track of when players fail dungeons.
         local pds = DataStore("random_dungeons", player)

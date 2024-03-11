@@ -101,6 +101,7 @@ for obj in obj_inventory(npc) do
 end
 
 if spawn then
+    spawn.speed = 0
    exit:SetPosition(spawn.map, spawn.x, spawn.y, game.OVERLAY_FIXED)
 else
     game:Log(game.LOG_INFO, "RDG: Unable to find boss spawn point. Falling back to boss location.")

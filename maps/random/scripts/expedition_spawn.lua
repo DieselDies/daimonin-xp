@@ -35,5 +35,7 @@ for i = 1, data.tier do
     npc:CreateTreasureInside(RDGTreasures[math.random(1, table.getn(RDGTreasures))])
 end
 
-spawn:AddMobMasks(buffstr)
-spawn.speed = 0 -- disable respawn
+if spawn.name ~= "updated" then
+    spawn:AddMobMasks(buffstr)
+    spawn.name = "updated"
+end
