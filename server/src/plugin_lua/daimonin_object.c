@@ -911,9 +911,9 @@ static int GameObject_StartNewInstance(lua_State *L)
                *path_sh = NULL;
     player_t   *pl;
     map_t      *m = NULL;
-    uint16      difficulty_override = 0;
+    uint16      difficulty = 0;
 
-    get_lua_args(L, "Os|iii", &self, &path, &iflag, &mode, &difficulty_override);
+    get_lua_args(L, "Os|iii", &self, &path, &iflag, &mode, &difficulty);
 
     if (WHO->type != PLAYER ||
         !(pl = CONTR(WHO)))
@@ -938,7 +938,7 @@ static int GameObject_StartNewInstance(lua_State *L)
             pl->instance_num != MAP_INSTANCE_NUM_INVALID &&
             !(pl->instance_flags & MAP_INSTANCE_FLAG_NO_REENTER))
         {
-            path_sh = hooks->create_instance_path_sh(pl, orig_path_sh, iflag);
+            path_sh = hooks->create_instance_path_sh(pl, orig_path_sh, iflag, difficulty);
         }
     }
 
@@ -954,7 +954,7 @@ static int GameObject_StartNewInstance(lua_State *L)
         if (!path_sh)
         {
             pl->instance_num = MAP_INSTANCE_NUM_INVALID; // force new instance
-            path_sh = hooks->create_instance_path_sh(pl, orig_path_sh, iflag);
+            path_sh = hooks->create_instance_path_sh(pl, orig_path_sh, iflag, difficulty);
         }
 
         /* New instance has been declared and initialised - now try to load it!
@@ -962,7 +962,7 @@ static int GameObject_StartNewInstance(lua_State *L)
          * create a physical map - we let do it the calling script which will
          * know it by checking the return value = NULL. */
         m = hooks->ready_map_name(path_sh, orig_path_sh, MAP_STATUS_INSTANCE,
-                                  WHO->name, difficulty_override);
+                                  WHO->name, difficulty);
 
         push_object(L, &Map, m);
     }

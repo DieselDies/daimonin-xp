@@ -635,6 +635,7 @@ void reset_instance_data(player_t *pl)
     if(pl)
     {
         pl->instance_flags = 0;
+        pl->instance_difficulty = 0;
         pl->instance_num = MAP_INSTANCE_NUM_INVALID;
         SHSTR_FREE(pl->instance_name);
     }

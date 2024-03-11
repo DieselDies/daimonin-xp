@@ -153,6 +153,7 @@ struct player_t
     long                instance_id;            /* instance_id is unique per server restart */
     int                 instance_num;           /* instance_num is unique per instance */
     uint32              instance_flags;         /* status info of the instance */
+    uint16              instance_difficulty;    // Used for maps with dynamic difficulty via instances
 
     int                 map_update_cmd;         /* for server->client protocol */
     int                 map_update_tile;        /* for server->client protocol */

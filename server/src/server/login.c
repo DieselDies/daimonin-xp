@@ -114,7 +114,8 @@ int player_save(object_t *op)
 
     if(pl->instance_name)
     {
-        fprintf(fp, "iname %s\ninum %d\niid %ld\niflags %d\n", pl->instance_name, pl->instance_num, pl->instance_id,pl->instance_flags);
+        fprintf(fp, "iname %s\ninum %d\niid %ld\niflags %d\nidiff %d\n", 
+            pl->instance_name, pl->instance_num, pl->instance_id, pl->instance_flags, pl->instance_difficulty);
     }
 
     fprintf(fp, "Str %d\nDex %d\nCon %d\nInt %d\nPow %d\nWis %d\nCha %d\n",
@@ -405,7 +406,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
         else if (!strcmp(buf, "dm_VOL"))
             mode_id = GMASTER_MODE_VOL;
         else if (!strcmp(buf, "mute"))
-            pl->mute_counter = pticks+(unsigned long)value;
+            pl->mute_counter = pticks + (unsigned long)value;
         else if (!strcmp(buf, "state"))
             pl->state = value; /* be sure to do all other state flag settings after this load */
         else if (!strcmp(buf, "stealth"))
@@ -422,6 +423,8 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
             pl->instance_flags = value;
         else if (!strcmp(buf, "iid"))
             pl->instance_id = value;
+        else if (!strcmp(buf, "idiff"))
+            pl->instance_difficulty = value;
         else if (!strcmp(buf, "inum"))
             pl->instance_num = value;
         else if (!strcmp(buf, "iname"))

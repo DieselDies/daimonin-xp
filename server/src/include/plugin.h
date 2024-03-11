@@ -260,7 +260,7 @@ struct plugin_hooklist
     int (*command_target)(object_t *, char *);
     char *(*cost_string_from_value)(sint64, int);
     object_t *(*create_financial_loot)(moneyblock_t *, object_t *, uint8);
-    shstr_t *(*create_instance_path_sh)(player_t *, shstr_t *, uint32);
+    shstr_t *(*create_instance_path_sh)(player_t *, shstr_t *, uint32, uint16);
     char *(*create_mapdir_pathname)(const char *);
     struct mempool *(*create_mempool)(const char *, uint32, uint32,
         uint32, chunk_initialisator, chunk_deinitialisator,

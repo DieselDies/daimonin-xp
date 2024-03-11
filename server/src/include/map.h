@@ -447,7 +447,7 @@ extern map_t  *map_save(map_t *m);
 extern void    delete_map(map_t *m);
 extern shstr_t  *create_safe_path_sh(const char *path);
 extern shstr_t  *create_unique_path_sh(shstr_t *reference, shstr_t *orig_path_sh);
-extern shstr_t  *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags);
+extern shstr_t  *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags, uint16 difficulty);
 extern map_t  *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override);
 extern void    clean_tmp_map(map_t *m);
 extern void    free_all_maps(void);

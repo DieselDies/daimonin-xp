@@ -1116,7 +1116,7 @@ shstr_t *create_unique_path_sh(shstr_t *reference, shstr_t *orig_path_sh)
  * 1.) creating a valid instance file path out of name
  * 2.) ensure that the (temporary) DIRECTORY of this instance exits as long as the
  * server deals with an instance to it. */
-shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags)
+shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags, uint16 difficulty)
 {
     char   path[LARGE_BUF];
     int    instance_num = pl->instance_num;
@@ -1133,9 +1133,9 @@ shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 fla
         }
         else
         {
-            sprintf(path, "%s/%s/%ld/%d/%d/%s",
+            sprintf(path, "%s/%s/%ld/%d/%d/%d/%s",
                     settings.localdir, settings.instancedir, pl->instance_id,
-                    instance_num / 10000, instance_num, PathToName(orig_path_sh));
+                    instance_num / 10000, instance_num, difficulty, PathToName(orig_path_sh));
         }
     }
 
@@ -1144,14 +1144,15 @@ shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 fla
         instance_num = get_new_instance_num();
 
         /* create new instance directory for this instance */
-        sprintf(path, "%s/%s/%ld/%d/%d/%s",
+        sprintf(path, "%s/%s/%ld/%d/%d/%d/%s",
                 settings.localdir, settings.instancedir, global_instance_id,
-                instance_num / 10000, instance_num, PathToName(orig_path_sh));
+                instance_num / 10000, instance_num, difficulty, PathToName(orig_path_sh));
 
         /* Store the instance information for the player. */
         pl->instance_flags = flags;
         pl->instance_id = global_instance_id;
         pl->instance_num = instance_num;
+        pl->instance_difficulty = difficulty;
         SHSTR_FREE_AND_ADD_STRING(pl->instance_name, orig_path_sh);
     }
 
