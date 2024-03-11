@@ -3844,8 +3844,9 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             if (val > 0) pos += val;
         }
 
-        sprintf(pos, "|"); // pos++
-        if (val > QUERY_NAME_BUFFER - 1) // > QUERY_NAME_BUFFER
+        val = sprintf(pos, "|");
+        if (val > 0) pos += val;
+        if (pos >= cp + QUERY_NAME_BUFFER)
             LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
@@ -3853,7 +3854,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     {
         val = sprintf(pos, "~'%s'~", STRING_OBJ_NAME(what));
         if (val > 0) pos += val;
-        if (val > QUERY_NAME_BUFFER)
+        if (pos >= cp + QUERY_NAME_BUFFER)
             LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
@@ -3862,7 +3863,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     {
         val = sprintf(pos, "~%s~", STRING_OBJ_NAME(what));
         if (val > 0) pos += val;
-        if (val > QUERY_NAME_BUFFER)
+        if (pos >= cp + QUERY_NAME_BUFFER)
             LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
@@ -4026,7 +4027,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
     /* No status so we're done. */
     if (!status)
     {
-        if (val > QUERY_NAME_BUFFER)
+        if (pos >= cp + QUERY_NAME_BUFFER)
             LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
         return cp;
     }
@@ -4108,7 +4109,7 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
         if (val > 0) pos += val;
     }
 
-    if (val > QUERY_NAME_BUFFER)
+    if (pos >= cp + QUERY_NAME_BUFFER)
         LOG(llevError, "ERROR: query_name(): buffer overflow %s\n", STRING_OBJ_NAME(what));
     return cp;
 }
