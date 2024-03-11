@@ -2032,8 +2032,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 }
                 return 1;
             }
-            // next is is not only a comment, it prevents some compilers from fall through warnings
-            // fall through
+        // fall through
         case ARMOUR:
         case HELMET:
         case SHOULDER:
@@ -2129,8 +2128,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                     return 1;
                 }
             }
-            // next is is not only a comment, it prevents some compilers from fall through warnings
-            // fall through
+        // fall through
         case WAND:
         case ROD:
         case HORN:

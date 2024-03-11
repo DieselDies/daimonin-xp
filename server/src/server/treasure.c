@@ -2001,7 +2001,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   if (temp < 1)
                       temp = 1;
               }
-              
+
               op->level = temp;
               /* op->value = (int) (85.0f * spells[op->stats.sp].value_mul);*/
               /* op->nrof=RANDOM()%spells[op->stats.sp].scrolls+1;*/
@@ -2065,7 +2065,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
             case AMULET:
               if (op->arch == archetype_global._amulet_generic)
                   op->value *= 5; /* Since it's not just decoration */
-
+            // fall through
             case RING:
               if (op->arch == NULL)
               {
@@ -2540,7 +2540,7 @@ void dump_monster_treasure(const char *name)
             {
                 LOG(llevInfo, "(nothing)");
             }
-                
+
             LOG(llevInfo, "\n");
             found++;
         }

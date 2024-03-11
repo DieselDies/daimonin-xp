@@ -638,12 +638,13 @@ int get_friendship(object_t *op, object_t *other)
 
             op = other;
             other = tmp;
+            // that's dirty! swapping op and other inside case and use fall through mechanics
         }
         else
         {
             return 0;
         }
-
+        // fall through
         case MONSTER:
         /* Do we already know this other? */
         for (known = MOB_DATA(op)->known_mobs; known; known = known->next)

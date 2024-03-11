@@ -983,8 +983,8 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
     switch (attacknum)
     {
         case ATNR_IMPACT:
-          check_physically_infect(op, hitter); /* quick check for desease! */
-
+            check_physically_infect(op, hitter); /* quick check for disease! */
+        // fall through
         /* these are "pure" damage attacks */
         case ATNR_SLASH:
         case ATNR_CLEAVE:
@@ -1484,7 +1484,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
         else
         {
             hit_something = attack_ob(victim, owner, op);
-        }        
+        }
     }
 
     /* hopefully the walk_off event was triggered somewhere there */

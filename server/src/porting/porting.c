@@ -247,6 +247,7 @@ long strtol_local(str, ptr, base)
     switch (c) {
     case '-':
       neg++;
+    // fall through
     case '+':
       c = *++str;
     }

@@ -1081,8 +1081,7 @@ char * describe_item(const object_t *const op)
                         strcat(retbuf, buf);
                     }
                 }
-                // next is is not only a comment, it prevents some compilers from fall through warnings
-                // fall through
+            // fall through
             case WEAPON:
             case RING:
             case AMULET:
@@ -1093,8 +1092,7 @@ char * describe_item(const object_t *const op)
                 {
                     more_info = 1;
                 }
-                // next is is not only a comment, it prevents some compilers from fall through warnings
-                // fall through
+            // fall through
             case BOW:
             case ARROW:
                  if (id_true)
@@ -1297,8 +1295,7 @@ char * describe_item(const object_t *const op)
                     }*/
                 }
                 /* potions, scrolls, ...*/
-                // next is is not only a comment, it prevents some compilers from fall through warnings
-                // fall through
+            // fall through
             default:
                  /* no more infos for all items we don't have handled in the switch */
                  return retbuf;
