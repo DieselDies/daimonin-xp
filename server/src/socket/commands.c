@@ -63,11 +63,11 @@ CommArray_s Commands[] =
 {
     {"target",        command_target,         0.1f, 0, NULL}, /* enter combat and attack object in reach */
     {"combat",        command_combat,         0.1f, 0, NULL}, /* toggle attack mode of player */
-    {"rest",          command_resting,        1.0f, 1, NULL}, /* enter resting mode */
+    {"rest",          command_resting,        0.1f, 1, NULL}, /* enter resting mode */
     {"cast",          command_cast_spell,     0.0f, 1, NULL}, /* use time comes from spells! */
-    {"push",          command_push_object,    1.0f, 1, NULL}, /* move an object you are facing if movable */
-    {"right",         command_turn_right,     1.0f, 0, NULL}, /* player rotates clockwise on same tile*/
-    {"left",          command_turn_left,      1.0f, 0, NULL}, /* player rotates anticlockwise on same tile*/
+    {"push",          command_push_object,    0.0f, 1, NULL}, /* move an object you are facing if movable */
+    {"right",         command_turn_right,     0.0f, 0, NULL}, /* player rotates clockwise on same tile*/
+    {"left",          command_turn_left,      0.0f, 0, NULL}, /* player rotates anticlockwise on same tile*/
     {"say",           command_say,            1.0f, 0, NULL}, /* local chat between players on the map*/
     {"gsay",          command_gsay,           1.0f, 0, NULL}, /* communicates between members of a group*/
     {"shout",         command_shout,          1.0f, 0, NULL}, /* global communication on /channel general*/
@@ -84,11 +84,11 @@ CommArray_s Commands[] =
     {"ready_skill",   command_rskill,         0.1f, 1, NULL}, /* readies a specified skill*/
     {"privacy",       command_privacy,        0.0f, 1, NULL}, /* enters player in privacy mode*/
     {"egobind",       command_egobind,        1.0f, 1, NULL}, /* egobinds an item to the player */
-    {"invite",        command_party_invite,   4.0f, 1, NULL}, /* invites specified player to join group*/
+    {"invite",        command_party_invite,   2.0f, 1, NULL}, /* invites specified player to join group*/
     {"join",          command_party_join,     0.1f, 1, NULL}, /* join a group when invited*/
     {"deny",          command_party_deny,     0.1f, 1, NULL}, /* deny joining a group when invited*/
-    {"leave",         command_party_leave,    4.0f, 1, NULL}, /* leave a group*/
-    {"remove",        command_party_remove,   4.0f, 1, NULL}, /* remove a specified player from a group*/
+    {"leave",         command_party_leave,    2.0f, 1, NULL}, /* leave a group*/
+    {"remove",        command_party_remove,   2.0f, 1, NULL}, /* remove a specified player from a group*/
     {"pvp",           command_pvp_stats,      0.0f, 0, NULL}, /* lists pvp stats of specified player */
     {"level",         command_level,          0.0f, 0, NULL}, /* states specified player's level*/
     {"exp",           command_exp,            0.0f, 0, NULL}, /* lists royal exp and bonus exp stats*/
