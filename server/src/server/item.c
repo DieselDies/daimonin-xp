@@ -2335,8 +2335,8 @@ char *describe_item(object_t *op, char *extern_buffer)
 
     if (extern_buffer) return pos;
 
-    if (pos >= buffer + DESCRIBE_MONSTER_BUFFER)
-        LOG(llevError, "ERROR: describe_monster(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+    if (pos >= buffer + DESCRIBE_ITEM_BUFFER)
+        LOG(llevError, "ERROR: describe_item(): buffer overflow %s\n", STRING_OBJ_NAME(op));
 
     return buffer;
 }
