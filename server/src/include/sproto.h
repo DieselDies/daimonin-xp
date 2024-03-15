@@ -158,7 +158,7 @@ void                        generate_ext_title(player_t *pl);
 int                         command_uskill(object_t *pl, char *params);
 int                         command_rskill(object_t *pl, char *params);
 object_t                   *find_marked_object(object_t *op);
-char                       *examine_monster(object_t *op, object_t *tmp, char *buf, int flag);
+char                       *examine_monster(object_t *op, object_t *tmp, int flag, char *extern_buffer);
 char                       *examine(object_t *op, object_t *tmp, int flag);
 /* c_party.c */
 /* c_range.c */

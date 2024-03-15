@@ -76,7 +76,7 @@ int probe(object_t *op)
             }
 
 #else
-            ndi(NDI_UNIQUE, 0, owner, "Your probe analyse%s.",
+            ndi(NDI_UNIQUE, 0, owner, "Your probe analyses %s.",
                 QUERY_SHORT_NAME(head, owner));
             examine(owner, head, 1);
 #endif
@@ -115,7 +115,7 @@ int cast_invisible(object_t *op, object_t *caster, int spell_type)
 
 int perceive_self(object_t *op)
 {
-    char*cp = describe_item(op);
+    char*cp = describe_object(op);
     archetype_t              *at  = find_archetype("depletion");
     object_t                 *tmp;
     int                     i;

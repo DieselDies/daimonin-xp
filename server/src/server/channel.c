@@ -294,7 +294,7 @@ int command_channel(object_t *ob, char *params)
 
         sprintf(buf, "%s %s (examine worth: %s)",
             query_name(targetob, ob, targetob->nrof, 0),
-            describe_item(targetob),
+            describe_object(targetob),
             cost_string_from_value(targetob->value * targetob->nrof, COSTSTRING_SHORT));
 
         // Limit string to 210 characters

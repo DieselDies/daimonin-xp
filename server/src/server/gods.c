@@ -188,7 +188,7 @@ void dump_gods()
             LOG(llevInfo, " servant: NONE\n");
         LOG(llevInfo, " aligned_race(s): %s\n", STRING_OBJ_RACE(god));
         LOG(llevInfo, " enemy_race(s): %s\n", STRING_OBJ_SLAYING(god));
-        LOG(llevInfo, "%s", describe_resistance(god, 1));
+        LOG(llevInfo, "%s", describe_resistance(god, 1, NULL));
 
         strcat(tmpbuf, "\n aura:");
 

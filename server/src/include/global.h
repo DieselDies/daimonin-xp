@@ -1201,9 +1201,9 @@ int   change_egomode(object_t *op, object_t *obj, int val, player_t *pl);
 extern sint32    thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask, objectlink_t **list);
 extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof);
 extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
-extern char     *describe_resistance(const object_t *const op, int newline);
-extern char     *describe_attack(const object_t *const op, int newline);
-extern char     *describe_item(const object_t *const op);
+extern char     *describe_resistance(object_t *op, int newline, char *extern_buffer);
+extern char     *describe_attack(object_t *op, int newline, char *extern_buffer);
+extern char     *describe_object(object_t *op);
 
 #endif /* ifndef __THING_H */
 

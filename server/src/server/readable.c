@@ -1283,7 +1283,7 @@ char * artifact_msg(int level, int booksize)
 #endif
 
         strcat(retbuf, buf);
-        if ((ch = describe_item(tmp)) != NULL && strlen(ch) > 1)
+        if ((ch = describe_object(tmp)) != NULL && strlen(ch) > 1)
         {
             sprintf(buf, "Properties of this artifact include: \n %s \n", ch);
 
@@ -1609,7 +1609,7 @@ char * god_info_msg(int level, int booksize)
             /* Priest of god gets these protect,vulnerable... */
             char    tmpbuf[MEDIUM_BUF], *cp;
 
-            cp = describe_resistance(god, 1);
+            cp = describe_resistance(god, 1, NULL);
 
             if (*cp)
             {
@@ -1644,7 +1644,7 @@ char * god_info_msg(int level, int booksize)
             /* blessing,curse properties of the god */
             char    tmpbuf[MEDIUM_BUF], *cp;
 
-            cp = describe_resistance(god, 1);
+            cp = describe_resistance(god, 1, NULL);
 
             if (*cp)
             {

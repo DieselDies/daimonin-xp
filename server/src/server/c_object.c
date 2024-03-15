@@ -137,18 +137,36 @@ object_t * find_marked_object(object_t *op)
 }
 
 
-/* op is the player
- * tmp is the monster being examined.
- */
-char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
+// examine_monster can be used with intern/extern buffer
+// intern buffer functions check for overflow at end and return pointer to intern buffer (start of string)
+// extern buffer functions return pos pointer (end of string)
+
+// op is player, only used to output builded string with ndi
+// tmp is monster
+// flag is same way used, than in examine(examine/probe use flag 1/bestiary flag 0)
+#define EXAMINE_MONSTER_BUFFER 1024 // LARGE_BUF
+char *examine_monster(object_t *op, object_t *tmp, int flag, char *extern_buffer)
 {
+    static char buffer[EXAMINE_MONSTER_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
     object_t *mon = (tmp->head) ? tmp->head : tmp,
-           *walk,
-           *next;
-    float   dps;
-    char   *gender, *att;
-    int     val, val2, i;
-    char    buf2[MEDIUM_BUF];
+             *walk,
+             *next;
+    float     dps;
+    char     *gender, *att;
+    int       i;
 
     if (QUERY_FLAG(mon, FLAG_IS_MALE))
     {
@@ -176,120 +194,115 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
 
     if (QUERY_FLAG(mon, FLAG_IS_GOOD))
     {
-        sprintf(buf2,"%s is a good aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
-        strcat(buf,buf2);
+        val = sprintf(pos, "%s is a good aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
     }
     else if (QUERY_FLAG(mon, FLAG_IS_EVIL))
     {
-        sprintf(buf2,"%s is a evil aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
-        strcat(buf,buf2);
+        val = sprintf(pos, "%s is a evil aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
     }
     else if (QUERY_FLAG(mon, FLAG_IS_NEUTRAL))
     {
-        sprintf(buf2,"%s is a neutral aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
-        strcat(buf,buf2);
+        val = sprintf(pos, "%s is a neutral aligned %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
     }
     else
     {
-        sprintf(buf2,"%s is a %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
-        strcat(buf,buf2);
+        val = sprintf(pos ,"%s is a %s %s%s.\n", att, gender, QUERY_FLAG(mon,FLAG_UNDEAD)?"undead ":"", mon->race);
     }
+    if (val > 0) pos += val;
 
-    if(flag)
+    if (flag)
     {
         if (mon->type == PLAYER)
         {
-            sprintf(buf2,"%s is level %d and %d years old%s.\n", att, mon->level, CONTR(mon)->age,
-                             QUERY_FLAG(mon, FLAG_IS_AGED) ? " (magically aged)" : "");
-            strcat(buf,buf2);
+            val = sprintf(pos, "%s is level %d and %d years old%s.\n", att, mon->level, CONTR(mon)->age,
+                QUERY_FLAG(mon, FLAG_IS_AGED) ? " (magically aged)" : "");
         }
         else
         {
-            sprintf(buf2,"%s is level %d%s.\n", att, mon->level,
-                             QUERY_FLAG(mon, FLAG_IS_AGED) ? " and unnaturally aged" : "");
-            strcat(buf,buf2);
+            val = sprintf(pos, "%s is level %d%s.\n", att, mon->level,
+                QUERY_FLAG(mon, FLAG_IS_AGED) ? " and unnaturally aged" : "");
         }
+        if (val > 0) pos += val;
     }
 
     if (mon->type == PLAYER)
-        dps = ((float)CONTR(mon)->dps)/10.0f;
+        dps = ((float)CONTR(mon)->dps) / 10.0f;
     else /* calc it for a monster */
     {
-        int tmp_dam=0;
+        int tmp_dam = 0;
 
         dps = (float)mon->stats.dam;
-        if(mon->weapon_speed)
+        if (mon->weapon_speed)
             dps /= mon->weapon_speed;
-        for(i=0;i<=LAST_ATNR_ATTACK;i++)
+        for (i = 0; i <= LAST_ATNR_ATTACK; i++)
             tmp_dam += mon->attack[i];
         tmp_dam += mon->attack[ATNR_INTERNAL];
 
-        if(tmp_dam)
-            dps *= ((float)tmp_dam)/100.0f;
+        if (tmp_dam)
+            dps *= ((float)tmp_dam) / 100.0f;
     }
 
-    sprintf(buf2,"%s attacks with %.1f dps and has %d hp", att, dps, mon->stats.maxhp);
-    strcat(buf,buf2);
-    if(QUERY_FLAG(mon,FLAG_READY_SPELL) || mon->type == PLAYER)
+    val = sprintf(pos, "%s attacks with %.1f dps and has %d hp", att, dps, mon->stats.maxhp);
+    if (val > 0) pos += val;
+    if (QUERY_FLAG(mon, FLAG_READY_SPELL) || mon->type == PLAYER)
     {
-        sprintf(buf2,",\nsp of %d and a sp recovery of %d", mon->stats.maxsp, mon->stats.Pow);
-        strcat(buf,buf2);
+        val = sprintf(pos, ",\nsp of %d and a sp recovery of %d", mon->stats.maxsp, mon->stats.Pow);
+        if (val > 0) pos += val;
     }
-    sprintf(buf2,".\n%s has a wc of %d and an ac of %d.\n", att, mon->stats.wc, mon->stats.ac);
-    strcat(buf,buf2);
+    val = sprintf(pos, ".\n%s has a wc of %d and an ac of %d.\n", att, mon->stats.wc, mon->stats.ac);
+    if (val > 0) pos += val;
 
-    for (val = val2 = -1,i = 0; i < NROFATTACKS; i++)
+    for (i = 0; i < NROFATTACKS; i++)
     {
         if (mon->resist[i] > 0)
-            val = i;
-        else if (mon->resist[i] < 0)
-            val = i;
+        {
+            val = sprintf(pos, "%s can naturally resist some attacks.\n", att);
+            if (val > 0) pos += val;
+            break;
+        }
     }
-    if (val != -1)
+
+    for (i = 0; i < NROFATTACKS; i++)
     {
-        sprintf(buf2,"%s can naturally resist some attacks.\n", att);
-        strcat(buf,buf2);
-    }
-    if (val2 != -1)
-    {
-        sprintf(buf2, "%s is naturally vulnerable to some attacks.\n", att);
-        strcat(buf,buf2);
+        if (mon->resist[i] < 0)
+        {
+            val = sprintf(pos, "%s is naturally vulnerable to some attacks.\n", att);
+            if (val > 0) pos += val;
+            break;
+        }
     }
 
     if (mon->deflect_castable)
     {
-        sprintf(buf2, "%s deflects some castable damage.\n", att);
-        strcat(buf, buf2);
+        val = sprintf(pos, "%s deflects some castable damage.\n", att);
+        if (val > 0) pos += val;
     }
 
     if (mon->deflect_missile)
     {
-        sprintf(buf2, "%s deflects some missile damage.\n", att);
-        strcat(buf, buf2);
+        val = sprintf(pos, "%s deflects some missile damage.\n", att);
+        if (val > 0) pos += val;
     }
 
-    if(flag && (mon->stats.hp + 1)) /* we use this also for general arch description */
+    if (flag && (mon->stats.hp + 1)) /* we use this also for general arch description */
     {
         switch ((mon->stats.hp + 1) * 4 / (mon->stats.maxhp + 1))
         {
             /* From 1-4 */
             case 1:
-              sprintf(buf2,"%s is in a bad shape.\n", att);
-              strcat(buf,buf2);
+              val = sprintf(pos, "%s is in a bad shape.\n", att);
               break;
             case 2:
-              sprintf(buf2,"%s is hurt.\n", att);
-              strcat(buf,buf2);
+              val = sprintf(pos, "%s is hurt.\n", att);
               break;
             case 3:
-              sprintf(buf2,"%s is somewhat hurt.\n", att);
-              strcat(buf,buf2);
+              val = sprintf(pos, "%s is somewhat hurt.\n", att);
               break;
             default:
-              sprintf(buf2,"%s is in excellent shape.\n", att);
-              strcat(buf,buf2);
+              val = sprintf(pos, "%s is in excellent shape.\n", att);
               break;
         }
+        if (val > 0) pos += val;
     }
 
     FOREACH_OBJECT_IN_OBJECT(walk, mon, next)
@@ -297,29 +310,40 @@ char *examine_monster(object_t *op, object_t *tmp, char *buf, int flag)
         if (walk->type == FORCE &&
             walk->subtype == SUBTYPE_FORCE_POISON)
         {
-            sprintf(strchr(buf, '\0'), "%s looks very ill.\n", att);
+            val = sprintf(pos, "%s looks very ill.\n", att);
+            if (val > 0) pos += val;
+            break;
         }
     }
 
-    if(op)
-        ndi(NDI_UNIQUE, 0, op, "%s", buf);
+    if (op)
+        ndi(NDI_UNIQUE, 0, op, "%s", extern_buffer?extern_buffer:buffer);
 
-    return buf;
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + EXAMINE_MONSTER_BUFFER)
+        LOG(llevError, "ERROR: examine_monster(): buffer overflow %s\n", STRING_OBJ_NAME(mon));
+
+    return buffer;
 }
 
+// op is examining/probing player, tmp the object we examine/probe
+// op can be NULL, when we build bestiary books
+// flag is 1 for examining/probe calls and 0 for bestiary calls
 char *examine(object_t *op, object_t *tmp, int flag)
 {
     char     *buf_out = global_string_buf4096;
+    char     *pos; // position to write next text in buffer
+    int       val; // how many chars sprintf has written (-1 error, we ignore here)
+
     msp_t    *msp;
     object_t *shop;
-    char     buf[LARGE_BUF];
     int      i;
 
     if (tmp == NULL)
         return NULL;
 
-    *buf_out='\0';
-    if(op)
+    if (op)
     {
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_EXAMINE, tmp, op, NULL, NULL, 0, 0, 0))
         {
@@ -339,277 +363,297 @@ char *examine(object_t *op, object_t *tmp, int flag)
         }
     }
 
-    *buf='\0';
-    if(flag)
+    *buf_out = '\0';
+    pos = buf_out;
+    val = 0;
+    if (flag)
     {
-        sprintf(buf, "%s %s",
-            (tmp->nrof > 1) ? "Those are" : "That is",
-            query_name(tmp, op, tmp->nrof, 0));
+        val = sprintf(pos, "%s %s",
+                  (tmp->nrof > 1) ? "Those are" : "That is",
+                  query_name(tmp, op, tmp->nrof, 0));
+        if (val > 0) pos += val;
     }
 
     /* only add this for usable items, not for objects like walls or floors for example */
     if (!QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) &&
         !QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
-        sprintf(strchr(buf, '\0'), " (unidentified)");
+        val = sprintf(pos, " (unidentified)");
+        if (val > 0) pos += val;
     }
 
     if (tmp->type == TYPE_LIGHT_APPLY)
     {
-        sprintf(strchr(buf, '\0'), " (%s)",
-                (tmp->glow_radius) ? "lit" : "extinguished");
+        val = sprintf(pos, " (%s)",
+                  (tmp->glow_radius) ? "lit" : "extinguished");
+        if (val > 0) pos += val;
     }
 
-    strcat(buf_out, buf);
-    strcat(buf_out, "\n");
-    buf[0] = '\0';
+    val = sprintf(pos, "\n");
+    if (val > 0) pos += val;
 
     if (tmp->type == MONSTER || tmp->type == PLAYER)
     {
-        strcat(buf_out, describe_item(tmp->head ? tmp->head : tmp));
-        strcat(buf_out, "\n");
-        examine_monster(NULL, tmp, buf_out, flag);
-    }
+        val = sprintf(pos, "%s\n", describe_object(tmp->head ? tmp->head : tmp));
+        if (val > 0) pos += val;
 
-    /* we don't double use the item_xxx arch commands, so they are always valid */
+        pos = examine_monster(NULL, tmp, flag, pos);
+    }
     else if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
-        strcat(buf_out, describe_item(tmp));
+        val = sprintf(pos, "%s", describe_object(tmp));
+        if (val > 0) pos += val;
 
         if (QUERY_FLAG(tmp, FLAG_IS_GOOD))
-            strcat(buf_out, "It is good aligned\n.");
+        {
+            val = sprintf(pos, "It is good aligned\n.");
+            if (val > 0) pos += val;
+        }
         else if (QUERY_FLAG(tmp, FLAG_IS_EVIL))
-            strcat(buf_out, "It is evil aligned\n.");
+        {
+            val = sprintf(pos, "It is evil aligned\n.");
+            if (val > 0) pos += val;
+        }
         else if (QUERY_FLAG(tmp, FLAG_IS_NEUTRAL))
-            strcat(buf_out, "It is neutral aligned\n.");
+        {
+            val = sprintf(pos, "It is neutral aligned\n.");
+            if (val > 0) pos += val;
+        }
 
         // redundant, we have this at start of description
         /*if (tmp->item_level)
         {
             if (tmp->item_skill)
             {
-                sprintf(buf, "It needs a level of %d in %s to use.\n", tmp->item_level,
+                val = sprintf(pos, "It needs a level of %d in %s to use.\n", tmp->item_level,
                     STRING_SAFE(CONTR(op)->skillgroup_ptr[tmp->item_skill-1]->name));
-                strcat(buf_out, buf);
             }
             else
             {
-                sprintf(buf, "It needs a level of %d to use.\n", tmp->item_level);
-                strcat(buf_out, buf);
+                val = sprintf(pos, "It needs a level of %d to use.\n", tmp->item_level);
             }
+            if (val > 0) pos += val;
         }*/
 
         if (tmp->item_quality)
         {
             int tmp_flag = 0;
 
-            sprintf(buf, "Qua: %d%% Con: %d%%.\n", tmp->item_quality, tmp->item_condition);
-            strcat(buf_out, buf);
-
             if (QUERY_FLAG(tmp, FLAG_PROOF_PHYSICAL))
-                tmp_flag +=1;
+                tmp_flag += 1;
             if (QUERY_FLAG(tmp, FLAG_PROOF_ELEMENTAL))
-                tmp_flag +=2;
+                tmp_flag += 2;
             if (QUERY_FLAG(tmp, FLAG_PROOF_MAGICAL))
-                tmp_flag +=4;
+                tmp_flag += 4;
             if (QUERY_FLAG(tmp, FLAG_PROOF_SPHERICAL))
-                tmp_flag +=8;
+                tmp_flag += 8;
 
-            if(tmp_flag)
+            if (tmp_flag)
             {
-                strcpy(buf, "It is ");
+                val = sprintf(pos, "It is ");
+                if (val > 0) pos += val;
 
-                if(tmp_flag == 15)
+                if (tmp_flag == 15)
                 {
-                    strcat(buf, "indestructible");
+                    val = sprintf(pos, "indestructible");
+                    if (val > 0) pos += val;
                 }
                 else
                 {
-                    int ft  = 0;
+                    int ft = 0;
 
-                    if (QUERY_FLAG(tmp, FLAG_PROOF_PHYSICAL))
+                    if (tmp_flag & 1)
                     {
-                        strcat(buf, "physical");
+                        val = sprintf(pos, "physical");
+                        if (val > 0) pos += val;
                         ft = 1;
                     }
-                    if (QUERY_FLAG(tmp, FLAG_PROOF_ELEMENTAL))
+                    if (tmp_flag & 2)
                     {
-                        if (ft)
-                            strcat(buf, ", ");
-                        strcat(buf, "elemental");
+                        val = sprintf(pos, "%selemental", ft?", ":"");
+                        if (val > 0) pos += val;
                         ft = 1;
                     }
-                    if (QUERY_FLAG(tmp, FLAG_PROOF_MAGICAL))
+                    if (tmp_flag & 4)
                     {
-                        if (ft)
-                            strcat(buf, ", ");
-                        strcat(buf, "magical");
+                        val = sprintf(pos, "%smagical", ft?", ":"");
+                        if (val > 0) pos += val;
                         ft = 1;
                     }
-                    if (QUERY_FLAG(tmp, FLAG_PROOF_SPHERICAL))
+                    if (tmp_flag & 8)
                     {
-                        if (ft)
-                            strcat(buf, ", ");
-                        strcat(buf, "spherical");
+                        val = sprintf(pos, "%sspherical", ft?", ":"");
+                        if (val > 0) pos += val;
                         ft = 1;
                     }
-                    strcat(buf, " proof");
+                    val = sprintf(pos, " proof");
+                    if (val > 0) pos += val;
                 }
-                strcat(buf, ".\n");
-                strcat(buf_out, buf);
+                val = sprintf(pos, ".\n");
+                if (val > 0) pos += val;
             }
-            buf[0] = '\0';
         }
-    }
-    else /* not identified */
-    {
-        if (tmp->item_quality)
-        {
-            sprintf(buf, "Qua: ?? Con: %d%%.\n", tmp->item_condition);
-            strcat(buf_out, buf);
-        }
-        buf[0] = '\0';
     }
 
     if (tmp->item_quality && !tmp->item_condition)
-        strcat(buf_out, "Item is broken!\n");
+    {
+        val = sprintf(pos, "Item is broken!\n");
+        if (val > 0) pos += val;
+    }
 
     switch (tmp->type)
     {
         case ANVIL:
             if (tmp->stats.food == -1)
             {
-                sprintf(buf, "It is a very sturdy anvil.\n");
+                val = sprintf(pos, "It is a very sturdy anvil.\n");
             }
             else
             {
-                sprintf(buf, "It looks like it can handle about %d more uses.\n", tmp->stats.food);
+                val = sprintf(pos, "It looks like it can handle about %d more uses.\n", tmp->stats.food);
+            }
+            if (val > 0) pos += val;
+            break;
+
+        case SPELLBOOK:
+            if (QUERY_FLAG(tmp, FLAG_IDENTIFIED) && tmp->stats.sp >= 0 && tmp->stats.sp <= NROFREALSPELLS)
+            {
+                if (tmp->subtype == SUBTYPE_SPELLBOOK_CLERIC)
+                {
+                    val = sprintf(pos, "%s is a %d level prayer.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
+                }
+                else
+                {
+                    val = sprintf(pos, "%s is a %d level spell.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
+                }
+                if (val > 0) pos += val;
             }
             break;
-        case SPELLBOOK:
-          if (QUERY_FLAG(tmp, FLAG_IDENTIFIED) && tmp->stats.sp >= 0 && tmp->stats.sp <= NROFREALSPELLS)
-          {
-              if (tmp->subtype == SUBTYPE_SPELLBOOK_CLERIC)
-                  sprintf(buf, "%s is a %d level prayer.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
-              else
-                  sprintf(buf, "%s is a %d level spell.", spells[tmp->stats.sp].name, spells[tmp->stats.sp].level);
-          }
-          break;
 
         case BOOK:
-          if (tmp->msg != NULL)
-             sprintf(buf, "It is written in %s.\n", get_language(tmp->weight_limit));
-          break;
+            if (tmp->msg != NULL)
+            {
+                val = sprintf(pos, "It is written in %s.\n", get_language(tmp->weight_limit));
+                if (val > 0) pos += val;
+            }
+            break;
 
         case CONTAINER:
-          if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-          {
-              if (tmp->race != NULL)
-              {
-                  if (tmp->weight_limit >0)
-                      sprintf(buf, "It can hold only %s and its weight limit is %.1f kg.\n", tmp->race,
-                              (float) tmp->weight_limit / 1000.0f);
-                  else
-                      sprintf(buf, "It can hold only %s.\n", tmp->race);
+            if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
+            {
+                if (tmp->race != NULL)
+                {
+                    if (tmp->weight_limit > 0)
+                    {
+                        val = sprintf(pos, "It can hold only %s and its weight limit is %.1f kg.\n", tmp->race,
+                            (float) tmp->weight_limit / 1000.0f);
+                    }
+                    else
+                    {
+                        val = sprintf(pos, "It can hold only %s.\n", tmp->race);
+                    }
+                    if (val > 0) pos += val;
+                }
+                else
+                {
+                    if (tmp->weight_limit > 0)
+                    {
+                        val = sprintf(pos, "Its weight limit is %.1f kg.\n", (float) tmp->weight_limit / 1000.0f);
+                        if (val > 0) pos += val;
+                    }
+                }
 
-                  if (tmp->weapon_speed != 1.0f) /* has magic modifier? */
-                  {
-                      strcat(buf_out, buf);
-                      if (tmp->weapon_speed > 1.0f) /* bad */
-                          sprintf(buf, "It increases the weight of items inside by %.1f%%.\n", tmp->weapon_speed * 100.0f);
-                      else /* good */
-                          sprintf(buf, "It decreases the weight of items inside by %.1f%%.\n",
-                                  100.0f - (tmp->weapon_speed * 100.0f));
-                  }
-              }
-              else
-              {
-                  if (tmp->weight_limit > 0)
-                  {
-                      sprintf(buf, "Its weight limit is %.1f kg.\n", (float) tmp->weight_limit / 1000.0f);
-                  }
-
-                  if (tmp->weapon_speed != 1.0f) /* has magic modifier? */
-                  {
-                      strcat(buf_out, buf);
-                      if (tmp->weapon_speed > 1.0f) /* bad */
-                          sprintf(buf, "It increases the weight of items inside by %.1f%%.\n", tmp->weapon_speed * 100.0f);
-                      else /* good */
-                          sprintf(buf, "It decreases the weight of items inside by %.1f%%.\n",
-                                  100.0f - (tmp->weapon_speed * 100.0f));
-                  }
-              }
-              if (buf[0] != '\0')
-                  strcat(buf_out, buf);
-          }
-          if(tmp->weapon_speed != 1.0f)
-              sprintf(buf, "It contains %.1f kg reduced to %.1f kg.\n", (float) tmp->carrying / 1000.0f,
-                      (float) tmp->damage_round_tag / 1000.0f);
-          else
-              sprintf(buf, "It contains %.1f kg.\n", (float) tmp->carrying / 1000.0f);
-          break;
+                if (tmp->weapon_speed != 1.0f) // magic modifier
+                {
+                    if (tmp->weapon_speed > 1.0f)
+                    {
+                        val = sprintf(pos, "It increases the weight of items inside by %.1f%%.\n", tmp->weapon_speed * 100.0f);
+                    }
+                    else
+                    {
+                        val = sprintf(pos, "It decreases the weight of items inside by %.1f%%.\n",
+                            100.0f - (tmp->weapon_speed * 100.0f));
+                    }
+                    if (val > 0) pos += val;
+                }
+            }
+            // this should trigger also for unidentified containers?
+            if (tmp->weapon_speed != 1.0f)
+            {
+                val = sprintf(pos, "It contains %.1f kg reduced to %.1f kg.\n",
+                    (float) tmp->carrying / 1000.0f, (float) tmp->damage_round_tag / 1000.0f);
+            }
+            else
+            {
+                val = sprintf(pos, "It contains %.1f kg.\n", (float) tmp->carrying / 1000.0f);
+            }
+            if (val > 0) pos += val;
+            break;
 
         case WAND:
-          if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
-              sprintf(buf, "It has %d charges left.\n", tmp->stats.food);
-          break;
+            if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
+            {
+                val = sprintf(pos, "It has %d charges left.\n", tmp->stats.food);
+                if (val > 0) pos += val;
+            }
+            break;
 
         case TYPE_LIGHT_APPLY:
-          if (!tmp->last_sp || (tmp->last_eat && !tmp->stats.food))
-              sprintf(buf, "%s no fuel remaining!\n", (tmp->nrof > 1) ? "They each have" : "It has");
-          else if (!tmp->last_eat)
-              sprintf(buf, "%s limitless fuel!\n", (tmp->nrof > 1) ? "They each have" : "It has");
-          else
-          {
-              int minutes = tmp->stats.food / 36 + 1;
-              sprintf(buf, "%s less than %d minute%s of fuel remaining!\n", (tmp->nrof > 1) ? "They each have" : "It has",
-                      minutes, (minutes > 1) ? "s" : "");
-          }
-          break;
+            if (!tmp->last_sp || (tmp->last_eat && !tmp->stats.food))
+            {
+                val = sprintf(pos, "%s no fuel remaining!\n", (tmp->nrof > 1) ? "They each have" : "It has");
+            }
+            else if (!tmp->last_eat)
+            {
+                val = sprintf(pos, "%s limitless fuel!\n", (tmp->nrof > 1) ? "They each have" : "It has");
+            }
+            else
+            {
+                int minutes = tmp->stats.food / 36 + 1;
+                val = sprintf(pos, "%s less than %d minute%s of fuel remaining!\n",
+                    (tmp->nrof > 1) ? "They each have" : "It has", minutes, (minutes > 1) ? "s" : "");
+            }
+            if (val > 0) pos += val;
+            break;
     }
 
-    if (buf[0] != '\0')
-        strcat(buf_out, buf);
-
-    if (tmp->material &&
-        QUERY_FLAG(tmp, FLAG_IDENTIFIED))
+    if (tmp->material && QUERY_FLAG(tmp, FLAG_IDENTIFIED))
     {
-        strcpy(buf, "It's made of: ");
+        val = sprintf(pos, "It's made of: ");
+        if (val > 0) pos += val;
         for (i = 0; i < NROFMATERIALS; i++)
         {
             if (tmp->material & (1 << i))
             {
-                strcat(buf, material[i].name);
-                strcat(buf, " ");
+                val = sprintf(pos, "%s ", material[i].name);
+                if (val > 0) pos += val;
             }
         }
-        strcat(buf, "\n");
-        strcat(buf_out, buf);
+        val = sprintf(pos, "\n");
+        if (val > 0) pos += val;
     }
 
     if (tmp->weight)
     {
-        sprintf(buf, tmp->nrof > 1 ? "They weigh %3.3f kg.\n" : "It weighs %3.3f kg.\n",
+        val = sprintf(pos, tmp->nrof > 1 ? "They weigh %3.3f kg.\n" : "It weighs %3.3f kg.\n",
             (float) (tmp->nrof ? tmp->weight * (sint32)tmp->nrof : tmp->weight) / 1000.0f);
-
-        strcat(buf_out, buf);
+        if (val > 0) pos += val;
     }
 
     if (QUERY_FLAG(tmp, FLAG_NO_DROP))
     {
-        sprintf(buf, "** ~NO-DROP item%s~ **\n", tmp->nrof > 1 ? "s" : "");
-        strcat(buf_out, buf);
+        val = sprintf(pos, "** ~NO-DROP item%s~ **\n", tmp->nrof > 1 ? "s" : "");
+        if (val > 0) pos += val;
     }
 
-    if (tmp->type != PLAYER &&
-        tmp->type != MONSTER)
+    if (tmp->type != PLAYER && tmp->type != MONSTER)
     {
         if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
         {
-            sprintf(buf, "You value %s at ~%s~.\n",
+            val = sprintf(pos, "You value %s at ~%s~.\n",
                 (tmp->nrof > 1) ? "them" : "it",
                 (tmp->value) ? query_cost_string(tmp, op, F_TRUE, COSTSTRING_SHORT) : "nothing");
-            strcat(buf_out, buf);
+            if (val > 0) pos += val;
         }
 
         if (tmp->type != MONEY)
@@ -621,70 +665,69 @@ char *examine(object_t *op, object_t *tmp, int flag)
             {
                 if (QUERY_FLAG(tmp, FLAG_UNPAID))
                 {
-                    sprintf(buf, "You can buy %s for ~%s~ from %s.\n",
+                    val = sprintf(pos, "You can buy %s for ~%s~ from %s.\n",
                         (tmp->nrof > 1) ? "them" : "it",
                         query_cost_string(tmp, op, F_BUY, COSTSTRING_SHORT),
                         query_name(shop, NULL, ARTICLE_NONE, 0));
                 }
                 else
                 {
-                    sprintf(buf, "You can sell %s for ~%s~ to %s.\n",
+                    val = sprintf(pos, "You can sell %s for ~%s~ to %s.\n",
                         (tmp->nrof > 1) ? "them" : "it",
                         query_cost_string(tmp, op, F_SELL, COSTSTRING_SHORT),
                         query_name(shop, NULL, ARTICLE_NONE, 0));
                 }
-
-                strcat(buf_out, buf);
+                if (val > 0) pos += val;
             }
         }
     }
 
     if (tmp->msg)
     {
-        /* Don't show message for all objects. */
+        // exclude some types
         if (!(tmp->type == EXIT ||
               tmp->type == BOOK ||
               tmp->type == CORPSE) ||
-            (!QUERY_FLAG(tmp, FLAG_WALK_ON) &&
-             tmp->type == SIGN))
+             (tmp->type == SIGN && !QUERY_FLAG(tmp, FLAG_WALK_ON)))
         {
-            /* This is just a hack so when identifying hte items, we print
-             * out the extra message.  */
+            // print only when identified
             if (QUERY_FLAG(tmp, FLAG_IDENTIFIED))
             {
-                /* For non-applyable applyable lights we *do* want the
-                 * message but *do not* want the story line. */
+                // for TYPE_LIGHT_APPLY we don't want this initial line
                 if (tmp->type != TYPE_LIGHT_APPLY ||
                     !QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
                 {
-                    sprintf(strchr(buf_out, '\0'), "The object has a story:\n");
+                    val = sprintf(pos, "The object has a story:\n");
+                    if (val > 0) pos += val;
                 }
 
-                sprintf(strchr(buf_out, '\0'), "%s", tmp->msg);
+                val = sprintf(pos, "%s", tmp->msg);
+                if (val > 0) pos += val;
             }
         }
     }
-    /* Applyable applyable lights with no msg have default instructions. */
+    // default instructions for TYPE_LIGHT_APPLY with no msg
     else if (tmp->type == TYPE_LIGHT_APPLY &&
              !QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
     {
         if (!tmp->glow_radius)
         {
-            sprintf(strchr(buf_out, '\0'), "Apply to attempt to light.");
+            val = sprintf(pos, "Apply to attempt to light.");
         }
         else if (tmp->env &&
                  tmp->env->type == PLAYER &&
                  !QUERY_FLAG(tmp, FLAG_APPLIED))
         {
-            sprintf(strchr(buf_out, '\0'), "Apply to attempt to use as your light source");
+            val = sprintf(pos, "Apply to attempt to use as your light source");
         }
         else
         {
-            sprintf(strchr(buf_out, '\0'), "Apply to attempt to extinguish.");
+            val = sprintf(pos, "Apply to attempt to extinguish.");
         }
+        if (val > 0) pos += val;
     }
 
-    if(op)
+    if (op)
     {
         ndi(NDI_UNIQUE, 0, op, "%s", buf_out);
 

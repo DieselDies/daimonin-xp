@@ -1018,7 +1018,7 @@ void dump_abilities(void)
             }
         }
 
-        ch = describe_item(&at->clone);
+        ch = describe_object(&at->clone);
         LOG(llevInfo, "%-16s|%6d|%4d|%3d|%s|%s|%s\n", at->clone.name, at->clone.stats.exp, at->clone.stats.hp,
             at->clone.stats.ac, ch, at->name, gen_name);
     }

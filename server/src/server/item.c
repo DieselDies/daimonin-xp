@@ -37,25 +37,6 @@ static object_t *ThingCanDiscard(object_t *who, object_t *what);
 static object_t *ThingNoDiscardContainer(object_t *who, object_t *what);
 static void      ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what);
 
-/* describe terrain flags
- * we use strcat only - prepare the retbuf before call.
- */
-static void describe_terrain(const object_t *const op, char *const retbuf)
-{
-    if (op->terrain_flag & TERRAIN_AIRBREATH)
-        strcat(retbuf, "(air breathing)");
-    if (op->terrain_flag & TERRAIN_WATERWALK)
-        strcat(retbuf, "(water walking)");
-    if (op->terrain_flag & TERRAIN_FIREWALK)
-        strcat(retbuf, "(fire walking)");
-    if (op->terrain_flag & TERRAIN_CLOUDWALK)
-        strcat(retbuf, "(cloud walking)");
-    if (op->terrain_flag & TERRAIN_WATERBREATH)
-        strcat(retbuf, "(water breathing)");
-    if (op->terrain_flag & TERRAIN_FIREBREATH)
-        strcat(retbuf, "(fire breathing)");
-}
-
 static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list)
 {
     sint32 ok = 0;
@@ -793,609 +774,6 @@ static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object
     }
 }
 
-/* describe_resistance generates the visible naming for resistances.
- * returns a static array of the description.  This can return
- * a big buffer.
- * if newline is true, we don't put parens around the description
- * but do put a newline at the end.  Useful when dumping to files
- */
-char * describe_resistance(const object_t *const op, int newline)
-{
-    static char buf[LARGE_BUF];
-    char        buf1[LARGE_BUF];
-    int         tmpvar, flag = 1;
-
-    buf[0] = 0;
-
-    for (tmpvar = 0; tmpvar < NROFATTACKS; tmpvar++)
-    {
-        if (op->resist[tmpvar])
-        {
-            if (flag)
-            {
-                if (!newline)
-                    strcat(buf, "(resists: ");
-            }
-            else
-            {
-                if (!newline)
-                    strcat(buf, ", ");
-            }
-
-            sprintf(buf1, "%s%+d%%%c",
-                attack_name[tmpvar].abbr, op->resist[tmpvar],
-                (newline) ? '\n' :'\0');
-
-            flag = 0;
-            strcat(buf, buf1);
-        }
-    }
-    if (!newline && !flag)
-        strcat(buf, ") ");
-    return buf;
-}
-
-/* describe_attacks generates the visible naming for attack forms.
- * returns a static array of the description.  This can return
- * a big buffer.
- * if newline is true, we don't put parens around the description
- * but do put a newline at the end.  Useful when dumping to files
- */
-char * describe_attack(const object_t *const op, int newline)
-{
-    static char buf[LARGE_BUF];
-    char        buf1[LARGE_BUF];
-    int         tmpvar, flag = 1;
-
-    buf[0] = 0;
-
-    for (tmpvar = 0; tmpvar < NROFATTACKS; tmpvar++)
-    {
-        if (op->attack[tmpvar])
-        {
-            if (flag)
-            {
-                if (!newline)
-                    strcat(buf, "(attacks: ");
-            }
-            else
-            {
-                if (!newline)
-                    strcat(buf, ", ");
-            }
-
-            sprintf(buf1, "%s%+d%%%c",
-                attack_name[tmpvar].abbr, op->attack[tmpvar],
-                (newline) ? '\n' :'\0');
-
-            flag = 0;
-            strcat(buf, buf1);
-        }
-    }
-    if (!newline && !flag)
-        strcat(buf, ") ");
-    return buf;
-}
-
-/* ITEMDESCRIBE() prints an appropriate parenthetical description of an
- * item's bonus/malus to BUF according to the other inputs. The output is the
- * return of sprintf, that is an int where negstive means error. More
- * importantly BUF now points to the parenthetical description.
- *
- * This macro is written to be compatible with current code and to be easily
- * adapted and expanded to the better code I will release somewhen. */
-#define ITEMDESCRIBE(_BUF_, _ATT_, _HIV_, _HID_, _LOV_, _LOD_, _SGN_, _DES_) \
-    (((_HIV_) > (_LOV_) && \
-      (_ATT_) >= (_HIV_)) \
-     ? sprintf((_BUF_), "(%s %s)", (_HID_), (_DES_)) \
-     : (((_LOV_) < (_HIV_) && \
-         (_ATT_) <= (_LOV_)) \
-        ? sprintf((_BUF_), "(%s %s)", (_LOD_), (_DES_)) \
-        : sprintf((_BUF_), "(%s%+d)", (_DES_), (sint32)((_ATT_) * (_SGN_)))))
-
-/*
- * Returns a pointer to a static buffer which contains a
- * description of the given object.
- * If it is a monster, lots of information about its abilities
- * will be returned.
- * If it is an item, lots of information about which abilities
- * will be gained about its user will be returned.
- * If it is a player, it writes out the current abilities
- * of the player, which is usually gained by the items applied.
- */
-/* i rewrite this to describe *every* object in the game.
- * That includes a description of every flag, etc.
- * MT-2003 */
-char * describe_item(const object_t *const op)
-{
-    object_t   *tmp,
-               *next;
-    int         attr, val, more_info = 0, id_true = 0;
-    char        buf[MEDIUM_BUF];
-    static char retbuf[LARGE_BUF*3];
-
-    retbuf[0] = '\0';
-
-    /* we start with living objects like mobs */
-    if (op->type == PLAYER)
-    {
-        player_t *pl = CONTR(op);
-
-        describe_terrain(op, retbuf);
-        sprintf(strchr(retbuf, '\0'), "(regen: hp %+d, mana %+d, grace %+d)",
-            pl->gen_hp, pl->gen_sp, pl->gen_grace);
-    }
-    else if (op->type == MONSTER)
-    {
-        describe_terrain(op, retbuf);
-
-        if (QUERY_FLAG(op, FLAG_UNDEAD))
-            strcat(retbuf, "(undead)");
-        if (QUERY_FLAG(op, FLAG_INVULNERABLE))
-            strcat(retbuf, "(invulnerable)");
-        if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
-            strcat(retbuf, "(spawn immune)");
-        if (QUERY_FLAG(op, FLAG_NO_ATTACK))
-            strcat(retbuf, "(never attacks)");
-        if (QUERY_FLAG(op, FLAG_CAN_PASS_THRU))
-            strcat(retbuf, "(pass through doors)");
-        if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE))
-            strcat(retbuf, "(see invisible)");
-
-        if (QUERY_FLAG(op, FLAG_USE_WEAPON))
-            strcat(retbuf, "(melee attack)");
-        if (QUERY_FLAG(op, FLAG_READY_BOW))
-            strcat(retbuf, "(range attack)");
-        if (QUERY_FLAG(op, FLAG_USE_ARMOUR))
-            strcat(retbuf, "(wear armour)");
-        if (QUERY_FLAG(op, FLAG_USE_RING))
-            strcat(retbuf, "(wear ring)");
-        if (QUERY_FLAG(op, FLAG_FRIENDLY))
-            strcat(retbuf, "(NPC)");
-        if (QUERY_FLAG(op, FLAG_UNAGGRESSIVE))
-            strcat(retbuf, "(unaggressive)");
-        else
-            strcat(retbuf, "(aggressive)");
-        if (QUERY_FLAG(op, FLAG_HITBACK))
-            strcat(retbuf, "(hitback)");
-        if (QUERY_FLAG(op, FLAG_READY_SPELL))
-            strcat(retbuf, "(spellcaster)");
-        if (QUERY_FLAG(op, FLAG_CAN_OPEN_DOOR))
-            strcat(retbuf, "(open doors)");
-        if (QUERY_FLAG(op, FLAG_RANDOM_MOVE))
-            strcat(retbuf, "(wandering)");
-
-        /* lets check the inv for spell ABILITY objects.
-             * This was previous a randomitems search, but that
-             * was wrong because its possible we use a random list to
-             * generate different instances of this mob/item
-             */
-        FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-        {
-            if (tmp && (tmp->type == ABILITY))
-            {
-                strcat(retbuf, "(");
-                strcat(retbuf, STRING_SAFE(tmp->name));
-                strcat(retbuf, ")");
-            }
-        }
-
-        if (ABS(op->speed) > MIN_ACTIVE_SPEED)
-        {
-            switch ((int) ((ABS(op->speed)) * 15))
-            {
-                case 0:
-                    strcat(retbuf, "(very slow)");
-                    break;
-                case 1:
-                    strcat(retbuf, "(slow)");
-                    break;
-                case 2:
-                  strcat(retbuf, "(normal speed)");
-                  break;
-                case 3:
-                case 4:
-                  strcat(retbuf, "(fast)");
-                  break;
-                case 5:
-                case 6:
-                    strcat(retbuf, "(very fast)");
-                    break;
-                case 7:
-                case 8:
-                case 9:
-                case 10:
-                    strcat(retbuf, "(extremely fast)");
-                    break;
-                default:
-                    strcat(retbuf, "(lightning fast)");
-                    break;
-            }
-        }
-    }
-    else /* here we handle items... */
-    {
-        if (QUERY_FLAG(op, FLAG_IDENTIFIED) || QUERY_FLAG(op, FLAG_BEEN_APPLIED))
-            id_true = 1; /* we only need calculate this one time */
-
-        if (op->item_level)
-        {
-            if (op->item_skill)
-            {
-                sprintf(strchr(retbuf, '\0'), "(req. level %d in %s)",
-                    op->item_level,
-                    // STRING_OBJ_NAME(skillgroups[op->item_skill - 1]));
-                    STRING_SAFE(skillgroups[op->item_skill - 1]->clone.name));
-            }
-            else
-            {
-                sprintf(strchr(retbuf, '\0'), "(req. level %d)",
-                    op->item_level);
-            }
-        }
-
-        /* terrain flags have no double use... if valid, show them */
-        if (id_true && op->terrain_type)
-            describe_terrain(op, retbuf);
-
-        /* now lets deal with special cases */
-        switch (op->type)
-        {
-            case WAND:
-            case ROD:
-            case HORN:
-                if (id_true)
-                {
-                    sprintf(buf, "(%1.2f sec)", (float)op->last_grace / pticks_second);
-                    if (op->type!=WAND)
-                        sprintf(buf, "(spellpoints %d/%d)", op->stats.hp, op->stats.maxhp);
-                    strcat(retbuf, buf);
-                }
-                break;
-
-                /* Armor type objects */
-            case ARMOUR:
-            case HELMET:
-            case SHOULDER:
-            case LEGS:
-            case SHIELD:
-            case BOOTS:
-            case GLOVES:
-            case GIRDLE:
-            case BRACERS:
-            case CLOAK:
-            case TYPE_ITEM:
-                if (id_true)
-                {
-                    if (op->last_sp)
-                    {
-                        sprintf(buf, "(encumbrance%+.1f%%)", op->last_sp / 10.0);
-                        strcat(retbuf, buf);
-                    }
-                    /* Do this in all cases - otherwise it gets confusing - does that
-                     * item have no penality, or is it not fully identified for example.
-                     */
-                    if (op->last_heal)
-                    {
-                        sprintf(buf, "(casting penalty%+.1f%%)", op->last_heal/10.0);
-                        strcat(retbuf, buf);
-                    }
-                }
-            // fall through
-            case WEAPON:
-            case RING:
-            case AMULET:
-            case FORCE:
-                if (op->stats.hp ||
-                    op->stats.sp ||
-                    op->stats.grace)
-                {
-                    more_info = 1;
-                }
-            // fall through
-            case BOW:
-            case ARROW:
-                 if (id_true)
-                 {
-                     float dps_swing = 0.0f;
-
-                     if (op->type == BOW || op->type == ARROW)
-                         dps_swing = ((float) op->last_grace * WEAPON_SWING_TIME);
-
-                     if (op->stats.dam)
-                     {
-                         int i, tmp_dam=0;
-
-                         /* Show DPS */
-                         /* These are "direct" damage dealers where we have a swing speed & dmg */
-                         if(op->type == WEAPON || (op->type == ARROW && op->subtype > 127) || op->type == BOW ||
-                             op->type == PLAYER || op->type == MONSTER)
-                         {
-                             float dps = (float)op->stats.dam;
-
-                             /* adjust damage with quality. DON'T adjust by /10 - this will
-                              * give us a better value. Docs has to explain that the DPS of weapons
-                              * is shown for a (ideal) level 10 char. Note that ->magic will be added
-                              * to dam AND wc - for dam it will be handled as 0.1 additional damage.
-                              * For this items this is only the "base DPS"
-                              */
-                             if(op->type == WEAPON || op->type == ARROW || op->type == BOW)
-                                 dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
-
-                             if(!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
-                                 dps_swing = op->weapon_speed;
-
-                             if(dps_swing)
-                                 dps /= dps_swing;
-
-                             /* we can have more as one attack - and so more as 100% damage (or less)
-                              * so we need to "collect" and multiply the attack damage
-                              * ONLY use the real damage attack forms
-                              */
-                             for(i=0;i<=LAST_ATNR_ATTACK;i++)
-                                 tmp_dam += op->attack[i];
-                             tmp_dam += op->attack[ATNR_INTERNAL];
-
-                             if(tmp_dam)
-                                 dps *= ((float)tmp_dam)/100.0f;
-
-                             sprintf(buf, "(dps %.1f)", dps);
-                         }
-                         /* all what a player can apply has dam*10 value */
-                         else if( op->type == AMULET || op->type == RING ||
-                             op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
-                             op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
-                             op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->subtype < 127))
-                             sprintf(buf, "(dam%+.1f)", ((float)op->stats.dam)/10.0f);
-                         else
-                             sprintf(buf, "(dam%+d)", op->stats.dam);
-                         strcat(retbuf, buf);
-                     }
-
-                     /* An item's thacm from -125 to 125 contributes to a
-                      * player's overall thacm (fumble-+thacm). But this is
-                      * overridden by an item with thacm <= -126 (never fumble).
-                      * This is further overridden by an item with thacm >= 126
-                      * (always fumble). */
-                     if (op->stats.thacm)
-                     {
-                         ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                         strcat(retbuf, buf);
-                     }
-
-                     /* An item's thac0 from -125 to 125 contributes to a
-                      * player's overall thac0 but in the opposite direction to
-                      * its sign (direct hit-+(-thac0)). But this is overridden
-                      * by an item with thac0 <= -126 (always direct hit). This
-                      * is further overridden by an item with thac0 >= 126 (never
-                      * direct hit). */
-                     if (op->stats.thac0)
-                     {
-                         ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                         strcat(retbuf, buf);
-                     }
-
-                     if (op->stats.wc)
-                     {
-                         sprintf(buf, "(wc%+d)", op->stats.wc);
-                         strcat(retbuf, buf);
-                     }
-
-                     if (op->stats.ac)
-                     {
-                         sprintf(buf, "(ac%+d)", op->stats.ac);
-                         strcat(retbuf, buf);
-                     }
-
-                     if (op->type == ARROW || op->type == BOW)
-                     {
-                         if(op->last_grace)
-                         {
-                             sprintf(buf, "(%1.2f sec)", dps_swing);
-                             strcat(retbuf, buf);
-                         }
-
-                         if (op->last_sp)
-                         {
-                             sprintf(buf, "(range%+d)", op->last_sp);
-                             strcat(retbuf, buf);
-                         }
-                     }
-                     else if (op->type == WEAPON)
-                     {
-                         sprintf(buf, "(%1.2f sec)", op->weapon_speed);
-                         strcat(retbuf, buf);
-
-                         if (op->level > 0)
-                         {
-                             sprintf(buf, "(improved %d/%d)", op->last_eat, op->level);
-                             strcat(retbuf, buf);
-                         }
-                     }
-
-                     // trigger this no more on unidentified items
-                     sprintf(buf, "%s", describe_resistance(op, 0));
-                     strcat(retbuf, buf);
-
-                     // this is redundant here, we handle attack at the end
-                     //sprintf(buf, "%s", describe_attack(op, 0));
-                     //strcat(retbuf, buf);
-                 }
-                 break;
-
-            case FOOD:
-            case DRINK:
-                 if (id_true)
-                 {
-                     /* An item's thacm from -125 to 125 contributes to a
-                      * player's overall thacm (fumble-+thacm). But this is
-                      * overridden by an item with thacm <= -126 (never fumble).
-                      * This is further overridden by an item with thacm >= 126
-                      * (always fumble). */
-                     if (op->stats.thacm)
-                     {
-                         ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                         strcat(retbuf, buf);
-                     }
-
-                     /* An item's thac0 from -125 to 125 contributes to a
-                      * player's overall thac0 but in the opposite direction to
-                      * its sign (direct hit-+(-thac0)). But this is overridden
-                      * by an item with thac0 <= -126 (always direct hit). This
-                      * is further overridden by an item with thac0 >= 126 (never
-                      * direct hit). */
-                     if (op->stats.thac0)
-                     {
-                         ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                         strcat(retbuf, buf);
-                     }
-
-                     if (op->last_eat <= 0)
-                     {
-                         strcat(retbuf, "(no restorative qualities)");
-                     }
-                     else
-                     {
-                         sprintf(strchr(retbuf, '\0'), "(health per second for %d seconds: hp %+d, mana %+d, grace %+d)",
-                             op->last_eat, op->stats.hp, op->stats.sp, op->stats.grace);
-                     }
-                 }
-                 break;
-
-            case POTION:
-                if (id_true)
-                {
-                    /* An item's thacm from -125 to 125 contributes to a
-                     * player's overall thacm (fumble-+thacm). But this is
-                     * overridden by an item with thacm <= -126 (never fumble).
-                     * This is further overridden by an item with thacm >= 126
-                     * (always fumble). */
-                    if (op->stats.thacm)
-                    {
-                        ITEMDESCRIBE(buf, op->stats.thacm, 126, "always", -126, "never", 1, "fumble");
-                        strcat(retbuf, buf);
-                    }
-
-                    /* An item's thac0 from -125 to 125 contributes to a
-                     * player's overall thac0 but in the opposite direction to
-                     * its sign (direct hit-+(-thac0)). But this is overridden
-                     * by an item with thac0 <= -126 (always direct hit). This
-                     * is further overridden by an item with thac0 >= 126 (never
-                     * direct hit). */
-                    if (op->stats.thac0)
-                    {
-                        ITEMDESCRIBE(buf, op->stats.thac0, 126, "never", -126, "always", -1, "direct hit");
-                        strcat(retbuf, buf);
-                    }
-                    // atm we can not threw potions
-                    /*if (op->last_sp)
-                    {
-                        sprintf(buf, "(range%+d)", op->last_sp);
-                        strcat(retbuf, buf);
-                    }*/
-                }
-                /* potions, scrolls, ...*/
-            // fall through
-            default:
-                 /* no more infos for all items we don't have handled in the switch */
-                 return retbuf;
-        }
-
-        /* these counts for every "normal" item a player deals with - most times equipment */
-        if (id_true)
-        {
-            for (attr = 0; attr < 7; attr++)
-            {
-                if ((val = get_stat_value(&(op->stats), attr)) != 0)
-                {
-                    sprintf(buf, "(%s%+d)", short_stat_name[attr], val);
-                    strcat(retbuf, buf);
-                }
-            }
-
-            if (op->stats.exp)
-            {
-                sprintf(buf, "(speed %+d)", op->stats.exp);
-                strcat(retbuf, buf);
-            }
-        }
-    }
-
-    /* some special info for some kind of identified items */
-    if (id_true && more_info)
-    {
-        sprintf(strchr(retbuf, '\0'), "(regen: hp %+d, mana %+d, grace %+d)",
-            op->stats.hp, op->stats.sp, op->stats.grace);
-    }
-
-    /* here we deal with all the special flags */
-    if (id_true || op->type == MONSTER || op->type == PLAYER)
-    {
-        if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE))
-            strcat(retbuf, "(see invisible)");
-        if (QUERY_FLAG(op, FLAG_MAKE_ETHEREAL))
-            strcat(retbuf, "(makes ethereal)");
-        if (QUERY_FLAG(op, FLAG_IS_ETHEREAL))
-            strcat(retbuf, "(ethereal)");
-        if (QUERY_FLAG(op, FLAG_MAKE_INVISIBLE))
-            strcat(retbuf, "(makes invisible)");
-        if (QUERY_FLAG(op, FLAG_IS_INVISIBLE))
-            strcat(retbuf, "(invisible)");
-        if (QUERY_FLAG(op, FLAG_XRAYS))
-            strcat(retbuf, "(xray-vision)");
-        if (QUERY_FLAG(op, FLAG_SEE_IN_DARK))
-            strcat(retbuf, "(infravision)");
-        if (QUERY_FLAG(op, FLAG_LIFESAVE))
-            strcat(retbuf, "(lifesaving)");
-        if (QUERY_FLAG(op, FLAG_REFL_CASTABLE))
-            strcat(retbuf, "(reflect castables)");
-        if (QUERY_FLAG(op, FLAG_REFL_MISSILE))
-            strcat(retbuf, "(reflect missiles)");
-        if (QUERY_FLAG(op, FLAG_STEALTH))
-            strcat(retbuf, "(stealth)");
-        if (QUERY_FLAG(op, FLAG_FLYING))
-            strcat(retbuf, "(flying)");
-        if (QUERY_FLAG(op, FLAG_LEVITATE))
-            strcat(retbuf, "(levitate)");
-    }
-    if (id_true)
-    {
-        if (op->slaying != NULL)
-        {
-            strcat(retbuf, "(slay ");
-            strcat(retbuf, op->slaying);
-            strcat(retbuf, ")");
-        }
-
-        strcat(retbuf, describe_attack(op, 0));
-        DESCRIBE_PATH(retbuf, op->path_attuned, "Attuned");
-        DESCRIBE_PATH(retbuf, op->path_repelled, "Repelled");
-        DESCRIBE_PATH(retbuf, op->path_denied, "Denied");
-
-        if (op->deflect_castable)
-        {
-            sprintf(strchr(retbuf, '\0'), "(%d%% castable deflection)", op->deflect_castable);
-        }
-
-        if (op->deflect_missile)
-        {
-            sprintf(strchr(retbuf, '\0'), "(%d%% missile deflection)", op->deflect_missile);
-        }
-
-        if ((op->type != HORN &&
-             op->type != ROD &&
-             op->type != WAND) &&
-            (op->stats.maxhp ||
-             op->stats.maxsp ||
-             op->stats.maxgrace))
-        {
-            sprintf(strchr(retbuf, '\0'), "(health: hp %+d, mana %+d, grace %+d)",
-                op->stats.maxhp, op->stats.maxsp, op->stats.maxgrace);
-        }
-    }
-    return retbuf;
-}
-
 /* thing_declare() is used to 'identify' one or more things. Identify does not
  * necessarily mean what you think.
  *
@@ -2019,4 +1397,975 @@ object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
     ThingFixAsNeeded(who, NULL, NULL, what);
 
     return what;
+}
+
+// this needs more rework, logics around examine, query_name and (old)describe_item were spaghetti
+// also unnecessary usage of 2 buffers
+// using strcat or strstr(.., "\0") we search again and again for end of strings
+// this is not necessary, using sprintf we get a return value, where we can calculate next write pos much faster
+// I also removed "unreadable" macros
+// I build some sub functions for better readable
+
+// decribe functions can be used with intern/extern buffer
+// intern buffer functions check for overflow at end and return pointer to intern buffer (start of string)
+// extern buffer functions return pos pointer (end of string)
+
+#define DESCRIBE_TERRAIN_BUFFER 128
+static char *describe_terrain(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_TERRAIN_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    if (op->terrain_flag & TERRAIN_AIRBREATH)
+    {
+        val = sprintf(pos, "(air breathing)");
+        if (val > 0) pos += val;
+    }
+    if (op->terrain_flag & TERRAIN_WATERWALK)
+    {
+        val = sprintf(pos, "(water walking)");
+        if (val > 0) pos += val;
+    }
+    if (op->terrain_flag & TERRAIN_FIREWALK)
+    {
+        val = sprintf(pos, "(fire walking)");
+        if (val > 0) pos += val;
+    }
+    if (op->terrain_flag & TERRAIN_CLOUDWALK)
+    {
+        val = sprintf(pos, "(cloud walking)");
+        if (val > 0) pos += val;
+    }
+    if (op->terrain_flag & TERRAIN_WATERBREATH)
+    {
+        val = sprintf(pos, "(water breathing)");
+        if (val > 0) pos += val;
+    }
+    if (op->terrain_flag & TERRAIN_FIREBREATH)
+    {
+        val = sprintf(pos, "(fire breathing)");
+        if (val > 0) pos += val;
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_TERRAIN_BUFFER)
+        LOG(llevError, "ERROR: describe_terrain(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+// newline = 0 generates in format: (resists: .. , ..)
+// newline = 1 generates in format: ..\n..\n
+#define DESCRIBE_RESISTANCE_BUFFER 512 // item with 32 negative xx stats is >300 chars
+char *describe_resistance(object_t *op, int newline, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_RESISTANCE_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    int first_done = 0;
+    int i;
+    for (i = 0; i < NROFATTACKS; i++)
+    {
+        if (op->resist[i])
+        {
+            if (!newline)
+            {
+                if (!first_done)
+                {
+                    val = sprintf(pos, "(resists: ");
+                    first_done = 1;
+                }
+                else
+                {
+                    val = sprintf(pos, ", ");
+                }
+                if (val > 0) pos += val;
+            }
+
+            val = sprintf(pos, "%s%+d%%%s",
+                attack_name[i].abbr, op->resist[i], newline ? "\n" :"");
+            if (val > 0) pos += val;
+        }
+    }
+    if (!newline && first_done)
+    {
+        val = sprintf(pos, ") ");
+        if (val > 0) pos += val;
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_RESISTANCE_BUFFER)
+        LOG(llevError, "ERROR: describe_resistance(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+// newline = 0 generates in format: (attacks: .. , ..)
+// newline = 1 generates in format: ..\n..\n
+#define DESCRIBE_ATTACK_BUFFER 512 // item with 32 negative xx stats is >300 chars
+char *describe_attack(object_t *op, int newline, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_ATTACK_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    int first_done = 0;
+    int i;
+    for (i = 0; i < NROFATTACKS; i++)
+    {
+        if (op->attack[i])
+        {
+            if (!newline)
+            {
+                if (!first_done)
+                {
+                    val = sprintf(pos, "(attacks: ");
+                    first_done = 1;
+                }
+                else
+                {
+                    val = sprintf(pos, ", ");
+                }
+                if (val > 0) pos += val;
+            }
+
+            val = sprintf(pos, "%s%+d%%%s",
+                attack_name[i].abbr, op->attack[i], newline ? "\n" :"");
+            if (val > 0) pos += val;
+        }
+    }
+
+    if (!newline && first_done)
+    {
+        val = sprintf(pos, ") ");
+        if (val > 0) pos += val;
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_ATTACK_BUFFER)
+        LOG(llevError, "ERROR: describe_attack(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+#define DESCRIBE_SPECIAL_FLAGS_BUFFER 512
+char *describe_special_flags(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_SPECIAL_FLAGS_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE))
+    {
+        val = sprintf(pos, "(see invisible)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_MAKE_ETHEREAL))
+    {
+        val = sprintf(pos, "(makes ethereal)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_IS_ETHEREAL))
+    {
+        val = sprintf(pos, "(ethereal)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_MAKE_INVISIBLE))
+    {
+        val = sprintf(pos, "(makes invisible)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_IS_INVISIBLE))
+    {
+        val = sprintf(pos, "(invisible)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_XRAYS))
+    {
+        val = sprintf(pos, "(xray-vision)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_SEE_IN_DARK))
+    {
+        val = sprintf(pos, "(infravision)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_LIFESAVE))
+    {
+        val = sprintf(pos, "(lifesaving)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_REFL_CASTABLE))
+    {
+        val = sprintf(pos, "(reflect castables)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_REFL_MISSILE))
+    {
+        val = sprintf(pos, "(reflect missiles)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_STEALTH))
+    {
+        val = sprintf(pos, "(stealth)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_FLYING))
+    {
+        val = sprintf(pos, "(flying)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_LEVITATE))
+    {
+        val = sprintf(pos, "(levitate)");
+        if (val > 0) pos += val;
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_SPECIAL_FLAGS_BUFFER)
+        LOG(llevError, "ERROR: describe_special_flags(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+#define DESCRIBE_PLAYER_BUFFER 1024
+char *describe_player(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_PLAYER_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    player_t *pl = CONTR(op);
+    pos = describe_terrain(op, pos);
+    val = sprintf(pos, "(regen: hp %+d, mana %+d, grace %+d)",
+        pl->gen_hp, pl->gen_sp, pl->gen_grace);
+    if (val > 0) pos += val;
+
+    pos = describe_special_flags(op, pos);
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_PLAYER_BUFFER)
+        LOG(llevError, "ERROR: describe_player(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+#define DESCRIBE_MONSTER_BUFFER 1024
+char *describe_monster(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_MONSTER_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    pos = describe_terrain(op, pos);
+
+    if (QUERY_FLAG(op, FLAG_UNDEAD))
+    {
+        val = sprintf(pos, "(undead)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_INVULNERABLE))
+    {
+        val = sprintf(pos, "(invulnerable)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
+    {
+        val = sprintf(pos, "(spawn immune)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_NO_ATTACK))
+    {
+        val = sprintf(pos, "(never attacks)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_CAN_PASS_THRU))
+    {
+        val = sprintf(pos, "(pass through doors)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE))
+    {
+        val = sprintf(pos, "(see invisible)");
+        if (val > 0) pos += val;
+    }
+
+    if (QUERY_FLAG(op, FLAG_USE_WEAPON))
+    {
+        val = sprintf(pos, "(melee attack)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_READY_BOW))
+    {
+        val = sprintf(pos, "(range attack)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_USE_ARMOUR))
+    {
+        val = sprintf(pos, "(wear armour)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_USE_RING))
+    {
+        val = sprintf(pos, "(wear ring)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_FRIENDLY))
+    {
+        val = sprintf(pos, "(NPC)");
+        if (val > 0) pos += val;
+    }
+
+    if (QUERY_FLAG(op, FLAG_UNAGGRESSIVE))
+    {
+        val = sprintf(pos, "(unaggressive)");
+        if (val > 0) pos += val;
+    }
+    else
+    {
+        val = sprintf(pos, "(aggressive)");
+        if (val > 0) pos += val;
+    }
+
+    if (QUERY_FLAG(op, FLAG_HITBACK))
+    {
+        val = sprintf(pos, "(hitback)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_READY_SPELL))
+    {
+        val = sprintf(pos, "(spellcaster)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_CAN_OPEN_DOOR))
+    {
+        val = sprintf(pos, "(open doors)");
+        if (val > 0) pos += val;
+    }
+    if (QUERY_FLAG(op, FLAG_RANDOM_MOVE))
+    {
+        val = sprintf(pos, "(wandering)");
+        if (val > 0) pos += val;
+    }
+
+        // check inv for ABILITY objects.
+        object_t *tmp, *next;
+        FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
+        {
+            if (tmp && tmp->type == ABILITY)
+            {
+                val = sprintf(pos, "(%s)", STRING_SAFE(tmp->name));
+                if (val > 0) pos += val;
+            }
+        }
+
+        if (ABS(op->speed) > MIN_ACTIVE_SPEED)
+        {
+            switch ((int) (ABS(op->speed) * 15))
+            {
+                case 0:
+                    val = sprintf(pos, "(very slow)");
+                    break;
+                case 1:
+                    val = sprintf(pos, "(slow)");
+                    break;
+                case 2:
+                    val = sprintf(pos, "(normal speed)");
+                    break;
+                case 3:
+                case 4:
+                    val = sprintf(pos, "(fast)");
+                    break;
+                case 5:
+                case 6:
+                    val = sprintf(pos, "(very fast)");
+                    break;
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                    val = sprintf(pos, "(extremely fast)");
+                    break;
+                default:
+                    val = sprintf(pos, "(lightning fast)");
+                    break;
+            }
+            if (val > 0) pos += val;
+        }
+
+    pos = describe_special_flags(op, pos);
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_MONSTER_BUFFER)
+        LOG(llevError, "ERROR: describe_monster(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+#define DESCRIBE_THACM_BUFFER 32
+char *describe_thacm(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_THACM_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    if (op->stats.thacm >= 126)
+    {
+        val = sprintf(pos, "(always fumble)");
+    }
+    else if (op->stats.thacm <= -126)
+    {
+        val = sprintf(pos, "(never fumble)");
+    }
+    else
+    {
+        val = sprintf(pos, "(fumble%+d)", op->stats.thacm);
+    }
+    if (val > 0) pos += val;
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_THACM_BUFFER)
+        LOG(llevError, "ERROR: describe_thacm(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+#define DESCRIBE_THAC0_BUFFER 32
+char *describe_thac0(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_THAC0_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    if (op->stats.thac0 >= 126)
+    {
+        val = sprintf(pos, "(never direct hit)");
+    }
+    else if (op->stats.thac0 <= -126)
+    {
+        val = sprintf(pos, "(always direct hit)");
+    }
+    else
+    {
+        val = sprintf(pos, "(direct hit%+d)", -op->stats.thac0);
+    }
+    if (val > 0) pos += val;
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_THAC0_BUFFER)
+        LOG(llevError, "ERROR: describe_thac0(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+// name should be "Attuned", "Repelled" or "Denied"
+// path should be op->path_attuned, op->path_repelled or op->path_denied
+#define DESCRIBE_PATH_BUFFER 128
+char *describe_path(char* name, uint16 path, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_PATH_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    if (path)
+    {
+      val = sprintf(pos, "(%s: ", name);
+      if (val > 0) pos += val;
+
+      int first_done = 0;
+      int i;
+      for (i = 0; i < NRSPELLPATHS; i++)
+      {
+          if (path & (1<<i))
+          {
+              val = sprintf(pos, "(%s%s)", first_done?", ":"" , spellpathnames[i]);
+              if (val > 0) pos += val;
+              first_done = 1;
+          }
+      }
+
+      val = sprintf(pos, ")", name);
+      if (val > 0) pos += val;
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_PATH_BUFFER)
+        LOG(llevError, "ERROR: describe_path(): buffer overflow\n");
+
+    return buffer;
+}
+
+#define DESCRIBE_ITEM_BUFFER 4096 // todo do we need 4096?
+char *describe_item(object_t *op, char *extern_buffer)
+{
+    static char buffer[DESCRIBE_ITEM_BUFFER];
+    char *pos;
+    if (extern_buffer)
+    {
+        pos = extern_buffer;
+    }
+    else
+    {
+        *buffer = '\0';
+        pos = buffer;
+    }
+
+    int val = 0;
+
+    int more_info = 0, id_true = 0;
+
+    if (QUERY_FLAG(op, FLAG_IDENTIFIED) || QUERY_FLAG(op, FLAG_BEEN_APPLIED))
+        id_true = 1;
+
+    if (op->item_level)
+    {
+        if (op->item_skill)
+        {
+          val = sprintf(pos, "(req. level %d in %s)",
+              op->item_level, STRING_SAFE(skillgroups[op->item_skill - 1]->clone.name));
+              // STRING_OBJ_NAME(skillgroups[op->item_skill - 1]));
+        }
+        else
+        {
+            val = sprintf(pos, "(req. level %d)", op->item_level);
+        }
+        if (val > 0) pos += val;
+    }
+
+    if (op->item_quality)
+    {
+        if (id_true)
+            val = sprintf(pos, "(Qua: %d)(Con: %d%%)", op->item_quality, op->item_condition);
+        else
+            val = sprintf(pos, "(Con: %d%%)", op->item_condition);
+        if (val > 0) pos += val;
+    }
+
+    if (id_true && op->terrain_type)
+        pos = describe_terrain(op, pos);
+
+    switch (op->type)
+    {
+        case WAND:
+        case ROD:
+        case HORN:
+            if (id_true)
+            {
+                    val = sprintf(pos, "(%1.2f sec)", (float)op->last_grace / pticks_second);
+                    if (val > 0) pos += val;
+                    if (op->type != WAND)
+                    {
+                        val = sprintf(pos, "(spellpoints %d/%d)", op->stats.hp, op->stats.maxhp);
+                        if (val > 0) pos += val;
+                    }
+            }
+            break;
+        // Armor type objects
+        case ARMOUR:
+        case HELMET:
+        case SHOULDER:
+        case LEGS:
+        case SHIELD:
+        case BOOTS:
+        case GLOVES:
+        case GIRDLE:
+        case BRACERS:
+        case CLOAK:
+        case TYPE_ITEM:
+            if (id_true)
+            {
+                if (op->last_sp)
+                {
+                    val = sprintf(pos, "(encumbrance%+.1f%%)", op->last_sp / 10.0);
+                    if (val > 0) pos += val;
+                }
+
+                if (op->last_heal)
+                {
+                    val = sprintf(pos, "(casting penalty%+.1f%%)", op->last_heal / 10.0);
+                    if (val > 0) pos += val;
+                }
+            }
+        // fall through
+        case WEAPON:
+        case RING:
+        case AMULET:
+        case FORCE:
+            if (op->stats.hp || op->stats.sp || op->stats.grace)
+            {
+                more_info = 1;
+            }
+        // fall through
+        case BOW:
+        case ARROW:
+             if (id_true)
+             {
+                 float dps_swing = 0.0f;
+
+                 if (op->type == BOW || op->type == ARROW)
+                     dps_swing = ((float) op->last_grace * WEAPON_SWING_TIME);
+
+                 if (op->stats.dam)
+                 {
+                     int i, tmp_dam = 0;
+
+                     /* Show DPS */
+                     /* These are "direct" damage dealers where we have a swing speed & dmg */
+                     if (op->type == WEAPON || (op->type == ARROW && op->subtype > 127) || op->type == BOW ||
+                         op->type == PLAYER || op->type == MONSTER)
+                     {
+                         float dps = (float)op->stats.dam;
+
+                         /* adjust damage with quality. DON'T adjust by /10 - this will
+                          * give us a better value. Docs has to explain that the DPS of weapons
+                          * is shown for a (ideal) level 10 char. Note that ->magic will be added
+                          * to dam AND wc - for dam it will be handled as 0.1 additional damage.
+                          * For this items this is only the "base DPS"
+                          */
+                         if (op->type == WEAPON || op->type == ARROW || op->type == BOW)
+                             dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
+
+                         if (!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
+                                 dps_swing = op->weapon_speed;
+
+                         if (dps_swing)
+                             dps /= dps_swing;
+
+                         /* we can have more as one attack - and so more as 100% damage (or less)
+                          * so we need to "collect" and multiply the attack damage
+                          * ONLY use the real damage attack forms
+                          */
+                         for (i = 0; i <= LAST_ATNR_ATTACK; i++)
+                             tmp_dam += op->attack[i];
+                         tmp_dam += op->attack[ATNR_INTERNAL];
+
+                         if (tmp_dam)
+                             dps *= ((float)tmp_dam)/100.0f;
+
+                         val = sprintf(pos, "(dps %.1f)", dps);
+                     } /* all what a player can apply has dam*10 value */
+                     else if( op->type == AMULET || op->type == RING ||
+                         op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
+                         op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
+                         op->type == SHOULDER || op->type == LEGS || (op->type == ARROW && op->subtype < 127))
+                     {
+                         val = sprintf(pos, "(dam%+.1f)", ((float)op->stats.dam) / 10.0f);
+                     }
+                     else
+                     {
+                         val = sprintf(pos, "(dam%+d)", op->stats.dam);
+                     }
+                     if (val > 0) pos += val;
+                 }
+
+                 if (op->stats.thacm)
+                 {
+                     pos = describe_thacm(op, pos);
+                 }
+
+                 if (op->stats.thac0)
+                 {
+                     pos = describe_thac0(op, pos);
+                 }
+
+                 if (op->stats.wc)
+                 {
+                     val = sprintf(pos, "(wc%+d)", op->stats.wc);
+                     if (val > 0) pos += val;
+                 }
+
+                 if (op->stats.ac)
+                 {
+                     val = sprintf(pos, "(ac%+d)", op->stats.ac);
+                     if (val > 0) pos += val;
+                 }
+
+                 if (op->type == ARROW || op->type == BOW)
+                 {
+                     if(op->last_grace)
+                     {
+                         val = sprintf(pos, "(%1.2f sec)", dps_swing);
+                         if (val > 0) pos += val;
+                     }
+
+                     if (op->last_sp)
+                     {
+                         val = sprintf(pos, "(range%+d)", op->last_sp);
+                         if (val > 0) pos += val;
+                     }
+                 }
+                 else if (op->type == WEAPON)
+                 {
+                     val = sprintf(pos, "(%1.2f sec)", op->weapon_speed);
+                     if (val > 0) pos += val;
+
+                     if (op->level > 0)
+                     {
+                         val = sprintf(pos, "(improved %d/%d)", op->last_eat, op->level);
+                         if (val > 0) pos += val;
+                     }
+                 }
+
+                 // changed logic : trigger this no more on unidentified items
+                 pos = describe_resistance(op, 0, pos);
+
+                 // changed logic : this is redundant here, we handle attack at the end
+                 // pos = describe_attack(op, 0, pos);
+             }
+             break;
+
+        case FOOD:
+        case DRINK:
+             if (id_true)
+             {
+                 if (op->stats.thacm)
+                 {
+                     pos = describe_thacm(op, pos);
+                 }
+
+                 if (op->stats.thac0)
+                 {
+                     pos = describe_thac0(op, pos);
+                 }
+
+                 if (op->last_eat <= 0)
+                 {
+                     val = sprintf(pos, "(no restorative qualities)");
+                 }
+                 else
+                 {
+                     val = sprintf(pos, "(health per second for %d seconds: hp %+d, mana %+d, grace %+d)",
+                         op->last_eat, op->stats.hp, op->stats.sp, op->stats.grace);
+                 }
+                 if (val > 0) pos += val;
+            }
+            break;
+
+        case POTION:
+            if (id_true)
+            {
+                if (op->stats.thacm)
+                {
+                    pos = describe_thacm(op, pos);
+                }
+
+                if (op->stats.thac0)
+                {
+                    pos = describe_thac0(op, pos);
+                }
+
+                // atm we can not threw potions
+                /*if (op->last_sp)
+                {
+                    val = sprintf(pos, "(range%+d)", op->last_sp);
+                    if (val > 0) pos += val;
+                }*/
+            }
+            /* potions, scrolls, ...*/
+        // fall through
+        default:
+            // no more infos for all items we don't have handled in the switch
+            id_true = 0;
+            break;
+    }
+
+    // these counts for every "normal" item a player deals with - most times equipment
+    if (id_true)
+    {
+        int i, v;
+        for (i = 0; i < 7; i++)
+        {
+            if ((v = get_stat_value(&(op->stats), i)) != 0)
+            {
+                val = sprintf(pos, "(%s%+d)", short_stat_name[i], v);
+                if (val > 0) pos += val;
+            }
+        }
+
+        if (op->stats.exp)
+        {
+            val = sprintf(pos, "(speed %+d)", op->stats.exp);
+            if (val > 0) pos += val;
+        }
+
+        // some special info for some kind of identified items
+        if (more_info)
+        {
+            val = sprintf(pos, "(regen: hp %+d, mana %+d, grace %+d)",
+                op->stats.hp, op->stats.sp, op->stats.grace);
+            if (val > 0) pos += val;
+        }
+
+        pos = describe_special_flags(op, pos);
+
+        if (op->slaying)
+        {
+            val = sprintf(pos, "(slay %s)", op->slaying);
+            if (val > 0) pos += val;
+        }
+
+        pos = describe_attack(op, 0, pos); // todo why we have this again here?
+
+        pos = describe_path("Attuned", op->path_attuned, pos);
+        pos = describe_path("Repelled", op->path_repelled, pos);
+        pos = describe_path("Denied", op->path_denied, pos);
+
+        // todo is this not also interesting on mobs/player ?
+        if (op->deflect_castable)
+        {
+            val = sprintf(pos, "(%d%% castable deflection)", op->deflect_castable);
+            if (val > 0) pos += val;
+        }
+
+        if (op->deflect_missile)
+        {
+            val = sprintf(pos, "(%d%% missile deflection)", op->deflect_missile);
+            if (val > 0) pos += val;
+        }
+
+        if ((op->type != HORN && op->type != ROD && op->type != WAND) &&
+            (op->stats.maxhp || op->stats.maxsp || op->stats.maxgrace))
+        {
+            val = sprintf(pos, "(health: hp %+d, mana %+d, grace %+d)",
+                op->stats.maxhp, op->stats.maxsp, op->stats.maxgrace);
+            if (val > 0) pos += val;
+        }
+    }
+
+    if (extern_buffer) return pos;
+
+    if (pos >= buffer + DESCRIBE_MONSTER_BUFFER)
+        LOG(llevError, "ERROR: describe_monster(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
+}
+
+// todo make this also usable with extern buffer
+#define DESCRIBE_OBJECT_BUFFER 4096
+char *describe_object(object_t *op)
+{
+    static char buffer[DESCRIBE_OBJECT_BUFFER];
+    char *pos;
+
+    *buffer = '\0';
+    pos = buffer;
+
+    if (op->type == PLAYER)
+    {
+        pos = describe_player(op, pos);
+    }
+    else if (op->type == MONSTER)
+    {
+        pos = describe_monster(op, pos);
+    }
+    else
+    {
+        pos = describe_item(op, pos);
+    }
+
+    if (pos >= buffer + DESCRIBE_OBJECT_BUFFER)
+        LOG(llevError, "ERROR: describe_object(): buffer overflow %s\n", STRING_OBJ_NAME(op));
+
+    return buffer;
 }

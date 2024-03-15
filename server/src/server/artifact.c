@@ -625,7 +625,7 @@ void give_artifact_abilities_fix(object_t *op, artifact_t *art, int fix)
         char identified = QUERY_FLAG(op, FLAG_IDENTIFIED);
         SET_FLAG(op, FLAG_IDENTIFIED);
         LOG(llevDebug, "Generated artifact %s %s [%s]\n",
-                op->name, op->title, describe_item(op));
+                op->name, op->title, describe_object(op));
         if (!identified)
             CLEAR_FLAG(op, FLAG_IDENTIFIED);
     }
