@@ -1920,7 +1920,7 @@ void Map2Cmd(char *data, int len)
 
                 if (ext3 & FFLAG_PROBE)
                 {
-                    
+
                     probe = GetUINT16_String(data + pos);
                     pos += 2;
                 }
@@ -2311,115 +2311,251 @@ void DataCmd(char *data, int len)
 * @param one_prefix emotes got only prefix in first line
 * @param result breaked and prefixed string
 */
+
+// text is the text to print
+// prefix is channel+name, for example "[General:Playername]"
+
+// in relation to global options.channelformat, we have
+// case 0 : here we add first line the prefix and then in relation to
+//    one_prefix parameter 0 : we add each line the prefix
+//    one_prefix parameter 1 : we add only first line the prefix,
+//        other lines we use x spaces
+// case 1 : here we add first line the prefix and then
+//    other lines we use 8 spaces
+
+// result is extern buffer where we write in
+
+// this function is called before textwin.c textwin_showstring()
+// textwin_showstring() do normally the line breaks
+// if we do this here, we should make sure, our line breaks are clean,
+// we don't need 2 functions line breaking same text asynchrony
+
+// special color char's "|" yellow "~" green ...
+// the day someone add this feature, he broke the line breaking
+// I tried to fix this somehow, but there are still some logical problems
+// if we build options.channelformat 0 with one_prefix 0 line breaks when colored will also color the prefix
+// atm options.channelformat 0, prefix 0 is mainly when players shout and they can't change colors
+// but if we send a very long item name, we have this yellow * in an item description
+// if we somehow break here, prefix would color yellow
+
+// also if we break here and add a linefeed before textwin_showstring() starts to break, colors go next line!
+// if textwin_showstring() breaks colors, next line start with default color instead!
+// so we have different logics around linebreaking colors in both functions
+// this whole logic could need a rewrite and a cleaner logic
 static inline void break_string(char *text, char *prefix, uint8 one_prefix, char *result)
 {
-    char buf[200];
-    char pref[100]; /* Crashes if #USE_CHANNELS is defined, temporary fix with larger bounds. (DA)*/
-    int  i, a, len;
-    int winlen=244;
-    int preflen, restlen;
+    char buf[200]; // line buffer
+    char *pos = result; // pos to extern buffer
+    int val; // return value from sprintf
 
-    /*
-    * TODO: some security checks for max string len's
-    */
+    int i, a, len;
+    int winlen = 250; // TEXT_WIN_MAX is 250
+    //int prefixlen;
+    int preflen;
+    int preftab;
+
+    uint8 underline = 0,
+          strong = 0,
+          emphasis = 0;
 
     /* we have to convert to smileys for correct string width calculation */
     if (options.smileys)
         smiley_convert(text);
 
-    /* lets calculate the space used by the prefix */
-    preflen=0;
-    buf[0]=0;
-    for (i=0;prefix[i]!=0;i++)
-        preflen += font_small.c[(uint8) (prefix[i])].w + font_small.char_offset;
-
-    restlen=winlen-preflen;
-    result[0]=0;
-    strcat(result,prefix);
-
-    switch (options.channelformat)
+    // calculate space used by prefix
+    preflen = 0; // this is font len
+    //prefixlen = 0; // this is char count
+    for (i = 0; prefix[i] != 0; i++)
     {
-    case 0:
-        if (one_prefix)
+        if (prefix[i] == ECC_STRONG || prefix[i] == ECC_EMPHASIS || prefix[i] == ECC_UNDERLINE)
         {
-            for (i=0;i<(preflen/2);i++)
-                pref[i]=' ';
-            pref[i+1]=0;
+            // ignore these chars for len calculation
         }
-        else strcpy(pref,prefix);
-        break;
-
-    case 1:
-        one_prefix=1;
-        strcpy(pref,"       ");
-        break;
+        else
+        {
+            //prefixlen++;
+            preflen += font_small.c[(uint8) (prefix[i])].w + font_small.char_offset;
+        }
     }
 
-    /* lets do some codestealing from client's textwin_showstring() :) */
-    // cool I fixed this in textwin.c textwin_showstring (ticket 143, commit 9166) and you use this here.
-    // so breaking lines, ignoring colors could lead to color bugs when using ChannelMsgCmd and use special color chars?
-    len = 0;
-    for (a = i = 0; ; i++)
+    if (preflen > winlen)
     {
-        len += font_small.c[(uint8) (text[i])].w + font_small.char_offset;
-        if (len >= restlen || text[i] == 0x0a || text[i] == 0)
-        {
+        LOG(LOG_MSG, "Warning:: break string() long prefix: %s\n", prefix);
 
-            /* now the special part - lets look for a good point to cut */
-            if (len >= restlen && a > 10)
+        // todo this is not best logic, we send prefix without line breaks to textwin_showstring()
+        // but prepare the following text with line breaks
+        // so if we have that long prefix, we add a line break behind this
+        // this way, we don't destroy our line breaking and textwin_showstring() can line break the prefix for us
+        val = sprintf(pos, "%s\n", prefix);
+        if (val > 0) pos += val;
+
+        // use the 8 spaces mode in this case
+        preftab = 8;
+        // calculate the preflen for this spaces.
+        preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
+        len = preflen; // first line behind prefix, we start with 8 spaces
+    }
+    else
+    {
+        val = sprintf(pos, "%s", prefix);
+        if (val > 0) pos += val;
+
+        len = preflen; // first line we start with prefix len
+
+        // calculate preflen for following lines
+        preftab = -1; // -1 means we print each line the prefix // 0 or >0 means we print following lines x spaces
+        switch (options.channelformat) // do we really need this two channelformat modes?
+        {
+        case 0:
+            if (one_prefix)
             {
-                int ii =a, it = i, ix = a, tx = i;
-
-                while (ii >= a / 2)
-                {
-                    if (text[it] == ' '
-                        || text[it] == ':'
-                        || text[it] == '.'
-                        || text[it] == ','
-                        || text[it] == '('
-                        || text[it] == ';'
-                        || text[it] == '-'
-                        || text[it] == '+'
-                        || text[it] == '*'
-                        || text[it] == '?'
-                        || text[it] == '/'
-                        || text[it] == '='
-                        || text[it] == '.'
-                        || text[it] == 0
-                        || text[it] == 0x0a)
-                    {
-                        tx = it;
-                        ix = ii;
-                        break;
-                    }
-                    it--;
-                    ii--;
-                };
-                i = tx;
-                a = ix;
+                // preftab = prefixlen / 2; // we waste a lot of space here
+                // this dynamic in relation to len leads also to wild spacing in chat
+                // lets try to adjust this more static in relation to [PA:... with 8 spaces.
+                // calculate the preflen for this spaces.
+                preftab = 8;
+                preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
             }
-            buf[a] = 0x0a;
-            buf[a+1]= 0;
-            strcat(result,buf);
-
-            a = len = 0;
-
-            if (text[i] == 0)
-                break;
-
-            strcat(result,pref);
-
-            /* if we cut on space, space must be removed!!! */
-            if (text[i]==' ')
-                i++;
-
+            break;
+        case 1:
+            preftab = 8;
+            // calculate the preflen for this spaces.
+            preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
+            break;
         }
-        if (text[i] != 0x0a)
-            buf[a++] = text[i];
     }
 
-    /* remove last newline */
-    result[strlen(result)-1]=0;
+    buf[0] = 0;
+    a = 0; // a is index for buf (line), i is index for text
+    for (i = 0; ; i++)
+    {
+        if (text[i] != 0x0a && text[i] != 0)
+        {
+            // skip special color characters for len calculation and track if they are on or off for the line breaking
+            if (text[i] == ECC_STRONG)
+            {
+                //strong = !strong;
+                buf[a++] = text[i];
+                continue;
+            }
+            else if (text[i] == ECC_EMPHASIS)
+            {
+                //emphasis = !emphasis;
+                buf[a++] = text[i];
+                continue;
+            }
+            else if (text[i] == ECC_UNDERLINE)
+            {
+                //underline = !underline;
+                buf[a++] = text[i];
+                continue;
+            }
+            else
+            {
+                len += font_small.c[(uint8) (text[i])].w + font_small.char_offset;
+
+                if (len < winlen)
+                {
+                    buf[a++] = text[i];
+                    continue;
+                }
+
+                i--; a--; // index reached len >= winlen, undo this char
+
+                // try to find a position for a good line break
+                if (a > 10)
+                {
+                    int a_back = a, i_back = i;
+                    while (a_back >= a / 2)
+                    {
+                        // this char we break behind and ignore the space
+                        if (text[i_back] == ' ')
+                        {
+                            i = i_back; // handle this char in next iteration no more
+                            a = a_back - 1; // "remove" it from line buffer
+                            break;
+                        }
+                        // this chars we break behind
+                        else if (text[i_back] == ','
+                            || text[i_back] == ';'
+                            || text[i_back] == '?')
+                        {
+                            i = i_back; // handle this char in next iteration no more
+                            a = a_back; // keep it in line buffer
+                            break;
+                        }
+                        // this chars we break before
+                        else if (text[i_back] == '('
+                            || text[i_back] == '*'
+                            || text[i_back] == '/')
+                        {
+                            i = i_back - 1; // handle this char in next iteration again
+                            a = a_back - 1; // "remove" it from line buffer
+                            break;
+                        }
+                        // if we search back, we also need revert all color special code
+                        /*if (text[i_back] == ECC_STRONG)
+                        {
+                            strong = !strong;
+                        }
+                        else if (text[i_back] == ECC_EMPHASIS)
+                        {
+                            emphasis = !emphasis;
+                        }
+                        else if (text[i_back] == ECC_UNDERLINE)
+                        {
+                            underline = !underline;
+                        }*/
+
+                        i_back--;
+                        a_back--;
+                    }
+                }
+                // buf[a] should be now where we break line with the included char
+                a++; // increase by one, so we 0 terminate there
+            }
+        }
+
+        // make sure buf is 0 terminated
+        buf[a] = 0;
+        val = sprintf(pos, "%s\n", buf);
+        if (val > 0) pos += val;
+
+        if (text[i] == 0) break;
+
+        // print prefix/tabs for next line
+        if (preftab < 0)
+        {
+            val = sprintf(pos, "%s", prefix);
+        }
+        else
+        {
+            val = sprintf(pos, "%*s", preftab, "");
+        }
+        if (val > 0) pos += val;
+
+        // init for next line
+        a = 0;
+        len = preflen;
+
+        // If we have special color chars flags, we start build next line with this chars
+        // they don't count for len
+        /*if (strong)
+        {
+            buf[a++] = ECC_STRONG;
+        }
+        else if (emphasis)
+        {
+            buf[a++] = ECC_EMPHASIS;
+        }
+        else if (underline)
+        {
+            buf[a++] = ECC_UNDERLINE;
+        }*/
+    }
+
+    // remove last newline
+    *(pos - 1) = 0;
 
     return;
 }
@@ -2536,7 +2672,7 @@ void DynamicInterfaceCmd(char *data, int len)
     if (!strncmp(interface, "wayp", 8))
     {
         gui_interface_map.num_controls = data[pos++];
-        
+
         for (i = 0; i < gui_interface_map.num_controls; i++)
         {
             type = GetUINT8_String(data + pos++);

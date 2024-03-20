@@ -185,7 +185,8 @@ void textwin_showstring(int flags, char *format, ...)
     //static int  key_start   = 0;
     //static int  key_count   = 0;
     int         i, len, a, color;
-    int         winlen      = 244;
+    int         winlen      = 250; // TEXT_WIN_MAX is 250
+
     char        buf[HUGE_BUF];
     char       *text;
     int         actWin, z;
@@ -258,8 +259,8 @@ void textwin_showstring(int flags, char *format, ...)
     }
 
     // filter out all chars under 32, we don't need and shrink the string
-    int cp=0;
-    i=0;
+    int cp = 0;
+    i = 0;
     while (buf[i] != 0)
     {
         if ((unsigned char)buf[i] < 32 && buf[i] != 0x0a)
@@ -272,7 +273,7 @@ void textwin_showstring(int flags, char *format, ...)
         }
         i++;
     }
-    if (cp) buf[i-cp] = 0;
+    if (cp) buf[i - cp] = 0;
 
     /* Create a modifiable version of buf */
     /* FIXME: Basically unnecessary. */
@@ -295,141 +296,155 @@ void textwin_showstring(int flags, char *format, ...)
     LOG(LOG_MSG,">%s<\n", buf2);
 #endif
 
-    /*
-     * ok, here we must cut a string to make it fit in window
-     * for it we must add the char length
-     * we assume this standard font in the windows...
-     */
     len = 0;
     a = 0; // a is index for buf, i is index for buf 2
     for (i = 0; ; i++)
     {
-        // skip special color characters for len calculation and track if they are on or off for the line breaking
-        if (buf2[i] == ECC_STRONG)
+        if (buf2[i] != 0x0a && buf2[i] != 0)
         {
-            strong = !strong;
-        }
-        else if (buf2[i] == ECC_EMPHASIS)
-        {
-            emphasis = !emphasis;
-        }
-        else if (buf2[i] == ECC_UNDERLINE)
-        {
-            underline = !underline;
-        }
-        else
-        {
-            len += font_small.c[(uint8) (buf2[i])].w + font_small.char_offset;
-        }
-
-        if (len >= winlen || buf2[i] == 0x0a || buf2[i] == 0)
-        {
-            /* now the special part - lets look for a good point to cut */
-            // this is not the best logic to loop here back
-            if (len >= winlen && a > 10)
+            // skip special color characters for len calculation and track if they are on or off for the line breaking
+            if (buf2[i] == ECC_STRONG)
             {
-                int a_back = a, i_back = i;
-
-                while (a_back >= a / 2)
-                {
-                    if (buf2[i_back] == ' '
-                        || buf2[i_back] == ':'
-                        || buf2[i_back] == '.'
-                        || buf2[i_back] == ','
-                        || buf2[i_back] == '('
-                        || buf2[i_back] == ';'
-                        || buf2[i_back] == '-'
-                        || buf2[i_back] == '+'
-                        || buf2[i_back] == '*'
-                        || buf2[i_back] == '?'
-                        || buf2[i_back] == '/'
-                        || buf2[i_back] == '='
-                        || buf2[i_back] == '.')
-                    {
-                        i = i_back;
-                        a = a_back;
-                        break;
-                    }
-
-                    // if we search back, we also need revert all color special code
-                    if (buf2[i_back] == ECC_STRONG)
-                    {
-                        strong = !strong;
-                    }
-                    else if (buf2[i_back] == ECC_EMPHASIS)
-                    {
-                        emphasis = !emphasis;
-                    }
-                    else if (buf2[i_back] == ECC_UNDERLINE)
-                    {
-                        underline = !underline;
-                    }
-
-                    i_back--;
-                    a_back--;
-                };
+                strong = !strong;
+                buf[a++] = buf2[i];
+                continue;
             }
-            buf[a] = 0; // here we want an end, make it 0 terminated
-
-            actWin = TW_MIX;
-            for (z = 0; z < 2; z++)
+            else if (buf2[i] == ECC_EMPHASIS)
             {
-                /* add messages to mixed-textwin and either to msg OR chat-textwin */
-                strcpy(txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].buf, buf);
-                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].color = color;
-                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].flags = flags;
-                txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].key_clipped = 0; //key_start;
-                if (txtwin[actWin].scroll)
-                    txtwin[actWin].scroll++;
-                if (txtwin[actWin].act_bufsize < TEXT_WIN_MAX)
-                    txtwin[actWin].act_bufsize++;
-                txtwin[actWin].bot_drawLine++;
-                txtwin[actWin].bot_drawLine %= TEXT_WIN_MAX;
-                actWin++; /* next window => MSG_WIN */
-                if (flags & NDI_PLAYER)
-                {
-                    actWin++; /* next window => MSG_CHAT */
-                    WIDGET_REDRAW(CHATWIN_ID);
-                }
-                else
-                    WIDGET_REDRAW(MSGWIN_ID);
+                emphasis = !emphasis;
+                buf[a++] = buf2[i];
+                continue;
             }
-
-            /* hack: because of autoclip we must scan every line again */
-            // WHAT is this?
-            // This mechanic looks strange. Also in relation to usage of static for vars in this function
-            // Why we use ^ here for key_clipped mechanics?
-            // looks also that this don't work, I make this inactive
-            /*for (text = buf; *text; text++)
-                if (*text == '^')
-                    key_count = !key_count;
-            if (key_count)
-                key_start = 0x1000;
+            else if (buf2[i] == ECC_UNDERLINE)
+            {
+                underline = !underline;
+                buf[a++] = buf2[i];
+                continue;
+            }
             else
-                key_start = 0;*/
+            {
+                len += font_small.c[(uint8) (buf2[i])].w + font_small.char_offset;
 
-            if (buf2[i] == 0)
-                break;
+                if (len < winlen)
+                {
+                    buf[a++] = buf2[i];
+                    continue;
+                }
 
-            a = len = 0;
-            // If we have special color chars flags, we start build next line with this chars
-            // they don't count for len
-            if (strong)
-            {
-                buf[a++] = ECC_STRONG;
-            }
-            else if (emphasis)
-            {
-                buf[a++] = ECC_EMPHASIS;
-            }
-            else if (underline)
-            {
-                buf[a++] = ECC_UNDERLINE;
+                i--; a--; // index reached len >= winlen, undo this char
+
+                // try to find a position for a good line break
+                if (a > 10)
+                {
+                    int a_back = a, i_back = i;
+                    while (a_back >= a / 2)
+                    {
+                        // this char we break behind and ignore the space
+                        if (buf2[i_back] == ' ')
+                        {
+                            i = i_back; // handle this char in next iteration no more
+                            a = a_back - 1; // "remove" it from line buffer
+                            break;
+                        }
+                        // this chars we break behind
+                        else if (buf2[i_back] == ','
+                            || buf2[i_back] == ';'
+                            || buf2[i_back] == '?')
+                        {
+                            i = i_back; // handle this char in next iteration no more
+                            a = a_back; // keep it in line buffer
+                            break;
+                        }
+                        // this chars we break before
+                        else if (buf2[i_back] == '('
+                            || buf2[i_back] == '*'
+                            || buf2[i_back] == '/')
+                        {
+                            i = i_back - 1; // handle this char in next iteration again
+                            a = a_back - 1; // "remove" it from line buffer
+                            break;
+                        }
+                        // if we search back, we also need revert all color special code
+                        if (buf2[i_back] == ECC_STRONG)
+                        {
+                            strong = !strong;
+                        }
+                        else if (buf2[i_back] == ECC_EMPHASIS)
+                        {
+                            emphasis = !emphasis;
+                        }
+                        else if (buf2[i_back] == ECC_UNDERLINE)
+                        {
+                            underline = !underline;
+                        }
+
+                        i_back--;
+                        a_back--;
+                    }
+                }
+                // buf[a] should be now where we break line with the included char
+                a++; // increase by one, so we 0 terminate there
             }
         }
 
-        if (buf2[i] != 0x0a)
-            buf[a++] = buf2[i];
+        // make sure buf is 0 terminated
+        buf[a] = 0; // here we want an end, make it 0 terminated
+
+        actWin = TW_MIX;
+        for (z = 0; z < 2; z++)
+        {
+            /* add messages to mixed-textwin and either to msg OR chat-textwin */
+            strcpy(txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].buf, buf);
+            txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].color = color;
+            txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].flags = flags;
+            txtwin[actWin].text[txtwin[actWin].bot_drawLine % TEXT_WIN_MAX].key_clipped = 0; //key_start;
+            if (txtwin[actWin].scroll)
+                txtwin[actWin].scroll++;
+            if (txtwin[actWin].act_bufsize < TEXT_WIN_MAX)
+                txtwin[actWin].act_bufsize++;
+            txtwin[actWin].bot_drawLine++;
+            txtwin[actWin].bot_drawLine %= TEXT_WIN_MAX;
+            actWin++; /* next window => MSG_WIN */
+            if (flags & NDI_PLAYER)
+            {
+                actWin++; /* next window => MSG_CHAT */
+                WIDGET_REDRAW(CHATWIN_ID);
+            }
+            else
+                WIDGET_REDRAW(MSGWIN_ID);
+
+        }
+
+        /* hack: because of autoclip we must scan every line again */
+        // WHAT is this?
+        // This mechanic looks strange. Also in relation to usage of static for vars in this function
+        // Why we use ^ here for key_clipped mechanics?
+        // looks also that this don't work, I make this inactive
+        /*for (text = buf; *text; text++)
+            if (*text == '^')
+                key_count = !key_count;
+        if (key_count)
+            key_start = 0x1000;
+        else
+            key_start = 0;*/
+
+        if (buf2[i] == 0) break;
+
+        a = len = 0;
+        // If we have special color chars flags, we start build next line with this chars
+        // they don't count for len
+        if (strong)
+        {
+            buf[a++] = ECC_STRONG;
+        }
+        else if (emphasis)
+        {
+            buf[a++] = ECC_EMPHASIS;
+        }
+        else if (underline)
+        {
+            buf[a++] = ECC_UNDERLINE;
+        }
     }
     FREE(buf2);
 }
