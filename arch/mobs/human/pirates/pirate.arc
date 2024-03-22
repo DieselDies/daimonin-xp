@@ -2,7 +2,8 @@ Object pirate
 name Pirate
 race humanoid
 face pirate.131
-randomitems skill_bow;loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
+randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d17;loot_melee&d8
+abilities skill_bow
 type 80
 layer 6
 identified 1
