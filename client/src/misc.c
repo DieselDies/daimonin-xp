@@ -244,25 +244,38 @@ int isqrt(int n)
 
 /* We HAVE to replace the smileys codes with the char-value of the smiley,
  * before ANY stringbreaking, stringwidth-calcs or drawings are done!
+ * We replace it with the 'ASCII'-code of the smiley in systemfont.
  */
-
+// Added smiley_on toogle, smilies are only allowed at start of line, behind a space or behind other smileys.
+// So 20:00 or (dps 4.8) is not smiley interpreted anymore.
+// This also speed up the logic.
 void smiley_convert(char *msg)
 {
     unsigned char   actChar;
     int             i, j, move;
 
+    int smiley_on = 1;
 
     for (i = 0; msg[i] != 0; i++)
     {
+        if (!smiley_on)
+        {
+            if (msg[i] == ' ' || msg[i] == 0x0a)
+            {
+                smiley_on = 1;
+            }
+            continue;
+        }
+
         actChar = 0;
         move = 1;
-        if (msg[i] == (unsigned char)':')
+        if (msg[i] == ':')
         {
             j = i + 1;
             if (msg[j] == '\'' && msg[j+1] == '(')
             {
                 actChar = 138;
-                move=2;
+                move = 2;
             }
             else if (msg[j] == '-')
             {
@@ -271,24 +284,24 @@ void smiley_convert(char *msg)
             }
             switch (msg[j])
             {
-                case ')': actChar=128; break;  /* we replace it with the 'ASCII'-code of the smiley in systemfont */
-                case '(': actChar=129; break;
-                case 'D': actChar=130; break;
-                case '|': actChar=131; break;
+                case ')': actChar = 128; break;
+                case '(': actChar = 129; break;
+                case 'D': actChar = 130; break;
+                case '|': actChar = 131; break;
                 case 'o':
                 case 'O':
-                case '0': actChar=132; break;
+                case '0': actChar = 132; break;
                 case 'p':
-                case 'P': actChar=133; break;
+                case 'P': actChar = 133; break;
 
                 case 's':
-                case 'S': actChar=139; break;
+                case 'S': actChar = 139; break;
                 case 'x':
-                case 'X': actChar=140; break;
+                case 'X': actChar = 140; break;
             }
 
         }
-        else if (msg[i] == (unsigned char)';')
+        else if (msg[i] == ';')
         {
             j = i + 1;
             if (msg[j] == '-')
@@ -301,48 +314,48 @@ void smiley_convert(char *msg)
             else if (msg[j] == 'p') actChar = 137;
             else if (msg[j] == 'P') actChar = 137;
         }
-        else if (((msg[i] == (unsigned char)'8') || (msg[i] == (unsigned char)'B')) && (msg[i+1] == ')'))
+        else if ((msg[i] == '8' || msg[i] == 'B') && msg[i+1] == ')')
         {
-            actChar=135;
+            actChar = 135;
         }
-        else if (((msg[i] == (unsigned char)'8') || (msg[i] == (unsigned char)'B')) && (msg[i+2] == ')') && (msg[i+1] == '-'))
+        else if ((msg[i] == '8' || msg[i] == 'B') && msg[i+1] == '-' && msg[i+2] == ')')
         {
-            actChar=135;
-            move=2;
+            actChar = 135;
+            move = 2;
         }
-        else if ((msg[i] == (unsigned char)'^' && msg[i+2] == '^') && ((msg[i+1] == '_' ) || (msg[i+1] == '-')))
+        else if (msg[i] == '^' && msg[i+2] == '^' && (msg[i+1] == '_' || msg[i+1] == '-'))
         {
             actChar = 136;
-            move=2;
+            move = 2;
         }
-        else if ((msg[i] == (unsigned char)'>') && (msg[i+1] == (unsigned char)':'))
+        else if (msg[i] == '>' && msg[i+1] == ':')
         {
-            j=i+2;
-            move=2;
+            j = i + 2;
+            move = 2;
             if (msg[j] == '-')
             {
                 move++;
                 j++;
             }
-            if (msg[j]==')')
-                actChar=141;
-            else if (msg[j]=='D')
-                actChar=142;
+            if (msg[j] == ')')
+                actChar = 141;
+            else if (msg[j] == 'D')
+                actChar = 142;
         }
 
-        if (actChar!=0)
+        if (actChar != 0)
         {
-            msg[i]=actChar;
-            memmove(&msg[i+1],&msg[i+1+move],strlen(&msg[i+1+move])+1);
+            msg[i] = actChar;
+            memmove(&msg[i+1], &msg[i+1+move], strlen(&msg[i+1+move])+1);
+        }
+        else
+        {
+            smiley_on = 0;
         }
     }
-
 }
 
-
-
-
-extern void     markdmbuster()
+extern void markdmbuster()
 {
     int tag=-1;
     item *it=NULL;
@@ -361,8 +374,6 @@ extern void     markdmbuster()
                            (cpl.mark_count == (int)it->tag) ? "unmark" : "mark",
                            it->s_name);
     }
-
-
 }
 
 static char ScratchSpace[MAX_BUF];
