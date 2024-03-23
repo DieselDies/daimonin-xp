@@ -46,7 +46,7 @@ _guilds = {
         name = "Mercenary",
         primary = {
             group = game.SKILLGROUP_PHYSIQUE,
-            value = 55,
+            value = 100,
         },
         secondary = {
             group = game.SKILLGROUP_AGILITY,
