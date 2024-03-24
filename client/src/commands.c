@@ -2315,13 +2315,8 @@ void DataCmd(char *data, int len)
 // text is the text to print
 // prefix is channel+name, for example "[General:Playername]"
 
-// in relation to global options.channelformat, we have
-// case 0 : here we add first line the prefix and then in relation to
-//    one_prefix parameter 0 : we add each line the prefix
-//    one_prefix parameter 1 : we add only first line the prefix,
-//        other lines we use x spaces
-// case 1 : here we add first line the prefix and then
-//    other lines we use 8 spaces
+// removed options.channelformat logic and one_prefix logic
+// add a fixed constant string tab for following lines
 
 // result is extern buffer where we write in
 
@@ -2342,17 +2337,20 @@ void DataCmd(char *data, int len)
 // if textwin_showstring() breaks colors, next line start with default color instead!
 // so we have different logics around linebreaking colors in both functions
 // this whole logic could need a rewrite and a cleaner logic
+static const char *break_string_tab = "... ";
 static inline void break_string(char *text, char *prefix, uint8 one_prefix, char *result)
 {
     char buf[200]; // line buffer
     char *pos = result; // pos to extern buffer
     int val; // return value from sprintf
 
-    int i, a, len;
+    int i, a, len, pre_len;
     int winlen = 250; // TEXT_WIN_MAX is 250
-    //int prefixlen;
-    int preflen;
-    int preftab;
+
+    // todo calculate this each time again is unnecessary processing time.
+    int tab_len = 0;
+    for (i = 0; break_string_tab[i] != 0; i++)
+      tab_len += font_small.c[(uint8) (break_string_tab[i])].w + font_small.char_offset;
 
     uint8 underline = 0,
           strong = 0,
@@ -2363,8 +2361,7 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
         smiley_convert(text);
 
     // calculate space used by prefix
-    preflen = 0; // this is font len
-    //prefixlen = 0; // this is char count
+    pre_len = 0;
     for (i = 0; prefix[i] != 0; i++)
     {
         if (prefix[i] == ECC_STRONG || prefix[i] == ECC_EMPHASIS || prefix[i] == ECC_UNDERLINE)
@@ -2373,12 +2370,11 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
         }
         else
         {
-            //prefixlen++;
-            preflen += font_small.c[(uint8) (prefix[i])].w + font_small.char_offset;
+            pre_len += font_small.c[(uint8) (prefix[i])].w + font_small.char_offset;
         }
     }
 
-    if (preflen > winlen)
+    if (pre_len > winlen)
     {
         LOG(LOG_MSG, "Warning:: break string() long prefix: %s\n", prefix);
 
@@ -2389,40 +2385,18 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
         val = sprintf(pos, "%s\n", prefix);
         if (val > 0) pos += val;
 
-        // use the 8 spaces mode in this case
-        preftab = 8;
-        // calculate the preflen for this spaces.
-        preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
-        len = preflen; // first line behind prefix, we start with 8 spaces
+        // all lines behind prefix we start with tab_len
+        len = pre_len = tab_len;
     }
     else
     {
         val = sprintf(pos, "%s", prefix);
         if (val > 0) pos += val;
 
-        len = preflen; // first line we start with prefix len
-
-        // calculate preflen for following lines
-        preftab = -1; // -1 means we print each line the prefix // 0 or >0 means we print following lines x spaces
-        switch (options.channelformat) // do we really need this two channelformat modes?
-        {
-        case 0:
-            if (one_prefix)
-            {
-                // preftab = prefixlen / 2; // we waste a lot of space here
-                // this dynamic in relation to len leads also to wild spacing in chat
-                // lets try to adjust this more static in relation to [PA:... with 8 spaces.
-                // calculate the preflen for this spaces.
-                preftab = 8;
-                preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
-            }
-            break;
-        case 1:
-            preftab = 8;
-            // calculate the preflen for this spaces.
-            preflen = preftab * (font_small.c[(uint8) (" ")].w + font_small.char_offset);
-            break;
-        }
+        // first line we start with prefix len
+        len = pre_len;
+        // following with tab_len
+        pre_len = tab_len;
     }
 
     buf[0] = 0;
@@ -2523,20 +2497,12 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
 
         if (text[i] == 0) break;
 
-        // print prefix/tabs for next line
-        if (preftab < 0)
-        {
-            val = sprintf(pos, "%s", prefix);
-        }
-        else
-        {
-            val = sprintf(pos, "%*s", preftab, "");
-        }
+        val = sprintf(pos, break_string_tab);
         if (val > 0) pos += val;
 
         // init for next line
         a = 0;
-        len = preflen;
+        len = pre_len;
 
         // If we have special color chars flags, we start build next line with this chars
         // they don't count for len
