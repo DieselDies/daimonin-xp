@@ -289,15 +289,15 @@ extern void         remove_item(item *op);
 extern void         remove_item_inventory(item *op);
 extern item        *create_new_item(item *env, sint32 tag, int bflag);
 
-extern void         set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags, uint16 anim,
-                                        uint16 animspeed, sint32 nrof, uint8 itype, uint8 stype, uint8 q, uint8 c, uint8 s,
-                                        uint8 l, uint8 dir);
+extern void         set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
+                                        sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill,
+                                        uint8 level, uint8 direction);
 extern void         toggle_locked(item *op);
 extern void         send_mark_obj(item *op);
 extern item        *player_item(void);
 extern item        *map_item(void);
-extern void         update_item(int tag, int loc, char *name, int weight, int face, int flags, int anim, int animspeed,
-                                    int nrof, uint8 type, uint8 subtype, uint8 quality, uint8 codition, uint8 skill,
+extern void         update_item(int tag, int loc, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
+                                    sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill,
                                     uint8 level, uint8 direction, int bflag);
 extern void         print_inventory(item *op);
 

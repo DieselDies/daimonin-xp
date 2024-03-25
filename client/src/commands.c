@@ -1581,7 +1581,9 @@ void InterfaceCmd(char *data, int len)
 /* UpdateItemCmd updates some attributes of an item */
 void UpdateItemCmd(char *data, int len)
 {
-    int     weight, loc, tag, face, sendflags, flags, pos = 0, nlen, anim, nrof, quality=254, condition=254;
+    int     weight, loc, tag, face, sendflags, flags, pos = 0, nlen, anim, quality=254, condition=254;
+    uint8   itype, stype;
+    sint32  nrof;
     uint8   direction;
     char    name[MAX_BUF];
     item   *ip, *env = NULL;
@@ -1606,11 +1608,13 @@ void UpdateItemCmd(char *data, int len)
     flags = ip->flagsval;
     anim = 0;
     animspeed = 0;
-if (ip->anim)
-{
-    anim = ip->anim->animnum;
-    animspeed = (uint8) ip->anim->speed;
-}
+
+    if (ip->anim)
+    {
+        anim = ip->anim->animnum;
+        animspeed = (uint8) ip->anim->speed;
+    }
+
     nrof = ip->nrof;
     direction = ip->direction;
 
@@ -1640,6 +1644,19 @@ if (ip->anim)
     }
     if (sendflags & UPD_DIRECTION)
         direction = data[pos++];
+
+    // protocol changes from 0.11.0 send always type and subtype here
+    itype = data[pos++];
+    stype = data[pos++];
+
+    // protocol changes from 0.11.0 send quali, condi, level, skill here, but only for SERVER_CMD_ITEMY
+    // todo we should rethink this, what we want send, when we use UpdateItemCmd instead of insert logics
+
+    // todo quality/condition/skill/level hack 254 is ugly
+    // !update item should not touch object->qual/cond/skill/level, if we have 254
+    // !set_item_values is not touching itype, stype, qual, cond, skill, level, if we have 254
+    // so this works, but is not nice
+
     if (sendflags & UPD_NAME)
     {
         nlen = data[pos++];
@@ -1671,8 +1688,8 @@ if (ip->anim)
         quality = (int)(data[pos++]);
         condition = (int)(data[pos++]);
     }
-    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, 254, 254, quality, condition, 254, 254, direction,
-                0);
+
+    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, itype, stype, quality, condition, 254, 254, direction, 0);
     map_udate_flag = 2;
 }
 

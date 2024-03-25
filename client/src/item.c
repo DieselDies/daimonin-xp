@@ -548,7 +548,7 @@ static sint32 get_nrof(char *name)
 }
 
 void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
-                     sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 dir)
+                     sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 direction)
 {
     if (!op)
     {
@@ -602,7 +602,7 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
      * from the old client_anims are set to a standard delay to 4 (=200ms) so thats why we have this speed
      * formula in the add_function */
     if ((anim>0) && (animspeed>0))
-        new_anim_add_item(anim, 0, dir, (uint8)((DEFAULT_ANIM_DELAY*5000)/(110*animspeed)),op);
+        new_anim_add_item(anim, 0, direction, (uint8)((DEFAULT_ANIM_DELAY*5000)/(110*animspeed)),op);
     else /* we don't care here is the item has already an anim, the remove will check */
         new_anim_remove_item(op);
 
@@ -642,7 +642,7 @@ item * player_item()
 }
 
 /* Updates an item with new attributes. */
-void update_item(int tag, int loc, char *name, int weight, int face, int flags, int anim, int animspeed, int nrof,
+void update_item(int tag, int loc, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed, sint32 nrof,
                  uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 direction, int bflag)
 {
     item   *ip, *env;
