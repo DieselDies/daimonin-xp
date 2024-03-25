@@ -21,48 +21,52 @@ if data == nil then
 end
 
 local function update_leaderboards(player, tier)
+    -- only care about players in high-level dungeons
+    if npc.map.difficulty < game.MAXLEVEL - 10 then
+        return
+    end
+
+    local top = ds:Get(mapset)
     local new_top = {}
     local change = false
+    local pos = 1
 
-    -- only care about players in high-level dungeons
-    if npc.map.difficulty >= game.MAXLEVEL - 10 then
-        local top = ds:Get(mapset)
-        local pos = 1
+    if top ~= nil then
+        for pos, entry in ipairs(top) do
+            -- player is not higher than this one - keep the old entry
+            if tier <= entry.tier then
+                table.insert(new_top, entry)
+            elseif pos < 10 then
+                -- player is higher than this one - insert the new entry
+                table.insert(new_top, {name = player.name, tier = tier})
+                change = true
 
-        if top ~= nil then
-            for pos, entry in ipairs(top) do
-                -- player is not higher than this one - keep the old entry
-                if tier <= entry.tier then
+                -- and insert the old, but only if it's not another 
+                -- entry for the same player
+                if player.name ~= entry.name then
                     table.insert(new_top, entry)
-                else
-                    -- player is higher than this one - insert the new entry
-                    table.insert(new_top, {name = player.name, tier = tier})
-                    change = true
+                end
 
-                    -- and insert the old, but only if it's in the top 10 and
-                    -- not another entry for the same player
-                    if pos < 10 and player.name ~= entry.name then
-                        table.insert(new_top, entry)
-                    end
-
-                    -- don't spam - only announce the highest-tier player, and 
-                    -- only when they complete every 5 tiers.
-                    if pos == 1 and math.mod(tier, 5) == 0 then
-                        player:ChannelMsg("PA", "is the first player to reach |" ..
-                            npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
-                            game.CHANNEL_MODE_EMOTE)
-                    end
+                -- don't spam - only announce the highest-tier player, and 
+                -- only when they complete every 5 tiers.
+                if pos == 1 and math.mod(tier, 5) == 0 then
+                    player:ChannelMsg("PA", "is the first player to reach |" ..
+                        npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
+                        game.CHANNEL_MODE_EMOTE)
                 end
             end
-        else
-            -- first player to complete this dungeon - guaranteed #1
-            table.insert(new_top, {name = player.name, tier = tier})
-            change = true
         end
+    else
+        -- first player to complete this dungeon - guaranteed #1
+        table.insert(new_top, {name = player.name, tier = tier})
+        change = true
 
-        if change then
-            ds:Set(mapset, new_top)
-        end
+        player:ChannelMsg("PA", "is the first player to complete |" ..
+                        npc.map.name .. "|!", game.CHANNEL_MODE_EMOTE)
+    end
+
+    if change then
+        ds:Set(mapset, new_top)
     end
 end
 
