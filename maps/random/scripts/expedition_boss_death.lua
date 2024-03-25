@@ -56,6 +56,13 @@ local function update_leaderboards(player, tier)
                 end
             end
         end
+
+        if not change and pos < 10 then
+            -- player is not higher than any of the top 10, but there's room
+            -- for them in the list
+            table.insert(new_top, {name = player.name, tier = tier})
+            change = true
+        end
     else
         -- first player to complete this dungeon - guaranteed #1
         table.insert(new_top, {name = player.name, tier = tier})
