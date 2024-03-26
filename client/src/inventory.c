@@ -132,12 +132,12 @@ static void show_inventory_item_stats(item *tmp, int x, int y)
             sprintf(buf, "allowed: lvl %d %s", tmp->item_level, skill_level_name[tmp->item_skill]);
             if ((!tmp->item_skill && tmp->item_level <= cpl.stats.level)
                     || (tmp->item_skill && tmp->item_level <= cpl.stats.skill_level[tmp->item_skill - 1]))
-                string_blt(ScreenSurface, &font_small, buf, x + 100 , y - 14, COLOR_HGOLD, NULL, NULL);
+                string_blt(ScreenSurface, &font_small, buf, x + 92 , y - 14, COLOR_HGOLD, NULL, NULL);
             else
-                string_blt(ScreenSurface, &font_small, buf, x + 100, y - 14, COLOR_RED, NULL, NULL);
+                string_blt(ScreenSurface, &font_small, buf, x + 92, y - 14, COLOR_RED, NULL, NULL);
         }
         else
-            string_blt(ScreenSurface, &font_small, "allowed: all", x + 100, y - 14, COLOR_HGOLD, NULL, NULL);
+            string_blt(ScreenSurface, &font_small, "allowed: all", x + 92, y - 14, COLOR_HGOLD, NULL, NULL);
     }
 }
 
