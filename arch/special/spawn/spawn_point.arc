@@ -5,7 +5,7 @@ sys_object 1
 other_arch spawn_info
 name spawn point
 face spawn_point.101
-speed -0.00317
+speed -0.00717
 last_grace 8
 last_sp -1
 last_heal 1
