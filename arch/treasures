@@ -31,13 +31,13 @@
 # base chance for checking the treasure is generated.
 # The chance is 1/chance_fix (algoritm: generate if (RANDOM()%chance_fix) == 0)
 # Example: chance_fix=100 -> chance is 1 to 100
-#          chance_fix=500 -> chance is 1 to 500  
+#          chance_fix=500 -> chance is 1 to 500
 #
 # difficulty:
 # For spliting treasure lists, difficulty sets a difficulty level. A map
 # or a object generating this list must be same or higher level. If not,
 # list is ignored.
-# 
+#
 # Gods - treasures of gods are special.
 #
 # wealth:
@@ -265,7 +265,7 @@ treasureone player_starting_wealth
 end
 ##############################################################
 #
-# BODY PARTS - 
+# BODY PARTS -
 #
 # human/man-sized body parts
 treasureone body_human_parts
@@ -808,7 +808,7 @@ treasureone weapon_cleave_1h
     chance 10
     difficulty 80
     material_quality 37
-    material_range 48	
+    material_range 48
 end
 #
 treasureone weapon_cleave_2h
@@ -1010,7 +1010,7 @@ treasureone weapon_slash_1h
     chance 10
     difficulty 80
     material_quality 37
-    material_range 48	
+    material_range 48
 end
 #
 treasureone weapon_slash_2h
@@ -1233,7 +1233,7 @@ treasureone weapon_impact_1h
     chance 10
     difficulty 80
     material_quality 37
-    material_range 48	
+    material_range 48
 end
 #
 treasureone weapon_impact_2h
@@ -1389,7 +1389,7 @@ treasureone weapon_pierce_1h
     chance 10
     difficulty 80
     material_quality 37
-    material_range 48	
+    material_range 48
 end
 #
 treasureone weapon_pierce_2h
@@ -2797,7 +2797,7 @@ treasure spells_demilich
 end
 ##############################################################
 #
-# TRAPS 
+# TRAPS
 #
 ##################
 treasureone traps
