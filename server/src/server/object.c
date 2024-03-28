@@ -1756,10 +1756,10 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
         if (killer_owner != killer)
         {
             ndi(NDI_WHITE, 0, killer_owner, "%s~%s~)!",
-                buf, query_name(killer, NULL, ARTICLE_POSSESSIVE, 1));
+                buf, query_name(killer, NULL, ARTICLE_POSSESSIVE, 0));
             sprintf(gbuf, "%s~%s's %s~)!",
                 buf, QUERY_SHORT_NAME(killer_owner, NULL),
-                query_name(killer, NULL, ARTICLE_NONE, 1));
+                query_name(killer, NULL, ARTICLE_NONE, 0));
             killer_owner->skillgroup = killer->skillgroup;
         }
         else
@@ -1809,13 +1809,13 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
             sprintf(gbuf, "~%s~ %s (%s ~%s's %s~)!",
                 QUERY_SHORT_NAME(victim, NULL), headline, detail,
                 QUERY_SHORT_NAME(killer_owner, NULL),
-                query_name(killer, NULL, ARTICLE_NONE, 1));
+                query_name(killer, NULL, ARTICLE_NONE, 0));
         }
         else
         {
             sprintf(gbuf, "~%s~ %s (%s ~%s~)!",
                 QUERY_SHORT_NAME(victim, NULL), headline, detail,
-                query_name(killer, NULL, ARTICLE_NONE, 1));
+                query_name(killer, NULL, ARTICLE_NONE, 0));
         }
 
         object_t *member;
