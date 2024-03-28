@@ -826,6 +826,13 @@ void save_object(FILE * fp, object_t * op, int flag)
     {
         remove_ob(op);
     }
+    else
+    {
+        if (op->buffed && op->inv)
+        {
+            buff_fix_stats(op);
+        }
+    }
 
     fprintf(fp, "end\n");
 }
