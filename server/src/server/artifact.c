@@ -841,6 +841,12 @@ objectlink_t *load_mask_list(char *masks)
     artifact_t *art;
     objectlink_t *list = NULL, *list_start = NULL;
 
+    if (masks == NULL || *masks == 0)
+    {
+        LOG(llevInfo, "BUG: load_mask_list(): called without a mask\n");
+        return NULL;
+    }
+
     do
     {
         if ((tmp = strchr(masks, ';')))
