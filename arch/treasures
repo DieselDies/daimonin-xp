@@ -2532,7 +2532,8 @@ treasureone armour_shoulder
   arch shoulder_scale
     difficulty 12
     chance 15
-    quality_range 7
+    material_quality 37
+    material_range 48
   more
   arch shoulder_plate
     difficulty 15
