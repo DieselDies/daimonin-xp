@@ -39,7 +39,7 @@ void init_item_types()
  * we try to match the start of the name because that is more reliable.
  * We return the 'type' (matching array element above), 255 if no match
  * (so unknown objects put at the end) */
-uint8 get_type_from_name(const char *name)
+uint8_t get_type_from_name(const char *name)
 {
     return 255; // great, all our calls to this function get type 255
 }
@@ -274,7 +274,7 @@ item * locate_item_from_nr(item *op, int nr)
 
 /* Recursive function, only check inventory of op
  * *not* items inside other containers. */
-item * locate_item_from_inv(item *op, sint32 tag)
+item * locate_item_from_inv(item *op, int32_t tag)
 {
     for (; op != NULL; op = op->next)
     {
@@ -285,7 +285,7 @@ item * locate_item_from_inv(item *op, sint32 tag)
 }
 
 /* Recursive function, used by locate_item() */
-item * locate_item_from_item(item *op, sint32 tag)
+item * locate_item_from_item(item *op, int32_t tag)
 {
     item   *tmp;
 
@@ -310,7 +310,7 @@ item * locate_item_from_item(item *op, sint32 tag)
  // 0 returns pointer to cpl.below (floor inventory)
  // -1 returns pointer to cpl.sack (player inventory)
  // then search cpl below, then cpl sack, then player
-item * locate_item(sint32 tag)
+item * locate_item(int32_t tag)
 {
     item   *op;
 
@@ -437,7 +437,7 @@ static void add_item(item *env, item *op, int bflag)
 /* create_new_item() returns pointer to a new item, inserts it to env
  * and sets its tag field and clears locked flag (all other fields
  * are unitialized and may contain random values) */
-item * create_new_item(item *env, sint32 tag, int bflag)
+item * create_new_item(item *env, int32_t tag, int bflag)
 {
     item   *op;
 
@@ -507,7 +507,7 @@ static void get_flags(item *op, int flags)
 
 
 /* get_nrof() functions tries to get number of items from the item name */
-static sint32 get_nrof(char *name)
+static int32_t get_nrof(char *name)
 {
     static char *numbers[21] =
         {
@@ -518,7 +518,7 @@ static sint32 get_nrof(char *name)
         {
             "zero ", "ten ", "twenty ", "thirty ", "fourty ", "fifty ", "sixty ", "seventy ", "eighty ", "ninety "
         };
-    sint32       nrof = 0;
+    int32_t       nrof = 0;
     int          i;
 
     if (isdigit(*name))
@@ -547,8 +547,8 @@ static sint32 get_nrof(char *name)
     return nrof ? nrof : 1;
 }
 
-void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
-                     sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 direction)
+void set_item_values(item *op, char *name, int32_t weight, uint16_t face, int flags, uint16_t anim, uint16_t animspeed,
+                     int32_t nrof, uint8_t itype, uint8_t stype, uint8_t qual, uint8_t cond, uint8_t skill, uint8_t level, uint8_t direction)
 {
     if (!op)
     {
@@ -642,8 +642,8 @@ item * player_item()
 }
 
 /* Updates an item with new attributes. */
-void update_item(int tag, int loc, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed, sint32 nrof,
-                 uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill, uint8 level, uint8 direction, int bflag)
+void update_item(int tag, int loc, char *name, int32_t weight, uint16_t face, int flags, uint16_t anim, uint16_t animspeed, int32_t nrof,
+                 uint8_t itype, uint8_t stype, uint8_t qual, uint8_t cond, uint8_t skill, uint8_t level, uint8_t direction, int bflag)
 {
     item   *ip, *env;
 

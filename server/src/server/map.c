@@ -56,9 +56,9 @@ static int MapTiledReverse[TILING_DIRECTION_NROF] =
 
 static map_t *GetLinkedMap(void);
 static void   AllocateMap(map_t *m);
-static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override);
+static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32_t flags, shstr_t *reference, uint16_t difficulty_override);
 static map_t *LoadTemporaryMap(map_t *m);
-static int    LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_override);
+static int    LoadMapHeader(FILE *fp, map_t *m, uint32_t flags, uint16_t difficulty_override);
 static void   FreeMap(map_t *m);
 static char  *PathToName(shstr_t *path_sh);
 static void   LoadObjects(map_t *m, FILE *fp, int mapflags);
@@ -142,7 +142,7 @@ char *create_mapdir_pathname(const char *name)
  *
  * If prepend_dir is set, then we call create_mapdir_pathname (which prepends
  * libdir & mapdir). Otherwise, we assume the name given is fully complete. */
-sint8 check_path(const char *name, uint8 prepend_dir)
+int8_t check_path(const char *name, uint8_t prepend_dir)
 {
     /* Sanity check. */
     if (!name ||
@@ -431,12 +431,12 @@ static map_t *GetLinkedMap(void)
  * map. */
 static void AllocateMap(map_t *m)
 {
-    sint16    x,
+    int16_t    x,
               y,
               xl = MAP_WIDTH(m),
               yl = MAP_HEIGHT(m);
     msp_t *msp;
-    uint32    flags = 0;
+    uint32_t    flags = 0;
 
     /* Log this condition and free the storage.  We could I suppose
      * realloc, but if the caller is presuming the data will be intact,
@@ -457,7 +457,7 @@ static void AllocateMap(map_t *m)
     }
 
     MALLOC(m->spaces, xl * yl * sizeof(msp_t));
-    MALLOC(m->bitmap, ((xl + 31) / 32) * yl * sizeof(uint32));
+    MALLOC(m->bitmap, ((xl + 31) / 32) * yl * sizeof(uint32_t));
     msp = &m->spaces[0];
 
     /* On map load we set some msp->floor_flags for every msp depending on
@@ -808,7 +808,7 @@ static void FreeMap(map_t *m)
     /* Remove objects. */
     if (m->spaces)
     {
-        sint16    x,
+        int16_t    x,
                   y,
                   xl = m->width,
                   yl = m->height;
@@ -1041,7 +1041,7 @@ void free_all_maps(void)
 shstr_t *create_safe_path_sh(const char *path)
 {
     const char *cp;
-    uint16      c;
+    uint16_t      c;
     shstr_t      *path_sh = NULL;
 
     /* Sanity checks. */
@@ -1116,7 +1116,7 @@ shstr_t *create_unique_path_sh(shstr_t *reference, shstr_t *orig_path_sh)
  * 1.) creating a valid instance file path out of name
  * 2.) ensure that the (temporary) DIRECTORY of this instance exits as long as the
  * server deals with an instance to it. */
-shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags, uint16 difficulty)
+shstr_t *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32_t flags, uint16_t difficulty)
 {
     char   path[LARGE_BUF];
     int    instance_num = pl->instance_num;
@@ -1295,8 +1295,8 @@ map_t *ready_inherited_map(map_t *orig_map, shstr_t *new_map_path)
  * if the map wasn't in memory already.
  * If path_sh is NULL we will force a reload of the map even if it already
  * was in memory. (caller has to reset the map!) */
-map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
-                          shstr_t *reference, uint16 difficulty_override)
+map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32_t flags,
+                          shstr_t *reference, uint16_t difficulty_override)
 {
     map_t *m;
 
@@ -1369,7 +1369,7 @@ map_t *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags,
  * don't add active objects, don't add to server managed map list.
  *
  * reference needs to be a player name for UNIQUE or MULTI maps. */
-static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override)
+static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32_t flags, shstr_t *reference, uint16_t difficulty_override)
 {
     FILE      *fp;
     map_t     *m;
@@ -1539,7 +1539,7 @@ static map_t *LoadMap(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shs
 static map_t *LoadTemporaryMap(map_t *m)
 {
     FILE  *fp = NULL;
-    uint8  fallback = 0;
+    uint8_t  fallback = 0;
 
     /* Check m->tmpname within this function as it makes the fallback logic and
      * if...else if...else chain in ready_map_name() simpler. */
@@ -1633,7 +1633,7 @@ static map_t *LoadTemporaryMap(map_t *m)
  * NOTE: LoadMapHeader will setup status dynamically when flags
  * has not a valid MAP_STATUS_FLAG()
  * return 0 on success, 1 on failure.  */
-static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_override)
+static int LoadMapHeader(FILE *fp, map_t *m, uint32_t flags, uint16_t difficulty_override)
 {
     char   buf[HUGE_BUF],
            msgbuf[HUGE_BUF],
@@ -1642,7 +1642,7 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_ove
           *end;
     int    msgpos = 0,
            got_end = 0;
-    uint8  i = 0;
+    uint8_t  i = 0;
 
     while (fgets(buf, HUGE_BUF - 1, fp) != NULL)
     {
@@ -1957,7 +1957,7 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_ove
         }
         else if (!strcmp(key, "map_tag"))
         {
-            m->map_tag = (uint32) atoi(value);
+            m->map_tag = (uint32_t) atoi(value);
         }
         else if (!strcmp(key, "unique"))
         {
@@ -2322,7 +2322,7 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
 
                 if (op->last_sp)
                 {
-                    sint16 v = MAX(-MAX_DARKNESS, MIN(op->last_sp, MAX_DARKNESS));
+                    int16_t v = MAX(-MAX_DARKNESS, MIN(op->last_sp, MAX_DARKNESS));
 
                     msp->floor_darkness = v;
                     msp->floor_brightness = (v < 0) ? -(brightness[ABS(v)]) : brightness[ABS(v)];
@@ -2558,7 +2558,7 @@ next:
     {
         object_t *this,
                  *next;
-        uint32    mask = 0;
+        uint32_t    mask = 0;
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
@@ -2610,9 +2610,9 @@ static void SaveObjects(map_t *m, FILE *fp)
 {
     static object_t *floor_g = NULL,
                   *fmask_g = NULL;
-    uint16         x,
+    uint16_t         x,
                    y;
-    uint8          keep = (m->player_first ||
+    uint8_t          keep = (m->player_first ||
                            m->perm_load) ? 1 : 0;
 
     /* FIXME: These 2 checks should/could probably be done once at server
@@ -2987,10 +2987,10 @@ static void SaveObjects(map_t *m, FILE *fp)
  *
  * XXX: map_player_link() MUST be called after this or the server has a
  * problem. */
-uint16 map_player_unlink(map_t *m, shstr_t *path_sh)
+uint16_t map_player_unlink(map_t *m, shstr_t *path_sh)
 {
     object_t *op;
-    uint16  num = 0;
+    uint16_t  num = 0;
 
     if (!m)
     {
@@ -3018,13 +3018,13 @@ uint16 map_player_unlink(map_t *m, shstr_t *path_sh)
  *
  * If m is NULL then *all* temp removed players, regardless of where they were
  * removed from, will be restored to their savebed or the emergency map. */
-void map_player_link(map_t *m, sint16 x, sint16 y, uint8 flag)
+void map_player_link(map_t *m, int16_t x, int16_t y, uint8_t flag)
 {
     player_t *pl;
 
     for (pl = first_player; pl; pl = pl->next)
     {
-        uint8 relinked = 0;
+        uint8_t relinked = 0;
 
         if (pl->temp_removal_map)
         {
@@ -3032,7 +3032,7 @@ void map_player_link(map_t *m, sint16 x, sint16 y, uint8 flag)
             {
                 if (pl->temp_removal_map == m->path)
                 {
-                    sint16    x2 = (x == -1) ? pl->ob->x : x,
+                    int16_t    x2 = (x == -1) ? pl->ob->x : x,
                               y2 = (y == -1) ? pl->ob->y : y;
                     msp_t *msp = MSP_RAW(m, x2, y2);
 
@@ -3174,7 +3174,7 @@ void swap_map(map_t *map, int force_flag)
         }
         else
         {
-            uint8 i;
+            uint8_t i;
 
             for (i = 0; i < TILING_DIRECTION_NROF; i++)
             {
@@ -3266,7 +3266,7 @@ void map_check_in_memory(map_t *m)
     map_t *this,
           *next;
 #ifdef MAP_SWAP_OBJECT
-    static uint32 threshold = MAP_MAXOBJECTS;
+    static uint32_t threshold = MAP_MAXOBJECTS;
 #endif
 
     for (this = (m) ? m : first_map; this; this = (!m) ? next : NULL)
@@ -3297,15 +3297,15 @@ void map_check_in_memory(map_t *m)
                 this->in_memory == MAP_MEMORY_SAVING)
             {
 #ifdef MAP_SWAP_OBJECT
-                sint32 objs = (sint32)(pool_object->nrof_allocated[0] - pool_object->nrof_free[0]);
+                int32_t objs = (int32_t)(pool_object->nrof_allocated[0] - pool_object->nrof_free[0]);
 
-                if (objs <= (sint32)threshold)
+                if (objs <= (int32_t)threshold)
                 {
                     threshold = MAP_MAXOBJECTS;
                 }
                 else
                 {
-                    uint8 i,
+                    uint8_t i,
                           noswap = 0;
 
                     threshold = MAP_MINOBJECTS;
@@ -3324,7 +3324,7 @@ void map_check_in_memory(map_t *m)
                                             (long unsigned int)MAX(1, pticks_second)) /
                                             pticks_second)
                 {
-                    uint8 i,
+                    uint8_t i,
                           noswap = 0;
 
 #endif
@@ -3371,8 +3371,8 @@ void map_check_in_memory(map_t *m)
         if ((this->status & MAP_STATUS_MANUAL_RESET) &&
             MAP_WHEN_RESET(this))
         {
-            sint32 countdown = MAP_WHEN_RESET(this) - (ROUND_TAG - ROUND_TAG %
-                                                       (uint32)MAX(1, pticks_second)) /
+            int32_t countdown = MAP_WHEN_RESET(this) - (ROUND_TAG - ROUND_TAG %
+                                                       (uint32_t)MAX(1, pticks_second)) /
                                                       pticks_second;
 
              if (countdown > 0 &&      // not for 0
@@ -3439,11 +3439,11 @@ void map_check_in_memory(map_t *m)
 
                     if ((this->status & MAP_STATUS_RELOAD))
                     {
-                        uint8  anyplayers;
+                        uint8_t  anyplayers;
                         shstr_t *path_sh = NULL,
                               *orig_path_sh = NULL,
                               *reference_sh = NULL;
-                        uint32 status;
+                        uint32_t status;
 
                         /* If there are any players on the map, temp remove them. */
                         if ((anyplayers = (this->player_first) ? 1 : 0))
@@ -3482,7 +3482,7 @@ void map_check_in_memory(map_t *m)
                     }
                     else
                     {
-                        uint8 anyplayers;
+                        uint8_t anyplayers;
 
                         /* If there are any players on the map, temp remove them. */
                         if ((anyplayers = (this->player_first) ? 1 : 0))
@@ -3529,9 +3529,9 @@ void map_check_in_memory(map_t *m)
 /* transfer all items from one instance apartment to another.
 * put them on spot x,y
 */
-void map_transfer_apartment_items(map_t *mold, map_t *mnew, sint16 xnew, sint16 ynew)
+void map_transfer_apartment_items(map_t *mold, map_t *mnew, int16_t xnew, int16_t ynew)
 {
-    sint16    xold,
+    int16_t    xold,
               yold;
 
     for (xold = 0; xold < mold->width; xold++)
@@ -3616,7 +3616,7 @@ void map_transfer_apartment_items(map_t *mold, map_t *mnew, sint16 xnew, sint16 
 
 #include "global.h"
 
-static uint32 IsBlocked(msp_t *msp, object_t *what);
+static uint32_t IsBlocked(msp_t *msp, object_t *what);
 
 /* Sets the slayers for msp according to various attributes of op. If insert is
  * non-zero, this means op has been or is being newly (re)inserted so will
@@ -3795,9 +3795,9 @@ void msp_rebuild_slices_with(msp_t *msp, object_t *op)
  * If <map> is NULL, <x> and <y> are taken as offsets, else absolute values.
  * Returns 1 if the space is blocked by something other than the
  * monster. */
-uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
+uint32_t msp_blocked(object_t *what, map_t *m, int16_t x, int16_t y)
 {
-    uint32 block = 0;
+    uint32_t block = 0;
 
     /* Is msp blocked? */
     if (!what)
@@ -3820,7 +3820,7 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
         FOREACH_PART_OF_OBJECT(part, what, next)
         {
             map_t *m2;
-            sint16     x2 = part->arch->clone.x + x,
+            int16_t     x2 = part->arch->clone.x + x,
                        y2 = part->arch->clone.y + y;
             object_t    *part2,
                       *next2;
@@ -3931,7 +3931,7 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 * we can pass_thru, then we want skip the door (means not open it).
 * MT-29.01.2004
 */
-static uint32 IsBlocked(msp_t *msp, object_t *what)
+static uint32_t IsBlocked(msp_t *msp, object_t *what)
 {
     /* if this new node is illegal - we can skip all */
     if (!msp)
@@ -3943,9 +3943,9 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
      * just testing here or we doing a real step!  */
     else
     {
-        uint32    inflags = msp->flags;
-        uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
-        sint32    terrain;
+        uint32_t    inflags = msp->flags;
+        uint32_t    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        int32_t    terrain;
         object_t *this;
         object_t *next;
 
@@ -4077,7 +4077,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                     if (this->type == CHECK_INV &&
                         this->last_grace != 0)
                     {
-                        sint32 moveon = (IS_AIRBORNE(what))
+                        int32_t moveon = (IS_AIRBORNE(what))
                             ? QUERY_FLAG(this, FLAG_FLY_ON)
                             : QUERY_FLAG(this, FLAG_WALK_ON);
 
@@ -4143,7 +4143,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
  *  69 68 67 66 65 64 63 62 61
  * Remember though that Daimonin uses an isometric display so in game this map
  * is rotated 45 degrees clockwise (ie, a diamond not a square). */
-sint8 overlay_x[OVERLAY_MAX] =
+int8_t overlay_x[OVERLAY_MAX] =
 {
     0,
     0, 1, 1, 1, 0, -1, -1, -1,
@@ -4152,7 +4152,7 @@ sint8 overlay_x[OVERLAY_MAX] =
     0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -4, -4, -4, -4, -4, -4, -3, -2, -1
 };
 
-sint8 overlay_y[OVERLAY_MAX] =
+int8_t overlay_y[OVERLAY_MAX] =
 {
     0,
     -1, -1, 0, 1, 1, 1, 0, -1,
@@ -4161,7 +4161,7 @@ sint8 overlay_y[OVERLAY_MAX] =
     -4, -4, -4, -4, -4, -3, -2, -1, 0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -4
 };
 
-static sint8 Dir[OVERLAY_MAX] =
+static int8_t Dir[OVERLAY_MAX] =
 {
     0,
     1, 2, 3, 4, 5, 6, 7, 8,
@@ -4170,7 +4170,7 @@ static sint8 Dir[OVERLAY_MAX] =
     1, 2, 2, 2, 2, 2, 2, 2, 3, 4, 4, 4, 4, 4, 4, 4, 5, 6, 6, 6, 6, 6, 6, 6, 7, 8, 8, 8, 8, 8, 8, 8
 };
 
-static sint8 Back[OVERLAY_MAX][2] =
+static int8_t Back[OVERLAY_MAX][2] =
 {
     {0, 0},
     {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0},
@@ -4179,12 +4179,12 @@ static sint8 Back[OVERLAY_MAX][2] =
     {25, 25}, {25, 26}, {26, 27}, {27, 28}, {28, 28}, {29, 28}, {30, 29}, {31, 30}, {31, 31}, {31, 32}, {32, 33}, {33, 34}, {34, 34}, {35, 34}, {36, 35}, {37, 36}, {37, 37}, {37, 38}, {38, 39}, {39, 40}, {40, 40}, {41, 40}, {42, 41}, {43, 42}, {43, 43}, {43, 44}, {44, 45}, {45, 46}, {46, 46}, {47, 46}, {48, 47}, {25, 48}
 };
 
-sint8 overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uint8 flags)
+int8_t overlay_find_free(msp_t *msp, object_t *what, int8_t start, int8_t stop, uint8_t flags)
 {
-    sint8        i,
+    int8_t        i,
                  index = 0;
-    static sint8 a[OVERLAY_MAX];
-    uint32       terrain;
+    static int8_t a[OVERLAY_MAX];
+    uint32_t       terrain;
 
     /* Terrain is tested within msp_blocked() which is called when
      * OVERLAY_FORCE is not set. So as the test is external to this function,
@@ -4201,7 +4201,7 @@ sint8 overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uin
     for (i = start; i < stop; i++)
     {
         map_t *m2 = msp->map;
-        sint16     x2 = msp->x + OVERLAY_X(i),
+        int16_t     x2 = msp->x + OVERLAY_X(i),
                    y2 = msp->y + OVERLAY_Y(i);
         msp_t  *msp2 = MSP_GET2(m2, x2, y2);
 
@@ -4229,7 +4229,7 @@ sint8 overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uin
             for (part = what->more; part; part = part->more)
             {
                 map_t *m3 = m2;
-                sint16     x3 = x2 + part->arch->clone.x,
+                int16_t     x3 = x2 + part->arch->clone.x,
                            y3 = y2 + part->arch->clone.y;
 
                 if (!OUT_OF_MAP(m3, x3, y3))
@@ -4300,9 +4300,9 @@ sint8 overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uin
  * If neither are set, who is inserted at msp, or if not free the first free of
  * the 8 surrounding squares. If none are free insertion is forced at msp
  * unless OVERLAY_SPECIAL is set. */
-sint8 overlay_find_free_by_flags(msp_t *msp, object_t *who, uint8 oflags)
+int8_t overlay_find_free_by_flags(msp_t *msp, object_t *who, uint8_t oflags)
 {
-    sint8 start = 0,
+    int8_t start = 0,
           stop = OVERLAY_3X3,
           i;
 
@@ -4342,9 +4342,9 @@ sint8 overlay_find_free_by_flags(msp_t *msp, object_t *who, uint8 oflags)
     return i;
 }
 
-sint8 overlay_find_dir(msp_t *msp, object_t *exclude)
+int8_t overlay_find_dir(msp_t *msp, object_t *exclude)
 {
-    sint8 i;
+    int8_t i;
 
     if (exclude &&
         exclude->head)
@@ -4355,7 +4355,7 @@ sint8 overlay_find_dir(msp_t *msp, object_t *exclude)
     for (i = 1; i < OVERLAY_MAX; i++)
     {
         map_t *m2 = msp->map;
-        sint16     x2 = msp->x + OVERLAY_X(i),
+        int16_t     x2 = msp->x + OVERLAY_X(i),
                    y2 = msp->y + OVERLAY_Y(i);
         msp_t  *msp2 = MSP_GET2(m2, x2, y2);
         object_t    *this,
@@ -4389,11 +4389,11 @@ sint8 overlay_find_dir(msp_t *msp, object_t *exclude)
     return 0;
 }
 
-uint32 overlay_is_back_blocked(sint8 index, msp_t *msp, uint32 flags)
+uint32_t overlay_is_back_blocked(int8_t index, msp_t *msp, uint32_t flags)
 {
-    sint8      i;
+    int8_t      i;
     map_t *m2;
-    sint16     x2,
+    int16_t     x2,
                y2;
     msp_t  *msp2;
 

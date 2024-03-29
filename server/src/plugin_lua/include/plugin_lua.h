@@ -240,8 +240,8 @@ enum lua_objectype
 
 struct flag_decl
 {
-    uint16              index;
-    uint16              readonly;
+    uint16_t              index;
+    uint16_t              readonly;
 };
 
 /* An object for the lua engine. Used as full userdata
@@ -280,8 +280,8 @@ typedef struct lua_class_s
     struct constant_decl   *constants;
     const char             **flags;
 
-    int (*getFlag)(lua_State *, struct lua_object_s *, uint32);
-    int (*setFlag)(lua_State *, struct lua_object_s *, uint32, int);
+    int (*getFlag)(lua_State *, struct lua_object_s *, uint32_t);
+    int (*setFlag)(lua_State *, struct lua_object_s *, uint32_t, int);
     int (*setAttribute_Hook)(lua_State *, struct lua_object_s *, struct attribute_decl *, int);
     int (*isValid)(struct lua_object_s *);
 
@@ -325,9 +325,9 @@ struct attribute_decl
 {
     const char             *name;
     field_type              type;
-    uint32                  offset;    /* Offset in object struct */
-    uint32                  flags;     /* flags for special handling */
-    uint32                  extra_data; /* extra data for some special fields */
+    uint32_t                  offset;    /* Offset in object struct */
+    uint32_t                  flags;     /* flags for special handling */
+    uint32_t                  extra_data; /* extra data for some special fields */
 };
 
 /* Marks the end of flag lists, since NULL pointers indicate non-accessible

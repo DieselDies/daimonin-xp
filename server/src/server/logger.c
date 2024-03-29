@@ -54,7 +54,7 @@ static void DoPrint(char *buf, FILE *fp);
  * return). As this says nothing about how the function has performed this can
  * usually be ignored. But it does mean LOG() can be used in tests (eg, if
  * (LOG())) which is extremely useful for debugging, particularly in macros. */
-sint8 LOG(log_t logLevel, char *format, ...)
+int8_t LOG(log_t logLevel, char *format, ...)
 {
     /* Check if timestamp needed */
     CheckTimestamp();

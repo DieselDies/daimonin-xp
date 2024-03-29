@@ -154,7 +154,7 @@ void metaserver_update(void)
             }
 #else
             char  interim[TINY_BUF] = DAI_VERSION_INTERIM;
-            uint8 i;
+            uint8_t i;
 
             sprintf(cp++, "%s", "-");
 

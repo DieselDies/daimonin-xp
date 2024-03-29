@@ -30,8 +30,8 @@ _font font_medium;
 _font font_medium_out;
 _font font_large_out;
 
-static void CreateNewFont(_Sprite *sprite, _font *font, sint8 xlen, sint8 ylen,
-                          sint8 off, uint8 line);
+static void CreateNewFont(_Sprite *sprite, _font *font, int8_t xlen, int8_t ylen,
+                          int8_t off, uint8_t line);
 
 void font_init(void)
 {
@@ -44,17 +44,17 @@ void font_init(void)
 }
 
 /* init this font structure with gfx data from sprite bitmap */
-static void CreateNewFont(_Sprite *sprite, _font *font, sint8 xlen, sint8 ylen,
-                          sint8 off, uint8 line)
+static void CreateNewFont(_Sprite *sprite, _font *font, int8_t xlen, int8_t ylen,
+                          int8_t off, uint8_t line)
 {
-    uint16 i;
+    uint16_t i;
 
     SDL_LockSurface(sprite->bitmap);
     font->sprite = sprite;
 
     for (i = 0; i <= 255; i++)
     {
-        uint8 flag;
+        uint8_t flag;
 
         font->c[i].x = (i % 32) * (xlen + 1) + 1;
         font->c[i].y = (i / 32) * (ylen + 1) + 1;
@@ -64,7 +64,7 @@ static void CreateNewFont(_Sprite *sprite, _font *font, sint8 xlen, sint8 ylen,
 
         while (1) /* better no error in font bitmap... or this will lock up*/
         {
-            sint16 y;
+            int16_t y;
  
             for (y = font->c[i].h - 1; y >= 0; y--)
             {

@@ -318,7 +318,7 @@ static int  diagonal_adjust[10] =
 archetype_t  *spellarch[NROFREALSPELLS];
 
 static int   CheckSpellInstance(msp_t *msp, object_t *op);
-static sint8 Disallowed(msp_t *msp, object_t *who, int nr);
+static int8_t Disallowed(msp_t *msp, object_t *who, int nr);
 
 void init_spells()
 {
@@ -526,7 +526,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
                   points_used = 0;
     rv_t          rv;
     player_t     *pl = NULL;
-    uint32        mask;
+    uint32_t        mask;
     objectlink_t *list = NULL;
 
     if (!(s = find_spell(type)))
@@ -921,7 +921,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 /* TODO: This is a bit basic yet and is only meant for boolean, map-level
  * anti-magic effects. Dynamic effects (eg, someone else's anti-magic shield)
  * coming soon! */
-static sint8 Disallowed(msp_t *msp, object_t *who, int nr)
+static int8_t Disallowed(msp_t *msp, object_t *who, int nr)
 {
     if (!(spells[nr].flags & SPELL_DESC_WIS))
     {
@@ -978,7 +978,7 @@ static sint8 Disallowed(msp_t *msp, object_t *who, int nr)
 int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 {
     map_t *m = op->map;
-    sint16     x = op->x + OVERLAY_X(dir),
+    int16_t     x = op->x + OVERLAY_X(dir),
                y = op->y + OVERLAY_Y(dir);
     msp_t  *msp = MSP_GET2(m, x, y);
     object_t *tmp;
@@ -1047,7 +1047,7 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
  * op is either the owner of the spell (player who gets exp) or the
  * casting object owned by the owner.  caster is the casting object.
  */
-int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic)
+int fire_arch(object_t *op, object_t *caster, int16_t x, int16_t y, int dir, archetype_t *at, int type, int level, int magic)
 {
     object_t *tmp, *env;
     float     tmp_dam;
@@ -1094,7 +1094,7 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
 {
     object_t *tmp;
     int     i, success = 0, range_min = -1, range_max = 1;
-    uint32  count_ref;
+    uint32_t  count_ref;
     float    tmp_dam;
 
     if (!dir)
@@ -1110,7 +1110,7 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
     for (i = range_min; i <= range_max; i++)
     {
         map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(absdir(dir + i)),
+        int16_t     x = op->x + OVERLAY_X(absdir(dir + i)),
                    y = op->y + OVERLAY_Y(absdir(dir + i));
         msp_t  *msp = MSP_GET2(m, x, y);
 
@@ -1295,7 +1295,7 @@ void move_cone(object_t *op)
     for (i = -1; i < 2; i++)
     {
         map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(absdir(op->stats.sp + i)),
+        int16_t     x = op->x + OVERLAY_X(absdir(op->stats.sp + i)),
                    y = op->y + OVERLAY_Y(absdir(op->stats.sp + i));
         msp_t  *msp = MSP_GET2(m, x, y);
 
@@ -1365,7 +1365,7 @@ static int CheckSpellInstance(msp_t *msp, object_t *op)
 void forklightning(object_t *op, object_t *tmp)
 {
     map_t  *m;
-    sint16      x,
+    int16_t      x,
                 y;
     msp_t   *msp;
     int         new_dir = 1, /* direction or -1 for left, +1 for right 0 if no new bolt */
@@ -1464,10 +1464,10 @@ void move_bolt(object_t *op)
 
     if (!op->stats.sp)
     {
-        sint8   dir = op->direction;
+        int8_t   dir = op->direction;
         map_t  *m = op->map;
-        sint16  x = op->x + OVERLAY_X(dir);
-        sint16  y = op->y + OVERLAY_Y(dir);
+        int16_t  x = op->x + OVERLAY_X(dir);
+        int16_t  y = op->y + OVERLAY_Y(dir);
         msp_t  *msp = MSP_GET2(m, x, y);
 
         op->stats.sp = 1;
@@ -1584,7 +1584,7 @@ void explode_object(object_t *op)
     if (op->env) /* object is in container, try to drop on map! */
     {
         map_t  *m;
-        sint16  x,
+        int16_t  x,
                 y;
 
         for (env = op; env->env != NULL; env = env->env)
@@ -1662,7 +1662,7 @@ void fix_rod_speed(object_t *rod)
  * op is owner/object which casted the spell, item is the object
  * which was used (scroll, potion, pet).
  */
-int find_target_for_spell(object_t *op, object_t *item, object_t **target, int dir, uint32 flags)
+int find_target_for_spell(object_t *op, object_t *item, object_t **target, int dir, uint32_t flags)
 {
     object_t *tmp;
 
@@ -1807,7 +1807,7 @@ int reduction_dir[OVERLAY_7X7][3] =
 /* hm, how fast is this function? MT-2004 */
 int can_see_monsterP(map_t *m, int x, int y, int dir)
 {
-    sint16     dx,
+    int16_t     dx,
                dy;
     msp_t  *msp;
 

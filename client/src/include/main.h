@@ -32,8 +32,8 @@ extern int      endian_do16;    /* if 0 we don't must shift! */
 extern int      endian_do32;    /* if 0 we don't must shift! */
 extern int      endian_shift16[2]; /* shift values */
 extern int      endian_shift32[4];
-extern uint32   endian_int32;   /* thats the 0x04030201 32bit endian */
-extern uint16   endian_int16;   /* thats the 0x0201 short endian */
+extern uint32_t   endian_int32;   /* thats the 0x04030201 32bit endian */
+extern uint16_t   endian_int16;   /* thats the 0x0201 short endian */
 
 //#define SKIN_POS_QUICKSLOT_X 518
 //#define SKIN_POS_QUICKSLOT_Y 109
@@ -99,9 +99,9 @@ _server;
 typedef struct _vimmsg
 {
     char    *msg;
-    uint32   color;
-    uint32   starttick;
-    uint8    active;
+    uint32_t   color;
+    uint32_t   starttick;
+    uint8_t    active;
 }
 _vimmsg;
 
@@ -138,14 +138,14 @@ typedef struct _srv_client_files
 {
     int                         status;                     /* is set from setup exchange */
     int                         len;
-    uint32                      crc;
+    uint32_t                      crc;
     int                         server_len;
-    uint32                      server_crc;
+    uint32_t                      server_crc;
 }
 _srv_client_files;
 
 extern _srv_client_files    srv_client_files[SRV_CLIENT_FILES];
-extern  Uint32              sdl_dgreen, sdl_dred, sdl_gray1, sdl_gray2, sdl_gray3, sdl_gray4;
+extern  uint32_t              sdl_dgreen, sdl_dred, sdl_gray1, sdl_gray2, sdl_gray3, sdl_gray4;
 extern int                  mb_clicked;
 
 /* spell list commands for client spell list */
@@ -157,16 +157,16 @@ extern int                  mb_clicked;
 /* TODO: don't clutter this stuff over all files, instead make a structure for all that stuff */
 typedef struct _skindef
 {
-    uint8   newclosebutton;
-    uint32  dialog_rows0;
-    uint32  dialog_rows1;
-    uint32  dialog_rowsS;
-    uint8   effect_width;
-    uint8   effect_height;
+    uint8_t   newclosebutton;
+    uint32_t  dialog_rows0;
+    uint32_t  dialog_rows1;
+    uint32_t  dialog_rowsS;
+    uint8_t   effect_width;
+    uint8_t   effect_height;
     char   *effect_eating;
     char   *effect_sleeping;
-    uint8   item_size;
-    uint8   icon_size;
+    uint8_t   item_size;
+    uint8_t   icon_size;
 }
 _skindef;
 
@@ -270,14 +270,14 @@ typedef struct _options
     int                   doublebuf_flag;       /* we doublebuf */
     int                   rleaccel_flag;
     int                     no_meta;
-    Uint8                   used_video_bpp;
-    Uint8                   real_video_bpp;
-    uint32                  videoflags_full;
-    uint32                  videoflags_win;
+    uint8_t                   used_video_bpp;
+    uint8_t                   real_video_bpp;
+    uint32_t                  videoflags_full;
+    uint32_t                  videoflags_win;
 
-    uint32                  server_version_release;
-    uint32                  server_version_major;
-    uint32                  server_version_minor;
+    uint32_t                  server_version_release;
+    uint32_t                  server_version_major;
+    uint32_t                  server_version_minor;
 
     char                    cli_account[TINY_BUF];
     char                    cli_pass[TINY_BUF];
@@ -321,7 +321,7 @@ typedef struct _face_struct
     char           *name;     /* our face name. if != null, face is requested*/
     int             alt_a;    /* index of alternative face */
     int             alt_b;    /* index of alternative face */
-    uint32          checksum; /* checksum of face */
+    uint32_t          checksum; /* checksum of face */
     int             flags;
 }
 _face_struct;
@@ -476,7 +476,7 @@ extern int          MapStatusX;             /* map x,y len */
 extern int          MapStatusY;
 extern int          SoundStatus;            /* SoundStatus 0=no 1= yes */
 
-extern uint32       LastTick;           /* system time counter in ms since prg start */
+extern uint32_t       LastTick;           /* system time counter in ms since prg start */
 
 extern char         ServerName[];   /* name of the server we want connect */
 extern int          ServerPort;         /* port addr */
@@ -484,7 +484,7 @@ extern int          ServerPort;         /* port addr */
 extern int          InputFirstKeyPress;
 
 extern int          map_udate_flag, map_transfer_flag, map_redraw_flag;
-extern uint32       GameTicksSec;       /* ticks since this second frame in ms */
+extern uint32_t       GameTicksSec;       /* ticks since this second frame in ms */
 extern int          metaserver_start, metaserver_sel, metaserver_count;
 
 extern int          request_file_chain;
@@ -697,9 +697,9 @@ extern char                 InputHistory[MAX_HISTORY_LINES][MAX_INPUT_STRING];  
 extern int                  HistoryPos;
 extern int                  CurrentCursorPos;
 extern int                  InputCount, InputMax;                   /* nr. of char in string and max chars. */
-extern uint8              InputStringFlag;    /* if true keyboard and game is in input str mode*/
-extern uint8              InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
-extern uint8              InputStringEscFlag;
+extern uint8_t              InputStringFlag;    /* if true keyboard and game is in input str mode*/
+extern uint8_t              InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
+extern uint8_t              InputStringEscFlag;
 
 extern struct _fire_mode    fire_mode_tab[FIRE_MODE_INIT]; /* range table */
 extern int                  RangeFireMode;

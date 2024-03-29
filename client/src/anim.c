@@ -35,7 +35,7 @@ AnimCmds     animcmd[MAXANIM];
  * default to the sequences here defined. This default mapping can be overwritten in the arc with
  * 'sequencemap <numtomapto>'.
  */
-uint8       defaultmappings[MAX_SEQUENCES] =
+uint8_t       defaultmappings[MAX_SEQUENCES] =
 {
 0,
 0, /* map walk to idle */
@@ -86,7 +86,7 @@ void new_anim_remove(anim_list *al)
  * this is the low-level function, it won't provide any linking with the object to animate,
  * as well no type is set.
  */
-anim_list *new_anim_add(uint16 anim, uint8 sequence, uint8 dir, uint8 speed)
+anim_list *new_anim_add(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed)
 {
     anim_list   *al = NULL;
 
@@ -118,7 +118,7 @@ anim_list *new_anim_add(uint16 anim, uint8 sequence, uint8 dir, uint8 speed)
 /**
  * adds a new animation to tile x,y. does all the linking and typesetting stuff
  */
-anim_list *new_anim_add_tile(uint16 anim, uint8 sequence, uint8 dir, uint8 speed, int x, int y, uint8 layer)
+anim_list *new_anim_add_tile(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, int x, int y, uint8_t layer)
 {
     anim_list *al=NULL;
     struct MapCell *mc;
@@ -184,9 +184,9 @@ anim_list *new_anim_add_tile(uint16 anim, uint8 sequence, uint8 dir, uint8 speed
  * if you set speed to 120(%), you get 250/1.2 = 208ms for that frame...
  * keep in mind that this will affect also the currently shown frame-delay
  */
-void new_anim_change(anim_list *al, uint16 anim, uint8 sequence, uint8 dir, uint8 speed, uint8 restart)
+void new_anim_change(anim_list *al, uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, uint8_t restart)
 {
-    uint8 need_reset = restart;
+    uint8_t need_reset = restart;
     if (!al)
         return;
 
@@ -264,7 +264,7 @@ void new_anim_change(anim_list *al, uint16 anim, uint8 sequence, uint8 dir, uint
     return;
 }
 
-uint8 new_anim_load_and_check(uint16 anim, uint8 sequence, uint8 dir)
+uint8_t new_anim_load_and_check(uint16_t anim, uint8_t sequence, uint8_t dir)
 {
     /* test if we have already loaded the basic anim (doesn't mean the needed faces are already loaded, only the structure) */
     if (!animation[anim].loaded)
@@ -379,7 +379,7 @@ void new_anim_remove_tile(anim_list *al)
  * also be used to change an items animation. The advantage over using change... is you
  * don't have to take care that the animation already exits, if not its created.
  */
-anim_list *new_anim_add_item(uint16 anim, uint8 sequence, uint8 dir, uint8 speed, item *it)
+anim_list *new_anim_add_item(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, item *it)
 {
 
     anim_list *al=NULL;
@@ -443,16 +443,16 @@ void new_anim_remove_item(item *it)
  * our main animation function
  * this will do the animations, set the faces in the objects, and set updateflags when needed
  */
-void new_anim_animate(uint32 curTick)
+void new_anim_animate(uint32_t curTick)
 {
 #ifdef PROFILING
-    Uint32 ts = SDL_GetTicks();
+    uint32_t ts = SDL_GetTicks();
 #endif
-    uint8 got_map  = 0;
-//    uint8 got_item = 0;
+    uint8_t got_map  = 0;
+//    uint8_t got_item = 0;
 #ifdef ANIM_FRAMESKIP
-    uint32             lasttime;
-    uint8 new_face = 0;
+    uint32_t             lasttime;
+    uint8_t new_face = 0;
 #endif
     anim_list *node = NULL;
 
@@ -540,8 +540,8 @@ void new_anim_animate(uint32 curTick)
 int load_anim_tmp(void)
 {
     int     i,j,k;
-    uint16  count = 0;
-    uint16     anim_len = 0;
+    uint16_t  count = 0;
+    uint16_t     anim_len = 0;
     FILE   *stream;
     unsigned char anim_cmd[2048];
     unsigned char temp1[2];
@@ -655,11 +655,11 @@ void create_anim_tmp()
 {
     FILE       *stream, *ftmp;
     int         i, j, k, l, count = 1, anim_len = 0, facings=0, numfaces=0 , dirframepos = 0;
-    uint8       seqnum, dirnum, delay=0, frames=0;
+    uint8_t       seqnum, dirnum, delay=0, frames=0;
     char        buf[LARGE_BUF], cmd[LARGE_BUF];
     char        anim_cmd[2048];
-    uint8     anim = 0, sequence=0, dir=0, old_format = 1;
-    uint16      faces[1024]; /* temp face buffer for old anims */
+    uint8_t     anim = 0, sequence=0, dir=0, old_format = 1;
+    uint16_t      faces[1024]; /* temp face buffer for old anims */
 
     memset(faces, 0, sizeof(faces));
 
@@ -893,8 +893,8 @@ void create_anim_tmp()
 void NewAnimCmd(unsigned char *data, int len)
 {
     short animnum;
-    uint8 sequence;
-    uint8 dir;
+    uint8_t sequence;
+    uint8_t dir;
     int pos=0, i;
     AnimSeq *as=NULL;
 //    int   seqmap[MAX_SEQUENCES];
@@ -939,7 +939,7 @@ void NewAnimCmd(unsigned char *data, int len)
         /* if the highest bit in flags is set, this sequence is mapped to another sequence, the next byte tells us which */
         if (as->flags & 0x80)
         {
-            uint8 mapseq;
+            uint8_t mapseq;
 
             /* 1 Byte sequencenum which this sequence is mapped to */
             mapseq = *(data + pos++);

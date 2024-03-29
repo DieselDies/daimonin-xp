@@ -431,13 +431,13 @@ static treasure_t * load_treasure(FILE *fp, int *t_style, int *a_chance)
             t->change_arch.material_range = value;
         else if (sscanf(cp, "chance_fix %d", &value))
         {
-            t->chance_fix = (sint16) value;
+            t->chance_fix = (int16_t) value;
             t->chance = 0; /* important or the chance will stay 100% when not set to 0 in treasure list! */
         }
         else if (sscanf(cp, "chance %d", &value))
-            t->chance = (uint8) value;
+            t->chance = (uint8_t) value;
         else if (sscanf(cp, "nrof %d", &value))
-            t->nrof = (uint16) value;
+            t->nrof = (uint16_t) value;
         else if (sscanf(cp, "magic %d", &value))
             t->magic = value;
         else if (sscanf(cp, "magic_chance %d", &value))
@@ -669,7 +669,7 @@ static inline void parse_tlist_parm(tlist_tweak *tweak, char *parm)
  * argument.
  * Return: objectlink_t * to list of treasurelist
  */
-objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32 flags)
+objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32_t flags)
 {
     char               *tmp, *parm;
     const char         *name;
@@ -1118,7 +1118,7 @@ int create_all_treasures(treasure_t *t, object_t *op, int flag, int difficulty, 
                         {
                             tmp = get_object();
                             copy_object(&coins_arch[i]->clone, tmp);
-                            tmp->nrof = (uint32) (value / tmp->value);
+                            tmp->nrof = (uint32_t) (value / tmp->value);
                             value -= tmp->nrof * tmp->value;
                             PUT(tmp, op, flag);
                         }
@@ -1279,7 +1279,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
                 {
                     tmp = get_object();
                     copy_object(&coins_arch[i]->clone, tmp);
-                    tmp->nrof = (uint32)(value / tmp->value);
+                    tmp->nrof = (uint32_t)(value / tmp->value);
                     value -= tmp->nrof * tmp->value;
                     PUT(tmp, op, flag);
                 }
@@ -2344,7 +2344,7 @@ void free_all_treasures()
 static inline void set_material_real(object_t *op, struct _change_arch *change_arch)
 {
     if (change_arch->item_race != -1)
-        op->item_race = (uint8) change_arch->item_race;
+        op->item_race = (uint8_t) change_arch->item_race;
 
 
     /* this must be tested - perhaps we want that change_arch->material

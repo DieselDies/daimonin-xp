@@ -44,9 +44,9 @@ struct mempool_chunk
 #ifdef DEBUG_MEMPOOL_OBJECT_TRACKING
     struct mempool_chunk   *obj_prev; /* for debug only */
     struct mempool_chunk   *obj_next; /* for debug only */
-    uint32                  flags;
+    uint32_t                  flags;
     struct mempool         *pool; /* to what mpool is this memory part related? */
-    uint32                  id;   /* the REAL unique ID number */
+    uint32_t                  id;   /* the REAL unique ID number */
 #endif
 };
 
@@ -64,9 +64,9 @@ struct mempool
 {
     /* Fields that need need declaration */
     const char             *chunk_description;           /* Description of chunks. Mostly for debugging */
-    uint32                  expand_size;                 /* How many chunks to allocate at each expansion */
-    uint32                  chunksize;                   /* size of chunks, excluding sizeof(mempool_chunk) and padding */
-    uint32                  flags;                       /* Special handling flags. See definitions below */
+    uint32_t                  expand_size;                 /* How many chunks to allocate at each expansion */
+    uint32_t                  chunksize;                   /* size of chunks, excluding sizeof(mempool_chunk) and padding */
+    uint32_t                  flags;                       /* Special handling flags. See definitions below */
     chunk_initialisator     initialisator;               /* Optional initialisator to be called when expanding */
     chunk_deinitialisator   deinitialisator;             /* Optional deinitialisator to be called when freeing */
     chunk_constructor       constructor;                 /* Optional constructor to be called when getting chunks */
@@ -74,7 +74,7 @@ struct mempool
 
     /* Runtime fields */
     struct mempool_chunk   *freelist[MEMPOOL_NROF_FREELISTS];   /* First free chunk */
-    uint32                  nrof_free[MEMPOOL_NROF_FREELISTS], nrof_allocated[MEMPOOL_NROF_FREELISTS]; /* List size counters */
+    uint32_t                  nrof_free[MEMPOOL_NROF_FREELISTS], nrof_allocated[MEMPOOL_NROF_FREELISTS]; /* List size counters */
 #ifdef MEMPOOL_TRACKING
     struct puddle_info     *first_puddle_info; /* List of puddles used for mempool tracking */
 #endif
@@ -88,7 +88,7 @@ struct puddle_info
 
     /* Local freelist only for this puddle. Temporary used when freeing memory*/
     struct mempool_chunk   *first_free, *last_free;
-    uint32                  nrof_free;
+    uint32_t                  nrof_free;
 };
 
 extern struct mempool *pool_puddle;

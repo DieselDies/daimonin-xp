@@ -25,7 +25,7 @@
 
 #include <global.h>
 
-static void Autogen(object_t *monster, sint16 diff);
+static void Autogen(object_t *monster, int16_t diff);
 static void RemoveStuff(object_t *where);
 static objectlink_t *get_linked_spawn(object_t *spawn);
 
@@ -40,13 +40,13 @@ static objectlink_t *get_linked_spawn(object_t *spawn);
  *         perfectly possible for a script to change the autogen values
  *         per mob, just an extra step.
  * CONS: * Less flexible to do it per spawnpoint than per mob. */
-static void Autogen(object_t *monster, sint16 diff)
+static void Autogen(object_t *monster, int16_t diff)
 {
     /* monster->item_quality autogenerates the mob's level as the
      * appropriate colour for the map difficulty. */
     if (monster->item_quality)
     {
-        sint16 level = MAX(1, MIN(monster->level, MAXMOBLEVEL)),
+        int16_t level = MAX(1, MIN(monster->level, MAXMOBLEVEL)),
                min,
                max;
 
@@ -91,7 +91,7 @@ static void Autogen(object_t *monster, sint16 diff)
          * be. */
 
         /* FIXME: Currently the level cap is 127. This is because for some
-         * reason level is sint8 in object.h. Making it unsigned or more
+         * reason level is int8_t in object.h. Making it unsigned or more
          * bits would seem a more sensible move, but as level is used all
          * over the place for all sorts of things, I can't be bothered to
          * do all the testing such a change would need, hence the cap. */
@@ -162,9 +162,9 @@ void adjust_monster(object_t *monster)
 void spawn_point(object_t *op)
 {
     msp_t        *msp;
-    uint8         oflags;
-    sint8         i;
-    sint16        b;
+    uint8_t         oflags;
+    int8_t         i;
+    int16_t        b;
     int           rmt,
                   tag;
     object_t     *this,

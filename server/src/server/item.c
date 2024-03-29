@@ -29,17 +29,17 @@
 
 #include "global.h"
 
-static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list);
+static object_t *ThingDeclare(object_t *ownr, object_t *what, int32_t level, uint32_t mask, objectlink_t *list);
 static object_t *ThingCanReach(object_t *who, object_t *what);
-static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof);
-static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to);
+static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32_t nrof);
+static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32_t nrof, object_t *from, object_t *to);
 static object_t *ThingCanDiscard(object_t *who, object_t *what);
 static object_t *ThingNoDiscardContainer(object_t *who, object_t *what);
 static void      ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what);
 
-static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list)
+static object_t *ThingDeclare(object_t *ownr, object_t *what, int32_t level, uint32_t mask, objectlink_t *list)
 {
-    sint32 ok = 0;
+    int32_t ok = 0;
 
     if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
     {
@@ -266,10 +266,10 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
  * The return is what if who can pick it up, or NULL if who can't.
  *
  * If who is a player an ndi is sent to the player when what can't be picked up. */
-static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof)
+static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32_t nrof)
 {
-    sint32 tmp_nrof;
-    sint32 weight;
+    int32_t tmp_nrof;
+    int32_t weight;
 
     /* Picking up players would cause mayhem so it's not allowed. */
     if (what->type == PLAYER)
@@ -339,15 +339,15 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
          * can lift it. */
         if (from != who)
         {
-            sint32 who_limit = (who->type == PLAYER) ?
-                (sint32)CONTR(who)->weight_limit :
+            int32_t who_limit = (who->type == PLAYER) ?
+                (int32_t)CONTR(who)->weight_limit :
                 ((who->weight_limit > 0) ? who->weight_limit : 20000);
 
             // Hack to allow WEIGHT_OVERALL to not account for full stack.
             // TODO: Change WEIGHT_OVERALL
             tmp_nrof = what->nrof;
             what->nrof = nrof;
-            weight = (sint32)(WEIGHT_OVERALL(what));
+            weight = (int32_t)(WEIGHT_OVERALL(what));
             what->nrof = tmp_nrof;
 
             if (who_limit < who->carrying + weight)
@@ -375,11 +375,11 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
 }
 
 /* ThingPickUp() is the business end of picking up an object -- see thing_pick_up(). */
-static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof, object_t *from, object_t *to)
+static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uint32_t nrof, object_t *from, object_t *to)
 {
     player_t   *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
     msp_t *msp;
-    sint32 weight, tmp_nrof;
+    int32_t weight, tmp_nrof;
 
     /* For a pick up to inv (ie, where is NULL), who might have an appropriate
      * readied container in his inventory, so check that. */
@@ -388,7 +388,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
     {
         object_t *this,
                *next;
-        sint32  extra_weight = WEIGHT_OVERALL(what);
+        int32_t  extra_weight = WEIGHT_OVERALL(what);
 
         FOREACH_OBJECT_IN_OBJECT(this, who, next)
         {
@@ -447,7 +447,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
     {
         tmp_nrof = what->nrof;
         what->nrof = nrof;
-        weight = (sint32)(WEIGHT_OVERALL(what));
+        weight = (int32_t)(WEIGHT_OVERALL(what));
         what->nrof = tmp_nrof;
 
         /* Apart from corpses, certain types of object can not be put in
@@ -730,7 +730,7 @@ static object_t *ThingNoDiscardContainer(object_t *who, object_t *what)
 static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what)
 {
     object_t *needfixing[4];
-    uint8   i;
+    uint8_t   i;
     int     is_sys_object = QUERY_FLAG(what, FLAG_SYS_OBJECT);
 
     if (from == who ||
@@ -797,9 +797,9 @@ static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object
  *
  * The return is the number of actual declares. */
 /* TODO: Write proper docs. */
-sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask, objectlink_t **list)
+int32_t thing_declare(object_t *who, object_t *where, object_t *what, int32_t level, uint32_t mask, objectlink_t **list)
 {
-    sint32 nrof = 0;
+    int32_t nrof = 0;
 
     /* Sanity. */
     if (!OBJECT_INPLAY(who) ||
@@ -898,13 +898,13 @@ sint32 thing_declare(object_t *who, object_t *where, object_t *what, sint32 leve
  * The return is what (but possibly with a different ->nrof, certainly with a
  * different ->env, etc than before the function) if what was picked up or NULL
  * if it wasn't. */
-object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof)
+object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32_t nrof)
 {
     player_t    *pl = NULL;
     object_t    *from,
                 *to = who,
                 *outof;
-    uint32      tmp_nrof;
+    uint32_t      tmp_nrof;
 
     // who must be a container, monster or player.
     if (!who || who->type != CONTAINER && who->type != MONSTER && (who->type != PLAYER || !(pl = CONTR(who))))
@@ -989,7 +989,7 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
             /* Attempt to pick up each of the contents of the loot. */
             else
             {
-                uint32 nr = MAX(1, MIN(looted->nrof, MAX_OBJ_NROF));
+                uint32_t nr = MAX(1, MIN(looted->nrof, MAX_OBJ_NROF));
 
                 (void)ThingPickUp(who, looted, where, nr, from, to);
             }
@@ -1070,7 +1070,7 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
                     SET_FLAG(who, FLAG_NO_FIX_PLAYER);
                     FOREACH_OBJECT_IN_OBJECT(this, what, next)
                     {
-                        uint32 nr = MAX(1, MIN(this->nrof, MAX_OBJ_NROF));
+                        uint32_t nr = MAX(1, MIN(this->nrof, MAX_OBJ_NROF));
                         if (ThingPickUp(who, this, where, nr, from, to))
                         {
                             // looks like we better call ThingFixAsNeeded for each object we picked up
@@ -1177,7 +1177,7 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
  * The return is what (but possibly with a different ->nrof, certainly with a
  * different ->env and ->map, etc than before the function) if what was dropped
  * or NULL if it wasn't. */
-object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
+object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32_t nrof)
 {
     player_t *pl = NULL;
     msp_t    *msp;
@@ -1951,7 +1951,7 @@ char *describe_thac0(object_t *op, char *extern_buffer)
 // name should be "Attuned", "Repelled" or "Denied"
 // path should be op->path_attuned, op->path_repelled or op->path_denied
 #define DESCRIBE_PATH_BUFFER 128
-char *describe_path(char* name, uint16 path, char *extern_buffer)
+char *describe_path(char* name, uint16_t path, char *extern_buffer)
 {
     static char buffer[DESCRIBE_PATH_BUFFER];
     char *pos;
@@ -1984,7 +1984,7 @@ char *describe_path(char* name, uint16 path, char *extern_buffer)
           }
       }
 
-      val = sprintf(pos, ")", name);
+      val = sprintf(pos, ")");
       if (val > 0) pos += val;
     }
 

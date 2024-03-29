@@ -39,10 +39,10 @@ static void free_container_monster(object_t *monster, object_t *op)
 {
     object_t *container = monster->env;
     map_t    *m;
-    sint16    x,
+    int16_t    x,
               y;
     msp_t    *msp;
-    sint8     i;
+    int8_t     i;
 
     if (container == NULL)
         return;
@@ -165,7 +165,7 @@ int container_link(player_t *const pl, object_t *const sack)
             return 1;
         }
 
-        uint16 flags = 0;
+        uint16_t flags = 0;
 
         SET_FLAG(sack, FLAG_APPLIED);
 

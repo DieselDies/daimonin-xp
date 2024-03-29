@@ -124,7 +124,7 @@ static shstr_linked_t *first_msg                   = NULL;
  * Spellpath information
  */
 
-static uint32       spellpathdef[NRSPELLPATHS]  =
+static uint32_t       spellpathdef[NRSPELLPATHS]  =
 {
     PATH_LIFE, PATH_DEATH, PATH_ELEMENTAL, PATH_ENERGY,
     PATH_SPIRIT, PATH_PROTECTION, PATH_LIGHT, PATH_NETHER,
@@ -559,19 +559,19 @@ static void init_book_archive(void)
             }
             else if (sscanf(cp, "level %d", &value))
             {
-                book->level = (uint16) value;
+                book->level = (uint16_t) value;
             }
             else if (sscanf(cp, "type %d", &value))
             {
-                type = (uint16) value;
+                type = (uint16_t) value;
             }
             else if (sscanf(cp, "size %d", &value))
             {
-                book->size = (uint16) value;
+                book->size = (uint16_t) value;
             }
             else if (sscanf(cp, "index %d", &value))
             {
-                book->msg_index = (uint16) value;
+                book->msg_index = (uint16_t) value;
             }
             else if (!strncmp(cp, "end", 3))
             {
@@ -1319,7 +1319,7 @@ char * spellpath_msg(int level, int booksize)
     char                        tmpbuf[BOOK_BUF];
     int     path = RANDOM() %   NRSPELLPATHS, prayers = (RANDOM() % SPELL_TYPE_NROF) + 1;
     int                         i = 0, did_first_sp = 0;
-    uint32                      pnum    = (path == -1) ? PATH_NULL : spellpathdef[path];
+    uint32_t                      pnum    = (path == -1) ? PATH_NULL : spellpathdef[path];
 
     /* Preamble */
     sprintf(retbuf, "<t t=\"Path of %s\">Herein are detailed the names of %s\n", path==-1?"Unknown":spellpathnames[path],!(prayers) ? "incantations" : "prayers");
@@ -1944,7 +1944,7 @@ void write_book_archive(void)
 /* return the name of the language.
  * lang is a bit array of 32
  */
-const char *get_language(uint32 lang)
+const char *get_language(uint32_t lang)
 {
     int i, l=lang;
 

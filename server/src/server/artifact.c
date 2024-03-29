@@ -151,9 +151,9 @@ static void init_artifacts(FILE *fp)
         else if (sscanf(cp, "t_style %d", &value))
             art->t_style = value;
         else if (sscanf(cp, "chance %d", &value))
-            art->chance = (uint16) value;
+            art->chance = (uint16_t) value;
         else if (sscanf(cp, "difficulty %d", &value))
-            art->difficulty = (uint8) value;
+            art->difficulty = (uint8_t) value;
         else if (!strncmp(cp, "artifact", 8))
         {
             SHSTR_FREE_AND_ADD_STRING(art->name, cp + 9);

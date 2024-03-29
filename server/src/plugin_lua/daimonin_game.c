@@ -1064,12 +1064,12 @@ static int Game_IsValid(lua_State *L)
 static int Game_ServerTickDiff(lua_State * L)
 {
     lua_object * self;
-    sint32      mytick;
-    sint32      tdiff;
-    sint32      sdiff;
+    int32_t      mytick;
+    int32_t      tdiff;
+    int32_t      sdiff;
 
     get_lua_args(L, "Gi", &self, &mytick);
-    tdiff = (sint32)ROUND_TAG - MAX(0, mytick);
+    tdiff = (int32_t)ROUND_TAG - MAX(0, mytick);
     sdiff = ABS(tdiff) / *hooks->pticks_second;
 
     if (ABS(tdiff) % *hooks->pticks_second > 0)
@@ -1143,7 +1143,7 @@ static int Game_GetTimeAndDate(lua_State *L)
 {
     lua_object    *self;
     const char    *string = NULL;
-    sint32         offset;
+    int32_t         offset;
     timeanddate_t  tad;
 
     get_lua_args(L, "G|s", &self, &string);
@@ -1375,7 +1375,7 @@ static int Game_PrintTimeAndDate(lua_State *L)
     lua_object    *self;
     int            flags = 0;
     const char    *string = NULL;
-    sint32         offset;
+    int32_t         offset;
     timeanddate_t  tad;
 
     get_lua_args(L, "G|is", &self, &flags, &string);

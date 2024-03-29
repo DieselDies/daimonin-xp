@@ -25,7 +25,7 @@
 #ifndef __TILE_STRETCHER_H
 #define __TILE_STRETCHER_H
 
-extern void DrawPixel(SDL_Surface *screen, int x, int y, Uint32 color);
+extern void DrawPixel(SDL_Surface *screen, int x, int y, uint32_t color);
 extern int copy_verticle_line( SDL_Surface *src,SDL_Surface *dest, 
                         int src_x,  int src_sy,  int src_ey,
                         int dest_x, int dest_sy, int dest_ey,

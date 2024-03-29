@@ -93,8 +93,8 @@ typedef struct spell_struct
     int     sound;           /* number of sound id for this sound */
 
     int     spell_use;       /* Define to what items this spell can be bound (potion, rod,,, ) */
-    uint32  flags;           /* Used for SPELL_DESC_xx flags */
-    uint32  path;            /* Path this spell belongs to */
+    uint32_t  flags;           /* Used for SPELL_DESC_xx flags */
+    uint32_t  path;            /* Path this spell belongs to */
     char   *archname;        /* Pointer to archetype used by spell */
     int     is_active;       /* if 0 then spell is disabled and can't be cast or used */
 } spell;

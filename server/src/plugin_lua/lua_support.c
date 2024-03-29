@@ -37,7 +37,7 @@ int                 cache_ref   = LUA_NOREF;
 
 static int  get_attribute(lua_State *L, lua_object *obj, struct attribute_decl *attrib);
 static void set_attribute(lua_State *L, lua_object *obj, struct attribute_decl *attrib);
-static void set_flag(lua_State *L, lua_object *obj, uint16 flagno);
+static void set_flag(lua_State *L, lua_object *obj, uint16_t flagno);
 
 /* Internally used pseudo-classes, not accessible from scripts */
 static lua_class    Attribute   =
@@ -274,22 +274,22 @@ static int get_attribute(lua_State *L, lua_object *obj, struct attribute_decl *a
           lua_pushstring(L, str ? str : "");
           return 1;
         case FIELDTYPE_UINT8:
-          lua_pushnumber(L, *(uint8 *) field_ptr);
+          lua_pushnumber(L, *(uint8_t *) field_ptr);
           return 1;
         case FIELDTYPE_SINT8:
-          lua_pushnumber(L, *(sint8 *) field_ptr);
+          lua_pushnumber(L, *(int8_t *) field_ptr);
           return 1;
         case FIELDTYPE_UINT16:
-          lua_pushnumber(L, *(uint16 *) field_ptr);
+          lua_pushnumber(L, *(uint16_t *) field_ptr);
           return 1;
         case FIELDTYPE_SINT16:
-          lua_pushnumber(L, *(sint16 *) field_ptr);
+          lua_pushnumber(L, *(int16_t *) field_ptr);
           return 1;
         case FIELDTYPE_UINT32:
-          lua_pushnumber(L, *(uint32 *) field_ptr);
+          lua_pushnumber(L, *(uint32_t *) field_ptr);
           return 1;
         case FIELDTYPE_SINT32:
-            lua_pushnumber(L, *(sint32 *) field_ptr);
+            lua_pushnumber(L, *(int32_t *) field_ptr);
             return 1;
         case FIELDTYPE_SINT64:
             /* warning: we can have data loss by casting sint64 to double by high sint64!
@@ -388,17 +388,17 @@ static void set_attribute(lua_State *L, lua_object *obj, struct attribute_decl *
           break;
 
         case FIELDTYPE_UINT8:
-          *(uint8 *) field_ptr = (uint8) lua_tonumber(L, -1); break;
+          *(uint8_t *) field_ptr = (uint8_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT8:
-          *(sint8 *) field_ptr = (sint8) lua_tonumber(L, -1); break;
+          *(int8_t *) field_ptr = (int8_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_UINT16:
-          *(uint16 *) field_ptr = (uint16) lua_tonumber(L, -1); break;
+          *(uint16_t *) field_ptr = (uint16_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT16:
-          *(sint16 *) field_ptr = (sint16) lua_tonumber(L, -1); break;
+          *(int16_t *) field_ptr = (int16_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_UINT32:
-          *(uint32 *) field_ptr = (uint32) lua_tonumber(L, -1); break;
+          *(uint32_t *) field_ptr = (uint32_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT32:
-          *(sint32 *) field_ptr = (sint32) lua_tonumber(L, -1); break;
+          *(int32_t *) field_ptr = (int32_t) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT64:
           *(sint64 *) field_ptr = (sint64) lua_tonumber(L, -1); break;
         case FIELDTYPE_FLOAT:
@@ -416,7 +416,7 @@ static void set_attribute(lua_State *L, lua_object *obj, struct attribute_decl *
     lua_pop(L, 1);
 }
 
-static void set_flag(lua_State *L, lua_object *obj, uint16 flagno)
+static void set_flag(lua_State *L, lua_object *obj, uint16_t flagno)
 {
     if (obj->class->setFlag)
     {
@@ -477,7 +477,7 @@ static inline lua_object * get_object_arg(lua_State *L, int pos, lua_class *clas
  *  | - the following arguments are optional
  *  ? - the next argument may be nil
  *
- * Hm, if we have here a i type integer and we have a uint32,
+ * Hm, if we have here a i type integer and we have a uint32_t,
  * can we run in trouble by miscasting it with (int)?
  * we should observe that issue.
  */

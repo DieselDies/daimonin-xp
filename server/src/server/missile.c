@@ -32,7 +32,7 @@ float do_throw(object_t *op, int dir)
     object_t *throw_arrow;
     player_t *pl = CONTR(op);
     map_t *m = op->map;
-    sint16 x = op->x + OVERLAY_X(dir),
+    int16_t x = op->x + OVERLAY_X(dir),
            y = op->y + OVERLAY_Y(dir);
     msp_t *msp = MSP_GET2(m, x, y);
 
@@ -81,7 +81,7 @@ float fire_bow(object_t *op, int dir)
     object_t *bow, *arrow;
     player_t *pl = CONTR(op);
     map_t *m = op->map;
-    sint16 x = op->x + OVERLAY_X(dir),
+    int16_t x = op->x + OVERLAY_X(dir),
            y = op->y + OVERLAY_Y(dir);
     msp_t *msp = MSP_GET2(m, x, y);
 
@@ -165,7 +165,7 @@ object_t *find_arrow(object_t *op, const char *type)
 object_t *create_missile(object_t * const owner, const object_t * const bow, object_t * const missile, const int dir)
 {
     object_t * const arrow = missile;
-    sint8 mob_dex;
+    int8_t mob_dex;
 
     set_owner(arrow, owner);
     SET_ANIMATION(arrow, (NUM_ANIMATIONS(arrow) / NUM_FACINGS(arrow)) * dir);
@@ -185,7 +185,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
     }
 
     // first calculate the effects of item condition
-    arrow->stats.dam = (sint16)((float) arrow->stats.dam * QUALITY_FACTOR(arrow->item_quality) * ((float)arrow->item_condition/100.0f));
+    arrow->stats.dam = (int16_t)((float) arrow->stats.dam * QUALITY_FACTOR(arrow->item_quality) * ((float)arrow->item_condition/100.0f));
 
     /* for players we add in the skill values */
     if(owner->type == PLAYER)
@@ -206,7 +206,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->level = owner->chosen_skill->level;
 
         /* the new damage code... we use the same as in fix_player for normal weapons */
-        arrow->stats.dam = (sint16) ((float) arrow->stats.dam * LEVEL_DAMAGE(owner->chosen_skill->level));
+        arrow->stats.dam = (int16_t) ((float) arrow->stats.dam * LEVEL_DAMAGE(owner->chosen_skill->level));
         /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) + equipment bonus */
         arrow->stats.dam = (int)(((float)arrow->stats.dam
                         * (stat_bonus[owner->stats.Str]/2.0f
@@ -227,7 +227,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
 
         /* for mobs we simply get the mob level for the dmg adjustment AND, to cover the stats increase
          * of players, we use the level+10 (to avoid negative values) as stat bonus! */
-        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
+        arrow->stats.dam = (int16_t) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
                                                 stat_bonus[mob_dex])/10.0f);
     }
 
@@ -271,7 +271,7 @@ void move_missile(object_t *op)
     object_t    *tmp = NULL, *hitter;
     int        flag_tmp;
     map_t *m;
-    sint16     x,
+    int16_t     x,
                y;
     msp_t  *msp;
 
@@ -317,7 +317,7 @@ void move_missile(object_t *op)
     {
         /* Experimental target throwing hack. Using bresenham line algo */
 
-        sint16 dx = op->stats.hp,
+        int16_t dx = op->stats.hp,
                dy = op->stats.sp;
 
         if (dx > dy)
@@ -777,7 +777,7 @@ void stop_missile(object_t *op)
 //        throw_ob->stats.wc += thrower->chosen_skill->stats.wc;
 //
 //        /* the new damage code... we use the same as in fix_player for normal weapons */
-//        throw_ob->stats.dam = (sint16) ((float) toss_item->stats.dam * LEVEL_DAMAGE(thrower->chosen_skill->level));
+//        throw_ob->stats.dam = (int16_t) ((float) toss_item->stats.dam * LEVEL_DAMAGE(thrower->chosen_skill->level));
 //
 //        /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) */
 //        throw_ob->stats.dam = (int)(((float)throw_ob->stats.dam *
@@ -791,10 +791,10 @@ void stop_missile(object_t *op)
 //    else
 //    {
 //        /* for mobs we simply get the mob level for the dmg adjustment */
-//        throw_ob->stats.dam = (sint16) ((float) toss_item->stats.dam * LEVEL_DAMAGE(thrower->level));
+//        throw_ob->stats.dam = (int16_t) ((float) toss_item->stats.dam * LEVEL_DAMAGE(thrower->level));
 //    }
 //
-//    throw_ob->stats.dam = (sint16)((float) throw_ob->stats.dam * ((float)toss_item->item_condition/100.0f)); /* and finally the item condition! (mob & players) */
+//    throw_ob->stats.dam = (int16_t)((float) throw_ob->stats.dam * ((float)toss_item->item_condition/100.0f)); /* and finally the item condition! (mob & players) */
 //
 //    ndi(NDI_UNIQUE, 0, thrower, "throwDAM: action_t=%d skill=%d dam:%d wc:%d",toss_item->last_grace, thrower->chosen_skill->last_grace, throw_ob->stats.dam, throw_ob->stats.wc);
 //

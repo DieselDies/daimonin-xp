@@ -74,7 +74,7 @@ _gui_internal_image;
 typedef struct gui_internal_body
 {
     char  *text;
-    uint8  line_count;
+    uint8_t  line_count;
     char  *line[GUI_NPC_MESSAGE_MAX_LINE];
 }
 _gui_internal_body;
@@ -84,7 +84,7 @@ typedef struct _gui_npc_element
     struct _gui_npc_element *prev;
     struct _gui_npc_element *next;
     struct _gui_npc_element *last;
-    uint8                    type;
+    uint8_t                    type;
     SDL_Rect                 box;
     char                     mode;
     _gui_internal_image      image;
@@ -103,15 +103,15 @@ _gui_npc_element;
 
 typedef struct _gui_npc
 {
-    uint16            startx;
-    uint16            starty;
-    uint16            yoff;
-    uint16            height;
+    uint16_t            startx;
+    uint16_t            starty;
+    uint16_t            yoff;
+    uint16_t            height;
     int               status;
     int               mode;
-    uint8             sound : 1;
-    uint8             shop : 1;
-    uint8             input_flag;
+    uint8_t             sound : 1;
+    uint8_t             shop : 1;
+    uint8_t             input_flag;
     unsigned long     total_coins;
     _gui_npc_element *first_selectable;
     _gui_npc_element *keyword_selected;
@@ -136,7 +136,7 @@ extern _gui_npc *gui_npc;
 extern void gui_npc_reset(void);
 extern _gui_npc *gui_npc_create(int mode, char *data, int len, int pos);
 extern void gui_npc_show(void);
-extern void gui_npc_mousemove(uint16 x, uint16 y);
+extern void gui_npc_mousemove(uint16_t x, uint16_t y);
 extern void gui_npc_mouseclick(SDL_Event *e);
 extern void gui_npc_keypress(int key);
 

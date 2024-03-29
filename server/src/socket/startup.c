@@ -54,7 +54,7 @@ static void LoadSrvFile(char *fname, int id, int cmd)
 
 
     if (numread>(0xFFFFFFFF))
-        LOG(llevError, "\nERROR: Size of compressed file %s exceeds size of uint32\nLoadSrvFile in startup.c needs update!\n", fname);
+        LOG(llevError, "\nERROR: Size of compressed file %s exceeds size of uint32_t\nLoadSrvFile in startup.c needs update!\n", fname);
 
     /* we prepare the files with the right commands - so we can flush
      * then direct from this buffer to the client.
@@ -63,7 +63,7 @@ static void LoadSrvFile(char *fname, int id, int cmd)
     {
         /* copy the compressed file in the right buffer */
         *comp_tmp = (char) (cmd|DATA_PACKED_CMD);
-        *((uint32 *)(comp_tmp+1))=(uint32)(flen); //we send as uint32 the uncompressed filesize
+        *((uint32_t *)(comp_tmp+1))=(uint32_t)(flen); //we send as uint32_t the uncompressed filesize
         SrvClientFiles[id].sockbuf = SOCKBUF_COMPOSE(SERVER_CMD_DATA, (char *)comp_tmp, numread+5, SOCKBUF_FLAG_STATIC);
         SrvClientFiles[id].len = numread+5;
     }

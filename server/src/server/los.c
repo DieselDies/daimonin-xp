@@ -25,7 +25,7 @@
 
 #include "global.h"
 
-static sint16 LosOverlay[MAP_CLIENT_Y][MAP_CLIENT_X] =
+static int16_t LosOverlay[MAP_CLIENT_Y][MAP_CLIENT_X] =
 {
     {281,282,283,284,285,286,287,288,225,226,227,228,229,230,231,232,233,},
     {280,218,219,220,221,222,223,224,169,170,171,172,173,174,175,176,234,},
@@ -46,7 +46,7 @@ static sint16 LosOverlay[MAP_CLIENT_Y][MAP_CLIENT_X] =
     {265,264,263,262,261,260,259,258,257,256,255,254,253,252,251,250,249,},
 };
 
-static sint8 LosX[289] =
+static int8_t LosX[289] =
 {
     0,
     0,1,1,1,0,-1,-1,-1,
@@ -59,7 +59,7 @@ static sint8 LosX[289] =
     0,1,2,3,4,5,6,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,7,6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,
 };
 
-static sint8 LosY[289] =
+static int8_t LosY[289] =
 {
     0,
     -1,-1,0,1,1,1,0,-1,
@@ -72,7 +72,7 @@ static sint8 LosY[289] =
     -8,-8,-8,-8,-8,-8,-8,-8,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,7,6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-8,-8,-8,-8,-8,-8,-8,
 };
 
-static sint16 Block[225][3] =
+static int16_t Block[225][3] =
 {
     {0,0,0},
     {9,-10,-24},{-10,11,-12},{-12,13,-14},{-14,15,-16},{-16,17,-18},{-18,19,-20},{-20,21,-22},{-22,23,-24},
@@ -92,7 +92,7 @@ static sint16 Block[225][3] =
 void los_update(player_t *pl)
 {
     object_t *who = pl->ob;
-    sint16    i,
+    int16_t    i,
               j,
               ax,
               ay;
@@ -137,7 +137,7 @@ void los_update(player_t *pl)
     for (i = 1; i < MAP_CLIENT_X * MAP_CLIENT_Y; i++)
     {
         map_t  *m = who->map;
-        sint16  x = who->x + LosX[i],
+        int16_t  x = who->x + LosX[i],
                 y = who->y + LosY[i];
         msp_t  *msp = MSP_GET(m, x, y);
 
@@ -194,7 +194,7 @@ void los_update(player_t *pl)
         {
             for (j = 0; j <= 2; j++)
             {
-                sint16 k = Block[i][j],
+                int16_t k = Block[i][j],
                        dx,
                        dy;
 
@@ -215,7 +215,7 @@ void los_update(player_t *pl)
         {
             for (j = 0; j <= 2; j++)
             {
-                sint16 k = Block[i][j],
+                int16_t k = Block[i][j],
                        dx,
                        dy;
 
@@ -253,7 +253,7 @@ void los_update(player_t *pl)
         {
             for (j = 1; j <= 7; j += 2)
             {
-                sint16 dx = ax + LosX[j],
+                int16_t dx = ax + LosX[j],
                        dy = ay + LosY[j];
 
                 if (dx >= 0 &&
@@ -280,7 +280,7 @@ void los_update(player_t *pl)
         {
             for (j = 1; j <= 8; j++)
             {
-                sint16 dx = ax + LosX[j],
+                int16_t dx = ax + LosX[j],
                        dy = ay + LosY[j];
 
                 if ((pl->los_array[dx][dy] & (LOS_FLAG_ALLOWSVIEW | LOS_FLAG_BLOCKSVIEW)))
@@ -322,7 +322,7 @@ int obj_in_line_of_sight(object_t *op, object_t *obj, rv_t *rv)
 
     /* Stepping variables */
     map_t *m = rv->part->map;
-    sint16     x = rv->part->x,
+    int16_t     x = rv->part->x,
                y = rv->part->y;
 
     /*
@@ -368,18 +368,18 @@ int obj_in_line_of_sight(object_t *op, object_t *obj, rv_t *rv)
 
 /* los_find_target() attempts to find the next appropriate target in player's
  * LoS. If nothing can be found, default self. */
-void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16 ox, sint16 oy)
+void los_find_target(player_t *pl, uint8_t mode, int16_t start, int16_t stop, int16_t ox, int16_t oy)
 {
-    sint16    i;
+    int16_t    i;
     object_t *who = pl->ob;
 
     /* Loop i from start + 1 to stop to start or 0. */
     for (i = start + 1; i > start; i = (i < stop) ? i + 1 : ((start < 0) ? start : 0))
     {
-        sint16    ax = MAP_CLIENT_X / 2 + ox + LosX[i],
+        int16_t    ax = MAP_CLIENT_X / 2 + ox + LosX[i],
                   ay = MAP_CLIENT_Y / 2 + oy + LosY[i];
         map_t    *m;
-        sint16    x,
+        int16_t    x,
                   y;
         msp_t    *msp;
         object_t *this,
@@ -421,7 +421,7 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            sint32 friendship;
+            int32_t friendship;
 
             if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
             {
@@ -539,7 +539,7 @@ static int LightMaskY[MAX_MASK_SIZE] =
 };
 #endif
 
-static uint8 LightMask[MAX_LIGHT_SOURCE + 1] =
+static uint8_t LightMask[MAX_LIGHT_SOURCE + 1] =
 {
     0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8, 8, 9
 };
@@ -668,13 +668,13 @@ static int LightMasks[NR_LIGHT_MASK][OVERLAY_9X9] =
      40  , 40  , 40  , 40  , 40  , 40  , 40  , 40}
 };
 
-static inline sint8 GetRealLightSourceValue(int l);
-static inline void  RemoveLightMask(map_t *map, sint16 x, sint16 y, sint8 id);
-static inline uint8 AddLightMask(map_t *map, sint16 x, sint16 y, sint8 id);
-static inline void  RestoreLightMask(map_t *restore_map, map_t *map, sint16 x, sint16 y, sint8 id);
+static inline int8_t GetRealLightSourceValue(int l);
+static inline void  RemoveLightMask(map_t *map, int16_t x, int16_t y, int8_t id);
+static inline uint8_t AddLightMask(map_t *map, int16_t x, int16_t y, int8_t id);
+static inline void  RestoreLightMask(map_t *restore_map, map_t *map, int16_t x, int16_t y, int8_t id);
 static inline void  RemoveLightMaskOther(map_t *map, int x, int y, int id);
 
-sint16 brightness[MAX_DARKNESS + 1] =
+int16_t brightness[MAX_DARKNESS + 1] =
 {
     0, 20, 40, 80, 160, 320, 640, 1280
 };
@@ -685,10 +685,10 @@ sint16 brightness[MAX_DARKNESS + 1] =
  */
 void adjust_light_source(msp_t *msp, int light)
 {
-    sint8   olm,
+    int8_t   olm,
             nlm;
     map_t  *m = msp->map;
-    sint16  x = msp->x,
+    int16_t  x = msp->x,
             y = msp->y;
 
     /* this happens, we don't change the intense of the old light mask */
@@ -749,7 +749,7 @@ void adjust_light_source(msp_t *msp, int light)
     }
 }
 
-static inline sint8 GetRealLightSourceValue(int l)
+static inline int8_t GetRealLightSourceValue(int l)
 {
     if (l > MAX_LIGHT_SOURCE)
     {
@@ -767,9 +767,9 @@ static inline sint8 GetRealLightSourceValue(int l)
     return LightMask[l];
 }
 
-static inline void RemoveLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
+static inline void RemoveLightMask(map_t *map, int16_t x, int16_t y, int8_t id)
 {
-    uint8 mask,
+    uint8_t mask,
           mlen,
           i;
 
@@ -788,7 +788,7 @@ static inline void RemoveLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
     for (i = 0; i < mlen; i++)
     {
         map_t  *m2 = map;
-        sint16      x2 = x + OVERLAY_X(i),
+        int16_t      x2 = x + OVERLAY_X(i),
                     y2 = y + OVERLAY_Y(i);
         msp_t   *msp = MSP_GET2(m2, x2, y2);
 
@@ -802,9 +802,9 @@ static inline void RemoveLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
     }
 }
 
-static inline uint8 AddLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
+static inline uint8_t AddLightMask(map_t *map, int16_t x, int16_t y, int8_t id)
 {
-    uint8 mask,
+    uint8_t mask,
           mlen,
           i,
           map_flag = 0;
@@ -824,7 +824,7 @@ static inline uint8 AddLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
     for (i = 0; i < mlen; i++)
     {
         map_t  *m2 = map;
-        sint16      x2 = x + OVERLAY_X(i),
+        int16_t      x2 = x + OVERLAY_X(i),
                     y2 = y + OVERLAY_Y(i);
         msp_t   *msp = MSP_GET2(m2, x2, y2);
 
@@ -864,10 +864,10 @@ static inline uint8 AddLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
 void check_light_source_list(map_t *m)
 {
     map_t  *m2;
-    sint16      x,
+    int16_t      x,
                 y;
     msp_t   *msp;
-    sint8       id;
+    int8_t       id;
 
     /*LOG(llevNoLog,"CHECK ALL LS for map:>%s<\n", m->path);*/
 
@@ -1048,9 +1048,9 @@ void check_light_source_list(map_t *m)
  * maps for overlapping light sources. When we find one, we
  * adding the overlapping area to our new loaded map.
  */
-static inline void RestoreLightMask(map_t *restore_map, map_t *map, sint16 x, sint16 y, sint8 id)
+static inline void RestoreLightMask(map_t *restore_map, map_t *map, int16_t x, int16_t y, int8_t id)
 {
-    uint8 mask,
+    uint8_t mask,
           mlen,
           i;
 
@@ -1069,7 +1069,7 @@ static inline void RestoreLightMask(map_t *restore_map, map_t *map, sint16 x, si
     for (i = 0; i < mlen; i++)
     {
         map_t  *m2 = map;
-        sint16      x2 = x + OVERLAY_X(i),
+        int16_t      x2 = x + OVERLAY_X(i),
                     y2 = y + OVERLAY_Y(i);
         msp_t   *msp = MSP_GET2(m2, x2, y2);
 
@@ -1107,7 +1107,7 @@ void remove_light_source_list(map_t *map)
 /* only remove mask part from OTHER in memory maps! */
 static inline void RemoveLightMaskOther(map_t *map, int x, int y, int id)
 {
-    uint8 mask,
+    uint8_t mask,
           mlen,
           i;
 
@@ -1126,7 +1126,7 @@ static inline void RemoveLightMaskOther(map_t *map, int x, int y, int id)
     for (i = 0; i < mlen; i++)
     {
         map_t  *m2 = map;
-        sint16      x2 = x + OVERLAY_X(i),
+        int16_t      x2 = x + OVERLAY_X(i),
                     y2 = y + OVERLAY_Y(i);
         msp_t   *msp = MSP_GET2(m2, x2, y2);
 

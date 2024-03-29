@@ -51,10 +51,10 @@ typedef enum _sprite_type
 /* here we can change default blt options or set special options */
 typedef struct _BLTFX
 {
-    uint32          flags;           /* used from BLTFX_FLAG_xxxx */
+    uint32_t          flags;           /* used from BLTFX_FLAG_xxxx */
     SDL_Surface    *surface;    /* if != null, overrule default screen */
     int             dark_level;         /* use dark_level[i] surface */
-    uint8           alpha;
+    uint8_t           alpha;
 }
 _BLTFX;
 
@@ -90,8 +90,8 @@ typedef struct _anim
     struct _anim           *next;         /* pointer to next anim in que */
     struct _anim           *before;       /* pointer to anim before */
     int                     type;
-    uint32                  start_tick;          /* The time we started this anim */
-    uint32                  last_tick;           /* This is the end-tick */
+    uint32_t                  start_tick;          /* The time we started this anim */
+    uint32_t                  last_tick;           /* This is the end-tick */
     int                     value;                  /* this is the number to display */
     int                     x;                      /* where we are X */
     int                     y;                      /* where we are Y */
@@ -133,23 +133,23 @@ extern void             remove_anim(struct _anim *anim);
 extern void             play_anims(int mx, int my);
 extern void             delete_anim_que(void);
 extern void             show_tooltip(int mx, int my, char *text);
-extern uint8          sprite_init_system(void);
-extern uint8          sprite_deinit_system(void);
+extern uint8_t          sprite_init_system(void);
+extern uint8_t          sprite_deinit_system(void);
 
-extern _Sprite         *sprite_load_file(char *fname, uint32 flags);
-extern _Sprite         *sprite_tryload_file(char *fname, uint32 flags, SDL_RWops *rwob);
+extern _Sprite         *sprite_load_file(char *fname, uint32_t flags);
+extern _Sprite         *sprite_tryload_file(char *fname, uint32_t flags, SDL_RWops *rwob);
 extern void             sprite_free_sprite(_Sprite *sprite);
 extern void             sprite_blt(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx);
-extern void             sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx, Uint32 stretch);
+extern void             sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx, uint32_t stretch);
 
-extern Uint32           GetSurfacePixel(SDL_Surface *Surface, Sint32 X, Sint32 Y);
+extern uint32_t           GetSurfacePixel(SDL_Surface *Surface, int32_t X, int32_t Y);
 extern int              string_width(_font *font, char *text);
 extern int              string_width_offset(_font *font, char *text, int *line, int len);
-extern void             string_blt(SDL_Surface *surf, _font *font, char *text, int x, int y, uint8 col, SDL_Rect *area,
+extern void             string_blt(SDL_Surface *surf, _font *font, char *text, int x, int y, uint8_t col, SDL_Rect *area,
                                       _BLTFX *bltfx);
 extern int              sprite_collision(int x1, int y1, int x2, int y2, _Sprite *sprite1, _Sprite *sprite2);
-extern Uint32           getpixel(SDL_Surface *surface, int x, int y);
-extern void             putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
+extern uint32_t           getpixel(SDL_Surface *surface, int x, int y);
+extern void             putpixel(SDL_Surface *surface, int x, int y, uint32_t pixel);
 
 extern void             sprite_clear_backbuffer(void);
 
@@ -161,14 +161,14 @@ extern void             sprite_clear_backbuffer(void);
 /* ---- Structures */
 
 typedef struct tColorRGBA {
-Uint8 r;
-Uint8 g;
-Uint8 b;
-Uint8 a;
+uint8_t r;
+uint8_t g;
+uint8_t b;
+uint8_t a;
 } tColorRGBA;
 
 typedef struct tColorY {
-Uint8 y;
+uint8_t y;
 } tColorY;
 
 extern  SDL_Surface     *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smooth);

@@ -30,17 +30,17 @@
  * face only - you can not change the color of an item - you need to instead
  * create a new face with that color.
  */
-typedef struct new_face_struct
+typedef struct face_t
 {
     const char *name;
-    uint16      number;     /* This is the image id.  It should be the */
+    uint16_t      number;     /* This is the image id.  It should be the */
     /* same value as its position in the array */
-} New_Face;
+} face_t;
 
 typedef struct map_look_struct
 {
-    New_Face   *face;
-    uint8       flags;
+    face_t   *face;
+    uint8_t       flags;
 } MapLook;
 
 
@@ -48,9 +48,9 @@ typedef struct
 {
     const char *name;       /* Name of the animation sequence */
     unsigned short  *faces;       /* The different animations */
-    uint16      num;             /* Where we are in the array */
-    uint8       num_animations;   /* How many different faces to animate */
-    uint8       facings;          /* How many facings (9 and 25 are allowed only with the new ext anim system ) */
+    uint16_t      num;             /* Where we are in the array */
+    uint8_t       num_animations;   /* How many different faces to animate */
+    uint8_t       facings;          /* How many facings (9 and 25 are allowed only with the new ext anim system ) */
 } Animations;
 
 #endif /* ifndef __FACE_H */

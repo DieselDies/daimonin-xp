@@ -305,7 +305,7 @@ static void ActiveProcessPoison(object_t *force)
     // Someone may have died after damage_ob, so make sure they're still alive.
     if (force && host)
     {
-        force->stats.dam = (sint16)((float)force->stats.dam * (1 + host->level / (MAXLEVEL * 2)));
+        force->stats.dam = (int16_t)((float)force->stats.dam * (1 + host->level / (MAXLEVEL * 2)));
     }
 }
 
@@ -387,7 +387,7 @@ void move_gate(object_t *op)
                  QUERY_FLAG(this, FLAG_CAN_ROLL)))
             {
                 /* If it has speed, it should move itself, otherwise: */
-                sint8 i = overlay_find_free(msp, this, 1, OVERLAY_3X3, 0);
+                int8_t i = overlay_find_free(msp, this, 1, OVERLAY_3X3, 0);
 
                 /* If there is a free spot, move the object someplace */
                 // Unless the object has already been removed (e.g. killed by gate damage)
@@ -494,7 +494,7 @@ void move_gate(object_t *op)
         }
     }
 
-    op->state = (uint8)op->stats.wc;
+    op->state = (uint8_t)op->stats.wc;
     SET_ANIMATION(op, n * op->direction + op->state);
 
     if (op->map)
@@ -515,7 +515,7 @@ void move_gate(object_t *op)
  */
 void move_timed_gate(object_t *op)
 {
-    sint32 v = op->weight_limit;
+    int32_t v = op->weight_limit;
 
     if (op->stats.sp)
     {
@@ -615,7 +615,7 @@ void animate_trigger(object_t *op)
     }
     else
     {
-        op->state = (uint8) op->stats.wc;
+        op->state = (uint8_t) op->stats.wc;
         SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction + op->state);
         OBJECT_UPDATE_UPD(op, UPD_FACE);
     }
@@ -644,7 +644,7 @@ void move_pit(object_t *op)
                 move_apply(op, tmp, tmp, 0);
             }
         }
-        op->state = (uint8) op->stats.wc;
+        op->state = (uint8_t) op->stats.wc;
         SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction + op->state);
         OBJECT_UPDATE_UPD(op, UPD_FACE);
         return;
@@ -654,7 +654,7 @@ void move_pit(object_t *op)
     op->stats.wc++;
     if ((int) op->stats.wc >= NUM_ANIMATIONS(op) / NUM_FACINGS(op))
         op->stats.wc = NUM_ANIMATIONS(op) / NUM_FACINGS(op) - 1;
-    op->state = (uint8) op->stats.wc;
+    op->state = (uint8_t) op->stats.wc;
     SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction + op->state);
     OBJECT_UPDATE_UPD(op, UPD_FACE);
 
@@ -694,7 +694,7 @@ void change_object(object_t *op)
                 /* thats special lights like lamp which can be refilled */
                 if (op->other_arch == NULL || (op->other_arch && !(op->other_arch->clone.subtype & 2)))
                 {
-                    sint32 flags;
+                    int32_t flags;
 
                     op->stats.food = 0;
                     if (op->other_arch && op->other_arch->clone.subtype & 1)
@@ -836,7 +836,7 @@ void move_teleporter(object_t *op)
                  EXIT_Y(op) != -1) /* teleport inside this map */
         {
             map_t *m2 = op->map;
-            sint16     x2 = EXIT_X(op),
+            int16_t     x2 = EXIT_X(op),
                        y2 = EXIT_Y(op);
 
             /* use OUT_OF_REAL_MAP() - we want be truly on THIS map */
@@ -897,7 +897,7 @@ void move_firewall(object_t *op)
 void move_player_mover(object_t *op)
 {
     map_t *m;
-    sint16     x,
+    int16_t     x,
                y;
     msp_t  *msp;
     object_t    *this,
@@ -930,7 +930,7 @@ void move_player_mover(object_t *op)
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
         map_t *mt;
-        sint16     xt,
+        int16_t     xt,
                    yt;
         msp_t  *mspt;
         object_t    *that,
@@ -1056,7 +1056,7 @@ void move_creator(object_t *op)
         object_t *this,
                *next;
         int     n = 0;
-        uint8   didit = 0;
+        uint8_t   didit = 0;
 
         /* Create single random item from inventory? */
         if (QUERY_FLAG(op, FLAG_SPLITTING))
@@ -1314,7 +1314,7 @@ void move_environment_sensor(object_t *op)
  * type too. */
 void move_conn_sensor(object_t *op)
 {
-    sint32 newvalue = 0;
+    int32_t newvalue = 0;
     int numinputs = 0, numactive = 0;
 
     objectlink_t   *obp;

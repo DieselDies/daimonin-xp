@@ -71,7 +71,7 @@
 typedef struct
 {
     char   *name;
-    sint8   save[NROFATTACKS];
+    int8_t   save[NROFATTACKS];
 } materialtype;
 
 typedef struct _material_real_struct

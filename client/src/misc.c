@@ -407,8 +407,8 @@ char *normalize_string(const char *string)
 int setup_endian_sync(const char *const buf)
 {
     /* we have 6 bytes here showing the server endian */
-    endian_int16 = *((uint16 *)buf);
-    endian_int32 = *((uint32 *)(buf+2));
+    endian_int16 = *((uint16_t *)buf);
+    endian_int32 = *((uint32_t *)(buf+2));
 
     /* DEBUG: only for testing */
     // endian_int32 = 0x02010403;
@@ -420,7 +420,7 @@ int setup_endian_sync(const char *const buf)
     endian_do16 = 0; /* easy going! */
     if(endian_int16 != 0x0201)
     {
-        uint16 test16 = 0x0201;
+        uint16_t test16 = 0x0201;
 
         /* well, its easy: if we don't have 0x0201 then we have 0x0102... */
         if(endian_int16 == 0x0201) /* some stupid sanity check */
@@ -438,7 +438,7 @@ int setup_endian_sync(const char *const buf)
         endian_do32 = 0;
     else /* ok, we have a bit work to do */
     {
-        uint32 test32 = 0x04030201;
+        uint32_t test32 = 0x04030201;
 
         endian_do32 = 1;
         /* to lazy to do this smart with a loop */
@@ -489,11 +489,11 @@ int setup_endian_sync(const char *const buf)
 }
 
 
-uint16 adjust_endian_int16(const uint16 buf)
+uint16_t adjust_endian_int16(const uint16_t buf)
 {
 	if(endian_do16)
 	{
-		static uint16 serv_int16;
+		static uint16_t serv_int16;
 
 		/* well, we just must reverse the nibbles */
 		serv_int16 = ((buf>>8)&0x00ff) | ((buf<<8)&0xff00);
@@ -503,12 +503,12 @@ uint16 adjust_endian_int16(const uint16 buf)
 	return buf;
 }
 
-uint32 adjust_endian_int32(const uint32 buf)
+uint32_t adjust_endian_int32(const uint32_t buf)
 {
 	if(endian_do32)
 	{
-		static uint32 serv_int32;
-		uint32 temp;
+		static uint32_t serv_int32;
+		uint32_t temp;
 		int shift;
 
 

@@ -39,8 +39,8 @@ struct racelink_t
 
     // The first and last indices of the start_locations array in map.c
     // that match up to this race. Used to pick a random location.
-    sint8                             first_start_location;
-    sint8                             last_start_location;
+    int8_t                             first_start_location;
+    int8_t                             last_start_location;
 };
 
 #define RACE_TYPE_NONE 0
@@ -69,16 +69,16 @@ typedef enum _race_names_enum
 typedef struct _races
 {
     char                   *name;               /* prefix name for this race */
-    uint32                  usable;        /* race can use (wear, wield, apply...) items from this races */
+    uint32_t                  usable;        /* race can use (wear, wield, apply...) items from this races */
 }_races;
 
 typedef struct _race_map_start_location
 {
     const char *race;
     const char *map;
-    sint16      x;
-    sint16      y;
-    sint16      status;
+    int16_t      x;
+    int16_t      y;
+    int16_t      status;
 } _race_start_location;
 
 #define NUM_START_LOCATIONS 1

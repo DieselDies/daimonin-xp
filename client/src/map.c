@@ -45,8 +45,8 @@ struct _map_object_parse   *start_map_object_parse  = NULL;
 
 _multi_part_obj             MultiArchs[16];
 
-static void ShowEffects(uint32 flags, uint16 x, uint16 y);
-static uint16 ShowExclusiveEffect(uint16 x, uint16 y, uint16 xoff, uint16 w,
+static void ShowEffects(uint32_t flags, uint16_t x, uint16_t y);
+static uint16_t ShowExclusiveEffect(uint16_t x, uint16_t y, uint16_t xoff, uint16_t w,
                                   char *text);
 
 /* TODO: do a real adjust... we just clear here the cache.
@@ -262,7 +262,7 @@ void InitMapData(int xl, int yl, int px, int py)
     }
 }
 
-void set_map_ext(int x, int y, int layer, uint32 ext, int probe)
+void set_map_ext(int x, int y, int layer, uint32_t ext, int probe)
 {
 //    register struct MapCell                    *map;
     int     xreal, yreal;
@@ -298,8 +298,8 @@ struct MapCell *calc_real_map (int x, int y)
 void align_tile_stretch( int x, int y)
 {
   register struct MapCell *map;
-  uint8 top,bottom,right,left,min_ht;
-  uint32 h;
+  uint8_t top,bottom,right,left,min_ht;
+  uint32_t h;
   int MAX_STRETCH = 8;
   int MAX_STRETCH_DIAG = 12;
 
@@ -379,7 +379,7 @@ void align_tile_stretch( int x, int y)
 
 }
 
-void set_map_height(int x, int y, sint16 height)
+void set_map_height(int x, int y, int16_t height)
 {
     the_map.cells[x][y].height = height;
 
@@ -396,7 +396,7 @@ void set_map_height(int x, int y, sint16 height)
     align_tile_stretch(x  ,y  ); /* HERE */
 }
 
-void set_map_face(int x, int y, int layer, int face, int pos, int ext, char *name, sint16 height)
+void set_map_face(int x, int y, int layer, int face, int pos, int ext, char *name, int16_t height)
 {
 //   register struct MapCell                    *map;
     int             xreal, yreal/*, i*/;
@@ -483,7 +483,7 @@ void display_map_clearcell(long x, long y)
 }
 
 
-void set_map_darkness(int x, int y, uint8 darkness)
+void set_map_darkness(int x, int y, uint8_t darkness)
 {
     //  register struct MapCell                    *map;
     int             xreal, yreal;
@@ -521,28 +521,28 @@ void map_draw_map(void)
     register int ypos, xpos;
     int         x, y, k, xl, yl, temp, kk, kt, yt, xt, alpha;
     int         xml, xmpos;
-    uint16      index, index_tmp;
+    uint16_t      index, index_tmp;
     int         mid, mnr, xreal, yreal;
     _BLTFX      bltfx;
     SDL_Rect    rect;
-    sint16      left = 0,
+    int16_t      left = 0,
                 right = 0,
                 p = -1,
                 p_xl = 0,
                 p_yl = 0;
-    uint32      p_flags = 0;
+    uint32_t      p_flags = 0;
 
     // We may run into limitations here with raids.
     // This number can be raised if necessary.
 #define MAX_TARGETS 64
-    sint16      t_left[MAX_TARGETS],
+    int16_t      t_left[MAX_TARGETS],
                 t_right[MAX_TARGETS],
                 t_bar[MAX_TARGETS],
                 t_xl[MAX_TARGETS],
                 t_yl[MAX_TARGETS];
-    uint32      t_flags[MAX_TARGETS];
-    uint8       t_value[MAX_TARGETS];
-    uint16      t_i;
+    uint32_t      t_flags[MAX_TARGETS];
+    uint8_t       t_value[MAX_TARGETS];
+    uint16_t      t_i;
     char        num_probes = 0;
 
     /* we should move this later to a better position, this only for testing here */
@@ -551,7 +551,7 @@ void map_draw_map(void)
     int         player_posx, player_posy;
     int         player_pixx, player_pixy;
 
-    Uint32 stretch = 0;
+    uint32_t stretch = 0;
     int         player_height_offset;  //player stays in same spot, world goes up and down
 
     if (!TheMapCache)
@@ -894,8 +894,8 @@ void map_draw_map(void)
      * etc. */
     if (num_probes >= 0)
     {
-        uint8   hp_col;
-        uint32  sdl_col;
+        uint8_t   hp_col;
+        uint32_t  sdl_col;
 
         for (t_i = 0; t_i < num_probes; t_i++)
         {
@@ -978,9 +978,9 @@ void map_draw_map(void)
     }
 }
 
-static void ShowEffects(uint32 flags, uint16 x, uint16 y)
+static void ShowEffects(uint32_t flags, uint16_t x, uint16_t y)
 {
-    uint8 i = 0,
+    uint8_t i = 0,
           nrof = 0;
 
     /* Inclusive effects: */
@@ -1035,7 +1035,7 @@ static void ShowEffects(uint32 flags, uint16 x, uint16 y)
     /* Exclusive effects: */
     if ((flags & FFLAG_SLEEP))
     {
-        static uint16 w = 0,
+        static uint16_t w = 0,
                       xoff = 0;
 
         if (w == 0)
@@ -1047,7 +1047,7 @@ static void ShowEffects(uint32 flags, uint16 x, uint16 y)
     }
     else if ((flags & FFLAG_EATING))
     {
-        static uint16 w = 0,
+        static uint16_t w = 0,
                       xoff = 0;
 
         if (w == 0)
@@ -1059,7 +1059,7 @@ static void ShowEffects(uint32 flags, uint16 x, uint16 y)
     }
 }
 
-static uint16 ShowExclusiveEffect(uint16 x, uint16 y, uint16 xoff, uint16 w,
+static uint16_t ShowExclusiveEffect(uint16_t x, uint16_t y, uint16_t xoff, uint16_t w,
                                   char *text)
 {
     SDL_Rect box;

@@ -32,8 +32,8 @@ button_status global_buttons;
 
 typedef struct _keys
 {
-    uint8       pressed; /*true: key is pressed*/
-    uint32      time;    /*tick time last repeat is initiated*/
+    uint8_t       pressed; /*true: key is pressed*/
+    uint32_t      time;    /*tick time last repeat is initiated*/
 }
 _keys;
 static _keys    keys[MAX_KEYS];
@@ -99,10 +99,10 @@ int             KeyScanFlag; /* for debug/alpha , remove later */
 int             cursor_type             = 0;
 #define KEY_REPEAT_TIME 35
 #define KEY_REPEAT_TIME_INIT 175
-static Uint32   menuRepeatTicks = 0, menuRepeatTime = KEY_REPEAT_TIME_INIT;
+static uint32_t   menuRepeatTicks = 0, menuRepeatTime = KEY_REPEAT_TIME_INIT;
 
 /* the state of the mouse buttons */
-uint32 MouseState = IDLE;
+uint32_t MouseState = IDLE;
 /* reset after each pass through the main loop */
 int MouseEvent = 0; /* do not set to IDLE, EVER */
 int itemExamined = 0;
@@ -123,7 +123,7 @@ static char    *directionsrun[10]       =
 
 static int      key_event(SDL_KeyboardEvent *key);
 static void     key_string_event(SDL_KeyboardEvent *key);
-static uint8    check_macro_keys(char *text);
+static uint8_t    check_macro_keys(char *text);
 static void     move_keys(int num);
 static void     key_repeat(void);
 static void     cursor_keys(int num);
@@ -443,7 +443,7 @@ int Event_PollInputDevice(void)
     SDL_Event       event;
     int             x, y, done = 0;
     static int      active_scrollbar    = 0;
-    static Uint32   Ticks               = 0;
+    static uint32_t   Ticks               = 0;
     uint8_t         i;
 
     itemExamined = 0; /* only print text once per dnd */
@@ -741,7 +741,7 @@ int Event_PollInputDevice(void)
             ************************/
             if (mouseInPlayfield(event.motion.x, event.motion.y))
             {
-                Uint8 state = SDL_GetMouseState(NULL, NULL);
+                uint8_t state = SDL_GetMouseState(NULL, NULL);
 
                 /* Targeting */
                 // here we could go in and build auto target npc's/players client sided for left and right button
@@ -1514,7 +1514,7 @@ int key_event(SDL_KeyboardEvent *key)
 
 
 /* here we look in the user defined keymap and try to get same useful macros */
-uint8 check_menu_macros(char *text)
+uint8_t check_menu_macros(char *text)
 {
     if (!strcmp("?M_SPELL_LIST", text))
     {
@@ -1643,7 +1643,7 @@ void check_keys(int key)
 }
 
 
-static uint8 check_macro_keys(char *text)
+static uint8_t check_macro_keys(char *text)
 {
     register int i;
     int magic_len;
@@ -1668,7 +1668,7 @@ static uint8 check_macro_keys(char *text)
 }
 
 
-uint8 process_macro_keys(int id, int value)
+uint8_t process_macro_keys(int id, int value)
 {
     int     nrof, tag = 0, loc = 0;
     char    buf[MEDIUM_BUF];
@@ -2630,8 +2630,8 @@ void check_menu_keys(int menu, int key)
 {
     int   shiftPressed = (SDL_GetModState() & KMOD_SHIFT),
           ctrlPressed = (SDL_GetModState() & KMOD_CTRL);
-    sint8 n;
-    uint8 res_change = 0;
+    int8_t n;
+    uint8_t res_change = 0;
 
     if (cpl.menustatus == MENU_NO ||
         check_keys_menu_status(key))
@@ -2805,7 +2805,7 @@ void check_menu_keys(int menu, int key)
              */
             if (Screensize.x!=Screendefs[options.resolution].x || Screensize.y!=Screendefs[options.resolution].y)
             {
-                Uint32 videoflags = get_video_flags();
+                uint32_t videoflags = get_video_flags();
                 _screensize sz_tmp = Screensize;
                 Screensize=Screendefs[options.resolution];
 

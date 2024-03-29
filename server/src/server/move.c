@@ -25,7 +25,7 @@
 
 #include "global.h"
 
-static int PushLiving(object_t *who, sint8 dir, object_t *pusher);
+static int PushLiving(object_t *who, int8_t dir, object_t *pusher);
 
 /* object op is trying to move in direction dir.
  * originator is typically the same as op, but
@@ -37,14 +37,14 @@ static int PushLiving(object_t *who, sint8 dir, object_t *pusher);
  * Return -1 if the object is destroyed in the move process (most likely
  * when hit a deadly trap or something).
  */
-sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
+int8_t move_ob(object_t *who, int8_t dir, object_t *originator)
 {
-    uint32  block;
+    uint32_t  block;
     object_t *part,
            *next;
-    sint16  wx,
+    int16_t  wx,
             wy;
-    sint8   ox,
+    int8_t   ox,
             oy;
 
     /* Sanity checks. */
@@ -72,7 +72,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
     oy = OVERLAY_Y(dir);
 
     /* Nothing can move out of map, obviously. */
-    if ((block = msp_blocked(who, NULL, ox, oy)) == (uint32)MSP_FLAG_OUT_OF_MAP)
+    if ((block = msp_blocked(who, NULL, ox, oy)) == (uint32_t)MSP_FLAG_OUT_OF_MAP)
     {
         return MOVE_RETURN_INSERTION_FAILED;
     }
@@ -94,7 +94,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
             {
                 FOREACH_PART_OF_OBJECT(part, who, next)
                 {
-                    sint16    x2 = part->arch->clone.x + ox,
+                    int16_t    x2 = part->arch->clone.x + ox,
                               y2 = part->arch->clone.y + oy;
                     object_t *part2,
                              *next2;
@@ -111,7 +111,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                     if (!part2)
                     {
                         map_t    *m = who->map;
-                        sint16    x = part->x + ox,
+                        int16_t    x = part->x + ox,
                                   y = part->y + oy;
                         msp_t    *msp = MSP_GET2(m, x, y);
                         object_t *this,
@@ -134,7 +134,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
             else
             {
                 map_t    *m = who->map;
-                sint16    x = wx + ox,
+                int16_t    x = wx + ox,
                           y = wy + oy;
                 msp_t    *msp = MSP_GET2(m, x, y);
                 object_t *this,
@@ -204,7 +204,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
  *     process.
  *
  * This function must be called explicitly after a remove_ob(). */
-sint8 move_check_off(object_t *who, object_t *originator, uint8 flags)
+int8_t move_check_off(object_t *who, object_t *originator, uint8_t flags)
 {
     object_t *part;
 
@@ -303,7 +303,7 @@ sint8 move_check_off(object_t *who, object_t *originator, uint8 flags)
  * This function is called implicitly from insert_ob_in_map() (unless
  * INS_NO_APPLY is specified) so for the most part needn't be called
  * otherwise. */
-sint8 move_check_on(object_t *who, object_t *originator, uint8 flags)
+int8_t move_check_on(object_t *who, object_t *originator, uint8_t flags)
 {
     object_t *part;
 
@@ -409,7 +409,7 @@ int teleport(object_t *teleporter, object_t *user)
         for (j = -5; j < 6; j++)
         {
             map_t *mt;
-            sint16     xt,
+            int16_t     xt,
                        yt;
             object_t    *next;
 
@@ -457,7 +457,7 @@ int teleport(object_t *teleporter, object_t *user)
 int push_roll_object(object_t * const op, int dir, const int flag)
 {
     map_t *mt;
-    sint16     xt,
+    int16_t     xt,
                yt;
     msp_t  *msp;
     object_t    *this,
@@ -515,7 +515,7 @@ int push_roll_object(object_t * const op, int dir, const int flag)
 }
 
 /* returns 1 if pushing invokes a attack, 0 when not */
-static int PushLiving(object_t *who, sint8 dir, object_t *pusher)
+static int PushLiving(object_t *who, int8_t dir, object_t *pusher)
 {
     int     str1,
             str2;
@@ -528,7 +528,7 @@ static int PushLiving(object_t *who, sint8 dir, object_t *pusher)
     /* TODO: allow multi arch pushing. Can't be very difficult */
     if (who->more == NULL && owner == pusher)
     {
-        sint16 x = pusher->x,
+        int16_t x = pusher->x,
                y = pusher->y;
 
         remove_ob(who);
@@ -626,9 +626,9 @@ int missile_reflection_adjust(object_t *op, int flag)
     return 1; /* go on with reflection/direction */
 }
 
-sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, uint32 iflags)
+int8_t enter_map(object_t *who, msp_t *msp, object_t *originator, uint8_t oflags, uint32_t iflags)
 {
-    sint8   i;
+    int8_t   i;
     object_t *part,
            *next;
     player_t *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
@@ -652,7 +652,7 @@ sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, u
     else if (i > 0)
     {
         map_t  *m = msp->map;
-        sint16  x = msp->x + OVERLAY_X(i),
+        int16_t  x = msp->x + OVERLAY_X(i),
                 y = msp->y + OVERLAY_Y(i);
 
         msp = MSP_GET(m, x, y);
@@ -674,7 +674,7 @@ sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, u
         }
         else
         {
-            uint8 mflags = 0;
+            uint8_t mflags = 0;
 
             remove_ob(who);
             MOVE_SET_OFF_FLAGS(who, mflags);
@@ -721,13 +721,13 @@ sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, u
  * that path_sh and, when found, we set orig_path_sh to newmap->orig_path.
  * When called with path_sh == NULL, we create it using flags
  * RETURN: loaded map ptr or NULL */
-sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, sint16 x, sint16 y, uint32 mflags)
+int8_t enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, int16_t x, int16_t y, uint32_t mflags)
 {
     player_t   *pl = (who && who->type == PLAYER) ? CONTR(who) : NULL;
     shstr_t    *reference;
     map_t      *m;
     msp_t      *msp;
-    uint16      difficulty = 0;
+    uint16_t      difficulty = 0;
 
     /* new unique maps & instance pathes must be generated by the caller (scripts,...).
      * Easy enough with the 2 helper functions create_unique_path_sh() and create_instance_path_sh() */
@@ -878,18 +878,18 @@ sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, 
 * there is no root map.
 * RETURN: 1: we have loaded and entered a map. 0: we failed to enter
 * MT-2006 */
-sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
+int8_t enter_map_by_exit(object_t *who, object_t *exit_ob)
 {
     object_t  *tmp;
     shstr_t   *reference = NULL;
-    uint32     mstatus;
-    uint8      oflags;
+    uint32_t     mstatus;
+    uint8_t      oflags;
     map_t     *exit_map,
               *m;
-    sint16     x,
+    int16_t     x,
                y;
     msp_t     *msp;
-    sint8      i;
+    int8_t      i;
     char       path[MAXPATHLEN];
 
     who = (who->head) ? who->head : who;
@@ -1020,7 +1020,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
         else
         {
             player_t *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
-            uint32    flags;
+            uint32_t    flags;
 
             /* Only players can have uniques/instances. */
             /* TODO: ATM only players can use exits at all but this will likely

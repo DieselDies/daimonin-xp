@@ -102,7 +102,7 @@ void communicate(object_t *op, char *txt)
     for (i = 0; i <= OVERLAY_5X5; i++)
     {
         map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(i),
+        int16_t     x = op->x + OVERLAY_X(i),
                    y = op->y + OVERLAY_Y(i);
         msp_t  *msp = MSP_GET2(m, x, y);
 
@@ -218,7 +218,7 @@ void talk_to_npc(player_t *pl, char *topic)
 
             if (rv.distance <= range)
             {
-                sint16 x = pl->socket.mapx_2 + rv.distance_x,
+                int16_t x = pl->socket.mapx_2 + rv.distance_x,
                        y = pl->socket.mapy_2 + rv.distance_y;
 
                 /* Is it visible to the player? */
@@ -272,7 +272,7 @@ void talk_to_npc(player_t *pl, char *topic)
 }
 
 /* open a (npc) gui communication interface */
-void gui_npc(object_t *who, uint8 mode, const char *text)
+void gui_npc(object_t *who, uint8_t mode, const char *text)
 {
     NewSocket *ns = &CONTR(who)->socket;
 

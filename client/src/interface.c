@@ -23,26 +23,26 @@
 
 _gui_npc *gui_npc;
 
-static void BadInterfaceString(char *data, uint16 pos);
-static uint8 ParseTag(_gui_npc_element *element, char *data, int *pos);
+static void BadInterfaceString(char *data, uint16_t pos);
+static uint8_t ParseTag(_gui_npc_element *element, char *data, int *pos);
 static char *StripCodes(char *s, const char *ct);
-static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element *element);
+static void FormatBody(_font *font, uint16_t width, uint8_t lines, _gui_npc_element *element);
 static void FineTuneButtons(void);
-static uint16 PrecalcGUI(void);
-static void ShowGUIBackground(uint16 x, uint16 y);
-static void ShowGUIPanel(uint16 x, uint16 y);
-static void ShowGUIFurniture(uint16 x, uint16 y);
-static void ShowGUIContents(uint16 x, uint16 y);
+static uint16_t PrecalcGUI(void);
+static void ShowGUIBackground(uint16_t x, uint16_t y);
+static void ShowGUIPanel(uint16_t x, uint16_t y);
+static void ShowGUIFurniture(uint16_t x, uint16_t y);
+static void ShowGUIContents(uint16_t x, uint16_t y);
 static void ShowIcon(_gui_npc_element *this);
 static _gui_npc_element *GetElement(int mx, int my);
 static void SelectKeyword(_gui_npc_element *element);
 static void SelectIcon(_gui_npc_element *element);
-static void ChooseLink(uint8 n);
+static void ChooseLink(uint8_t n);
 static void SelectLink(_gui_npc_element *element);
 static void ChooseButton(char c);
 static void SelectButton(_gui_npc_element *element);
 static void SendCommand(void);
-static uint8 ScrollGUI(sint16 dist);
+static uint8_t ScrollGUI(int16_t dist);
 
 /* called from commands.c after we got a interface command */
 _gui_npc *gui_npc_create(int mode, char *data, int len, int pos)
@@ -552,14 +552,14 @@ _gui_npc *gui_npc_create(int mode, char *data, int len, int pos)
     return gui_npc;
 }
 
-static void BadInterfaceString(char *data, uint16 pos)
+static void BadInterfaceString(char *data, uint16_t pos)
 {
     textwin_showstring(COLOR_RED, "ERROR: bad interface string (flag start error)");
     LOG(LOG_ERROR, "ERROR: bad command tag: %s\n", data + pos);
     gui_npc_reset();
 }
 
-static uint8 ParseTag(_gui_npc_element *element, char *data, int *pos)
+static uint8_t ParseTag(_gui_npc_element *element, char *data, int *pos)
 {
     char  *cp,
            buf[HUGE_BUF],
@@ -809,7 +809,7 @@ static uint8 ParseTag(_gui_npc_element *element, char *data, int *pos)
 /* strip out embedded character codes */
 static char *StripCodes(char *s, const char *ct)
 {
-    uint16 i,
+    uint16_t i,
            j;
 
     for (i = 0, j = 0; *(ct + i); i++)
@@ -828,15 +828,15 @@ static char *StripCodes(char *s, const char *ct)
     return s;
 }
 
-static void FormatBody(_font *font, uint16 width, uint8 lines, _gui_npc_element *element)
+static void FormatBody(_font *font, uint16_t width, uint8_t lines, _gui_npc_element *element)
 {
-    uint8  intertitle = 0,
+    uint8_t  intertitle = 0,
            strong = 0,
            emphasis = 0,
            hyper = 0,
            hidden = 0,
            endline = 0;
-    uint16 yoff = element->box.y,
+    uint16_t yoff = element->box.y,
            bc = 0,
            lc = 0;
     char   buf[MEDIUM_BUF] = "";
@@ -1470,11 +1470,11 @@ void gui_npc_reset(void)
     }
 }
 
-static uint16 PrecalcGUI(void)
+static uint16_t PrecalcGUI(void)
 {
-    uint16 xoff = 0,
+    uint16_t xoff = 0,
            yoff = 0;
-    uint8  i;
+    uint8_t  i;
 
     if (gui_npc->message)
     {
@@ -1657,7 +1657,7 @@ void gui_npc_show(void)
     }
 }
 
-static void ShowGUIBackground(uint16 x, uint16 y)
+static void ShowGUIBackground(uint16_t x, uint16_t y)
 {
     sprite_blt(Bitmaps[BITMAP_GUI_NPC_TOP], x, y, NULL, NULL);
     y += Bitmaps[BITMAP_GUI_NPC_TOP]->bitmap->h;
@@ -1671,10 +1671,10 @@ static void ShowGUIBackground(uint16 x, uint16 y)
     sprite_blt(Bitmaps[BITMAP_GUI_NPC_BOTTOM], x, y, NULL, NULL);
 }
 
-static void ShowGUIPanel(uint16 x, uint16 y)
+static void ShowGUIPanel(uint16_t x, uint16_t y)
 {
     _gui_npc_element *this = gui_npc->hypertext;
-    uint8             i = 0;
+    uint8_t             i = 0;
 
     sprite_blt(Bitmaps[BITMAP_GUI_NPC_PANEL], x, y, NULL, NULL);
 
@@ -1682,7 +1682,7 @@ static void ShowGUIPanel(uint16 x, uint16 y)
     {
         char   buf[SMALL_BUF];
         int    len;
-        uint16 ch = font_medium.line_height,
+        uint16_t ch = font_medium.line_height,
                cw = 16;
 
         sprintf(buf, "%s", this->keyword);
@@ -1707,12 +1707,12 @@ static void ShowGUIPanel(uint16 x, uint16 y)
     }
 }
 
-static void ShowGUIFurniture(uint16 x, uint16 y)
+static void ShowGUIFurniture(uint16_t x, uint16_t y)
 {
     SDL_Rect box;
     char     buf[SMALL_BUF];
     int      len;
-    uint16   xoff,
+    uint16_t   xoff,
              yoff;
 
     if (gui_npc->head)
@@ -1981,7 +1981,7 @@ static void ShowGUIFurniture(uint16 x, uint16 y)
                     else
                     {
                         _gui_npc_element *this = gui_npc->icon;
-                        uint8             i = 1;
+                        uint8_t             i = 1;
 
                         if (!gui_npc->button_selected)
                         {
@@ -2143,7 +2143,7 @@ static void ShowGUIFurniture(uint16 x, uint16 y)
                 }
                 else
                 {
-                    uint16 xoff2;
+                    uint16_t xoff2;
 
                     xoff2 = string_width(&font_medium, btn) +
                             string_width(&font_medium, " ");
@@ -2194,10 +2194,10 @@ static void ShowGUIFurniture(uint16 x, uint16 y)
     }
 }
 
-static void ShowGUIContents(uint16 x, uint16 y)
+static void ShowGUIContents(uint16_t x, uint16_t y)
 {
     SDL_Rect box;
-    uint16   guitop = gui_npc->yoff,
+    uint16_t   guitop = gui_npc->yoff,
              guibot = guitop + GUI_NPC_HEIGHT,
              xoff,
              yoff;
@@ -2215,7 +2215,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
         if (gui_npc->message->box.y <= guibot &&
             gui_npc->message->box.y + gui_npc->message->box.h >= guitop)
         {
-            uint8  i;
+            uint8_t  i;
 
             xoff = x + gui_npc->message->box.x;
             yoff = y + gui_npc->message->box.y - guitop;
@@ -2281,7 +2281,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
 
             if (gui_npc->reward->body.text)
             {
-                uint8 i;
+                uint8_t i;
 
                 for (i = 0; i < gui_npc->reward->body.line_count; i++)
                 {
@@ -2304,7 +2304,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
                 gui_npc->reward->silver ||
                 gui_npc->reward->mithril)
             {
-                uint8    i = 0;
+                uint8_t    i = 0;
                 int      coins[DENOMINATIONS],
                          id;
                 _Sprite *sprites[DENOMINATIONS];
@@ -2421,7 +2421,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
 
                         if (coins[i] < 0)
                         {
-                            uint16 w = string_width(&font_small_out, buf);
+                            uint16_t w = string_width(&font_small_out, buf);
 
                             string_blt(ScreenSurface, &font_small_out, buf,
                                       xoff + 28 - w / 2, yoff + 18, COLOR_RED, NULL,
@@ -2429,7 +2429,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
                         }
                         else
                         {
-                            uint16 w = string_width(&font_small_out, buf);
+                            uint16_t w = string_width(&font_small_out, buf);
 
                             string_blt(ScreenSurface, &font_small_out, buf,
                                       xoff + 28 - w / 2, yoff + 18, COLOR_GREEN, NULL,
@@ -2562,7 +2562,7 @@ static void ShowGUIContents(uint16 x, uint16 y)
 
         for (; this; this = this->next)
         {
-            uint8 i;
+            uint8_t i;
 
             if (this->box.y > guibot ||
                 this->box.y + this->box.h < guitop)
@@ -2612,12 +2612,12 @@ static void ShowGUIContents(uint16 x, uint16 y)
 
 static void ShowIcon(_gui_npc_element *this)
 {
-    const uint16 xoff = gui_npc->startx + GUI_NPC_LEFTMARGIN + this->box.x,
+    const uint16_t xoff = gui_npc->startx + GUI_NPC_LEFTMARGIN + this->box.x,
                  yoff = gui_npc->starty + GUI_NPC_TOPMARGIN + this->box.y -
                         gui_npc->yoff;
     char         buf[SMALL_BUF];
     int          len;
-    uint8        i;
+    uint8_t        i;
 
     /* Icon box bg. */
     if (this->mode == 's' ||
@@ -2705,14 +2705,14 @@ static void ShowIcon(_gui_npc_element *this)
 
     if (this->quantity > 0)
     {
-        uint8 w = string_width(&font_tiny_out, buf);
+        uint8_t w = string_width(&font_tiny_out, buf);
 
         string_blt(ScreenSurface, &font_tiny_out, buf, xoff + 28 - w / 2,
                   yoff + 18, COLOR_GREEN, NULL, NULL);
     }
     else if (this->quantity < 0)
     {
-        uint8 w = string_width(&font_tiny_out, buf);
+        uint8_t w = string_width(&font_tiny_out, buf);
 
         string_blt(ScreenSurface, &font_tiny_out, buf, xoff + 28 - w / 2,
                   yoff + 18, COLOR_RED, NULL, NULL);
@@ -2720,7 +2720,7 @@ static void ShowIcon(_gui_npc_element *this)
 
     if (gui_npc->shop)
     {
-        uint16 xoff2 = xoff,
+        uint16_t xoff2 = xoff,
                yoff2 = gui_npc->starty + Bitmaps[BITMAP_GUI_NPC_TOP]->bitmap->h;
 
         if (gui_npc->icon_selected == this)
@@ -2750,7 +2750,7 @@ static void ShowIcon(_gui_npc_element *this)
     else
     {
         /* Icon title. */
-        uint16 xoff2 = xoff + GUI_NPC_ICONSIZE,
+        uint16_t xoff2 = xoff + GUI_NPC_ICONSIZE,
                yoff2 = yoff;
 
         sprintf(buf, "%s", this->title);
@@ -2779,11 +2779,11 @@ static void ShowIcon(_gui_npc_element *this)
 /* Returns the element under the pointer. */
 static _gui_npc_element *GetElement(int mx, int my)
 {
-    uint16      x,
+    uint16_t      x,
                 y,
                 xoff,
                 yoff;
-    uint8       i;
+    uint8_t       i;
 
     /* Sanity. */
     if (!gui_npc)
@@ -2799,7 +2799,7 @@ static _gui_npc_element *GetElement(int mx, int my)
         gui_npc->hypertext)
     {
         _gui_npc_element *this = gui_npc->hypertext;
-        uint8 cw = 16,
+        uint8_t cw = 16,
               ch = font_medium.line_height;
 
         xoff = (options.keyword_panel == 1) ? /* left */
@@ -2809,7 +2809,7 @@ static _gui_npc_element *GetElement(int mx, int my)
 
         for (i = 1; this; this = this->next, i++)
         {
-            uint16 kw = string_width(&font_medium, this->keyword);
+            uint16_t kw = string_width(&font_medium, this->keyword);
 
             yoff = y + 73 + ch / 2 + ch * (i - 1);
 
@@ -3021,7 +3021,7 @@ static void SelectIcon(_gui_npc_element *element)
 }
 
 /* Select and execute link #n. */
-static void ChooseLink(uint8 n)
+static void ChooseLink(uint8_t n)
 {
     _gui_npc_element *this = gui_npc->link;
 
@@ -3129,7 +3129,7 @@ static void SelectButton(_gui_npc_element *element)
 
 /* Mouse moves are used to select keywords, icons, links, and buttons.
  */
-void gui_npc_mousemove(uint16 x, uint16 y)
+void gui_npc_mousemove(uint16_t x, uint16_t y)
 {
     _gui_npc_element *element = GetElement(x, y);
 
@@ -3257,7 +3257,7 @@ static void SendCommand(void)
             else
             {
                 _gui_npc_element *this = gui_npc->icon;
-                uint8             i = 1;
+                uint8_t             i = 1;
 
                 if (!button)
                 {
@@ -3596,7 +3596,7 @@ void gui_npc_keypress(int key)
                     key == SDLK_UP)
                 {
                     _gui_npc_element *this = gui_npc->icon_selected;
-                    uint8             i = 0;
+                    uint8_t             i = 0;
 
                     for (; this && i < GUI_NPC_ICONSHOP; i++)
                     {
@@ -3655,7 +3655,7 @@ void gui_npc_keypress(int key)
                     key == SDLK_DOWN)
                 {
                     _gui_npc_element *this = gui_npc->icon_selected;
-                    uint8             i = 0;
+                    uint8_t             i = 0;
 
                     for (; this && i < GUI_NPC_ICONSHOP; i++)
                     {
@@ -3981,7 +3981,7 @@ void gui_npc_keypress(int key)
 
 /* Scroll the visible window. 'Scroll' is not really right -- we don't scroll,
  * we reposition. Maybe in future we can do real scrolling? */
-static uint8 ScrollGUI(sint16 dist)
+static uint8_t ScrollGUI(int16_t dist)
 {
     /* No scrolling small windows. */
     if (gui_npc->height <= GUI_NPC_HEIGHT)

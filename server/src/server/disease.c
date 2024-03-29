@@ -248,7 +248,7 @@ object_t * find_symptom(object_t *disease)
 int check_infection(object_t *disease)
 {
     object_t     *outbreak = (disease->env) ? disease->env : disease;
-    sint16      x,
+    int16_t      x,
                 y;
     int         range;
 

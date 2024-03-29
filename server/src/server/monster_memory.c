@@ -390,7 +390,7 @@ rv_t * get_known_obj_rv(object_t *op, struct mob_known_obj *known_obj, int maxag
             known_obj == NULL || known_obj->obj->map == NULL || known_obj->obj->env)
         return NULL;
 
-    if (ROUND_TAG - known_obj->rv_time >= (uint32) maxage || known_obj->rv_time == 0 || maxage == 0)
+    if (ROUND_TAG - known_obj->rv_time >= (uint32_t) maxage || known_obj->rv_time == 0 || maxage == 0)
     {
         /* Recalculating the rv might very well fail */
         if (!RV_GET_OBJ_TO_OBJ(op, known_obj->obj, &known_obj->rv, RV_FLAG_EUCLIDIAN_D))

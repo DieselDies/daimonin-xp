@@ -260,11 +260,11 @@ int command_goto(object_t *op, char *params)
     player_t    *pl;
     char       name[MAXPATHLEN] = {"\0"},
                buf[MAXPATHLEN];
-    sint16     x = -1,
+    int16_t     x = -1,
                y = -1;
     shstr_t     *orig_path_sh = NULL,
               *path_sh = NULL;
-    uint32     flags = 0;
+    uint32_t     flags = 0;
     map_t *m = NULL;
     msp_t  *msp;
 
@@ -1144,7 +1144,7 @@ int command_addexp(object_t *op, char *params)
  * '/serverspeed <number>' sets server speed to <number>. */
 int command_serverspeed(object_t *op, char *params)
 {
-    sint32 i;
+    int32_t i;
 
     if (!params)
     {
@@ -1283,7 +1283,7 @@ int command_setstat(object_t *op, char *params)
 int command_resetmap(object_t *op, char *params)
 {
     map_t *m;
-    sint32     secs = 0;
+    int32_t     secs = 0;
     char       path[MAXPATHLEN] = "";
     shstr_t     *path_sh = NULL;
 
@@ -2107,7 +2107,7 @@ int command_gmasterfile(object_t *op, char *params)
 
         if (name[0] != '*')
         {
-            uint8 i = 0;
+            uint8_t i = 0;
             char  filename[HUGE_BUF];
 
             /* Account names must be all lowercase. */
@@ -2376,7 +2376,7 @@ int command_wizpass(object_t *op, char *params)
 int command_matrix(object_t *op, char *params)
 {
     player_t *pl;
-    uint32    clayers;
+    uint32_t    clayers;
 
     if (op->type != PLAYER ||
         !(pl = CONTR(op)))
@@ -2445,7 +2445,7 @@ int command_invisibility(object_t *op, char *params)
 int command_dm_light(object_t *op, char *params)
 {
     player_t *pl;
-    sint32  personal_light;
+    int32_t  personal_light;
 
     if (op->type != PLAYER ||
         !(pl = CONTR(op)))

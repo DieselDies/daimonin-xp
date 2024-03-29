@@ -26,8 +26,6 @@
 #ifndef __INTERFACE_H
 #define __INTERFACE_H
 
-#include <stdint.h>
-
 #define INTERFACE_NAME_LEN 8
 #define INTERFACE_CONTROL_NAME_LEN 16
 #define INTERFACE_CONTROL_VAL_LEN 32

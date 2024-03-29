@@ -45,7 +45,7 @@ extern void             add_button_links(object_t *button, map_t *map, char *con
 extern void             add_button_link(object_t *button, map_t *map, int connected);
 extern void             remove_button_link(object_t *op);
 extern sint64           get_button_value(object_t *button);
-extern sint32           check_inv(object_t *entity, object_t *checker);
+extern int32_t           check_inv(object_t *entity, object_t *checker);
 extern void             verify_button_links(map_t *map);
 /* exp.c */
 /* food.c */
@@ -75,19 +75,19 @@ extern void             remove_light_source_list(map_t *map);
 /* material.c */
 extern void             material_attack_damage(object_t *op, int num, int chance, int base);
 extern sint64           material_repair_cost(object_t *item, object_t *owner);
-extern void             material_repair_item(object_t *item, uint8 amount);
+extern void             material_repair_item(object_t *item, uint8_t amount);
 extern int              material_adjust_real(object_t *item, int checkonly);
 /* mempool.c */
-extern uint32           nearest_pow_two_exp(uint32 n);
+extern uint32_t           nearest_pow_two_exp(uint32_t n);
 extern void             init_mempools();
 extern void             cleanup_mempools();
 extern void             free_mempool(struct mempool *pool);
-extern struct mempool * (create_mempool)(const char *description, uint32 expand, uint32 size,
-                uint32 flags, chunk_initialisator initialisator, chunk_deinitialisator deinitialisator,
+extern struct mempool * (create_mempool)(const char *description, uint32_t expand, uint32_t size,
+                uint32_t flags, chunk_initialisator initialisator, chunk_deinitialisator deinitialisator,
                 chunk_constructor constructor, chunk_destructor destructor);
 extern void             free_empty_puddles(struct mempool *pool);
-extern void             return_poolchunk_array_real(void *data, uint32 arraysize_exp, struct mempool *pool);
-extern void            *get_poolchunk_array_real(struct mempool *pool, uint32 arraysize_exp);
+extern void             return_poolchunk_array_real(void *data, uint32_t arraysize_exp, struct mempool *pool);
+extern void            *get_poolchunk_array_real(struct mempool *pool, uint32_t arraysize_exp);
 extern void             dump_mempool_statistics(object_t *op, int *sum_used, int *sum_alloc);
 /* missile.c */
 extern float            do_throw(object_t *op, int dir);
@@ -115,7 +115,7 @@ extern char            *god_info_msg(int level, int booksize);
 extern void             tailor_readable_ob(object_t *book, int msg_type);
 extern void             free_all_readable(void);
 extern void             write_book_archive(void);
-extern const char       *get_language(uint32 lang);
+extern const char       *get_language(uint32_t lang);
 /* recipe.c */
 extern recipelist      *get_formulalist(int i);
 extern void             init_formulae(void);
@@ -137,7 +137,7 @@ extern void             free_all_recipes(void);
 extern int              look_up_spell_name(const char *spname);
 extern racelink_t      *find_racelink(const char *name);
 extern char            *cleanup_string(char *ustring);
-extern char            *get_token(char *string, char *token, uint8 qflag);
+extern char            *get_token(char *string, char *token, uint8_t qflag);
 extern int              buf_overflow(const char *buf1, const char *buf2, int bufsize);
 extern int              clipped_percent(int a, int b);
 extern void             NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob, char *format, ...) DAI_GNUC_PRINTF(5, 6);

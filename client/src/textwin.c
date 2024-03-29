@@ -191,7 +191,7 @@ void textwin_showstring(int flags, char *format, ...)
     char       *text;
     int         actWin, z;
 
-    uint8  underline = 0,
+    uint8_t  underline = 0,
            strong = 0,
            emphasis = 0;
 

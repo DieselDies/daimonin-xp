@@ -52,7 +52,7 @@ static command_buffer *output_queue_start = NULL, *output_queue_end = NULL;
  * @param data buffer data to copy (len bytes), or NULL
  * @return a new command buffer or NULL in case of an error
  */
-static command_buffer *command_buffer_new(unsigned int len, uint8 *data)
+static command_buffer *command_buffer_new(unsigned int len, uint8_t *data)
 {
     command_buffer *buf;
 
@@ -121,7 +121,7 @@ int send_command_binary(int cmd, char *body, int len, int flags)
     int len_copy = len;
 
     if (!body) /* single binary command without tail */
-        buf = command_buffer_new(1, (uint8 *)&cmd);
+        buf = command_buffer_new(1, (uint8_t *)&cmd);
     else
     {
         /* first, lets check we have a theoretical >64k data buffer
@@ -224,7 +224,7 @@ command_buffer *get_next_input_command()
  */
 static int reader_thread_loop(void *nix)
 {
-    static uint8 *readbuf = NULL;
+    static uint8_t *readbuf = NULL;
     static int readbuf_malloc = 256;
     int readbuf_len = 0;
     int header_len = 0;
@@ -254,20 +254,20 @@ static int reader_thread_loop(void *nix)
             if (readbuf_len == 3 && !(readbuf[0] & 0x80))
             {
                 header_len = 3;
-                cmd_len = adjust_endian_int16(*((uint16 *)(readbuf+1)));
+                cmd_len = adjust_endian_int16(*((uint16_t *)(readbuf+1)));
             }
             else
             if (readbuf_len == 5 && (readbuf[0] & 0x80))
             {
                 header_len = 5;
-                cmd_len = adjust_endian_int32(*((uint32 *)(readbuf+1)));
+                cmd_len = adjust_endian_int32(*((uint32_t *)(readbuf+1)));
 
             }
 
             toread = cmd_len + header_len - readbuf_len;
             if(cmd_len+16 > readbuf_malloc)
             {
-                uint8 *tmp = readbuf;
+                uint8_t *tmp = readbuf;
 
                 readbuf_malloc = cmd_len+16;
                 MALLOC(readbuf, readbuf_malloc);
@@ -473,7 +473,7 @@ int SOCKET_GetError()
 #endif
 }
 
-uint8 SOCKET_CloseSocket(SOCKET fd)
+uint8_t SOCKET_CloseSocket(SOCKET fd)
 {
     if ((int)fd == SOCKET_NO)
         return(1);
@@ -490,7 +490,7 @@ uint8 SOCKET_CloseSocket(SOCKET fd)
     return(1);
 }
 
-uint8 SOCKET_CloseClientSocket(struct ClientSocket *csock)
+uint8_t SOCKET_CloseClientSocket(struct ClientSocket *csock)
 {
     SDL_LockMutex(socket_mutex);
 
@@ -518,7 +518,7 @@ uint8 SOCKET_CloseClientSocket(struct ClientSocket *csock)
 }
 
 
-uint8 SOCKET_InitSocket(void)
+uint8_t SOCKET_InitSocket(void)
 {
 #ifdef WIN32
     WSADATA w;
@@ -551,7 +551,7 @@ uint8 SOCKET_InitSocket(void)
 }
 
 
-uint8 SOCKET_DeinitSocket(void)
+uint8_t SOCKET_DeinitSocket(void)
 {
     if ((int)csocket.fd != SOCKET_NO)
         SOCKET_CloseClientSocket(&csocket);
@@ -564,7 +564,7 @@ uint8 SOCKET_DeinitSocket(void)
 }
 
 #define MAXSOCKBUF 128*1024
-uint8 SOCKET_OpenClientSocket(struct ClientSocket *csock, char *host, int port)
+uint8_t SOCKET_OpenClientSocket(struct ClientSocket *csock, char *host, int port)
 {
     int tmp = 1;
 
@@ -580,14 +580,14 @@ uint8 SOCKET_OpenClientSocket(struct ClientSocket *csock, char *host, int port)
 }
 
 #if defined(__WIN_32) || defined(_WIN64)
-uint8 SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
+uint8_t SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
 {
     int             error;
     long            temp;
     struct hostent *hostbn;
     int             oldbufsize;
     int             newbufsize = 65535, buflen = sizeof(int);
-    uint32          start_timer;
+    uint32_t          start_timer;
     struct linger   linger_opt;
 
     LOG(LOG_DEBUG, "OpenSocket: %s\n", host);
@@ -683,12 +683,12 @@ uint8 SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
 }
 
 #elif __LINUX
-uint8 SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
+uint8_t SOCKET_OpenSocket(SOCKET *socket_temp, char *host, int port)
 {
     unsigned int  oldbufsize, newbufsize = 65535, buflen = sizeof(int);
     struct linger linger_opt;
     int flags;
-    uint32 start_timer;
+    uint32_t start_timer;
 
     /* Use new (getaddrinfo()) or old (gethostbyname()) socket API */
 #ifndef HAVE_GETADDRINFO

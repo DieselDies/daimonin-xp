@@ -191,9 +191,9 @@ void cleanup_all_behavioursets()
 
 /* Generate a 32 bit unique hash from the data we use to generate
  * behavioursets */
-uint32 bghash(object_t *op)
+uint32_t bghash(object_t *op)
 {
-    uint32  hash    = 0;
+    uint32_t  hash    = 0;
     if (QUERY_FLAG(op, FLAG_NO_ATTACK))
         hash |= 1;
     if (QUERY_FLAG(op, FLAG_STAND_STILL))
@@ -265,7 +265,7 @@ struct mob_behaviourset * generate_behaviourset(object_t *op)
 {
     struct mob_behaviourset    *set;
     struct mob_behaviour       *last;
-    uint32                      hash    = bghash(op);
+    uint32_t                      hash    = bghash(op);
     int                         i;
 
     /* First try to find an already generated behaviour with identical

@@ -67,7 +67,7 @@ static path_node    pathfinder_nodebuf[PATHFINDER_NODEBUF];
 
 static int FindNeighbours(path_node *node, path_node **open_list,
     path_node **closed_list, path_node *start, path_node *goal, object_t *op,
-    uint32 id);
+    uint32_t id);
 
 /*
  * Possible enhancements (profile and identify need before spending time on):
@@ -165,7 +165,7 @@ object_t *get_next_requested_path(void)
  */
 
 /* Allocate and initialize a node */
-static path_node * make_node(map_t *map, sint16 x, sint16 y, uint16 cost, path_node *parent)
+static path_node * make_node(map_t *map, int16_t x, int16_t y, uint16_t cost, path_node *parent)
 {
     path_node  *node;
 
@@ -311,9 +311,9 @@ path_node *compress_path(path_node *path)
     msp_t      *this_msp,
                *next_msp;
     rv_t        rv;
-    sint8       last_dir;
+    int8_t       last_dir;
 #ifdef DEBUG_PATHFINDING
-    sint32      removed_nodes = 0,
+    int32_t      removed_nodes = 0,
                 total_nodes = 2;
 #endif
 
@@ -422,7 +422,7 @@ path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, in
     path_node      *open_list, *closed_list;
     path_node      *found_path      = NULL;
     path_node       start, goal;
-    static uint32   traversal_id    = 0;
+    static uint32_t   traversal_id    = 0;
 
     /* sanity check */
     if(!map1 || !map2)
@@ -448,14 +448,14 @@ path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, in
     goal.map = map2;
 
     /* The initial tile */
-    open_list = make_node(map1, (sint16) x1, (sint16) y1, 0, NULL);
+    open_list = make_node(map1, (int16_t) x1, (int16_t) y1, 0, NULL);
     open_list->heuristic = distance_heuristic(&start, open_list, &goal, op, NULL);
     closed_list = NULL;
 
     if (map1->pathfinding_id != traversal_id)
     {
         map1->pathfinding_id = traversal_id;
-        memset(map1->bitmap, 0, ((MAP_WIDTH(map1) + 31) / 32) * MAP_HEIGHT(map1) * sizeof(uint32));
+        memset(map1->bitmap, 0, ((MAP_WIDTH(map1) + 31) / 32) * MAP_HEIGHT(map1) * sizeof(uint32_t));
     }
 
     map1->bitmap[x1 / 32 + ((MAP_WIDTH(map1) + 31) / 32) * y1] |= (1U << (x1 % 32));
@@ -535,7 +535,7 @@ path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, in
     /* This writes out the explored tiles on the source map. Useful for heuristic tweaking */
     /*
     {
-        sint16 y,
+        int16_t y,
                x;
 
         for (y = 0; y < MAP_HEIGHT(map1); y++)
@@ -560,14 +560,14 @@ path_node * find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, in
  * or 1 if everything was ok. */
 static int FindNeighbours(path_node *node, path_node **open_list,
     path_node **closed_list, path_node *start, path_node *goal, object_t *op,
-    uint32 id)
+    uint32_t id)
 {
-    uint8 i;
+    uint8_t i;
 
     for (i = 1; i < 9; i++)
     {
         map_t *m = node->map;
-        sint16     x = node->x + OVERLAY_X(i),
+        int16_t     x = node->x + OVERLAY_X(i),
                    y = node->y + OVERLAY_Y(i);
         msp_t  *msp = MSP_GET2(m, x, y);
 
@@ -579,12 +579,12 @@ static int FindNeighbours(path_node *node, path_node **open_list,
         if (m->pathfinding_id != id ||
             !(m->bitmap[x / 32 + ((MAP_WIDTH(m) + 31) / 32) * y] & (1U << (x % 32))))
         {
-            uint32 block;
+            uint32_t block;
 
             if (m->pathfinding_id != id)
             {
                 m->pathfinding_id = id;
-                memset(m->bitmap, 0, ((MAP_WIDTH(m) + 31) / 32) * MAP_HEIGHT(m) * sizeof(uint32));
+                memset(m->bitmap, 0, ((MAP_WIDTH(m) + 31) / 32) * MAP_HEIGHT(m) * sizeof(uint32_t));
             }
 
             m->bitmap[x / 32 + ((MAP_WIDTH(m) + 31) / 32) * y] |= (1U << (x % 32));
@@ -595,7 +595,7 @@ static int FindNeighbours(path_node *node, path_node **open_list,
 #endif
 
             // wizpass players can bypass all checks, except out of map
-            if (IS_GMASTER_WIZPASS(op) && block != (uint32)MSP_FLAG_OUT_OF_MAP)
+            if (IS_GMASTER_WIZPASS(op) && block != (uint32_t)MSP_FLAG_OUT_OF_MAP)
             {
                 block = 0;
             }
@@ -608,7 +608,7 @@ static int FindNeighbours(path_node *node, path_node **open_list,
             {
                 path_node *new_node;
 
-                if ((new_node = make_node(m, x, y, (uint16) (node->cost + 1), node)))
+                if ((new_node = make_node(m, x, y, (uint16_t) (node->cost + 1), node)))
                 {
                     new_node->heuristic = distance_heuristic(start, new_node, goal, op, NULL);
 

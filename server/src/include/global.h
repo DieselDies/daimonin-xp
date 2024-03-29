@@ -245,6 +245,7 @@ error - Your ANSI C compiler should be defining __STDC__;
 #include <stdarg.h>
 #include <limits.h>
 #include <math.h>
+#include <stdint.h>
 
 #ifdef HAVE_FCNTL_H
 #include <fcntl.h>
@@ -292,6 +293,8 @@ error - Your ANSI C compiler should be defining __STDC__;
 # endif
 #endif
 #endif
+
+#include "typedefs.h"
 
 /* Is this accurate? Old comment: offsetof() is part of ANSI C, but many
  * compilers lack it, for example "gcc -ansi". */
@@ -409,150 +412,6 @@ error - Your ANSI C compiler should be defining __STDC__;
  * the inputs according to the rules abovei). */
 #define RANDOM_ROLL(__a, __b) \
     (((__b) <= (__a) + 1) ? (__a) : (RANDOM() % ((__b) - (__a) + 1) + (__a)))
-
-/* Here we typedef *all* the data types used in the non-3rd party server code.
- * TODO: There are a lot of unupdated typedefs yet.
- *
- * By doing it here this means we can use the alias *anywhere* in the code.
- * This is particularly useful for the complex types such as structs as it
- * means that we can declare self-referential members like this:
- *   struct object_t
- *   {
- *       object_t *next; // no explicit struct keyword
- *       ...
- *   };
- *
- * And more importantly we can declare functions with a struct parameter or
- * return again without explicit keywords or worrying about whether the actual
- * struct has been declared yet (which means we can declare functions in
- * specific headers and include those headers in any order and therefore not
- * need unwieldy ...proto.h headers. */
-#ifndef __TYPEDEFS_H
-#   define __TYPEDEFS_H
-
-/* SCALAR TYPES (integers of specific byte sizes, etc):
- *
- * Type defines for specific signed/unsigned variables of a certain number
- * of bits.  If a certain number of bits is required, these type defines
- * should then be used.  This will make porting to systems that have different
- * sized data types easier.
- *
- * Note:  When using something that is normally stored in a character (ie,
- * strings), don't use the uint8/sint8 typdefs, use 'char' instead. The
- * signedness for char is probably not universal, and using char will
- * probably be more portable than sint8/unit8.
- *
- * TODO: Change these to eg int8_t/uint8_t and only define if stdint.h (C99) is
- * unavailable. Although it might be easier/better to just forget about C99
- * entirely (still not sure how well supported it is on Windows) and just
- * suffix these with _t. */
-typedef signed char        sint8;
-typedef unsigned char      uint8;
-typedef signed short       sint16;
-typedef unsigned short     uint16;
-typedef signed int         sint32;
-typedef unsigned int       uint32;
-#   ifdef WIN32
-typedef __int64            sint64;
-typedef unsigned __int64   uint64;
-#   elif SIZEOF_LONG == 8
-typedef unsigned long      uint64;
-typedef signed long        sint64;
-#   elif SIZEOF_LONG_LONG == 8
-typedef unsigned long long uint64;
-typedef signed long long   sint64;
-#   else
-#       error Your compiler misses 64-bit support
-#   endif
-
-typedef const char         shstr_t;
-typedef sint8              stat_t;
-typedef uint32             tag_t;
-
-/* ENUM TYPES:
- *
- * Unfortunately typedefs don't work quite so smoothly with enums in C, so eg
- * 'typedef enum log_t log_t;' here with 'enum log_t { ... };' later in a
- * specific header (treating enums as directly analogous to structs, see below,
- * does not work as expected). So instead we typedef the alias as an int (C
- * stores enums internally as ints) here and declare the enum later.
- *
- * In theory I think this should prevent the useful behaviour of the compiler
- * choking on variables of the enum type being assigned values not declared in
- * the enumeration. In practice this doesn't seem to work anyway (GCC bug or me
- * bug?), so no big loss. */
-typedef int attack_envmode_t;
-typedef int attack_nr_t;
-typedef int log_t;
-typedef int map_memory_t;
-typedef int msp_slice_t;
-typedef int msp_clayer_t;
-typedef int msp_slayer_t;
-typedef int stat_nr_t;
-typedef int tiling_direction_t;
-
-/* NON-SCALAR TYPES (structs and unions):
- *
- * We use the _t suffix for both struct, etc declarator and typedef identifier
- * for ease of use. There is no conflict as they use different namespaces.
- *
- * Note: While this is actually relevant tooo the struct declarationss, not the
- * typedefs, this is a nice central place to mention it.
- *
- * Use (at least) basic structure packing techniques to squeeze structures into
- * as small a memory foo;;tprint as possible. Here is a very readable resource
- * on this subject: http://www.catb.org/esr/structure-packing/
- *
- * I think two things about this are important to stress.
- *
- * Firstly, while it is definitely worthwhile to remove/reduce unnecessary
- * padding on very often-used structures (such as map_t, msp_t, and object_t),
- * the saving per structure is only going to be a few bytes and this may seem
- * pointless when a new feature (such as msp_t being able to back reference its
- * map, x, y in 0.10.7) can add this and more, but that's useful, padding
- * isn't.
- *
- * Secondly, structure packing is an art, not a science. A very tightly packed
- * structure that is totally unreadable/unmaintainable as a result is of
- * dubious benefit. Also, keep in mind the memory cache. This is a complex
- * subject in detail but the basics seem simple enough: when a program first
- * accesses a specific address in memory (ie, a struct), a given block of that
- * memory -- the cache line, allegedly usually 32 or 64 bytes, depending on
- * architecture -- is copied into the cache. Subsequent operations work on this
- * cache, if available, first. Therefore it improves access times to put the
- * most commonly accessed members within the cache line.
- *
- * Older code tended (inconsistently) to use #pragma pack (on Windows). Don't
- * do this. */
-typedef struct archetype_t       archetype_t;
-typedef struct artifact_t        artifact_t;
-typedef struct artifactlist_t    artifactlist_t;
-typedef struct attack_name_t     attack_name_t;
-typedef struct ban_t             ban_t;
-typedef struct godlink_t         godlink_t;
-typedef struct hashtable_t       hashtable_t;
-typedef struct interface_t       interface_t;
-typedef struct living_t          living_t;
-typedef struct map_t             map_t;
-typedef struct mob_pathfinding_t mob_pathfinding_t;
-typedef struct moneyblock_t      moneyblock_t;
-typedef struct msp_t             msp_t;
-typedef struct object_t          object_t;
-typedef struct objectlink_t      objectlink_t;
-typedef struct player_t          player_t;
-typedef struct player_template_t player_template_t;
-typedef struct racelink_t        racelink_t;
-typedef struct rv_t              rv_t;
-typedef struct rv_cache_t        rv_cache_t;
-typedef struct settings_t        settings_t;
-typedef struct shstr_linked_t    shstr_linked_t;
-typedef struct tiling_t          tiling_t;
-typedef struct treasure_t        treasure_t;
-typedef struct treasurelist_t    treasurelist_t;
-typedef struct view_map_t        view_map_t;
-typedef struct view_msp_t        view_msp_t;
-
-#endif /* ifndef  __TYPEDEFS_H */
 
 #ifndef MAXPATHLEN
 #define MAXPATHLEN 256
@@ -771,7 +630,7 @@ typedef enum
 #define MAX_DARKNESS   7
 #define MAX_BRIGHTNESS 1280
 
-extern sint16 brightness[MAX_DARKNESS + 1];
+extern int16_t brightness[MAX_DARKNESS + 1];
 
 /* The FOREACH macros provide a convenient and understandable way to write a
  * code block which steps through each object in a given context.
@@ -1038,9 +897,9 @@ extern sint16 brightness[MAX_DARKNESS + 1];
 #include "define.h"
 #include "logger.h"
 #include "ipcompare.h"
+#include "face.h"
 #include "protocol.h" /* this is a shared header between server & client! defines & macros only! */
 #include "loader.h"
-#include "face.h"
 #include "aggro.h"
 #include "attack.h" /* needs to be before material.h */
 #include "material.h"
@@ -1112,7 +971,7 @@ extern sint16 brightness[MAX_DARKNESS + 1];
 #define EGOITEM_MODE_ACCOUNT  4
 #define EGOITEM_MODE_FUN      5 // this is bound to player too, but can be unbound by command again
 
-sint8 egoitem_check(object_t *who, object_t *what, sint32 action);
+int8_t egoitem_check(object_t *who, object_t *what, int32_t action);
 void  egoitem_old_to_new(object_t *what);
 int   command_egobind(object_t *op, char *params);
 int   change_egomode(object_t *op, object_t *obj, int val, player_t *pl);
@@ -1198,9 +1057,9 @@ int   change_egomode(object_t *op, object_t *obj, int val, player_t *pl);
 #define THING_DECLARE_BIT_DAMNED     (1 << 6)
 #define THING_DECLARE_BIT_IDENTIFIED (1 << 7)
 
-extern sint32    thing_declare(object_t *who, object_t *where, object_t *what, sint32 level, uint32 mask, objectlink_t **list);
-extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof);
-extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 nrof);
+extern int32_t    thing_declare(object_t *who, object_t *where, object_t *what, int32_t level, uint32_t mask, objectlink_t **list);
+extern object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32_t nrof);
+extern object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32_t nrof);
 extern char     *describe_resistance(object_t *op, int newline, char *extern_buffer);
 extern char     *describe_attack(object_t *op, int newline, char *extern_buffer);
 extern char     *describe_object(object_t *op);
@@ -1256,11 +1115,11 @@ struct settings_t
     char                           *login_ip;             /* ip for login_allow */
     char                           *tlogfilename;         /* tlogfile to use */
     char                           *clogfilename;         /* clogfile to use */
-    uint16                          csport;               /* port for new client/server */
+    uint16_t                          csport;               /* port for new client/server */
     log_t                           debug;                /* Default debugging level */
-    uint8                           dumpvalues;           /* Set to dump various values/tables */
+    uint8_t                           dumpvalues;           /* Set to dump various values/tables */
     char                           *dumparg;              /* additional argument for some dump functions */
-    uint8                           daemonmode;           /* If true, detach and become daemon */
+    uint8_t                           daemonmode;           /* If true, detach and become daemon */
     int                             argc;                 /* parameters that were passed to the program */
     char                           **argv;                /* Only used by xio.c, so will go away at some time */
     char                           *datadir;              /* read only data files */
@@ -1275,7 +1134,7 @@ struct settings_t
     char                           *tmpdir;               /* Directory to use for temporary files */
     char                           *statsdir;             /* Directory for active logs of statistical events */
     char                           *statsarchivedir;      /* Directory for logs, ready for further processing */
-    sint8                           stat_loss;            /* If not 0, players lose random stats when they die. */
+    int8_t                           stat_loss;            /* If not 0, players lose random stats when they die. */
 
     /* The meta_ is information for the metaserver.  These are set in
      * the lib/settings file.
@@ -1284,15 +1143,15 @@ struct settings_t
     char                            meta_server[MEDIUM_BUF];  /* Hostname/ip addr of the metaserver */
     char                            meta_name[MEDIUM_BUF];    /* Servername listed in the meta server list */
     char                            meta_host[MEDIUM_BUF];    /* Hostname of this host */
-    uint16                          meta_port;                /* Port number to use for updates */
+    uint16_t                          meta_port;                /* Port number to use for updates */
     char                            meta_comment[MEDIUM_BUF]; /* Comment we send to the metaserver */
-    uint32                          worldmapstartx;           /* starting x tile for the worldmap */
-    uint32                          worldmapstarty;           /* starting y tile for the worldmap */
-    uint32                          worldmaptilesx;           /* number of tiles wide the worldmap is */
-    uint32                          worldmaptilesy;           /* number of tiles high the worldmap is */
-    uint32                          worldmaptilesizex;        /* number of squares wide in a wm tile */
-    uint32                          worldmaptilesizey;        /* number of squares high in a wm tile */
-    uint16                          dynamiclevel;             /* how dynamic is the world? */
+    uint32_t                          worldmapstartx;           /* starting x tile for the worldmap */
+    uint32_t                          worldmapstarty;           /* starting y tile for the worldmap */
+    uint32_t                          worldmaptilesx;           /* number of tiles wide the worldmap is */
+    uint32_t                          worldmaptilesy;           /* number of tiles high the worldmap is */
+    uint32_t                          worldmaptilesizex;        /* number of squares wide in a wm tile */
+    uint32_t                          worldmaptilesizey;        /* number of squares high in a wm tile */
+    uint16_t                          dynamiclevel;             /* how dynamic is the world? */
 };
 
 extern settings_t settings;
@@ -1314,11 +1173,11 @@ extern player_template_t player_template[MAX_PLAYER_ARCH];
 /* TODO: need money.h. */
 struct moneyblock_t
 {
-    uint8  mode;
-    uint32 mithril;
-    uint32 gold;
-    uint32 silver;
-    uint32 copper;
+    uint8_t  mode;
+    uint32_t mithril;
+    uint32_t gold;
+    uint32_t silver;
+    uint32_t copper;
 };
 
 /* TODO: Need ban.h. */
@@ -1328,7 +1187,7 @@ struct ban_t
     shstr_t  *account;
     int       ticks_init; /* how long is the ban */
     int       ticks_left; /* how long left */
-    uint32    ticks;      /* (starting) pticks + ticks_left */
+    uint32_t    ticks;      /* (starting) pticks + ticks_left */
     char     *ip;         /* if name is == NULL, we have a ip */
 };
 
@@ -1358,8 +1217,8 @@ EXTERN Socket_Info              socket_info;
 
 EXTERN long                     global_instance_id;  /* every instance has a base ID at server runtime */
 EXTERN int                      global_instance_num; /* every instance has an unique tag/number */
-EXTERN uint32                   global_map_tag;      /* our global map_tag value for the server (map.c)*/
-EXTERN New_Face                *new_faces;
+EXTERN uint32_t                   global_map_tag;      /* our global map_tag value for the server (map.c)*/
+EXTERN face_t                *new_faces;
 EXTERN archetype_t             *coins_arch[NUM_COINS+1];
 EXTERN char                     global_version_msg[32];
 
@@ -1386,9 +1245,9 @@ EXTERN racelink_t                *first_race;
 EXTERN long                     init_done;              /* Ignores signals until init_done is true */
 EXTERN long                     nroferrors;             /* If it exceeds MAX_ERRORS, call fatal() */
 
-EXTERN uint32                   pticks;                 /* this is the global round counter. Every main loop pticks=pticks+1 */
-EXTERN uint32                   pticks_ums;             /* how many micro seconds has one pticks */
-EXTERN uint32                   pticks_second;          /* how many pticks in one second */
+EXTERN uint32_t                   pticks;                 /* this is the global round counter. Every main loop pticks=pticks+1 */
+EXTERN uint32_t                   pticks_ums;             /* how many micro seconds has one pticks */
+EXTERN uint32_t                   pticks_second;          /* how many pticks in one second */
 
 /*
  * Misc global variables:
@@ -1482,7 +1341,7 @@ EXTERN int                     nroffiles, nrofpixmaps;
  * used throughout the program) backto the standard name.
  */
 EXTERN MapLook                  blank_look;
-EXTERN New_Face                *blank_face, *next_item_face, *prev_item_face, *no_floor_face;
+EXTERN face_t                *blank_face, *next_item_face, *prev_item_face, *no_floor_face;
 
 EXTERN NewSocket               *init_sockets;
 

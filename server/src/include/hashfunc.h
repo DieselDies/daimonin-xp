@@ -31,7 +31,7 @@
 #define HASH_EMPTY_KEY ((void *)0)
 #define HASH_DELETED_KEY ((void *)~0)
 
-uint32 generic_hash (const char * data, uint32 len);
+uint32_t generic_hash (const char * data, uint32_t len);
 
 hashtable_t *string_hashtable_new(hashtable_size_t num_buckets);
 hashtable_t *pointer_hashtable_new(hashtable_size_t num_buckets);

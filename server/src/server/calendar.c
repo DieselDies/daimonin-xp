@@ -208,20 +208,20 @@ static const char *ExtraholidayName[] =
 };
 
 /* TODO: ATM one day repeats over entire year. */
-static const sint8 Daylight[] =
+static const int8_t Daylight[] =
 {
     2,2,2,2,2,2,3,4,5,7,7,7,7,7,7,7,7,7,6,5,4,2,2,2,
 };
 
-uint16 tadtick; /* time of the day tick counter */
+uint16_t tadtick; /* time of the day tick counter */
 timeanddate_t tadnow;
 
 /* Updates tad with the current time and date. */
-void get_tad(timeanddate_t *tad, sint32 offset)
+void get_tad(timeanddate_t *tad, int32_t offset)
 {
-    sint16 hourofyear;
-    uint8  hourofday;
-    uint16 dayofyear;
+    int16_t hourofyear;
+    uint8_t  hourofday;
+    uint16_t dayofyear;
 
     hourofyear = MAX(0 - ARKHE_HRS_PER_YR, MIN(tadtick + offset, ARKHE_HRS_PER_YR));
 
@@ -236,7 +236,7 @@ void get_tad(timeanddate_t *tad, sint32 offset)
     /* Daylight (numbers) */
     if (hourofday != tad->hour)
     {
-        sint8 v = Daylight[hourofday];
+        int8_t v = Daylight[hourofday];
 
         tad->daylight_darkness = v;
         tad->daylight_brightness = brightness[ABS(v)];
@@ -244,7 +244,7 @@ void get_tad(timeanddate_t *tad, sint32 offset)
 
     /* Time (numbers) */
     tad->hour = hourofday;
-    tad->minute = (uint8)((ROUND_TAG % PTICKS_PER_ARKHE_HOUR) /
+    tad->minute = (uint8_t)((ROUND_TAG % PTICKS_PER_ARKHE_HOUR) /
         (PTICKS_PER_ARKHE_HOUR / (ARKHE_MES_PER_HR - 1)));
 
     /* Date (numbers) */
@@ -275,15 +275,15 @@ void get_tad(timeanddate_t *tad, sint32 offset)
  *
  * This should only be used from a plugin as parsing a string is quite a lot of
  * work. */
-sint32 get_tad_offset_from_string(const char *string)
+int32_t get_tad_offset_from_string(const char *string)
 {
     char   *cp = (char *)string;
-    sint32  offset = 0;
+    int32_t  offset = 0;
 
     do
     {
         char    buf[MEDIUM_BUF];
-        sint32  value;
+        int32_t  value;
         char   *endp;
 
         cp = get_token(cp, buf, 0);
@@ -423,7 +423,7 @@ void init_tadclock(void)
 {
     char  filename[MEDIUM_BUF];
     FILE *fp;
-    sint8 v;
+    int8_t v;
 
     sprintf(filename, "%s/clockdata", settings.localdir);
     LOG(llevSystem, "Reading clockdata from '%s'... ", filename);

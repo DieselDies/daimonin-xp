@@ -58,7 +58,7 @@
 #define DOOR_MODE_OPEN 1
 
 extern object_t *door_find_key(object_t *who, object_t *what);
-extern sint8     door_open(object_t *who, object_t *what, uint8 mode);
+extern int8_t     door_open(object_t *who, object_t *what, uint8_t mode);
 extern void      door_close(object_t *what);
 
 #endif /* ifndef __DOOR_H */

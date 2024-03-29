@@ -3,7 +3,7 @@ RM = @RM@
 
 ALL_FILES = \
 commands.h     libproto.h     sounds.h	     attack.h       exp.h \
-Makefile.in    config.h       living.h       player.h \
+Makefile.in    config.h       living.h       player.h       typedefs.h \
 define.h       loader.h       race.h         material.h     spells.h \
 arch.h         face.h         logger.h       sproto.h \
 artifact.h     map.h          recipe.h       treasure.h     portproto.h \

@@ -69,36 +69,36 @@ int determine_line(line_and_slope *dest, int sx, int sy, int ex, int ey)
     return 0;
 }
 
-void TS_DrawPixel(SDL_Surface *screen, int x, int y, Uint32 color)
+void TS_DrawPixel(SDL_Surface *screen, int x, int y, uint32_t color)
 {
  /*
-   Uint8 *bufp;
-   bufp = (Uint8 *)screen->pixels + y*screen->pitch + x;
+   uint8_t *bufp;
+   bufp = (uint8_t *)screen->pixels + y*screen->pitch + x;
    *bufp = color;
  */
 
 
-    //Uint32 color = SDL_MapRGB(screen->format, R, G, B);
+    //uint32_t color = SDL_MapRGB(screen->format, R, G, B);
     switch (screen->format->BytesPerPixel)
     {
       case 1: // Assuming 8-bpp
         {
-            Uint8 *bufp;
-            bufp = (Uint8 *)screen->pixels + y*screen->pitch + x;
+            uint8_t *bufp;
+            bufp = (uint8_t *)screen->pixels + y*screen->pitch + x;
             *bufp = color;
         }
         break;
       case 2: // Probably 15-bpp or 16-bpp
         {
-            Uint16 *bufp;
-            bufp = (Uint16 *)screen->pixels + y*screen->pitch/2 + x;
+            uint16_t *bufp;
+            bufp = (uint16_t *)screen->pixels + y*screen->pitch/2 + x;
             *bufp = color;
         }
         break;
       case 3: // Slow 24-bpp mode, usually not used
         {
-            Uint8 *bufp;
-            bufp = (Uint8 *)screen->pixels + y*screen->pitch + x * 3;
+            uint8_t *bufp;
+            bufp = (uint8_t *)screen->pixels + y*screen->pitch + x * 3;
             if (SDL_BYTEORDER == SDL_LIL_ENDIAN)
             {
                 bufp[0] = color;
@@ -115,8 +115,8 @@ void TS_DrawPixel(SDL_Surface *screen, int x, int y, Uint32 color)
         break;
       case 4: // Probably 32-bpp
         {
-            Uint32 *bufp;
-            bufp = (Uint32 *)screen->pixels + y*screen->pitch/4 + x;
+            uint32_t *bufp;
+            bufp = (uint32_t *)screen->pixels + y*screen->pitch/4 + x;
             *bufp = color;
         }
         break;
@@ -124,35 +124,35 @@ void TS_DrawPixel(SDL_Surface *screen, int x, int y, Uint32 color)
 
 }
 
-Uint32 TS_GetPixel(SDL_Surface *screen, int x, int y)
+uint32_t TS_GetPixel(SDL_Surface *screen, int x, int y)
 {
   /*
-   Uint8 *bufp;
-   bufp = (Uint8 *)screen->pixels + y*screen->pitch + x;
-   return (Uint32)*bufp;
+   uint8_t *bufp;
+   bufp = (uint8_t *)screen->pixels + y*screen->pitch + x;
+   return (uint32)*bufp;
  */
 
     switch (screen->format->BytesPerPixel)
     {
         case 1: // Assuming 8-bpp
         {
-          Uint8 *bufp;
-          bufp = (Uint8 *)screen->pixels + y*screen->pitch + x;
-          return (Uint32)*bufp;
+          uint8_t *bufp;
+          bufp = (uint8_t *)screen->pixels + y*screen->pitch + x;
+          return (uint32)*bufp;
         }
           break;
         case 2: // Probably 15-bpp or 16-bpp
          {
-          Uint16 *bufp;
-          bufp = (Uint16 *)screen->pixels + y*screen->pitch/2 + x;
-          return (Uint32)*bufp;
+          uint16_t *bufp;
+          bufp = (uint16_t *)screen->pixels + y*screen->pitch/2 + x;
+          return (uint32)*bufp;
          }
           break;
         case 3: // Slow 24-bpp mode, usually not used
          {
-          Uint8 *bufp;
-          Uint32 color;
-          bufp = (Uint8 *)screen->pixels + y*screen->pitch + x * 3;
+          uint8_t *bufp;
+          uint32_t color;
+          bufp = (uint8_t *)screen->pixels + y*screen->pitch + x * 3;
           if (SDL_BYTEORDER == SDL_LIL_ENDIAN)
           {
               return ( color = bufp[0]+(bufp[1]<<8)+(bufp[2]<<16) );
@@ -165,8 +165,8 @@ Uint32 TS_GetPixel(SDL_Surface *screen, int x, int y)
           break;
         case 4: // Probably 32-bpp
           {
-          Uint32 *bufp;
-          bufp = (Uint32 *)screen->pixels + y*screen->pitch/4 + x;
+          uint32_t *bufp;
+          bufp = (uint32_t *)screen->pixels + y*screen->pitch/4 + x;
           return (*bufp); // = color;
           }
           break;
@@ -175,9 +175,9 @@ Uint32 TS_GetPixel(SDL_Surface *screen, int x, int y)
 
 }
 
-int add_color_to_surface(SDL_Surface *dest,Uint8 red,Uint8 green,Uint8 blue)
+int add_color_to_surface(SDL_Surface *dest,uint8_t red,uint8_t green,uint8_t blue)
 {
-    Uint8 ncol = dest->format->palette->ncolors;
+    uint8_t ncol = dest->format->palette->ncolors;
 /* What is this function trying to do? This code does nothing useful. Perhaps
  * colors[] should be written to dest->format->palette->colors[] at the end?
  * -- Smacky 20140225 */
@@ -203,10 +203,10 @@ int add_color_to_surface(SDL_Surface *dest,Uint8 red,Uint8 green,Uint8 blue)
 
 int copy_pixel_to_pixel(SDL_Surface *src,SDL_Surface *dest,int x1,int y1,int x2,int y2,float brightness)
 {
-    Uint32 color;
-    Uint8 red, green, blue, alpha, alpha_2;
-    Uint8 red_2,green_2, blue_2;
-    Uint16 n;
+    uint32_t color;
+    uint8_t red, green, blue, alpha, alpha_2;
+    uint8_t red_2,green_2, blue_2;
+    uint16_t n;
 
     /* checks */
 
@@ -224,13 +224,13 @@ int copy_pixel_to_pixel(SDL_Surface *src,SDL_Surface *dest,int x1,int y1,int x2,
     if (alpha==0) return 0;
 
     /* We must clamp to 255 since it is allowable for brightness to exceed 1.0 */
-    n = (Uint16)(red * brightness);
+    n = (uint16)(red * brightness);
     red=(n<=255)?n:255;
-    n = (Uint16)(green * brightness);
+    n = (uint16)(green * brightness);
     green=(n<=255)?n:255;
-    n = (Uint16)(blue * brightness);
+    n = (uint16)(blue * brightness);
     blue=(n<=255)?n:255;
-//    n = (Uint16)alpha * brightness;
+//    n = (uint16)alpha * brightness;
 //    alpha=(n<=255)?n:255;
 
     color = SDL_MapRGBA(dest->format,red,green,blue,alpha);
@@ -321,7 +321,7 @@ int copy_vertical_line( SDL_Surface *src,SDL_Surface *dest,
     }
     if (src_h == 0)
     {
-        Uint32 color;
+        uint32_t color;
 
         color = TS_GetPixel(src,src_x,src_sy);
 
@@ -384,8 +384,8 @@ SDL_Surface *tile_stretch(SDL_Surface *src, int n, int e, int s, int w)
     int at_least_one;
     int src_len;
 
-    Uint32 color;
-    Uint8 red,green,blue,alpha;
+    uint32_t color;
+    uint8_t red,green,blue,alpha;
 
     line_and_slope  dest_lines[10];
     SDL_LockSurface(src);
@@ -513,7 +513,7 @@ SDL_Surface *tile_stretch(SDL_Surface *src, int n, int e, int s, int w)
     for (x1=46;x1<48;x1++)
         copy_pixel_to_pixel(src,destination,x1,11,x1,11+n-e,e_dark);
 
-    //SDL_Surface *SDL_ConvertSurface(SDL_Surface *src, SDL_PixelFormat *fmt, Uint32 flags);
+    //SDL_Surface *SDL_ConvertSurface(SDL_Surface *src, SDL_PixelFormat *fmt, uint32_t flags);
 
     //tmp_surface = SDL_DisplayFormat(src);
     //tmp_surface = SDL_ConvertSurface(destination,src->format,src->flags);
@@ -524,8 +524,8 @@ SDL_Surface *tile_stretch(SDL_Surface *src, int n, int e, int s, int w)
     SDL_UnlockSurface(destination);
 
 {
-    Uint8 ix, iy, ir, ig, ib, ia;
-    Uint32 icol;
+    uint8_t ix, iy, ir, ig, ib, ia;
+    uint32_t icol;
 
     for (ix=0;ix<destination->w;ix++)
     {
@@ -552,7 +552,7 @@ SDL_Surface *convert_to_8bit(SDL_Surface *src)
 #if 0
    int x,y;
    SDL_Color ckey;
-   Uint32 color_key;
+   uint32_t color_key;
    int index=0;
 
    SDL_Color pal[256];

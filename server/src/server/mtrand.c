@@ -7,24 +7,24 @@
 #define MTRand_M 397
 
 /* internal state */
-uint32 MTRand_state[MTRand_N];
+uint32_t MTRand_state[MTRand_N];
 
 /* next value to get from state */
-uint32 *MTRand_pNext;
+uint32_t *MTRand_pNext;
 
 /* number of values left before reload needed */
 int MTRand_left;
 
-uint32 MTRand_twist(const uint32 m, const uint32 s0, const uint32 s1)
+uint32_t MTRand_twist(const uint32_t m, const uint32_t s0, const uint32_t s1)
 {
-    return m ^ ((s0 & 0x80000000UL) | (s1 & 0x7fffffffUL) >> 1) ^ (- (sint32)(s1 & 0x00000001UL) & 0x9908b0dfUL);
+    return m ^ ((s0 & 0x80000000UL) | (s1 & 0x7fffffffUL) >> 1) ^ (- (int32_t)(s1 & 0x00000001UL) & 0x9908b0dfUL);
 }
 
 /* Genereate N new values in state */
 void MTRand_reload()
 {
-    register uint32 *p = MTRand_state;
-    register sint32 i;
+    register uint32_t *p = MTRand_state;
+    register int32_t i;
     for(i = MTRand_N - MTRand_M; i--; ++p)
         *p = MTRand_twist(p[MTRand_M], p[0], p[1]);
     for(i = MTRand_M; --i; ++p )
@@ -34,11 +34,11 @@ void MTRand_reload()
 }
 
 /* Set seed value like srandom */
-void MTRand_init(const uint32 seed)
+void MTRand_init(const uint32_t seed)
 {
-    register uint32 *s = MTRand_state;
-    register uint32 *r = MTRand_state;
-    register sint32 i = 1;
+    register uint32_t *s = MTRand_state;
+    register uint32_t *r = MTRand_state;
+    register int32_t i = 1;
     *s++ = seed & 0xffffffffUL;
     for(; i < MTRand_N; ++i)
     {
@@ -49,10 +49,10 @@ void MTRand_init(const uint32 seed)
 }
 
 /* MTRand_randComp is compatible to the standard random function */
-/* return must be sint32 (rand() is int return too) */
-sint32 MTRand_randComp(void)
+/* return must be int32_t (rand() is int return too) */
+int32_t MTRand_randComp(void)
 {
-    register uint32 s1;
+    register uint32_t s1;
     if(!MTRand_left)
         MTRand_reload();
     --MTRand_left;

@@ -27,7 +27,7 @@
 #define __SPROTO_H
 
 /* apply.c */
-void                        move_apply(object_t *const trap, object_t *const victim, object_t *const originator, const uint16 flags);
+void                        move_apply(object_t *const trap, object_t *const victim, object_t *const originator, const uint16_t flags);
 int                         apply_object(object_t *op, object_t *tmp, int aflag);
 int                         apply_equipment(object_t *who, object_t *op, int aflags);
 void                        apply_item(object_t *who, object_t *op);
@@ -38,7 +38,7 @@ void                        apply_light_on_map(object_t *who, object_t *op);
 /* attack.c */
 int                         attack_ob(object_t *op, object_t *hitter, object_t *hit_obj);
 int                         damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack);
-sint32                      hit_map(object_t *hitter, msp_t *msp);
+int32_t                      hit_map(object_t *hitter, msp_t *msp);
 object_t                   *hit_with_arrow(object_t *op, object_t *victim);
 void                        snare_player(object_t *op, object_t *hitter, int dam);
 void                        poison_player(object_t *op, object_t *hitter, float dam);
@@ -247,10 +247,10 @@ void                        free_gmaster_list(void);
 char                       *version_string(void);
 void                        init(int argc, char **argv);
 void                        compile_info(void);
-void                        fatal_signal(int make_core, int close_sockets, uint8 status);
+void                        fatal_signal(int make_core, int close_sockets, uint8_t status);
 void                        init_library(void);
 void                        free_strings(void);
-void                        set_pticks_time(sint32 t);
+void                        set_pticks_time(int32_t t);
 void                        free_lists_and_tables(void);
 /* interface.c */
 uint8_t                     interface_create(interface_t *ifc, const char *name);
@@ -280,12 +280,12 @@ int                         main(int argc, char **argv);
 void                        process_events();
 void                        iterate_main_loop();
 /* mtrand.c */
-void                        MTRand_init(const uint32 seed);
-sint32                      MTRand_randComp(void);
+void                        MTRand_init(const uint32_t seed);
+int32_t                      MTRand_randComp(void);
 /* npc_communicate.c */
 void                        communicate(object_t *op, char *txt);
 void                        talk_to_npc(player_t *pl, char *topic);
-void                        gui_npc(object_t *who, uint8 mode, const char *text);
+void                        gui_npc(object_t *who, uint8_t mode, const char *text);
 /* spawn_point.c */
 void                        spawn_point(object_t *op);
 void                        make_mob_homeless(object_t *mob);
@@ -310,12 +310,12 @@ sint64                      query_cost(object_t *tmp, object_t *who, int flag);
 char                       *cost_string_from_value(sint64 cost, int mode);
 char                       *query_cost_string(object_t *tmp, object_t *who, int flag, int mode);
 sint64                      query_money(object_t *where, moneyblock_t *money);
-uint8                       shop_pay_amount(sint64 amount, object_t *op);
-uint8                       shop_checkout(object_t *op, object_t *this);
+uint8_t                       shop_pay_amount(sint64 amount, object_t *op);
+uint8_t                       shop_checkout(object_t *op, object_t *this);
 void                        shop_return_unpaid(object_t *who, msp_t *msp);
 int                         get_money_from_string(char *text, struct moneyblock_t *money);
 int                         enumerate_coins(sint64 value, struct moneyblock_t *money);
-object_t                   *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
+object_t                   *create_financial_loot(moneyblock_t *money, object_t *who, uint8_t mode);
 /* skills.c */
 int                         attack_melee_weapon(object_t *op, int dir, char *string);
 int                         attack_hth(object_t *pl, int dir, char *string);
@@ -335,7 +335,7 @@ int                         check_skill_to_apply(object_t *who, object_t *item);
 int                         learn_skill(object_t *pl, int skillnr);
 int                         unlearn_skill(object_t *op, int skillnr);
 int                         use_skill(object_t *op, char *string);
-sint8                       change_skill(object_t *who, sint16 nr);
+int8_t                       change_skill(object_t *who, int16_t nr);
 void                        set_action_time(object_t *op, float ticks);
 int                         check_skill_action_time(object_t *op, object_t *skill);
 /* spell_effect.c */
@@ -349,8 +349,8 @@ int                         cast_summon_skeleton_warrior(object_t *op, int level
 int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
-object_t                   *cure_what_ails_you(object_t *op, uint8 st1);
-int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
+object_t                   *cure_what_ails_you(object_t *op, uint8_t st1);
+int                         fire_arch(object_t *op, object_t *caster, int16_t x, int16_t y, int dir, archetype_t *at, int type, int level, int magic);
 void                        check_fired_arch(object_t *op);
 void                        move_fired_arch(object_t *op);
 /* spell_util.c */
@@ -375,7 +375,7 @@ void                        move_bolt(object_t *op);
 void                        explode_object(object_t *op);
 void                        drain_rod_charge(object_t *rod);
 void                        fix_rod_speed(object_t *rod);
-int                         find_target_for_spell(object_t *op, object_t *item, object_t **target, int dir, uint32 flags);
+int                         find_target_for_spell(object_t *op, object_t *item, object_t **target, int dir, uint32_t flags);
 int                         can_see_monsterP(map_t *m, int x, int y, int dir);
 int                         SP_level_strength_adjust(object_t *op, object_t *caster, int spell_type);
 int                         SP_level_spellpoint_cost(object_t *op, object_t *caster, int spell_type);
@@ -390,7 +390,7 @@ void                        stats_event(stats_event_type type, ...);
 /* time.c */
 /* pathfinder.c */
 /* swamp.c */
-extern object_t *sparkly_create(archetype_t *at, object_t *who, sint16 t, sint16 nr, uint8 stype);
+extern object_t *sparkly_create(archetype_t *at, object_t *who, int16_t t, int16_t nr, uint8_t stype);
 extern void      sparkly_move(object_t *effect);
 
 #endif /* ifndef __SPROTO_H */

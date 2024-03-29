@@ -37,14 +37,14 @@ ClientSocket        csocket;
 int                 SocketStatusErrorNr;        /* if an socket error, this is it */
 
 _login_step         LoginInputStep;
-Uint32              sdl_dgreen, sdl_dred, sdl_gray1, sdl_gray2, sdl_gray3, sdl_gray4;
+uint32_t              sdl_dgreen, sdl_dred, sdl_gray1, sdl_gray2, sdl_gray3, sdl_gray4;
 
 _skindef            skindef;
 
 int                 music_global_fade   = 0;
 int                 mb_clicked          = 0;
 int                 InputFirstKeyPress;
-static uint8        newplayer = 0;
+static uint8_t        newplayer = 0;
 
 int                 interface_mode;
 
@@ -53,7 +53,7 @@ int                 bmaptype_table_size;
 _srv_client_files   srv_client_files[SRV_CLIENT_FILES];
 
 struct _options     options;
-Uint32              videoflags_full, videoflags_win;
+uint32_t              videoflags_full, videoflags_win;
 
 struct _fire_mode   fire_mode_tab[FIRE_MODE_INIT];
 int                 RangeFireMode;
@@ -68,9 +68,9 @@ int                 ServerPort;          /* port addr */
 char               *argServerName;       // for a server user wants to add by command parameter to server list (user server)
 int                 argServerPort;       /* port addr */ // !this is used for ALL static server definitions (local, main, ...)
 
-uint32              LastTick;            /* system time counter in ms since prg start */
-uint32              GameTicksSec;        /* ticks since this second frame in ms */
-uint32              tmpGameTick;         /* used from several functions, just to store real ticks */
+uint32_t              LastTick;            /* system time counter in ms since prg start */
+uint32_t              GameTicksSec;        /* ticks since this second frame in ms */
+uint32_t              tmpGameTick;         /* used from several functions, just to store real ticks */
 
 int                 esc_menu_flag;
 int                 esc_menu_index;
@@ -84,8 +84,8 @@ int        endian_do16;       /* if 0 we don't must shift! */
 int        endian_do32;       /* if 0 we don't must shift! */
 int        endian_shift16[2]; /* shift values */
 int        endian_shift32[4];
-uint32     endian_int32;      /* thats the 0x04030201 32bit endian */
-uint16     endian_int16;      /* thats the 0x0201 short endian */
+uint32_t     endian_int32;      /* thats the 0x04030201 32bit endian */
+uint16_t     endian_int16;      /* thats the 0x0201 short endian */
 
 
 struct gui_book_struct *gui_interface_book;
@@ -106,9 +106,9 @@ int                 HistoryPos;
 int                 CurrentCursorPos;
 
 int                 InputCount, InputMax;
-uint8               InputStringFlag;    /* if true keyboard and game is in input str mode*/
-uint8               InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
-uint8               InputStringEscFlag;
+uint8_t               InputStringFlag;    /* if true keyboard and game is in input str mode*/
+uint8_t               InputStringEndFlag; /* if true, we had entered some in text mode and its ready*/
+uint8_t               InputStringEscFlag;
 
 _game_status        GameStatus; /* the global status identifier */
 int                 GameStatusSelect;
@@ -143,8 +143,8 @@ _screensize Screendefs[16] =
 _face_struct FaceList[MAX_FACE_TILES];   /* face data*/
 
 void  init_game_data(void);
-uint8 game_status_chain(void);
-uint8 load_bitmap(int index);
+uint8_t game_status_chain(void);
+uint8_t load_bitmap(int index);
 
 _vimmsg vim[MAX_NROF_VIM];
 
@@ -560,13 +560,13 @@ void save_options_dat(void)
 
                 case VAL_U32:
                     sprintf(buf, "%s %d\n",
-                            opt[j].name, *((uint32 *)opt[j].value));
+                            opt[j].name, *((uint32_t *)opt[j].value));
 
                     break;
 
                 case VAL_CHAR:
                     sprintf(buf, "%s %d\n",
-                            opt[j].name, *((uint8 *) opt[j].value));
+                            opt[j].name, *((uint8_t *) opt[j].value));
 
                     break;
             }
@@ -600,10 +600,10 @@ void load_options_dat(void)
                 *((int *) opt[i].value) = opt[i].default_val;
                 break;
             case VAL_U32:
-                *((uint32 *) opt[i].value) = opt[i].default_val;
+                *((uint32_t *) opt[i].value) = opt[i].default_val;
                 break;
             case VAL_CHAR:
-                *((uint8 *) opt[i].value) = (uint8) opt[i].default_val;
+                *((uint8_t *) opt[i].value) = (uint8) opt[i].default_val;
                 break;
                 /* case VAL_STR
                 ...  = opt[j].info2;
@@ -679,10 +679,10 @@ void load_options_dat(void)
                         *((int *) opt[pos].value) = i;
                         break;
                     case VAL_U32:
-                        *((uint32 *) opt[pos].value) = i;
+                        *((uint32_t *) opt[pos].value) = i;
                         break;
                     case VAL_CHAR:
-                        *((uint8 *) opt[pos].value) = (uint8) i;
+                        *((uint8_t *) opt[pos].value) = (uint8) i;
                         break;
                 }
             }
@@ -695,7 +695,7 @@ void load_options_dat(void)
 
 
 /* asynchron connection chain*/
-uint8 game_status_chain(void)
+uint8_t game_status_chain(void)
 {
     /* lets drop some status messages for the client logs */
     static int st = -1, lg = -1, gs = -1;
@@ -1292,10 +1292,10 @@ void load_bitmaps(void)
         load_bitmap(i);
 }
 
-uint8 load_bitmap(int index)
+uint8_t load_bitmap(int index)
 {
     char    buf[2048];
-    uint32  flags   = 0;
+    uint32_t  flags   = 0;
 
     sprintf(buf, "%s%s", GetBitmapDirectory(), BitmapName[index].name);
 
@@ -1455,8 +1455,8 @@ void open_input_mode(int maxchar)
 
 static void play_heartbeat_sound(void)
 {
-    static uint32 tick = 0;
-    uint32 interval;
+    static uint32_t tick = 0;
+    uint32_t interval;
     int volume = 0;
 
     // Interval (ticks) between heartbeats is determined by hp %
@@ -1611,17 +1611,17 @@ int main(int argc, char *argv[])
     int             x, y;
     _BLTFX          bmbltfx;
     int             drag;
-    uint32          anim_tick;
-    Uint32          videoflags;
+    uint32_t          anim_tick;
+    uint32_t          videoflags;
     int             i, done = 0, FrameCount = 0;
-    uint8         showtimer = 0;
-    uint32          speeduptick = 0;
-    uint32          new_anim_tick = 0;
-    uint16          BestFPS = 0,
+    uint8_t         showtimer = 0;
+    uint32_t          speeduptick = 0;
+    uint32_t          new_anim_tick = 0;
+    uint16_t          BestFPS = 0,
                     WorstFPS = 16000;
 
 #ifdef PROFILING
-    Uint32   ts;
+    uint32_t   ts;
 #endif
     //fd_set          tmp_read, tmp_write, tmp_exceptions;
     //struct timeval  timeout;
@@ -1810,7 +1810,7 @@ int main(int argc, char *argv[])
 #if (1) /* unused. Toggle is still buggy in SDL */
         if (ToggleScreenFlag)
         {
-            uint32  flags;
+            uint32_t  flags;
             if (options.fullscreen)
                 options.fullscreen = 0;
             else
@@ -1860,7 +1860,7 @@ int main(int argc, char *argv[])
         if (map_udate_flag > 0)
         {
 #ifdef PROFILING
-            Uint32 ts2, ts3;
+            uint32_t ts2, ts3;
 #endif
             speeduptick = LastTick;
 
@@ -2012,7 +2012,7 @@ int main(int argc, char *argv[])
             if (options.show_frame &&
                 cpl.menustatus == MENU_NO)
             {
-                uint16   fpt = (LastTick -tmpGameTick) / FrameCount,
+                uint16_t   fpt = (LastTick -tmpGameTick) / FrameCount,
                          fps = (fpt) ? 1000 / fpt : 0;
                 SDL_Rect rec;
 
@@ -2065,7 +2065,7 @@ int main(int argc, char *argv[])
          * speeds, and so on... */
         if (GameStatus == GAME_STATUS_PLAY)
         {
-            uint8 i;
+            uint8_t i;
 
             for (i = 0; i < MAX_NROF_VIM; i++)
             {
@@ -2560,7 +2560,7 @@ static void InitPhysFS(const char *argv0)
     else
     {
         struct tm *ctp;
-        uint8      utc = 1;
+        uint8_t      utc = 1;
 
         if (!(ctp = gmtime(&tp)))
         {
@@ -2698,7 +2698,7 @@ static void DisplayLayer1(void)
     static int gfx_toggle=0;
     SDL_Rect    rect;
 #ifdef PROFILING
-    Uint32 ts;
+    uint32_t ts;
 #endif
 
     /* we clear the screen and start drawing
@@ -2889,7 +2889,7 @@ void load_skindef()
         }
         else if (!strcmp(key, "dialog_rows0"))
         {
-            uint32 n = (uint32)strtoul(val, NULL, 10);
+            uint32_t n = (uint32)strtoul(val, NULL, 10);
 
             skindef.dialog_rows0 = SDL_MapRGB(ScreenSurface->format,
                                               (n >> 16) & 0xff,
@@ -2898,7 +2898,7 @@ void load_skindef()
         }
         else if (!strcmp(key, "dialog_rows1"))
         {
-            uint32 n = (uint32)strtoul(val, NULL, 10);
+            uint32_t n = (uint32)strtoul(val, NULL, 10);
 
             skindef.dialog_rows1 = SDL_MapRGB(ScreenSurface->format,
                                               (n >> 16) & 0xff,
@@ -2907,7 +2907,7 @@ void load_skindef()
         }
         else if (!strcmp(key, "dialog_rowsS"))
         {
-            uint32 n = (uint32)strtoul(val, NULL, 10);
+            uint32_t n = (uint32)strtoul(val, NULL, 10);
 
             skindef.dialog_rowsS = SDL_MapRGB(ScreenSurface->format,
                                               (n >> 16) & 0xff,

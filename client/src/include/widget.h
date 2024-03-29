@@ -46,9 +46,9 @@ typedef struct _widgetdata
 	int wd;
 	int ht;
 
-	uint8 moveable;		/* can you drag it? */
-	uint8 show;           /* hidden and inactive or shown */
-	uint8 redraw;         /* widget must be redrawn */
+	uint8_t moveable;		/* can you drag it? */
+	uint8_t show;           /* hidden and inactive or shown */
+	uint8_t redraw;         /* widget must be redrawn */
 
 }_widgetdata;
 
@@ -107,7 +107,7 @@ typedef struct _widgetevent
 /* this is used when moving a widget with the mouse */
 typedef struct _widgetmove
 {
-	uint8 active;
+	uint8_t active;
 	int id;
 	int xOffset;
 	int yOffset;
@@ -117,17 +117,17 @@ extern SDL_Surface* widgetSF[TOTAL_WIDGETS];
 
 extern _widgetdata  cur_widget[TOTAL_WIDGETS];
 extern _widgetevent widget_mouse_event;
-extern uint8      IsMouseExclusive;
+extern uint8_t      IsMouseExclusive;
 
 /* init and kill */
 extern void	    init_widgets_fromDefault();
 extern void	    init_widgets_fromCurrent();
-extern uint8  init_widgets_fromFile(char *filename);
+extern uint8_t  init_widgets_fromFile(char *filename);
 extern void     kill_widgets();
 
 /* file */
 extern void     save_interface_file(void);
-extern uint8  load_interface_file(void);
+extern uint8_t  load_interface_file(void);
 
 /* events */
 extern int      widget_event_mousedn(int x,int y, SDL_Event *event);
@@ -136,8 +136,8 @@ extern int      widget_event_mousemv(int x,int y, SDL_Event *event);
 
 /* misc */
 extern void     process_widgets();
-extern uint32   GetMouseState(int *mx, int *my,int nWidgetID);
-extern uint8  IsWidgetDragging();
+extern uint32_t   GetMouseState(int *mx, int *my,int nWidgetID);
+extern uint8_t  IsWidgetDragging();
 extern void     SetPriorityWidget(int nWidgetID);
 
 extern int      get_widget_owner(int x,int y);

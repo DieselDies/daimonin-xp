@@ -25,7 +25,7 @@
 
 #include <global.h>
 
-static objectlink_t *get_first_button_link(object_t *button, uint8 mode);
+static objectlink_t *get_first_button_link(object_t *button, uint8_t mode);
 
 /* Send signal from op to connection ol */
 void signal_connection(object_t *op, object_t *activator, object_t *originator, map_t *m)
@@ -297,7 +297,7 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
  */
 int check_button_down(object_t *what)
 {
-    uint32    fly,
+    uint32_t    fly,
               move;
     msp_t *msp;
     object_t   *this,
@@ -315,7 +315,7 @@ int check_button_down(object_t *what)
 
     if (what->type == BUTTON)
     {
-        sint32 total_weight = 0;
+        int32_t total_weight = 0;
 
         FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
@@ -366,7 +366,7 @@ void update_button(object_t *op, object_t *activator, object_t *originator)
 {
     object_t     *tmp;
     int         any_down = 0;
-    sint32      old_value = op->weight_limit;
+    int32_t      old_value = op->weight_limit;
     objectlink_t *ol;
     int         has_links = 0;
 
@@ -420,7 +420,7 @@ void update_buttons(map_t *m)
         for (ol = obp->objlink.link; ol; ol = ol->next)
         {
             object_t *link = ol->objlink.ob;
-            uint8   type;
+            uint8_t   type;
 
             if (!link ||
                 link->count != ol->id)
@@ -442,8 +442,8 @@ void update_buttons(map_t *m)
             }
             else if (type == CHECK_INV)
             {
-                sint32    flyon = QUERY_FLAG(link, FLAG_FLY_ON);
-                sint32    walkon = QUERY_FLAG(link, FLAG_WALK_ON);
+                int32_t    flyon = QUERY_FLAG(link, FLAG_FLY_ON);
+                int32_t    walkon = QUERY_FLAG(link, FLAG_WALK_ON);
                 object_t *this;
                 object_t *next;
 
@@ -452,7 +452,7 @@ void update_buttons(map_t *m)
                     if (this->type == PLAYER ||
                         this->type == MONSTER)
                     {
-                        sint32 moveon = (IS_AIRBORNE(this)) ? flyon : walkon;
+                        int32_t moveon = (IS_AIRBORNE(this)) ? flyon : walkon;
 
                         if (moveon == 1)
                         {
@@ -510,12 +510,12 @@ int check_altar_sacrifice(object_t *altar, object_t *sacrifice)
           || ARCH_SACRIFICE(altar) == sacrifice->name
           || ARCH_SACRIFICE(altar) == sacrifice->slaying)
          && NROF_SACRIFICE(altar)
-         <= (sint16)
+         <= (int16_t)
             (sacrifice->nrof ? sacrifice->nrof : 1))
             return 1;
         if (ARCH_SACRIFICE(altar) == shstr_cons.money
          && sacrifice->type == MONEY
-         && sacrifice->nrof * sacrifice->value >= (uint32) NROF_SACRIFICE(altar))
+         && sacrifice->nrof * sacrifice->value >= (uint32_t) NROF_SACRIFICE(altar))
             return 1;
     }
     return 0;
@@ -616,7 +616,7 @@ int check_trigger(object_t *op, object_t *cause, object_t *originator)
           {
               if (cause)
               {
-                  uint32    fly = QUERY_FLAG(op, FLAG_FLY_ON),
+                  uint32_t    fly = QUERY_FLAG(op, FLAG_FLY_ON),
                             move = QUERY_FLAG(op, FLAG_WALK_ON);
                   msp_t *msp = MSP_KNOWN(op);
                   object_t   *this,
@@ -662,7 +662,7 @@ int check_trigger(object_t *op, object_t *cause, object_t *originator)
         case TRIGGER_PEDESTAL:
           if (cause)
           {
-              uint32    fly = QUERY_FLAG(op, FLAG_FLY_ON),
+              uint32_t    fly = QUERY_FLAG(op, FLAG_FLY_ON),
                         move = QUERY_FLAG(op, FLAG_WALK_ON);
               msp_t *msp = MSP_KNOWN(op);
               object_t   *this,
@@ -806,7 +806,7 @@ void add_button_link(object_t *button, map_t *map, int connected)
         LOG(llevBug, "BUG: Tried to add button-link without map.\n");
         return;
     }
-    button->path_attuned = (uint16) connected;  /* peterm:  I need this so I can rebuild
+    button->path_attuned = (uint16_t) connected;  /* peterm:  I need this so I can rebuild
                                        a connected map from a template map. */
     /*  LOG(llevDebug,"adding button %s (%d)\n", button->name, connected);*/
 
@@ -875,7 +875,7 @@ void remove_button_link(object_t *op)
 /* Return the first objectlink in the objects linked to this one. mode is a bit
  * of a hack. If 1 then in the case of CONN_SENSORS, make sure the return is
  * the output link. */
-static objectlink_t *get_first_button_link(object_t *button, uint8 mode)
+static objectlink_t *get_first_button_link(object_t *button, uint8_t mode)
 {
     objectlink_t   *obp;
     objectlink_t *ol;
@@ -957,14 +957,14 @@ sint64 get_button_value(object_t *button)
  * for a negative trigger. Positive/negative are simply where ->last_sp 1/0
  * and a match is/is not found. Currently calling code does not distinguish
  * between the two; a trigger is a trigger. */
-sint32 check_inv(object_t *entity, object_t *checker)
+int32_t check_inv(object_t *entity, object_t *checker)
 {
     object_t *match;
     object_t *next;
     object_t *container = NULL;
     object_t *null = NULL;
-    sint32    musthave;
-    sint32    triggered;
+    int32_t    musthave;
+    int32_t    triggered;
 
     /* Sanity. */
     if (!entity ||
@@ -995,8 +995,8 @@ sint32 check_inv(object_t *entity, object_t *checker)
      * requires all provided criteria to match. */
     FOREACH_OBJECT_IN_OBJECT(match, entity, next)
     {
-        sint32 m = 0;
-        sint32 n = 0;
+        int32_t m = 0;
+        int32_t n = 0;
 
         ITERATIVE_BROWSE_NORMAL_INVENTORY(container, match, null, next);
 

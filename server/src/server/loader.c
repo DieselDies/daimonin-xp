@@ -206,7 +206,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
  // I reduced this logic to use only one buffer and use all places inside this function sprintf to write.
  // I use the return value from sprintf to adjust pos pointer to end of buffer for next write.
  // %d or %i for signed integer, %u for unsigned
- // uint8, uint16 we could also use %d or %i, because we have high enough range to not produce type over/underflows when saving
+ // uint8_t, uint16_t we could also use %d or %i, because we have high enough range to not produce type over/underflows when saving
  // sint64, uint64 we need special handling for different os, see below
 char *get_ob_diff(const object_t * op, const object_t * op2)
 {
@@ -286,119 +286,119 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
     }
     if (op->stats.Str != op2->stats.Str)
     {
-        val = sprintf(pos, "str %d\n", op->stats.Str); // sint8
+        val = sprintf(pos, "str %d\n", op->stats.Str); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Dex != op2->stats.Dex)
     {
-        val = sprintf(pos, "dex %d\n", op->stats.Dex); // sint8
+        val = sprintf(pos, "dex %d\n", op->stats.Dex); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Con != op2->stats.Con)
     {
-        val = sprintf(pos, "con %d\n", op->stats.Con); // sint8
+        val = sprintf(pos, "con %d\n", op->stats.Con); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Wis != op2->stats.Wis)
     {
-        val = sprintf(pos, "wis %d\n", op->stats.Wis); // sint8
+        val = sprintf(pos, "wis %d\n", op->stats.Wis); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Pow != op2->stats.Pow)
     {
-        val = sprintf(pos, "pow %d\n", op->stats.Pow); // sint8
+        val = sprintf(pos, "pow %d\n", op->stats.Pow); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Cha != op2->stats.Cha)
     {
-        val = sprintf(pos, "cha %d\n", op->stats.Cha); // sint8
+        val = sprintf(pos, "cha %d\n", op->stats.Cha); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.Int != op2->stats.Int)
     {
-        val = sprintf(pos, "int %d\n", op->stats.Int); // sint8
+        val = sprintf(pos, "int %d\n", op->stats.Int); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.hp != op2->stats.hp)
     {
-        val = sprintf(pos, "hp %d\n", op->stats.hp); // sint32
+        val = sprintf(pos, "hp %d\n", op->stats.hp); // int32_t
         if (val > 0) pos += val;
     }
     if (op->stats.maxhp != op2->stats.maxhp)
     {
-        val = sprintf(pos, "maxhp %d\n", op->stats.maxhp); // sint32
+        val = sprintf(pos, "maxhp %d\n", op->stats.maxhp); // int32_t
         if (val > 0) pos += val;
     }
     if (op->stats.sp != op2->stats.sp)
     {
-        val = sprintf(pos, "sp %d\n", op->stats.sp); // sint16
+        val = sprintf(pos, "sp %d\n", op->stats.sp); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.maxsp != op2->stats.maxsp)
     {
-        val = sprintf(pos, "maxsp %d\n", op->stats.maxsp); // sint16
+        val = sprintf(pos, "maxsp %d\n", op->stats.maxsp); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.grace != op2->stats.grace)
     {
-        val = sprintf(pos, "grace %d\n", op->stats.grace); // sint16
+        val = sprintf(pos, "grace %d\n", op->stats.grace); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.maxgrace != op2->stats.maxgrace)
     {
-        val = sprintf(pos, "maxgrace %d\n", op->stats.maxgrace); // sint16
+        val = sprintf(pos, "maxgrace %d\n", op->stats.maxgrace); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.exp != op2->stats.exp)
     {
-        val = sprintf(pos, "exp %d\n", op->stats.exp);  // sint32
+        val = sprintf(pos, "exp %d\n", op->stats.exp);  // int32_t
         if (val > 0) pos += val;
     }
     if (op->stats.food != op2->stats.food)
     {
-        val = sprintf(pos, "food %d\n", op->stats.food); // sint16
+        val = sprintf(pos, "food %d\n", op->stats.food); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.dam != op2->stats.dam)
     {
-        val = sprintf(pos, "dam %d\n", op->stats.dam); // sint16
+        val = sprintf(pos, "dam %d\n", op->stats.dam); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.wc != op2->stats.wc)
     {
-        val = sprintf(pos, "wc %d\n", op->stats.wc); // sint16
+        val = sprintf(pos, "wc %d\n", op->stats.wc); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.ac != op2->stats.ac)
     {
-        val = sprintf(pos, "ac %d\n", op->stats.ac); // sint16
+        val = sprintf(pos, "ac %d\n", op->stats.ac); // int16_t
         if (val > 0) pos += val;
     }
     if (op->stats.thac0 != op2->stats.thac0)
     {
-        val = sprintf(pos, "thac0 %d\n", op->stats.thac0); // sint8
+        val = sprintf(pos, "thac0 %d\n", op->stats.thac0); // int8_t
         if (val > 0) pos += val;
     }
     if (op->stats.thacm != op2->stats.thacm)
     {
-        val = sprintf(pos, "thacm %d\n", op->stats.thacm); // sint8
+        val = sprintf(pos, "thacm %d\n", op->stats.thacm); // int8_t
         if (val > 0) pos += val;
     }
     if (op->x != op2->x)
     {
-        val = sprintf(pos, "x %d\n", op->x); // sint16
+        val = sprintf(pos, "x %d\n", op->x); // int16_t
         if (val > 0) pos += val;
     }
     if (op->y != op2->y)
     {
-        val = sprintf(pos, "y %d\n", op->y); // sint16
+        val = sprintf(pos, "y %d\n", op->y); // int16_t
         if (val > 0) pos += val;
     }
 
 #ifdef USE_TILESTRETCHER
     if (op->z != op2->z)
     {
-        val = sprintf(pos, "z %d\n", op->z); // sint16
+        val = sprintf(pos, "z %d\n", op->z); // int16_t
         if (val > 0) pos += val;
     }
 #endif
@@ -413,54 +413,54 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
         val = sprintf(pos, "speed_left %f\n", op->speed_left);
         if (val > 0) pos += val;
     }
-    if (op->material_real != op2->material_real) // sint16
+    if (op->material_real != op2->material_real) // int16_t
     {
         val = sprintf(pos, "material_real %d\n", op->material_real);
         if (val > 0) pos += val;
     }
     if (op->subtype != op2->subtype)
     {
-        val = sprintf(pos, "subtype %d\n", op->subtype); // uint8
+        val = sprintf(pos, "subtype %d\n", op->subtype); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->terrain_flag != op2->terrain_flag)
     {
-        val = sprintf(pos, "terrain_flag %d\n", op->terrain_flag); // uint16
+        val = sprintf(pos, "terrain_flag %d\n", op->terrain_flag); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->terrain_type != op2->terrain_type)
     {
-        val = sprintf(pos, "terrain_type %d\n", op->terrain_type); // uint16
+        val = sprintf(pos, "terrain_type %d\n", op->terrain_type); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->block_movement != op2->block_movement)
     {
-        val = sprintf(pos, "block_movement %d\n", op->block_movement); // uint16
+        val = sprintf(pos, "block_movement %d\n", op->block_movement); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->item_quality != op2->item_quality)
     {
-        val = sprintf(pos, "item_quality %d\n", op->item_quality); // uint8
+        val = sprintf(pos, "item_quality %d\n", op->item_quality); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->item_condition != op2->item_condition)
     {
-        val = sprintf(pos, "item_condition %d\n", op->item_condition); // uint8
+        val = sprintf(pos, "item_condition %d\n", op->item_condition); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->item_race != op2->item_race)
     {
-        val = sprintf(pos, "item_race %d\n", op->item_race); // uint8
+        val = sprintf(pos, "item_race %d\n", op->item_race); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->item_skill != op2->item_skill)
     {
-        val = sprintf(pos, "item_skill %d\n", op->item_skill); // uint8
+        val = sprintf(pos, "item_skill %d\n", op->item_skill); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->item_level != op2->item_level)
     {
-        val = sprintf(pos, "item_level %d\n", op->item_level); // uint8
+        val = sprintf(pos, "item_level %d\n", op->item_level); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->weapon_speed != op2->weapon_speed)
@@ -501,32 +501,32 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
 
     if (op->max_buffs != op2->max_buffs)
     {
-        val = sprintf(pos, "max_buffs %d\n", op->max_buffs); // sint8
+        val = sprintf(pos, "max_buffs %d\n", op->max_buffs); // int8_t
         if (val > 0) pos += val;
     }
     if (op->buffed != op2->buffed)
     {
-        val = sprintf(pos, "buffed %d\n", op->buffed); // uint8
+        val = sprintf(pos, "buffed %d\n", op->buffed); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->nrof != op2->nrof)
     {
-        val = sprintf(pos, "nrof %u\n", op->nrof); // uint32 // !we need %u here
+        val = sprintf(pos, "nrof %u\n", op->nrof); // uint32_t // !we need %u here
         if (val > 0) pos += val;
     }
     if (op->level != op2->level)
     {
-        val = sprintf(pos, "level %d\n", op->level); // sint8
+        val = sprintf(pos, "level %d\n", op->level); // int8_t
         if (val > 0) pos += val;
     }
     if (op->direction != op2->direction)
     {
-        val = sprintf(pos, "direction %d\n", op->direction); // sint8
+        val = sprintf(pos, "direction %d\n", op->direction); // int8_t
         if (val > 0) pos += val;
     }
     if (op->type != op2->type)
     {
-        val = sprintf(pos, "type %d\n", op->type); // uint8
+        val = sprintf(pos, "type %d\n", op->type); // uint8_t
         if (val > 0) pos += val;
     }
 
@@ -534,7 +534,7 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
     {
         if (op->resist[tmp] != op2->resist[tmp])
         {
-            val = sprintf(pos, "resist_%s %d\n", attack_name[tmp].name, op->resist[tmp]);  // sint8
+            val = sprintf(pos, "resist_%s %d\n", attack_name[tmp].name, op->resist[tmp]);  // int8_t
             if (val > 0) pos += val;
         }
     }
@@ -542,84 +542,84 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
     {
         if (op->attack[tmp] != op2->attack[tmp])
         {
-            val = sprintf(pos, "attack_%s %d\n", attack_name[tmp].name, op->attack[tmp]); // sint8
+            val = sprintf(pos, "attack_%s %d\n", attack_name[tmp].name, op->attack[tmp]); // int8_t
             if (val > 0) pos += val;
         }
     }
 
     if (op->egomode != op2->egomode)
     {
-        val = sprintf(pos, "egomode %d\n", op->egomode); // sint8
+        val = sprintf(pos, "egomode %d\n", op->egomode); // int8_t
         if (val > 0) pos += val;
     }
     if (op->layer != op2->layer)
     {
-        val = sprintf(pos, "layer %d\n", op->layer); // uint8
+        val = sprintf(pos, "layer %d\n", op->layer); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->path_attuned != op2->path_attuned)
     {
-        val = sprintf(pos, "path_attuned %d\n", op->path_attuned); // uint16
+        val = sprintf(pos, "path_attuned %d\n", op->path_attuned); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->path_repelled != op2->path_repelled)
     {
-        val = sprintf(pos, "path_repelled %d\n", op->path_repelled); // uint16
+        val = sprintf(pos, "path_repelled %d\n", op->path_repelled); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->path_denied != op2->path_denied)
     {
-        val = sprintf(pos, "path_denied %d\n", op->path_denied); // uint16
+        val = sprintf(pos, "path_denied %d\n", op->path_denied); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->material != op2->material)
     {
-        val = sprintf(pos, "material %d\n", op->material); // uint16
+        val = sprintf(pos, "material %d\n", op->material); // uint16_t
         if (val > 0) pos += val;
     }
     if (op->weight != op2->weight)
     {
-        val = sprintf(pos, "weight %d\n", op->weight); // sint32
+        val = sprintf(pos, "weight %d\n", op->weight); // int32_t
         if (val > 0) pos += val;
     }
     if (op->state != op2->state)
     {
-        val = sprintf(pos, "state %d\n", op->state); // uint8
+        val = sprintf(pos, "state %d\n", op->state); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->magic != op2->magic)
     {
-        val = sprintf(pos, "magic %d\n", op->magic); // sint8
+        val = sprintf(pos, "magic %d\n", op->magic); // int8_t
         if (val > 0) pos += val;
     }
     if (op->last_heal != op2->last_heal)
     {
-        val = sprintf(pos, "last_heal %d\n", op->last_heal); // sint16
+        val = sprintf(pos, "last_heal %d\n", op->last_heal); // int16_t
         if (val > 0) pos += val;
     }
     if (op->last_sp != op2->last_sp)
     {
-        val = sprintf(pos, "last_sp %d\n", op->last_sp); // sint16
+        val = sprintf(pos, "last_sp %d\n", op->last_sp); // int16_t
         if (val > 0) pos += val;
     }
     if (op->last_grace != op2->last_grace)
     {
-        val = sprintf(pos, "last_grace %d\n", op->last_grace); // sint16
+        val = sprintf(pos, "last_grace %d\n", op->last_grace); // int16_t
         if (val > 0) pos += val;
     }
     if (op->last_eat != op2->last_eat)
     {
-        val = sprintf(pos, "last_eat %d\n", op->last_eat); // sint16
+        val = sprintf(pos, "last_eat %d\n", op->last_eat); // int16_t
         if (val > 0) pos += val;
     }
     if (op->deflect_castable != op2->deflect_castable)
     {
-        val = sprintf(pos, "deflect_castable %d\n", op->deflect_castable); // sint8
+        val = sprintf(pos, "deflect_castable %d\n", op->deflect_castable); // int8_t
         if (val > 0) pos += val;
     }
     if (op->deflect_missile != op2->deflect_missile)
     {
-        val = sprintf(pos, "deflect_missile %d\n", op->deflect_missile); // sint8
+        val = sprintf(pos, "deflect_missile %d\n", op->deflect_missile); // int8_t
         if (val > 0) pos += val;
     }
 
@@ -657,7 +657,7 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
     }
     if (op->glow_radius != op2->glow_radius)
     {
-        val = sprintf(pos, "glow_radius %d\n", op->glow_radius); // sint8
+        val = sprintf(pos, "glow_radius %d\n", op->glow_radius); // int8_t
         if (val > 0) pos += val;
     }
     if (op->randomitems != op2->randomitems)
@@ -712,17 +712,17 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
 
     if (op->run_away != op2->run_away)
     {
-        val = sprintf(pos, "run_away %d\n", op->run_away); // uint8
+        val = sprintf(pos, "run_away %d\n", op->run_away); // uint8_t
         if (val > 0) pos += val;
     }
     if (op->weight_limit != op2->weight_limit)
     {
-        val = sprintf(pos, "container %d\n", op->weight_limit); // sint32
+        val = sprintf(pos, "container %d\n", op->weight_limit); // int32_t
         if (val > 0) pos += val;
     }
     if (op->anim_speed != op2->anim_speed)
     {
-        val = sprintf(pos, "anim_speed %d\n", op->anim_speed); // uint8
+        val = sprintf(pos, "anim_speed %d\n", op->anim_speed); // uint8_t
         if (val > 0) pos += val;
     }
 
@@ -1057,7 +1057,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 #define VAL(x) (strcmp(val, x) == 0)
 #define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
 #define LVAL atol(val) // same here
-#define FVAL atof(val) // and here
+#define FVAL (float)atof(val) // and here
 
     char *pos;
     int error = 0;

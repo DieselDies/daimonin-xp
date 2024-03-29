@@ -52,10 +52,10 @@ typedef struct item_struct
     char                s_name[NAME_LEN]; /* item's singular name as sent to us */
     char                p_name[NAME_LEN]; /* item's plural name as sent to us */
     char                flags[NAME_LEN];  /* item's status information */
-    uint32              tag;              /* item identifier (0 = free) */
-    sint32              nrof;             /* number of items */
-    sint32              weight;           /* how much item weights */
-    sint16              face;             /* index for face array */
+    uint32_t              tag;              /* item identifier (0 = free) */
+    int32_t              nrof;             /* number of items */
+    int32_t              weight;           /* how much item weights */
+    int16_t              face;             /* index for face array */
     struct anim_list    *anim;
 
     unsigned int        applied      : 1; /* item is applied */
@@ -70,16 +70,16 @@ typedef struct item_struct
     unsigned int        inv_updated  : 1; /* item's inventory is updated, this is set
                                              when item's inventory is modified, draw
                                              routines can use this to redraw things */
-    uint8               apply_type;       /* how item is applied (worn/wield/etc) */
-    uint32              flagsval;         /* unmodified flags value as sent from the server*/
-    uint8               type;             /* Item type for ordering */
-    uint8               itype;
-    uint8               stype;
-    uint8               item_qua;
-    uint8               item_con;
-    uint8               item_skill;
-    uint8               item_level;
-    uint8               direction;
+    uint8_t               apply_type;       /* how item is applied (worn/wield/etc) */
+    uint32_t              flagsval;         /* unmodified flags value as sent from the server*/
+    uint8_t               type;             /* Item type for ordering */
+    uint8_t               itype;
+    uint8_t               stype;
+    uint8_t               item_qua;
+    uint8_t               item_con;
+    uint8_t               item_skill;
+    uint8_t               item_level;
+    uint8_t               direction;
 }
 item;
 
@@ -277,28 +277,28 @@ extern int          locate_item_nr_from_tag(item *op, int tag);
 extern int          locate_item_tag_from_nr(item *op, int nr);
 extern item        *locate_item_from_nr(item *op, int nr);
 extern int          locate_item_tag_from_name (char *name);
-extern item        *locate_item_from_inv(item *op, sint32 tag);
-extern item        *locate_item_from_item(item *op, sint32 tag);
+extern item        *locate_item_from_inv(item *op, int32_t tag);
+extern item        *locate_item_from_item(item *op, int32_t tag);
 extern item        *locate_item_from_item_name (item *op, char *name);
-extern uint8        get_type_from_name(const char *name);
+extern uint8_t        get_type_from_name(const char *name);
 extern void         update_item_sort(item *it);
 extern char        *get_number(int i);
 extern void         free_all_items(item *op);
-extern item        *locate_item(sint32 tag);
+extern item        *locate_item(int32_t tag);
 extern void         remove_item(item *op);
 extern void         remove_item_inventory(item *op);
-extern item        *create_new_item(item *env, sint32 tag, int bflag);
+extern item        *create_new_item(item *env, int32_t tag, int bflag);
 
-extern void         set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
-                                        sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill,
-                                        uint8 level, uint8 direction);
+extern void         set_item_values(item *op, char *name, int32_t weight, uint16_t face, int flags, uint16_t anim, uint16_t animspeed,
+                                        int32_t nrof, uint8_t itype, uint8_t stype, uint8_t qual, uint8_t cond, uint8_t skill,
+                                        uint8_t level, uint8_t direction);
 extern void         toggle_locked(item *op);
 extern void         send_mark_obj(item *op);
 extern item        *player_item(void);
 extern item        *map_item(void);
-extern void         update_item(int tag, int loc, char *name, sint32 weight, uint16 face, int flags, uint16 anim, uint16 animspeed,
-                                    sint32 nrof, uint8 itype, uint8 stype, uint8 qual, uint8 cond, uint8 skill,
-                                    uint8 level, uint8 direction, int bflag);
+extern void         update_item(int tag, int loc, char *name, int32_t weight, uint16_t face, int flags, uint16_t anim, uint16_t animspeed,
+                                    int32_t nrof, uint8_t itype, uint8_t stype, uint8_t qual, uint8_t cond, uint8_t skill,
+                                    uint8_t level, uint8_t direction, int bflag);
 extern void         print_inventory(item *op);
 
 extern void         dump_inv(item *);

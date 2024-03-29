@@ -86,7 +86,7 @@
 #if (defined(__GNUC__) && defined(__i386__)) || defined(__WATCOMC__) \
   || defined(OS2) || defined(WINDOWS) || defined(WIN32) \
   || defined(_MSC_VER) || defined (__BORLANDC__) || defined (__TURBOC__)
-#define get16bits(d) (*((const uint16 *) (d)))
+#define get16bits(d) (*((const uint16_t *) (d)))
 #endif
 
 #if !defined (get16bits)
@@ -94,8 +94,8 @@
                       +((const uint8_t *)(d))[0])
 #endif
 
-uint32 generic_hash (const char *data, uint32 len) {
-    uint32 hash=len, tmp;
+uint32_t generic_hash (const char *data, uint32_t len) {
+    uint32_t hash=len, tmp;
     int rem;
 
 //    if (len <= 0 || data == NULL) return 0;
@@ -109,7 +109,7 @@ uint32 generic_hash (const char *data, uint32 len) {
         hash  += get16bits (data);
         tmp    = (get16bits (data+2) << 11) ^ hash;
         hash   = (hash << 16) ^ tmp;
-        data  += 2*sizeof (uint16);
+        data  += 2*sizeof (uint16_t);
         hash  += hash >> 11;
     }
 
@@ -117,7 +117,7 @@ uint32 generic_hash (const char *data, uint32 len) {
     switch (rem) {
         case 3: hash += get16bits (data);
                 hash ^= hash << 16;
-                hash ^= data[sizeof (uint16)] << 18;
+                hash ^= data[sizeof (uint16_t)] << 18;
                 hash += hash >> 11;
                 break;
         case 2: hash += get16bits (data);
@@ -147,11 +147,11 @@ uint32 generic_hash (const char *data, uint32 len) {
  */
 
 #if 0
-typedef  uint32 uint32;    /* unsigned 4-byte quantities */
-typedef  unsigned char uint8;   /* unsigned 1-byte quantities */
+typedef  uint32_t uint32_t;    /* unsigned 4-byte quantities */
+typedef  unsigned char uint8_t;   /* unsigned 1-byte quantities */
 #endif
 
-#define hashsize(n) ((uint32)1<<(n))
+#define hashsize(n) ((uint32_t)1<<(n))
 #define hashmask(n) (hashsize(n)-1)
 
 /*
@@ -209,7 +209,7 @@ use a bitmask.  For example, if you need only 10 bits, do
   h = (h & hashmask(10));
 In which case, the hash table should have hashsize(10) elements.
 
-If you are hashing n strings (uint8 **)k, do it like this:
+If you are hashing n strings (uint8_t **)k, do it like this:
   for (i=0, h=0; i<n; ++i) h = hash( k[i], len[i], h);
 
 By Bob Jenkins, 1996.  bob_jenkins@burtleburtle.net.  You may use this
@@ -221,10 +221,10 @@ acceptable.  Do NOT use for cryptographic purposes.
 --------------------------------------------------------------------
 */
 
-uint32 generic_hash (const char *k, uint32 length)
+uint32_t generic_hash (const char *k, uint32_t length)
 {
-//    static uint32 initval = 0xdeadbeef; // Just a semi-random initialization
-    register uint32 a,b,c, len;
+//    static uint32_t initval = 0xdeadbeef; // Just a semi-random initialization
+    register uint32_t a,b,c, len;
 
     /* Set up the internal state */
     len = length;
@@ -235,9 +235,9 @@ uint32 generic_hash (const char *k, uint32 length)
     /*---------------------------------------- handle most of the key */
     while (len >= 12)
     {
-        a += (k[0] +((uint32)k[1]<<8) +((uint32)k[2]<<16) +((uint32)k[3]<<24));
-        b += (k[4] +((uint32)k[5]<<8) +((uint32)k[6]<<16) +((uint32)k[7]<<24));
-        c += (k[8] +((uint32)k[9]<<8) +((uint32)k[10]<<16)+((uint32)k[11]<<24));
+        a += (k[0] +((uint32_t)k[1]<<8) +((uint32_t)k[2]<<16) +((uint32_t)k[3]<<24));
+        b += (k[4] +((uint32_t)k[5]<<8) +((uint32_t)k[6]<<16) +((uint32_t)k[7]<<24));
+        c += (k[8] +((uint32_t)k[9]<<8) +((uint32_t)k[10]<<16)+((uint32_t)k[11]<<24));
         mix(a,b,c);
         k += 12; len -= 12;
     }
@@ -246,26 +246,26 @@ uint32 generic_hash (const char *k, uint32 length)
     c += length;
     switch(len)              /* all the case statements fall through */
     {
-        case 11: c+=((uint32)k[10]<<24);
+        case 11: c+=((uint32_t)k[10]<<24);
         // fall through
-        case 10: c+=((uint32)k[9]<<16);
+        case 10: c+=((uint32_t)k[9]<<16);
         // fall through
-        case 9 : c+=((uint32)k[8]<<8);
+        case 9 : c+=((uint32_t)k[8]<<8);
                  /* the first byte of c is reserved for the length */
         // fall through
-        case 8 : b+=((uint32)k[7]<<24);
+        case 8 : b+=((uint32_t)k[7]<<24);
         // fall through
-        case 7 : b+=((uint32)k[6]<<16);
+        case 7 : b+=((uint32_t)k[6]<<16);
         // fall through
-        case 6 : b+=((uint32)k[5]<<8);
+        case 6 : b+=((uint32_t)k[5]<<8);
         // fall through
         case 5 : b+=k[4];
         // fall through
-        case 4 : a+=((uint32)k[3]<<24);
+        case 4 : a+=((uint32_t)k[3]<<24);
         // fall through
-        case 3 : a+=((uint32)k[2]<<16);
+        case 3 : a+=((uint32_t)k[2]<<16);
         // fall through
-        case 2 : a+=((uint32)k[1]<<8);
+        case 2 : a+=((uint32_t)k[1]<<8);
         // fall through
         case 1 : a+=k[0];
                  /* case 0: nothing left to add */
@@ -336,12 +336,12 @@ int string_key_equals(const hashtable_const_key_t key1, const hashtable_const_ke
 hashtable_size_t int32_hash(const hashtable_const_key_t key_store)
 {
 #ifdef WIN32
-    uint32 key = (uint32)key_store;
+    uint32_t key = (uint32_t)key_store;
 #else /* LINUX and others. */
 # if SIZEOF_VOID_P == 4
-    uint32 key = (uint32)key_store;
+    uint32_t key = (uint32_t)key_store;
 # elif SIZEOF_VOID_P == 8
-    uint32 key = (uint32)((uint64)key_store);
+    uint32_t key = (uint32_t)((uint64)key_store);
 # endif
 #endif
     key += ~(key << 15);

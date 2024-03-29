@@ -176,15 +176,15 @@ void init_formulae()
         }
         else if (sscanf(cp, "trans %d", &value))
         {
-            formula->transmute = (uint16) value;
+            formula->transmute = (uint16_t) value;
         }
         else if (sscanf(cp, "yield %d", &value))
         {
-            formula->yield = (uint16) value;
+            formula->yield = (uint16_t) value;
         }
         else if (sscanf(cp, "chance %d", &value))
         {
-            formula->chance = (uint16) value;
+            formula->chance = (uint16_t) value;
         }
         else if (!strncmp(cp, "ingred", 6))
         {

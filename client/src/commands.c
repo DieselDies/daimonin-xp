@@ -214,12 +214,12 @@ void DoClient(void)
 }
 
 /* Helper macros for incoming binary data.*/
-#define GetSINT8_String(_d_)    (*((sint8 *)(_d_)) )
-#define GetUINT8_String(_d_)    (*((uint8 *)(_d_)) )
-#define GetSINT16_String(_d_)   ((sint16) adjust_endian_int16(*((uint16 *)(_d_))))
-#define GetUINT16_String(_d_)   adjust_endian_int16(*((uint16 *)(_d_)))
-#define GetSINT32_String(_d_)   (sint32) adjust_endian_int32(*((uint32 *)(_d_)))
-#define GetUINT32_String(_d_)   adjust_endian_int32(*((uint32 *)(_d_)))
+#define GetSINT8_String(_d_)    (*((int8_t *)(_d_)) )
+#define GetUINT8_String(_d_)    (*((uint8_t *)(_d_)) )
+#define GetSINT16_String(_d_)   ((sint16) adjust_endian_int16(*((uint16_t *)(_d_))))
+#define GetUINT16_String(_d_)   adjust_endian_int16(*((uint16_t *)(_d_)))
+#define GetSINT32_String(_d_)   (sint32) adjust_endian_int32(*((uint32_t *)(_d_)))
+#define GetUINT32_String(_d_)   adjust_endian_int32(*((uint32_t *)(_d_)))
 
 /**********************************************************************
  * SC COMMAND FUNCTIONS                                               *
@@ -290,7 +290,7 @@ void SetupCmd(char *buf, int len)
             char   *cp1 = NULL,
                    *cp2 = NULL,
                     tmpbuf[TINY_BUF];
-            uint32  rel = 0,
+            uint32_t  rel = 0,
                     maj = 0,
                     min = 0;
 
@@ -528,7 +528,7 @@ void SetupCmd(char *buf, int len)
 void Face1Cmd(char *data, int len)
 {
     int     pnum;
-    uint32  checksum;
+    uint32_t  checksum;
     char   *face;
 
     pnum = GetUINT16_String(data);
@@ -767,7 +767,7 @@ void DrawInfoCmd2(char *data, int len)
 {
     int     flags;
     char    *tmp=NULL, buf[2048];
-    uint8 buddy=0;
+    uint8_t buddy=0;
 
     flags = GetUINT16_String(data);
     data += 2;
@@ -808,7 +808,7 @@ void DrawInfoCmd2(char *data, int len)
             for (p = strrchr(vimbuf, '\n'); ;
                  p = strrchr(vimbuf, '\n'))
             {
-                uint8 i;
+                uint8_t i;
 
                 if (p)
                 {
@@ -1347,8 +1347,8 @@ void PlayerCmd(char *data, int len)
 void ItemXYCmd(char *data, int len, int bflag)
 {
     int     weight, loc, tag, face, flags, pos = 0, nlen, anim, nrof, dmode;
-    uint8   itype, stype, item_qua = 0, item_con = 0, item_skill = 0, item_level = 0;
-    uint8   animspeed, direction = 0;
+    uint8_t   itype, stype, item_qua = 0, item_con = 0, item_skill = 0, item_level = 0;
+    uint8_t   animspeed, direction = 0;
     char    name[MAX_BUF];
 
     map_udate_flag = 2;
@@ -1547,7 +1547,7 @@ void BookCmd(char *data, int len)
 
 void InterfaceCmd(char *data, int len)
 {
-    uint8 mode;
+    uint8_t mode;
 
     map_udate_flag = 2;
 
@@ -1561,7 +1561,7 @@ void InterfaceCmd(char *data, int len)
 //        sound_play_effect(SOUNDTYPE_CLIENT, SOUND_CLICK, 0, 0, 100);
 //    }
 
-    mode = *((uint8 *)data++);
+    mode = *((uint8_t *)data++);
     len--;
     reset_keys();
     cpl.input_mode = INPUT_MODE_NO;
@@ -1582,12 +1582,12 @@ void InterfaceCmd(char *data, int len)
 void UpdateItemCmd(char *data, int len)
 {
     int     weight, loc, tag, face, sendflags, flags, pos = 0, nlen, anim, quality=254, condition=254;
-    uint8   itype, stype;
-    sint32  nrof;
-    uint8   direction;
+    uint8_t   itype, stype;
+    int32_t  nrof;
+    uint8_t   direction;
     char    name[MAX_BUF];
     item   *ip, *env = NULL;
-    uint8   animspeed;
+    uint8_t   animspeed;
 
     map_udate_flag = 2;
     sendflags = GetUINT16_String(data);
@@ -1726,18 +1726,18 @@ void Map2Cmd(char *data, int len)
     static int     map_w=0, map_h=0,mx=0,my=0;
     static int      step = 0;
     int     mask, x, y, pos = 0, ext_flag, xdata;
-    uint32  ext1, ext2, ext3;
+    uint32_t  ext1, ext2, ext3;
     int     mapstat;
-    uint16  probe;
+    uint16_t  probe;
     int     map_new_flag    = 0;
     int     ff0, ff1, ff2, ff3, ff_flag, xpos, ypos;
 
-    sint16 height_2, height_3, height_4;
+    int16_t height_2, height_3, height_4;
 
     char    pname1[64], pname2[64], pname3[64], pname4[64];
     char mapname[SMALL_BUF],
          music[SMALL_BUF];
-    uint16  face;
+    uint16_t  face;
 
     mapstat = (uint8) (data[pos++]);
     map_transfer_flag = 0;
@@ -1983,11 +1983,11 @@ void Map2Cmd(char *data, int len)
          */
         if (mask & 0x8)
         {
-            sint16  z_height = 0;
+            int16_t  z_height = 0;
             face = GetUINT16_String(data + pos); pos += 2;
             request_face(face);
             xdata = 0;
-            /* incoming height for floor (this is a sint16 */
+            /* incoming height for floor (this is a int16_t */
 #ifdef USE_TILESTRETCHER
             z_height = GetUINT16_String(data + pos); pos += 2;
 #endif
@@ -2207,8 +2207,8 @@ static void save_data_cmd_file(char *path, unsigned char *data, int len)
 /* server has send us a block of data, lets check what we got */
 void DataCmd(char *data, int len)
 {
-    uint8   data_type   = (uint8) (*data);
-    uint8   data_comp ;
+    uint8_t   data_type   = (uint8) (*data);
+    uint8_t   data_comp ;
     /* warning! if the uncompressed size of a incoming compressed(!) file is larger
      * as this dest_len default setting, the file is cut and
      * the rest skipped. Look at the zlib docu for more info. */
@@ -2355,7 +2355,7 @@ void DataCmd(char *data, int len)
 // so we have different logics around linebreaking colors in both functions
 // this whole logic could need a rewrite and a cleaner logic
 static const char *break_string_tab = "... ";
-static inline void break_string(char *text, char *prefix, uint8 one_prefix, char *result)
+static inline void break_string(char *text, char *prefix, uint8_t one_prefix, char *result)
 {
     char buf[200]; // line buffer
     char *pos = result; // pos to extern buffer
@@ -2369,7 +2369,7 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
     for (i = 0; break_string_tab[i] != 0; i++)
       tab_len += font_small.c[(uint8) (break_string_tab[i])].w + font_small.char_offset;
 
-    uint8 underline = 0,
+    uint8_t underline = 0,
           strong = 0,
           emphasis = 0;
 
@@ -2545,8 +2545,8 @@ static inline void break_string(char *text, char *prefix, uint8 one_prefix, char
 
 void ChannelMsgCmd(char *data, int len)
 {
-    uint8 mode;
-    uint8 color;
+    uint8_t mode;
+    uint8_t color;
     char    channelname[32];
     char    playername[32];
     char    *message=NULL;

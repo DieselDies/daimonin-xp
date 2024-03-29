@@ -1065,9 +1065,9 @@ sint64 material_repair_cost(object_t *item, object_t *owner)
 }
 
 /* repair the item */
-void material_repair_item(object_t *item, uint8 amount)
+void material_repair_item(object_t *item, uint8_t amount)
 {
-    // amount can not be negative here because of uint8
+    // amount can not be negative here because of uint8_t
 
     //if (amount < 0)
     //{

@@ -94,7 +94,7 @@ void clear_player(void)
     init_player_data();
 }
 
-void new_player(uint32 tag, char *name, uint32 weight, short face)
+void new_player(uint32_t tag, char *name, uint32_t weight, short face)
 {
     cpl.ob->tag = tag;
     cpl.ob->weight = weight;
@@ -119,7 +119,7 @@ void show_help()
 void extended_command(const char *ocommand)
 {}
 
-void set_weight_limit(uint32 wlim)
+void set_weight_limit(uint32_t wlim)
 {
     cpl.weight_limit = wlim;
 }

@@ -63,7 +63,7 @@
 #endif /* win32 */
 
 static void ObjectMarkForRemoval(object_t *what);
-static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode);
+static void RegrowBurdenTree(object_t *op, int32_t nrof, int8_t mode);
 static void RemoveFromEnv(object_t *op);
 static void RemoveFromMap(object_t *op, msp_t *msp);
 static void Copy(object_t *from, object_t *to);
@@ -110,9 +110,9 @@ int find_dir_2(int x, int y)
 int absdir(int d)
 {
     if (d < 1)
-        d +=((uint32)((d/-8)*8))+8;
+        d +=((uint32_t)((d/-8)*8))+8;
     if (d > 8)
-        d -= ((uint32)((d-1)/8))*8;
+        d -= ((uint32_t)((d-1)/8))*8;
     return d;
 }
 
@@ -487,7 +487,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      * last_heal;
      * last_sp;
      * last_grace;
-     * sint16 last_eat;
+     * int16_t last_eat;
      * run_away;
      * stealth;
      * hide;
@@ -580,9 +580,9 @@ object_t * merge_ob(object_t *op, object_t *tmp)
  * its not recursive itself but the caller will take care of it.
  * thats for example the recursive flex loader and map.c/LoadObjects().
  */
-sint32 sum_weight(object_t *op)
+int32_t sum_weight(object_t *op)
 {
-    sint32  sum = 0;
+    int32_t  sum = 0;
     object_t *inv,
            *next;
 
@@ -596,16 +596,16 @@ sint32 sum_weight(object_t *op)
 
     /* we have a magical container? then precalculate the modified weight */
     if(op->type == CONTAINER && op->weapon_speed != 1.0f)
-        op->damage_round_tag = (uint32)((float)sum * op->weapon_speed);
+        op->damage_round_tag = (uint32_t)((float)sum * op->weapon_speed);
 
     return sum;
 }
 
 /* Changes the carrying value of any envs of op by nrof * op->weight. The
  * direction of change is specified by mode (positive or negative). */
-static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
+static void RegrowBurdenTree(object_t *op, int32_t nrof, int8_t mode)
 {
-    sint32  tmp_nrof,
+    int32_t  tmp_nrof,
             weight;
     object_t *where;
 
@@ -645,7 +645,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
             if (where->weapon_speed != 1.0)
             {
                 weight = where->damage_round_tag;
-                where->damage_round_tag = (uint32)((float)where->carrying *
+                where->damage_round_tag = (uint32_t)((float)where->carrying *
                                                    where->weapon_speed);
                 weight = (mode > 0)
                          ? weight - where->damage_round_tag
@@ -902,7 +902,7 @@ void initialize_object(object_t *op)
  * Nevertheless, historically some code does operate this way (eg, monster
  * spawning). If mode is zero it also clones any inventory. The return is the
  * clone. */
-object_t *clone_object(object_t *original, uint8 type, uint8 mode)
+object_t *clone_object(object_t *original, uint8_t type, uint8_t mode)
 {
     object_t *clone = NULL,
            *prev = NULL,
@@ -959,7 +959,7 @@ object_t *clone_object(object_t *original, uint8 type, uint8 mode)
 //        else if (original->map)
 //        {
 //            map_t  *m = original->map;
-//            sint16  x = original->x + this->arch->clone.x,
+//            int16_t  x = original->x + this->arch->clone.x,
 //                    y = original->y + this->arch->clone.y;
 //
 //            /* out_of_map() will check and adjust map,x,y so that spawn points on
@@ -1066,9 +1066,9 @@ static void Copy(object_t *from, object_t *to)
     SHSTR_FREE(to->race);
     SHSTR_FREE(to->slaying);
     SHSTR_FREE(to->msg);
-    (void)memcpy((void *)((char *)to + offsetof(object_t, egoname)),
-        (void *)((char *)from + offsetof(object_t, egoname)),
-        sizeof(object_t) - offsetof(object_t, egoname));
+    (void)memcpy((void *)((char *)to + offsetof(object_t, OB_FIRST_COPIED_FIELD)),
+        (void *)((char *)from + offsetof(object_t, OB_FIRST_COPIED_FIELD)),
+        sizeof(object_t) - offsetof(object_t, OB_FIRST_COPIED_FIELD));
     SHSTR_IF_EXISTS_ADD_REF(to->egoname);
     SHSTR_IF_EXISTS_ADD_REF(to->name);
     SHSTR_IF_EXISTS_ADD_REF(to->title);
@@ -1397,7 +1397,7 @@ void remove_ob(object_t *op)
         msp_t    *msp = MSP_KNOWN(op);
         object_t *this;
         object_t *next;
-        uint32    mask = 0;
+        uint32_t    mask = 0;
 
         RemoveFromMap(op, msp);
 
@@ -1627,7 +1627,7 @@ void remove_ob_inv(object_t *op)
 object_t *kill_object(object_t *victim, object_t *killer, const char *headline, const char *detail)
 {
     msp_t    *msp;
-    uint32    tag;
+    uint32_t    tag;
     object_t *this,
              *next,
              *victim_owner,
@@ -1851,7 +1851,7 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
              *thing,
              *reservation;
     msp_t    *msp = MSP_KNOWN(victim);
-    uint8     i;
+    uint8_t     i;
     int       waspvp = 0;
 
     /* STEP 1: Checking PvP status and check if the player has one last trick
@@ -1897,7 +1897,7 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
         /* Stat loss may not apply depending on server settings. */
         if (settings.stat_loss)
         {
-           uint8 num_stats_lose = 1,
+           uint8_t num_stats_lose = 1,
                  stats[STAT_NROF] = { 0, 0, 0, 0, 0, 0, 0 };
 
             /* Stats are lost on death through death sickness according to
@@ -1929,7 +1929,7 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
 
             for (i = 0; i < STAT_NROF; i++)
             {
-                uint8 victim_val = get_stat_value(&(victim->stats), i),
+                uint8_t victim_val = get_stat_value(&(victim->stats), i),
                       thing_val = ABS(get_stat_value(&(thing->stats), i));
 
                 if (thing_val + stats[i] >= victim_val)
@@ -2001,7 +2001,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                         killer_owner->type == PLAYER) ? CONTR(killer_owner) : NULL;
     object_t     *corpse, // is there a corpse?
                  *bounty; // if so, whose bounty?
-    sint8         loot;   // is there any loot?
+    int8_t         loot;   // is there any loot?
 
     if (!victim)
     {
@@ -2124,7 +2124,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
             }
 
             /* ALL corpses are half the weight of the living mob! */
-            corpse->weight = (sint32)(victim->weight * 0.50);
+            corpse->weight = (int32_t)(victim->weight * 0.50);
             corpse->x = victim->x;
             corpse->y = victim->y;
             insert_ob_in_map(corpse, victim->map, NULL, 0);
@@ -2231,7 +2231,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 //#define INSERT_OB_IN_MAP_DEBUG
 object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag)
 {
-    sint16          x,
+    int16_t          x,
                     y;
     msp_t       *msp;
     map_t      *old_map = op->map;
@@ -2557,7 +2557,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     /* On map load this is done once per msp after all insertions. */
     if (op->map->in_memory != MAP_MEMORY_LOADING)
     {
-        uint32 mask = 0;
+        uint32_t mask = 0;
 
         /* Is inserted object msp-significant? If so, add to msp->flags. */
         MSP_UPDATE(mask, op);
@@ -2632,7 +2632,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
 void replace_insert_ob_in_map(char *arch_string, object_t *op)
 {
     map_t *m = op->map;
-    sint16     x = op->x,
+    int16_t     x = op->x,
                y = op->y;
     msp_t  *msp = MSP_KNOWN(op);
     object_t    *this,
@@ -2661,7 +2661,7 @@ void replace_insert_ob_in_map(char *arch_string, object_t *op)
  * On failure, NULL is returned.
  */
 
-object_t * get_split_ob(object_t *orig_ob, uint32 nr)
+object_t * get_split_ob(object_t *orig_ob, uint32_t nr)
 {
     object_t *newob,
            *tmp,
@@ -2711,7 +2711,7 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
  * Return value: 'op' if something is left, NULL if the amount reached 0
  */
 
-object_t * decrease_ob_nr(object_t *op, uint32 i)
+object_t * decrease_ob_nr(object_t *op, uint32_t i)
 {
     if (i == 0) // objects with op->nrof require this check
     {
@@ -2730,7 +2730,7 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
             /* There are still some left. */
             if (i < op->nrof)
             {
-                uint16 flags = UPD_NROF;
+                uint16_t flags = UPD_NROF;
 
                 op->nrof -= i;
 
@@ -2905,7 +2905,7 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
 /* present_arch(arch, map, x, y) searches for any objects with
  * a matching archetype at the given map and coordinates.
  * The first matching object is returned, or NULL if none. */
-object_t *present_arch(archetype_t *at, map_t *m, sint16 x, sint16 y)
+object_t *present_arch(archetype_t *at, map_t *m, int16_t x, int16_t y)
 {
     msp_t *msp = MSP_GET2(m, x, y);
     object_t   *this,
@@ -2930,7 +2930,7 @@ object_t *present_arch(archetype_t *at, map_t *m, sint16 x, sint16 y)
 /* present(type, map, x, y) searches for any objects with
  * a matching type variable at the given map and coordinates.
  * The first matching object is returned, or NULL if none. */
-object_t *present(unsigned char type, map_t *m, sint16 x, sint16 y)
+object_t *present(unsigned char type, map_t *m, int16_t x, int16_t y)
 {
     msp_t *msp = MSP_GET2(m, x, y);
     object_t   *this,
@@ -3175,7 +3175,7 @@ void init_object_initializers()
  * The natural root is the ancestor which is on a map (the assumption is that
  * players and monsters must always be directly on a map, not in an
  * environment). */
-object_t *find_next_object(object_t *op, uint8 type, uint8 mode, object_t *root)
+object_t *find_next_object(object_t *op, uint8_t type, uint8_t mode, object_t *root)
 {
     object_t *next;
 
@@ -3380,9 +3380,9 @@ void buff_set_original_stats(object_t *item)
 void buff_fix_stats(object_t *item)
 {
     int i = 0;
-    uint32 n = 0;
+    uint32_t n = 0;
     object_t *inv, *next;
-    uint8 buffs = 0; // Only tracks if the object still has *any* buffs
+    uint8_t buffs = 0; // Only tracks if the object still has *any* buffs
 
     if (!item)
     {
@@ -3438,20 +3438,20 @@ void buff_fix_stats(object_t *item)
 
         if (inv->stats.thac0 != 0)
         {
-            sint8 tmpthac0 = inv->stats.thac0;
+            int8_t tmpthac0 = inv->stats.thac0;
 
             item->stats.thac0 = (tmpthac0 <= -126 || tmpthac0 >= 126)
                 ? tmpthac0
-                : MAX(-125, MIN((sint16)(tmpthac0 * n), 125));
+                : MAX(-125, MIN((int16_t)(tmpthac0 * n), 125));
         }
 
         if (inv->stats.thacm != 0)
         {
-            sint8 tmpthacm = inv->stats.thacm;
+            int8_t tmpthacm = inv->stats.thacm;
 
             item->stats.thacm = (tmpthacm <= -126 || tmpthacm >= 126)
                 ? tmpthacm
-                : MAX(-125, MIN((sint16)(tmpthacm * n), 125));
+                : MAX(-125, MIN((int16_t)(tmpthacm * n), 125));
         }
 
         item->stats.wc += inv->stats.wc * n;
@@ -3497,10 +3497,10 @@ void buff_fix_stats(object_t *item)
  * This does not take into account if the object has already taken
  * this buff.
  */
-uint8 buff_check_limit(object_t *op, int nr)
+uint8_t buff_check_limit(object_t *op, int nr)
 {
-    sint8 real_max = 0; // The max after considering item_quality
-    sint8 buffs = 0;
+    int8_t real_max = 0; // The max after considering item_quality
+    int8_t buffs = 0;
     object_t *inv,
            *next;
 
@@ -3579,7 +3579,7 @@ object_t * buff_check_exists(object_t *item, const char *name)
 int buff_add(object_t *item, object_t *buff, short just_checking)
 {
     object_t *oldbuff;
-    uint8 ret = BUFF_ADD_SUCCESS;
+    uint8_t ret = BUFF_ADD_SUCCESS;
 
     if (!item || !buff)
     {
@@ -3645,7 +3645,7 @@ int buff_add(object_t *item, object_t *buff, short just_checking)
     return ret;
 }
 
-int buff_remove(object_t *item, char *name, uint32 nrof)
+int buff_remove(object_t *item, char *name, uint32_t nrof)
 {
     object_t *oldbuff;
 
@@ -3697,10 +3697,10 @@ int buff_remove(object_t *item, char *name, uint32 nrof)
  * handled client-side. */
 
 #define QUERY_NAME_BUFFER 512 // MEDIUM_BUF * 2
-char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
+char *query_name(object_t *what, object_t *who, uint32_t article, uint8_t status)
 {
     static char   buf[5][QUERY_NAME_BUFFER];
-    static uint8  n = 0;
+    static uint8_t  n = 0;
     char         *cp;
     char         *pos; // position to write next text in buffer
     int           val; // how many chars sprintf has written (-1 error, we ignore here)

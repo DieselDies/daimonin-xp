@@ -39,7 +39,7 @@
 
 #include <global.h>
 
-static uint32 exp_calc_tag=1; /* used to tag the player/group */
+static uint32_t exp_calc_tag=1; /* used to tag the player/group */
 
 /*
  *    TODO: Quick access of this structures by a pointer initialized for players in fix_player and placed
@@ -604,8 +604,8 @@ object_t *aggro_calculate_exp(object_t *victim, object_t *slayer)
             }
             else /* group */
             {
-                sint32 g_id = CONTR(tmp->enemy)->group_id;
-                sint32 g_dmg = tmp->stats.hp;
+                int32_t g_id = CONTR(tmp->enemy)->group_id;
+                int32_t g_dmg = tmp->stats.hp;
 
                 /* i *love* our object system */
                 CONTR(tmp->enemy)->exp_calc_tag = exp_calc_tag; /* marks this group member as active for this exp gain */

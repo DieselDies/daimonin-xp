@@ -157,7 +157,7 @@ void pet_follow_owner(object_t *pet)
 {
     msp_t *msp;
     object_t *tmp;
-    sint8   dir;
+    int8_t   dir;
 
     if (!QUERY_FLAG(pet, FLAG_REMOVED))
     {

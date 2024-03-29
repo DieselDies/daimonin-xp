@@ -182,7 +182,7 @@ typedef enum _soundtype_id
 typedef struct _wave
 {
     Mix_Chunk  *sound;
-    Uint32      soundlen;       /* Length of wave data */
+    uint32_t      soundlen;       /* Length of wave data */
     int         soundpos;       /* Current play position */
 }
 _wave;
@@ -193,7 +193,7 @@ typedef struct _sound
     char       *name;
     char       *file;
     Mix_Chunk  *sound;
-    Uint32      soundlen;       /* Length of wave data - is this used by SDL? */
+    uint32_t      soundlen;       /* Length of wave data - is this used by SDL? */
     int         soundpos;       /* Current play position - is this used by SDL? */
 } _sound;
 
@@ -235,7 +235,7 @@ enum
     SPECIAL_SOUND_INIT
 };
 
-void    sound_fillerup(void *unused, Uint8 *stream, int len);
+void    sound_fillerup(void *unused, uint8_t *stream, int len);
 
 void    sound_init(void);
 void    sound_deinit(void);
@@ -251,7 +251,7 @@ Mix_Chunk      *find_sound_by_id(int type_id, int sound_id);
 #endif
 
 void    calculate_map_sound(int type_id, int sound_id, int xoff, int yoff, int flags);
-int     sound_play_effect(int type_id, int sound_id, uint32 flag, int pan, int vol);
+int     sound_play_effect(int type_id, int sound_id, uint32_t flag, int pan, int vol);
 void    sound_play_one_repeat(int type_id, int sound_id, int special_id);
 
 int     sound_test_playing(int channel);

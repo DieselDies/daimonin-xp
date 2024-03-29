@@ -162,7 +162,7 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
 
             FOREACH_OBJECT_IN_OBJECT(this, quest_trigger, next)
             {
-                uint8 realonedrop = QUERY_FLAG(this, FLAG_ONE_DROP);
+                uint8_t realonedrop = QUERY_FLAG(this, FLAG_ONE_DROP);
 
                 /* if we have a "fake" one drop item, we check the normal inventory it is there */
                 if ((!realonedrop &&
@@ -204,13 +204,13 @@ void insert_quest_item(object_t *quest_trigger, object_t *target)
         object_t *quest;
 
         if ((quest = find_quest_trigger(target, quest_trigger)) &&
-            quest->magic != (sint8)quest_trigger->last_heal)
+            quest->magic != (int8_t)quest_trigger->last_heal)
         {
             object_t *this;
             object_t *next;
             char      buf[MEDIUM_BUF] = "";
 
-            quest->magic = (sint8)quest_trigger->last_heal;
+            quest->magic = (int8_t)quest_trigger->last_heal;
 
             if (quest_trigger->msg)
             {
@@ -570,7 +570,7 @@ int quest_get_active_status(player_t *pl, object_t *trigger)
     return QSTAT_SOLVED;
 }
 
-int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, char *vim)
+int update_quest(object_t *trigger, uint8_t subtype, object_t *info, char *text, char *vim)
 {
     object_t    *ob;
     player_t    *pl;
@@ -732,7 +732,7 @@ void check_kill_quest_event(object_t *pl, object_t *op)
                 /* ok, we have a hit... now lets check what we have - kill or kill item */
                 if(tmp->subtype == SUBTYPE_QUEST_TRIGGER_KILLITEM)
                 {
-                    uint32 nrof;
+                    uint32_t nrof;
 
                     /* Its real: give the item inside the quest_info the player */
                     if(!tmp_info->inv)
@@ -783,11 +783,11 @@ void check_kill_quest_event(object_t *pl, object_t *op)
 }
 
 /* recursive check the (legal, non hidden with containers) inventory for nrof of an item */
-uint32 get_nrof_quest_item(const object_t *target, const char *aname, const char *name, const char *title)
+uint32_t get_nrof_quest_item(const object_t *target, const char *aname, const char *name, const char *title)
 {
     object_t *tmp,
            *next;
-    uint32  nrof = 0;
+    uint32_t  nrof = 0;
 
     FOREACH_OBJECT_IN_OBJECT(tmp, target, next)
     {
@@ -990,7 +990,7 @@ void quest_list_command(object_t *pl, char *cmd)
             /* now create the status block lines */
             if(quest->subtype == SUBTYPE_QUEST_TRIGGER_ITEM)
             {
-                uint32  c;
+                uint32_t  c;
 
                 sprintf(strchr(buf, '\0'), "b=\"|Quest status:| %s\n",
                         (quest_get_active_status(CONTR(pl), quest) == QSTAT_SOLVED) ?
@@ -1042,7 +1042,7 @@ void quest_list_command(object_t *pl, char *cmd)
             }
             else if(quest->subtype == SUBTYPE_QUEST_TRIGGER_KILLITEM)
             {
-                uint32  c;
+                uint32_t  c;
 
                 sprintf(strchr(buf, '\0'), "b=\"|Quest status:| %s\n",
                         (quest_get_active_status(CONTR(pl), quest) == QSTAT_SOLVED) ?

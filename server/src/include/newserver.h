@@ -140,17 +140,17 @@ typedef struct _sockbuf_struct
     {LOG(llevDebug,"SOCKBUF: Add Char to %p(%d)\n",(_sl_),(_sl_)->len); \
     if((int)((_sl_)->len+1)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),1); \
-    ( *((uint8 *)((_sl_)->buf+(_sl_)->len++)) =(char)(_c_) );}
+    ( *((uint8_t *)((_sl_)->buf+(_sl_)->len++)) =(char)(_c_) );}
 #define SockBuf_AddShort(_sl_,_c_) \
     {LOG(llevDebug,"SOCKBUF: Add Short to %p(%d)\n",(_sl_),(_sl_)->len); \
     if((int)((_sl_)->len+2)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),2); \
-    *((uint16 *)((_sl_)->buf+(_sl_)->len))=(uint16)(_c_);(_sl_)->len+=2;}
+    *((uint16_t *)((_sl_)->buf+(_sl_)->len))=(uint16_t)(_c_);(_sl_)->len+=2;}
 #define SockBuf_AddInt(_sl_,_c_) \
     {LOG(llevDebug,"SOCKBUF: Add Int to %p(%d)\n",(_sl_),(_sl_)->len); \
     if((int)((_sl_)->len+4)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),4); \
-    *((uint32 *)((_sl_)->buf+(_sl_)->len))=(uint32)(_c_);(_sl_)->len+=4;}
+    *((uint32_t *)((_sl_)->buf+(_sl_)->len))=(uint32_t)(_c_);(_sl_)->len+=4;}
 #define SockBuf_AddString(_sl,_data,_len) \
     {LOG(llevDebug,"SOCKBUF: Add String of length %d to %p(%d)\n",(int)(_len),(_sl),(_sl)->len); \
     if((int)((_sl)->len+(_len)+1)>=(_sl)->bufsize) \
@@ -168,15 +168,15 @@ typedef struct _sockbuf_struct
 #define SockBuf_AddChar(_sl_,_c_) \
     {if((int)((_sl_)->len+1)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),1); \
-    ( *((uint8 *)((_sl_)->buf+(_sl_)->len++)) =(char)(_c_) );}
+    ( *((uint8_t *)((_sl_)->buf+(_sl_)->len++)) =(char)(_c_) );}
 #define SockBuf_AddShort(_sl_,_c_) \
     {if((int)((_sl_)->len+2)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),2); \
-    *((uint16 *)((_sl_)->buf+(_sl_)->len))=(uint16)(_c_);(_sl_)->len+=2;}
+    *((uint16_t *)((_sl_)->buf+(_sl_)->len))=(uint16_t)(_c_);(_sl_)->len+=2;}
 #define SockBuf_AddInt(_sl_,_c_) \
     {if((int)((_sl_)->len+4)>=(_sl_)->bufsize) \
     (_sl_)=socket_buffer_adjust((_sl_),4); \
-    *((uint32 *)((_sl_)->buf+(_sl_)->len))=(uint32)(_c_);(_sl_)->len+=4;}
+    *((uint32_t *)((_sl_)->buf+(_sl_)->len))=(uint32_t)(_c_);(_sl_)->len+=4;}
 #define SockBuf_AddString(_sl,_data,_len) \
     {if((int)((_sl)->len+(_len)+1)>=(_sl)->bufsize) \
     (_sl)=socket_buffer_adjust((_sl),(_len)+1); \
@@ -229,9 +229,9 @@ struct view_msp_t
 {
     int     count;
     short   faces[MSP_CLAYER_NROF];
-    uint32  fflag[MSP_CLAYER_NROF];
-    uint16  ff_probe[MSP_CLAYER_NROF];
-    uint8   quick_pos[MSP_CLAYER_NROF];
+    uint32_t  fflag[MSP_CLAYER_NROF];
+    uint16_t  ff_probe[MSP_CLAYER_NROF];
+    uint8_t   quick_pos[MSP_CLAYER_NROF];
 };
 
 struct view_map_t
@@ -255,40 +255,40 @@ typedef struct NewSocket_struct
     int                 sockbuf_nrof;        /* number of the queued socket buffers */
     int                 sockbuf_bytes;        /* number of bytes in all queued socket buffers we must transfer */
     view_map_t          lastmap;            /* Thats the VISIBLE map area of the player, used to send to client */
-    uint32              inactive_when;        /* if someone is to long idle in the login, we kick him here! */
+    uint32_t              inactive_when;        /* if someone is to long idle in the login, we kick him here! */
     int                 mapx, mapy;         /* How large a map the client wants */
     int                 mapx_2, mapy_2;     /* same like above but /2 */
     int                 pwd_try;            /* simple password guessing security */
     char                ip_host[40];        /* IP as string */
     enum Sock_Status    status;
     ReadList            readbuf;            /* Raw data read in from the socket  */
-    sint16              lx;                 /* geolocation for client locator */
-    sint16              ly;                 /* geolocation for client locator */
+    int16_t              lx;                 /* geolocation for client locator */
+    int16_t              ly;                 /* geolocation for client locator */
 
     /* XXX: Please note that the following is intended to log info and stats.
      * They should NOT be used to clog the server up with legacy code;
      * continue to obey basic DaiVersion rules.
      *
      * -- Smacky 20130313 */
-    uint32              version_rel; // client release version
-    uint32              version_maj; // client major version
-    uint32              version_min; // client minor version
+    uint32_t              version_rel; // client release version
+    uint32_t              version_maj; // client major version
+    uint32_t              version_min; // client minor version
 
-    uint32              inactive_flag       : 1;        /* idle warning was given and we count for disconnect */
-    uint32              addme           : 1;        /* important: when set, a "connect" was initizialised as "player" */
-    uint32              sound           : 1;        /* does the client want sound */
-    uint32              ext_title_flag  : 1;        /* send ext title to client */
-    uint32              image2          : 1;        /* Client wants image2/face2 commands */
-    uint32              setup           : 1;
-    uint32              rf_settings     : 1;
-    uint32              rf_skills       : 1;
-    uint32              rf_spells       : 1;
-    uint32              rf_anims        : 1;
-    uint32              rf_bmaps        : 1;
+    uint32_t              inactive_flag       : 1;        /* idle warning was given and we count for disconnect */
+    uint32_t              addme           : 1;        /* important: when set, a "connect" was initizialised as "player" */
+    uint32_t              sound           : 1;        /* does the client want sound */
+    uint32_t              ext_title_flag  : 1;        /* send ext title to client */
+    uint32_t              image2          : 1;        /* Client wants image2/face2 commands */
+    uint32_t              setup           : 1;
+    uint32_t              rf_settings     : 1;
+    uint32_t              rf_skills       : 1;
+    uint32_t              rf_spells       : 1;
+    uint32_t              rf_anims        : 1;
+    uint32_t              rf_bmaps        : 1;
 
-    uint8               look_flag : 1;
-    sint16              look_position;  /* start of drawing of look window */
-    sint16              look_position_container;  /* start of drawing of look window for a container */
+    uint8_t               look_flag : 1;
+    int16_t              look_position;  /* start of drawing of look window */
+    int16_t              look_position_container;  /* start of drawing of look window for a container */
 } NewSocket;
 
 typedef void (*func_uint8_int_ns) (char *, int, NewSocket *);

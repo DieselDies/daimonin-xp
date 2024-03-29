@@ -28,8 +28,8 @@
 static void  ShowMapInfo(map_t *m, object_t *who, int list, char *ref);
 static char *PrintMapFlags(map_t *m);
 static void  ShowMspInfo(msp_t *msp, object_t *who);
-static char *PrintMspFlags(uint32 flags);
-static char *PrintMspTerrain(uint32 flags);
+static char *PrintMspFlags(uint32_t flags);
+static char *PrintMspTerrain(uint32_t flags);
 
 /* Handles misc. input request - things like hash table, malloc, maps,
  * who, etc.
@@ -315,7 +315,7 @@ int command_mapinfo(object_t *op, char *params)
  * TODO: Finish listing layout. */
 static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
 {
-    uint32  seconds = (ROUND_TAG - ROUND_TAG % (long unsigned int)MAX(1, pticks_second)) / pticks_second;
+    uint32_t  seconds = (ROUND_TAG - ROUND_TAG % (long unsigned int)MAX(1, pticks_second)) / pticks_second;
 
     if (list <= 0)
     {
@@ -343,7 +343,7 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
                   (((m->status & MAP_STATUS_INSTANCE)) ? "Instance" : "UNKNOWN"))),
                 (m->reference) ? "/" : "", (m->reference) ? m->reference : "",
                 m->in_memory);
-            ndi(NDI_UNIQUE, 0, who, "~Swap~: %d (%u)", (sint32)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
+            ndi(NDI_UNIQUE, 0, who, "~Swap~: %d (%u)", (int32_t)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
 
             if (MAP_WHEN_RESET(m) == 0)
             {
@@ -351,7 +351,7 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
             }
             else
             {
-                ndi(NDI_UNIQUE, 0, who, "~Reset~: %d (%u)", (sint32)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
+                ndi(NDI_UNIQUE, 0, who, "~Reset~: %d (%u)", (int32_t)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
             }
 
             ndi(NDI_UNIQUE, 0, who, "~Size~: %dx%d (%d, %d)", MAP_WIDTH(m), MAP_HEIGHT(m), MAP_ENTER_X(m), MAP_ENTER_Y(m));
@@ -397,7 +397,7 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
               (((m->status & MAP_STATUS_INSTANCE)) ? "I" : "X"))),
             (m->reference) ? "/" : "", (m->reference) ? m->reference : "",
             m->in_memory);
-        sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
+        sprintf(strchr(buf, '\0'), ", %d (%u)", (int32_t)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
 
         if (MAP_WHEN_RESET(m) == 0)
         {
@@ -405,7 +405,7 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
         }
         else
         {
-            sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
+            sprintf(strchr(buf, '\0'), ", %d (%u)", (int32_t)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
         }
 
         sprintf(strchr(buf, '\0'), ", %d", MAP_DIFFICULTY(m));
@@ -491,7 +491,7 @@ static void ShowMspInfo(msp_t *msp, object_t *who)
     ndi(NDI_UNIQUE, 0, who, "~Terrain~: %s", PrintMspTerrain(msp->move_flags));
 }
 
-static char *PrintMspFlags(uint32 flags)
+static char *PrintMspFlags(uint32_t flags)
 {
     static char buf[24];
 
@@ -610,7 +610,7 @@ static char *PrintMspFlags(uint32 flags)
     return buf;
 }
 
-static char *PrintMspTerrain(uint32 flags)
+static char *PrintMspTerrain(uint32_t flags)
 {
     static char buf[24];
 
@@ -669,7 +669,7 @@ static char *PrintMspTerrain(uint32 flags)
 int command_time(object_t *op, char *params)
 {
     char      *cp = params;
-    sint32     offset = 0;
+    int32_t     offset = 0;
     int        flags = 0;
     map_t *m;
 

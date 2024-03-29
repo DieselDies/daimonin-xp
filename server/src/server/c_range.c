@@ -146,7 +146,7 @@ int command_cast_spell(object_t *op, char *params)
     if (value)
     {
         float   ticks = (float)(spells[spnum].time) * RANGED_DELAY_TIME;
-        sint16 *stat = ((spells[spnum].flags & SPELL_DESC_WIS)) ? &op->stats.grace : &op->stats.sp;
+        int16_t *stat = ((spells[spnum].flags & SPELL_DESC_WIS)) ? &op->stats.grace : &op->stats.sp;
 
         set_action_time(op, ticks);
         *stat = MAX(0, *stat - value);
