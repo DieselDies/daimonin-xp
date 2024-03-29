@@ -70,7 +70,7 @@ typedef struct _mapdata
 }
 _mapdata;
 
-struct MapCell
+typedef struct MapCell
 {
     short   faces[MAXFACES];
     short   pos[MAXFACES];
@@ -85,13 +85,13 @@ struct MapCell
 }
 MapCell;
 
-struct Map
+typedef struct Map
 {
     struct MapCell  cells[MAP_MAX_SIZE][MAP_MAX_SIZE];
 }
 Map;
 
-extern struct Map the_map;
+extern Map the_map;
 
 typedef struct
 {

@@ -90,8 +90,11 @@ uint16     endian_int16;      /* thats the 0x0201 short endian */
 
 struct gui_book_struct *gui_interface_book;
 struct gui_map_struct   gui_interface_map;
+struct _statometer      statometer;
+struct _bindkey_list    bindkey_list[BINDKEY_LIST_MAX];
 
 _bmaptype          *bmap_table[BMAPTABLE];
+_bmaptype_table     bmaptype_table[BMAPTABLE];
 
 int                 map_udate_flag, map_transfer_flag, map_redraw_flag;          /* update map area */
 int                 request_file_chain, request_file_flags;
@@ -112,6 +115,8 @@ int                 GameStatusSelect;
 int                 ShowLocalServer;
 
 time_t sleeptime;
+
+FILE  		   *msglog;
 
 _screensize Screensize;
 

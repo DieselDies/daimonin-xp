@@ -192,6 +192,6 @@ extern void     send_fire_command(int num, int mode, char *tmp_name);
 extern void     client_send_checkname(char *buf);
 extern void     client_send_login(int mode, char *name, char *pass);
 extern void     client_send_waypoint(char *waypoint);
-extern void     client_send_moveto(uint8_t x, uint8_t y, uint16_t flags);
+extern void     client_send_moveto(uint8_t x, uint8_t y, uint16_t flags, char *skill);
 
 #endif /* ifndef __CLIENT_H */

@@ -118,8 +118,7 @@ typedef struct  _bmaptype_table
 }
 _bmaptype_table;
 
-_bmaptype_table bmaptype_table[BMAPTABLE];
-
+extern _bmaptype_table  bmaptype_table[BMAPTABLE];
 extern int              bmaptype_table_size;
 
 enum
@@ -294,9 +293,9 @@ typedef struct _options
 }
 _options;
 
-extern struct _options  options;
+extern _options  options;
 
-typedef struct statometer {
+typedef struct _statometer {
     int exp;
     int kills;
     int starttime;
@@ -305,8 +304,7 @@ typedef struct statometer {
     double killhour;
 } _statometer;
 
-struct statometer statometer;
-
+extern _statometer statometer;
 extern time_t sleeptime;
 
 #define FACE_FLAG_NO          0
@@ -722,6 +720,7 @@ extern SDL_Surface         *ScreenSurfaceMap;      /* our main bla and so on sur
 extern SDL_Surface         *zoomed;                /* tem surface for zoomed data */
 extern struct sockaddr_in   insock;       /* Server's attributes*/
 extern int                  SocketStatusErrorNr; /* if an socket error, this is it */
+extern ClientSocket         csocket;
 
 extern int  main(int argc, char *argv[]);
 extern void open_input_mode(int maxchar);

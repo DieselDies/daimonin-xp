@@ -27,8 +27,6 @@
 #include <include.h>
 #include <stdio.h>
 
-ClientSocket    csocket;
-
 /* helper array to cast a key num input to a server dir value */
 static int move_dir[] = {0,6,5,4,7,0,3,8,1,2};
 
@@ -448,7 +446,7 @@ static uint8 CommandCheck(char *cmd, char *params)
                             sound_play_effect(SOUNDTYPE_CLIENT, SOUND_CLICK, 0,
                                 0, MENU_SOUND_VOL);
 
-                            sprintf_s(cmd, TINY_BUF, "ready_skill %s", params);
+                            snprintf(cmd, TINY_BUF, "ready_skill %s", params);
 
                             SockList_INIT(&sl, NULL);
                             SockList_COMMAND(&sl, CLIENT_CMD_GENERIC, SEND_CMD_FLAG_STRING);

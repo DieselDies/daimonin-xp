@@ -42,15 +42,15 @@
 #define MENU_ALL (MENU_NO & MENU_KEYBIND & MENU_SPELL & MENU_STATUS & MENU_OPTION & MENU_NPC & MENU_BOOK & MENU_QUEST)
 
 #define MENU_SOUND_VOL 40
-struct _skill_list      skill_list[SKILL_LIST_MAX];
+extern struct _skill_list      skill_list[SKILL_LIST_MAX];
 extern _dialog_list_set skill_list_set;
 
-struct _spell_list      spell_list[SPELL_LIST_MAX]; /* skill list entries */
+extern struct _spell_list      spell_list[SPELL_LIST_MAX]; /* skill list entries */
 extern _dialog_list_set spell_list_set;
 
 extern _dialog_list_set option_list_set;
 
-struct _bindkey_list    bindkey_list[BINDKEY_LIST_MAX];
+extern struct _bindkey_list    bindkey_list[BINDKEY_LIST_MAX];
 extern _dialog_list_set bindkey_list_set;
 
 extern _dialog_list_set create_list_set;
