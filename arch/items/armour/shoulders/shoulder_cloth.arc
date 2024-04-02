@@ -4,8 +4,6 @@ layer 3
 face shoulder_cloth.101
 type 142
 ac 6
-item_level 4
-item_skill 5
 last_heal -48
 resist_impact 4
 resist_cleave 4

@@ -17,6 +17,6 @@ resist_slash 18
 resist_cleave 14
 resist_pierce 14
 weight 6100
-value 12500
+value 77500
 nrof 1
 end

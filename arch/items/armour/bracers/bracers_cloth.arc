@@ -5,8 +5,6 @@ type 104
 face bracers_cloth.101
 ac 4
 last_heal -44
-item_level 4
-item_skill 5
 resist_impact 3
 resist_slash 3
 resist_pierce 3

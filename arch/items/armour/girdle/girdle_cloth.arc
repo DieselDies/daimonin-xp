@@ -4,8 +4,6 @@ layer 3
 type 113
 face girdle_cloth.101
 ac 4
-item_level 6
-item_skill 5
 last_heal -28
 resist_pierce 1
 resist_impact 1
