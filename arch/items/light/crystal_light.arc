@@ -1,14 +1,19 @@
 Object crystal_light
-name crystal
+name Light Crystal
+race lamp_oil
 face lcrystal_unlit.101
+animation crystal_light
+anim_speed 4
 type 74
 layer 3
 item_quality 100
-animation crystal_light
-anim_speed 4
-material 256
-value 35
-weight 100
-food 1
+material 4
+value 90000
+weight 400
+maxhp 1000
+food 1000
+speed 0.15
+last_eat 1
+last_sp 6
 nrof 1
 end
