@@ -8,6 +8,7 @@ type 74
 layer 3
 item_quality 100
 material 4
+material_real 135
 value 90000
 weight 400
 maxhp 1000
