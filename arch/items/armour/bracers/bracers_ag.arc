@@ -17,8 +17,8 @@ resist_impact 10
 resist_slash 10
 resist_pierce 10
 resist_cleave 10
-value 75
-weight 250
+value 950
+weight 850
 nrof 1
 
 end

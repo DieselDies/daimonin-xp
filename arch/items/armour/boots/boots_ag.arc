@@ -5,12 +5,12 @@ material 128
 material_real 459
 item_quality 90
 resist_impact 8
-dam 5
+dam 10
 is_named 1
 name ninja boots
 face boots_ag.101
 layer 3
-value 120
+value 850
 ac 1
 weight 550
 last_heal 4

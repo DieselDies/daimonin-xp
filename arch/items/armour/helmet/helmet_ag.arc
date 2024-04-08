@@ -1,6 +1,6 @@
 Object helmet_ag
-weight 50
-dam 5
+weight 500
+dam 10
 item_level 45
 item_skill 0
 dex 1
@@ -18,6 +18,6 @@ face helmet_ag.101
 layer 3
 last_heal 36
 ac 1
-value 35
+value 650
 nrof 1
 end

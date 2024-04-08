@@ -1,7 +1,7 @@
 Object belt_ag
-weight 1000
+weight 450
 item_level 45
-dam 5
+dam 10
 item_skill 0
 dex 1
 material 128
@@ -18,6 +18,6 @@ resist_cleave 8
 resist_slash 8
 ac 1
 last_heal 32
-value 200
+value 500
 nrof 1
 end

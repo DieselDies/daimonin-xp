@@ -18,6 +18,6 @@ is_named 1
 type 16
 layer 3
 last_heal 105
-value 2600
+value 2500
 nrof 1
 end

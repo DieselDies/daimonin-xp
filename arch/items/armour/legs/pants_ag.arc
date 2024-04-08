@@ -1,7 +1,7 @@
 Object pants_ag
 name ninja pants
 item_level 45
-dam 5
+dam 10
 dex 1
 material 128
 material_real 459
@@ -16,7 +16,7 @@ resist_cleave 10
 resist_slash 10
 resist_pierce 10
 is_named 1
-value 75
+value 750
 weight 750
 nrof 1
 end
