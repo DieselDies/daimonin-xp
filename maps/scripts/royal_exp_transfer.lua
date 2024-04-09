@@ -11,7 +11,7 @@ if drain then
     real_level = real_level + drain.level
 end
 
-local MONEY_EXP_FACTOR = 100 -- this means 1 copper costs 100 royal experience
+local MONEY_EXP_FACTOR = 1 -- this means 1 royal experience = 1 copper
 
 -- this is not targeted by npc_trainer, instead we use it intern here
 to_train =
@@ -128,7 +128,7 @@ local function topicDefault()
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    -- force.experience=1000000000; -- for fast script testing MAX 2000000000
+    -- force.experience=2000000000; -- for fast script testing MAX 2000000000
     ib:SetMsg("The royal family thanks you for fighting against our enemies.\n\n")
     ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
     ib:AddMsg("What do you want to do with this?")
