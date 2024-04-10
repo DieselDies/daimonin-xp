@@ -26,7 +26,7 @@ int 7
 wis 6
 dex 5
 con 15
-exp 58
+exp 116
 magic 1
 pow 15
 sp -1

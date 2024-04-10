@@ -1,5 +1,5 @@
 Object dragon_black
-name Black Dragon 
+name Black Dragon
 face dragon_blk.151
 race dragon
 randomitems loot;wealth_normal&D65;loot_base&D34;loot_magic&d14;loot_melee&d8
@@ -26,7 +26,7 @@ int 10
 wis 7
 dex 3
 con 15
-exp 63
+exp 126
 magic 1
 pow 10
 sp -1
