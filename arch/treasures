@@ -504,10 +504,10 @@ end
 #
 treasureone weapon_misc
   list weapon_missile
-    chance 5
+    chance 20
   more
   list weapon_amun
-    chance 30
+    chance 5
   more
   list weapon_slash
     chance 20
@@ -3252,6 +3252,14 @@ end
 #
 treasureone misc_alchemy
   arch gravedirt
+    chance 2
+    magic 0
+  more
+  arch ash
+    chance 2
+    magic 0
+  more
+  arch sulfur
     chance 1
     magic 0
 end
@@ -3458,26 +3466,26 @@ treasureone loot_start
 end
 # base loot list for "misc. base stuff"
 treasureone loot_base
+  list food_misc
+    magic 0
+    chance 20
+  more
   list weapon_throw
-    chance 16
+    chance 10
   more
   list weapon_amun
-    chance 26
+    chance 10
   more
   list book_misc
     magic 0
-    chance 6
+    chance 10
   more
   list wealth_special
     magic 0
-    chance 6
+    chance 5
   more
   list misc_container
     chance 5
-  more
-  list food_misc
-    magic 0
-    chance 13
   more
   list misc_light
     magic 0
@@ -3492,7 +3500,7 @@ treasureone loot_base
     chance 2
   more
   list magic_useup
-    chance 3
+    chance 2
   more
   arch token_generic
     artifact_chance 100
@@ -3530,13 +3538,19 @@ treasureone loot_melee
   list armour_misc
     chance 65
   more
-  list weapon_misc
+  list weapon_melee
     chance 35
 end
 #
 treasureone loot_range
-  list food_misc
-    chance 60
+  list weapon_missile
+    chance 20
+  more
+  list weapon_amun
+    chance 40
+  more
+  list weapon_throw
+    chance 40
 end
 #
 treasure loot_magic
