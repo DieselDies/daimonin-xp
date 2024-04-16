@@ -181,6 +181,49 @@ _guilds = {
         weapon_max_level = 0,
         spell_max_difficulty = 0, -- TODO: Add a prayer max difficulty.
     },
+
+    [4] = {
+        name = "Ranger",
+        primary = {
+            group = game.SKILLGROUP_AGILITY,
+            value = 80,
+        },
+        secondary = {
+            group = game.SKILLGROUP_PHYSIQUE,
+            value = 20,
+        },
+        tertiary = {
+            group = -1,
+            value = 0,
+        },
+        ranks = nil,
+        dues = nil,
+        rejoinable = true,
+        excluded = {
+            is = nil,
+            was = nil,
+        },
+        stats = {
+            Dex = 6,
+            Str = 1,
+            Con = 1,
+            Wis = -2,
+            Cha = -2,
+            Int = -2,
+            Pow = -2,
+            hp = 10,
+            sp = -5,
+            grace = -5,
+            resists = {
+            },
+            attacks = {
+            },
+            path_attuned = 0,
+        },
+        flags = Byte(8, {0}), --Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
+        weapon_max_level = 0,
+        spell_max_difficulty = 0, -- TODO: Add a prayer max difficulty.
+    } --,
 }
 
 ---------------------------------------
