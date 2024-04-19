@@ -181,7 +181,6 @@ _guilds = {
         weapon_max_level = 0,
         spell_max_difficulty = 0, -- TODO: Add a prayer max difficulty.
     },
-
     [4] = {
         name = "Ranger",
         primary = {
@@ -223,7 +222,57 @@ _guilds = {
         flags = Byte(8, {0}), --Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
         weapon_max_level = 0,
         spell_max_difficulty = 0, -- TODO: Add a prayer max difficulty.
-    } --,
+    },
+    [5] = {
+        name = "Battle Mage",
+        primary = {
+            group = game.SKILLGROUP_PHYSIQUE,
+            value = 50,
+        },
+        secondary = {
+            group = game.SKILLGROUP_MAGIC,
+            value = 50,
+        },
+        tertiary = {
+            group = -1,
+            value = 0,
+        },
+        ranks = nil,
+        dues = nil,
+        rejoinable = true,
+        excluded = {
+            is = nil,
+            was = nil,
+        },
+        stats = {
+            Int = 1,
+            Pow = 1,
+            Str = 1,
+            Con = 1,
+            Wis = -2,
+            Cha = -2,
+            sp = 10,
+            maxsp = 20,
+            hp = 5,
+            maxhp = 10,
+            grace = -10,
+            maxgrace = -20,
+            resists = {
+                cold = 5,
+                fire = 5,
+                electricity = 5,
+                poison = 5,
+                acid = 5,
+            },
+            attacks = {
+                channelling = 10,
+            },
+            path_attuned = 4,
+        },
+        flags = Byte(8, {F_NO_MAGIC}),
+        weapon_max_level = 0,
+        spell_max_difficulty = 0,
+    }
 }
 
 ---------------------------------------
