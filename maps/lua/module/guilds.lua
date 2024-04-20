@@ -46,7 +46,7 @@ _guilds = {
         name = "Mercenary",
         primary = {
             group = game.SKILLGROUP_PHYSIQUE,
-            value = 100,
+            value = 55,
         },
         secondary = {
             group = game.SKILLGROUP_AGILITY,
@@ -267,9 +267,60 @@ _guilds = {
             attacks = {
                 channelling = 10,
             },
-            path_attuned = 4,
+            path_attuned = 0,
         },
         flags = Byte(8, {F_NO_MAGIC}),
+        weapon_max_level = 0,
+        spell_max_difficulty = 0,
+    },
+    [6] = {
+        name = "Warrior",
+        primary = {
+            group = game.SKILLGROUP_PHYSIQUE,
+            value = 100,
+        },
+        secondary = {
+            group = -1,
+            value = 0,
+        },
+        tertiary = {
+            group = -1,
+            value = 0,
+        },
+        ranks = nil,
+        dues = nil,
+        rejoinable = true,
+        excluded = {
+            is = nil,
+            was = nil,
+        },
+        stats = {
+            Str = 4,
+            Con = 4,
+            Int = -2,
+            Pow = -2,
+            Wis = -2,
+            Cha = -2,
+            wc  = 3,
+            dam = 15,
+            sp = -10,
+            maxsp = -20,
+            hp = 20,
+            maxhp = 40,
+            grace = -10,
+            maxgrace = -20,
+            resists = {
+                slash = 10,
+                impact = 10,
+                cleave = 10,
+                pierce = 10,
+            },
+            weapon_speed = 0.30,
+            attacks = {
+            },
+            path_attuned = 0,
+        },
+        flags = Byte(8, {F_NO_MAGIC, F_NO_PRAYER}),
         weapon_max_level = 0,
         spell_max_difficulty = 0,
     }
