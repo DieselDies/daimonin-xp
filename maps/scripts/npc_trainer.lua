@@ -59,7 +59,7 @@ function topic_training() -- we need this global
         ib:AddSelect("Learn " .. data.skill_name .. " - " .. player:ShowCost(500) , "learn " .. data.skill_name, data.icon, "I can teach you ".. data.skill_name)
       else
         local slevel = skill.level + 1 -- level to train
-        if (slevel < MAX) then
+        if (slevel <= MAX) then
           if (slevel <= npc.level) then
             if real_level >= slevel then
               ib:AddSelect("Train " .. data.skill_name .. " Level " .. slevel .. " - " .. player:ShowCost(to_pay(skill_number)) , "train " .. data.skill_name, data.icon, "I can train you in ".. data.skill_name)
