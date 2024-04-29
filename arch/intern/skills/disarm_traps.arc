@@ -8,7 +8,7 @@ speed 0.5
 msg
 disarm a trap after it has been revealed.
 The success of disarm depends on the skill level and the trap level.
-If the level of the trap is to high the trap can backfire.
+If the level of the trap is too high the trap can backfire.
 endmsg
 type 43
 subtype 1
