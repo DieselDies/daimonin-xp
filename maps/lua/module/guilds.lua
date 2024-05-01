@@ -173,7 +173,7 @@ _guilds = {
                 corruption = 10,
             },
             attacks = {
-                godpower = 5,
+                godpower = 5
             },
             path_attuned = 3,
         },
@@ -346,6 +346,82 @@ _guilds = {
             path_attuned = 0,
         },
         flags = Byte(8, {F_NO_MAGIC, F_NO_PRAYER}),
+        weapon_max_level = 0,
+        spell_max_difficulty = 0,
+    },
+        [6] = {
+        name = "Paladin",
+        primary = {
+            group = game.SKILLGROUP_PHYSIQUE,
+            value = 50,
+        },
+        secondary = {
+            group = game.SKILLGROUP_WISDOM,
+            value = 50,
+        },
+        tertiary = {
+            group = -1,
+            value = 0,
+        },
+        ranks = nil,
+        dues = nil,
+        rejoinable = true,
+        excluded = {
+            is = nil,
+            was = nil,
+        },
+        stats = {
+            Str = 3,
+            Con = 3,
+            Dex = 3,
+            Wis = 3,
+            Cha = 3,
+            ac  = 5,
+            wc  = 5, -- this only works for punch, other weapons overwrite this
+            dam = 30, -- this is damage for melee and range, this is a little less than damage + 3 gear
+            hp = 50,
+            maxhp = 100,
+            sp = -50,
+            maxsp = -100,
+            resists = {
+                slash = 20,
+                impact = 20,
+                cleave = 20,
+                pierce = 20,
+                fire = 20,
+                cold = 20,
+                electricity = 20,
+                poison = 20,
+                acid = 20,
+                sonic = 20,
+                channelling = 20,
+                corruption = 20,
+                psionic = 20,
+                light = 20,
+                shadow = 20,
+                lifesteal = 20,
+                aether = 20,
+                nether = 20,
+                chaos = 20,
+                death = 20,
+                weaponmagic = 20,
+                godpower = 20,
+                drain = 20,
+                depletion = 20,
+                countermagic = 20,
+                cancellation = 20,
+                confusion = 20,
+                fear = 20,
+                slow = 20,
+                paralyze = 20,
+                snare = 20
+            },
+            weapon_speed = 0.30, -- this goes to melee and range TODO atm its same than merc
+            attacks = { light = 10
+            },
+            path_attuned = 0, -- todo add path_denied logics here, paladins should not use death spells?
+        },
+        flags = Byte(8, {F_NO_MAGIC}),
         weapon_max_level = 0,
         spell_max_difficulty = 0,
     }
