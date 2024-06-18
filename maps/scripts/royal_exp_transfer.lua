@@ -217,8 +217,8 @@ function topicCommitMoney(what)
         ib:AddMsg("You need at least ".. MONEY_EXP_FACTOR .. " experience for a transfer.")
       else  -- finally the transfer
         ib:AddMsg(""..npc.name.. " gives you ~" .. player:ShowCost(money).. "~\n\n")
-        ib:AddMsg("for your ~".. money*100 .. "~ royal experience.\n\n")
-        force.experience=force.experience-money*100
+        ib:AddMsg("for your ~".. money*MONEY_EXP_FACTOR .. "~ royal experience.\n\n")
+        force.experience=force.experience-money*MONEY_EXP_FACTOR
         ib:AddMsg("You now have ~".. force.experience .. "~ royal experience.\n\n")
         local m = math.floor(money/10000000)
         money = money - m*10000000
