@@ -349,7 +349,7 @@ _guilds = {
         weapon_max_level = 0,
         spell_max_difficulty = 0,
     },
-        [6] = {
+    [7] = {
         name = "Paladin",
         primary = {
             group = game.SKILLGROUP_PHYSIQUE,
