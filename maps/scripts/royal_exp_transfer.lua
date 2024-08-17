@@ -12,6 +12,7 @@ if drain then
 end
 
 local MONEY_EXP_FACTOR = 1 -- this means 1 royal experience = 1 copper
+local VOUCHERPRICE = 5000000 -- voucher price in royal experience
 
 -- this is not targeted by npc_trainer, instead we use it intern here
 to_train =
@@ -130,11 +131,12 @@ local function topicDefault()
   else
     -- force.experience=2000000000; -- for fast script testing MAX 2000000000
     ib:SetMsg("The royal family thanks you for fighting against our enemies.\n\n")
-    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
     ib:AddMsg("What do you want to do with this?")
     ib:AddLink("I want money!", "bounty hunter")
     ib:AddLink("I want royal fame!","royal fame")
     ib:AddLink("I want train my skills!", "training")
+    ib:AddLink("I want buy royal vouchers!", "voucher")
   end
 end
 
@@ -145,7 +147,7 @@ local function topicBountyHunter()
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
     ib:AddMsg("The royal house can give you ~" .. player:ShowCost(force.experience/MONEY_EXP_FACTOR) .. "~ for this.\n\n")
 
     if math.floor(force.experience/MONEY_EXP_FACTOR) > 0 then
@@ -240,7 +242,7 @@ local function topicRoyalFame()
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
     ib:AddMsg("Your royal fame is level ~" .. sk_fame.level .. "~ exp ~".. sk_fame.experience .."~.\n\n")
 
     if sk_fame.level>=game.MAXLEVEL then
@@ -330,7 +332,7 @@ function topicTraining()
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.")
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.")
 
     for index, data in to_train do
       local skill_number = game:GetSkillNr(data.skill_name)
@@ -373,7 +375,7 @@ local function topicTrain(skill_name)
   if force==nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
 
     if skill_name ~= nil then
       for i, data in to_train do
@@ -464,7 +466,7 @@ local function topicTrainExp(skill_name, transfer)
               return
             end
 
-            ib:AddMsg("You have currently ~" .. force.experience .. "~ unused royal experience.\n\n")
+            ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
             ib:AddMsg("You want to transfer ~" .. transfer .. "~ royal experience.\n\n")
 
             -- use a loop to find out, how high we are allowed to train (main level and fame level cap)
@@ -617,6 +619,96 @@ local function topicCommitTrainExp(skill_name, transfer)
   end
 end
 
+local function topicVoucher()
+  ib:SetTitle("Voucher Hunter")
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
+    ib:AddMsg("One voucher costs ~" .. VOUCHERPRICE .. "~ royal experience.\n\n")
+
+    if force.experience < VOUCHERPRICE then
+      ib:AddMsg("You better hunt more enemies, before thinking of buying royal vouchers.\n\n")
+      return
+    end
+
+    local limit = math.floor(force.experience / VOUCHERPRICE)
+    ib:AddMsg("You can buy up to ~" .. limit .. "~ royal vouchers.\n\n")
+    ib:AddMsg("How many vouchers do you want buy?\n\n")
+
+    ib:AddMsg("Enter the amount of vouchers you want to buy.\n\n")
+    ib:AddLink("voucher 1", "voucher 1")
+    ib:SetTextfield("voucher ")
+  end
+end
+
+local function topicBuyVoucher(vouchers)
+  ib:SetTitle("Buy Voucher")
+
+  vouchers = tonumber(vouchers)
+  if vouchers==nil or vouchers <=0 then
+    ib:AddMsg("WHAT did you said? You are mumbling.")
+    return
+  end
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    if force.experience < vouchers * VOUCHERPRICE then
+      ib:AddMsg("You better hunt more enemies, before thinking of buying royal vouchers.\n\n")
+      return
+    else
+      ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
+      ib:AddMsg("One voucher costs ~" .. VOUCHERPRICE .. "~ royal experience.\n\n")
+      ib:AddMsg("You want to buy ~" .. vouchers .. "~ for ~" .. vouchers * VOUCHERPRICE .. "~ royal experience.\n\n")
+      ib:AddMsg("Are you sure?")
+      ib:AddLink("Yes give me the vouchers", "commit voucher " .. vouchers)
+    end
+  end
+end
+
+local function topicCommitVoucher(vouchers)
+  ib:SetTitle("Commit Voucher")
+
+  vouchers = tonumber(vouchers)
+  if vouchers==nil or vouchers <=0 then
+    ib:AddMsg("WHAT did you said? You are mumbling.")
+    return
+  end
+
+  force = player:PresentArchInOb("_royal_experience")
+  if force==nil then
+    ib:AddMsg("You better slay our enemies before talking to me.\n\n")
+  else
+    if force.experience < vouchers * VOUCHERPRICE then
+      ib:AddMsg("You better hunt more enemies, before thinking of buying royal vouchers.\n\n")
+      return
+    else
+
+      -- todo generate the vouchers ...
+
+      local ob = game:CreateObject("voucher", game.IDENTIFIED, vouchers)
+      if ob == nil then
+        ib:AddMsg("Error: Can't create vouchers.") -- todo script error msg
+        return
+      end
+
+      local pickedup = player:PickUp(ob, nil, vouchers)
+      if pickedup == nil then
+        ib:AddMsg("Error: Can't pickup vouchers.") -- todo script error msg
+        return
+      end
+
+      force.experience = force.experience - vouchers * VOUCHERPRICE
+      ib:AddMsg("You spent ~" .. vouchers * VOUCHERPRICE .. " exp and bought ~" .. vouchers .. "~ vouchers.\n\n")
+      ib:AddMsg("You have now ~" .. force.experience .. "~ royal experience.\n\n")
+    end
+  end
+end
+
 require("topic_list")
 local tl = TopicList()
 tl:AddGreeting(nil, topicDefault)
@@ -634,5 +726,9 @@ tl:AddTopics("training", topicTraining)
 tl:AddTopics("train (.*)", topicTrain)
 tl:AddTopics("train (.*) (.*)", topicTrainExp)
 tl:AddTopics("commit train (.*) (.*)", topicCommitTrainExp)
+
+tl:AddTopics("voucher", topicVoucher)
+tl:AddTopics("voucher (.*)", topicBuyVoucher)
+tl:AddTopics("commit voucher (.*)", topicCommitVoucher)
 
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
