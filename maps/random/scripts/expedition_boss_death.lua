@@ -30,35 +30,54 @@ local function update_leaderboards(player, tier)
     local new_top = {}
     local change = false
     local pos = 1
+    local max_pos = 10
 
     if top ~= nil then
         for pos, entry in ipairs(top) do
-            -- player is not higher than this one - keep the old entry
-            if tier <= entry.tier then
-                table.insert(new_top, entry)
-            elseif pos < 10 then
-                -- player is higher than this one - insert the new entry
-                table.insert(new_top, {name = player.name, tier = tier})
-                change = true
+            if pos <= max_pos then -- only compare allowed amount of entries
 
-                -- and insert the old, but only if it's not another 
-                -- entry for the same player
-                if player.name ~= entry.name then
-                    table.insert(new_top, entry)
-                end
+                if change == true then
+                    -- we have added our player to list, no need to check this twice
+                    -- we only need to copy the rest of the list
+                    -- we also filter out all lower places with this playername
+                    if player.name ~= entry.name then
+                        table.insert(new_top, entry)
+                    else
+                        -- filter out this name
+                        -- we get one more free place
+                        max_pos = max_pos + 1
+                    end
+                else
+                    -- player is not higher than this one - keep the old entry
+                    if tier <= entry.tier then
+                        table.insert(new_top, entry)
+                    else
+                        -- player is higher than this one - insert the new entry
+                        table.insert(new_top, {name = player.name, tier = tier})
+                        change = true
 
-                -- don't spam - only announce the highest-tier player, and 
-                -- only when they complete every 5 tiers.
-                if pos == 1 and math.mod(tier, 5) == 0 then
-                    player:ChannelMsg("PA", "is the first player to reach |" ..
-                        npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
-                        game.CHANNEL_MODE_EMOTE)
+                        -- and insert the old, but only if it's not another
+                        -- entry for the same player
+                        if player.name ~= entry.name then
+                            table.insert(new_top, entry)
+                            -- adjust max_pos, this means in a full populated list, the last entry is no more
+                            max_pos = max_pos - 1
+                        end
+
+                        -- don't spam - only announce the highest-tier player, and
+                        -- only when they complete every 5 tiers.
+                        if pos == 1 and math.mod(tier, 5) == 0 then
+                            player:ChannelMsg("PA", "is the first player to reach |" ..
+                                npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
+                                game.CHANNEL_MODE_EMOTE)
+                        end
+                    end
                 end
             end
         end
 
-        if not change and pos < 10 then
-            -- player is not higher than any of the top 10, but there's room
+        if not change and pos <= max_pos then
+            -- player is not higher than any of the top players, but there's room
             -- for them in the list
             table.insert(new_top, {name = player.name, tier = tier})
             change = true
