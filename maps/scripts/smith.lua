@@ -1,4 +1,4 @@
-local REFORGE_MAX = 85
+local REFORGE_MAX = 90
 
 local function reforgeable(item)
     local types =
