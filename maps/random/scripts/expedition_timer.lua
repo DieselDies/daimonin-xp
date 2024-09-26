@@ -40,13 +40,16 @@ for obj in map_objects(me.map, me.x, me.y) do
         -- If the player is still assigned to a dungeon and they're trying to
         -- enter a new one, it must mean they failed to complete the last one.
         -- This is because the boss death script sets this value to nil.
-        if pds:Get("current_dungeon") ~= nil then
+
+        -- This punish is no fun for players, loosing for example 42 tier levels on a fail (also on server crash)
+        -- I deactivate this ...
+        --[[if pds:Get("current_dungeon") ~= nil then
             if pds:Get("current_party") == "solo" then
                 pds:Set("solo_tier", 1)
             else
                 pds:Set("group_tier", 1)
             end
-        end
+        end]]
 
         local group_tier = pds:Get("group_tier") or 1
         solo_tier = pds:Get("solo_tier") or 1
@@ -67,7 +70,7 @@ for obj in map_objects(me.map, me.x, me.y) do
 
         if level > highest_player_level then
             highest_player_level = level
-        end 
+        end
     end
 end
 
@@ -87,8 +90,8 @@ local list = dds:Get("dungeons")
 local start_x, start_y, start_map, seed
 
 for s, dungeon in pairs(list[mapset]) do
-    if type(dungeon) == "table" and 
-        dungeon.used ~= true and 
+    if type(dungeon) == "table" and
+        dungeon.used ~= true and
         start_map == nil then
 
         dungeon.used = true
@@ -131,7 +134,7 @@ if map ~= nil then
         pds:Set("current_party", table.getn(players) == 1 and "solo" or "group")
     end
 
-    game:Log(game.LOG_INFO, "RDG: Loaded expedition instance: " .. tostring(table.getn(players)) .. 
+    game:Log(game.LOG_INFO, "RDG: Loaded expedition instance: " .. tostring(table.getn(players)) ..
     " players. Base tier: " .. tostring(highest_player_level) .. " Tier mod: " .. tostring(mod_tier))
 
     -- store info which will be needed inside the dungeon
