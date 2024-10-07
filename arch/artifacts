@@ -3927,10 +3927,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 85
 difficulty 5
-artifact boots_condition_1
+artifact boots_constitution_1
 editor 2:items/armour/boots
 Object
-title of inferior condition
+title of inferior constitution
 con 1
 item_skill 1
 is_magical 1
@@ -3943,10 +3943,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 78
 difficulty 10
-artifact boots_condition_2
+artifact boots_constitution_2
 editor 2:items/armour/boots
 Object
-title of lesser condition
+title of lesser constitution
 con 2
 is_magical 1
 item_level_art 8
@@ -3958,10 +3958,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 70
 difficulty 20
-artifact boots_condition_3
+artifact boots_constitution_3
 editor 2:items/armour/boots
 Object
-title of small condition
+title of small constitution
 con 3
 is_magical 1
 item_level_art 16
@@ -3973,10 +3973,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 63
 difficulty 35
-artifact boots_condition_4
+artifact boots_constitution_4
 editor 2:items/armour/boots
 Object
-title of medium condition
+title of medium constitution
 con 4
 is_magical 1
 item_level_art 28
@@ -3988,10 +3988,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 55
 difficulty 55
-artifact boots_condition_5
+artifact boots_constitution_5
 editor 2:items/armour/boots
 Object
-title of large condition
+title of large constitution
 con 5
 is_magical 1
 item_level_art 44
@@ -4003,10 +4003,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 48
 difficulty 70
-artifact boots_condition_6
+artifact boots_constitution_6
 editor 2:items/armour/boots
 Object
-title of greater condition
+title of greater constitution
 con 6
 is_magical 1
 item_level_art 56
@@ -4018,10 +4018,10 @@ Allowed sandals_cloth, sandals, low_boots, high_boots, combat_boots, fencing_boo
 def_arch low_boots
 chance 40
 difficulty 100
-artifact boots_condition_7
+artifact boots_constitution_7
 editor 2:items/armour/boots
 Object
-title of superior condition
+title of superior constitution
 con 7
 is_magical 1
 item_level_art 80
@@ -8752,10 +8752,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 85
 difficulty 5
-artifact gauntlets_condition_1
+artifact gauntlets_constitution_1
 editor 2:items/armour/gauntlet
 Object
-title of inferior condition
+title of inferior constitution
 con 1
 is_magical 1
 item_level_art 4
@@ -8767,10 +8767,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 78
 difficulty 10
-artifact gauntlets_condition_2
+artifact gauntlets_constitution_2
 editor 2:items/armour/gauntlet
 Object
-title of lesser condition
+title of lesser constitution
 con 2
 is_magical 1
 item_level_art 8
@@ -8782,10 +8782,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 70
 difficulty 20
-artifact gauntlets_condition_3
+artifact gauntlets_constitution_3
 editor 2:items/armour/gauntlet
 Object
-title of small condition
+title of small constitution
 con 3
 is_magical 1
 item_level_art 16
@@ -8797,10 +8797,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 63
 difficulty 35
-artifact gauntlets_condition_4
+artifact gauntlets_constitution_4
 editor 2:items/armour/gauntlet
 Object
-title of medium condition
+title of medium constitution
 con 4
 is_magical 1
 item_level_art 28
@@ -8812,10 +8812,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 55
 difficulty 55
-artifact gauntlets_condition_5
+artifact gauntlets_constitution_5
 editor 2:items/armour/gauntlet
 Object
-title of large condition
+title of large constitution
 con 5
 is_magical 1
 item_level_art 44
@@ -8827,10 +8827,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 48
 difficulty 70
-artifact gauntlets_condition_6
+artifact gauntlets_constitution_6
 editor 2:items/armour/gauntlet
 Object
-title of greater condition
+title of greater constitution
 con 6
 is_magical 1
 item_level_art 56
@@ -8842,10 +8842,10 @@ Allowed gloves_cloth, gloves, gauntlets, gauntlets_scale, gauntlets_plate
 def_arch gloves
 chance 40
 difficulty 100
-artifact gauntlets_condition_7
+artifact gauntlets_constitution_7
 editor 2:items/armour/gauntlet
 Object
-title of superior condition
+title of superior constitution
 con 7
 is_magical 1
 item_level_art 80
@@ -11171,10 +11171,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 85
 difficulty 5
-artifact legs_condition_1
+artifact legs_constitution_1
 editor 2:items/armour/legs
 Object
-title of inferior condition
+title of inferior constitution
 con 1
 is_magical 1
 item_level_art 4
@@ -11186,10 +11186,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 78
 difficulty 10
-artifact legs_condition_2
+artifact legs_constitution_2
 editor 2:items/armour/legs
 Object
-title of lesser condition
+title of lesser constitution
 con 2
 is_magical 1
 item_level_art 8
@@ -11201,10 +11201,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 70
 difficulty 20
-artifact legs_condition_3
+artifact legs_constitution_3
 editor 2:items/armour/legs
 Object
-title of small condition
+title of small constitution
 con 3
 is_magical 1
 item_level_art 16
@@ -11216,10 +11216,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 63
 difficulty 35
-artifact legs_condition_4
+artifact legs_constitution_4
 editor 2:items/armour/legs
 Object
-title of medium condition
+title of medium constitution
 con 4
 is_magical 1
 item_level_art 28
@@ -11231,10 +11231,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 55
 difficulty 55
-artifact legs_condition_5
+artifact legs_constitution_5
 editor 2:items/armour/legs
 Object
-title of large condition
+title of large constitution
 con 5
 is_magical 1
 item_level_art 44
@@ -11246,10 +11246,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 48
 difficulty 70
-artifact legs_condition_6
+artifact legs_constitution_6
 editor 2:items/armour/legs
 Object
-title of greater condition
+title of greater constitution
 con 6
 is_magical 1
 item_level_art 56
@@ -11261,10 +11261,10 @@ Allowed pants, legs_leather, legs_chain, legs_plate, legs_frozenice
 def_arch legs_chain
 chance 40
 difficulty 100
-artifact legs_condition_7
+artifact legs_constitution_7
 editor 2:items/armour/legs
 Object
-title of superior condition
+title of superior constitution
 con 7
 is_magical 1
 item_level_art 80
@@ -12272,10 +12272,10 @@ Allowed all
 def_arch blade_stopper
 chance 85
 difficulty 5
-artifact shield_condition_1
+artifact shield_constitution_1
 editor 2:items/armour/shield
 Object
-title of inferior condition
+title of inferior constitution
 con 1
 is_magical 1
 item_level_art 4
@@ -12287,10 +12287,10 @@ Allowed all
 def_arch blade_stopper
 chance 78
 difficulty 10
-artifact shield_condition_2
+artifact shield_constitution_2
 editor 2:items/armour/shield
 Object
-title of lesser condition
+title of lesser constitution
 con 2
 is_magical 1
 item_level_art 8
@@ -12302,10 +12302,10 @@ Allowed all
 def_arch blade_stopper
 chance 70
 difficulty 20
-artifact shield_condition_3
+artifact shield_constitution_3
 editor 2:items/armour/shield
 Object
-title of small condition
+title of small constitution
 con 3
 is_magical 1
 item_level_art 16
@@ -12317,10 +12317,10 @@ Allowed all
 def_arch blade_stopper
 chance 63
 difficulty 35
-artifact shield_condition_4
+artifact shield_constitution_4
 editor 2:items/armour/shield
 Object
-title of medium condition
+title of medium constitution
 con 4
 is_magical 1
 item_level_art 28
@@ -12332,10 +12332,10 @@ Allowed all
 def_arch blade_stopper
 chance 55
 difficulty 55
-artifact shield_condition_5
+artifact shield_constitution_5
 editor 2:items/armour/shield
 Object
-title of large condition
+title of large constitution
 con 5
 is_magical 1
 item_level_art 44
@@ -12347,10 +12347,10 @@ Allowed all
 def_arch blade_stopper
 chance 48
 difficulty 70
-artifact shield_condition_6
+artifact shield_constitution_6
 editor 2:items/armour/shield
 Object
-title of greater condition
+title of greater constitution
 con 6
 is_magical 1
 item_level_art 56
@@ -12362,10 +12362,10 @@ Allowed all
 def_arch blade_stopper
 chance 40
 difficulty 100
-artifact shield_condition_7
+artifact shield_constitution_7
 editor 2:items/armour/shield
 Object
-title of superior condition
+title of superior constitution
 con 7
 is_magical 1
 item_level_art 80
