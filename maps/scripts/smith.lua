@@ -88,6 +88,14 @@ local function repairCost(item)
     return cost
 end
 
+local function markedContainer()
+    local o = player:FindMarkedObject()
+    if o ~= nil and o.type == game.TYPE_CONTAINER and o.inventory ~= nil and o.f_identified == true and o.f_inv_locked == false then
+        return o
+    end
+    return nil
+end
+
 function topicSmithDefault()
     ib:AddMsg("I can repair or identify your equipment. I can also reforge it, retaining the magical properties " ..
               "while improving the material quality.\n\n")
@@ -95,6 +103,74 @@ function topicSmithDefault()
     ib:AddLink("Repair my equipment", "repair")
     ib:AddLink("Reforge my equipment", "reforge")
     ib:AddLink("Identify items", "identify")
+
+    if markedContainer() ~= nil then
+        ib:AddLink("Sell from container", "sell")
+    end
+end
+
+function topicSell()
+    ib:SetTitle("Sell from container")
+    if markedContainer() == nil then
+        ib:SetMsg("If you wanna sell stuff, go shop area or mark a container.\n\n")
+    else
+        ib:SetMsg("Hm, interesting. A container full of garbage.\n\n")
+        ib:AddMsg("|" .. npc:GetName() .. " smiles.|\n\n")
+        ib:AddMsg("You wanna sell this?")
+        ib:AddLink("Sell all from container", "sell all")
+    end
+end
+
+function topicSellAll()
+    ib:SetTitle("Sell All")
+    if markedContainer() == nil then
+        ib:SetMsg("If you wanna sell stuff, go shop area or mark a container.\n\n")
+    else
+        ib:SetMsg("|You are sure?\n\n|~You want to sell all, what's inside this marked container?~")
+        ib:AddLink("Commit sell all from container", "commit sell all")
+    end
+end
+
+function topicCommitSellAll()
+    ib:SetTitle("Commit Sell All")
+    local m = markedContainer()
+    if m == nil then
+        ib:SetMsg("If you wanna sell stuff, go shop area or mark a container.\n\n")
+    else
+        ib:SetMsg("|" .. npc:GetName() .. " graps your container and take out, what he thinks he can need somehow.|\n\n")
+
+        local profit = 0
+        local o = m.inventory
+        repeat
+            local below = o.below -- remember next item (before we remove current item)
+            if o.f_sys_object == false and o.f_identified == true then
+                if o.inventory == nil then -- I exclude items with inventory for the moment
+                    -- todo can we remove items with inv? for example bebenis buffs
+                    profit = profit + player:GetItemCost(o, game.COST_SELL)
+                    o:DecreaseNrOf(o.quantity) -- remove this object
+                end
+            end
+            o = below
+        until (o == nil)
+
+        ib:AddMsg("I can give you " .. player:ShowCost(profit) .. " for this trash.\n\n")
+
+        local item = player:GetEquipment(game.EQUIP_ITEM)
+        -- check for magical (payto) bankcard
+        if item ~= nil and item.type == game.TYPE_ITEM and item.subtype == 1 and item.f_is_magical == true then
+            local bank = player:CheckInventory(game.FNO_MODE_INV_ONLY, "player_info", "BANK_GENERAL")
+            if bank ~= nil then
+                ib:AddMsg("Your fee is transfered to your bank account.")
+                -- GameObject_Deposit can only handle money string
+                -- but if we have bank object, why not write directly
+                bank.value = bank.value + profit
+                return
+            end -- player with bankcard but not bankaccount pass through here and get coins instead
+        end
+
+        ib:AddMsg("Here is your money.\n\n")
+        player:AddMoney(game:EnumerateCoins(profit))
+    end
 end
 
 function topicSmithRepair()
@@ -480,5 +556,8 @@ function SmithAddTopics(tl)
     tl:AddTopics("reforge", topicSmithReforge)
     tl:AddTopics("reforge (.*)", topicSmithReforge)
     tl:AddTopics("materialfix", topicSmithMaterialFix)
+    tl:AddTopics("sell", topicSell)
+    tl:AddTopics("sell all", topicSellAll)
+    tl:AddTopics("commit sell all", topicCommitSellAll)
     return tl
 end
