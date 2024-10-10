@@ -31,10 +31,15 @@ local function update_leaderboards(player, tier)
     local change = false
     local pos = 1
     local max_pos = 10
+    local found = false -- flag to prevent adding a player in empty list, if he is in before
 
     if top ~= nil then
         for pos, entry in ipairs(top) do
             if pos <= max_pos then -- only compare allowed amount of entries
+
+                if player.name == entry.name then
+                    found = true
+                end
 
                 if change == true then
                     -- we have added our player to list, no need to check this twice
@@ -78,9 +83,11 @@ local function update_leaderboards(player, tier)
 
         if not change and pos <= max_pos then
             -- player is not higher than any of the top players, but there's room
-            -- for them in the list
-            table.insert(new_top, {name = player.name, tier = tier})
-            change = true
+            -- for them in the list, but only enter this player, if he is not in list before
+            if found == false then
+                table.insert(new_top, {name = player.name, tier = tier})
+                change = true
+            end
         end
     else
         -- first player to complete this dungeon - guaranteed #1
@@ -96,7 +103,26 @@ local function update_leaderboards(player, tier)
     end
 end
 
+-- Find the highest tier in group
+local highest_tier = 1
+if table.getn(data.players) > 1 then
+
+    for _, name in data.players do
+        local pl = game:FindPlayer(name)
+
+        if pl ~= nil then
+            local pds = DataStore("random_dungeons", pl)
+            local tier = pds:Get("group_tier") or 1
+
+            if tier > highest_tier then
+                highest_tier = tier
+            end
+        end
+    end
+end
+
 -- Raise the tier of each player
+-- If in group raise to the tier they are in and not only + 1
 for _, name in data.players do
     local pl = game:FindPlayer(name)
 
@@ -105,7 +131,8 @@ for _, name in data.players do
         pds:Set("current_dungeon", nil)
 
         if table.getn(data.players) > 1 then
-            local tier = pds:Get("group_tier") or 1
+            local tier = highest_tier
+            -- local tier = pds:Get("group_tier") or 1
             pds:Set("group_tier", tier + 1)
         else
             local tier = pds:Get("solo_tier") or 1
