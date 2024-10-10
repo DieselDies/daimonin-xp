@@ -27,6 +27,9 @@ if data == nil or not spawn then
     return
 end
 
+-- add the mod tier to the base exp
+npc.experience = npc.experience + data.tier
+
 require("/random/scripts/buff_list")
 local buffstr = ""
 
