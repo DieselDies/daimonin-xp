@@ -11,5 +11,5 @@ item_quality 100
 material 256
 material_real 514
 value 10000000
-weight 3
+weight 2
 end
