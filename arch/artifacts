@@ -1312,8 +1312,9 @@ end
 # would destroy all items inside too! This can be changed to 2: for 1.0 and player wipe
 #
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
 chance 50
+difficulty 10
 artifact holding_min
 def_arch bag
 editor 3:items/container
@@ -1325,9 +1326,9 @@ value 550
 weapon_speed 0.85
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
-chance 45
-difficulty 5
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
+chance 40
+difficulty 20
 artifact holding_small
 def_arch bag
 editor 3:items/container
@@ -1336,12 +1337,12 @@ is_magical 1
 title of small holding
 type 122
 value 1250
-weapon_speed 0.75
+weapon_speed 0.70
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
-chance 35
-difficulty 15
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
+chance 30
+difficulty 35
 artifact holding_med
 def_arch bag
 editor 3:items/container
@@ -1350,12 +1351,12 @@ is_magical 1
 title of medium holding
 type 122
 value 2600
-weapon_speed 0.65
+weapon_speed 0.60
 end
 #
 Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
-chance 25
-difficulty 25
+chance 20
+difficulty 50
 artifact holding
 def_arch bag
 editor 3:items/container
@@ -1364,12 +1365,12 @@ is_magical 1
 title of holding
 type 122
 value 10500
-weapon_speed 0.55
+weapon_speed 0.50
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
 chance 15
-difficulty 35
+difficulty 65
 artifact holding_fine
 def_arch bag
 editor 3:items/container
@@ -1378,12 +1379,12 @@ is_magical 1
 title of fine holding
 type 122
 value 20200
-weapon_speed 0.45
+weapon_speed 0.40
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
 chance 10
-difficulty 50
+difficulty 80
 artifact holding_great
 def_arch bag
 editor 3:items/container
@@ -1392,12 +1393,12 @@ is_magical 1
 title of great holding
 type 122
 value 40400
-weapon_speed 0.40
+weapon_speed 0.30
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
 chance 5
-difficulty 65
+difficulty 95
 artifact holding_greater
 def_arch bag
 editor 3:items/container
@@ -1406,12 +1407,26 @@ is_magical 1
 title of greater holding
 type 122
 value 60450
-weapon_speed 0.35
+weapon_speed 0.20
 end
 #
-Allowed quiver,quiver_s,quiver_b,bag,sack,r_sack,pouch
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
 chance 3
-difficulty 85
+difficulty 110
+artifact holding_superior
+def_arch bag
+editor 3:items/container
+Object
+is_magical 1
+title of superior holding
+type 122
+value 80420
+weapon_speed 0.10
+end
+#
+Allowed quiver,quiver_s,quiver_b,bag,sack,key_ring,r_sack,pouch
+chance 2
+difficulty 125
 artifact holding_weight
 def_arch bag
 editor 3:items/container
@@ -1419,8 +1434,8 @@ Object
 is_magical 1
 title of weightless holding
 type 122
-value 80420
-weapon_speed 0.30
+value 100420
+weapon_speed 0.00
 end
 #
 # Cloaks
