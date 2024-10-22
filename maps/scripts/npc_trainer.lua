@@ -1,6 +1,7 @@
  -- npc_trainer core logic - see guildhall/gimli.lua how to use this
- -- TODO build in other bonus, discounts like we have in shop
 local MAX = game.MAXLEVEL
+
+require("scripts/functions/calcvalue.lua")
 
 local real_level = player.level
 local drain = player:PresentArchInOb("_drain")
@@ -36,7 +37,7 @@ local function to_pay(skill)
                 costs = costs * 2
             end
 
-            return costs
+            return calcValue(nil, game.COST_BUY , costs)
          end
        end
      end
