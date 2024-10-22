@@ -1,5 +1,7 @@
 local REFORGE_MAX = 90
 
+require("scripts/functions/calcvalue.lua")
+
 local function reforgeable(item)
     local types =
     {
@@ -57,15 +59,15 @@ local function reforgeCost(item, quality)
        quality = 1
    end
 
-    local cost = math.pow(quality*level, 1.5)
+    local cost = math.pow(quality * level, 1.5)
 
     if item.type == game.TYPE_ARROW then
-        if item.quantity>0 then
-            cost=cost*item.quantity / 500
+        if item.quantity > 0 then
+            cost = cost * item.quantity / 500
         end
     end
 
-    return cost
+    return calcValue(item, game.COST_BUY , cost)
 end
 
 local function getItemsToRepair()
