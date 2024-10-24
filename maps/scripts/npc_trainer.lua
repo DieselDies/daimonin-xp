@@ -37,7 +37,7 @@ local function to_pay(skill)
                 costs = costs * 2
             end
 
-            return calcValue(nil, game.COST_BUY , costs)
+            return calcValue(player, nil, game.COST_BUY , costs)
          end
        end
      end

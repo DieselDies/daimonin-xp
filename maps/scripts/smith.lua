@@ -67,7 +67,7 @@ local function reforgeCost(item, quality)
         end
     end
 
-    return calcValue(item, game.COST_BUY , cost)
+    return calcValue(player, item, game.COST_BUY , cost)
 end
 
 local function getItemsToRepair()

@@ -9,7 +9,7 @@
 -- game.COST_TRUE is real price
 -- game.COST_BUY add the %shop buy fee, but grants all the other discounts. We don't add the fee, if we have a price definition
 -- game.COST_SELL would sub the %shop sell fee, but grants all the other discounts
-function calcValue(ob, flag, price)
+function calcValue(player, ob, flag, price)
 
   if flag == nil then
     flag = game.COST_TRUE
@@ -31,10 +31,10 @@ function calcValue(ob, flag, price)
     ob.value = temp --restore originally value
 
     if flag == game.COST_BUY then
-      -- c core logic query_cost() adds 60% buy fee when using game.COST_BUY
+      -- c core logic query_cost() adds 55% buy fee when using game.COST_BUY
       -- when we want the discounts but not this fee for our real prices we remove this here after the call
       -- this is not the best logic, also if we change c core fee, we will need to change this here too
-      value = value - 0.6 * price
+      value = value - 0.55 * price
     end
   end
 
