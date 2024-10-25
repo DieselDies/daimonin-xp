@@ -33,9 +33,13 @@ if player:GetPrivacy() == true then
 end
 
 ---------------------------------------
+-- Filter out unnamed keys
+---------------------------------------
+if drop.type == game.TYPE_KEY and drop.name == "key" then
+    return
+end
+
+---------------------------------------
 -- Announce on the PA channel.
 ---------------------------------------
-
-if drop.type ~= game.TYPE_KEY then
-    player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
-end
+player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
