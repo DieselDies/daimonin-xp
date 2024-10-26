@@ -395,13 +395,17 @@ int trap_disarm(object_t *op, object_t *trap, int level)
 // Adjusts trap level and trap hiddenness (stats.Cha) in relation to map difficulty
 void trap_adjust(object_t *trap, int difficulty)
 {
+    int tmp; // used to calculate without overflow
+
     if (difficulty < 1) difficulty = 1;
 
     int off = difficulty / 5;
 
-    trap->level = RANDOM_ROLL(difficulty - off, difficulty + off);
-    // if (trap->level < 1) trap->level = 1; // above formula can not reach < 1
+    tmp = RANDOM_ROLL(difficulty - off, difficulty + off);
+    // above formula can not reach < 1, but can reach > 127
+    trap->level = tmp > 127 ? 127 : tmp;
 
-    trap->stats.Cha = RANDOM_ROLL(difficulty - off, difficulty + off);
-    // if (trap->stats.Cha < 1) trap->stats.Cha = 1; // above formula can not reach < 1
+    tmp = RANDOM_ROLL(difficulty - off, difficulty + off);
+    // above formula can not reach < 1, but can reach > 127
+    trap->stats.Cha = tmp > 127 ? 127 : tmp;
 }
