@@ -434,6 +434,20 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
         /* If op (not this) is on a map... */
         if (op->map)
         {
+            // we need to filter out clients not allowed to see this corpse
+            // this is a check for SUBTYPE_CONTAINER_CORPSE_group not owned by "this"
+            if (op->type == CONTAINER &&
+            op->subtype == SUBTYPE_CONTAINER_CORPSE_group &&
+            op->slaying != pl->ob->name)
+            {
+                continue;
+            }
+            // I am not lucky, about we filter out corpses
+            // this needs to be extended to SUBTYPE_CONTAINER_NORMAL_group
+            // AND to SUBTYPE_CONTAINER_XXX_clan
+            // but atm we produce only multiply SUBTYPE_CONTAINER_CORPSE_player
+            // on a map spot, when we kill in groups
+
             /* If pl is not viewing a long list of items, just send a normal
              * broadcast sockbuf. */
             if (!pl->socket.look_flag)
