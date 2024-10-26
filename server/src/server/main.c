@@ -228,7 +228,7 @@ void process_players2(map_t *map)
              * -- Smacky 20150919 */
             else
             {
-                int32_t friendship = get_friendship(who, pl->target_ob);
+                sint32 friendship = get_friendship(who, pl->target_ob);
 
                 if (pl->target_mode == LOS_TARGET_ENEMY &&
                     friendship > FRIENDSHIP_ATTACK)

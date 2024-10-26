@@ -105,7 +105,7 @@ static float LevExp[MAXMOBLEVEL + 1] =
  * even here we have around 500.000.000 max exp - thats a pretty big
  * number.
  */
-int32_t exp_threshold[MAXLEVEL + 2] =
+sint32 exp_threshold[MAXLEVEL + 2] =
 {
              0,
              0,       1000,       2000,       4000,       8000, // 1-5
@@ -132,7 +132,7 @@ int32_t exp_threshold[MAXLEVEL + 2] =
      565600000,  576300000,  587100000,  598000000,  610000000, // 106-110
 #if 0
 /* Only players gain exp and levels so we don't care about the values below.
- * As the int32_t max is 2147,483,647, we  have a ceiling if we go too high
+ * As the sint32 max is 2147,483,647, we  have a ceiling if we go too high
  * anyway, hence the precise values foor 126-127. */
      700000000,  800000000,  900000000, 1000000000, 1100000000, // 111-115
     1200000000, 1300000000, 1400000000, 1500000000, 1600000000, // 116-120
@@ -368,21 +368,21 @@ _level_color level_color[MAXMOBLEVEL + 1] =
  * exp or losing the same amount or enough to reduce to the level's threshold,
  * whichever is lesser.
  */
-int32_t exp_adjust(player_t *pl, int16_t nr, int32_t exp, uint8_t mask)
+sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 {
     object_t *skill;
-    int32_t    bexp;
+    sint32    bexp;
     object_t *drain;
-    int32_t    sexp;
-    int8_t     slev;
+    sint32    sexp;
+    sint8     slev;
     object_t *hi;
     object_t *skillgroup;
-    int32_t    gexp;
-    int8_t     glev;
-    int32_t    mexp;
-    int8_t     dlev;
-    int8_t     mlev;
-    uint8_t     hind;
+    sint32    gexp;
+    sint8     glev;
+    sint32    mexp;
+    sint8     dlev;
+    sint8     mlev;
+    uint8     hind;
 
     if (exp == 0)
     {
@@ -430,8 +430,8 @@ int32_t exp_adjust(player_t *pl, int16_t nr, int32_t exp, uint8_t mask)
         // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
         if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
         {
-            bexp = (pl->exp_bonus) ? (int32_t)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
-            if (global_exp_bonus) bexp += (int32_t)(exp * global_exp_bonus);
+            bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
+            if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
             bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
             // todo change exp_from_base_skill to send back only bonus exp and not total exp
             // but atm its also used by old guild exp logic
@@ -541,38 +541,38 @@ int32_t exp_adjust(player_t *pl, int16_t nr, int32_t exp, uint8_t mask)
     {
         if (skillgroup->subtype == SKILLGROUP_MAGIC)
         {
-            int16_t maxsp = pl->ob->arch->clone.stats.maxsp;
+            sint16 maxsp = pl->ob->arch->clone.stats.maxsp;
 
             if (skillgroup->level <= EXP_NOOBLEV)
             {
-                pl->levsp[skillgroup->level] = (int8_t)maxsp;
+                pl->levsp[skillgroup->level] = (sint8)maxsp;
             }
             else if (skillgroup->level <= EXP_VLLEV)
             {
-                pl->levsp[skillgroup->level] = (int8_t)RANDOM_ROLL(1, maxsp);
+                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxsp);
             }
             else
             {
-                pl->levsp[skillgroup->level] = (int8_t)RANDOM_ROLL(maxsp / 2, maxsp);
+                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(maxsp / 2, maxsp);
             }
 
             hind = 1;
         }
         else if (skillgroup->subtype == SKILLGROUP_WISDOM)
         {
-            int16_t maxgrace = pl->ob->arch->clone.stats.maxgrace;
+            sint16 maxgrace = pl->ob->arch->clone.stats.maxgrace;
 
             if (skillgroup->level <= EXP_NOOBLEV)
             {
-                pl->levgrace[skillgroup->level] = (int8_t)maxgrace;
+                pl->levgrace[skillgroup->level] = (sint8)maxgrace;
             }
             else if (skillgroup->level <= EXP_VLLEV)
             {
-                pl->levgrace[skillgroup->level] = (int8_t)RANDOM_ROLL(1, maxgrace);
+                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxgrace);
             }
             else
             {
-                pl->levgrace[skillgroup->level] = (int8_t)RANDOM_ROLL(maxgrace / 2, maxgrace);
+                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(maxgrace / 2, maxgrace);
             }
 
             hind = 1;
@@ -581,20 +581,20 @@ int32_t exp_adjust(player_t *pl, int16_t nr, int32_t exp, uint8_t mask)
 
     if (mlev > dlev)
     {
-        int8_t  rlev = pl->ob->level + dlev;
-        int32_t maxhp = pl->ob->arch->clone.stats.maxhp;
+        sint8  rlev = pl->ob->level + dlev;
+        sint32 maxhp = pl->ob->arch->clone.stats.maxhp;
 
         if (rlev <= EXP_NOOBLEV)
         {
-            pl->levhp[rlev] = (int8_t)maxhp;
+            pl->levhp[rlev] = (sint8)maxhp;
         }
         else if (rlev <= EXP_VLLEV)
         {
-            pl->levhp[rlev] = (int8_t)RANDOM_ROLL(1, maxhp);
+            pl->levhp[rlev] = (sint8)RANDOM_ROLL(1, maxhp);
         }
         else
         {
-            pl->levhp[rlev] = (int8_t)RANDOM_ROLL(maxhp / 2, maxhp);
+            pl->levhp[rlev] = (sint8)RANDOM_ROLL(maxhp / 2, maxhp);
         }
 
         hind = 1;
@@ -641,15 +641,15 @@ int32_t exp_adjust(player_t *pl, int16_t nr, int32_t exp, uint8_t mask)
  * exp (according to that skill's level) in his best indirect skill.
  * Royal Fame, Find Traps, Disarm Traps are excluded to loose exp.
  */
-int32_t exp_death_penalty(player_t *pl)
+sint32 exp_death_penalty(player_t *pl)
 {
     object_t *skill;
-    int16_t nr;
-    int32_t exp;
-    int32_t best_exp = 0;
-    int16_t best_nr = 0;
+    sint16 nr;
+    sint32 exp;
+    sint32 best_exp = 0;
+    sint16 best_nr = 0;
     float perc;
-    int32_t lost = 0;
+    sint32 lost = 0;
 
     for (nr = 0; nr < NROFSKILLS; nr++)
     {
@@ -678,7 +678,7 @@ int32_t exp_death_penalty(player_t *pl)
     {
         skill = pl->skill_ptr[best_nr];
         perc = 0.927f - ((float)skill->level / 5.0f) * 0.00337f;
-        exp = MAX(1, best_exp - (int32_t)((float)best_exp * perc));
+        exp = MAX(1, best_exp - (sint32)((float)best_exp * perc));
         lost -= exp_adjust(pl, best_nr, -exp, EXP_FLAG_CAP | EXP_FLAG_NOSCRIPT);
         if (lost > 0 )
         {

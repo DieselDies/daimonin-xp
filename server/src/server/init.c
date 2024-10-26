@@ -77,8 +77,8 @@ struct settings_t settings    =
 struct Command_Line_Options
 {
     char                       *cmd_option;     /* how it is called on the command line */
-    uint8_t                       num_args;       /* Number or args it takes */
-    uint8_t                       pass;           /* What pass this should be processed on. */
+    uint8                       num_args;       /* Number or args it takes */
+    uint8                       pass;           /* What pass this should be processed on. */
     void                      (*func)();        /* function to call when we match this.
                                                  * if num_args is true, than that gets passed
                                                  * to the function, otherwise nothing is passed
@@ -87,7 +87,7 @@ struct Command_Line_Options
 
 static void FreeStrings(size_t nrof, shstr_t **ptr);
 static void CreateLogfiles(const char *tlogfilename, const char *clogfilename,
-                           const char *mode, const uint8_t llev);
+                           const char *mode, const uint8 llev);
 
 /*
  * Initialises global variables which can be changed by options.
@@ -174,7 +174,7 @@ void free_strings(void)
 
 static void FreeStrings(size_t nrof, shstr_t **ptr)
 {
-    int16_t i = (int16_t)(nrof / sizeof(shstr_t *) - 1);
+    sint16 i = (sint16)(nrof / sizeof(shstr_t *) - 1);
 
     for(; i >= 0; i--)
     {
@@ -190,11 +190,11 @@ static void FreeStrings(size_t nrof, shstr_t **ptr)
  * pticks_second (the number of pticks which elapse per second) is 1000000
  * divided by this number. */
 /* TODO: send new pticks_xx to all plugins! */
-void set_pticks_time(int32_t t)
+void set_pticks_time(sint32 t)
 {
     t = MAX(1, MIN(t, 1000000));
-    pticks_ums = (uint32_t)t;
-    pticks_second = (uint32_t)(1000000 / pticks_ums);
+    pticks_ums = (uint32)t;
+    pticks_second = (uint32)(1000000 / pticks_ums);
 }
 
 /*
@@ -626,7 +626,7 @@ static void set_csport(char *val)
 
 static void set_stat_loss(char *val)
 {
-    settings.stat_loss = (int8_t)atoi(val);
+    settings.stat_loss = (sint8)atoi(val);
 }
 
 static void help()
@@ -1050,7 +1050,7 @@ void compile_info()
 * fatal_signal() is meant to be called whenever a fatal signal is intercepted.
 * It will try to kick the player and save them and the clean_tmp_files functions.
 */
-void fatal_signal(int make_core, int close_sockets, uint8_t status)
+void fatal_signal(int make_core, int close_sockets, uint8 status)
 {
     if (init_done)
     {
@@ -1320,8 +1320,8 @@ void init(int argc, char **argv)
     init_library();             /* Must be called early */
     init_tadclock();
     load_settings();            /* Load the settings file */
-    SRANDOM((uint32_t)time(NULL));
-    global_map_tag = (uint32_t) RANDOM();
+    SRANDOM((uint32)time(NULL));
+    global_map_tag = (uint32) RANDOM();
     init_signals();     /* Sets up signal interceptions */
     init_commands();    /* Sort command tables */
     read_map_log();     /* Load up the old temp map files */
@@ -1345,7 +1345,7 @@ void init(int argc, char **argv)
 }
 
 static void CreateLogfiles(const char *tlogfilename, const char *clogfilename,
-                           const char *mode, const uint8_t llev)
+                           const char *mode, const uint8 llev)
 {
     if (*tlogfilename)
     {

@@ -371,7 +371,7 @@ void calculate_map_sound(int type_id, int sound_id, int xoff, int yoff, int flag
    we define panning as -255 (total left) or +255 (total right)
    Return: Channel (id) of the sound. -1 = error
    */
-int sound_play_effect(int type_id, int sound_id, uint32_t flag, int pan, int vol)
+int sound_play_effect(int type_id, int sound_id, uint32 flag, int pan, int vol)
 {
 #ifdef INSTALL_SOUND
     int tmp;
@@ -399,7 +399,7 @@ int sound_play_effect(int type_id, int sound_id, uint32_t flag, int pan, int vol
             r = 255;
         }
 
-        Mix_SetPanning(tmp, (uint8) l, (uint8) r);
+        Mix_SetPanning(tmp, (Uint8) l, (Uint8) r);
     }
     return tmp;
 #else

@@ -123,7 +123,7 @@ object_t *door_find_key(object_t *who, object_t *what)
  *
  * It is the caller's responsibility to QUERY_FLAG(who, FLAG_CAN_OPEN_DOOR), if
  * appropriate (it usually is) before calling this function. */
-int8_t door_open(object_t *who, object_t *what, uint8_t mode)
+sint8 door_open(object_t *who, object_t *what, uint8 mode)
 {
     object_t *key = NULL;
 

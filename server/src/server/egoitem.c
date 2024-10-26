@@ -86,10 +86,10 @@
  *      4 = what is egoitem bound to wrong account
  *      0 = what is not restricted to use it
  */
-int8_t egoitem_check(object_t *who, object_t *what, int32_t action)
+sint8 egoitem_check(object_t *who, object_t *what, sint32 action)
 {
     player_t *pl;
-    int8_t     mode;
+    sint8     mode;
     shstr_t  *name;
 
     /* Sanity. */
@@ -237,7 +237,7 @@ int command_egobind(object_t *op, char *params)
     {
         // EGOITEM_MODE_UNBOUND items needs explicitly a confirm marked item's count.
         if (!params ||
-            mark->count != (uint32_t)strtoul(params, NULL, 10))
+            mark->count != (uint32)strtoul(params, NULL, 10))
         {
             ndi(NDI_UNIQUE, 0,op, "To bind %s type: ~/egobind %u~",
                 QUERY_SHORT_NAME(mark, op), mark->count);

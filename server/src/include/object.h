@@ -71,7 +71,7 @@
 
 /* i disabled slow penalty ATM */
 #define SLOW_PENALTY(_O_)   0
-#define SET_SLOW_PENALTY(_O_, _V_)    (_O_)->stats.exp = (int32_t)((_V_) * 1000.0)
+#define SET_SLOW_PENALTY(_O_, _V_)    (_O_)->stats.exp = (sint32)((_V_) * 1000.0)
 #define EXIT_PATH(_O_)         (_O_)->slaying
 #define EXIT_DST_PATH(_O_)     (_O_)->race
 #define EXIT_POS_FIX(_O_)      (_O_)->last_heal
@@ -96,11 +96,11 @@
  * stacks larger). */
 // #define MAX_OBJ_NROF 2147483647
 /* This is MAX_LONG which bears little resemblence to object.nrof (currently a
- * uint32_t). In any case it is vastly larger than ever needed (eg, even turning
+ * uint32). In any case it is vastly larger than ever needed (eg, even turning
  * a stack of mith into copper only yields 10000000 copper per mith so we'd
  * need 215 mith to exceed this limit in this highly contrived scenario.
  *
- * So, the max value for uint32_t is (2^32-1=)4294967295, an outrageously huge
+ * So, the max value for uint32 is (2^32-1=)4294967295, an outrageously huge
  * number. It is useful to have some leeway so lets round it down (and still
  * have nearly double the old value) to: */
 #define MAX_OBJ_NROF 4290000000
@@ -121,6 +121,179 @@
          (_WHAT_)->type == PLAYER || \
          (_WHAT_)->type == MONSTER) \
         ? ARTICLE_DEFINITE : ARTICLE_INDEFINITE, 0)
+
+//480
+struct object_t
+{
+    /* These variables are not changed by copy_object(): */
+    object_t     *active_next;    /* Next & previous object in the 'active' */
+    object_t     *active_prev;    /* List.  This is used in process_events
+                                   * so that the entire object list does not
+                                   * need to be gone through.
+                                   */
+    object_t     *below;          /* Pointer to the object stacked below this one */
+    object_t     *above;          /* Pointer to the object stacked above this one
+                                   * Note: stacked in the *same* environment
+                                   */
+    object_t     *inv;            /* Pointer to the first object in the inventory */
+    object_t     *env;            /* Pointer to the object which is the environment.
+                                   * This is typically the container that the object is in.
+                                   * if env == NULL then the object is on a map or in the nirvana.
+                                   */
+    object_t     *more;           /* Pointer to the rest of a large body of objects */
+    object_t     *head;           /* Points to the main object of a large body */
+    map_t        *map;            /* Pointer to the map in which this object is present */
+
+    tag_t           count;        /* Which nr. of object created this is. */
+    /* hmmm... unchanged? this count should be new
+     * set every time a freed object is used again
+     * this count refers the logical object. MT.
+     */
+    /* These get an extra shstr_add_refcount(), after having been copied by memcpy().
+     * All fields beow this point are automatically copied by memcpy.  If
+     * adding something that needs a refcount updated, make sure you modify
+     * copy_object to do so.  Everything below here also gets cleared
+     * by free_object_data()
+     */
+    shstr_t     *egoname;        // the name of the ego to whom we are bound
+    shstr_t     *name;           /* The name of the object, obviously... */
+    shstr_t     *title;          /* Of foo, etc */
+    shstr_t     *race;           /* human, goblin, dragon, etc */
+    shstr_t     *slaying;        /* Which race to do double damage to
+                                  * If this is an exit, this is the filename */
+    shstr_t     *msg;            /* If this is a book/sign/magic mouth/etc */
+
+    /* here starts copy_object() releated data */
+
+    /* these are some internals */
+    archetype_t    *arch;           /* Pointer to archetype */
+    objectlink_t   *randomitems;    /* thats now a linked list of treasurelist */
+    objectlink_t   *abilities;      // Same thing as randomitems, but generated at spawn rather than death.
+    objectlink_t   *masks;          // Masks applied to objects, such as artifact masks or monster modifiers
+
+    /* we can remove chosen_skill & skillgroup by drop here a uint8 with a list of skill
+     * numbers. Mobs has no skill and player can grap it from player struct. For exp,
+     * i will use skill numbers in golems/ammo and spell objects. So, this can be removed.
+     */
+    object_t       *chosen_skill;   /* the skill chosen to use */
+    object_t       *skillgroup;     /* the exp. obj (category) assoc. w/ this object_t */
+
+    /* now "real" object releated data */
+    archetype_t    *other_arch;     /* Pointer used for various things */
+    New_Face       *face;           /* struct ptr to the 'face' - the picture(s) */
+    New_Face       *inv_face;       /* struct ptr to the inventory 'face' - the picture(s) */
+    void           *custom_attrset;     /* Type-dependant extra data. */
+    sint64          value;          /* How much money it is worth (or contains) */
+    uint32          event_flags;    /* flags matching events of event objects inside object ->inv */
+    sint32          weight;         /* Attributes of the object - the weight */
+    sint32          weight_limit;   /* Weight-limit of object - player and container should have this... perhaps we can substitute it?*/
+    sint32          carrying;       /* How much weight this object contains (of objects in inv) */
+    uint32          nrof;           /* How many of the objects */
+    uint32          damage_round_tag; /* needed for the damage info for client in map2 */
+    uint32          update_tag;     /* this is used from map2 update! */
+    uint32          flags[NUM_FLAGS_32]; /* various flags */
+
+    tag_t           enemy_count;    /* What count the enemy has */
+    object_t       *enemy;          /* Monster/player to follow even if not closest */
+    /* (only used by containers now =) */
+    tag_t           attacked_by_count;  /* the tag of attacker, so we can be sure */
+    object_t       *attacked_by;    /* This object start to attack us! only player & monster */
+    tag_t           owner_count;    /* What count the owner had (in case owner has been freed) */
+    object_t       *owner;          /* Pointer to the object which controls this one
+                                     * Owner should not be referred to directly
+                                     * - get_owner() should be used instead.
+                                     */
+    object_t       *original;       /* Used to store the original, unbuffed version of an item. A buffed
+                                     * item will revert to this state when it is saved. */
+    uint8           buffed;         // Whether or not the object should contain any BUFF_FORCEs
+
+    /* *map is part of "object head" but this not? hmm */
+    sint16          x;              /* X-Position in the map for this object_t */
+    sint16          y;              /* Y-Position in the map for this object_t */
+#ifdef USE_TILESTRETCHER
+    sint16          z;              /* Z-Position in the map (in pixels) for this object_t */
+#endif
+
+    sint8           deflect_castable; // % of castable damage deflected
+    sint8           deflect_missile;  // % of missile damage deflected
+
+    uint16          path_attuned;   /* Paths the object is attuned to */
+    uint16          path_repelled;  /* Paths the object is repelled from */
+    uint16          path_denied;    /* Paths the object is denied access to */
+
+    uint16          last_damage;    /* thats the damage send with map2 */
+
+    uint16          terrain_type;   /* type flags for different enviroment (tile is under water, firewalk,...)
+                                     * A object which can be applied GIVES this terrain flags to his owner
+                                     */
+    uint16          terrain_flag;   /* The object can move over/is unaffected from this terrain type */
+    uint16          block_movement; /* The object blocks objects moving in this direction from it's tile */
+    uint16          material;           /* What materials this object consist of */
+    sint16          material_real;      /* This hold the real material value like what kind of steel */
+
+    sint16          last_heal;          /* Last healed. Depends on constitution */
+    sint16          last_sp;            /* As last_heal, but for spell points */
+
+    sint16          last_grace;         /* as last_sp, except for grace */
+    sint16          last_eat;           /* How long since we last ate */
+
+    uint16          animation_id;       /* An index into the animation array */
+    uint16          inv_animation_id;   /* An index into the animation array for the client inv */
+
+    sint8           egomode; // 0=not bindable, -n=unbound, 1=player, 2=guild, 3=clan, 4 account, 5=player(fun)
+
+    sint8           glow_radius;        /* object is a light source */
+    /* some stuff for someone coming softscrolling / smooth animations */
+    /*sint8 tile_xoff;*/                /* x-offset of position of an object inside a tile */
+    /*sint8 tile_yoff;*/                /* same for y-offset */
+    sint8           magic;              /* Any magical bonuses to this item */
+    uint8           state;              /* How the object was last drawn (animation) */
+
+    sint8           level;              /* the level of this object (most used for mobs & player) */
+    sint8           direction;          /* Means the object is moving that way. */
+    sint8           facing;             /* Object is oriented/facing that way. */
+    uint8           quick_pos;          /* quick pos is 0 for single arch, xxxx0000 for a head
+                                         * or x/y offset packed to 4 bits for a tail
+                                         * warning: change this when include > 15x15 monster
+                                         */
+
+    sint8           max_buffs;          // How many buffs can this item support?
+
+    uint8           type;               /* PLAYER, BULLET, etc.  See define.h - must be < ARCH_MAX_TYPES */
+    uint8           subtype;            /* sub type definition - this will be send to client too */
+    uint8           item_quality;       /* quality of a item in range from 0-100 */
+    uint8           item_condition;     /* condition of repair of an item - from 0 to 100% item_quality */
+
+    uint8           item_race;          /* item crafted from race x. "orcish xxx", "dwarven xxxx" */
+    uint8           item_level;         /* level needed to use or apply this item */
+    uint8           item_skill;         /* if set and item_level, item_level in this skill is needed */
+
+    sint8           anim_enemy_dir;     /**< special shadow variable: show dir to targeted enemy
+                                          for mobs: activate attack animation
+                                          for the given direction unless == -1 */
+    sint8           anim_moving_dir;    /* sic: shows moving dir or -1 when object do something else */
+
+    sint8           anim_enemy_dir_last;  /* if we change facing in movement, we must test for update the anim*/
+    sint8           anim_moving_dir_last; /* sic:*/
+    sint8           anim_last_facing;     /* the last direction this monster was facing */
+    sint8           anim_last_facing_last;/* the last direction this monster was facing backbuffer*/
+    uint8           anim_speed;           /* animation speed in ticks */
+    uint8           anim_speed_last;          /* ticks between animation-frames */
+    /* TODO: get rid of this one with AI system change */
+    uint8           run_away;           /* Monster runs away if it's hp goes below this percentage. */
+    uint8           layer;              /* the layer in a map, this object will be sorted in */
+    /* TODO: get rid of using attrsets? */
+    sint8           resist[NROFATTACKS];/* Intrinsic resist against damage - range from -125 to +125 */
+    uint8           attack[NROFATTACKS];/* our attack values (only positiv ones */
+    float           speed;              /* The overall speed of this object_t */
+    float           speed_left;         /* How much speed is left to spend this round */
+    float           weapon_speed;       /* new weapon speed system. swing of weapon */
+    float           weapon_speed_left;
+    living_t        stats;              /* object stats like hp, sp, grace ... */
+#ifdef POSITION_DEBUG
+    sint16          ox, oy;             /* For debugging: Where it was last inserted */
+#endif
+};
 
 #define CONTR(ob) ((player_t *)((ob)->custom_attrset))
 
@@ -165,14 +338,14 @@
  * the input is valid, or 0 if not. */
 #define OBJECT_VALID(_O_, _T_) \
     (OBJECT_INPLAY((_O_)) && \
-     (_O_)->count == (uint32_t)(_T_))
+     (_O_)->count == (uint32)(_T_))
 
 /* OBJECT_VALID_OR_REMOVED() is similar to OBJECT_VALID() but without a
  * removed test. */
 #define OBJECT_VALID_OR_REMOVED(_O_, _T_) \
     ((_O_) != NULL && \
      !OBJECT_FREE((_O_)) && \
-     (_O_)->count == (uint32_t)(_T_))
+     (_O_)->count == (uint32)(_T_))
 
 /* These are flags passed to insert_ob_in_map() and insert_ob_in_ob(). */
 #define INS_NO_MERGE       (1 << 0)
@@ -207,7 +380,7 @@
  * ->direction to D, an appropriate integer (it is the caller's responsibility
  * to run this through absdir() if needed first). */
 #define OBJECT_TURN(_O_, _D_) \
-    (_O_)->facing = (_O_)->direction = (int8_t)(_D_); \
+    (_O_)->facing = (_O_)->direction = (sint8)(_D_); \
     if (QUERY_FLAG((_O_), FLAG_IS_TURNABLE) && \
         GET_ANIM_ID((_O_))) \
     { \
@@ -264,7 +437,7 @@
     }
 
 extern object_t *merge_ob(object_t *op, object_t *tmp);
-extern int32_t    sum_weight(object_t *op);
+extern sint32    sum_weight(object_t *op);
 extern object_t *is_player_inv(object_t *op);
 extern void      dump_object2(const object_t *op);
 extern void      dump_object(const object_t *op);
@@ -291,29 +464,29 @@ extern void      remove_ob_inv(object_t *op);
 extern object_t *kill_object(object_t *victim, object_t *killer, const char *headline, const char *detail);
 extern object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag);
 extern void      replace_insert_ob_in_map(char *arch_string, object_t *op);
-extern object_t *get_split_ob(object_t *orig_ob, uint32_t nr);
-extern object_t *decrease_ob_nr(object_t *op, uint32_t i);
+extern object_t *get_split_ob(object_t *orig_ob, uint32 nr);
+extern object_t *decrease_ob_nr(object_t *op, uint32 i);
 extern object_t *insert_ob_in_ob(object_t *op, object_t *where);
-extern object_t *present_arch(archetype_t *at, map_t *m, int16_t x, int16_t y);
-extern object_t *present(unsigned char type, map_t *m, int16_t x, int16_t y);
+extern object_t *present_arch(archetype_t *at, map_t *m, sint16 x, sint16 y);
+extern object_t *present(unsigned char type, map_t *m, sint16 x, sint16 y);
 extern object_t *present_in_ob(unsigned char type, object_t *op);
 extern object_t *present_arch_in_ob(archetype_t *at, object_t *op);
 extern object_t *present_arch_in_ob_temp(archetype_t *at, object_t *op);
 extern int       find_dir_2(int x, int y);
 extern int       absdir(int d);
 extern int       dirdiff(int dir1, int dir2);
-extern object_t *clone_object(object_t *original, uint8_t type, uint8_t mode);
+extern object_t *clone_object(object_t *original, uint8 type, uint8 mode);
 extern object_t *load_object_str(char *obstr);
 extern void      object_gc();
 extern object_t *locate_beacon(shstr_t *id);
 extern void      init_object_initializers();
-extern object_t *find_next_object(object_t *op, uint8_t type, uint8_t mode, object_t *root);
+extern object_t *find_next_object(object_t *op, uint8 type, uint8 mode, object_t *root);
 extern void      buff_set_original_stats(object_t *item);
 extern void      buff_fix_stats(object_t *item);
 extern object_t *buff_check_exists(object_t *item, const char *name);
 extern int       buff_add(object_t *item, object_t *buff, short just_checking);
-extern int       buff_remove(object_t *item, char *name, uint32_t nrof);
-extern char     *query_name(object_t *what, object_t *who, uint32_t nrof, uint8_t mode);
+extern int       buff_remove(object_t *item, char *name, uint32 nrof);
+extern char     *query_name(object_t *what, object_t *who, uint32 nrof, uint8 mode);
 extern map_t    *parent_map(object_t *what);
 
 #endif /* ifndef __OBJECT_H */
@@ -410,15 +583,15 @@ extern map_t    *parent_map(object_t *what);
 #define MOVE_RETURN_DESTROYED         2
 #define MOVE_RETURN_MOVED             3
 
-extern int8_t move_ob(object_t *who, int8_t dir, object_t *originator);
-extern int8_t move_check_off(object_t *who, object_t *originator, uint8_t flags);
-extern int8_t move_check_on(object_t *who, object_t *originator, uint8_t flags);
+extern sint8 move_ob(object_t *who, sint8 dir, object_t *originator);
+extern sint8 move_check_off(object_t *who, object_t *originator, uint8 flags);
+extern sint8 move_check_on(object_t *who, object_t *originator, uint8 flags);
 extern int   teleport(object_t *teleporter, object_t *user);
 extern int   push_roll_object(object_t * const op, int dir, const int flag);
 extern int   missile_reflection_adjust(object_t *op, int flag);
-extern int8_t enter_map(object_t *who, msp_t *msp, object_t *originator, uint8_t oflags, uint32_t iflags);
-extern int8_t enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, int16_t x, int16_t y, uint32_t mflags);
-extern int8_t enter_map_by_exit(object_t *who, object_t *exit_ob);
+extern sint8 enter_map(object_t *who, msp_t *msp, object_t *originator, uint8 oflags, uint32 iflags);
+extern sint8 enter_map_by_name(object_t *who, shstr_t *path_sh, shstr_t *orig_path_sh, sint16 x, sint16 y, uint32 mflags);
+extern sint8 enter_map_by_exit(object_t *who, object_t *exit_ob);
 
 #endif /* ifndef __MOVE_H */
 

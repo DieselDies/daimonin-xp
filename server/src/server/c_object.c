@@ -72,7 +72,7 @@ int command_rskill(object_t *pl, char *params)
 
 
 /* Gecko: added a recursive part to search so that we also search in containers */
-static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32_t *marked_count)
+static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32 *marked_count)
 {
     object_t *tmp,
            *next,
@@ -636,7 +636,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
     if (tmp->weight)
     {
         val = sprintf(pos, tmp->nrof > 1 ? "They weigh %3.3f kg.\n" : "It weighs %3.3f kg.\n",
-            (float) (tmp->nrof ? tmp->weight * (int32_t)tmp->nrof : tmp->weight) / 1000.0f);
+            (float) (tmp->nrof ? tmp->weight * (sint32)tmp->nrof : tmp->weight) / 1000.0f);
         if (val > 0) pos += val;
     }
 

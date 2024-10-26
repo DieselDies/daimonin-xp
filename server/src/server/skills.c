@@ -31,7 +31,7 @@ static object_t *TargetInDirection(object_t *op, int dir);
 static object_t *TargetInDirection(object_t *op, int dir)
 {
     map_t    *m = op->map;
-    int16_t    x = op->x + OVERLAY_X(dir),
+    sint16    x = op->x + OVERLAY_X(dir),
               y = op->y + OVERLAY_Y(dir);
     msp_t    *msp = MSP_GET2(m, x, y);
     object_t *this,
@@ -179,7 +179,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     int       hits = 0;
     float     ticks = 0.0f;
     int       i;
-    uint8_t     weapon_type = 0; // used to store weapon type in case the weapon is destroyed
+    uint8     weapon_type = 0; // used to store weapon type in case the weapon is destroyed
     object_t *targets[3] = { NULL, tmp, NULL };
 
     if (op->type == PLAYER)
@@ -344,13 +344,13 @@ int SK_level(object_t *op)
 // Find non container traps in range.
 int find_traps(object_t *op, int level)
 {
-    uint8_t i, found = 0;
+    uint8 i, found = 0;
 
     /* Search the squares in the 8 directions. */
     for (i = 0; i < 9; i++)
     {
         map_t *m = op->map;
-        int16_t x = op->x + OVERLAY_X(i),
+        sint16 x = op->x + OVERLAY_X(i),
                y = op->y + OVERLAY_Y(i);
         msp_t *msp = MSP_GET2(m, x, y);
         object_t *next,
@@ -402,12 +402,12 @@ int find_traps(object_t *op, int level)
 // We don't use direction, but I let this in here, perhaps we want change this skill to a direction used skill later?
 int disarm_traps(object_t *op, int dir, int level)
 {
-    uint8_t i;
+    uint8 i;
 
     for (i = 0; i < 9; i++)
     {
         map_t *m = op->map;
-        int16_t x = op->x + OVERLAY_X(i),
+        sint16 x = op->x + OVERLAY_X(i),
                y = op->y + OVERLAY_Y(i);
         msp_t *msp = MSP_GET2(m, x, y);
         object_t *this,

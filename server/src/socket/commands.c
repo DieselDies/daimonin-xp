@@ -553,7 +553,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
 {
     int     s;
     char   *cmd, *param, tmpbuf[MAX_DATA_TAIL_LENGTH+128], *cmdback;
-    uint32_t  rel = 0,
+    uint32  rel = 0,
             maj = 0,
             min = 0;
 
@@ -591,8 +591,8 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
     cmdback = SOCKBUF_REQUEST_BUFFER(ns, 250);
 
     /* create the endian template so the client can shift right */
-    *((uint16_t*) (cmdback)) = 0x0201;
-    *((uint32_t*) (cmdback+2)) = 0x04030201;
+    *((uint16*) (cmdback)) = 0x0201;
+    *((uint32*) (cmdback+2)) = 0x04030201;
 
     cmdback[6] = 0; /* faked string end so we can simply strcat below */
 
@@ -633,13 +633,13 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
             if ((cp1 = strchr(param, '.')))
             {
                 *cp1++ = '\0';
-                rel = (uint32_t)strtoul(param, NULL, 10);
+                rel = (uint32)strtoul(param, NULL, 10);
 
                 if ((cp2 = strchr(cp1, '.')))
                 {
                     *cp2++ = '\0';
-                    maj = (uint32_t)strtoul(cp1, NULL, 10);
-                    min = (uint32_t)strtoul(cp2, NULL, 10);
+                    maj = (uint32)strtoul(cp1, NULL, 10);
+                    min = (uint32)strtoul(cp2, NULL, 10);
                 }
             }
 
@@ -654,7 +654,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp;
             int     x   = -1;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -722,15 +722,15 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp = param;
 
-            ns->lx = (int16_t)strtol(cp, &cp, 10);
-            ns->ly = (int16_t)strtol(cp + 1, &cp, 10);
+            ns->lx = (sint16)strtol(cp, &cp, 10);
+            ns->ly = (sint16)strtol(cp + 1, &cp, 10);
             strcat(cmdback, "OK");
         }
         else if (!strcmp(cmd, "skf"))
         {
             char   *cp;
             int     x   = 0;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -757,7 +757,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp;
             int     x   = 0;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -784,7 +784,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp;
             int     x   = 0;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -811,7 +811,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp;
             int     x   = 0;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -838,7 +838,7 @@ void cs_cmd_setup(char *buf, int len, NewSocket *ns)
         {
             char   *cp;
             int     x   = 0;
-            uint32_t  y   = 0;
+            uint32  y   = 0;
 
             /* is x our files len and y the crc */
             for (cp = param; *cp != 0; cp++)
@@ -981,7 +981,7 @@ void cs_cmd_moveobj(char *buf, int len, NewSocket *ns)
     player_t *pl;
     tag_t   loc,
             tag;
-    uint32_t  nrof;
+    uint32  nrof;
     object_t *who,
            *what;
 
@@ -1098,7 +1098,7 @@ void cs_cmd_examine(char *buf, int len, NewSocket *ns)
 void cs_cmd_apply(char *buf, int len, NewSocket *ns)
 {
     player_t *pl;
-    uint32_t  tag;
+    uint32  tag;
     object_t *op;
 
     if (!buf ||
@@ -1216,7 +1216,7 @@ void cs_cmd_mark(char *data, int len, NewSocket *ns)
 void cs_cmd_talk(char *data, int len, NewSocket *ns)
 {
     player_t *pl;
-    int8_t   mode;
+    sint8   mode;
 
     if (!data ||
         !len ||

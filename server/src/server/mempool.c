@@ -39,7 +39,7 @@
 #define MEMPOOL_OBJECT_FLAG_FREE 1
 #define MEMPOOL_OBJECT_FLAG_USED 2
 static struct mempool_chunk    *used_object_list        = NULL; /* for debugging only! */
-static uint32_t                   chunk_tracking_id       = 1;
+static uint32                   chunk_tracking_id       = 1;
 #endif
 
 /* The removedlist is not ended by NULL, but by a pointer to the end_marker */
@@ -93,20 +93,20 @@ struct mempool *pool_object, *pool_player,
 
 /* Return the exponent exp needed to round n up to the nearest power of two, so that
  * (1 << exp) >= n and (1 << (exp -1)) < n */
-uint32_t nearest_pow_two_exp(uint32_t n)
+uint32 nearest_pow_two_exp(uint32 n)
 {
     /* Lookup table generated with:
      *  perl -e 'for($n=0; $n<=64; $n++) {for($i=0; (1 << $i) < $n; $i++) {} print "$i,";}'
      */
-    static const uint32_t exp_lookup[65]  =
+    static const uint32 exp_lookup[65]  =
     {
         0, 0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6,
         6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6
     };
-    uint32_t              i;
+    uint32              i;
     if (n <= 64)
         return exp_lookup[n];
-    for (i = 7; (uint32_t) (1 << i) < n; i++)
+    for (i = 7; (uint32) (1 << i) < n; i++)
         ;
     return i;
 }
@@ -125,8 +125,8 @@ void free_mempool(struct mempool *pool)
 {
 }
 
-struct mempool *create_mempool(const char *description, uint32_t expand, uint32_t size,
-        uint32_t flags, chunk_initialisator initialisator, chunk_deinitialisator deinitialisator,
+struct mempool *create_mempool(const char *description, uint32 expand, uint32 size,
+        uint32 flags, chunk_initialisator initialisator, chunk_deinitialisator deinitialisator,
         chunk_constructor constructor, chunk_destructor destructor)
 {
     int i;
@@ -243,9 +243,9 @@ void cleanup_mempools()
  * arraysize_exp is the exponent for the array size, for example 3 for
  * arrays of length 8 (2^3 = 8)
  */
-static void expand_mempool(struct mempool *pool, uint32_t arraysize_exp)
+static void expand_mempool(struct mempool *pool, uint32 arraysize_exp)
 {
-    uint32_t                  i;
+    uint32                  i;
     struct mempool_chunk   *first, *ptr;
     int                     chunksize_real;
     int                     nrof_arrays;
@@ -310,7 +310,7 @@ static void expand_mempool(struct mempool *pool, uint32_t arraysize_exp)
 }
 
 /* Get a chunk from the selected pool. The pool will be expanded if necessary. */
-void * get_poolchunk_array_real(struct mempool *pool, uint32_t arraysize_exp)
+void * get_poolchunk_array_real(struct mempool *pool, uint32 arraysize_exp)
 {
     struct mempool_chunk   *new_obj;
 
@@ -354,7 +354,7 @@ void * get_poolchunk_array_real(struct mempool *pool, uint32_t arraysize_exp)
 
 /* Return a chunk to the selected pool. Don't return memory to the wrong pool!
  * Returned memory will be reused, so be careful about those stale pointers */
-void return_poolchunk_array_real(void *data, uint32_t arraysize_exp, struct mempool *pool)
+void return_poolchunk_array_real(void *data, uint32 arraysize_exp, struct mempool *pool)
 {
     struct mempool_chunk   *old = MEM_POOLDATA(data);
 
@@ -696,7 +696,7 @@ void free_empty_puddles(struct mempool *pool)
     /* Free empty puddles and setup puddle-local freelists */
     for(puddle = mempools[pool].first_puddle_info, mempools[pool].first_puddle_info = NULL;
             puddle != NULL; puddle = next_puddle) {
-      uint32_t ii;
+      uint32 ii;
       next_puddle = puddle->next;
 
       /* Count free chunks in puddle, and set up a local freelist */

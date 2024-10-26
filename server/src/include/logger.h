@@ -69,7 +69,7 @@ enum log_t
 #endif
 #endif
 
-extern int8_t LOG(log_t logLevel, char *format, ...) DAI_GNUC_PRINTF(2, 3);
+extern sint8 LOG(log_t logLevel, char *format, ...) DAI_GNUC_PRINTF(2, 3);
 extern void  CHATLOG(char *format, ...) DAI_GNUC_PRINTF(1, 2);
 
 #endif /* ifndef __LOGGER_H */

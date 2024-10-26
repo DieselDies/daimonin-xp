@@ -74,14 +74,14 @@ typedef struct MapCell
 {
     short   faces[MAXFACES];
     short   pos[MAXFACES];
-    uint8_t fog_of_war;
-    uint32_t  ext[MAXFACES];
+    uint8 fog_of_war;
+    uint32  ext[MAXFACES];
     char    pname[MAXFACES][32];
-    uint16_t  probe[MAXFACES];
+    uint16  probe[MAXFACES];
     struct anim_list *anim[MAXFACES];
-    uint8_t   darkness;
-    int16_t  height;   /* height of this maptile */
-    uint32_t  stretch;  /* how we stretch this is really 8 char for N S E W */
+    uint8   darkness;
+    sint16  height;   /* height of this maptile */
+    uint32  stretch;  /* how we stretch this is really 8 char for N S E W */
 }
 MapCell;
 
@@ -105,15 +105,15 @@ extern _multi_part_obj  MultiArchs[16];
 
 extern void             clear_map(void);
 extern void             display_map_clearcell(long x, long y);
-extern void             set_map_darkness(int x, int y, uint8_t darkness);
-extern void             set_map_face(int x, int y, int layer, int face, int pos, int ext, char *, int16_t height);
-extern void             set_map_height(int x, int y, int16_t height);
+extern void             set_map_darkness(int x, int y, uint8 darkness);
+extern void             set_map_face(int x, int y, int layer, int face, int pos, int ext, char *, sint16 height);
+extern void             set_map_height(int x, int y, sint16 height);
 extern void             map_draw_map(void);
 extern void             display_mapscroll(int dx, int dy);
 extern void             InitMapData(int xl, int yl, int px, int py);
 extern void             UpdateMapName(char *name);
 extern void             UpdateMapMusic(char *music);
-extern void             set_map_ext(int x, int y, int layer, uint32_t ext, int probe);
+extern void             set_map_ext(int x, int y, int layer, uint32 ext, int probe);
 extern void             map_draw_map_clear(void);
 extern void             load_mapdef_dat(void);
 extern void             adjust_map_cache(int x, int y);

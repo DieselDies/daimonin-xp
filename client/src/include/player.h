@@ -85,17 +85,17 @@ typedef struct Stat_struct
     int  maxhp;
     int  temphp;
     int  reserved_hp;
-    uint32_t hptick;
+    uint32 hptick;
     int  sp;         /* Spell points.  Used to cast spells. */
     int  maxsp;      /* Max spell points. */
     int  tempsp;
     int  reserved_sp;
-    uint32_t sptick;
+    uint32 sptick;
     int  grace;      /* Spell points.  Used to cast spells. */
     int  maxgrace;       /* Max spell points. */
     int  tempgrace;
     int  reserved_grace;
-    uint32_t gracetick;
+    uint32 gracetick;
     int  exp_level;
     int  exp;            /* Experience */
     int  food;       /* food and resting heartbeat*/
@@ -108,11 +108,11 @@ typedef struct Stat_struct
     float   dist_time;      /* Gets converted to a float for display */
     float   dps;        /* thats damage / 10 */
     float   dist_dps;        /* thats damage / 10 */
-    uint16_t  flags;      /* contains fire on/run on flags */
-    int8_t  protection[NROFATTACKS];     /* Resistant values */
-    uint32_t  protection_change   : 1; /* Resistant value has changed */
-    int16_t  skill_level[MAX_SKILL];  /* Level and experience totals for */
-    int32_t  skill_exp[MAX_SKILL];    /* skills */
+    uint16  flags;      /* contains fire on/run on flags */
+    sint8  protection[NROFATTACKS];     /* Resistant values */
+    uint32  protection_change   : 1; /* Resistant value has changed */
+    sint16  skill_level[MAX_SKILL];  /* Level and experience totals for */
+    sint32  skill_exp[MAX_SKILL];    /* skills */
 }
 Stats;
 
@@ -141,12 +141,12 @@ typedef struct Player_Struct
     item                   *sack;       /* inventory of a open container */
 
     item                   *container;  /* ptr to open container */
-    int32_t                  container_tag;  /* tag of the container */
+    sint32                  container_tag;  /* tag of the container */
     item                   *ranges[range_size]; /* Object that is used for that */
 
 
-    int32_t                  weight_limit;
-    uint32_t                  count;      /* Repeat count on command */
+    sint32                  weight_limit;
+    uint32                  count;      /* Repeat count on command */
     int                     target_mode;
     int                     target_code;
     int                     target_color;
@@ -184,36 +184,36 @@ typedef struct Player_Struct
 
     float                   action_timer; /* skill cooldown time */
 
-    uint32_t                  no_echo             : 1;    /* If 1, don't echo keystrokes */
-    uint32_t                  fire_on             : 1;    /* True if fire key is pressed = action key (ALT;CTRL)*/
-    uint32_t                  resize_twin         : 1;
-    uint32_t                  resize_twin_marker  : 1;
-    uint32_t                  firekey_on          : 1;    /* True if fire key is pressed = permanent mode*/
-    uint32_t                  echo_bindings       : 1;/* If true, echo the command that the key */
+    uint32                  no_echo             : 1;    /* If 1, don't echo keystrokes */
+    uint32                  fire_on             : 1;    /* True if fire key is pressed = action key (ALT;CTRL)*/
+    uint32                  resize_twin         : 1;
+    uint32                  resize_twin_marker  : 1;
+    uint32                  firekey_on          : 1;    /* True if fire key is pressed = permanent mode*/
+    uint32                  echo_bindings       : 1;/* If true, echo the command that the key */
 
-    int32_t                   window_weight;
-    int32_t                   real_weight;
+    sint32                   window_weight;
+    sint32                   real_weight;
 
 
-    uint16_t                  count_left; /* count for commands */
-    uint16_t                  mmapx, mmapy;   /* size of magic map */
-    uint16_t                  pmapx, pmapy;   /* Where the player is on the magic map */
-    uint16_t                  mapxres, mapyres;/* resolution to draw on the magic map */
+    uint16                  count_left; /* count for commands */
+    uint16                  mmapx, mmapy;   /* size of magic map */
+    uint16                  pmapx, pmapy;   /* Where the player is on the magic map */
+    uint16                  mapxres, mapyres;/* resolution to draw on the magic map */
 
-    uint8_t                 warn_statdown;
-    uint8_t                 warn_statup;
-    uint8_t                 warn_drain;
+    uint8                 warn_statdown;
+    uint8                 warn_statup;
+    uint8                 warn_drain;
     Stats                   stats;      /* Player stats */
     rangetype               shoottype;  /* What type of range attack player has */
 
-    uint8_t                  *magicmap;   /* Magic map data */
-    uint8_t                   showmagic;  /* If 0, show normal map, otherwise, show
+    uint8                  *magicmap;   /* Magic map data */
+    uint8                   showmagic;  /* If 0, show normal map, otherwise, show
                                         * magic map.
                                         */
-    uint8_t                   command_window; /* How many outstanding commands to allow */
-    uint8_t                   ready_spell;    /* Index to spell that is readied */
+    uint8                   command_window; /* How many outstanding commands to allow */
+    uint8                   ready_spell;    /* Index to spell that is readied */
     /* player knows */
-    uint8_t                   map_x, map_y;   /* These are offset values.  See object.c */
+    uint8                   map_x, map_y;   /* These are offset values.  See object.c */
 
 
     char                    target_hp;  /* hp of our target in % */
@@ -246,13 +246,13 @@ extern Client_Player    cpl;        /* Player object. */
 typedef struct _server_level
 {
     int    level;
-    uint32_t  exp[500];
+    uint32  exp[500];
 }
 _server_level;
 
 extern _server_level    server_level;
 
-extern void     new_player(uint32_t tag, char *name, uint32_t weight, short face);
+extern void     new_player(uint32 tag, char *name, uint32 weight, short face);
 extern void     show_help(void);
 extern void     extended_command(const char *ocommand);
 extern char    *complete_command(char *command);
@@ -261,7 +261,7 @@ void            widget_show_player_doll(int x, int y);
 void            widget_show_player_doll_event(int x, int y, int MEvent);
 void            widget_player_data_event(int x, int y);
 void            widget_show_player_data(int x, int y);
-void            set_weight_limit(uint32_t wlim);
+void            set_weight_limit(uint32 wlim);
 void            clear_player(void);
 
 void        widget_player_stats(int x, int y);

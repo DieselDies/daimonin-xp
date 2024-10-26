@@ -173,7 +173,7 @@ SockList;
 
 extern void     send_game_command(const char *command);
 
-extern void     finish_face_cmd(int pnum, uint32_t checksum, char *face);
+extern void     finish_face_cmd(int pnum, uint32 checksum, char *face);
 extern int      request_face(int num);
 
 extern void     SendSetupCmd(void);
@@ -185,7 +185,7 @@ extern void     client_send_apply(int tag);
 extern void     send_move_command(int dir, int mode);
 extern void     client_send_examine(int tag);
 extern void     send_inv_move(int loc, int tag, int nrof);
-extern void     send_talk_command(int8_t mode, char *cmd);
+extern void     send_talk_command(sint8 mode, char *cmd);
 extern void     send_lock_command(int mode, int tag);
 extern void     send_mark_command(int tag);
 extern void     send_fire_command(int num, int mode, char *tmp_name);

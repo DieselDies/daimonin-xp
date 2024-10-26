@@ -432,7 +432,6 @@
     <ClInclude Include="..\..\..\src\include\testproto.h" />
     <ClInclude Include="..\..\..\src\include\timeutils.h" />
     <ClInclude Include="..\..\..\src\include\treasure.h" />
-    <ClInclude Include="..\..\..\src\include\typedefs.h" />
     <ClInclude Include="..\..\..\src\include\win32.h" />
   </ItemGroup>
   <ItemGroup>

@@ -129,7 +129,7 @@ void ndi_map(const int flags, msp_t *msp, const int dist, const  object_t *const
     object_t       *this;
     map_t          *m,
                    *m2;
-    int16_t          x,
+    sint16          x,
                     y,
                     x2,
                     y2,
@@ -250,8 +250,8 @@ static sockbuf_struct *ComposeSB(int flags, const char *const str, sockbuf_struc
     const int  len = strlen(str);
     char      *buf;
 
-    MALLOC(buf, len + 3); // uint16_t flags +  string length + '\0'
-    *((uint16_t *)buf) = (uint16_t)(flags & (~NDI_ALL | NDI_FLAG_MASK));
+    MALLOC(buf, len + 3); // uint16 flags +  string length + '\0'
+    *((uint16 *)buf) = (uint16)(flags & (~NDI_ALL | NDI_FLAG_MASK));
     sprintf(buf + 2, "%s", str);
     sb = SOCKBUF_COMPOSE(SERVER_CMD_DRAWINFO2, buf, len + 2, 0);
     FREE(buf);

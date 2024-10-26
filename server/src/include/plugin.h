@@ -249,37 +249,37 @@ struct plugin_hooklist
     object_t *(*arch_to_object)(archetype_t *);
     /* B */
     int (*buff_add)(object_t *, object_t *, short);
-    int  (*buff_remove)(object_t *, char *, uint32_t);
+    int  (*buff_remove)(object_t *, char *, uint32);
     /* C */
     int (*cast_spell)(object_t *, object_t *, int, int, int, SpellTypeFrom, char *);
     int (*change_egomode)(object_t *, object_t *, int, player_t *);
-    int8_t (*check_path)(const char *, uint8_t);
+    sint8 (*check_path)(const char *, uint8);
     void (*clear_mob_knowns)(object_t *, struct mob_known_obj **, hashtable_t *);
-    object_t *(*clone_object)(object_t *, uint8_t, uint8_t);
+    object_t *(*clone_object)(object_t *, uint8, uint8);
     int (*command_combat)(object_t *, char *);
     int (*command_target)(object_t *, char *);
     char *(*cost_string_from_value)(sint64, int);
-    object_t *(*create_financial_loot)(moneyblock_t *, object_t *, uint8_t);
-    shstr_t *(*create_instance_path_sh)(player_t *, shstr_t *, uint32_t, uint16_t);
+    object_t *(*create_financial_loot)(moneyblock_t *, object_t *, uint8);
+    shstr_t *(*create_instance_path_sh)(player_t *, shstr_t *, uint32, uint16);
     char *(*create_mapdir_pathname)(const char *);
-    struct mempool *(*create_mempool)(const char *, uint32_t, uint32_t,
-        uint32_t, chunk_initialisator, chunk_deinitialisator,
+    struct mempool *(*create_mempool)(const char *, uint32, uint32,
+        uint32, chunk_initialisator, chunk_deinitialisator,
         chunk_constructor, chunk_destructor);
     shstr_t *(*create_safe_path_sh)(const char *);
     shstr_t *(*create_unique_path_sh)(shstr_t *, shstr_t *);
     /* D */
-    object_t *(*decrease_ob_nr)(object_t *, uint32_t);
+    object_t *(*decrease_ob_nr)(object_t *, uint32);
     /* E */
-    int8_t (*enter_map)(object_t *, msp_t *, object_t *, uint8_t, uint32_t);
+    sint8 (*enter_map)(object_t *, msp_t *, object_t *, uint8, uint32);
     int (*enumerate_coins)(sint64, struct moneyblock_t *);
     void (*esrv_send_or_del_item)(object_t *);
-    void (*esrv_update_item)(uint16_t, object_t *);
-    int32_t (*exp_adjust)(player_t *, int16_t, int32_t, uint8_t);
+    void (*esrv_update_item)(uint16, object_t *);
+    sint32 (*exp_adjust)(player_t *, sint16, sint32, uint8);
     /* F */
     int (*find_animation)(char *);
     archetype_t *(*find_archetype)(const char *);
     artifact_t *(*find_artifact)(const char *);
-    object_t *(*find_next_object)(object_t *, uint8_t, uint8_t, object_t *);
+    object_t *(*find_next_object)(object_t *, uint8, uint8, object_t *);
     int (*FindFace)(const char *, int);
 #ifdef DEBUG_FIX_PLAYER
     void (*fix_player)(object_t *, char *);
@@ -293,16 +293,16 @@ struct plugin_hooklist
     sint64 (*get_button_value)(object_t *);
     int (*get_friendship)(object_t *, object_t *);
     int (*get_money_from_string)(char *, struct moneyblock_t *);
-    uint32_t (*get_nrof_quest_item)(const object_t *, const char *,
+    uint32 (*get_nrof_quest_item)(const object_t *, const char *,
                                   const char *, const char *);
-    void *(*get_poolchunk_array_real)(struct mempool *, uint32_t);
-    void (*get_tad)(timeanddate_t *, int32_t);
-    int32_t (*get_tad_offset_from_string)(const char *);
+    void *(*get_poolchunk_array_real)(struct mempool *, uint32);
+    void (*get_tad)(timeanddate_t *, sint32);
+    sint32 (*get_tad_offset_from_string)(const char *);
     void (*give_artifact_abilities)(object_t *, artifact_t *);
     object_t *(*guild_get)(player_t *, char *);
     object_t *(*guild_join)(player_t *, char *, int, int, int, int, int, int);
     void (*guild_leave)(player_t *);
-    void (*gui_npc)(object_t *, uint8_t, const char *);
+    void (*gui_npc)(object_t *, uint8, const char *);
     /* H */
     void (*hashtable_clear)(hashtable_t *);
     void (*hashtable_delete)(hashtable_t *);
@@ -329,11 +329,11 @@ struct plugin_hooklist
     object_t *(*kill_object)(object_t *, object_t *, const char *, const char *);
     /* L */
     int (*learn_skill)(object_t *, int);
-    objectlink_t *(*link_treasurelists)(objectlink_t *, char *, uint32_t);
+    objectlink_t *(*link_treasurelists)(objectlink_t *, char *, uint32);
     objectlink_t *(*load_mask_list)(char *masks);
     object_t *(*load_object_str)(char *);
     object_t *(*locate_beacon)(shstr_t *);
-    int8_t (*LOG)(log_t, char *, ...) DAI_GNUC_PRINTF(2, 3);
+    sint8 (*LOG)(log_t, char *, ...) DAI_GNUC_PRINTF(2, 3);
     int (*look_up_spell_name)(const char *);
     int (*lookup_skill_by_name)(char *);
 #ifdef USE_CHANNELS
@@ -342,25 +342,25 @@ struct plugin_hooklist
     /* M */
     void (*map_check_in_memory)(map_t *);
     map_t *(*map_is_in_memory)(shstr_t *);
-    void (*map_player_link)(map_t *, int16_t, int16_t, uint8_t);
-    uint16_t (*map_player_unlink)(map_t *, shstr_t *);
+    void (*map_player_link)(map_t *, sint16, sint16, uint8);
+    uint16 (*map_player_unlink)(map_t *, shstr_t *);
     map_t *(*map_save)(map_t *);
-    void (*map_transfer_apartment_items)(map_t *, map_t *, int16_t, int16_t);
+    void (*map_transfer_apartment_items)(map_t *, map_t *, sint16, sint16);
     sint64 (*material_repair_cost)(object_t *, object_t *);
-    void (*material_repair_item)(object_t *, uint8_t);
+    void (*material_repair_item)(object_t *, uint8);
     int (*material_adjust_real)(object_t *, int);
-    int8_t (*move_ob)(object_t *, int8_t, object_t *);
+    sint8 (*move_ob)(object_t *, sint8, object_t *);
     void (*msp_rebuild_slices_with)(msp_t *, object_t *);
     void (*msp_rebuild_slices_without)(msp_t *, object_t *);
     /* N */
     void (*ndi)(const int, const int, const object_t *const, const char *const, ...) DAI_GNUC_PRINTF(4, 5);
     void (*ndi_map)(const int, msp_t *, const int, const object_t *const, const object_t *const, const char *const, ...) DAI_GNUC_PRINTF(6, 7);
-    uint32_t (*nearest_pow_two_exp)(uint32_t);
+    uint32 (*nearest_pow_two_exp)(uint32);
     char *(*normalize_path)(const char *, const char *, char *);
     char *(*normalize_path_direct)(const char *, const char *, char *);
     /* O */
     objectlink_t *(*objectlink_delink)(objectlink_t **, objectlink_t **, objectlink_t *);
-    map_t *(*out_of_map)(map_t *, int16_t *, int16_t *);
+    map_t *(*out_of_map)(map_t *, sint16 *, sint16 *);
     /* P */
     void (*play_sound_map)(msp_t *, int, int);
     void (*play_sound_player_only)(player_t *, int, int, int, int);
@@ -369,41 +369,41 @@ struct plugin_hooklist
     /* Q */
     sint64 (*query_cost)(object_t *, object_t *, int);
     sint64 (*query_money)(object_t *, moneyblock_t *);
-    char *(*query_name)(object_t *, object_t *, uint32_t, uint8_t);
+    char *(*query_name)(object_t *, object_t *, uint32, uint8);
     int (*quest_count_pending)(const object_t *);
     object_t *(*quest_find_name)(const object_t *, const char *);
     int (*quest_get_active_status)(player_t *, object_t *);
     /* R */
-    map_t *(*ready_map_name)(shstr_t *, shstr_t *, uint32_t, shstr_t *, uint16_t);
+    map_t *(*ready_map_name)(shstr_t *, shstr_t *, uint32, shstr_t *, uint16);
     void  (*reload_behaviours)(object_t *);
     void (*remove_ob)(object_t *);
     void (*reset_instance_data)(player_t *);
-    void (*return_poolchunk_array_real)(void *, uint32_t, struct mempool *);
-    int8_t (*rv_get)(object_t *, msp_t *, object_t *, msp_t *, rv_t *, uint8_t);
+    void (*return_poolchunk_array_real)(void *, uint32, struct mempool *);
+    sint8 (*rv_get)(object_t *, msp_t *, object_t *, msp_t *, rv_t *, uint8);
     /* S */
     void (*set_personal_light)(player_t *, int);
     void (*set_quest_status)(object_t *, int, int);
-    uint8_t (*shop_pay_amount)(sint64, object_t *);
+    uint8 (*shop_pay_amount)(sint64, object_t *);
     shstr_t *(*shstr_add_refcount)(const char *);
     shstr_t *(*shstr_add_string)(const char *);
     shstr_t *(*shstr_find)(const char *);
     void (*shstr_free)(const char *);
     void (*signal_connection)(object_t *, object_t *, object_t *, map_t *);
-    object_t *(*sparkly_create)(archetype_t *, object_t *, int16_t, int16_t, uint8_t);
+    object_t *(*sparkly_create)(archetype_t *, object_t *, sint16, sint16, uint8);
     void (*spawn_point)(object_t *);
     void (*spring_trap)(object_t *, object_t *);
     char *(*strdup_local)(const char *);
-    int32_t (*sum_weight)(object_t *);
+    sint32 (*sum_weight)(object_t *);
     /* T */
-    int32_t (*thing_declare)(object_t *, object_t *, object_t *, int32_t, uint32_t, objectlink_t **);
-    object_t *(*thing_drop_to_floor)(object_t *, object_t *, uint32_t);
-    object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32_t);
+    sint32 (*thing_declare)(object_t *, object_t *, object_t *, sint32, uint32, objectlink_t **);
+    object_t *(*thing_drop_to_floor)(object_t *, object_t *, uint32);
+    object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32);
     void (*turn_off_light)(object_t *);
     void (*turn_on_light)(object_t *);
     /* U */
     struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, rv_t *, int, int);
     void (*update_ob_speed)(object_t *);
-    int (*update_quest)(object_t *, uint8_t, object_t *, char *, char *);
+    int (*update_quest)(object_t *, uint8, object_t *, char *, char *);
     int (*unlearn_skill)(object_t *, int);
     /* V */
     /* W */
@@ -415,17 +415,17 @@ struct plugin_hooklist
     Animations **animations;
     struct _archetype_global *archetype_global;
     struct behaviourclass_decl *behaviourclasses;
-    uint16_t *brightness;
+    uint16 *brightness;
     archetype_t **coins_arch;
-    int32_t *exp_threshold;
+    sint32 *exp_threshold;
     long *global_instance_id;
-    face_t **new_faces;
-    uint32_t *pticks;
-    uint32_t *pticks_second;
+    New_Face **new_faces;
+    uint32 *pticks;
+    uint32 *pticks_second;
     settings_t *settings;
     struct shstr_constants *shstr_cons;
     spell *spells;
-    uint16_t *tadtick;
+    uint16 *tadtick;
 };
 
 /*****************************************************************************/

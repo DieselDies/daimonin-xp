@@ -105,7 +105,7 @@ static void ApplyPotion(object_t *op, object_t *tmp)
                     else if ((int) force->resist[i] + tmp_r < -100)
                         force->resist[i] = -100;
                     else
-                        force->resist[i] += (int8_t) tmp_r;
+                        force->resist[i] += (sint8) tmp_r;
 
                     if ((int) force->attack[i] + tmp_a > 100)
                         force->attack[i] = 100;
@@ -763,7 +763,7 @@ static void ApplySign(object_t *op, object_t *sign)
  * like trapdoors or teleporter traps for example which have a "FLY/MOVE_OFF"
  * set. This will avoid that they touch invalid objects.
  */
-void move_apply(object_t *const trap_obj, object_t *const victim, object_t *const originator, const uint16_t flags)
+void move_apply(object_t *const trap_obj, object_t *const victim, object_t *const originator, const uint16 flags)
 {
     object_t *const trap = (trap_obj->head) ? trap_obj->head : trap_obj;
     player_t       *pl = NULL;
@@ -928,7 +928,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
 
               if (!trap->weight_limit)
               {
-                  int32_t    tot;
+                  sint32    tot;
                   for (ab = trap->above,tot = 0; ab != NULL; ab = ab->above)
                       if (!IS_AIRBORNE(ab))
                           tot += WEIGHT_OVERALL(ab);
@@ -2284,7 +2284,7 @@ void turn_on_light(object_t *op)
     /* simple case for map light sources */
     if(op->type == LIGHT_SOURCE)
     {
-        op->glow_radius = (int8_t)op->last_sp;
+        op->glow_radius = (sint8)op->last_sp;
 
         if (msp &&
             op->glow_radius)
@@ -2333,7 +2333,7 @@ void turn_on_light(object_t *op)
         {
             op = insert_ob_in_ob(op, op_old->env);
         }
-        op->glow_radius = (int8_t) op->last_sp;
+        op->glow_radius = (sint8) op->last_sp;
     }
     else /* we are not in a player inventory - so simple turn it on */
     {
@@ -2357,7 +2357,7 @@ void turn_on_light(object_t *op)
             }
         }
 
-        op->glow_radius = (int8_t)op->last_sp;
+        op->glow_radius = (sint8)op->last_sp;
 
         if (msp &&
             op->glow_radius)
@@ -2765,8 +2765,8 @@ static void ApplyAnvil(object_t *op, object_t *anv)
 #if 0
     char *nug_name;
 #endif
-    uint8_t repair_amt;
-    uint8_t orig_quality;
+    uint8 repair_amt;
+    uint8 orig_quality;
     char *amount;
 
     if (op->type != PLAYER)
@@ -2820,7 +2820,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     }
 #endif
 
-    repair_amt = RANDOM_ROLL((uint8_t)(0.5 * nug->item_quality), nug->item_quality);
+    repair_amt = RANDOM_ROLL((uint8)(0.5 * nug->item_quality), nug->item_quality);
     material_repair_item(item, repair_amt);
 
     // Negative food means infinite anvil. If food goes down to 0, destroy the anvil.

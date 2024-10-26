@@ -97,11 +97,11 @@ void display_motd(object_t *op)
 #endif
 }
 
-uint8_t player_leave_map(player_t *pl, map_t *nm)
+uint8 player_leave_map(player_t *pl, map_t *nm)
 {
     object_t *who = pl->ob;
     map_t *om = who->map;
-    uint8_t     r = MOVE_RETURN_SUCCESS;
+    uint8     r = MOVE_RETURN_SUCCESS;
 
     if (!QUERY_FLAG(who, FLAG_REMOVED))
     {
@@ -594,7 +594,7 @@ void cast_dust(object_t *op, object_t *throw_ob, int dir)
 /* determine if who is standing near a hostile creature. */
 int stand_near_hostile(object_t *who)
 {
-    uint8_t i;
+    uint8 i;
 
     if (!who)
     {
@@ -605,7 +605,7 @@ int stand_near_hostile(object_t *who)
     for (i = 1; i < 9; i++)
     {
         map_t *m = who->map;
-        int16_t     x = who->x + OVERLAY_X(i),
+        sint16     x = who->x + OVERLAY_X(i),
                    y = who->y + OVERLAY_Y(i);
         msp_t  *msp = MSP_GET2(m, x, y);
         object_t    *this,
@@ -665,10 +665,10 @@ void reset_instance_data(player_t *pl)
  * As the info is rewritten less frequently than before (when the entire string
  * was recreated every time anyone typed /who), data such as players' levels
  * and what map they are on is not included as this changes frequently. */
-char *get_online_players_info(player_t *who, player_t *diff, uint8_t force)
+char *get_online_players_info(player_t *who, player_t *diff, uint8 force)
 {
     player_t      *pl;
-    uint16_t       pri = 0;
+    uint16       pri = 0;
     char        *buf;
     static char  buf_ping[HUGE_BUF] = "",
                  buf_gmaster[HUGE_BUF] = "",

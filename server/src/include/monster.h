@@ -54,8 +54,8 @@ struct mob_pathfinding_t
     /** target is those coords if target_obj is NULL
      * @{ */
     const char             *target_map;
-    int16_t                  target_x;
-    int16_t                  target_y;
+    sint16                  target_x;
+    sint16                  target_y;
     /** @} */
 
     /** Original goal. Used to keep track of moving objects
@@ -66,12 +66,12 @@ struct mob_pathfinding_t
 
     struct path_segment    *path; /**< Precomputed path from pathfinder.c   */
 
-    uint16_t                  goal_delay_counter; /**< compared to wp->goal_delay */
-    int16_t                  best_distance; /**< to subgoal */
-    int16_t                  last_best_distance; /**< to subgoal */
-    uint8_t                   tried_steps; /**< steps that didn't get us closer to subgoal */
+    uint16                  goal_delay_counter; /**< compared to wp->goal_delay */
+    sint16                  best_distance; /**< to subgoal */
+    sint16                  last_best_distance; /**< to subgoal */
+    uint8                   tried_steps; /**< steps that didn't get us closer to subgoal */
 
-    uint32_t                  flags[ (NROF_PATHFIND_FLAGS/32)+1 ];
+    uint32                  flags[ (NROF_PATHFIND_FLAGS/32)+1 ];
 };
 
 /** The object is known to make use of distance attacks */
@@ -113,17 +113,17 @@ struct mob_known_obj
     tag_t                   obj_count;
     /** @} */
 
-    uint32_t                  last_seen;  /**< tick that this thing was last seen. Used for timeout */
+    uint32                  last_seen;  /**< tick that this thing was last seen. Used for timeout */
     /** Last known position.
      * @{ */
     const char             *last_map;
-    int16_t                  last_x;
-    int16_t                  last_y;
+    sint16                  last_x;
+    sint16                  last_y;
     /** @} */
 
     /** this stored rv saves some CPU at the cost of some memory, is it really worth it? */
     rv_t               rv;
-    uint32_t                  rv_time;  /**< Last time the rv was recalculated (or 0 for invalid) */
+    uint32                  rv_time;  /**< Last time the rv was recalculated (or 0 for invalid) */
 
     /** Cumulative friendship and fear values
      * (negative friendship is enemosity and negative attraction is fear) */
@@ -132,7 +132,7 @@ struct mob_known_obj
     int                     tmp_friendship, tmp_attraction;
 
     /** Knowledge bits */
-    uint32_t                  flags[ (NROF_AI_KNOWN_OBJ_FLAGS/32)+1 ];
+    uint32                  flags[ (NROF_AI_KNOWN_OBJ_FLAGS/32)+1 ];
 };
 
 /** Convenience macros for accessing parameters in behaviour functions
@@ -170,7 +170,7 @@ struct mob_behaviourset
     struct mob_behaviourset    *prev, *next; /**< Linked list */
     int                         refcount;    /**< Nr of active mobs using this def */
     const char                 *definition;  /**< The string definition (for manual behaviours) */
-    uint32_t                      bghash;      /**< Hash for generated behaviours */
+    uint32                      bghash;      /**< Hash for generated behaviours */
 
     /** one linked list of behaviours for each behaviour class */
     struct mob_behaviour       *behaviours[NROF_BEHAVIOURCLASSES];
@@ -202,8 +202,8 @@ struct mobdata
     /** Self-estimated combat strength */
     int combat_strength;
 
-    uint8_t idle_time;            /**< How long have we been standing still not doing anything */
-    uint8_t move_speed_factor;    /**< Wanted speed factor. 2 is normal speed. @see set_mobile_speed() */
+    uint8 idle_time;            /**< How long have we been standing still not doing anything */
+    uint8 move_speed_factor;    /**< Wanted speed factor. 2 is normal speed. @see set_mobile_speed() */
 
     /** DEBUG DATA STORAGE */
     struct behaviour_decl  *last_movement_behaviour;
@@ -253,7 +253,7 @@ typedef enum
 typedef struct behaviour_move_response
 {
     move_response_type  type; /**< @see move_response_type */
-    uint16_t              forbidden; /**< bitmap of forbidden directions */
+    uint16              forbidden; /**< bitmap of forbidden directions */
     void (*success_callback)(object_t *op, int dir); /**< callback function in case the movement turned out successful */
     union
     {
@@ -264,8 +264,8 @@ typedef struct behaviour_move_response
         struct
         {
             map_t  *map;
-            int16_t  x;
-            int16_t  y;
+            sint16  x;
+            sint16  y;
         } coord;
 
         /** Move towards a target object_t */
@@ -286,7 +286,7 @@ extern object_t           *get_random_waypoint(object_t *op, object_t *ignore);
 extern object_t           *get_next_waypoint(object_t *op, object_t *wp);
 extern int                 move_monster(object_t *op, int mode);
 extern void                object_accept_path(object_t *op);
-extern object_t           *monster_summon(archetype_t *arch, archetype_t *ai, object_t *owner, int16_t duration);
+extern object_t           *monster_summon(archetype_t *arch, archetype_t *ai, object_t *owner, sint16 duration);
 extern void                dump_abilities(void);
 extern void                print_monsters(void);
 /* monster_memory.c */

@@ -31,7 +31,7 @@
 
 #define EXP_MAXEXP exp_threshold[MAXLEVEL]
 
-#define ROYAL_MAXEXP 2000000000 // don't go higher here, we work with int32_t, that's 2147483647 MAX before the overflow
+#define ROYAL_MAXEXP 2000000000 // don't go higher here, we work with sint32, that's 2147483647 MAX before the overflow
 
 /* The following seven values are categories (for players) by skill level.
  * These are provided to encourage a more consistent approach to when and what
@@ -71,11 +71,11 @@ typedef struct _level_color
     int purple;
 } _level_color;
 
-extern int32_t       exp_threshold[MAXLEVEL + 2];
+extern sint32       exp_threshold[MAXLEVEL + 2];
 extern _level_color level_color[MAXMOBLEVEL + 1];
 
-extern int32_t           exp_adjust(player_t * pl, int16_t nr, int32_t exp, uint8_t mask);
-extern int32_t           exp_death_penalty(player_t * pl);
+extern sint32           exp_adjust(player_t * pl, sint16 nr, sint32 exp, uint8 mask);
+extern sint32           exp_death_penalty(player_t * pl);
 extern float            calc_level_difference(int who_lvl, int op_lvl);
 extern int              calc_skill_exp(object_t * who, object_t * op, float mod, int level);
 extern int              exp_from_base_skill(player_t *pl, int base_exp, int sk);

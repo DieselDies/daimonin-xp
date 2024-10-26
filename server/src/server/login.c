@@ -220,12 +220,12 @@ int player_save(object_t *op)
 #if 1
 static int spell_sort(const void *a1, const void *a2)
 {
-    return strcmp(spells[(int) * (int16_t *) a1].name, spells[(int) * (int16_t *) a2].name);
+    return strcmp(spells[(int) * (sint16 *) a1].name, spells[(int) * (sint16 *) a2].name);
 }
 #else
 static int spell_sort(const char *a1, const char *a2)
 {
-    LOG(llevDebug, "spell1=%d, spell2=%d\n", *(int16_t *) a1, *(int16_t *) a2);
+    LOG(llevDebug, "spell1=%d, spell2=%d\n", *(sint16 *) a1, *(sint16 *) a2);
     return strcmp(spells[(int) * a1].name, spells[(int) * a2].name);
 }
 #endif

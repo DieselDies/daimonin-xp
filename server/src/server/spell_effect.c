@@ -152,8 +152,8 @@ int perceive_self(object_t *op)
 int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 {
     float     heal_tmp = 0;
-    int16_t    heal = 0;
-    uint8_t     success = 0;
+    sint16    heal = 0;
+    uint8     success = 0;
     object_t *sparkly;
     object_t *sparkly_at;
 
@@ -176,7 +176,7 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
           SP_stat_adjust(op, spell_type, &heal_tmp);
 
           /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-          heal = (int16_t)(heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type))));
+          heal = (sint16)(heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type))));
 
           if (op->type == PLAYER)
           {
@@ -392,7 +392,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 
         tmp_dam = (float)SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
         SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
-        trap->stats.dam = (int16_t)(tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
+        trap->stats.dam = (sint16)(tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
 
         // Ensure this tile is valid prior to trying to place an object there
         tmp_map = op->map;
@@ -551,7 +551,7 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
 }
 
 /* Neutralises effects like poisoning, blindness, and confusion. */
-object_t *cure_what_ails_you(object_t *op, uint8_t st1)
+object_t *cure_what_ails_you(object_t *op, uint8 st1)
 {
     object_t *tmp = op->inv;
 
@@ -585,7 +585,7 @@ void check_fired_arch(object_t *op)
              *next,
              *owner;
     tag_t     op_tag;
-    uint8_t     deflected = 0;
+    uint8     deflected = 0;
 
     /* we return here if we have NOTHING blocking here */
     if (!msp_blocked(op, op->map, op->x, op->y))
@@ -691,10 +691,10 @@ void check_fired_arch(object_t *op)
 
 void move_fired_arch(object_t *op)
 {
-    int8_t   dir = op->direction;
+    sint8   dir = op->direction;
     map_t  *m = op->map;
-    int16_t  x = op->x + OVERLAY_X(dir);
-    int16_t  y = op->y + OVERLAY_Y(dir);
+    sint16  x = op->x + OVERLAY_X(dir);
+    sint16  y = op->y + OVERLAY_Y(dir);
     msp_t  *msp = MSP_GET2(m, x, y);
     tag_t   op_tag  = op->count;
 

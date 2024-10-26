@@ -80,8 +80,8 @@ struct objectlink_t
 
     tag_t                       id;
     sint64                      value;
-    uint32_t                      flags;
-    uint32_t                      ref_count;
+    uint32                      flags;
+    uint32                      ref_count;
     union
     {                                            /* a local link paramter */
         struct _tlist_tweak        *tl_tweak;

@@ -33,10 +33,10 @@
 extern void     widget_show_inventory_window(int x, int y);
 extern void     widget_inventory_event(int x, int y, SDL_Event event);
 extern void     widget_show_below_window(item *op, int x, int y);
-extern void     widget_below_window_event(int x, int y, int MEvent, uint8_t button);
+extern void     widget_below_window_event(int x, int y, int MEvent, Uint8 button);
 extern void     blt_inv_item(item *tmp, int x, int y);
 extern int      get_inventory_data(item *op, int *cflag, int *slot, int *start, int *count, int wxlen, int wylen);
 extern void     examine_range_inv(void);
-extern uint8_t  blt_inv_item_centered(item *tmp, int x, int y);
+extern uint8  blt_inv_item_centered(item *tmp, int x, int y);
 
 #endif /* ifndef __INVENTORY_H */

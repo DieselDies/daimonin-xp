@@ -41,17 +41,17 @@
          (_O_)->env == (_PL_)->ob)))))                    /* they're in his inventory (simulates feel) */
 
 static void            SendInventory(player_t *pl, object_t *op);
-static uint8_t           AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
-                                    uint8_t start, uint8_t end, object_t *first);
+static uint8           AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
+                                    uint8 start, uint8 end, object_t *first);
 static void            AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
-                                     uint32_t tag, uint32_t face, char *name);
-static void            NotifyClients(_server_client_cmd cmd, uint16_t flags,
+                                     uint32 tag, uint32 face, char *name);
+static void            NotifyClients(_server_client_cmd cmd, uint16 flags,
                                      object_t *op);
 static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd cmd,
-                                        uint16_t flags, player_t *pl, object_t *op);
-static char           *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
+                                        uint16 flags, player_t *pl, object_t *op);
+static char           *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
                                    object_t *op, char *data);
-static uint32_t          ClientFlags(object_t *op);
+static uint32          ClientFlags(object_t *op);
 static object_t         *GetObjFromCount(object_t *what, tag_t count);
 
 void esrv_send_below(player_t *pl)
@@ -61,7 +61,7 @@ void esrv_send_below(player_t *pl)
     NewSocket          *ns;
     sockbuf_struct     *sb;
     msp_t           *msp;
-    uint8_t               sendme;
+    uint8               sendme;
     _server_client_cmd  cmd = SERVER_CMD_ITEMX;
 
     /* Sanity checks. */
@@ -124,14 +124,14 @@ void esrv_close_container(player_t *pl)
 void esrv_send_item(object_t *op)
 {
     _server_client_cmd cmd = (op->map) ? SERVER_CMD_ITEMX : SERVER_CMD_ITEMY;
-    uint16_t             flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
+    uint16             flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
                                UPD_DIRECTION | UPD_NAME | UPD_ANIM |
                                UPD_ANIMSPEED | UPD_NROF;
 
     NotifyClients(cmd, flags, op);
 }
 
-void esrv_update_item(uint16_t flags, object_t *op)
+void esrv_update_item(uint16 flags, object_t *op)
 {
     /* Lets not play about -- updating items is borked so redirect to a full
      * send as new.
@@ -176,7 +176,7 @@ void esrv_del_item(object_t *op)
 
 void esrv_send_or_del_item(object_t *op)
 {
-    uint16_t flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE | UPD_DIRECTION |
+    uint16 flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE | UPD_DIRECTION |
                    UPD_NAME | UPD_ANIM | UPD_ANIMSPEED | UPD_NROF;
 
     NotifyClients(0, flags, op);
@@ -239,13 +239,13 @@ static void SendInventory(player_t *pl, object_t *op)
  * restrict the amount of data sent in one go to a client. WIZ gmasters also
  * get sent sys objects and the full inventories of each object (ie, EVERYTHING
  * below first). */
-static uint8_t AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
-                          uint8_t start, uint8_t end, object_t *first)
+static uint8 AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
+                          uint8 start, uint8 end, object_t *first)
 {
     NewSocket *ns = sb->ns;
     player_t    *pl = ns->pl;
     object_t    *this;
-    uint8_t      sendme = 0;
+    uint8      sendme = 0;
 
     for (this = first; this; this = this->below)
     {
@@ -290,7 +290,7 @@ static uint8_t AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
             {
                 char    data[MEDIUM_BUF],
                        *cp = data;
-                uint16_t  flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
+                uint16  flags = UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
                                 UPD_DIRECTION | UPD_NAME | UPD_ANIM |
                                 UPD_ANIMSPEED | UPD_NROF;
 
@@ -318,10 +318,10 @@ static uint8_t AddInventory(sockbuf_struct *sb, _server_client_cmd cmd,
 
 /* Adds a fake object to sb, as defined by the other parameters. */
 static void AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
-                          uint32_t tag, uint32_t face, char *name)
+                          uint32 tag, uint32 face, char *name)
 {
     char  buf[SMALL_BUF];
-    uint8_t len;
+    uint8 len;
 
     SockBuf_AddInt(sb, tag);
     SockBuf_AddInt(sb, 0);
@@ -332,7 +332,7 @@ static void AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
     SockBuf_AddChar(sb, 0);
 
     sprintf(buf, "%s", name);
-    len = (uint8_t)strlen(buf);
+    len = (uint8)strlen(buf);
     SockBuf_AddChar(sb, len + 1);
     SockBuf_AddString(sb, buf, len);
     SockBuf_AddShort(sb, 0);
@@ -342,7 +342,7 @@ static void AddFakeObject(sockbuf_struct *sb, _server_client_cmd cmd,
 
 /* Finds the clients interested in op (which may be on a map or in an env) and
  * attaches a broadcast sockbuf to them. */
-static void NotifyClients(_server_client_cmd cmd, uint16_t flags, object_t *op)
+static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
 {
     object_t       *this;
     map_t          *m;
@@ -466,7 +466,7 @@ static void NotifyClients(_server_client_cmd cmd, uint16_t flags, object_t *op)
 /* First creates if necessary, then attaches a broadcast sockbuf (sb) of
  * cmd/flags/op to the client pl. */
 static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd cmd,
-                                        uint16_t flags, player_t *pl, object_t *op)
+                                        uint16 flags, player_t *pl, object_t *op)
 {
     /* Only send the cmd to a valid client and when filter is passed. */
     if (!pl ||
@@ -519,14 +519,14 @@ static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd c
         if (cmd == SERVER_CMD_ITEMX ||
             cmd == SERVER_CMD_ITEMY)
         {
-            *((uint32_t *)cp) = -4;
+            *((uint32 *)cp) = -4;
             cp += 4;
-            *((uint32_t *)cp) = (op->env) ? op->env->count : 0;
+            *((uint32 *)cp) = (op->env) ? op->env->count : 0;
             cp += 4;
         }
         else if (cmd == SERVER_CMD_UPITEM)
         {
-            *((uint16_t *)cp) = flags;
+            *((uint16 *)cp) = flags;
             cp += 2;
         }
 
@@ -544,12 +544,12 @@ static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd c
  * personalise certain data (currently only if flags & UPD_NAME and op is a
  * corpse). The buffer is suitable to be attached to a working or broadcast
  * sockbuf. */
-static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
+static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
                          object_t *op, char *data)
 {
     char *cp = data;
 
-    *((uint32_t *)cp) = op->count;
+    *((uint32 *)cp) = op->count;
     cp += 4;
 
     /* For DELITEM that's it. For others it depends also on flags. */
@@ -560,13 +560,13 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 
         if ((flags & UPD_LOCATION))
         {
-            *((uint32_t *)cp) = (where) ? where->count : 0;
+            *((uint32 *)cp) = (where) ? where->count : 0;
             cp += 4;
         }
 
         if ((flags & UPD_FLAGS))
         {
-            *((uint32_t *)cp) = ClientFlags(op);
+            *((uint32 *)cp) = ClientFlags(op);
             cp += 4;
         }
 
@@ -575,11 +575,11 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
             if (!where &&
                 QUERY_FLAG(op, FLAG_NO_PICK))
             {
-                *((uint32_t *)cp) = (uint32_t)-1;
+                *((uint32 *)cp) = (uint32)-1;
             }
             else
             {
-                *((uint32_t *)cp) = WEIGHT_OVERALL(op);
+                *((uint32 *)cp) = WEIGHT_OVERALL(op);
             }
 
             cp += 4;
@@ -587,7 +587,7 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 
         if ((flags & UPD_FACE))
         {
-            *((uint32_t *)cp) = (where &&
+            *((uint32 *)cp) = (where &&
                                head->inv_face &&
                                QUERY_FLAG(op, FLAG_IDENTIFIED)) // why?
                               ? head->inv_face->number
@@ -597,11 +597,11 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 
         if ((flags & UPD_DIRECTION))
         {
-            *((uint8_t *)cp++) = op->facing;
+            *((uint8 *)cp++) = op->facing;
         }
 
-        *((uint8_t *)cp++) = op->type;
-        *((uint8_t *)cp++) = op->subtype;
+        *((uint8 *)cp++) = op->type;
+        *((uint8 *)cp++) = op->subtype;
 
         /* When we're sending an item and it is in an env, add any identified
          * info .*/
@@ -612,10 +612,10 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 
             if (QUERY_FLAG(op, FLAG_IDENTIFIED))
             {
-                *((uint8_t *)cp++) = op->item_quality;
-                *((uint8_t *)cp++) = op->item_condition;
-                *((uint8_t *)cp++) = op->item_level;
-                *((uint8_t *)cp++) = op->item_skill;
+                *((uint8 *)cp++) = op->item_quality;
+                *((uint8 *)cp++) = op->item_condition;
+                *((uint8 *)cp++) = op->item_level;
+                *((uint8 *)cp++) = op->item_skill;
             }
         }
 
@@ -633,14 +633,14 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
             name[SMALL_BUF - 1] = '\0';
 
             len = strlen(name);
-            *((uint8_t *)cp++) = (uint8_t)(len + 1);
+            *((uint8 *)cp++) = (uint8)(len + 1);
             sprintf(cp, "%s", name);
             cp += len + 1;
         }
 
         if ((flags & UPD_ANIM))
         {
-            *((uint16_t *)cp) = (where &&
+            *((uint16 *)cp) = (where &&
                                head->inv_animation_id)
                               ? head->inv_animation_id
                               : head->animation_id;
@@ -649,7 +649,7 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 
         if ((flags & UPD_ANIMSPEED))
         {
-            int32_t animspeed;
+            sint32 animspeed;
 
             if (QUERY_FLAG(op, FLAG_ANIMATE))
             {
@@ -671,7 +671,7 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
                     }
                     else
                     {
-                        animspeed = (int32_t)(1.0 / speed);
+                        animspeed = (sint32)(1.0 / speed);
                     }
                 }
 
@@ -682,19 +682,19 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
                 animspeed = 0;
             }
 
-            *((uint8_t *)cp++) = (uint8_t)animspeed;
+            *((uint8 *)cp++) = (uint8)animspeed;
         }
 
         if ((flags & UPD_NROF))
         {
-            *((uint32_t *)cp) = op->nrof;
+            *((uint32 *)cp) = op->nrof;
             cp += 4;
         }
 
         if ((flags & UPD_QUALITY))
         {
-            *((uint8_t *)cp++) = op->item_quality;
-            *((uint8_t *)cp++) = op->item_condition;
+            *((uint8 *)cp++) = op->item_quality;
+            *((uint8 *)cp++) = op->item_condition;
         }
     }
 
@@ -702,9 +702,9 @@ static char *PrepareData(_server_client_cmd cmd, uint16_t flags, player_t *pl,
 }
 
 /* Returns client-side flags depending on status of object. */
-static uint32_t ClientFlags(object_t *op)
+static uint32 ClientFlags(object_t *op)
 {
-    uint32_t flags = 0;
+    uint32 flags = 0;
 
     if (QUERY_FLAG(op, FLAG_APPLIED))
     {

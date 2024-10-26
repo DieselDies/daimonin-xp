@@ -43,9 +43,9 @@ static struct bmappair *xbm = NULL;
 
 typedef struct FaceInfo
 {
-    uint8_t  *data;           /* image data */
-    uint16_t  datalen;        /* length of the xpm data */
-    uint32_t  checksum;       /* Checksum of face data */
+    uint8  *data;           /* image data */
+    uint16  datalen;        /* length of the xpm data */
+    uint32  checksum;       /* Checksum of face data */
 } FaceInfo;
 
 
@@ -53,7 +53,7 @@ typedef struct
 {
     char           *prefix;
     char           *fullname;
-    uint8_t           fallback;
+    uint8           fallback;
     char           *size;
     char           *extension;
     char           *comment;
@@ -259,7 +259,7 @@ void read_client_images()
                 LOG(llevError, "read_client_images: Did not read desired amount of data, wanted %d, got %d\n%s", len, i,
                 buf);
 
-            facesets[fileno].faces[num].checksum = (uint32_t) crc32(1L, facesets[fileno].faces[num].data, len);
+            facesets[fileno].faces[num].checksum = (uint32) crc32(1L, facesets[fileno].faces[num].data, len);
             sprintf(buf, "%x %x %s\n", len, facesets[fileno].faces[num].checksum, new_faces[num].name);
             fputs(buf, fbmap);
         }
@@ -320,7 +320,7 @@ int esrv_send_face(NewSocket *ns, short face_num, int nocache)
         SockBuf_AddInt(ACTIVE_SOCKBUF(ns), face_num);
         if (ns->image2)
             SockBuf_AddChar(ACTIVE_SOCKBUF(ns), (char) fallback);
-        SockBuf_AddInt(ACTIVE_SOCKBUF(ns), (uint32_t)facesets[fallback].faces[face_num].datalen);
+        SockBuf_AddInt(ACTIVE_SOCKBUF(ns), (uint32)facesets[fallback].faces[face_num].datalen);
         SockBuf_AddString(ACTIVE_SOCKBUF(ns), facesets[fallback].faces[face_num].data, facesets[fallback].faces[face_num].datalen);
 
         SOCKBUF_REQUEST_FINISH(ns, cmdmode, SOCKBUF_DYNAMIC);
@@ -332,7 +332,7 @@ int esrv_send_face(NewSocket *ns, short face_num, int nocache)
 
 #endif
 
-/* hm, we really not need bmappair, or? we just sort out face_t and adjust then
+/* hm, we really not need bmappair, or? we just sort out New_Face and adjust then
  * the face numbers. When using the same archefile & bmaps file, sorting will always
  * end in the same result. And the client has no knowledge about it. The server
  * tell it the client at runtime - this is face "bla" and it has number <num>.
@@ -443,7 +443,7 @@ int ReadBmapNames()
 
     LOG(llevDebug, "done (got %d/%d/%d)\n", nrofpixmaps, nrofbmaps, nroffiles);
 
-    new_faces = (face_t *) malloc(sizeof(face_t) * (nrofpixmaps + 1));
+    new_faces = (New_Face *) malloc(sizeof(New_Face) * (nrofpixmaps + 1));
     for (i = 0; i <= nrofpixmaps; i++)
     {
         new_faces[i].name = "";

@@ -42,7 +42,7 @@ static int calc_direction_towards(object_t *op, object_t *target, msp_t *msp)
     mob_pathfinding_t *pf;
     map_t             *path_map,
                       *map;
-    int16_t             x,
+    sint16             x,
                        y;
     msp_t             *path_msp;
     rv_t               target_rv,
@@ -258,7 +258,7 @@ static int calc_direction_towards_object(object_t *op, object_t *target)
         rv_t      rv_goal,
                   rv_target;
         map_t    *goal_m = map_is_ready(MOB_PATHDATA(op)->goal_map);
-        int16_t    goal_x = MOB_PATHDATA(op)->goal_x,
+        sint16    goal_x = MOB_PATHDATA(op)->goal_x,
                   goal_y = MOB_PATHDATA(op)->goal_y;
         msp_t    *goal_msp;
 
@@ -322,7 +322,7 @@ static int calc_direction_towards_waypoint(object_t *op, object_t *wp)
     else
     {
         map_t  *m;
-        int16_t  x,
+        sint16  x,
                 y;
 
         if (wp->slaying)
@@ -406,7 +406,7 @@ static inline int direction_from_response(object_t *op, move_response *response)
 
 /* Actually move the monster in the specified direction. If there is something blocking,
  * try to go on either side of it */
-static int do_move_monster(object_t *op, int dir, uint16_t forbidden)
+static int do_move_monster(object_t *op, int dir, uint16 forbidden)
 {
     int m;
 
@@ -819,7 +819,7 @@ void object_accept_path(object_t *op)
 {
     object_t  *goal_ob = NULL;
     map_t     *goal_m = NULL;
-    int16_t     goal_x,
+    sint16     goal_x,
                goal_y;
     msp_t     *goal_msp;
     path_node *path;

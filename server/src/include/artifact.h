@@ -37,17 +37,17 @@ struct artifact_t
     shstr_linked_t            *allowed;
     archetype_t               def_at;            /* thats the base archetype_type object - this is chained to arch list */
     int                     t_style;
-    uint16_t                  chance;
-    uint8_t                   difficulty;
-    uint8_t                    flags;            /* artifact flags */
+    uint16                  chance;
+    uint8                   difficulty;
+    uint8                    flags;            /* artifact flags */
 };
 
 struct artifactlist_t
 {
     artifactlist_t  *next;
     artifact_t      *items;
-    uint16_t                      total_chance;   /* sum of chance for are artifacts on this list */
-    int16_t                      type;           /* Object type that this list represents.
+    uint16                      total_chance;   /* sum of chance for are artifacts on this list */
+    sint16                      type;           /* Object type that this list represents.
                                                          * -1 are "Allowed none" items. They are called explicit by name
                                                          */
 };

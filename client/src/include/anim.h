@@ -55,7 +55,7 @@
 #define ASEQ_DIR_LOADED 0x01
 #define ASEQ_MAPPED     0x80
 
-extern uint8_t defaultmappings[MAX_SEQUENCES];
+extern uint8 defaultmappings[MAX_SEQUENCES];
 
 typedef enum animobjtype
 {
@@ -78,17 +78,17 @@ typedef enum sequencetype
 
 typedef struct AnimSeqDir
 {
-    uint8_t   frames;
-    uint16_t  *faces;
-    uint8_t   *delays;
-    uint8_t   flags;         /* some flags, like loaded...*/
+    uint8   frames;
+    uint16  *faces;
+    uint8   *delays;
+    uint8   flags;         /* some flags, like loaded...*/
 }
 AnimSeqDir;
 
 typedef struct AnimSeq
 {
     AnimSeqDir  dirs[9];    /* our 9 directions */
-    uint8_t   flags;          /* flags, most important will be the ASEQ_DIR_RESET flag, which tells the client
+    uint8   flags;          /* flags, most important will be the ASEQ_DIR_RESET flag, which tells the client
                              * that he cannot change directions WITHOUT the need of restarting the anim */
 }
 AnimSeq;
@@ -97,8 +97,8 @@ AnimSeq;
 typedef struct Animations
 {
     AnimSeq *aSeq[MAX_SEQUENCES]; /* pointer to our sequence structs */
-    uint8_t   flags;                  /* flags...*/
-    uint8_t loaded;               /* is basic animation loaded? */
+    uint8   flags;                  /* flags...*/
+    uint8 loaded;               /* is basic animation loaded? */
 }
 Animations;
 
@@ -117,15 +117,15 @@ extern AnimCmds      animcmd[MAXANIM];
 typedef struct anim_list
 {
     struct anim_list   *next;
-    uint8_t               current_frame;      /* our currently shown frame */
-    uint16_t              last_frame_tick;    /* time of the last frame shown */
-    uint8_t               speed;              /* speed _delta_ normally 100(%) means normal speed */
-    uint8_t               dir;                /* our current direction we use */
-    int8_t               sequence;           /* currently active sequence */
-    uint16_t              animnum;            /* the animation number */
+    uint8               current_frame;      /* our currently shown frame */
+    uint16              last_frame_tick;    /* time of the last frame shown */
+    uint8               speed;              /* speed _delta_ normally 100(%) means normal speed */
+    uint8               dir;                /* our current direction we use */
+    sint8               sequence;           /* currently active sequence */
+    uint16              animnum;            /* the animation number */
     void               *obj;                /* pointer to the object we animate */
-    uint8_t               layer;              /* layer on map we animate */
-    uint8_t               objtype;            /* what type of object we habe to animate */
+    uint8               layer;              /* layer on map we animate */
+    uint8               objtype;            /* what type of object we habe to animate */
 
 }
 anim_list;
@@ -134,17 +134,17 @@ extern anim_list    *AnimListStart;
 
 
 extern void         new_anim_remove(anim_list *al); /* deletes the anim from our animation list */
-extern anim_list *  new_anim_add(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed); /* adds a new admin */
-extern anim_list *  new_anim_add_tile(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, int x, int y, uint8_t layer);
-extern void         new_anim_change(anim_list *al, uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, uint8_t restart); /* modify all parameters */
+extern anim_list *  new_anim_add(uint16 anim, uint8 sequence, uint8 dir, uint8 speed); /* adds a new admin */
+extern anim_list *  new_anim_add_tile(uint16 anim, uint8 sequence, uint8 dir, uint8 speed, int x, int y, uint8 layer);
+extern void         new_anim_change(anim_list *al, uint16 anim, uint8 sequence, uint8 dir, uint8 speed, uint8 restart); /* modify all parameters */
 extern void         new_anim_reset(anim_list *al);
 extern void         new_anim_remove_tile_all(struct MapCell *mc);
 extern void         new_anim_remove_tile(anim_list *al);
 extern void         new_anim_remove_item(item *it);
-extern anim_list *  new_anim_add_item(uint16_t anim, uint8_t sequence, uint8_t dir, uint8_t speed, item *it);
-extern uint8_t      new_anim_load_and_check(uint16_t anim, uint8_t sequence, uint8_t dir);
+extern anim_list *  new_anim_add_item(uint16 anim, uint8 sequence, uint8 dir, uint8 speed, item *it);
+extern uint8      new_anim_load_and_check(uint16 anim, uint8 sequence, uint8 dir);
 
-extern void         new_anim_animate(uint32_t curTick);
+extern void         new_anim_animate(uint32 curTick);
 
 extern void         create_anim_tmp();
 extern int          load_anim_tmp(void);

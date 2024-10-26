@@ -87,7 +87,7 @@ void            esrv_send_inventory(player_t *pl, object_t *op);
 void            esrv_open_container(player_t *pl, object_t *op);
 void            esrv_close_container(player_t *pl);
 void            esrv_send_item(object_t *op);
-void            esrv_update_item(uint16_t flags, object_t *op);
+void            esrv_update_item(uint16 flags, object_t *op);
 void            esrv_del_item(object_t *op);
 void            esrv_send_or_del_item(object_t *op);
 object_t         *esrv_get_ob_from_count(object_t *who, tag_t count);
@@ -117,7 +117,7 @@ void            send_spelllist_cmd(object_t *op, char *spellname, int mode);
 void            send_skilllist_cmd(player_t *pl, int snr, int mode);
 void            send_ready_skill(player_t *pl, shstr_t *name);
 void            esrv_update_stats(player_t *pl);
-void            esrv_new_player(player_t *pl, uint32_t weight);
+void            esrv_new_player(player_t *pl, uint32 weight);
 /* startup.c */
 void            init_srv_files(void);
 /* sounds.c */

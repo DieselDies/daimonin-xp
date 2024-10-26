@@ -86,9 +86,9 @@ char * cleanup_string(char *ustring)
  *
  * The return is the rest of string after token or NULL if the end of string
  * has been reached (or it was NULL to begin with. */
-char *get_token(char *string, char *token, uint8_t qflag)
+char *get_token(char *string, char *token, uint8 qflag)
 {
-    uint16_t i;
+    uint16 i;
 
     /* Blank the token. */
     *token = '\0';
@@ -107,7 +107,7 @@ char *get_token(char *string, char *token, uint8_t qflag)
         /* Something left. */
         if (*(string + i) != '\0')
         {
-            uint16_t j = 0;
+            uint16 j = 0;
             char   delimeter = ' ';
 
             /* We're looking for a quoted string and find an (opening) '"''. */

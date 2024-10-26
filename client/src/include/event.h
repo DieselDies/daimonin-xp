@@ -125,7 +125,7 @@ enum {
 	MB_DN,
 };
 
-extern uint32_t MouseState; /* state of the buttons */
+extern uint32 MouseState; /* state of the buttons */
 extern int MouseEvent; /* whether there is an event (removed at end of main loop) */
 
 extern int old_mouse_y;
@@ -146,9 +146,9 @@ extern void read_keybind_file(void);
 extern void save_keybind_file(void);
 extern void check_menu_keys(int menu, int value);
 extern void quickslot_key(SDL_KeyboardEvent *key, int slot);
-extern uint8_t  check_menu_macros(char *text);
+extern uint8  check_menu_macros(char *text);
 
-uint8_t     process_macro_keys(int id, int value);
+uint8     process_macro_keys(int id, int value);
 extern void     check_keys(int key);
 
 #endif /* ifndef __EVENT_H */

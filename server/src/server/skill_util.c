@@ -694,11 +694,11 @@ int use_skill(object_t *op, char *string)
  * applied. The return is 0. */
 /* TODO: As the function is only relevant to players, the parameter should be
  * player_t, not object_t. */
-int8_t change_skill(object_t *who, int16_t nr)
+sint8 change_skill(object_t *who, sint16 nr)
 {
     object_t *old,
              *new = NULL;
-    int8_t    success;
+    sint8    success;
 
     /* Sanity checks. */
     if (!who ||

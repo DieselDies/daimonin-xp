@@ -32,7 +32,7 @@
 /* TODO: The plan is to make MAX_STAT 200 or 250 (because a larger potential
  * range is good, and doubling the max allows plenty of progression in play
  * without makine current item+s, creation values, etc meaningless). This
- * will need stat_t increased from int8_t to int16_t which requires much more
+ * will need stat_t increased from sint8 to sint16 which requires much more
  * testing then I am prepared to invest ATM.
  *
  * -- Smacky 20150714 */
@@ -62,7 +62,39 @@ extern const char  *restore_msg[STAT_NROF];
 extern const char  *stat_name[STAT_NROF];
 extern const char  *short_stat_name[STAT_NROF];
 
-extern void         set_stat_value(living_t *stats, stat_nr_t stat, int16_t value);
+/* Unaligned: 37/37
+ * Internal padding: 0/0
+ * Trailing padding: 3/3
+ * A proposal below was to save 2 bytes by changing ac and wc from sint16 to
+ * uint8 which would decrease the footprint to 35 unaligned + 1 trailing = 36
+ * aligned.
+ *
+ * -- Smacky 20140822 */
+struct living_t
+{
+    sint32 exp;      // experience
+    sint32 hp;       // current hit points
+    sint32 maxhp;    // max hit points
+    sint16 sp;       // current mana
+    sint16 maxsp;    // max mana
+    sint16 grace;    // current grace
+    sint16 maxgrace; // max grace
+    sint16 food;     // how much food in stomach NOT USED IN THIS WAY
+    sint16 dam;      // how much damage this object does when hitting
+    sint16 wc;       // we can safe here 2 bytes by setting wc/ac to uint8
+    sint16 ac;       // i had tested it for all uses until now.
+    sint8  thac0;    // every roll >= thac0 is a hit, despite of target ac
+    sint8  thacm;    // every roll < thacm is a miss, despite of target ac
+    stat_t Str;
+    stat_t Dex;
+    stat_t Con;
+    stat_t Wis;
+    stat_t Cha;
+    stat_t Int;
+    stat_t Pow;
+};
+
+extern void         set_stat_value(living_t *stats, stat_nr_t stat, sint16 value);
 extern stat_t       get_stat_value(const living_t *const stats, const stat_nr_t stat);
 extern void         check_stat_bounds(living_t *stats);
 extern int          change_abil(object_t *op, object_t *tmp);
@@ -80,6 +112,6 @@ extern void         fix_monster(object_t *op);
 extern object_t    *insert_base_info_object(object_t *op);
 extern object_t    *find_base_info_object(object_t *op);
 extern void         set_mobile_speed(object_t *op, int factor);
-extern void         leech_hind(object_t *leecher, object_t *leechee, uint8_t attack, int16_t plose, int16_t pmod, uint8_t chance);
+extern void         leech_hind(object_t *leecher, object_t *leechee, uint8 attack, sint16 plose, sint16 pmod, uint8 chance);
 
 #endif /* ifndef __LIVING_H */

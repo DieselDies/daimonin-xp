@@ -90,7 +90,7 @@ void MSGLOG (char *msg)
         fflush(msglog);
 }
 
-uint8_t SYSTEM_Start(void)
+uint8 SYSTEM_Start(void)
 {
     char         buf[MEDIUM_BUF];
     SDL_RWops   *rw;
@@ -113,7 +113,7 @@ uint8_t SYSTEM_Start(void)
     return 1;
 }
 
-uint8_t SYSTEM_End(void)
+uint8 SYSTEM_End(void)
 {
     return 1;
 }
@@ -182,12 +182,12 @@ char * GetMediaDirectory(void)
  *  @return non-zero on success, zero on failure.
  */
 
-int attempt_fullscreen_toggle(SDL_Surface **surface, uint32_t *flags)
+int attempt_fullscreen_toggle(SDL_Surface **surface, uint32 *flags)
 {
     long        framesize   = 0;
     void       *pixels      = NULL;
     SDL_Rect    clip;
-    uint32_t      tmpflags    = 0;
+    uint32      tmpflags    = 0;
     int         w           = 0;
     int         h           = 0;
     int         bpp         = 0;
@@ -340,9 +340,9 @@ int attempt_fullscreen_toggle(SDL_Surface **surface, uint32_t *flags)
 
 /* calc the videoflags from the settings */
 /* when settings are changed at runtime, this MUST called again */
-uint32_t get_video_flags(void)
+uint32 get_video_flags(void)
 {
-    uint32_t  videoflags_full, videoflags_win;
+    uint32  videoflags_full, videoflags_win;
 
     videoflags_full = SDL_FULLSCREEN;
 

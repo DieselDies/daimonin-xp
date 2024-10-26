@@ -33,7 +33,7 @@ int command_push_object (object_t *op, char *params)
 
 int command_turn_right (object_t *op, char *params)
 {
-    int8_t dir = absdir(op->facing + 1);
+    sint8 dir = absdir(op->facing + 1);
 
     op->anim_last_facing = op->anim_last_facing_last = op->facing = dir;
 
@@ -42,7 +42,7 @@ int command_turn_right (object_t *op, char *params)
 
 int command_turn_left (object_t *op, char *params)
 {
-    int8_t dir = absdir(op->facing - 1);
+    sint8 dir = absdir(op->facing - 1);
 
     op->anim_last_facing = op->anim_last_facing_last = op->facing = dir;
 

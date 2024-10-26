@@ -36,8 +36,8 @@ extern void             add_bmap(_bmaptype *at);
 extern void             markdmbuster();
 extern char             *normalize_string(const char *string);
 extern int              setup_endian_sync(const char *const buf);
-extern uint32_t           adjust_endian_int32(const uint32_t buf);
-extern uint16_t           adjust_endian_int16(const uint16_t buf);
+extern uint32           adjust_endian_int32(const uint32 buf);
+extern uint16           adjust_endian_int16(const uint16 buf);
 extern char             *adjust_string(char *buf);
 
 #endif /* ifndef __MISC_H */

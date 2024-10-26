@@ -120,7 +120,7 @@ int command_target(object_t *op, char *params)
     }
     else if (params[0] == '!') // !x y = mouse map target
     {
-        int16_t  x,
+        sint16  x,
                 y;
         char   *cp;
 

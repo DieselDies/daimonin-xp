@@ -317,10 +317,10 @@ char * get_value(void *value, int type)
             sprintf(txt_value, "%d", *((int *) value));
             return txt_value;
         case VAL_U32:
-            sprintf(txt_value, "%d", *((uint32_t *) value));
+            sprintf(txt_value, "%d", *((uint32 *) value));
             return txt_value;
         case VAL_CHAR:
-            sprintf(txt_value, "%d", *((uint8_t *) value));
+            sprintf(txt_value, "%d", *((uint8 *) value));
             return txt_value;
         default:
             return NULL;
@@ -330,7 +330,7 @@ char * get_value(void *value, int type)
 /******************************************************************
  add the close button and handle mouse events on it.
 ******************************************************************/
-void add_close_button(int x, int y, int menu, uint8_t newstyle)
+void add_close_button(int x, int y, int menu, uint8 newstyle)
 {
     int mx, my, mb;
     mb = SDL_GetMouseState(&mx, &my) & SDL_BUTTON(SDL_BUTTON_LEFT);
@@ -567,11 +567,11 @@ void add_value(void *value, int type, int offset, int min, int max)
                 *((int *) value) = min;
             break;
         case VAL_U32:
-            *((uint32_t *) value) += offset;
-            if (*((uint32_t *) value) > (uint32) max)
-                *((uint32_t *) value) = (uint32) max;
-            if (*((uint32_t *) value) < (uint32) min)
-                *((uint32_t *) value) = (uint32) min;
+            *((uint32 *) value) += offset;
+            if (*((uint32 *) value) > (uint32) max)
+                *((uint32 *) value) = (uint32) max;
+            if (*((uint32 *) value) < (uint32) min)
+                *((uint32 *) value) = (uint32) min;
             break;
         default:
             break;
@@ -621,7 +621,7 @@ static void optwin_draw_options(int x, int y)
                 string_blt(ScreenSurface, &font_small, opt[i].name, x, y + 2, tmp, NULL, NULL);
 
                 sprite_blt(Bitmaps[BITMAP_DIALOG_CHECKER], x + LEN_NAME, y, NULL, NULL);
-                if (*((uint8_t *) opt[i].value) == 1)
+                if (*((uint8 *) opt[i].value) == 1)
                 {
                     string_blt(ScreenSurface, &font_small, "X", x + LEN_NAME + 8, y + 2, COLOR_BLACK, NULL, NULL);
                     string_blt(ScreenSurface, &font_small, "X", x + LEN_NAME + 7, y + 1, COLOR_WHITE, NULL, NULL);
@@ -637,10 +637,10 @@ static void optwin_draw_options(int x, int y)
                 {
                     mb_clicked = 0;
                     option_list_set.key_change = 0;
-                    if (*((uint8_t *) opt[i].value) == 1)
-                        *((uint8_t *) opt[i].value) = 0;
+                    if (*((uint8 *) opt[i].value) == 1)
+                        *((uint8 *) opt[i].value) = 0;
                     else
-                        *((uint8_t *) opt[i].value) = 1;
+                        *((uint8 *) opt[i].value) = 1;
                 }
                 break;
 
@@ -818,7 +818,7 @@ void show_skilllist(void)
     int             x, y, i;
     int             mx, my, mb;
     static int      active = 0, dblclk = 0;
-    static uint32_t   Ticks   = 0;
+    static Uint32   Ticks   = 0;
 
     mb = SDL_GetMouseState(&mx, &my);
     /* background */
@@ -973,7 +973,7 @@ void show_spelllist(void)
     int             x, y, i;
     int             mx, my, mb;
     static int      active = 0, dblclk = 0;
-    static uint32_t   Ticks   = 0;
+    static Uint32   Ticks   = 0;
 
     mb = SDL_GetMouseState(&mx, &my) & SDL_BUTTON(SDL_BUTTON_LEFT);
     /* background */

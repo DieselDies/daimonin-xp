@@ -176,7 +176,7 @@ void play_sound_player_only(player_t *pl, int soundnum, int soundtype, int x, in
     SOCKBUF_REQUEST_BUFFER(ns, SOCKET_SIZE_SMALL);
     SockBuf_AddChar(ACTIVE_SOCKBUF(ns), (char) x);
     SockBuf_AddChar(ACTIVE_SOCKBUF(ns), (char) y);
-    SockBuf_AddShort(ACTIVE_SOCKBUF(ns), (uint16_t) soundnum);
+    SockBuf_AddShort(ACTIVE_SOCKBUF(ns), (uint16) soundnum);
     SockBuf_AddChar(ACTIVE_SOCKBUF(ns), (char) soundtype);
     SOCKBUF_REQUEST_FINISH(ns, SERVER_CMD_SOUND, SOCKBUF_DYNAMIC);
 
@@ -203,7 +203,7 @@ void play_sound_map(msp_t *msp, int sound_num, int sound_type)
 {
     map_t    *m,
              *m2;
-    int16_t    x,
+    sint16    x,
               y,
               x2,
               y2;

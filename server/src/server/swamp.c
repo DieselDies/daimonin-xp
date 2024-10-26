@@ -49,7 +49,7 @@
  * the arch default is used. If nr>=0 this sound effect is played (stype is the
  * sound tyoe which currently the server requires but will be removed
  * later). */
-object_t *sparkly_create(archetype_t *at, object_t *who, int16_t t, int16_t nr, uint8_t stype)
+object_t *sparkly_create(archetype_t *at, object_t *who, sint16 t, sint16 nr, uint8 stype)
 {
     object_t *sparkly;
 

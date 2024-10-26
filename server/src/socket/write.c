@@ -176,12 +176,12 @@ void socket_buffer_request_finish(NewSocket *ns, int cmd, int len)
     if ((header_len = SOCKBUF_REQUEST_HDRSIZE(tmp)) == SOCKBUF_HEADER_EXTENDED)
     {
         *(tmp->buf + tmp->request_len) = cmd | 0x80;
-        *((uint32_t*)(tmp->buf + tmp->request_len + 1)) = (uint32_t)len;
+        *((uint32*)(tmp->buf + tmp->request_len + 1)) = (uint32)len;
     }
     else // if (header_len == SOCKBUF_HEADER_DEFAULT)
     {
         *(tmp->buf + tmp->request_len) = cmd;
-        *((uint16_t*)(tmp->buf + tmp->request_len + 1)) = (uint16_t)len;
+        *((uint16*)(tmp->buf + tmp->request_len + 1)) = (uint16)len;
     }
 
     tmp->request_len = SOCKBUF_DYNAMIC;
@@ -276,13 +276,13 @@ sockbuf_struct *compose_socklist_buffer(int cmd, char *data, int data_len, int f
     /* Setup header. */
     if (header_len == SOCKBUF_HEADER_EXTENDED)
     {
-        *sb->buf = (uint8_t)cmd | 0x80;
-        *((uint32_t*)(sb->buf + 1)) = (uint32_t)data_len;
+        *sb->buf = (uint8)cmd | 0x80;
+        *((uint32*)(sb->buf + 1)) = (uint32)data_len;
     }
     else // if (header_len == SOCKBUF_HEADER_DEFAULT)
     {
-        *sb->buf = (uint8_t)cmd;
-        *((uint16_t*)(sb->buf + 1)) = (uint16_t)data_len;
+        *sb->buf = (uint8)cmd;
+        *((uint16*)(sb->buf + 1)) = (uint16)data_len;
     }
 
     /* Copy data. */

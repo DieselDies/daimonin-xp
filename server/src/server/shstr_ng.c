@@ -94,7 +94,7 @@ static hashtable_size_t stats_string_hash(const hashtable_const_key_t key)
 }
 
 struct shared_string {
-    uint32_t refcount;
+    uint32 refcount;
     shstr_t string[0];    /* Area for storing the actual string */
 };
 

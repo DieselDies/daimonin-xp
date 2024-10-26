@@ -31,20 +31,20 @@
 static int move_dir[] = {0,6,5,4,7,0,3,8,1,2};
 
 /* helper functions for working with binary parms for the socklist */
-static inline void SockList_AddShort(SockList *const sl, const uint16_t data)
+static inline void SockList_AddShort(SockList *const sl, const uint16 data)
 {
     if(sl->buf)
-    	*((uint16_t *)(sl->buf+sl->len)) = adjust_endian_int16(data);
+    	*((uint16 *)(sl->buf+sl->len)) = adjust_endian_int16(data);
     else
-        *((uint16_t *)(sl->defbuf+sl->len)) = adjust_endian_int16(data);
+        *((uint16 *)(sl->defbuf+sl->len)) = adjust_endian_int16(data);
 	sl->len+=2;
 }
-static inline void SockList_AddInt(SockList *const sl, const uint32_t data)
+static inline void SockList_AddInt(SockList *const sl, const uint32 data)
 {
     if(sl->buf)
-    	*((uint32_t *)(sl->buf+sl->len)) = adjust_endian_int32(data);
+    	*((uint32 *)(sl->buf+sl->len)) = adjust_endian_int32(data);
     else
-        *((uint32_t *)(sl->defbuf+sl->len)) = adjust_endian_int32(data);
+        *((uint32 *)(sl->defbuf+sl->len)) = adjust_endian_int32(data);
 	sl->len+=4;
 }
 static inline void SockList_AddBuffer(SockList *const sl, const char *const buf, const int len)
@@ -118,7 +118,7 @@ static char *BreakMulticommand(const char *command)
  * expand or pre process them for the server.
  * Return 0 and update cmd and params as necessary to send the command to the
  * server, or  1 not to (ie, command has been fully handled client-side). */
-static uint8_t CommandCheck(char *cmd, char *params)
+static uint8 CommandCheck(char *cmd, char *params)
 {
 #ifdef USE_CHANNELS
     /* i know hardcoding is most of the time bad, but the channel system will
@@ -370,7 +370,7 @@ static uint8_t CommandCheck(char *cmd, char *params)
     }
     else if (!strcmp(cmd, "/ready_spell"))
     {
-        uint8_t i;
+        uint8 i;
 
 //        if (!*params)
 //        {
@@ -379,7 +379,7 @@ static uint8_t CommandCheck(char *cmd, char *params)
 
         for (i = 0; i < SPELL_LIST_MAX; i++)
         {
-            uint8_t j;
+            uint8 j;
 
             for (j = 0; j < DIALOG_LIST_ENTRY; j++)
             {
@@ -425,13 +425,13 @@ static uint8_t CommandCheck(char *cmd, char *params)
     }
     else if (!strcmp(cmd, "/ready_skill"))
     {
-        uint8_t i;
+        uint8 i;
         char cmd[TINY_BUF];
         SockList sl;
 
         for (i = 0; i < SKILL_LIST_MAX; i++)
         {
-            uint8_t j;
+            uint8 j;
 
             for (j = 0; j < DIALOG_LIST_ENTRY; j++)
             {
@@ -641,7 +641,7 @@ static uint8_t CommandCheck(char *cmd, char *params)
     }
     else if (!strnicmp(cmd, "/sleeptimer", strlen("/sleeptimer")))
     {
-        int32_t     hour,
+        sint32     hour,
                    min;
         struct tm *tmptime;
 
@@ -698,7 +698,7 @@ static uint8_t CommandCheck(char *cmd, char *params)
 #ifdef DAI_DEVELOPMENT
     else if (!strcmp(cmd, "/teststretch"))
     {
-        uint8_t i,
+        uint8 i,
               h[5][5] =
         {
             {1, 1, 1, 1, 1},
@@ -710,7 +710,7 @@ static uint8_t CommandCheck(char *cmd, char *params)
 
         for (i = 6; i < 11; i++)
         {
-            uint8_t j;
+            uint8 j;
 
             for (j = 6; j < 11; j++)
             {
@@ -784,7 +784,7 @@ void send_game_command(const char *command)
         char  *p,
                cmd[MEDIUM_BUF],
                params[MEDIUM_BUF];
-        uint8_t  c;
+        uint8  c;
 
 #ifdef USE_CHANNELS
         if (*token != '/' &&
@@ -978,14 +978,14 @@ finish_face_cmd_j1: /* error jump from for() */
 }
 
 
-void finish_face_cmd(int pnum, uint32_t checksum, char *face)
+void finish_face_cmd(int pnum, uint32 checksum, char *face)
 {
     SockList        sl;
     char            buf[2048];
     FILE           *stream;
     struct stat     statbuf;
     int             len;
-    static uint32_t   newsum  = 0;
+    static uint32   newsum  = 0;
     unsigned char * data;
     void   *tmp_free;
 
@@ -1117,7 +1117,7 @@ static int load_picture_from_pack(int num)
  */
 int request_face(int pnum)
 {
-    uint16_t       num = (uint16)(pnum & ~0x8000);
+    uint16       num = (uint16)(pnum & ~0x8000);
     char         buf[LARGE_BUF];
     PHYSFS_File *handle;
 
@@ -1143,7 +1143,7 @@ int request_face(int pnum)
     if ((handle = PHYSFS_openRead(buf)))
     {
         PHYSFS_sint64  len = PHYSFS_fileLength(handle);
-        uint8_t         *data = NULL;
+        uint8         *data = NULL;
 
         if (len == -1)
         {
@@ -1365,9 +1365,9 @@ void send_inv_move(int loc, int tag, int nrof)
     send_socklist_binary(&sl);
 }
 
-void send_talk_command(int8_t mode, char *topic)
+void send_talk_command(sint8 mode, char *topic)
 {
-    uint16_t   c;
+    uint16   c;
     SockList sl;
 
     for (c = 0; *(topic + c); c++)

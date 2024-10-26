@@ -250,7 +250,7 @@ void esrv_update_stats(player_t *pl)
 {
     int         i, group_update = 0; /* set to true when a group update stat has changed */
     sockbuf_struct * AddIf_SOCKBUF_PTR;
-    uint16_t      flags;
+    uint16      flags;
 
     SOCKBUF_REQUEST_BUFFER(&pl->socket, 128);
     AddIf_SOCKBUF_PTR = ACTIVE_SOCKBUF(&pl->socket);
@@ -374,7 +374,7 @@ void esrv_update_stats(player_t *pl)
 }
 
 
-void esrv_new_player(player_t *pl, uint32_t weight)
+void esrv_new_player(player_t *pl, uint32 weight)
 {
     int len;
     sockbuf_struct *sptr;

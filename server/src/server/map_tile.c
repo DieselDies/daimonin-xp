@@ -46,7 +46,7 @@ static map_t  *LoadAndLinkTiledMap(map_t *orig_map, int tile_num);
 /* out of map now checks all 8 possible neighbours of
 * a tiled map and loads them in when needed.
 */
-map_t *out_of_map(map_t *m, int16_t *x, int16_t *y)
+map_t *out_of_map(map_t *m, sint16 *x, sint16 *y)
 {
     map_t *m2;
 
@@ -171,7 +171,7 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
 * in a map (outside also possible tiled maps) and to -1 when
 * there is a tiled map but its not loaded.
 */
-map_t *out_of_map2(map_t *m, int16_t *x, int16_t *y)
+map_t *out_of_map2(map_t *m, sint16 *x, sint16 *y)
 {
     map_t *m2;
 
@@ -248,7 +248,7 @@ map_t *out_of_map2(map_t *m, int16_t *x, int16_t *y)
 
 /* on_same_tileset() compares m1 and m2 and returns 1 or 0 to indicate whether
  * they are or are not on the same tileset. */
-int8_t on_same_tileset(map_t *m1, map_t *m2)
+sint8 on_same_tileset(map_t *m1, map_t *m2)
 {
     /* If either m1 or m2 is NULL. they can't be on the same tileset. */
     if (!m1 ||
@@ -297,7 +297,7 @@ int8_t on_same_tileset(map_t *m1, map_t *m2)
  * A tiling instance is, for unique maps, a tileset 'belonging' to the same
  * player. For instanced maps, the definition is the same. But for multiplayer
  * maps, all tilesets are on the same singleton tiling instance. */
-int8_t on_same_instance(map_t *m1, map_t *m2)
+sint8 on_same_instance(map_t *m1, map_t *m2)
 {
     /* Common case: both maps are on the singleton MULTI "instance" */
     if ((m1->status & MAP_STATUS_MULTI) &&
@@ -372,11 +372,11 @@ static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv);
 *
 *  TODO: support multipart->multipart handling
 */
-int8_t rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, uint8_t flags)
+sint8 rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, uint8 flags)
 {
     map_t *m1,
           *m2;
-    int16_t x1,
+    sint16 x1,
            y1,
            x2,
            y2;
@@ -554,7 +554,7 @@ int8_t rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, 
 static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv)
 {
     int                    i;
-    static uint32_t          traversal_id = 0;
+    static uint32          traversal_id = 0;
     struct mapsearch_node *first,
                           *last,
                           *curr,

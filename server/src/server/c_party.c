@@ -491,7 +491,7 @@ void party_add_member(player_t *leader, player_t *member)
 
     if(!(tmp=leader->group_next)) /* new group! */
     {
-        static int32_t id = 0;
+        static sint32 id = 0;
 
         /* This is a practically unique per server session group id number.
          * 'Per server session' because it is only necessary to differentiate

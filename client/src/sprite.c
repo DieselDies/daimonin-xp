@@ -44,18 +44,18 @@ struct _imagestats  ImageStats;
 
 SDL_Surface     *FormatHolder;
 
-static uint8_t  GetBitmapBorders(SDL_Surface *Surface, int *up, int *down, int *left, int *right, uint32_t ckey);
+static uint8  GetBitmapBorders(SDL_Surface *Surface, int *up, int *down, int *left, int *right, uint32 ckey);
 static void     grey_scale(_Sprite *sprite);
 static void     red_scale(_Sprite *sprite);
 static void     fow_scale(_Sprite *sprite);
-static uint16_t   CalcHash(const SDL_Surface * src,uint32_t stretch, uint32_t darkness);
-SDL_Surface *check_stretch_cache(const SDL_Surface *src, uint32_t stretch, uint32_t darkness);
-void add_to_stretch_cache(SDL_Surface *src,SDL_Surface *dest, uint32_t stretch, uint32_t darkness);
+static Uint16   CalcHash(const SDL_Surface * src,Uint32 stretch, Uint32 darkness);
+SDL_Surface *check_stretch_cache(const SDL_Surface *src, Uint32 stretch, Uint32 darkness);
+void add_to_stretch_cache(SDL_Surface *src,SDL_Surface *dest, Uint32 stretch, Uint32 darkness);
 static void stretch_init(void);
 
 
 /* not much special inside atm */
-uint8_t sprite_init_system(void)
+uint8 sprite_init_system(void)
 {
     sprite_clear_backbuffer();
 
@@ -70,12 +70,12 @@ void sprite_clear_backbuffer(void)
     stretch_init();
 }
 
-uint8_t sprite_deinit_system(void)
+uint8 sprite_deinit_system(void)
 {
     return(1);
 }
 
-_Sprite * sprite_load_file(char *fname, uint32_t flags)
+_Sprite * sprite_load_file(char *fname, uint32 flags)
 {
     _Sprite    *sprite;
 
@@ -89,11 +89,11 @@ _Sprite * sprite_load_file(char *fname, uint32_t flags)
     return(sprite);
 }
 
-_Sprite * sprite_tryload_file(char *fname, uint32_t flag, SDL_RWops *rwop)
+_Sprite * sprite_tryload_file(char *fname, uint32 flag, SDL_RWops *rwop)
 {
     _Sprite        *sprite;
     SDL_Surface    *bitmap;
-    uint32_t          ckflags, tmp=0;
+    uint32          ckflags, tmp=0;
     SDL_RWops       *rw;
 
     if (fname)
@@ -172,7 +172,7 @@ _Sprite * sprite_tryload_file(char *fname, uint32_t flag, SDL_RWops *rwop)
 static void red_scale(_Sprite *sprite)
 {
     int         j, k;
-    uint8_t       r, g, b, a;
+    Uint8       r, g, b, a;
     SDL_Surface *temp;
 
     temp=SDL_ConvertSurface(sprite->bitmap, FormatHolder->format, FormatHolder->flags);
@@ -194,7 +194,7 @@ static void red_scale(_Sprite *sprite)
 static void grey_scale(_Sprite *sprite)
 {
     int         j, k;
-    uint8_t       r, g, b, a;
+    Uint8       r, g, b, a;
     SDL_Surface *temp;
 
     temp=SDL_ConvertSurface(sprite->bitmap, FormatHolder->format, FormatHolder->flags);
@@ -215,7 +215,7 @@ static void grey_scale(_Sprite *sprite)
 static void fow_scale(_Sprite *sprite)
 {
     int         j, k;
-    uint8_t       r, g, b, a;
+    Uint8       r, g, b, a;
     SDL_Surface *temp;
 
     temp=SDL_ConvertSurface(sprite->bitmap, FormatHolder->format, FormatHolder->flags);
@@ -308,7 +308,7 @@ int string_width_offset(_font *font, char *text, int *line, int len)
     return flag;
 }
 
-void string_blt(SDL_Surface *surf, _font *font, char *text, int x, int y, uint8_t col, SDL_Rect *area, _BLTFX *bltfx)
+void string_blt(SDL_Surface *surf, _font *font, char *text, int x, int y, uint8 col, SDL_Rect *area, _BLTFX *bltfx)
 {
     register int w,
                  line_clip = -1,
@@ -325,7 +325,7 @@ void string_blt(SDL_Surface *surf, _font *font, char *text, int x, int y, uint8_
      * Hyper (^) only works as markup in GUIs. The actual hypertexting is
      * handled in the specidic modules. In all other cases it is a normal
      * character. */
-    uint8_t        intertitle = 0,
+    uint8        intertitle = 0,
                  strong = 0,
                  emphasis = 0,
                  hyper = 0;
@@ -616,7 +616,7 @@ void show_tooltip(int mx, int my, char *text)
     string_blt(ScreenSurface, &font_small, tooltip, rec.x + 2, rec.y - 1, COLOR_BLACK, NULL, NULL);
 }
 
-static uint8_t GetBitmapBorders(SDL_Surface *Surface, int *up, int *down, int *left, int *right, uint32_t ckey)
+static uint8 GetBitmapBorders(SDL_Surface *Surface, int *up, int *down, int *left, int *right, uint32 ckey)
 {
     register int x,y;
 
@@ -686,27 +686,27 @@ down_border:
 }
 
 /* Graps a pixel from a SDL_Surface on the position x,y in the right format & colors */
-uint32_t GetSurfacePixel(SDL_Surface *Surface, int32_t X, int32_t Y)
+Uint32 GetSurfacePixel(SDL_Surface *Surface, Sint32 X, Sint32 Y)
 {
-    uint8_t  *bits;
-    uint32_t  Bpp;
+    Uint8  *bits;
+    Uint32  Bpp;
 
     Bpp = Surface->format->BytesPerPixel;
-    bits = ((uint8_t *) Surface->pixels) + Y * Surface->pitch + X * Bpp;
+    bits = ((Uint8 *) Surface->pixels) + Y * Surface->pitch + X * Bpp;
 
     /* Get the pixel*/
     switch (Bpp)
     {
         case 1:
-            return *((uint8_t *) Surface->pixels + Y * Surface->pitch + X);
+            return *((Uint8 *) Surface->pixels + Y * Surface->pitch + X);
             break;
         case 2:
-            return *((uint16_t *) Surface->pixels + Y * Surface->pitch / 2 + X);
+            return *((Uint16 *) Surface->pixels + Y * Surface->pitch / 2 + X);
             break;
         case 3:
         {
             /* Format/endian independent*/
-            uint8_t     r, g, b;
+            Uint8     r, g, b;
             r = *((bits) + Surface->format->Rshift / 8);
             g = *((bits) + Surface->format->Gshift / 8);
             b = *((bits) + Surface->format->Bshift / 8);
@@ -714,7 +714,7 @@ uint32_t GetSurfacePixel(SDL_Surface *Surface, int32_t X, int32_t Y)
         }
         break;
         case 4:
-            return *((uint32_t *) Surface->pixels + Y * Surface->pitch / 4 + X);
+            return *((Uint32 *) Surface->pixels + Y * Surface->pitch / 4 + X);
             break;
     }
     return -1;
@@ -727,7 +727,7 @@ void sprite_blt(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx)
 {
     SDL_Rect        dst;
     SDL_Surface    *surface, *blt_sprite;
-    uint8_t         reset_trans = 0;
+    uint8         reset_trans = 0;
 
     /* Sanity check. */
     if (!sprite)
@@ -806,12 +806,12 @@ void sprite_blt(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx)
 }
 
 /* This function supports the whole BLTFX flags, and is only used to blit the map! */
-void sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx, uint32_t stretch)
+void sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx, Uint32 stretch)
 {
     SDL_Rect        dst;
     SDL_Surface    *surface, *blt_sprite, *tmp;
-    uint8_t         reset_trans = 0;
-    uint8_t         need_stretch = 0;
+    uint8         reset_trans = 0;
+    uint8         need_stretch = 0;
 
     if (!sprite)
         return;
@@ -854,11 +854,11 @@ void sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx,
 
                 if (bltfx->flags & BLTFX_FLAG_STRETCH)    // We need to stretch, but lets check the cache 1st
                 {
-                    uint8_t *ht = (uint8*)&stretch;
-                    uint8_t n = *(ht+3);
-                    uint8_t e = *(ht+2);
-                    uint8_t w = *(ht+1);
-                    uint8_t s = *ht;
+                    Uint8 *ht = (Uint8*)&stretch;
+                    Uint8 n = *(ht+3);
+                    Uint8 e = *(ht+2);
+                    Uint8 w = *(ht+1);
+                    Uint8 s = *ht;
                     int ht_diff;
 
                     LOG(LOG_MSG,"outcoding stretch=%d N=%d, E=%d, W=%d, S=%d (src1: %p, src2: %p, dark: %d)\n",stretch,n,e,w,s, blt_sprite, sprite->bitmap, bltfx->dark_level);
@@ -909,10 +909,10 @@ void sprite_blt_map(_Sprite *sprite, int x, int y, SDL_Rect *box, _BLTFX *bltfx,
 
             if (tmp==NULL)  // we were not successsful getting it from cache :(
             {
-                uint8_t n = (stretch>>24) & 0xFF;
-                uint8_t e = (stretch>>16) & 0xFF;
-                uint8_t w = (stretch>>8)  & 0xFF;
-                uint8_t s = stretch & 0xFF;
+                Uint8 n = (stretch>>24) & 0xFF;
+                Uint8 e = (stretch>>16) & 0xFF;
+                Uint8 w = (stretch>>8)  & 0xFF;
+                Uint8 s = stretch & 0xFF;
 
                 int ht_diff;
 
@@ -1352,27 +1352,27 @@ void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dst
 
 int zoomSurfaceY(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy)
 {
-    uint32_t x, y, sx, sy, *sax, *say, *csax, *csay, csx, csy;
-    uint8_t *sp, *dp, *csp;
+    Uint32 x, y, sx, sy, *sax, *say, *csax, *csay, csx, csy;
+    Uint8 *sp, *dp, *csp;
     int dgap;
 
     /*
      * Variable setup
      */
-    sx = (uint32) (65536.0 * (float) src->w / (float) dst->w);
-    sy = (uint32) (65536.0 * (float) src->h / (float) dst->h);
+    sx = (Uint32) (65536.0 * (float) src->w / (float) dst->w);
+    sy = (Uint32) (65536.0 * (float) src->h / (float) dst->h);
 
     /*
      * Allocate memory for row increments
      */
-    MALLOC(sax, dst->w * sizeof(uint32));
+    MALLOC(sax, dst->w * sizeof(Uint32));
 
     if (!sax)
     {
         return -1;
     }
 
-    MALLOC(say, dst->h * sizeof(uint32));
+    MALLOC(say, dst->h * sizeof(Uint32));
 
     if (!say)
     {
@@ -1420,8 +1420,8 @@ int zoomSurfaceY(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy)
     /*
      * Pointer setup
      */
-    sp = csp = (uint8_t *) src->pixels;
-    dp = (uint8_t *) dst->pixels;
+    sp = csp = (Uint8 *) src->pixels;
+    dp = (Uint8 *) dst->pixels;
     dgap = dst->pitch - dst->w;
 
     /*
@@ -1501,14 +1501,14 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
     /*
      * Allocate memory for row increments
      */
-    MALLOC(sax, (dst->w + 1) * sizeof(uint32));
+    MALLOC(sax, (dst->w + 1) * sizeof(Uint32));
 
     if (!sax)
     {
         return -1;
     }
 
-    MALLOC(say, (dst->h + 1) * sizeof(uint32));
+    MALLOC(say, (dst->h + 1) * sizeof(Uint32));
 
     if (!say)
     {
@@ -1527,7 +1527,7 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
     dp = (tColorRGBA *) dst->pixels;
 
     if (flipx) csp += (src->w-1);
-    if (flipy) csp  = (tColorRGBA*)( (uint8*)csp + src->pitch*(src->h-1) );
+    if (flipy) csp  = (tColorRGBA*)( (Uint8*)csp + src->pitch*(src->h-1) );
 
     csx = 0;
     csax = sax;
@@ -1568,7 +1568,7 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
         c00 = csp;
         c01 = csp;
         c01++;
-        c10 = (tColorRGBA *) ((uint8_t *) csp + src->pitch);
+        c10 = (tColorRGBA *) ((Uint8 *) csp + src->pitch);
         c11 = c10;
         c11++;
         csax = sax;
@@ -1610,11 +1610,11 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
          * Advance source pointer
          */
         csay++;
-        csp = (tColorRGBA *) ((uint8_t *) csp + (*csay >> 16) * src->pitch);
+        csp = (tColorRGBA *) ((Uint8 *) csp + (*csay >> 16) * src->pitch);
         /*
          * Advance destination pointers
          */
-        dp = (tColorRGBA *) ((uint8_t *) dp + dgap);
+        dp = (tColorRGBA *) ((Uint8 *) dp + dgap);
     }
 
     } else {
@@ -1650,12 +1650,12 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
         csay++;
         sstep = (*csay >> 16) * src->pitch;
         if (flipy) sstep = -sstep;
-        csp = (tColorRGBA *) ((uint8_t *) csp + sstep);
+        csp = (tColorRGBA *) ((Uint8 *) csp + sstep);
 
         /*
          * Advance destination pointers
          */
-        dp = (tColorRGBA *) ((uint8_t *) dp + dgap);
+        dp = (tColorRGBA *) ((Uint8 *) dp + dgap);
     }
 
     }
@@ -1673,18 +1673,18 @@ int zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, 
  * x,y must be on the surface!
  * When using with the display surface the surface MUST be locked!
  */
-uint32_t getpixel(SDL_Surface *surface, int x, int y)
+Uint32 getpixel(SDL_Surface *surface, int x, int y)
 {
     int bpp = surface->format->BytesPerPixel;
     /* Here p is the address to the pixel we want to retrieve */
-    uint8_t *p = (uint8_t *)surface->pixels + y * surface->pitch + x * bpp;
+    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
     switch(bpp) {
     case 1:
         return *p;
 
     case 2:
-        return *(uint16_t *)p;
+        return *(Uint16 *)p;
 
     case 3:
         if(SDL_BYTEORDER == SDL_BIG_ENDIAN)
@@ -1693,18 +1693,18 @@ uint32_t getpixel(SDL_Surface *surface, int x, int y)
             return p[0] | p[1] << 8 | p[2] << 16;
 
     case 4:
-        return *(uint32_t *)p;
+        return *(Uint32 *)p;
 
     default:
         return 0;       /* shouldn't happen, but avoids warnings */
     }
 }
 
-void putpixel(SDL_Surface *surface, int x, int y, uint32_t pixel)
+void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
     int bpp = surface->format->BytesPerPixel;
     /* Here p is the address to the pixel we want to set */
-    uint8_t *p = (uint8_t *)surface->pixels + y * surface->pitch + x * bpp;
+    Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
     switch(bpp) {
     case 1:
@@ -1712,7 +1712,7 @@ void putpixel(SDL_Surface *surface, int x, int y, uint32_t pixel)
         break;
 
     case 2:
-        *(uint16_t *)p = pixel;
+        *(Uint16 *)p = pixel;
         break;
 
     case 3:
@@ -1728,7 +1728,7 @@ void putpixel(SDL_Surface *surface, int x, int y, uint32_t pixel)
         break;
 
     case 4:
-        *(uint32_t *)p = pixel;
+        *(Uint32 *)p = pixel;
         break;
     }
 }
@@ -1742,7 +1742,7 @@ void putpixel(SDL_Surface *surface, int x, int y, uint32_t pixel)
 /* ie: #define hash_head_MOD(N) ( (N) % (HASH_HEAD_SIZE - 1) ) */
 #define HASH_MOD(N) ( (N) & (HASH_HEAD_SIZE - 1) )	/* Power of 2 mod */
 
-#define STRETCH_NULL (uint16)(~0)
+#define STRETCH_NULL (Uint16)(~0)
 
 /*
 	The cache is implemented using a hash chain technique.  The incoming pointer
@@ -1758,17 +1758,17 @@ struct stretch_cache_
 {
   SDL_Surface *src;
   SDL_Surface *dest;
-  uint32_t stretch;
-  uint32_t darkness;
-  uint16_t lru_older;
-  uint16_t lru_newer;
-  uint16_t hash_next;
+  Uint32 stretch;
+  Uint32 darkness;
+  Uint16 lru_older;
+  Uint16 lru_newer;
+  Uint16 hash_next;
 };
 
-static uint16_t hash_head[HASH_HEAD_SIZE];		/* Hash chain heads */
-static uint16_t lru_head;							/* Most recent entry */
-static uint16_t lru_tail;							/* Oldest entry */
-static uint16_t stretch_cache_count=0;			/* Number of cached entries */
+static Uint16 hash_head[HASH_HEAD_SIZE];		/* Hash chain heads */
+static Uint16 lru_head;							/* Most recent entry */
+static Uint16 lru_tail;							/* Oldest entry */
+static Uint16 stretch_cache_count=0;			/* Number of cached entries */
 
 struct stretch_cache_ stretch_cache[STRETCH_CACHE_SIZE];
 
@@ -1787,20 +1787,20 @@ static void stretch_init(void)
 	stretch_cache_count = 0;
 }
 
-static uint16_t CalcHash(const SDL_Surface * src,uint32_t stretch, uint32_t darkness)
+static Uint16 CalcHash(const SDL_Surface * src,Uint32 stretch, Uint32 darkness)
 {
 	/* Nothing fancy. Very simplistic really. */
-	uint16_t sum;
+	Uint16 sum;
 
 	sum=
-		(uint16)((uint32)src >> 16) +
-		(uint16)((uint32)src) +
-		(uint16)((uint32)stretch >> 16) +
-		(uint16)stretch +
-		(uint16)((uint32)darkness>> 16) +
-		(uint16)darkness;
+		(Uint16)((Uint32)src >> 16) +
+		(Uint16)((Uint32)src) +
+		(Uint16)((Uint32)stretch >> 16) +
+		(Uint16)stretch +
+		(Uint16)((Uint32)darkness>> 16) +
+		(Uint16)darkness;
 
-	sum=(uint8)(sum>>8)+(uint8)sum;	/* Limits the hash head table to 256 entries */
+	sum=(Uint8)(sum>>8)+(Uint8)sum;	/* Limits the hash head table to 256 entries */
 
 	return HASH_MOD(sum);
 }
@@ -1809,7 +1809,7 @@ static uint16_t CalcHash(const SDL_Surface * src,uint32_t stretch, uint32_t dark
 	lru_add() takes the cache entry and adds it to the head of the lru list
 	Note: This does not affect the hash chain table.
 */
-static void lru_add(uint16_t index)
+static void lru_add(Uint16 index)
 {
 	struct stretch_cache_ * elem = stretch_cache + index;
 
@@ -1830,10 +1830,10 @@ static void lru_add(uint16_t index)
 }
 
 /*
-	lru_remove(uint16_t index) - Takes the entry out of the LRU list.
+	lru_remove(Uint16 index) - Takes the entry out of the LRU list.
 	Note: This does not affect the hash chain table.
 */
-static void lru_remove(uint16_t index)
+static void lru_remove(Uint16 index)
 {
 	struct stretch_cache_ * elem = stretch_cache + index;
 
@@ -1848,11 +1848,11 @@ static void lru_remove(uint16_t index)
 		lru_tail = elem->lru_newer;
 }
 
-static void hash_remove(uint16_t index)
+static void hash_remove(Uint16 index)
 {
 	struct stretch_cache_ * elem;
-	uint16_t key;
-	uint16_t prev,next;
+	Uint16 key;
+	Uint16 prev,next;
 
 	elem = stretch_cache + index;
 	key = CalcHash(elem->src,elem->stretch, elem->darkness);
@@ -1882,10 +1882,10 @@ static void hash_remove(uint16_t index)
 		stretch_cache[prev].hash_next = stretch_cache[index].hash_next;
 }
 
-SDL_Surface *check_stretch_cache(const SDL_Surface *src, uint32_t stretch, uint32_t darkness)
+SDL_Surface *check_stretch_cache(const SDL_Surface *src, Uint32 stretch, Uint32 darkness)
 {
-	uint16_t key;
-	uint16_t idx;
+	Uint16 key;
+	Uint16 idx;
 
 	if (!stretch_cache_count)
 	{
@@ -1940,10 +1940,10 @@ SDL_Surface *check_stretch_cache(const SDL_Surface *src, uint32_t stretch, uint3
 	add_to_stretch_cache() assumes the entry is not already in the table.
 */
 
-void add_to_stretch_cache(SDL_Surface *src,SDL_Surface *dest, uint32_t stretch, uint32_t darkness)
+void add_to_stretch_cache(SDL_Surface *src,SDL_Surface *dest, Uint32 stretch, Uint32 darkness)
 {
-	uint16_t key;
-	uint16_t idx;
+	Uint16 key;
+	Uint16 idx;
 	struct stretch_cache_ * elem;
 
 	/* If there is room in the table then simply fetch the next free location */

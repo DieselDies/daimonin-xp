@@ -29,7 +29,7 @@
 /* The OUT_OF_(REAL_)MAP() macros are *really* important. They basically allow
  * tiling to work. As with all macros there is no inherent type-checking of the
  * parameters so the caller must ensure they're sensible on entry (M is
- * non-NULL map_t *, X and Y are int16_t). */
+ * non-NULL map_t *, X and Y are sint16). */
 /* OUT_OF_REAL_MAP() is true if X or Y are not within M's width and height
  * respectively, or false otherwise. This simply calculates if we are looking
  * at an msp in M or not. Usually that is only half the story and if we aren't,
@@ -85,16 +85,16 @@ struct tiling_t
     shstr_t       *tile_path[TILING_DIRECTION_NROF];  /* path to adjoining maps (shared strings) */
     shstr_t       *orig_tile_path[TILING_DIRECTION_NROF]; /* sic! */
     map_t         *tile_map[TILING_DIRECTION_NROF];   /* Next map, linked list */
-    uint32_t         tileset_id;              /* All map tiles that are connected to each other with tiling
+    uint32         tileset_id;              /* All map tiles that are connected to each other with tiling
                                                are on the same tileset. 0 means unknown */
-    int16_t         tileset_x;    /* This maps coordinates in the tileset. Only valid if tileset_id > 0 */
-    int16_t         tileset_y;    /* This maps coordinates in the tileset. Only valid if tileset_id > 0 */
+    sint16         tileset_x;    /* This maps coordinates in the tileset. Only valid if tileset_id > 0 */
+    sint16         tileset_y;    /* This maps coordinates in the tileset. Only valid if tileset_id > 0 */
 };
 
-extern map_t  *out_of_map(map_t *m, int16_t *x, int16_t *y);
-extern map_t  *out_of_map2(map_t *m, int16_t *x, int16_t *y);
-extern int8_t   on_same_tileset(map_t *m1, map_t *m2);
-static int8_t   on_same_instance(map_t *m1, map_t *m2);
+extern map_t  *out_of_map(map_t *m, sint16 *x, sint16 *y);
+extern map_t  *out_of_map2(map_t *m, sint16 *x, sint16 *y);
+extern sint8   on_same_tileset(map_t *m1, map_t *m2);
+static sint8   on_same_instance(map_t *m1, map_t *m2);
 
 #endif /* ifndef __TILING_H */
 
@@ -173,7 +173,7 @@ static int8_t   on_same_instance(map_t *m1, map_t *m2);
  * Internal padding: 0/0
  * Trailing padding: 0/0
  * Cache line optimized: no
- * The four integer members could probably be uint16_t, int16_t, int16_t, int8_t (+1
+ * The four integer members could probably be uint16, sint16, sint16, sint8 (+1
  * padding for an overall saving of 8.
  *
  * -- Smacky 20140822 */
@@ -190,8 +190,8 @@ struct rv_t
 struct rv_cache_t
 {
     shstr_t *path; // cached map path (TODO: why path? why not just map?)
-    int16_t   x;    // cached x
-    int16_t   y;    // cached y
+    sint16   x;    // cached x
+    sint16   y;    // cached y
 };
 
 /* This is used when we try to find vectors between map tiles in relative_tile_position() */
@@ -202,7 +202,7 @@ struct mapsearch_node
     struct mapsearch_node  *next;
 };
 
-extern int8_t rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *retval, uint8_t flags);
+extern sint8 rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *retval, uint8 flags);
 
 #endif /* ifndef __RV_H */
 
@@ -378,8 +378,8 @@ enum map_memory_t
  * Trailing padding: 0/4
  * Cache line optimized: no
  * Members like difficulty, height, width and ambient_darkness can probably be
- * reduced from uint16_t to uint8_t, tileset_id from uint32_t to uint16_t, and
- * cached_dist_x and cached_dist_y from int32_t to int16_t.
+ * reduced from uint16 to uint8, tileset_id from uint32 to uint16, and
+ * cached_dist_x and cached_dist_y from sint32 to sint16.
  *
  * -- Smacky 20140822 */
 struct map_t
@@ -389,7 +389,7 @@ struct map_t
     msp_t         *spaces;                 /* Array of spaces on this map */
     msp_t         *first_light;            /* list of tiles spaces with light sources in */
     objectlink_t  *buttons;                /* Linked list of linked lists of buttons */
-    uint32_t        *bitmap;                 /* Bitmap used for marking visited tiles in pathfinding */
+    uint32        *bitmap;                 /* Bitmap used for marking visited tiles in pathfinding */
     char          *tmpname;                /* Name of temporary file (note: This will be by nature a unique
                                              * string - using our hash string system would be senseless.
                                              * Option is to add is as array, but then it must be from strlen
@@ -407,39 +407,39 @@ struct map_t
     object_t      *player_first;           /* chained list of player on this map */
     object_t      *active_objects;         /* linked list of active objects */
     timeanddate_t *tadnow;
-    int32_t         tadoffset;
+    sint32         tadoffset;
     /* See comment in map.c:GetLinkedMap(). */
     tag_t          tag;                    /* Unique identifier of this map object. Same as object tags */
-    uint32_t         map_tag;                /* to identify maps for fixed_login */
+    uint32         map_tag;                /* to identify maps for fixed_login */
     map_memory_t   in_memory;              /* If not true, the map has been freed and must
                                             * be loaded before used.  The map,omap and map_ob
                                             * arrays will be allocated when the map is loaded */
 
-    uint32_t         status;             /* flags for the internal status and use of the map */
-    uint32_t         flags;              /* mag flags for various map settings (set from outside) */
-    uint32_t         swap_time;              /* when this map should be swapped */
-    uint32_t         swap_timeout;           /* How many seconds must elapse before this map should be swapped */
-    uint32_t         reset_time;             /* when this map should reset */
-    uint32_t         reset_timeout;          /* How many seconds must elapse before this map should be reset */
-    uint32_t         pathfinding_id;         /* For which traversal bitmap is valid */
-    uint32_t         traversed;               /* Used by relative_tile_position() to mark visited maps */
-    uint16_t         perm_load;               /* This is a counter - used for example from NPC's which have
+    uint32         status;             /* flags for the internal status and use of the map */
+    uint32         flags;              /* mag flags for various map settings (set from outside) */
+    uint32         swap_time;              /* when this map should be swapped */
+    uint32         swap_timeout;           /* How many seconds must elapse before this map should be swapped */
+    uint32         reset_time;             /* when this map should reset */
+    uint32         reset_timeout;          /* How many seconds must elapse before this map should be reset */
+    uint32         pathfinding_id;         /* For which traversal bitmap is valid */
+    uint32         traversed;               /* Used by relative_tile_position() to mark visited maps */
+    uint16         perm_load;               /* This is a counter - used for example from NPC's which have
                                              * and the npc/object with perm_load flag will stay in game.
                                              */
-    uint16_t         difficulty;              /* What level the player should be to play here */
-    uint16_t         height;                  /* Width and height of map. */
-    uint16_t         width;
-    int16_t         enter_x;                 /* enter_x and enter_y are default entrance location */
-    int16_t         enter_y;                 /* on the map if none are set in the exit */
-    int16_t         ambient_brightness;     // the brightness when this map is not marked as outdoors
-    int16_t         ambient_darkness;       // the darkness when this map is not marked as outdoors
-    uint16_t         difficulty_override;    // Difficulty value set for this map by a script
+    uint16         difficulty;              /* What level the player should be to play here */
+    uint16         height;                  /* Width and height of map. */
+    uint16         width;
+    sint16         enter_x;                 /* enter_x and enter_y are default entrance location */
+    sint16         enter_y;                 /* on the map if none are set in the exit */
+    sint16         ambient_brightness;     // the brightness when this map is not marked as outdoors
+    sint16         ambient_darkness;       // the darkness when this map is not marked as outdoors
+    uint16         difficulty_override;    // Difficulty value set for this map by a script
 };
 
 extern map_t  *map_is_in_memory(shstr_t *name);
 extern map_t  *map_is_ready(shstr_t *path_sh);
 extern char   *create_mapdir_pathname(const char *name);
-extern int8_t   check_path(const char *name, uint8_t prepend_dir);
+extern sint8   check_path(const char *name, uint8 prepend_dir);
 extern char   *normalize_path(const char *src, const char *dst, char *path);
 extern char   *normalize_path_direct(const char *src, const char *dst, char *path);
 extern map_t  *ready_inherited_map(map_t *orig_map, shstr_t *new_map_path);
@@ -447,17 +447,17 @@ extern map_t  *map_save(map_t *m);
 extern void    delete_map(map_t *m);
 extern shstr_t  *create_safe_path_sh(const char *path);
 extern shstr_t  *create_unique_path_sh(shstr_t *reference, shstr_t *orig_path_sh);
-extern shstr_t  *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32_t flags, uint16_t difficulty);
-extern map_t  *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32_t flags, shstr_t *reference, uint16_t difficulty_override);
+extern shstr_t  *create_instance_path_sh(player_t *pl, shstr_t *orig_path_sh, uint32 flags, uint16 difficulty);
+extern map_t  *ready_map_name(shstr_t *path_sh, shstr_t *orig_path_sh, uint32 flags, shstr_t *reference, uint16 difficulty_override);
 extern void    clean_tmp_map(map_t *m);
 extern void    free_all_maps(void);
-extern uint16_t  map_player_unlink(map_t *m, shstr_t *path_sh);
-extern void    map_player_link(map_t *m, int16_t x, int16_t y, uint8_t flag);
+extern uint16  map_player_unlink(map_t *m, shstr_t *path_sh);
+extern void    map_player_link(map_t *m, sint16 x, sint16 y, uint8 flag);
 extern void    read_map_log(void);
 extern void    swap_map(map_t *map, int force_flag);
 extern void    map_check_in_memory(map_t *m);
 extern int     players_on_map(map_t *m);
-extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, int16_t x, int16_t y);
+extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint16 x, sint16 y);
 
 #endif /* ifndef __MAP_H */
 
@@ -631,7 +631,7 @@ enum msp_slice_t
  * significant object is inserted, removed, or updated.
  *
  * In fact, it does not update msp->flags directly. M is an initialised
- * uint32_t (usually =0). O is a non-NULL object_t * (in practice directly on
+ * uint32 (usually =0). O is a non-NULL object_t * (in practice directly on
  * the msp in question).
  *
  * Note that (currently anyway) only MSP_UPDATE() is used in wider code. I
@@ -698,37 +698,37 @@ enum msp_slice_t
  * -- Smacky 20140822 */
 struct msp_t
 {
-    map_t      *map;
-    int16_t     x;
-    int16_t     y;
-    uint32_t    flags;                          // flags about this space (see the MSP_FLAG_ values above)
-    msp_t      *prev_light;                     // used to create chained light source list
-    msp_t      *next_light;                     // used to create chained light source list
-    object_t   *first;                          // first object in this square
-    object_t   *last;                           // last object in this square
-    object_t   *slayer[MSP_SLICE_NROF][MSP_SLAYER_NROF - MSP_SLAYER_UNSLICED - 1]; // array of slayer objects
-    object_t   *clayer[MSP_SLICE_NROF][MSP_CLAYER_NROF - MSP_CLAYER_UNSLICED - 1]; // array of clayer objects
-    face_t     *mask_face;                      // here we need the face for masks, because it can be turnable
-    face_t     *floor_face;                     // here we need the face for the floor because it can be turnable
-    int32_t     light_source;                   // light source counter - as higher as brighter light source here
-    int32_t     flooding_brightness;            // how much brightness from neaby light-emitting objects
-    uint32_t    round_tag;                      // tag for last_damage
-    uint16_t    last_damage;                    // last_damage tmp backbuffer
-    uint16_t    move_flags;                     // terrain type flags (water, underwater,...)
-    uint16_t    floor_flags;                    // floor data: flags
-    uint16_t    floor_terrain;
-    uint16_t    floor_direction_block;          // direction blocking flag
-    int16_t     floor_darkness;
-    int16_t     floor_brightness;
+    map_t    *map;
+    sint16    x;
+    sint16    y;
+    uint32    flags;                          // flags about this space (see the MSP_FLAG_ values above)
+    msp_t    *prev_light;                     // used to create chained light source list
+    msp_t    *next_light;                     // used to create chained light source list
+    object_t *first;                          // first object in this square
+    object_t *last;                           // last object in this square
+    object_t *slayer[MSP_SLICE_NROF][MSP_SLAYER_NROF - MSP_SLAYER_UNSLICED - 1]; // array of slayer objects
+    object_t *clayer[MSP_SLICE_NROF][MSP_CLAYER_NROF - MSP_CLAYER_UNSLICED - 1]; // array of clayer objects
+    New_Face *mask_face;                      // here we need the face for masks, because it can be turnable
+    New_Face *floor_face;                     // here we need the face for the floor because it can be turnable
+    sint32    light_source;                   // light source counter - as higher as brighter light source here
+    sint32    flooding_brightness;            // how much brightness from neaby light-emitting objects
+    uint32    round_tag;                      // tag for last_damage
+    uint16    last_damage;                    // last_damage tmp backbuffer
+    uint16    move_flags;                     // terrain type flags (water, underwater,...)
+    uint16    floor_flags;                    // floor data: flags
+    uint16    floor_terrain;
+    uint16    floor_direction_block;          // direction blocking flag
+    sint16    floor_darkness;
+    sint16    floor_brightness;
 #ifdef USE_TILESTRETCHER
-    int16_t     floor_z;                        // height of floor
+    sint16    floor_z;                        // height of floor
 #endif
-    uint8_t     slices_synced;
+    uint8     slices_synced;
 };
 
-extern void     msp_rebuild_slices_without(msp_t *msp, object_t *op);
-extern void     msp_rebuild_slices_with(msp_t *msp, object_t *op);
-extern uint32_t msp_blocked(object_t *op, map_t *map, int16_t x, int16_t y);
+extern void    msp_rebuild_slices_without(msp_t *msp, object_t *op);
+extern void    msp_rebuild_slices_with(msp_t *msp, object_t *op);
+extern uint32  msp_blocked(object_t *op, map_t *map, sint16 x, sint16 y);
 
 #endif /* ifndef __MSP_H */
 
@@ -749,15 +749,15 @@ extern uint32_t msp_blocked(object_t *op, map_t *map, int16_t x, int16_t y);
 #define OVERLAY_RANDOM          (1 << 5)
 #define OVERLAY_SPECIAL         (1 << 6)
 
-extern int8_t overlay_x[OVERLAY_MAX];
-extern int8_t overlay_y[OVERLAY_MAX];
+extern sint8 overlay_x[OVERLAY_MAX];
+extern sint8 overlay_y[OVERLAY_MAX];
 
 #define OVERLAY_X(_V_) overlay_x[(_V_)]
 #define OVERLAY_Y(_V_) overlay_y[(_V_)]
 
-extern int8_t  overlay_find_free(msp_t *msp, object_t *what, int8_t start, int8_t stop, uint8_t ins_flags);
-extern int8_t  overlay_find_free_by_flags(msp_t *msp, object_t *who, uint8_t oflags);
-extern int8_t  overlay_find_dir(msp_t *msp, object_t *exclude);
-extern uint32_t overlay_is_back_blocked(int8_t index, msp_t *msp, uint32_t flags);
+extern sint8  overlay_find_free(msp_t *msp, object_t *what, sint8 start, sint8 stop, uint8 ins_flags);
+extern sint8  overlay_find_free_by_flags(msp_t *msp, object_t *who, uint8 oflags);
+extern sint8  overlay_find_dir(msp_t *msp, object_t *exclude);
+extern uint32 overlay_is_back_blocked(sint8 index, msp_t *msp, uint32 flags);
 
 #endif /* ifndef __OVERLAY_H */

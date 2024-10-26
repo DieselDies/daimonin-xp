@@ -159,7 +159,7 @@ const char *short_stat_name[STAT_NROF] =
 };
 
 /*The value (which can be negative) is added to the specified stat. */
-void set_stat_value(living_t *stats, stat_nr_t stat, int16_t value)
+void set_stat_value(living_t *stats, stat_nr_t stat, sint16 value)
 {
     if (value == 0)
     {
@@ -798,10 +798,10 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
     pl->speed_enc = 1000 - (pl->speed_enc_base + pl->speed_reduce_from_disease);
 
     /* now... if we carry more as weight_linit-encumbrance limit (aka around 65%) then we have a speed decrease */
-    if(op->carrying > (int32_t) (pl->weight_limit - pl->speed_enc_limit))
+    if(op->carrying > (sint32) (pl->weight_limit - pl->speed_enc_limit))
     {
         /* the * 1.15f is the trick. We add 15% because we don't want 0% speed (rooted) */
-        speed_factor = (float)(op->carrying - (int32_t) (pl->weight_limit - pl->speed_enc_limit))
+        speed_factor = (float)(op->carrying - (sint32) (pl->weight_limit - pl->speed_enc_limit))
             / ((float)pl->speed_enc_limit * 1.15f);
         /* speed_factor should be now something between 0.15 and x.0 (when weight ins normal) */
 
@@ -863,9 +863,9 @@ void fix_player_weight(object_t *op)
 /* ADJTHAC() outputs the latest thac0/m score according to its inputs.
  *
  * V is the current thac* score (ie, after previous ADJTHAC() calls) and is
- * is int16_t, and N is the number to adjust this by (ie, the thac* of an
- * equipped piece of gear) and is int8_t. The output (which will be V next
- * call and is therefore also int16_t) depends on the values of these inputs
+ * is sint16, and N is the number to adjust this by (ie, the thac* of an
+ * equipped piece of gear) and is sint8. The output (which will be V next
+ * call and is therefore also sint16) depends on the values of these inputs
  * and a few simple rules of logic.
  *
  * A player's/monster's personal thac* is capped at -25 to 125. So thacm below
@@ -923,12 +923,12 @@ void fix_player(object_t *op)
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light, ac;
     float               weapon_speed_mod = 0.0f;
-    int8_t               tmpthac0;
-    int8_t               tmpthacm;
-    int8_t               tmp_deflect_castable = 0;
-    int8_t               tmp_deflect_missile = 0;
-    int16_t              adjthac0;
-    int16_t              adjthacm;
+    sint8               tmpthac0;
+    sint8               tmpthacm;
+    sint8               tmp_deflect_castable = 0;
+    sint8               tmp_deflect_missile = 0;
+    sint16              adjthac0;
+    sint16              adjthacm;
     int                 temp_fumble=0;
     int                 resists_boni[NROFATTACKS], resists_mali[NROFATTACKS];
     int                 potion_resist_boni[NROFATTACKS], potion_resist_mali[NROFATTACKS], potion_attack[NROFATTACKS];
@@ -936,13 +936,13 @@ void fix_player(object_t *op)
     player_t           *pl;
     float               f;
     msp_t               *msp;
-    uint32_t              opflags[NUM_FLAGS_32];
-    int32_t maxhp;
-    int32_t hp;
-    int16_t maxsp;
-    int16_t sp;
-    int16_t maxgrace;
-    int16_t grace;
+    uint32              opflags[NUM_FLAGS_32];
+    sint32 maxhp;
+    sint32 hp;
+    sint16 maxsp;
+    sint16 sp;
+    sint16 maxgrace;
+    sint16 grace;
 
     /*LOG(llevDebug,"FIX_PLAYER called (%s} %s\n", STRING_OBJ_NAME(op), QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)?"IGNORED":"");*/
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER))
@@ -1162,7 +1162,7 @@ void fix_player(object_t *op)
      */
     for (tmp = op->inv; tmp != NULL; tmp = tmp_ptr)
     {
-        uint32_t tmpflags[NUM_FLAGS_32];
+        uint32 tmpflags[NUM_FLAGS_32];
 
         /* Remember tmp->flags. They PROBABLY won't be changed here but various
          * illegalities can force an object to be unapplied, etc. */
@@ -1353,7 +1353,7 @@ void fix_player(object_t *op)
                       }
 
                       pl->selected_weapon = tmp; /* thats our weapon */
-                      pl->encumbrance += (int16_t) (3 * tmp->weight / 1000);
+                      pl->encumbrance += (sint16) (3 * tmp->weight / 1000);
 
                       if ((i = tmp->subtype % 4) == WEAP_1H_IMPACT)
                       {
@@ -1524,7 +1524,7 @@ void fix_player(object_t *op)
                   pl->age_max = tmp->stats.maxhp;
                   pl->age_add = tmp->stats.sp;
                   pl->age_changes = tmp->stats.grace;
-                  if (pl->age >= (int16_t) (((float) pl->age_max / 100.0f) * 60.0f))
+                  if (pl->age >= (sint16) (((float) pl->age_max / 100.0f) * 60.0f))
                       SET_FLAG(op, FLAG_IS_AGED);
                   else
                       CLEAR_FLAG(op, FLAG_IS_AGED);
@@ -1884,7 +1884,7 @@ void fix_player(object_t *op)
             op->stats.wc += skill_weapon->stats.wc; /* skill = weapon - we must add the wc now */
             ac += skill_weapon->stats.ac;
             op->stats.dam += skill_weapon->stats.dam; /* and the damage */
-            op->stats.dam = (int16_t) ((float) op->stats.dam * LEVEL_DAMAGE(skill_weapon->level));
+            op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(skill_weapon->level));
         }
         else
         {
@@ -1908,7 +1908,7 @@ void fix_player(object_t *op)
         }
         else
         {
-            int8_t slevel = pl->skill_ptr[pl->set_skill_weapon]->level;
+            sint8 slevel = pl->skill_ptr[pl->set_skill_weapon]->level;
 
             if (slevel <= 10)
             {
@@ -1922,7 +1922,7 @@ void fix_player(object_t *op)
                 op->stats.wc += (int)((slevel / 10) + 1);
             }
 
-            op->stats.dam = (int16_t) ((float) op->stats.dam * LEVEL_DAMAGE(slevel));
+            op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(slevel));
         }
     }
 
@@ -1933,7 +1933,7 @@ void fix_player(object_t *op)
     if (op->stats.dam < 0)
         op->stats.dam = 0;
 
-    op->stats.dam = (int16_t)((float) op->stats.dam * f) + pl->dam_bonus; /* and finally the item condition + dmg bonus! */
+    op->stats.dam = (sint16)((float) op->stats.dam * f) + pl->dam_bonus; /* and finally the item condition + dmg bonus! */
 
     /* now collect all our real armour stuff - this will now add *after* all force
      * or non potion effects effecting resist,attack or protection - also this wii
@@ -2108,15 +2108,15 @@ void fix_player(object_t *op)
     }
 
     /* now adjust with the % of the stats mali/boni. */
-    maxhp = (int32_t)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
+    maxhp = (sint32)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
     maxhp -= pl->reserved_hp;
     if (maxhp < 1)
         maxhp = 1;
-    maxsp = (int16_t)((float)maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
+    maxsp = (sint16)((float)maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
     maxsp -= pl->reserved_sp;
     if (maxsp < 1)
         maxsp = 1;
-    maxgrace = (int16_t)((float)maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
+    maxgrace = (sint16)((float)maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
     maxgrace -= pl->reserved_grace;
     if (maxgrace < 1)
         maxgrace = 1;
@@ -2148,8 +2148,8 @@ void fix_player(object_t *op)
     pl->spell_fumble = temp_fumble + pl->encumbrance - op->stats.Int;
 
     /* adjthac* are correct values now according to race, guild, equipment,
-     * melee skill, etc. But they are in the int16_t range whereas we now need
-     * int8_t. So convert and copy the values to the player object. */
+     * melee skill, etc. But they are in the sint16 range whereas we now need
+     * sint8. So convert and copy the values to the player object. */
     op->stats.thac0 = (adjthac0 == -32767 || adjthac0 == 32767)
         ? SGN(adjthac0) * 127
         : MAX(-25, MIN(adjthac0, 125));
@@ -2301,10 +2301,10 @@ void fix_player(object_t *op)
  */
 void fix_monster(object_t *op)
 {
-    int8_t     tmpthac0;
-    int8_t     tmpthacm;
-    int16_t    adjthac0;
-    int16_t    adjthacm;
+    sint8     tmpthac0;
+    sint8     tmpthacm;
+    sint16    adjthac0;
+    sint16    adjthacm;
     int wc_mali=0, ac_mali=0, snare_penalty=0, slow_penalty=0;
     object_t *base, *tmp, *next, *spawn_info=NULL, *bow=NULL, *wc_tmp;
 
@@ -2406,7 +2406,7 @@ void fix_monster(object_t *op)
     }
 
     /* pre adjust */
-    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (int32_t)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10 - 7;
+    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10 - 7;
     if(op->stats.maxhp <= 0)
         op->stats.maxhp = 1;
     op->stats.maxsp = base->stats.maxsp * (op->level + 1);
@@ -2519,7 +2519,7 @@ void fix_monster(object_t *op)
     }
 
     /* post adjust */
-    op->stats.dam = (int16_t)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
+    op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
 
     /* Set up AI in op->custom_attrset */
     if (!MOB_DATA(op))
@@ -2667,10 +2667,10 @@ void set_mobile_speed(object_t *op, int factor)
 
 /* Leeches a health indicator (that is takes some off leechee and gives a
  * proportion to leecher). */
-void leech_hind(object_t *leecher, object_t *leechee, uint8_t attack, int16_t plose,
-                int16_t pmod, uint8_t chance)
+void leech_hind(object_t *leecher, object_t *leechee, uint8 attack, sint16 plose,
+                sint16 pmod, uint8 chance)
 {
-    int16_t pgain = 0;
+    sint16 pgain = 0;
     char   buf[TINY_BUF];
 
     /* Sanity -- no damage, nothing to do. */

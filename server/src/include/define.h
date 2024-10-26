@@ -761,7 +761,7 @@
 #define FLAG_LIFELINKED         142 // Lifelinked objects damage their owner when damaged
 #define FLAG_FRIENDLY           143 /* Will help players */
 
-// Keep these 4 all together and in the same uint32_t boundaries for can_merge()
+// Keep these 4 all together and in the same uint32 boundaries for can_merge()
 #define FLAG_REMOVED        144 /* Object is not in any map or invenory */
 #define FLAG_BEEN_APPLIED   145 /* The object has been applied in the past - its "identified by using" */
 #define FLAG_INSERTED       146 /* Object is or has been in a map or invenory */
@@ -798,7 +798,7 @@
 
 
 #define NUM_FLAGS    159                    // should always be equal to the last defined flag
-#define NUM_FLAGS_32 ((NUM_FLAGS / 32) + 1) // the number of uint32_t we need to store all flags
+#define NUM_FLAGS_32 ((NUM_FLAGS / 32) + 1) // the number of uint32 we need to store all flags
 
 /* Values can go up to 127 before the size of the flags array in the
  * object structure needs to be enlarged.
@@ -1055,6 +1055,6 @@ enum apply_flag
 
 extern void los_update(player_t *pl);
 extern int  obj_in_line_of_sight(object_t *op, object_t *obj, rv_t *rv);
-extern void los_find_target(player_t *pl, uint8_t mode, int16_t start, int16_t stop, int16_t ox, int16_t oy);
+extern void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16 ox, sint16 oy);
 
 #endif /* ifndef __LOS_H */

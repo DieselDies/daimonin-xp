@@ -236,14 +236,14 @@ void draw_client_map(player_t *pl)
 
 void draw_client_map2(player_t *pl)
 {
-    static uint32_t   map2_count  = 0;
+    static uint32   map2_count  = 0;
     object_t       *who = pl->ob;
     msp_slice_t     msp_slice;
     NewSocket      *ns = &pl->socket;
     sockbuf_struct *sbptr;
-    uint8_t           show = (pl->gmaster_matrix) ? pl->gmaster_matrix : ((1 << MSP_CLAYER_NROF) - 1);
-    int16_t          x, y, ax, ay, x_start;
-    uint32_t          xrays = QUERY_FLAG(who, FLAG_XRAYS),
+    uint8           show = (pl->gmaster_matrix) ? pl->gmaster_matrix : ((1 << MSP_CLAYER_NROF) - 1);
+    sint16          x, y, ax, ay, x_start;
+    uint32          xrays = QUERY_FLAG(who, FLAG_XRAYS),
                     infra = QUERY_FLAG(who, FLAG_SEE_IN_DARK);
 #ifdef DEBUG_CORE_MAP
     int tile_count  = 0;
@@ -304,34 +304,34 @@ void draw_client_map2(player_t *pl)
 
         for (x = x_start; x >= who->x - pl->socket.mapx_2; x--, ax--)
         {
-            uint32_t        blos = pl->los_array[ax][ay];
+            uint32        blos = pl->los_array[ax][ay];
             view_msp_t   *view_msp = &pl->socket.lastmap.cells[ax][ay];
             map_t        *m;
-            int16_t        nx,
+            sint16        nx,
                           ny;
             msp_t        *msp;
             object_t     *clayer_under = NULL,
                          *clayer_over = NULL;
             char         *pname_under = NULL,
                          *pname_over = NULL;
-            uint16_t        mask = (ax & 0x1f) << 11 | (ay & 0x1f) << 6,
+            uint16        mask = (ax & 0x1f) << 11 | (ay & 0x1f) << 6,
                           face_floor = 0,
                           face_fmask = 0,
                           face_under = 0,
                           face_over = 0;
-            uint8_t         mpart_under = 0,
+            uint8         mpart_under = 0,
                           mpart_over = 0,
                           ext_flag = 0,
                           dmg_flag = 0;
-            uint16_t        probe_under = 0,
+            uint16        probe_under = 0,
                           probe_over = 0;
-            uint32_t        flag_under = 0,
+            uint32        flag_under = 0,
                           flag_over = 0;
-            int16_t        dmg_self = 0,
+            sint16        dmg_self = 0,
                           dmg_under = 0,
                           dmg_over = 0;
 #ifdef USE_TILESTRETCHER
-            int16_t        z1 = 0;
+            sint16        z1 = 0;
 #endif
             int           d;
 
@@ -700,7 +700,7 @@ void draw_client_map2(player_t *pl)
 
                         if (head->stats.hp)
                         {
-                            probe_under = (int16_t)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+                            probe_under = (sint16)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
                             
                             if (pl->target_tag == head->count)
                             {
@@ -778,7 +778,7 @@ void draw_client_map2(player_t *pl)
 
                         if (head->stats.hp)
                         {
-                            probe_over = (uint16_t)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
+                            probe_over = (uint16)((double)head->stats.hp / ((double)head->stats.maxhp / (double)100.0));
 
                             if (pl->target_tag == head->count)
                             {
@@ -915,7 +915,7 @@ void draw_client_map2(player_t *pl)
                  * perhaps some else is moved on this spot and/or the old object deleted */
                 if ((dmg_flag & DMG_FLAG_KILL))
                 {
-                    SockBuf_AddShort(sbptr, (int16_t)(msp->last_damage));
+                    SockBuf_AddShort(sbptr, (sint16)(msp->last_damage));
                 }
                 if ((dmg_flag & DMG_FLAG_SELF))
                 {
@@ -1049,5 +1049,5 @@ void set_personal_light(player_t *pl, int value)
     if (value > MAX_DARKNESS)
         value -= (((value - 1) / MAX_DARKNESS)) * MAX_DARKNESS;
 
-    pl->personal_light = (uint32_t)value;
+    pl->personal_light = (uint32)value;
 }

@@ -290,7 +290,7 @@ void widget_show_resist(int x, int y)
 }
 
 #define ICONDEFLEN 32
-uint8_t blt_face_centered(int face, int x, int y)
+uint8 blt_face_centered(int face, int x, int y)
 {
     register int temp;
     SDL_Rect    box;
@@ -638,7 +638,7 @@ int blt_window_slider(_Sprite *slider, int maxlen, int winlen, int startoff, int
     temp = (double) winlen / (double) maxlen; /* between 0.0 <-> 1.0 */
     startpos = (int) ((double) startoff * ((double) len_h / (double) maxlen)); /* startpixel */
     temp = (double) len_h * temp;
-    box.h = (uint16) temp;
+    box.h = (Uint16) temp;
     if (!box.h)
         box.h = 1;
 
@@ -1717,7 +1717,7 @@ void widget_quickslots(int x, int y)
                   COLOR_DEFAULT, NULL, NULL);
     }
 }
-void widget_quickslots_mouse_event(int x, int y, int MEvent, uint8_t button)
+void widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button)
 {
     int ind = get_quickslot(x, y);
 
@@ -1962,7 +1962,7 @@ void load_quickslots_entrys()
     char            filebuf[MEDIUM_BUF];
     char            namebuf[SMALL_BUF];
     char            line[SMALL_BUF];
-    uint8_t           linenr = 0;
+    uint8           linenr = 0;
     item           *first;
     int             it_tag;
     _quickslot_two  slot;
@@ -2254,7 +2254,7 @@ void reload_icons(void)
     }
 }
 
-void quickslot_set(int qs, uint8_t type, int group, int path, int tag, int itemnr, int nrof)
+void quickslot_set(int qs, uint8 type, int group, int path, int tag, int itemnr, int nrof)
 {
     new_quickslots[qs].type = type;
     new_quickslots[qs].group = group;

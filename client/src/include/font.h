@@ -30,8 +30,8 @@ typedef struct _font
 {
     struct _Sprite *sprite; /* don't free this, we link here a Bitmaps[x] ptr*/
     SDL_Rect        c[256];
-    int8_t           char_offset; /* space in pixel between 2 chars in a word */
-    uint8_t           line_height;
+    sint8           char_offset; /* space in pixel between 2 chars in a word */
+    uint8           line_height;
 }
 _font;
 

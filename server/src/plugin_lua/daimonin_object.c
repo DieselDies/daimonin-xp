@@ -555,19 +555,19 @@ static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribu
         if (who->type == PLAYER)
         {
             if (attrib->offset == offsetof(object_t, stats.Int))
-                CONTR(who)->orig_stats.Int = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Int = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Str))
-                CONTR(who)->orig_stats.Str = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Str = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Cha))
-                CONTR(who)->orig_stats.Cha = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Cha = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Wis))
-                CONTR(who)->orig_stats.Wis = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Wis = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Dex))
-                CONTR(who)->orig_stats.Dex = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Dex = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Con))
-                CONTR(who)->orig_stats.Con = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Con = (sint8) lua_tonumber(L, -1);
             else if (attrib->offset == offsetof(object_t, stats.Pow))
-                CONTR(who)->orig_stats.Pow = (int8_t) lua_tonumber(L, -1);
+                CONTR(who)->orig_stats.Pow = (sint8) lua_tonumber(L, -1);
 
             if (attrib->flags & FIELDFLAG_PLAYER_FIX)
                 hooks->FIX_PLAYER(who, "LUA - set attribute");
@@ -578,7 +578,7 @@ static int GameObject_setAttribute(lua_State *L, lua_object *obj, struct attribu
 }
 
 /* value is on top of stack */
-static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32_t flagno, int before)
+static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int before)
 {
     int value = lua_toboolean(L, -1);
     object_t *op = obj->data.object;
@@ -622,7 +622,7 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32_t flagno, in
             SET_OR_CLEAR_FLAG(part, flagno, value);
             if (part->map)
             {
-                uint32_t mask = 0;
+                uint32 mask = 0;
 
                 MSP_UPDATE(mask, part);
 
@@ -644,7 +644,7 @@ static int GameObject_setFlag(lua_State *L, lua_object *obj, uint32_t flagno, in
 }
 
 /* pushes flag on top of stack */
-static int GameObject_getFlag(lua_State *L, lua_object *obj, uint32_t flagno)
+static int GameObject_getFlag(lua_State *L, lua_object *obj, uint32 flagno)
 {
     object_t *op = obj->data.object;
 
@@ -766,11 +766,11 @@ int GameObject_init(lua_State *L)
 static int GameObject_SetPosition(lua_State *L)
 {
     lua_object *self;
-    int32_t      x,
+    sint32      x,
                 y,
                 oflags = OVERLAY_RANDOM | OVERLAY_SPECIAL;
     map_t      *m2;
-    int16_t      x2,
+    sint16      x2,
                 y2;
     msp_t      *msp;
 
@@ -911,7 +911,7 @@ static int GameObject_StartNewInstance(lua_State *L)
                *path_sh = NULL;
     player_t   *pl;
     map_t      *m = NULL;
-    uint16_t      difficulty = 0;
+    uint16      difficulty = 0;
 
     get_lua_args(L, "Os|iii", &self, &path, &iflag, &mode, &difficulty);
 
@@ -973,10 +973,10 @@ static int GameObject_StartNewInstance(lua_State *L)
     return 1;
 }
 
-static int8_t DoInstance(player_t *pl, const char *path)
+static sint8 DoInstance(player_t *pl, const char *path)
 {
     shstr_t *path_sh;
-    int8_t  r = 1;
+    sint8  r = 1;
 
     if (!(path_sh = hooks->create_safe_path_sh(path)) ||
         pl->instance_name != path_sh ||
@@ -1033,7 +1033,7 @@ static int GameObject_DeleteInstance(lua_State *L)
     lua_object *self;
     const char *path;
     player_t     *pl;
-    int8_t       r;
+    sint8       r;
 
     get_lua_args(L, "Os", &self, &path);
 
@@ -2870,8 +2870,8 @@ static int GameObject_AddQuest(lua_State *L)
         SHSTR_FREE_AND_ADD_STRING(myob->msg, msg);
     }
 
-    myob->subtype = (uint8_t)mode;
-    myob->last_heal = (int16_t)step_start;
+    myob->subtype = (uint8)mode;
+    myob->last_heal = (sint16)step_start;
     myob->state = step_end;
     myob->item_skill = skill_lev;
     myob->item_level = lev;
@@ -3656,7 +3656,7 @@ static int GameObject_SetSaveBed(lua_State *L)
 {
     lua_object *self,
                *map;
-    int32_t      x,
+    sint32      x,
                 y;
     player_t   *pl;
     map_t      *m;
@@ -3814,18 +3814,18 @@ static int GameObject_Destruct(lua_State *L)
 static int GameObject_Move(lua_State *L)
 {
     lua_object *self;
-    int32_t      direction;
+    sint32      direction;
     lua_object *originator = NULL;
-    int32_t      terrain = -1;
-    int32_t      n;
+    sint32      terrain = -1;
+    sint32      n;
 
     get_lua_args(L, "Oi|Oi", &self, &direction, &originator, &terrain);
 
     if (terrain > 0)
     {
-        uint16_t t = WHO->terrain_flag;
+        uint16 t = WHO->terrain_flag;
 
-        WHO->terrain_flag = (uint16_t)terrain;
+        WHO->terrain_flag = (uint16)terrain;
         n = hooks->move_ob(WHO, direction, (originator) ? originator->data.object : NULL);
         WHO->terrain_flag = t;
     }
@@ -3848,7 +3848,7 @@ static int GameObject_IdentifyItem(lua_State *L)
     lua_object   *where;
     lua_object   *what = NULL;
     int           mode;
-    int32_t        nrof;
+    sint32        nrof;
     objectlink_t *list = NULL;
 
     get_lua_args(L, "OO|Oi", &self, &where, &what, &mode);
@@ -3862,7 +3862,7 @@ static int GameObject_IdentifyItem(lua_State *L)
     }
     else if (nrof > 0)
     {
-        int32_t i = 0;
+        sint32 i = 0;
 
         lua_newtable(L);
 
@@ -4639,7 +4639,7 @@ static int GameObject_GetPets(lua_State *L)
 static int GameObject_GetGmasterMode(lua_State *L)
 {
     lua_object *self;
-    uint8_t       mode_id = GMASTER_MODE_NO;
+    uint8       mode_id = GMASTER_MODE_NO;
 
     get_lua_args(L, "O", &self);
 
@@ -4971,7 +4971,7 @@ static int GameObject_FindNextObject(lua_State *L)
 
     while (next)
     {
-        next = hooks->find_next_object(next, (uint8_t)type, (uint8_t)mode, (whatptr) ? WHAT : NULL);
+        next = hooks->find_next_object(next, (uint8)type, (uint8)mode, (whatptr) ? WHAT : NULL);
 
         if (next &&
             (!arch_name || (next->arch && next->arch->name && !strcmp(arch_name, next->arch->name))) &&
@@ -5077,7 +5077,7 @@ static int GameObject_AddSparkly(lua_State * L)
     char        *arch_id;
     float        s = 0;
     archetype_t *at;
-    int16_t       t;
+    sint16       t;
     object_t    *sparkly;
 
     get_lua_args(L, "Os|f", &self, &arch_id, &s);
@@ -5093,7 +5093,7 @@ static int GameObject_AddSparkly(lua_State * L)
             arch_id);
     }
 
-    t = (s <= 0) ? 0 : (int16_t)((float)*hooks->pticks_second * s);
+    t = (s <= 0) ? 0 : (sint16)((float)*hooks->pticks_second * s);
     sparkly = hooks->sparkly_create(at, WHO, t, -1, 0);
     push_object(L, &GameObject, sparkly);
     return 1;

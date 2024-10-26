@@ -84,14 +84,14 @@ static const char *Map_flags[] =
 };
 
 /* pushes flag value on top of stack */
-static int Map_getFlag(lua_State *L, lua_object *obj, uint32_t flagno)
+static int Map_getFlag(lua_State *L, lua_object *obj, uint32 flagno)
 {
     lua_pushboolean(L, (obj->data.map->flags & (1 << flagno)));
     return 1;
 }
 
 /* pushes flag value on top of stack */
-static int Map_setFlag(lua_State *L, lua_object *obj, uint32_t flagno, int before)
+static int Map_setFlag(lua_State *L, lua_object *obj, uint32 flagno, int before)
 {
     int value = lua_toboolean(L, -1);
     map_t *m = obj->data.map;
@@ -224,7 +224,7 @@ static int Map_ReadyInheritedMap(lua_State *L)
     shstr_t    *orig_path_sh = NULL,
                *path_sh = NULL;
     map_t      *m = NULL;
-    uint16_t      difficulty_override = 0;
+    uint16      difficulty_override = 0;
 
     get_lua_args(L, "Ms|ii", &self, &path, &mode, &difficulty_override);
 
@@ -362,10 +362,10 @@ static int Map_Delete(lua_State *L)
 static int Map_GetFirstObjectOnSquare(lua_State *L)
 {
     lua_object *self;
-    int32_t      x,
+    sint32      x,
                 y;
     map_t      *m2;
-    int16_t      x2,
+    sint16      x2,
                 y2;
     msp_t      *msp;
     object_t   *o = NULL;
@@ -398,14 +398,14 @@ static int Map_GetFirstObjectOnSquare(lua_State *L)
 static int Map_GetBrightnessOnSquare(lua_State *L)
 {
     lua_object *self;
-    int32_t      x,
+    sint32      x,
                 y,
                 mode = 0;
     map_t      *m2;
-    int16_t      x2,
+    sint16      x2,
                 y2;
     msp_t      *msp;
-    uint16_t      n = 0;
+    uint16      n = 0;
 
     get_lua_args(L, "Mii|i", &self, &x, &y, &mode);
     m2 = WHERE;
@@ -419,7 +419,7 @@ static int Map_GetBrightnessOnSquare(lua_State *L)
 
         if (mode == 0)
         {
-            uint8_t i;
+            uint8 i;
 
             /* Convert brightness to 0-MAX_DARKNESS scale */
             for(i = 0; i < MAX_DARKNESS; i++)
@@ -450,10 +450,10 @@ static int Map_GetBrightnessOnSquare(lua_State *L)
 static int Map_IsWallOnSquare(lua_State *L)
 {
     lua_object *self;
-    int32_t      x,
+    sint32      x,
                 y;
     map_t      *m2;
-    int16_t      x2,
+    sint16      x2,
                 y2;
     msp_t      *msp;
 
@@ -515,10 +515,10 @@ static int Map_IsAnyPlayerOnMap(lua_State *L)
 static int Map_MapTileAt(lua_State *L)
 {
     lua_object *self;
-    int32_t      x,
+    sint32      x,
                 y;
     map_t      *m2;
-    int16_t      x2,
+    sint16      x2,
                 y2;
 
     get_lua_args(L, "Mii", &self, &x, &y);

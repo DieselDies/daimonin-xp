@@ -37,10 +37,10 @@ typedef struct astar_node
     struct astar_node  *parent;  /* Node this was reached from */
 
     struct map_t      *map;
-    int16_t              x;                  /* X-Position in the map for this node */
-    int16_t              y;                  /* Y-Position in the map for this object_t */
+    sint16              x;                  /* X-Position in the map for this node */
+    sint16              y;                  /* Y-Position in the map for this object_t */
 
-    uint16_t              cost;                /* Cost of reaching this node (distance from origin) */
+    uint16              cost;                /* Cost of reaching this node (distance from origin) */
     float               heuristic;            /* Estimated cost of reaching the goal from this node */
 } path_node;
 
@@ -48,8 +48,8 @@ struct path_segment
 {
     struct path_segment *next;
     const char          *map;
-    int16_t               x;
-    int16_t               y;
+    sint16               x;
+    sint16               y;
 };
 
 /* PATHFINDER_FREE_PATH() frees and assigns NULL to its input. */
@@ -62,7 +62,7 @@ extern object_t            *pathfinder_queue_dequeue(tag_t *count);
 extern void                 request_new_path(object_t *op);
 extern object_t            *get_next_requested_path(void);
 extern struct path_segment *encode_path(path_node *path, struct path_segment **last_segment);
-extern int                  get_path_next(const char *buf, int16_t *off, const char **mappath, map_t **map, int *x, int *y);
+extern int                  get_path_next(const char *buf, sint16 *off, const char **mappath, map_t **map, int *x, int *y);
 extern path_node           *compress_path(path_node *path);
 extern float                distance_heuristic(path_node *start, path_node *current, path_node *goal, object_t *op1, object_t *op2);
 extern path_node           *find_path(object_t *op, map_t *map1, int x1, int y1, map_t *map2, int x2, int y2, char exact);

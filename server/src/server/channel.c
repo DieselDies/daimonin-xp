@@ -920,7 +920,7 @@ void load_channels(void)
  * @param enter_lvl level for entering
  * @param gmaster_mode gmaster_mode of channel (see gmaster.c/compare_gmaster_mode())
  */
-struct channels *final_addChannel(char *name, char shortcut, int color, int8_t post_lvl, int8_t enter_lvl, int gmaster_mode)
+struct channels *final_addChannel(char *name, char shortcut, int color, sint8 post_lvl, sint8 enter_lvl, int gmaster_mode)
 {
 
     struct channels *node;
@@ -1439,7 +1439,7 @@ void sendChannelHist(struct player_channel *cpl, int lines)
     {
         SOCKBUF_REQUEST_BUFFER(&(cpl->pl->socket), SOCKET_SIZE_SMALL);
         SockBuf_AddChar(ACTIVE_SOCKBUF(&(cpl->pl->socket)),cpl->channel->history[line][0]);
-        SockBuf_AddChar(ACTIVE_SOCKBUF(&(cpl->pl->socket)),(uint8_t) cpl->channel->color);
+        SockBuf_AddChar(ACTIVE_SOCKBUF(&(cpl->pl->socket)),(uint8) cpl->channel->color);
         SockBuf_AddString(ACTIVE_SOCKBUF(&(cpl->pl->socket)), cpl->channel->history[line]+1, strlen(cpl->channel->history[line]+1));
         SOCKBUF_REQUEST_FINISH(&(cpl->pl->socket), SERVER_CMD_CHANNELMSG, SOCKBUF_DYNAMIC);
 

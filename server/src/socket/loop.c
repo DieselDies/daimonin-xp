@@ -612,9 +612,9 @@ void doeric_server(int update, struct timeval *timeout)
                 }
             }
 
-            FD_SET((uint32_t) init_sockets[i].fd, &tmp_read);
-            FD_SET((uint32_t) init_sockets[i].fd, &tmp_exceptions);
-            FD_SET((uint32_t) init_sockets[i].fd, &tmp_write);
+            FD_SET((uint32) init_sockets[i].fd, &tmp_read);
+            FD_SET((uint32) init_sockets[i].fd, &tmp_exceptions);
+            FD_SET((uint32) init_sockets[i].fd, &tmp_write);
         }
     }
 
@@ -661,9 +661,9 @@ void doeric_server(int update, struct timeval *timeout)
 
 #endif
 
-        FD_SET((uint32_t) pl->socket.fd, &tmp_read);
-        FD_SET((uint32_t) pl->socket.fd, &tmp_exceptions);
-        FD_SET((uint32_t) pl->socket.fd, &tmp_write);
+        FD_SET((uint32) pl->socket.fd, &tmp_read);
+        FD_SET((uint32) pl->socket.fd, &tmp_exceptions);
+        FD_SET((uint32) pl->socket.fd, &tmp_write);
     }
 
     /* our one and only select() - after this call, every player socket has signaled us

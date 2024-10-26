@@ -51,7 +51,7 @@ int mob_can_see_obj(object_t *op, object_t *obj, struct mob_known_obj *known_obj
 
     /* Cache values */
     static tag_t cached_op_tag, cached_obj_tag;
-    static uint32_t cache_time;
+    static uint32 cache_time;
     static int cached_result;
 
     rv_t   rv, *rv_p = NULL;
@@ -1229,7 +1229,7 @@ void ai_avoid_line_of_fire(object_t *op, struct mob_behaviour_param *params, mov
                 {
                     int     d = absdir(op->direction + i);
                     map_t  *m = op->map;
-                    int16_t  x = op->x + OVERLAY_X(d),
+                    sint16  x = op->x + OVERLAY_X(d),
                             y = op->y + OVERLAY_Y(d);
                     msp_t  *msp = MSP_GET2(m, x, y);
 
@@ -1312,7 +1312,7 @@ void ai_optimize_line_of_fire(object_t *op, struct mob_behaviour_param *params, 
             int i;
             int good_directions = 0, ok_directions = 0;
             rv_t *rv_p;
-            int8_t base_dir;
+            sint8 base_dir;
 
             rv_p = get_known_obj_rv(op, MOB_DATA(op)->enemy, MAX_KNOWN_OBJ_RV_AGE);
 
@@ -1341,9 +1341,9 @@ void ai_optimize_line_of_fire(object_t *op, struct mob_behaviour_param *params, 
              * the mob starts zipping between two "half-good" spots */
             for(i = -2; i <= 2; i++)
             {
-                int8_t   dir = absdir(base_dir + i);
+                sint8   dir = absdir(base_dir + i);
                 map_t  *m = op->map;
-                int16_t  x = op->x + OVERLAY_X(dir),
+                sint16  x = op->x + OVERLAY_X(dir),
                         y = op->y + OVERLAY_Y(dir);
                 msp_t  *msp = MSP_GET2(m, x, y);
                 rv_t    rv;
@@ -1440,7 +1440,7 @@ void ai_move_towards_best_friend(object_t *op, struct mob_behaviour_param *param
     }
 
     rv = get_known_obj_rv(op, best_knowledge, MAX_KNOWN_OBJ_RV_AGE);
-    if (rv == NULL || (max_dist > 0 && rv->distance <= (uint32_t)max_dist))
+    if (rv == NULL || (max_dist > 0 && rv->distance <= (uint32)max_dist))
     {
         return;
     }
@@ -1557,7 +1557,7 @@ void ai_move_towards_waypoint(object_t *op, struct mob_behaviour_param *params, 
     if (wp)
     {
         map_t  *destmap = NULL;
-        int16_t  wp_x,
+        sint16  wp_x,
                 wp_y;
 
         if(wp->race)
@@ -1725,7 +1725,7 @@ void ai_run_away_from_enemy(object_t *op, struct mob_behaviour_param *params, mo
     if (op->stats.maxhp &&
         AIPARAM_PRESENT(AIPARAM_RUN_AWAY_FROM_ENEMY_HP_THRESHOLD))
     {
-         uint8_t is_scared = ((op->stats.hp * 100) / op->stats.maxhp <
+         uint8 is_scared = ((op->stats.hp * 100) / op->stats.maxhp <
                             AIPARAM_INT(AIPARAM_RUN_AWAY_FROM_ENEMY_HP_THRESHOLD));
 
          SET_OR_CLEAR_FLAG(op, FLAG_SCARED, is_scared);
@@ -1818,7 +1818,7 @@ void ai_avoid_luminance(object_t *op, struct mob_behaviour_param *params, move_r
     int light_threshold = 1000;
     msp_t *msp = MSP_KNOWN(op);
     msp_t *msp2;
-    int16_t x, y;
+    sint16 x, y;
     char i;
 
     if (AIPARAM_PRESENT(AIPARAM_AVOID_LUMINANCE_DARK_THRESHOLD))
@@ -1935,7 +1935,7 @@ void ai_look_for_objects(object_t *op, struct mob_behaviour_param *params)
 {
     int sense_range;
     map_t *m;
-    int16_t dx, dy, x, y;
+    sint16 dx, dy, x, y;
 
     /* initialize hashtable if needed */
     if(MOB_DATA(op)->known_objs_ht == NULL)

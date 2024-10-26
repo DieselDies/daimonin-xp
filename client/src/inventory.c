@@ -372,9 +372,9 @@ jump_in_container1:
     }
 }
 
-void widget_below_window_event(int x, int y, int MEvent, uint8_t button)
+void widget_below_window_event(int x, int y, int MEvent, Uint8 button)
 {
-    uint8_t mouse_state;
+    Uint8 mouse_state;
 
     switch (MEvent)
     {
@@ -607,12 +607,12 @@ jump_in_container2:
     /*   sprite_blt(Bitmaps[BITMAP_MIDDLE_OVERLAY],242+143, 472+78, NULL, NULL); */
 }
 
-uint8_t blt_inv_item_centered(item *tmp, int x, int y)
+uint8 blt_inv_item_centered(item *tmp, int x, int y)
 {
     register int temp;
     int         xstart, xlen, ystart, ylen;
     int         itemdmg_percent;
-    int16_t      anim1;
+    sint16      anim1;
     SDL_Rect    box;
     _BLTFX      bltfx;
     bltfx.flags = 0;

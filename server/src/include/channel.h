@@ -55,7 +55,7 @@ typedef struct player_channel
     unsigned long            mute_freq;
     unsigned long            mute_counter;
     unsigned long            mute_msg_count;
-    uint32_t                   mute_flags;
+    uint32                   mute_flags;
     int                      moderator;     // Whether or not the player is a moderator of this channel.
 
 } _player_channel;
@@ -75,13 +75,13 @@ typedef struct channels
     char                     shortcut;                  /* default shortcut, at entering will be copyed to pl_channel_list struct */
     int                      color;                     /* default color */
     int                      pl_count;                  /* player count */
-    int8_t                    post_lvl;                  /* lvl required to send message (VOLs, GMs, and SAs are exempt) */
-    int8_t                    enter_lvl;                 /* lvl required to enter (VOLs, GMs, and SAs are exempt) */
+    sint8                    post_lvl;                  /* lvl required to send message (VOLs, GMs, and SAs are exempt) */
+    sint8                    enter_lvl;                 /* lvl required to enter (VOLs, GMs, and SAs are exempt) */
     int                      gmaster_mode;              /* gmaster_mode required to enter */
 #ifdef CHANNEL_HIST
     char                     history[MAX_CHANNEL_HIST_LINES][MAX_CHANNEL_HIST_CHAR];
-    uint8_t                    lines;
-    uint8_t                    startline;
+    uint8                    lines;
+    uint8                    startline;
 #endif
 } _channels;
 
@@ -95,7 +95,7 @@ struct player_channel   *final_addChannelToPlayer(player_t *pl, struct channels 
 void                    addPlayerToChannel(player_t *pl, char *name, char *params);
 void                    loginAddPlayerToChannel(player_t *pl, char *channelname, char shortcut, unsigned long mute);
 
-struct channels    *final_addChannel(char *name, char shortcut, int color, int8_t post_lvl, int8_t enter_lvl, int gmaster_mode);
+struct channels    *final_addChannel(char *name, char shortcut, int color, sint8 post_lvl, sint8 enter_lvl, int gmaster_mode);
 void    addDefaultChannels(player_t *pl);
 void    load_channels(void);
 void    save_channels(void);

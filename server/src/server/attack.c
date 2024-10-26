@@ -99,7 +99,7 @@ static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t 
 static attack_envmode_t  AbortAttack(object_t *target, object_t *hitter, attack_envmode_t env_attack);
 static void SendAttackMsg(object_t *op, object_t *hitter, int attacknum, int dam,
                           int damage);
-static int  HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32_t attacknum, int magic);
+static int  HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32 attacknum, int magic);
 
 /* check and adjust all pre-attack issues like checking attack is valid,
  * attack objects are in the right state and such.
@@ -613,11 +613,11 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
         }
         else
         {
-            int8_t  i;
+            sint8  i;
 
             for (i = 0; i < NROFATTACKS; i++)
             {
-                uint8_t v = hitter->attack[i];
+                uint8 v = hitter->attack[i];
 
                 if (v &&
                     !RANDOM_ROLL(0, 9))
@@ -696,7 +696,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
             {
                 /* This doesn't handle op->more yet */
                 object_t *tmp = arch_to_object(op->other_arch);
-                int8_t   j;
+                sint8   j;
 
                 tmp->stats.hp = op->stats.hp;
                 if (friendly)
@@ -731,15 +731,15 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
  *
  * Before damaging an object any ATTACK script on that object is run and if it
  * returns true it escapes damage. */
-int32_t hit_map(object_t *hitter, msp_t *msp)
+sint32 hit_map(object_t *hitter, msp_t *msp)
 {
     tag_t     hitter_tag;
     object_t *owner,
              *this,
              *next;
-    int32_t    r = 0;
-    int16_t    tmp_dam = 0;
-    int8_t     deflection = 0;
+    sint32    r = 0;
+    sint16    tmp_dam = 0;
+    sint8     deflection = 0;
 
     if (!msp->first)
     {
@@ -842,11 +842,11 @@ static inline void send_resist_msg(object_t *op, object_t *hitter, int attacknum
  * take.  However, it will do other effects (paralyzation, slow, etc.)
  * Note - changed for PR code - we now pass the attack number and not
  * the attacktype.  Makes it easier for the PR code.  */
-static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32_t attacknum, int magic)
+static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32 attacknum, int magic)
 {
     double dam = (double) damage;
     int    doesnt_slay = 1;
-    uint8_t  chance;
+    uint8  chance;
 
     /* just a sanity check */
     if (dam < 0)
@@ -1459,11 +1459,11 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
 
     if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, owner, op, NULL, 0, 0, 0))
     {
-        int16_t tmp_dam = op->stats.dam;
+        sint16 tmp_dam = op->stats.dam;
 
         if (victim->deflect_missile)
         {
-            op->stats.dam = (int16_t)((float)op->stats.dam * (1.0f - ((float)victim->deflect_missile / 100.0f)));
+            op->stats.dam = (sint16)((float)op->stats.dam * (1.0f - ((float)victim->deflect_missile / 100.0f)));
             attack_ob(victim, owner, op);
             op->stats.dam = tmp_dam - op->stats.dam;
 
@@ -1584,37 +1584,37 @@ void poison_player(object_t *op, object_t *hitter, float dam)
                     /* this is where we deal with stat loss from poison attacks */
                     if (op->stats.Con > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Con = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Con = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Con *= -1;
                     }
                     if (op->stats.Str > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Str = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Str = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Str *= -1;
                     }
                     if (op->stats.Dex > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Dex = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Dex = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Dex *= -1;
                     }
                     if (op->stats.Int > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Int = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Int = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Int *= -1;
                     }
                     if (op->stats.Cha > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Cha = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Cha = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Cha *= -1;
                     }
                     if (op->stats.Pow > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Pow = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Pow = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Pow *= -1;
                     }
                     if (op->stats.Wis > 1 && !(RANDOM() % 2))
                     {
-                        tmp->stats.Wis = (int8_t) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
+                        tmp->stats.Wis = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
                         tmp->stats.Wis *= -1;
                     }
 
@@ -1994,12 +1994,12 @@ int is_aimed_missile(object_t *op)
  * NOTE: check for valid target outside here. */
 int is_melee_range(object_t *hitter, object_t *enemy)
 {
-    uint8_t i;
+    uint8 i;
 
     for (i = 0; i < 9; i++) /* check squares around AND our own position */
     {
         map_t *m = hitter->map;
-        int16_t     x = hitter->x + OVERLAY_X(i),
+        sint16     x = hitter->x + OVERLAY_X(i),
                    y = hitter->y + OVERLAY_Y(i);
         msp_t  *msp = MSP_GET2(m, x, y);
         object_t    *this;

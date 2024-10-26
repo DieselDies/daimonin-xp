@@ -60,7 +60,7 @@ extern int              keybind_status;
 
 typedef struct _quickslot_two
 {
-    uint8_t type; // 1 = spell, 2 = item, 3 = skill, 0 = uninitialized
+    uint8 type; // 1 = spell, 2 = item, 3 = skill, 0 = uninitialized
     int group; // which spellgroup (spell/prayer) or skillgroup
     int path; // which spell path (chaos, elemental, etc.)
     int tag; // id of spell/skill, or tag of inv item
@@ -131,11 +131,11 @@ extern void     load_settings(void);
 extern void     read_settings(void);
 extern void     read_spells(void);
 extern void     read_skills(void);
-extern uint8_t    blt_face_centered(int face, int x, int y);
+extern uint8    blt_face_centered(int face, int x, int y);
 extern int      get_quickslot(int x, int y);
 extern void     show_quickslots(int x, int y);
 extern void     widget_quickslots(int x, int y);
-extern void     widget_quickslots_mouse_event(int x, int y, int MEvent, uint8_t button);
+extern void     widget_quickslots_mouse_event(int x, int y, int MEvent, Uint8 button);
 extern void     update_quickslots(int del_item);
 extern void     load_quickslots_entrys();
 extern void     save_quickslots_entrys();
@@ -148,7 +148,7 @@ extern int      get_bmap_id(char *name);
 extern void     reset_menu_status(void);
 
 // TODO: find a better place for these
-extern void     quickslot_set(int qs, uint8_t type, int group, int path, int tag, int itemnr, int nrof);
+extern void     quickslot_set(int qs, uint8 type, int group, int path, int tag, int itemnr, int nrof);
 extern void     quickslot_unset(int qs);
 extern void     quickslot_swap(int qs_dest, int qs_src);
 extern void     quickslot_init();

@@ -73,35 +73,35 @@
 
 typedef struct _dayofyear
 {
-    int8_t season;
-    int8_t month;
-    int8_t week;
-    int8_t parweek;
-    int8_t day;
-    int8_t intraholiday;
-    int8_t extraholiday;
+    sint8 season;
+    sint8 month;
+    sint8 week;
+    sint8 parweek;
+    sint8 day;
+    sint8 intraholiday;
+    sint8 extraholiday;
 } dayofyear_t;
 
 typedef struct _hourofday
 {
-    uint8_t hour[ARKHE_HRS_PER_DY];
+    uint8 hour[ARKHE_HRS_PER_DY];
 } hourofday_t;
 
 typedef struct _timeanddate
 {
-    int8_t       daylight_darkness;
-    int16_t      daylight_brightness;
-    uint8_t       hour;
-    uint8_t       minute;
-    uint16_t      dayofyear;
-    int16_t      year;
-    int8_t       season;
-    int8_t       month;
-    int8_t       week;
-    int8_t       parweek;
-    int8_t       day;
-    int8_t       intraholiday;
-    int8_t       extraholiday;
+    sint8       daylight_darkness;
+    sint16      daylight_brightness;
+    uint8       hour;
+    uint8       minute;
+    uint16      dayofyear;
+    sint16      year;
+    sint8       season;
+    sint8       month;
+    sint8       week;
+    sint8       parweek;
+    sint8       day;
+    sint8       intraholiday;
+    sint8       extraholiday;
     const char *season_name;
     const char *month_name;
     const char *parweek_name;
@@ -110,11 +110,11 @@ typedef struct _timeanddate
     const char *extraholiday_name;
 } timeanddate_t;
 
-extern uint16_t tadtick;
+extern uint16 tadtick;
 extern timeanddate_t tadnow;
 
-extern void    get_tad(timeanddate_t *tad, int32_t offset);
-extern int32_t  get_tad_offset_from_string(const char *string);
+extern void    get_tad(timeanddate_t *tad, sint32 offset);
+extern sint32  get_tad_offset_from_string(const char *string);
 extern char   *print_tad(timeanddate_t *tad, int flags);
 extern void    init_tadclock(void);
 extern void    tick_tadclock(void);

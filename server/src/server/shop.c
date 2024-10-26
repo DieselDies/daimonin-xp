@@ -26,7 +26,7 @@
 #include <global.h>
 
 static sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount);
-static void   InsertCoin(uint8_t cointype, uint32_t nrof, object_t *into);
+static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 
 // unidentified items drop to shop without selling (value 0)
 // buying unidentified items is handled as bug, but is allowed, if this bug is not flooded
@@ -167,14 +167,14 @@ char * cost_string_from_value(sint64 cost, int mode)
     static char buf[MEDIUM_BUF];
     archetype_t  *coin, *next_coin;
     char       *endbuf;
-    uint32_t      num;
+    uint32      num;
     int         cointype = 0;
 
     coin = find_next_coin(cost, &cointype);
     if (coin == NULL)
         return "nothing";
 
-    num = (uint32_t) (cost / coin->clone.value);
+    num = (uint32) (cost / coin->clone.value);
     cost -= num * coin->clone.value;
     /* careful - never set a coin arch to material_real = -1 ! */
     if (mode == COSTSTRING_SHORT)
@@ -188,7 +188,7 @@ char * cost_string_from_value(sint64 cost, int mode)
         endbuf = buf + strlen(buf);
 
         coin = next_coin;
-        num = (uint32_t) (cost / coin->clone.value);
+        num = (uint32) (cost / coin->clone.value);
         cost -= num * coin->clone.value;
 
         if (cost == 0)
@@ -264,7 +264,7 @@ sint64 query_money(object_t *where, moneyblock_t *money)
 
             if (money)
             {
-                uint32_t *cointype = NULL;
+                uint32 *cointype = NULL;
 
                 if (this->value == coins_arch[0]->clone.value)
                 {
@@ -286,7 +286,7 @@ sint64 query_money(object_t *where, moneyblock_t *money)
                 if (cointype)
                 {
                     money->mode = MONEY_MODE_AMOUNT;
-                    *cointype += (uint32_t)(this->nrof * this->value);
+                    *cointype += (uint32)(this->nrof * this->value);
                 }
             }
         }
@@ -327,7 +327,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
               if (coin_value == 1)
               {
                 // if we pay with copper, use part of this coins to pay
-                decrease_ob_nr(this, (uint32_t)amount);
+                decrease_ob_nr(this, (uint32)amount);
                 amount=0;
                 break;
               }
@@ -336,7 +336,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
                 // if we pay with silver, gold or mith, use part of this coins
                 sint64 coins=amount/coin_value; // how much of our coins we need  (rounded division)
                 if (coins*coin_value<amount) coins++; // we need one coin more (division remainder)
-                decrease_ob_nr(this, (uint32_t)coins);
+                decrease_ob_nr(this, (uint32)coins);
                 amount-=coins*coin_value; // this can go minus, so we know we must give back change
               }
             }
@@ -354,7 +354,7 @@ sint64 PayFromWithValue(object_t *where, int coin_value, sint64 amount)
 
 // Tries to pay if op can afford it. Returns 1 on success or 0 on failure.
 // With applied bankcard try to pay from bank account
-uint8_t shop_pay_amount(sint64 amount, object_t *op)
+uint8 shop_pay_amount(sint64 amount, object_t *op)
 {
     /* Sanity check. */
     if (!op)
@@ -471,9 +471,9 @@ uint8_t shop_pay_amount(sint64 amount, object_t *op)
 }
 
 /* Tries to buy every unpaid item in the inv of or below this (which should originally be op->inv). */
-uint8_t shop_checkout(object_t *op, object_t *this)
+uint8 shop_checkout(object_t *op, object_t *this)
 {
-    uint8_t success;
+    uint8 success;
 
     /* Always report success in these cases even though we are not actually making a purchase. */
     if (!this)
@@ -601,22 +601,22 @@ int get_money_from_string(char *string, struct moneyblock_t *money)
                 if (!strncasecmp("mithril", endp, len))
                 {
                     money->mode = MONEY_MODE_AMOUNT;
-                    money->mithril += (uint32_t) value; // the conversion *can* fail but the uint32_t removes the casting warning
+                    money->mithril += (uint32) value; // the conversion *can* fail but the uint32 removes the casting warning
                 }
                 else if (!strncasecmp("gold", endp, len))
                 {
                     money->mode = MONEY_MODE_AMOUNT;
-                    money->gold += (uint32_t) value;
+                    money->gold += (uint32) value;
                 }
                 else if (!strncasecmp("silver", endp, len))
                 {
                     money->mode = MONEY_MODE_AMOUNT;
-                    money->silver += (uint32_t) value;
+                    money->silver += (uint32) value;
                 }
                 else if (!strncasecmp("copper", endp, len))
                 {
                     money->mode = MONEY_MODE_AMOUNT;
-                    money->copper += (uint32_t) value;
+                    money->copper += (uint32) value;
                 }
             }
         }
@@ -633,22 +633,22 @@ int enumerate_coins(sint64 value, struct moneyblock_t *money)
     memset(money, 0, sizeof(struct moneyblock_t));
     money->mode = MONEY_MODE_NOTHING;
 
-    if ((money->mithril = (uint32_t)(value / 10000000)))
+    if ((money->mithril = (uint32)(value / 10000000)))
     {
         money->mode = MONEY_MODE_AMOUNT;
         value -= money->mithril * 10000000;
     }
-    if ((money->gold = (uint32_t)(value / 10000)))
+    if ((money->gold = (uint32)(value / 10000)))
     {
         money->mode = MONEY_MODE_AMOUNT;
         value -= money->gold * 10000;
     }
-    if ((money->silver = (uint32_t) (value / 100)))
+    if ((money->silver = (uint32) (value / 100)))
     {
         money->mode = MONEY_MODE_AMOUNT;
         value -= money->silver * 100;
     }
-    if ((money->copper = (uint32_t) value))
+    if ((money->copper = (uint32) value))
         money->mode = MONEY_MODE_AMOUNT;
 
     return money->mode;
@@ -673,7 +673,7 @@ int enumerate_coins(sint64 value, struct moneyblock_t *money)
  * contents. IOW something should be done with it immediately following this
  * function to extract those contents. */
 /* TODO: This can form the basis of the business end of a pickpocket skill. */
-object_t *create_financial_loot(moneyblock_t *money, object_t *who, uint8_t mode)
+object_t *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode)
 {
     object_t *loot;
 
@@ -726,7 +726,7 @@ object_t *create_financial_loot(moneyblock_t *money, object_t *who, uint8_t mode
 }
 
 /* InsertCoin() inserts nrof * coins of cointype into into. */
-static void InsertCoin(uint8_t cointype, uint32_t nrof, object_t *into)
+static void InsertCoin(uint8 cointype, uint32 nrof, object_t *into)
 {
      object_t *coin = clone_object(&coins_arch[cointype]->clone, 0, MODE_NO_INVENTORY);
 

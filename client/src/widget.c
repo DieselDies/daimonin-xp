@@ -105,7 +105,7 @@ SDL_Surface*    widgetSF[TOTAL_WIDGETS] = {NULL};
 
 /* a way to steal the mouse, and to prevent widgets from using mouse events */
 /* Ex: prevents widgets from using mouse events during dragging procedure */
-uint8_t IsMouseExclusive = 0;
+uint8 IsMouseExclusive = 0;
 
 /* load the defaults and initialize the priority list */
 /* create the interface file, if it doesn't exist */
@@ -169,7 +169,7 @@ void init_widgets_fromCurrent()
 
 /* try to load an interface file and initialize the priority list */
 /* on failure, exit without changing anything */
-uint8_t init_widgets_fromFile(char *filename)
+uint8 init_widgets_fromFile(char *filename)
 {
 //    LOG(LOG_MSG,"Entering init_widgets_fromFile()..\n");
 
@@ -287,7 +287,7 @@ void kill_widgets()
 
 /* load the widgets/interface from a file */
 /* do not perform any dynamic allocation! */
-uint8_t load_interface_file(void)
+uint8 load_interface_file(void)
 {
     int          i = -1,
                  pos,
@@ -493,7 +493,7 @@ void save_interface_file(void)
 
 /* is the widget being moved by the user? if so, let me know! */
 /* ..used a function to protect internals */
-uint8_t IsWidgetDragging()
+uint8 IsWidgetDragging()
 {
     return widget_event_move.active;
 }
@@ -701,7 +701,7 @@ int widget_event_mousemv(int x,int y, SDL_Event *event)
                 for (node = priority_list_head; node; node = node->next)
                 {
                     int     nID  = node->WidgetID;
-                    uint8_t done = 0;
+                    uint8 done = 0;
                     if (nID == mID || !cur_widget[nID].show)
                         continue;
                     if ((TOP(mID) >= TOP(nID) && TOP(mID) <= BOTTOM (nID)) || (BOTTOM(mID) >= TOP(nID) && BOTTOM(mID) <= BOTTOM(nID)))
@@ -955,7 +955,7 @@ void process_widgets()
     widget_node *node;
     int nID;
 #ifdef PROFILING_WIDGETS
-    uint32_t ts;
+    Uint32 ts;
 #endif
 
     /* sanity checks */
@@ -989,7 +989,7 @@ void process_widgets()
     MB_UP,
     MB_DN,
 *//* use the variable 'MouseEvent' to determine unique mouse events */
-uint32_t GetMouseState(int *mx, int *my, int widget_id)
+uint32 GetMouseState(int *mx, int *my, int widget_id)
 {
     if(widget_mouse_event.owner == widget_id && !IsMouseExclusive)
     {
