@@ -437,7 +437,8 @@ static inline void do_reg_grace(player_t *pl, object_t *op)
 /* Handles regenerations (hp, sp and grace) and "resting". Player only!
  * Reworked for beta 4 - food and digestion are removed.
  * When not in combat the player is automatically regenerating a small
- * amount of hp/sp/grace. When in combat, the player only recoveres sp and grace.
+ * amount of hp/sp/grace. I activated hp reg in combat.
+ * (Old: When in combat, the player only recovers sp and grace.)
  * When resting, the server is counting down a "prepare resting" timer (usually 10-15 sec)
  * until rapid healing will start, so the player is fully healed and filled up with sp/grace
  * after 30-45 sec.
@@ -467,7 +468,7 @@ void do_some_living(object_t *op)
 
         pl->reg_timer = 8; /* timer so we call this all 8 ticks = one per second */
 
-        /* automatic rengeneration. If we are combat flagged, only regenerate sp/grace */
+        /* automatic regeneration. If we are combat flagged, only regenerate sp/grace */
         if(pl->damage_timer > 0)
         {
             pl->damage_timer--;
@@ -480,8 +481,9 @@ void do_some_living(object_t *op)
                 --pl->normal_reg_timer;
              else
              {
-                 /*ndi(NDI_UNIQUE, 0, op, "reg - combat sp/gr");*/
+                 /*ndi(NDI_UNIQUE, 0, op, "reg - combat hp/sp/gr");*/
                  pl->normal_reg_timer = REG_DEFAULT_SEC_TIMER;
+                 do_reg_hp(pl, op); // hp regen in combat
                  do_reg_sp(pl, op);
                  do_reg_grace(pl, op);
              }
@@ -1026,7 +1028,7 @@ void player_path_update(player_t *pl, msp_t *destination)
 
 /* Called during doeric_server() to move the player toward pl->move_dest.
  * This will occur based on the player's movement speed after accounting for
- * actions taken this tick. 
+ * actions taken this tick.
  */
 void player_path_navigate(player_t *pl)
 {
@@ -1090,6 +1092,12 @@ void player_path_navigate(player_t *pl)
                 {
                     pl->path_at = NULL;
                 }
+            }
+            else
+            {
+                // -1 (paralyzed, snared) we better break
+                // and better break all not handled negative situations to prevent endless server loop
+                break;
             }
 
             // Player has been blocked. End pathfinding.
