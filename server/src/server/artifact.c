@@ -890,6 +890,8 @@ objectlink_t *load_mask_list(char *masks)
         if (tmp)
         {
             masks = tmp + 1;
+            // next sign behind semicolon is end of masks? then we can stop here.
+            if (*masks == 0) tmp = NULL;
         }
     } while (tmp);
 
