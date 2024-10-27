@@ -903,7 +903,8 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
     player_t    *pl = NULL;
     object_t    *from,
                 *to = who,
-                *outof;
+                *outof,
+                *marked = NULL;
     uint32      tmp_nrof;
 
     // who must be a container, monster or player.
@@ -915,7 +916,8 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
     // when we have a where, we need a linked player container (applied and open) or a marked container for autoloot logic
     if (where)
     {
-        if (!pl || where != pl->container && where != find_marked_object(who))
+        marked = find_marked_object(who);
+        if (!pl || where != pl->container && where != marked)
             return NULL;
     }
 
@@ -1150,8 +1152,14 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
             }
             else
             {
-                sprintf(strchr(buf, '\0'), "pick up %s",
-                    query_name(what, who, ARTICLE_DEFINITE, 0));
+                // lets try this. if we have a marked container we probably use autoloot
+                // then we change the picked up objects to color yellow, to make it better readable.
+                if (marked)
+                    sprintf(strchr(buf, '\0'), "pick up |%s|",
+                        query_name(what, who, ARTICLE_DEFINITE, 0));
+                else
+                    sprintf(strchr(buf, '\0'), "pick up %s",
+                        query_name(what, who, ARTICLE_DEFINITE, 0));
 
                 if (into)
                 {
