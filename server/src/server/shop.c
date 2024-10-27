@@ -30,9 +30,9 @@ static void   InsertCoin(uint8 cointype, uint32 nrof, object_t *into);
 
 // unidentified items drop to shop without selling (value 0)
 // buying unidentified items is handled as bug, but is allowed, if this bug is not flooded
-// flag F_TRUE or null is handled same, we calculate price without any bonus
-// flag F_BUY and F_SELL is shop profit, charisma bonus, royal fame bonus and bulk discount (bulk discount only on buy)
-// normal bankcards can give discount when buying, magical bankcards also when selling
+// flag F_TRUE or null is handled same, we calculate price without any fee, discount/bonus
+// flag F_BUY and F_SELL is shop fee, royal fame, bank card and bulk discount/bonus (bulk discount only on buy)
+// normal bankcards can give discount/bonus when buying, magical bankcards also when selling
 sint64 query_cost(object_t *tmp, object_t *who, int flag)
 {
     sint64 val;
@@ -64,13 +64,13 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
         }
     }
 
-    if (val>1)
+    if (quantity > 1)
         val *= quantity;
 
     // wands will count special. The base value is for a wand with one charge
     if (tmp->type == WAND)
     {
-         if (tmp->stats.food==0)
+         if (tmp->stats.food == 0)
              return 1; // no need to calculate 0 food wands, we allow to sell them for 1 copper
          val *= tmp->level * tmp->stats.food;
     }
@@ -78,62 +78,71 @@ sint64 query_cost(object_t *tmp, object_t *who, int flag)
     else if (tmp->type == ROD || tmp->type == HORN || tmp->type == POTION || tmp->type == SCROLL)
         val *= tmp->level;
 
-    if (flag == F_BUY || flag == F_SELL)
+    // I removed charisma from discount
+    // we dont want players forcing to switch their gear when shopping
+    // or using alts or share shopping accounts
+
+    // we need at least 76% shop profit,
+    // to prevent players gaining profit by buy/sell items in a floor shop.
+    // 44% buy/sell fame 110, 22% buy/sell royal bankcard, 10% buy bulk
+    // I don't want to kill players profit, when selling to shop, so I keep shop profit on player sell actions on 25%
+    // I use 55% shop profit on buy, that's total 80%
+
+    if (flag == F_BUY)
     {
-        player_t *pl =CONTR(who);
+        player_t *pl = CONTR(who);
 
-        float bonus = (stat_bonus[who->stats.Cha] - 1.0f) * 0.05f * val;
-        // charisma 1 = -4,5%
-        // charisma 5 = -2,5%
-        // charisma 10 = 0%
-        // charisma 100 = 8,9%
-        // charisma 127 = 15,15%
-
+        float mod = 1.55f ; // +55% shop fee, when buying from shops
+        // fame discount
         if (pl && pl->skill_ptr[SK_ROYAL_FAME])
         {
-            bonus+= 0.001f*pl->skill_ptr[SK_ROYAL_FAME]->level*val; // fame_level/10 = x% discount/bonus
+            mod -= 0.002f * pl->skill_ptr[SK_ROYAL_FAME]->level; // fame 100 is 20% (mod -0.2)
         }
 
-        // with all this discount/profit we need at least 84,3% shop profit,
-        // to prevent players gaining profit by buy/sell items in a shop.
-        // I don't want to kill players profit, when selling to shop, so I keep shop profit on player sell actions on 25%
-        // so we need 60% shop profit on players buy actions, so we have a total of 85%
-        if (flag == F_BUY)
+        // bankcard discount
+        object_t *item;
+        if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
         {
-            val += (sint64)(0.60f * val - bonus); // 60% shop profit, when buying from shops
-            if (quantity>1) // bulk discount
+            if (item->item_level)
             {
-                float bulk = 0.00002f * MIN(quantity,5000) * val; // 5000 is cap, this is 10% bulk discount (factor 0.1)
-                val -= (sint64) bulk;
-            }
-
-            // player has applied a bankcard? then calculate discount
-            object_t *item;
-            if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1)
-            {
-                if (item->item_level)
-                {
-                    float discount = 0.001f*item->item_level*val; // item_level/10 = -x% discount
-                    val -= (sint64) discount;
-                }
+                mod -= 0.001f * item->item_level; // card level 100 is 10% (mod -0.1)
             }
         }
-        else // flag == F_SELL
+
+        // bulk discount
+        // atm makes not so much sense, max we can buy on shop floors, is defined by map makers
+        // so we have mainly 1k stacks ammo in stoneglow and 100 stacks ammo in iluma
+        if (quantity > 1)
         {
-            val -= (sint64)(0.25f * val - bonus); // 25% shop profit when selling to shop
+            mod -= 0.0001f * MIN(quantity, 1000); // 1000 is 10% (mod -0.1)
+        }
 
-            // player has applied a magical bankcard (royal bankcard)? then calculate discount
-            object_t *item;
-            if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1
-                 && QUERY_FLAG(item, FLAG_IS_MAGICAL))
+        val = (sint64)(mod * val);
+    }
+    else // flag == F_SELL
+    {
+        player_t *pl = CONTR(who);
+
+        float mod = 0.75f; // -25% shop fee, when selling to shop
+
+        // fame profit
+        if (pl && pl->skill_ptr[SK_ROYAL_FAME])
+        {
+            mod += 0.002f * pl->skill_ptr[SK_ROYAL_FAME]->level; // fame 100 is 20% (mod +0.2)
+        }
+
+        // bankcard profit (only magical bankcards like royal card)
+        object_t *item;
+        if (pl && (item=pl->equipment[PLAYER_EQUIP_ITEM]) && item->type==TYPE_ITEM && item->subtype==1
+             && QUERY_FLAG(item, FLAG_IS_MAGICAL))
+        {
+            if (item->item_level)
             {
-                if (item->item_level)
-                {
-                    float discount = 0.001f*item->item_level*val; // item_level/10 = +x% profit
-                    val += (sint64) discount;
-                }
+                mod += 0.001f * item->item_level; // card level 100 is 10% (mod +0.1)
             }
         }
+
+        val = (sint64)(mod * val);
     }
 
     if (val < 1)
