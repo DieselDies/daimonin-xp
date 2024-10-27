@@ -900,6 +900,17 @@ void fix_player_weight(object_t *op)
            ? (_V_) \
            : MAX(-32766, MIN((_V_) + (_N_), 32766)))))
 
+// this function calculates a + b, but don't overflow/underflow min/max
+// it is limited to int type and could still overflow when used with to big values
+// it has no sanity check for min/max values
+int sum_in_range(int a, int b, int min, int max)
+{
+  a += b;
+  if (a < min) return min;
+  if (a > max) return max;
+  return a;
+}
+
 /*
  * Updates all abilities given by applied objects in the inventory
  * of the given object.  Note: This function works for both monsters
@@ -1023,18 +1034,18 @@ void fix_player(object_t *op)
     pl->wc_bonus = pl->dam_bonus = pl->spell_fumble = pl->exp_bonus = pl->encumbrance = 0;
     pl->set_skill_weapon = pl->set_skill_archery = NO_SKILL_READY;
     pl->reserved_hp = pl->reserved_sp = pl->reserved_grace = 0;
-    /* the default skill groups for non guild players */
-    /* FIXME: We should just read the guild_force arch defaults here. */
-    /* As this is a default, only give 50% of the exp that you would actually
-     * get if you'd really trained those skills -- see aggro.c. Guild members
-     * get a better exchange rate (encourages guild membership).
-     * -- Smacky 20100113 */
-    pl->base_skill_group[0] = SKILLGROUP_PHYSIQUE;
-    pl->base_skill_group[1] = SKILLGROUP_AGILITY;
-    pl->base_skill_group[2] = SKILLGROUP_WISDOM;
-    pl->base_skill_group_exp[0] = 25;
-    pl->base_skill_group_exp[1] = 15;
-    pl->base_skill_group_exp[2] = 10;
+
+    // I didn't know this is also here, I changed non guild players exp to no bonus.
+    // We don't want use these mechanics to balance game exp for non guild members.
+    // If they play guild less they don't get any bonus/restrictions
+    // could be cleaner code, if we use values from default guild_force arch
+    // instead of having below hardcoded logic multiply times and redundant in code
+    pl->base_skill_group[0] = -1;
+    pl->base_skill_group[1] = -1;
+    pl->base_skill_group[2] = -1;
+    pl->base_skill_group_exp[0] = 0;
+    pl->base_skill_group_exp[1] = 0;
+    pl->base_skill_group_exp[2] = 0;
 
     /* for players, we adjust with the values */
     op->weight_limit = op->arch->clone.weight_limit;
@@ -1185,28 +1196,41 @@ void fix_player(object_t *op)
         else if(tmp->type == TYPE_GUILD_FORCE && tmp->subtype == SUBTYPE_GUILD_IN)
         {
             pl->guild_force = tmp;
-            op->stats.Str += tmp->stats.Str;
-            op->stats.Int += tmp->stats.Int;
-            op->stats.Dex += tmp->stats.Dex;
-            op->stats.Con += tmp->stats.Con;
-            op->stats.Wis += tmp->stats.Wis;
-            op->stats.Pow += tmp->stats.Pow;
-            op->stats.Cha += tmp->stats.Cha;
+            op->stats.Str = (sint8)sum_in_range(op->stats.Str, tmp->stats.Str, 1, 127); // += tmp->stats.Str;
+            op->stats.Int = (sint8)sum_in_range(op->stats.Int, tmp->stats.Int, 1, 127); // += tmp->stats.Int;
+            op->stats.Dex = (sint8)sum_in_range(op->stats.Dex, tmp->stats.Dex, 1, 127); // += tmp->stats.Dex;
+            op->stats.Con = (sint8)sum_in_range(op->stats.Con, tmp->stats.Con, 1, 127); // += tmp->stats.Con;
+            op->stats.Wis = (sint8)sum_in_range(op->stats.Wis, tmp->stats.Wis, 1, 127); // += tmp->stats.Wis;
+            op->stats.Pow = (sint8)sum_in_range(op->stats.Pow, tmp->stats.Pow, 1, 127); // += tmp->stats.Pow;
+            op->stats.Cha = (sint8)sum_in_range(op->stats.Cha, tmp->stats.Cha, 1, 127); // += tmp->stats.Cha;
             tmpthac0 = tmp->stats.thac0;
             tmpthacm = tmp->stats.thacm;
             adjthac0 = ADJTHAC(adjthac0, tmpthac0);
             adjthacm = ADJTHAC(adjthacm, tmpthacm);
-            op->stats.ac += tmp->stats.ac;
-            op->stats.dam += tmp->stats.dam;
-            op->stats.wc += tmp->stats.wc;
-            op->stats.maxhp += tmp->stats.maxhp;
-            op->stats.maxsp += tmp->stats.maxsp;
-            op->stats.maxgrace += tmp->stats.maxgrace;
-            pl->gen_hp += tmp->stats.hp;
-            pl->gen_sp += tmp->stats.sp;
-            pl->gen_grace += tmp->stats.grace;
-            op->weapon_speed -= tmp->weapon_speed;
+            op->stats.ac += tmp->stats.ac; // sint16
+            if (op->stats.ac < 0) op->stats.ac = 0;
+            op->stats.dam += tmp->stats.dam; // sint16
+            if (op->stats.dam < 0) op->stats.dam = 0;
+            op->stats.wc += tmp->stats.wc; // sint16
+            if (op->stats.wc < 0) op->stats.wc = 0;
+
+            max_boni_hp += tmp->stats.maxhp; // sint32
+            max_boni_sp += tmp->stats.maxsp; // sint16
+            max_boni_grace += tmp->stats.maxgrace; // sint16
+
+            // theoretically we could go for 0 regen
+            // but there is a min check at other place to don't go under 1
+            // so makes no sense to go under 1 here
+            pl->gen_hp += tmp->stats.hp; // sint32
+            if (pl->gen_hp < 1) pl->gen_hp = 1;
+            pl->gen_sp += tmp->stats.sp; // sint16
+            if (pl->gen_sp < 1) pl->gen_sp = 1;
+            pl->gen_grace += tmp->stats.grace; // sint16
+            if (pl->gen_grace < 1) pl->gen_grace = 1;
+
+            op->weapon_speed -= tmp->weapon_speed; // float
             pl->weapon_sp -= (int)(tmp->weapon_speed * pticks_second);
+
             pl->base_skill_group[0] = tmp->last_eat;
             pl->base_skill_group[1] = tmp->last_sp;
             pl->base_skill_group[2] = tmp->last_heal;
