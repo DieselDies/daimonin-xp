@@ -3570,3 +3570,104 @@ treasureone loot_device
   list food_misc
     chance 60
 end
+#
+treasure loot_junk_trap
+  list traps_physical
+    yes
+      arch silvercoin
+      nrof 25
+      magic_chance 0
+      artifact_chance 0
+      chance 100
+    end
+end
+#
+treasureone loot_junk
+  arch coppercoin
+    nrof 10
+    magic_chance 0
+    artifact_chance 0
+    chance 5
+  more
+  arch teddy
+    chance 6
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch bauble_a
+    chance 6
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch torch_burnt
+    chance 8
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch oil_lamp
+    chance 8
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch key_ring
+    chance 10
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch head_ant_queen
+    name dead bug
+    nrof 3
+    magic_chance 0
+    artifact_chance 0
+    chance 10
+  more
+  arch t_rock
+    nrof 3
+    magic_chance 15
+    chance 20
+  more
+  arch nugget_generic
+    chance 15
+    magic_chance 0
+    artifact_chance 0
+  more
+  arch feather
+    chance 10
+    magic_chance 0
+    artifact_chance 0
+  more
+  list loot_base
+    artifact_chance 0
+    chance 10
+  more
+  list food_misc
+    chance 20
+    magic_chance 0
+    artifact_chance 0
+  more
+  list book_misc
+    chance 15
+    magic_chance 0
+    artifact_chance 0
+  more
+  list loot_junk_trap
+    chance 4
+end
+#
+treasureone loot_goodjunk
+  arch scroll_generic
+    chance 15
+  more
+  list loot_misc
+    chance 20
+    artifact_chance 100
+  list wealth_rich
+    chance 10
+  more
+  list wealth_special
+    chance 10
+  more
+  list magic_talisman
+    chance 5
+    artifact_chance 10
+end

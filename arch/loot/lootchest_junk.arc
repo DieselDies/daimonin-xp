@@ -1,0 +1,22 @@
+Object lootchest_junk
+name chest
+other_arch close_chest_4.111
+face chest_mw_closed.111
+animation chest_4.111
+is_turnable 1
+direction 1
+layer 4
+level 1
+identified 1
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
+no_pick 1
+type 122
+material 18
+material_real 258
+value 350
+container 225000
+weight 15000
+weapon_speed 1.0
+nrof 1
+end

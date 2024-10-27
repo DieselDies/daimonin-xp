@@ -2,11 +2,12 @@ arch map
 name Testmap - Random Treasures
 msg
 Created:  2003-06-04 Daimonin Map Editor
+Modified: 2024-10-26 _person_
 endmsg
 width 24
 height 24
 difficulty 25
-darkness -1
+darkness 6
 end
 arch floor_ostone1
 end
@@ -308,7 +309,7 @@ x 2
 y 2
 end
 arch random_treasure
-randomitems random_test
+randomitems loot_base
 identified 1
 x 2
 y 2
@@ -987,6 +988,12 @@ arch wall_stone1_1
 x 5
 end
 arch floor_ostone1
+x 5
+y 1
+end
+arch chest_w1
+randomitems loot_junk&D5,I,B;loot_goodjunk&I
+subtype 4
 x 5
 y 1
 end
@@ -1443,6 +1450,10 @@ arch wall_stone1_1
 x 7
 end
 arch floor_ostone1
+x 7
+y 1
+end
+arch lootchest_junk
 x 7
 y 1
 end

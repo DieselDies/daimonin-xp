@@ -1,14 +1,16 @@
 arch map
 name Stonehaven
 msg
-Created:  2004-06-09 Daimonin Map Editor
-Modified: 2023-08-16 Karsten
+Creator: Daimonin Map Editor
+Date:    6/9/2004
+Modified: 2024-10-27 _person_
 endmsg
 width 24
 height 24
-difficulty 1
+difficulty 8
 darkness -1
 outdoor 1
+no_harm 1
 tile_path_1 castle_0004
 tile_path_2 castle_0103
 tile_path_3 castle_0002
@@ -17,6 +19,7 @@ tile_path_5 castle_0104
 tile_path_6 castle_0102
 tile_path_7 castle_0a02
 tile_path_8 castle_0a04
+background_music ColeStandard.ogg
 end
 arch grassd_2
 end
@@ -26,44 +29,50 @@ end
 arch grassd_3
 y 2
 end
-arch grassd_2
+arch grassd_4
 y 3
 end
-arch grassd_4
-y 4
-end
 arch plant_flower5
+y 3
+end
+arch floor_grit1
 y 4
 end
-arch grassd_1
-y 5
+arch pathway_edge13
+y 4
 end
 arch lantern2_magic.131
 direction 7
+y 4
+end
+arch floor_grit1
 y 5
 end
-arch grassd_7
+arch pathway_edge11
+y 5
+end
+arch floor_grit1
 y 6
 end
-arch grassd_1
-y 7
-end
-arch plant_flower7
-y 7
+arch pathway_edge12
+y 6
 end
 arch lantern2_magic.131
 direction 7
-y 7
+y 6
 end
 arch grassd_6
-y 8
+y 7
 end
 arch grassd_7
-y 9
+y 8
 end
 arch bench3.111
 no_pass 0
 direction 7
+y 8
+end
+arch grassd_2
 y 9
 end
 arch grassd_1
@@ -96,16 +105,22 @@ end
 arch grassd_8
 y 18
 end
-arch grassd_1
+arch floor_grit1
 y 19
 end
-arch plant_flower5
+arch pathway_edge13
 y 19
 end
-arch grassd_8
+arch floor_grit1
 y 20
 end
-arch grassd_4
+arch pathway_edge7
+y 20
+end
+arch floor_grit1
+y 21
+end
+arch pathway_edge12
 y 21
 end
 arch grassd_5
@@ -114,493 +129,517 @@ end
 arch grassd_4
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 end
-arch floor_grit2
-x 1
-y 1
-end
-arch grassd_m9
+arch floor_grit1
 x 1
 y 1
 end
-arch floor_grit2
+arch pathway_edge11
+x 1
+y 1
+end
+arch floor_grit1
 x 1
 y 2
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 y 2
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 3
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 4
 end
-arch grassd_m9
+arch pathway_edge2
 x 1
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 5
 end
-arch grassd_m9
-x 1
-y 5
-end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 6
 end
-arch grassd_m9
+arch pathway_edge1
 x 1
 y 6
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 7
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 7
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 8
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 y 8
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 9
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 9
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 10
 end
-arch grassd_m9
+arch pathway_edge12
 x 1
 y 10
 end
-arch floor_grit2
+arch grassd_2
 x 1
 y 11
 end
-arch grassd_m9
-x 1
-y 11
-end
-arch floor_grit2
+arch grassd_2
 x 1
 y 12
 end
-arch grassd_m9
-x 1
-y 12
-end
-arch floor_grit2
+arch grassd_2
 x 1
 y 13
 end
-arch grassd_m9
-x 1
-y 13
-end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 14
 end
-arch grassd_m9
+arch pathway_edge13
 x 1
 y 14
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 15
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 15
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 16
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 y 16
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 17
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 18
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 18
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 19
 end
-arch grassd_m9
+arch pathway_edge2
 x 1
 y 19
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 20
 end
-arch grassd_m9
-x 1
-y 20
-end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 21
 end
-arch grassd_m9
+arch pathway_edge1
 x 1
 y 21
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 22
 end
-arch grassd_m9
+arch pathway_edge7
 x 1
 y 22
 end
-arch floor_grit2
+arch floor_grit1
 x 1
 y 23
 end
-arch grassd_m9
+arch pathway_edge11
 x 1
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 1
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 2
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 5
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 6
 end
-arch floor_grit2
+arch pathway_edge
+x 2
+y 6
+end
+arch floor_grit1
 x 2
 y 7
 end
-arch floor_grit2
+arch pathway_edge8
+x 2
+y 7
+end
+arch floor_grit1
 x 2
 y 8
 end
-arch floor_grit2
+arch pathway_edge4
+x 2
+y 8
+end
+arch floor_grit1
 x 2
 y 9
 end
-arch floor_grit2
+arch pathway_edge3
+x 2
+y 9
+end
+arch floor_grit1
 x 2
 y 10
 end
-arch floor_grit2
+arch pathway_edge1
+x 2
+y 10
+end
+arch floor_grit1
 x 2
 y 11
 end
-arch floor_grit2
+arch pathway_edge11
+x 2
+y 11
+end
+arch floor_grit1
 x 2
 y 12
 end
-arch floor_grit2
+arch pathway_edge11
+x 2
+y 12
+end
+arch floor_grit1
 x 2
 y 13
 end
-arch floor_grit2
+arch pathway_edge7
+x 2
+y 13
+end
+arch floor_grit1
 x 2
 y 14
 end
-arch floor_grit2
+arch pathway_edge2
+x 2
+y 14
+end
+arch floor_grit1
 x 2
 y 15
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 16
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 18
 end
-arch floor_grit2
+arch floor_grit1
 x 2
 y 19
 end
-arch floor_grit2
+arch pathway_edge
+x 2
+y 19
+end
+arch floor_grit1
 x 2
 y 20
 end
-arch floor_grit2
+arch pathway_edge4
+x 2
+y 20
+end
+arch floor_grit1
 x 2
 y 21
 end
-arch floor_grit2
+arch pathway_edge8
+x 2
+y 21
+end
+arch floor_grit1
 x 2
 y 22
 end
-arch floor_grit2
+arch pathway_edge3
+x 2
+y 22
+end
+arch floor_grit1
 x 2
 y 23
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 end
-arch grassd_m8
+arch pathway_edge4
 x 3
 end
-arch floor_grit2
-x 3
-y 1
-end
-arch grassd_m8
+arch floor_grit1
 x 3
 y 1
 end
-arch floor_grit2
+arch pathway_edge3
+x 3
+y 1
+end
+arch floor_grit1
 x 3
 y 2
 end
-arch grassd_m8
-x 3
-y 2
-end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 3
 end
-arch grassd_m8
+arch pathway_edge
 x 3
 y 3
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 4
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 4
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 5
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 5
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 6
 end
-arch grassd_m8
+arch pathway_edge16
 x 3
 y 6
 end
-arch floor_grit2
+arch grassd_2
 x 3
 y 7
 end
-arch grassd_m8
-x 3
-y 7
-end
-arch floor_grit2
+arch grassd_2
 x 3
 y 8
 end
-arch grassd_m8
-x 3
-y 8
-end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 9
 end
-arch grassd_m8
+arch pathway_edge14
 x 3
 y 9
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 10
 end
-arch grassd_m8
+arch pathway_edge4
 x 3
 y 10
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 11
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 11
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 12
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 12
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 13
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 13
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 14
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 14
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 15
 end
-arch grassd_m8
+arch pathway_edge4
 x 3
 y 15
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 16
 end
-arch grassd_m8
+arch pathway_edge3
 x 3
 y 16
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 17
 end
-arch grassd_m8
+arch pathway_edge
 x 3
 y 17
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 18
 end
-arch grassd_m8
+arch pathway_edge8
 x 3
 y 18
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 19
 end
-arch grassd_m8
+arch pathway_edge15
 x 3
 y 19
 end
-arch floor_grit2
+arch grassd_2
 x 3
 y 20
 end
-arch grassd_m8
-x 3
-y 20
-end
-arch floor_grit2
+arch grassd_2
 x 3
 y 21
 end
-arch grassd_m8
-x 3
-y 21
-end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 22
 end
-arch grassd_m8
+arch pathway_edge14
 x 3
 y 22
 end
-arch floor_grit2
+arch floor_grit1
 x 3
 y 23
 end
-arch grassd_m8
+arch pathway_edge4
 x 3
 y 23
 end
 arch grassd_1
 x 4
 end
-arch grassd_3
+arch floor_grit1
 x 4
 y 1
 end
-arch grassd_4
+arch pathway_edge14
+x 4
+y 1
+end
+arch floor_grit1
 x 4
 y 2
 end
-arch grassd_1
+arch pathway_edge4
+x 4
+y 2
+end
+arch floor_grit1
+x 4
+y 3
+end
+arch pathway_edge15
 x 4
 y 3
 end
@@ -656,11 +695,19 @@ arch plant_flower5
 x 4
 y 15
 end
-arch grassd_8
+arch floor_grit1
 x 4
 y 16
 end
-arch grassd_1
+arch pathway_edge14
+x 4
+y 16
+end
+arch floor_grit1
+x 4
+y 17
+end
+arch pathway_edge15
 x 4
 y 17
 end
@@ -929,6 +976,7 @@ x 6
 y 7
 end
 arch bank2c
+no_pass 1
 x 6
 y 7
 end
@@ -1003,6 +1051,7 @@ x 6
 y 16
 end
 arch bank2c
+no_pass 1
 x 6
 y 16
 end
@@ -1078,6 +1127,7 @@ x 7
 y 7
 end
 arch bank2b
+no_pass 1
 x 7
 y 7
 end
@@ -1118,6 +1168,7 @@ x 7
 y 16
 end
 arch bank2b
+no_pass 1
 x 7
 y 16
 end
@@ -1213,9 +1264,10 @@ y 6
 arch priest_green
 name Menab
 type 83
-level 45
-direction 1
+title (Banker)
+level 12
 arch event_obj
+name Lua
 subtype 13
 race /scripts/bank.lua
 end
@@ -1226,6 +1278,7 @@ x 8
 y 7
 end
 arch bank2b
+no_pass 1
 x 8
 y 7
 end
@@ -1274,6 +1327,7 @@ x 8
 y 16
 end
 arch bank2b
+no_pass 1
 x 8
 y 16
 end
@@ -1381,6 +1435,7 @@ x 9
 y 7
 end
 arch bank2a
+no_pass 1
 x 9
 y 7
 end
@@ -1446,6 +1501,7 @@ x 9
 y 16
 end
 arch bank2a
+no_pass 1
 x 9
 y 16
 end
@@ -2047,7 +2103,7 @@ end
 arch floor_fs_grey1a
 x 14
 end
-arch bed_1a.111
+arch bed_4a.111
 x 14
 end
 arch floor_fs_grey1a
@@ -2055,6 +2111,13 @@ x 14
 y 1
 end
 arch torch_wall_1
+direction 5
+glow_radius 5
+is_animated 1
+x 14
+y 1
+end
+arch chair1_111
 direction 7
 x 14
 y 1
@@ -2067,7 +2130,7 @@ arch floor_fs_grey1a
 x 14
 y 3
 end
-arch bed_1a.111
+arch bed_4a.111
 x 14
 y 3
 end
@@ -2076,7 +2139,9 @@ x 14
 y 4
 end
 arch torch_wall_1
-direction 7
+direction 5
+glow_radius 5
+is_animated 1
 x 14
 y 4
 end
@@ -2084,11 +2149,16 @@ arch floor_fs_grey1a
 x 14
 y 5
 end
+arch chair1_111
+direction 5
+x 14
+y 5
+end
 arch floor_fs_grey1a
 x 14
 y 6
 end
-arch bed_1a.111
+arch bed_4a.111
 x 14
 y 6
 end
@@ -2097,7 +2167,9 @@ x 14
 y 7
 end
 arch torch_wall_1
-direction 7
+direction 5
+glow_radius 5
+is_animated 1
 x 14
 y 7
 end
@@ -2105,11 +2177,16 @@ arch floor_fs_grey1a
 x 14
 y 8
 end
+arch chair1_111
+direction 7
+x 14
+y 8
+end
 arch floor_fs_grey1a
 x 14
 y 9
 end
-arch bed_1a.111
+arch bed_4a.111
 x 14
 y 9
 end
@@ -2162,7 +2239,9 @@ x 14
 y 16
 end
 arch torch_wall_1
-direction 7
+direction 5
+glow_radius 5
+is_animated 1
 x 14
 y 16
 end
@@ -2186,12 +2265,14 @@ arch floor_fs_grey1a
 x 14
 y 19
 end
-arch basket2.101
+arch torch_wall_1
+direction 5
+glow_radius 5
+is_animated 1
 x 14
 y 19
 end
-arch torch_wall_1
-direction 7
+arch basket2.101
 x 14
 y 19
 end
@@ -2207,17 +2288,15 @@ arch floor_fs_grey1a
 x 14
 y 21
 end
-arch pottery3.101
-x 14
-y 21
-end
 arch floor_fs_grey1a
 x 14
 y 22
 end
 arch stairs_stone_down
+slaying granery_quest/granery_0000
 hp 1
 sp 1
+direction 5
 x 14
 y 22
 end
@@ -2232,7 +2311,7 @@ end
 arch floor_fs_grey1a
 x 15
 end
-arch bed_1b.111
+arch bed_4b.111
 x 15
 end
 arch floor_fs_grey1a
@@ -2247,7 +2326,7 @@ arch floor_fs_grey1a
 x 15
 y 3
 end
-arch bed_1b.111
+arch bed_4b.111
 x 15
 y 3
 end
@@ -2263,13 +2342,26 @@ arch floor_fs_grey1a
 x 15
 y 6
 end
-arch bed_1b.111
+arch bed_4b.111
 x 15
 y 6
 end
 arch floor_fs_grey1a
 x 15
 y 7
+end
+arch spawn_point
+x 15
+y 7
+arch ranger
+name Hedfan
+direction 3
+level 20
+random_move 1
+item_race 1
+item_level 1
+type 83
+end
 end
 arch floor_fs_grey1a
 x 15
@@ -2279,7 +2371,7 @@ arch floor_fs_grey1a
 x 15
 y 9
 end
-arch bed_1b.111
+arch bed_4b.111
 x 15
 y 9
 end
@@ -2360,6 +2452,8 @@ x 16
 end
 arch chest_m
 direction 5
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 16
 end
 arch floor_fs_grey1a
@@ -2394,7 +2488,8 @@ y 6
 end
 arch chest_w1
 direction 5
-slaying barracks1
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 16
 y 6
 end
@@ -2412,6 +2507,8 @@ y 9
 end
 arch chest_m
 direction 5
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 16
 y 9
 end
@@ -2428,6 +2525,8 @@ x 16
 y 11
 end
 arch torch_wall_1
+glow_radius 5
+is_animated 1
 x 16
 y 11
 end
@@ -2460,6 +2559,7 @@ x 16
 y 16
 end
 arch fire_cauld.131
+no_pass 1
 x 16
 y 16
 end
@@ -2480,6 +2580,7 @@ x 16
 y 18
 end
 arch fire_cauld.131
+no_pass 1
 x 16
 y 18
 end
@@ -2500,6 +2601,7 @@ x 16
 y 20
 end
 arch fire_cauld.131
+no_pass 1
 x 16
 y 20
 end
@@ -2668,6 +2770,11 @@ arch floor_fs_grey1a
 x 18
 y 4
 end
+arch table_small1
+name stool
+x 18
+y 4
+end
 arch floor_fs_grey1a
 x 18
 y 5
@@ -2709,6 +2816,8 @@ x 18
 y 11
 end
 arch torch_wall_1
+glow_radius 5
+is_animated 1
 x 18
 y 11
 end
@@ -2756,13 +2865,13 @@ arch woman_old
 msg
 All i do is cook and read and cook and read... Elisbath does all of the important stuff these days
 endmsg
-name Old Cook
-type 83
+name Tana
 anim_speed 12
+direction 3
 level 3
 unaggressive 1
 stand_still 1
-direction 3
+type 83
 end
 end
 arch floor_fs_grey1a
@@ -2815,6 +2924,16 @@ arch floor_fs_grey1a
 x 19
 y 4
 end
+arch spawn_point
+x 19
+y 4
+arch guard
+name Cisdan
+direction 7
+level 28
+type 83
+end
+end
 arch floor_fs_grey1a
 x 19
 y 5
@@ -2828,6 +2947,11 @@ x 19
 y 6
 end
 arch floor_fs_grey1a
+x 19
+y 7
+end
+arch table_small1
+name stool
 x 19
 y 7
 end
@@ -2897,6 +3021,7 @@ x 19
 y 17
 end
 arch fire_cauld.131
+no_pass 1
 x 19
 y 17
 end
@@ -2909,6 +3034,7 @@ x 19
 y 18
 end
 arch fire_cauld.131
+no_pass 1
 x 19
 y 18
 end
@@ -2921,6 +3047,7 @@ x 19
 y 19
 end
 arch fire_cauld.131
+no_pass 1
 x 19
 y 19
 end
@@ -2953,7 +3080,8 @@ x 20
 end
 arch chest_w1
 direction 5
-slaying barracks1
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 20
 end
 arch floor_fs_grey1a
@@ -2970,7 +3098,8 @@ y 3
 end
 arch chest_w1
 direction 5
-slaying barracks1
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 20
 y 3
 end
@@ -3013,7 +3142,8 @@ y 9
 end
 arch chest_w1
 direction 5
-slaying barracks1
+subtype 4
+randomitems loot_junk&D95,I,B;loot_goodjunk&I
 x 20
 y 9
 end
@@ -3030,6 +3160,8 @@ x 20
 y 11
 end
 arch torch_wall_1
+glow_radius 5
+is_animated 1
 x 20
 y 11
 end
@@ -3264,6 +3396,8 @@ x 22
 y 11
 end
 arch torch_wall_1
+glow_radius 5
+is_animated 1
 x 22
 y 11
 end
@@ -3353,7 +3487,7 @@ arch floor_fs_grey1a
 x 23
 y 1
 end
-arch locker1.111
+arch locker2.111
 direction 3
 x 23
 y 1
@@ -3404,7 +3538,7 @@ arch floor_fs_grey1a
 x 23
 y 7
 end
-arch locker1.111
+arch locker2.111
 direction 3
 x 23
 y 7
@@ -3417,7 +3551,7 @@ arch floor_fs_grey1a
 x 23
 y 8
 end
-arch locker1.111
+arch locker2.111
 direction 3
 x 23
 y 8

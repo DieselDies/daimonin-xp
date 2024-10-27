@@ -345,6 +345,7 @@
 #define SUBTYPE_CONTAINER_NORMAL                0
 #define SUBTYPE_CONTAINER_CORPSE                1
 #define SUBTYPE_CONTAINER_DEAD_PL               2
+#define SUBTYPE_CONTAINER_TREASURE              4
 
 #define SUBTYPE_CONTAINER_NORMAL_player         64
 #define SUBTYPE_CONTAINER_CORPSE_player         65

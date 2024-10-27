@@ -557,6 +557,16 @@ static void ApplyContainer(object_t *op, object_t *sack)
             }
             SET_FLAG(sack, FLAG_IDENTIFIED);
         }
+
+        if (sack->subtype & SUBTYPE_CONTAINER_TREASURE &&
+            sack->randomitems != NULL)
+        {
+            create_treasure_list(sack->randomitems, sack, 0,
+                op->map->difficulty, ART_CHANCE_UNSET, 0);
+            unlink_treasurelists(sack->randomitems, 0);
+            sack->randomitems = NULL;
+        }
+
         container_link(pl, sack);
     }
     else/* sack is in players inventory */
@@ -1266,8 +1276,9 @@ static void ApplyScroll(object_t *op, object_t *tmp)
 /* op opens treasure chest tmp */
 static void ApplyTreasure(object_t *op, object_t *tmp)
 {
-    object_t                 *treas;
-    tag_t tmp_tag = tmp->   count, op_tag = op->count;
+    object_t   *treas;
+    tag_t       tmp_tag = tmp->count,
+                op_tag = op->count;
 
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
         return;
@@ -1277,6 +1288,12 @@ static void ApplyTreasure(object_t *op, object_t *tmp)
         prevents people fromt moving chests to more difficult maps to get better
         treasure
     */
+
+    if (tmp->randomitems)
+    {
+        create_treasure_list(tmp->randomitems, tmp, 0, op->map->difficulty, ART_CHANCE_UNSET, 0);
+    }
+
     treas = tmp->inv;
 
     if (tmp->map)
