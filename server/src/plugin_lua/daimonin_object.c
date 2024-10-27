@@ -298,7 +298,7 @@ struct attribute_decl GameObject_attributes[] =
     {"weapon_speed",          FIELDTYPE_FLOAT,     offsetof(object_t, weapon_speed),              0,                  0},
     {"weapon_speed_left",     FIELDTYPE_FLOAT,     offsetof(object_t, weapon_speed_left),         0,                  0},
     /* Stats */
-    {"experience",            FIELDTYPE_SINT32,    offsetof(object_t, stats.exp),                 FIELDFLAG_PLAYER_READONLY, 0},
+    {"experience",            FIELDTYPE_SINT32,    offsetof(object_t, stats.exp),                 0,                  0},
     {"hitpoints",             FIELDTYPE_SINT32,    offsetof(object_t, stats.hp),                  0,                  0},
     {"max_hitpoints",         FIELDTYPE_SINT32,    offsetof(object_t, stats.maxhp),               FIELDFLAG_PLAYER_READONLY, 0},
     {"spellpoints",           FIELDTYPE_SINT16,    offsetof(object_t, stats.sp),                  0,                  0},
@@ -3562,7 +3562,7 @@ static int GameObject_CreateTreasureInside(lua_State *L)
 
         if (treasure)
         {
-            // wealth is inserted by generate_treasure (ultimately create_all_treasures) but 
+            // wealth is inserted by generate_treasure (ultimately create_all_treasures) but
             // other items must still be inserted here.
             if (!treasure->env)
             {
@@ -3574,7 +3574,7 @@ static int GameObject_CreateTreasureInside(lua_State *L)
 
         tl = tl ? tl->next : NULL;
     }
-    
+
     lua_pushnumber(L, treasure_count);
     return 0;
 }
