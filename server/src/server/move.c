@@ -86,7 +86,7 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
          * instructions. */
         /* Much of the following code block is adapted from msp_blocked(), so
          * see that function for futher explanation. */
-        if (block == MSP_FLAG_DOOR_CLOSED)
+        if (block == MSP_FLAG_DOOR_CLOSED || block == (MSP_FLAG_DOOR_CLOSED | MSP_FLAG_CHECK_INV))
         {
             /* For multiparts we need to loop through each part again to find
              * the msps of the non-overlapping parts after the move. */
