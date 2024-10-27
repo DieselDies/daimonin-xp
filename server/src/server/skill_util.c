@@ -446,10 +446,6 @@ int check_skill_to_apply(object_t *who, object_t *item)
                 skill = SK_THROWING;
                 break;
             }
-            // should not happen, normally there is no way to shoot ammo without bow
-            LOG(llevDebug, "Warning: bad call of check_skill_to_apply()\n");
-            LOG(llevDebug, "No way to shoot item without bow: %s\n", STRING_OBJ_NAME(item));
-            return 0;
 
         case BOW:
           if (pl->guild_force &&
