@@ -125,46 +125,6 @@ int container_link(player_t *const pl, object_t *const sack)
         CONTR(sack->attacked_by)->container_below = pl->ob;
     else /* we are the first one opening this container */
     {
-        // auto find/disarm trap - check for traps in container and trigger skills
-        object_t *skill_find_traps = pl->skill_ptr[SK_FIND_TRAPS];
-        object_t *skill_disarm_traps = pl->skill_ptr[SK_DISARM_TRAPS];
-
-        int break_opening = 0;
-        object_t *this, *next;
-        FOREACH_OBJECT_IN_OBJECT(this, sack, next)
-        {
-            if (this->type == RUNE)
-            {
-                if (this->stats.Cha > 1)
-                {
-                    if (skill_find_traps)
-                    {
-                        if (trap_find(pl->ob, this, skill_find_traps->level))
-                        {
-                            trap_show(this, sack);
-                            break_opening = 1;
-                        }
-                    }
-                }
-                else // this->stats.Cha <= 1
-                {
-                    if (skill_disarm_traps)
-                    {
-                        ndi(NDI_UNIQUE, 0, pl->ob, "You try to disarm a trap.");
-                        trap_disarm(pl->ob, this, skill_disarm_traps->level);
-                    }
-                }
-            }
-        }
-
-        if (break_opening)
-        {
-            ndi(NDI_UNIQUE, 0, pl->ob, "You stop opening the %s.",STRING_OBJ_NAME(sack));
-            CLEAR_FLAG(sack, FLAG_BEEN_APPLIED); // when found a trap, we don't want corpse flag as "searched"
-            pl->container = NULL; // we also don't want the player to linked to the container, outer calling function is checking
-            return 1;
-        }
-
         uint16 flags = 0;
 
         SET_FLAG(sack, FLAG_APPLIED);
