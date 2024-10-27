@@ -287,7 +287,7 @@ spell spells[NROFREALSPELLS]          =
     30,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
-    PATH_ABJURATION, "meffect_purple",SPELL_ACTIVE
+    PATH_LIGHT, "meffect_purple",SPELL_ACTIVE
     },
     { "summon skeleton fighter",    SPELL_TYPE_PRIEST, 30,
     5, 30, 0, 10,3, 1.0,
@@ -995,7 +995,8 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
     tmp->level = casting_level(caster, type);
 
     tmp_dam = (float)SP_lvl_dam_adjust(tmp->level, type, spells[type].bdam);
-    SP_stat_adjust(caster, type, &tmp_dam);
+    // use stats of the player (also for devices)
+    SP_stat_adjust(op, type, &tmp_dam);
 
     /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
     tmp->stats.dam = (int)(tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
@@ -1064,7 +1065,8 @@ int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, arche
     tmp->stats.sp = type;
 
     tmp_dam = (float) SP_lvl_dam_adjust(level, type, spells[type].bdam);
-    SP_stat_adjust(caster, type, &tmp_dam);
+    // use stats of the player (also for devices)
+    SP_stat_adjust(op, type, &tmp_dam);
 
     /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
     tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
@@ -1139,7 +1141,8 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
         tmp->stats.hp = strength + (SP_level_strength_adjust(op, caster, spell_type) / 5);
 
         tmp_dam = (float) SP_lvl_dam_adjust(level, spell_type, spells[spell_type].bdam);
-        SP_stat_adjust(caster, spell_type, &tmp_dam);
+        // use stats of the player (also for devices)
+        SP_stat_adjust(op, spell_type, &tmp_dam);
 
         /* lets check the originator of the spell (player, mob) has bonus/malus from spell path */
         tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
