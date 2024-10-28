@@ -63,10 +63,10 @@ local function reforgeCost(item, quality)
 
     if item.type == game.TYPE_ARROW then
         if item.quantity > 0 then
-            cost = cost * item.quantity / 500
+            -- calcValue calcs the quantity intern when calling c core logic
+            return calcValue(player, item, game.COST_BUY , cost) / 500
         end
     end
-
     return calcValue(player, item, game.COST_BUY , cost)
 end
 
