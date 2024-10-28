@@ -13691,7 +13691,7 @@ artifact shoulders_health_7
 editor 2:items/armour/shoulders
 Object
 title of superior health
-con 105
+maxhp 105
 is_magical 1
 item_level_art 80
 type 142
