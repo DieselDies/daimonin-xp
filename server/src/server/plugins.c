@@ -307,6 +307,7 @@ int plugin_trigger_help_event(shstr_t *pluginname, shstr_t *filename, shstr_t *o
     return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_HELP, me, me, NULL, msg, 0, 0, 0, NULL);
 }
 
+// script event can send a silent command via options to prevent log spamming, must be "@S" only or start with "@S:"
 static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response)
 {
     int       pluginnr;
@@ -328,8 +329,23 @@ static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *option
         return 0;
     }
 
-    /* This info is always good to see in the logs. */
-    LOG(llevInfo, "Plugin:%s(%d) event:%d file:%s options:%s me:%s[%d] activator:%s[%d] other:%s[%d] text:%s p1:%d p2:%d p3:%d\n",
+    int silent = 0;
+    if (options != NULL && *options == '@' && *(options + 1) == 'S')
+    {
+        if (*(options + 2) == 0)
+        {
+            options += 2; // cut out "@S"
+            silent = 1;
+        }
+        else if (*(options + 2) == ':')
+        {
+             options += 3; // cut out "@S:"
+             silent = 1;
+        }
+    }
+
+    if (!silent)
+      LOG(llevInfo, "Plugin:%s(%d) event:%d file:%s options:%s me:%s[%d] activator:%s[%d] other:%s[%d] text:%s p1:%d p2:%d p3:%d\n",
         pluginname, pluginnr, eventnr, filename, options,
         STRING_OBJ_NAME(me), TAG(me), STRING_OBJ_NAME(activator), TAG(activator), STRING_OBJ_NAME(other), TAG(other),
         STRING_SAFE(msg), parm1, parm2, parm3);
