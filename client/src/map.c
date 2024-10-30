@@ -1097,44 +1097,58 @@ static uint16 ShowExclusiveEffect(uint16 x, uint16 y, uint16 xoff, uint16 w,
 * clac the tile-pos(tx,ty) from mouse-pos(x,y).
 * ret: 0 ok  ;  <0 not a valid position.
 ******************************************************************/
-int get_tile_position(int x, int y, uint8_t *tx, uint8_t *ty)
+int get_tile_position(int x, int y, int8_t *tx, int8_t *ty)
 {
-//    x +=2*MAP_TILE_POS_XOFF;
-//    y +=142+options.mapstart_y;
+    float zoom = options.zoom / 100.0f;
 
-    if (x < (int)((options.mapstart_x+384)*(options.zoom/100.0)))
-        x -= (int)(MAP_TILE_POS_XOFF*(options.zoom/100.0));
-    x -= (int)((options.mapstart_x+384)*(options.zoom/100.0));
-    y -= (int)((options.mapstart_y+50)*(options.zoom/100.0));
-    *tx = x / (int)(MAP_TILE_POS_XOFF*(options.zoom/100.0)) + y / (int)(MAP_TILE_YOFF*(options.zoom/100.0));
-    *ty = y / (int)(MAP_TILE_YOFF*(options.zoom/100.0)) - x / (int)(MAP_TILE_POS_XOFF*(options.zoom/100.0));
+    if (x < (int)((options.mapstart_x + MAP_START_XOFF) * zoom))
+    {
+        x -= (int)(MAP_TILE_POS_XOFF * zoom);
+    }
+
+    x -= (int)((options.mapstart_x + MAP_START_XOFF) * zoom);
+    y -= (int)((options.mapstart_y + 50) * zoom);
+    *tx = x / (int)(MAP_TILE_POS_XOFF * zoom) + y / (int)(MAP_TILE_YOFF * zoom);
+    *ty = y / (int)(MAP_TILE_YOFF * zoom) - x / (int)(MAP_TILE_POS_XOFF * zoom);
 
     if (x < 0)
     {
-        x += ((int)(MAP_TILE_POS_XOFF*(options.zoom/100.0)) << 3) - 1;
+        x += ((int)(MAP_TILE_POS_XOFF * zoom) << 3) - 1;
     }
 
-    x %= (int)(MAP_TILE_POS_XOFF*(options.zoom/100.0));
-    y %= (int)(MAP_TILE_YOFF*(options.zoom/100.0));
+    x %= (int)(MAP_TILE_POS_XOFF * zoom);
+    y %= (int)(MAP_TILE_YOFF * zoom);
 
-    if (x < (int)(MAP_TILE_POS_XOFF2*(options.zoom/100.0)))
+    // remove left corners
+    if (x < (int)(MAP_TILE_POS_XOFF2 * zoom))
     {
-        if (x + y + y < (int)(MAP_TILE_POS_XOFF2*(options.zoom/100.0)))
+        if (x + y + y < (int)(MAP_TILE_POS_XOFF2 * zoom)) // top left edge
+        {
             --(*tx);
-        else if (y - x > 0)
+        }
+        else if (y >= (x/2) + MAP_TILE_POS_YOFF2) // bottom left edge
+        {
             ++(*ty);
+        }
     }
     else
     {
-        x -= (int)(MAP_TILE_POS_XOFF2*(options.zoom/100.0));
-        if (x - y - y > 0)
+        x -= (int)(MAP_TILE_POS_XOFF2 * zoom);
+        if (x - y - y > 0) // top right edge
+        {
             --(*ty);
-        else if (x + y + y > (int)(MAP_TILE_POS_XOFF*(options.zoom/100.0)))
+        }
+        else if (x + y + y > (int)(MAP_TILE_POS_XOFF * zoom)) // bottom right edge
+        {
             ++(*tx);
+        }
     }
 
-    if (*tx <0 || *tx>16 || *ty <0 || *ty>16)
+    if (*tx < 0 || *tx>16 || *ty < 0 || *ty>16)
+    {
         return -1;
+    }
+        
     return 0;
 }
 
