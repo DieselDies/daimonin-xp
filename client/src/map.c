@@ -1101,17 +1101,17 @@ int get_tile_position(int x, int y, int8_t *tx, int8_t *ty)
 {
     float zoom = options.zoom / 100.0f;
 
-    if (x < (int)((options.mapstart_x + MAP_START_XOFF) * zoom))
+    if (x < (int)(options.mapstart_x + MAP_START_XOFF * zoom))
     {
         x -= (int)(MAP_TILE_POS_XOFF * zoom);
     }
 
-    x -= (int)((options.mapstart_x + MAP_START_XOFF) * zoom);
-    y -= (int)((options.mapstart_y + 50) * zoom);
+    x -= (int)(options.mapstart_x + MAP_START_XOFF * zoom);
+    y -= (int)(options.mapstart_y + 50 * zoom);
     *tx = x / (int)(MAP_TILE_POS_XOFF * zoom) + y / (int)(MAP_TILE_YOFF * zoom);
     *ty = y / (int)(MAP_TILE_YOFF * zoom) - x / (int)(MAP_TILE_POS_XOFF * zoom);
 
-    if (x < 0)
+    while (x < 0)
     {
         x += ((int)(MAP_TILE_POS_XOFF * zoom) << 3) - 1;
     }
@@ -1126,7 +1126,7 @@ int get_tile_position(int x, int y, int8_t *tx, int8_t *ty)
         {
             --(*tx);
         }
-        else if (y >= (x/2) + MAP_TILE_POS_YOFF2) // bottom left edge
+        else if (y >= (int)((float)(x/2) + MAP_TILE_POS_YOFF2 * zoom)) // bottom left edge
         {
             ++(*ty);
         }
@@ -1151,4 +1151,3 @@ int get_tile_position(int x, int y, int8_t *tx, int8_t *ty)
         
     return 0;
 }
-
