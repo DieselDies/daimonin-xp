@@ -467,26 +467,38 @@ function Room:GetConnectionPoints(other, width)
         return e2.p1, e2.p2
     end
 
-    e1 = delaunay.Edge(self:GetCenter(), other:GetCenter())
-    e2 = e1:parallelTranslate(width / 2):round()
-    e3 = e1:parallelTranslate(-width / 2):round()
-
+    local conn1, conn2 -- other:GetConnectionPoints(self, width)
+    local shrink = 0
     local results = {}
 
-    if self:ContainsPoint(e2.p1) then
-        table.insert(results, e2.p1)
-    end
+    while table.getn(results) < 2 do
+        results = {}
 
-    if self:ContainsPoint(e2.p2) then
-        table.insert(results, e2.p2)
-    end
+        e1 = delaunay.Edge(self:GetCenter(), other:GetCenter())
+        e2 = e1:parallelTranslate((width - shrink) / 2):round()
+        e3 = e1:parallelTranslate(-(width - shrink) / 2):round()
 
-    if self:ContainsPoint(e3.p1) then
-        table.insert(results, e3.p1)
-    end
+        if self:ContainsPoint(e2.p1) then
+            table.insert(results, e2.p1)
+        end
 
-    if self:ContainsPoint(e3.p2) then
-        table.insert(results, e3.p2)
+        if self:ContainsPoint(e2.p2) then
+            table.insert(results, e2.p2)
+        end
+
+        if self:ContainsPoint(e3.p1) then
+            table.insert(results, e3.p1)
+        end
+
+        if self:ContainsPoint(e3.p2) then
+            table.insert(results, e3.p2)
+        end
+
+        shrink = shrink + 1
+
+        if width - shrink < 3 then
+            return nil
+        end
     end
 
     return table.unpack(results)
