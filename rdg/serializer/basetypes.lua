@@ -122,14 +122,12 @@ local function process_int_range(ref, name, data)
 end
 
 local function load_int_range(base, obj, def)
-    if base["min"] == nil then
-        base["min"] = ffi.new("int[1]")
-        base["min"] = obj[1]
+    if base["min"] ~= nil then
+        base["min"][0] = obj[1]
     end
 
-    if base["max"] == nil then
-        base["max"] = ffi.new("int[1]")
-        base["max"] = obj[2]
+    if base["max"] ~= nil then
+        base["max"][0] = obj[2]
     end
 end
 
