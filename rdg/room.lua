@@ -430,15 +430,21 @@ function Room:GetConnectionPointsSingleAxis(other, width)
         return #a > #b
     end)
 
-    if #adjacencies[1] < width then
-        print("Insufficient contiguous single-axis connection points.")
-        return nil
+    local shrink = 0
+
+    while #adjacencies[1] < width - shrink do
+        shrink = shrink + 1
+
+        if width - shrink < 3 then
+            print("Insufficient contiguous single-axis connection points.")
+            return nil
+        end
     end
 
     if other.prefab then
-        return adjacencies[1][1][1], adjacencies[1][#adjacencies[1]][1], other:GetConnectionPoints(self, width)
+        return adjacencies[1][1][1], adjacencies[1][#adjacencies[1]][1], other:GetConnectionPoints(self, width - shrink)
     else
-        return adjacencies[1][1][1], adjacencies[1][width][1], adjacencies[1][1][2], adjacencies[1][width][2]
+        return adjacencies[1][1][1], adjacencies[1][width - shrink][1], adjacencies[1][1][2], adjacencies[1][width - shrink][2]
     end
 end
 
