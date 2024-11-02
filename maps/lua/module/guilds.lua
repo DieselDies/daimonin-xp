@@ -243,6 +243,7 @@ _guilds = {
             grace = -5,
             resists = {
             },
+            weapon_speed = 0.30, -- this goes to melee and range TODO
             attacks = {
             },
             path_attuned = 0,
@@ -368,7 +369,7 @@ _guilds = {
                 paralyze = 30,
                 snare = 30,
             },
-            weapon_speed = 0.30, -- this goes to melee and range TODO atm its same than merc
+            weapon_speed = 0.30, -- this goes to melee and range TODO
             attacks = {
             },
             path_attuned = 0,
@@ -444,7 +445,7 @@ _guilds = {
                 paralyze = 20,
                 snare = 20,
             },
-            weapon_speed = 0.30, -- this goes to melee and range TODO atm its same than merc
+            weapon_speed = 0.30, -- this goes to melee and range TODO
             attacks = { light = 10
             },
             path_attuned = 64,
@@ -738,6 +739,18 @@ local function _RemoveGuildStats(guild, player)
     if gtnr.stats.path_attuned ~= nil then    guild_force.path_attuned = 0 end
     -- That wasn't fun. There has to be a better way.
 end
+
+-- functions loops player and unapply not allowed guild restricted items
+local function _Unapply(player)
+  local ob
+  for slot = 0, game.EQUIP_MAX - 1, 1 do
+    ob = player:GetEquipment(slot)
+    if ob ~= nil and ob.egomode == game.EGOITEM_MODE_GUILD then
+      player:Apply(ob, game.UNAPPLY_IGNORE_CURSE)
+    end
+  end
+end
+
 ---------------------------------------
 -- EXTERNAL FUNCTIONS: These functions are available to scripts which require
 -- this module. They are written to be user-friendly, checking argument types
@@ -834,6 +847,15 @@ function module_guildsPlayerGuildless(player)
     return true
 end
 
+-- returns the guild number player is in or 0 if player is currently in no guild
+function module_guildsGetGuild(player)
+    assert(type(player) == "GameObject" and player.type == game.TYPE_PLAYER, "Arg #1 must be player GameObject!")
+    for nr in ipairs(_guilds) do
+        if _getstatus(nr, player) == game.GUILD_IN then return nr end
+    end
+    return 0
+end
+
 -------------------
 -- module_guildsLeave() makes player leave guild, returning boolean to
 -- indicate success.
@@ -877,6 +899,7 @@ function module_guildsLeave(guild, player)
         end
     end
     player:LeaveGuild() --gtnr.name)
+    _Unapply(player)
     player:Fix()
     return true
 end
@@ -965,6 +988,7 @@ function module_guildsJoin(guild, player)
         end
     end
     _AddGuildStats(nr, player)
+    _Unapply(player)
     player:Fix()
     return true
 end
