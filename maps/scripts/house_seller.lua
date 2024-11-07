@@ -37,21 +37,21 @@ end
 
 function create_info(id, path, x, y)
     if pinfo == nil then
-    	pinfo = pl:CreatePlayerInfo(sglow_app_tag)
+        pinfo = pl:CreatePlayerInfo(sglow_app_tag)
     end
-   	pinfo.race = "/planes/human_plane/castle/castle_030a"
-	pinfo.last_sp = 18
-	pinfo.last_grace = 1 
-	pinfo.slaying = id
-	pinfo.title = path
-	pinfo.item_level = x
-	pinfo.item_quality = y
+    pinfo.race = "/planes/human_plane/castle/castle_030a"
+    pinfo.last_sp = 18
+    pinfo.last_grace = 1
+    pinfo.slaying = id
+    pinfo.title = path
+    pinfo.item_level = x
+    pinfo.item_quality = y
 end
 
 function updateAp(ap_old, ap_new, pid, x, y)
     ib:SetTitle("Upgrading finished")
     ib:AddMsg("|** You pay the money. **|\n", 0)
-    ib:AddMsg("|** ~"..sname.." is casting some strange magic. **|\n")
+    ib:AddMsg("|** ~"..sname.."~ is casting some strange magic. **|\n")
     map_old = pl:ReadyUniqueMap(ap_old)
     map_new = pl:ReadyUniqueMap(ap_new)
     if map_old == nil or map_new == nil then
@@ -96,7 +96,7 @@ function topicCheap()
     ib:AddMsg("You can enter it by using the teleporter there.\n")
     ib:AddMsg("Say, 'sell me a cheap apartment' to buy it!\n")
     ib:AddMsg("Choose wisely!")
-	ib:AddLink("Sell me a cheap apartment.", "sell me a cheap apartment")
+    ib:AddLink("Sell me a cheap apartment.", "sell me a cheap apartment")
     ib:SetButton("Back", "hi")
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     reset()
@@ -110,7 +110,7 @@ function topicNormal()
     ib:AddMsg("You can enter it by using the teleporter there.\n")
     ib:AddMsg("Say, 'sell me a normal apartment' to buy it!\n")
     ib:AddMsg("Choose wisely!")
-	ib:AddLink("Sell me a normal apartment.", "sell me a normal apartment")
+    ib:AddLink("Sell me a normal apartment.", "sell me a normal apartment")
     ib:SetButton("Back", "hi")
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     reset()
@@ -124,7 +124,7 @@ function topicExpensive()
     ib:AddMsg("You can enter it by using the teleporter there.\n")
     ib:AddMsg("Say, 'sell me an expensive apartment' to buy it!\n")
     ib:AddMsg("Choose wisely!")
-	ib:AddLink("Sell me an expensive apartment.", "sell me an expensive apartment")
+    ib:AddLink("Sell me an expensive apartment.", "sell me an expensive apartment")
     ib:SetButton("Back", "hi")
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     reset()
@@ -138,7 +138,7 @@ function topicLux()
     ib:AddMsg("You can enter it by using the teleporter there.\n")
     ib:AddMsg("Say, 'sell me a luxurious apartment' to buy it!\n")
     ib:AddMsg("Choose wisely!")
-	ib:AddLink("Sell me a luxorious apartment.", "sell me a luxurious apartment")
+    ib:AddLink("Sell me a luxorious apartment.", "sell me a luxurious apartment")
     ib:SetButton("Back", "hi")
     pl:Interface(game.GUI_NPC_MODE_NPC, ib:Build())
     reset()
