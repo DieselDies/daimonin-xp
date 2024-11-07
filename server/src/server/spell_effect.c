@@ -452,47 +452,42 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     return 0;
 }
 
+// this is only used by self strength spell
 int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type)
 {
-    object_t *tmp = target,
-           *this,
-           *next,
-           *force = NULL;
-    int     is_refresh = 0, msg_flag = 1;
-    int     atnr = 0, path = 0;        /* see protection spells */
-    int     i;
-
-    if (tmp == NULL)
+    if (target == NULL || caster == NULL)
         return 0;
 
-    /* we ID the buff force with spell_type... if we find one, we have old effect.
-     * if not, we create a fresh force. */
+    int casting_level = casting_level(caster, spell_type);
+
+    object_t *tmp = target,
+             *this,
+             *next,
+             *force = NULL;
+    int       is_refresh = 0,
+              msg_flag = 1;
+
+    // search player inv for a matching buff force
     FOREACH_OBJECT_IN_OBJECT(this, tmp, next)
     {
         if (this->type == FORCE)
         {
             if (this->weight_limit == spell_type)
             {
-                force = this;    /* the old effect will be "refreshed" */
+                force = this; // take existing force
                 is_refresh = 1;
                 ndi(NDI_UNIQUE, 0, op, "You recast the spell while in effect.");
-            }
-            else if ((spell_type == SP_BLESS &&
-                 this->weight_limit == SP_HOLY_POSSESSION) ||
-                (spell_type == SP_HOLY_POSSESSION &&
-                 this->weight_limit == SP_BLESS))
-            {
-                /* both bless AND holy posession are not allowed! */
-                ndi(NDI_UNIQUE, 0, op, "No more blessings for you.");
-                return 0;
+                break;
             }
         }
     }
 
+    // create a new force if necessary
     if (force == NULL)
+    {
         force = get_archetype("force");
-    force->weight_limit = spell_type;  /* mark this force with the originating spell */
-    i = 0;   /* (-> protection spells) */
+        force->weight_limit = spell_type;
+    }
 
     switch (spell_type)
     {
@@ -507,10 +502,10 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
           else if (op->type == PLAYER && op != tmp)
               ndi(NDI_UNIQUE, 0, tmp, "%s casts strength on you!", op->name ? op->name : "someone");
 
-
-          if (force->stats.Str < 2)
+          int buff = 1 + casting_level / 15; // 1-14 str + 1, 15-29 str + 2, ... 105-110 str + 8
+          if (force->stats.Str < buff)
           {
-              force->stats.Str++;
+              force->stats.Str = buff;
               if (op->type == PLAYER && op != tmp)
                   ndi(NDI_UNIQUE, 0, op, "%s get stronger.", tmp->name ? tmp->name : "someone");
           }
@@ -530,7 +525,9 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
           break;
     }
 
-    force->speed_left = -1 - SP_level_strength_adjust(op, caster, spell_type) * 0.1f;
+    // force->speed_left = -1 - SP_level_strength_adjust(op, caster, spell_type) * 0.1f;
+    force->speed_left = -0.1f * casting_level; // this is a little more than 1 minute each 10 levels
+    // lvl 1 buffs for 6 seconds, lvl 110 buffs around 11 minutes 30 seconds
     force = check_obj_stat_buffs(force, target);
     SET_FLAG(force, FLAG_IS_USED_UP);
 
@@ -631,7 +628,7 @@ void check_fired_arch(object_t *op)
         * In the future there could be some other object which can
         * be damaged (see FLAG_TEAR_DOWN for a fun idea), but it will
         * have to be added here.
-        */ 
+        */
         if (!(head->type == PLAYER || head->type == MONSTER))
         {
             continue;
