@@ -40,23 +40,20 @@ static void ActiveProcessUsedUp(object_t *what)
     if (what->type == CONTAINER &&
         (what->subtype & 1) == SUBTYPE_CONTAINER_CORPSE)
     {
-        if (what->attacked_by) /* this means someone access the corpse */
+        if (what->attacked_by) // someone access the corpse
         {
-            /* then stop decaying! - we don't want delete this under the hand of the guy! */
-            what->stats.food += 3; /* give him a bit time back */
+            what->stats.food += 3; // stop decaying, by overwriting the timer value again and again
             return;
         }
 
-        /* now we do something funny: WHEN the corpse is a (personal) bounty,
-         * we delete the bounty marker (->slaying) and reseting the counter.
-         * Now other people can access the corpse for stuff which are leaved
-         * here perhaps. */
-        if (what->slaying && what->subtype == SUBTYPE_CONTAINER_CORPSE_player)
+        // change non empty non group player corpses to neutral corpses
+        if (what->inv && what->slaying && what->subtype == SUBTYPE_CONTAINER_CORPSE_player)
         {
             SHSTR_FREE(what->slaying);
             what->stats.food = what->arch->clone.stats.food;
-            remove_ob(what);                       /* another lame way to update view of players... */
-            insert_ob_in_map(what, what->map, NULL, INS_NO_WALK_ON);
+            OBJECT_UPDATE_UPD(what, UPD_NAME);
+            // todo atm OBJECT_UPDATE_UPD is redirected to a client insert logic, so UPD_NAME is ignored here
+            // if we one day fix this ugly redirection, all OBJECT_UPDATE_UPD calls must be tested
             return;
         }
     }
