@@ -159,7 +159,10 @@ const char *short_stat_name[STAT_NROF] =
 };
 
 /*The value (which can be negative) is added to the specified stat. */
-void set_stat_value(living_t *stats, stat_nr_t stat, sint16 value)
+// added an under/overflow catch logic
+// works only clean if value stays in sint8 range (-128 to 127)
+// todo at some point we should change to 16 bit stats
+void set_stat_value(living_t *stats, stat_nr_t stat, sint16 value) // allowing sint16 on value, when stats are only sint8, makes no sense
 {
     if (value == 0)
     {
@@ -170,30 +173,79 @@ void set_stat_value(living_t *stats, stat_nr_t stat, sint16 value)
     {
         case STAT_STR:
         stats->Str += value;
+        if (stats->Str < 0)
+        {
+          if (value < 0)
+            stats->Str = 1;
+          else
+            stats->Str = 127;
+        }
         break;
 
         case STAT_DEX:
         stats->Dex += value;
+        if (stats->Dex < 0)
+        {
+          if (value < 0)
+            stats->Dex = 1;
+          else
+            stats->Dex = 127;
+        }
         break;
 
         case STAT_CON:
         stats->Con += value;
+        if (stats->Con < 0)
+        {
+          if (value < 0)
+            stats->Con = 1;
+          else
+            stats->Con = 127;
+        }
         break;
 
         case STAT_INT:
         stats->Int += value;
+        if (stats->Int < 0)
+        {
+          if (value < 0)
+            stats->Int = 1;
+          else
+            stats->Int = 127;
+        }
         break;
 
         case STAT_WIS:
         stats->Wis += value;
+        if (stats->Wis < 0)
+        {
+          if (value < 0)
+            stats->Wis = 1;
+          else
+            stats->Wis = 127;
+        }
         break;
 
         case STAT_POW:
         stats->Pow += value;
+        if (stats->Pow < 0)
+        {
+          if (value < 0)
+            stats->Pow = 1;
+          else
+            stats->Pow = 127;
+        }
         break;
 
         case STAT_CHA:
         stats->Cha += value;
+        if (stats->Cha < 0)
+        {
+          if (value < 0)
+            stats->Cha = 1;
+          else
+            stats->Cha = 127;
+        }
         break;
 
         default:
@@ -242,7 +294,8 @@ stat_t get_stat_value(const living_t *const stats, const stat_nr_t stat)
  * not so "smart" as the solution before but simple, fast and easy.
  * MT-2004
  */
-
+// this is to late if we have over/underuns on the maths before, because of sint8 types
+// max min is currently 1-125
 void check_stat_bounds(living_t *stats)
 {
 #if 0
@@ -905,10 +958,10 @@ void fix_player_weight(object_t *op)
 // it has no sanity check for min/max values
 int sum_in_range(int a, int b, int min, int max)
 {
-  a += b;
-  if (a < min) return min;
-  if (a > max) return max;
-  return a;
+    a += b;
+    if (a < min) return min;
+    if (a > max) return max;
+    return a;
 }
 
 /*
@@ -924,15 +977,28 @@ int sum_in_range(int a, int b, int min, int max)
  * the mobs out and call fix_monster. This function is still a heavy weight. There
  * is a lot of abuse and redundant call of this function, so it is worth to monitor it. MT
  */
+
+// made hp, sp, grace max and regen working on weapons/range weapons (this fixes non working +50 hp on elven hunter)
+// catch overflow on stats (str, dex, con, int, pow, wis, cha)
+// started to clean the function to build first a sum inside the loop and
+// to do the stat min/max caps at end of loop and not each time on manipulation
+// todo we still have a lot manipulations need to be cleaned
+// also redundance, unnessary math and unclean logics
+// but need to test all my changes first
+
+// todo we should really reduce the calls to this function
+// when players pick up items (or buy) we always calculate full players stats
+// a player buying 20 potions in floor shop, produces 20 calls to fix_player
+
 #ifdef DEBUG_FIX_PLAYER
 void fix_player(object_t *op, char *debug_msg)
 #else
 void fix_player(object_t *op)
 #endif
 {
-    int                 snare_penalty = 0,slow_penalty = 0, ring_count = 0, skill_level_drain=0, skill_level_max = 1;
+    int                 snare_penalty = 0, slow_penalty = 0, ring_count = 0, skill_level_drain = 0, skill_level_max = 1;
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
-    int                 i, j, inv_flag, inv_see_flag, light, ac;
+    int                 i, j, inv_flag, inv_see_flag, light;
     float               weapon_speed_mod = 0.0f;
     sint8               tmpthac0;
     sint8               tmpthacm;
@@ -948,12 +1014,18 @@ void fix_player(object_t *op)
     float               f;
     msp_t               *msp;
     uint32              opflags[NUM_FLAGS_32];
-    sint32 maxhp;
-    sint32 hp;
-    sint16 maxsp;
-    sint16 sp;
-    sint16 maxgrace;
-    sint16 grace;
+    sint32 maxhp, hp;
+    sint16 maxsp, sp, maxgrace, grace;
+
+    // we use hp, sp, grace on player object for current hp, sp, grace, where it is on items for the regen definition
+    // that's reason we have sint32 on hp regen
+    sint32 sum_gen_hp;
+    sint16 sum_gen_sp, sum_gen_grace;
+    sint16 sum_ac, sum_wc, sum_dam;
+
+    // I use sint16 instead of stat_t alias sint8 here, to not run in overflows
+    // todo we should change/replace stat_t to/by sint16
+    sint16 sum_str, sum_dex, sum_con, sum_wis, sum_cha, sum_int, sum_pow;
 
     /*LOG(llevDebug,"FIX_PLAYER called (%s} %s\n", STRING_OBJ_NAME(op), QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)?"IGNORED":"");*/
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER))
@@ -967,9 +1039,8 @@ void fix_player(object_t *op)
 
     msp = MSP_KNOWN(op);
 
-    /* ok, in crossfire, fix_player is called for objects not for players
-     * we redirect mobs to fix_monster() and let only player pass
-     */
+    /* in crossfire, fix_player is called for objects not for players
+     * we redirect mobs to fix_monster() and let only player pass */
     if (op->type == MONSTER)
     {
 #ifdef DEBUG_FIX_PLAYER
@@ -1015,12 +1086,18 @@ void fix_player(object_t *op)
     SET_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     pl = CONTR(op);
-    inv_flag = inv_see_flag = ac = 0;
+    inv_flag = inv_see_flag = 0;
 
     pl->speed_enc_base = pl->speed_reduce_from_disease = 0;
     pl->speed_enc = pl->dist_dps = pl->dist_wc = -1;
     pl->speed_bonus = 0;
     pl->dist_action_time = 0;
+
+    op->stats.maxhp = op->arch->clone.stats.maxhp;
+    op->stats.maxsp = op->arch->clone.stats.maxsp;
+    op->stats.maxgrace = op->arch->clone.stats.maxgrace;
+
+    // init op stats with orig_stats
     op->stats.Str = pl->orig_stats.Str;
     op->stats.Dex = pl->orig_stats.Dex;
     op->stats.Con = pl->orig_stats.Con;
@@ -1028,6 +1105,22 @@ void fix_player(object_t *op)
     op->stats.Wis = pl->orig_stats.Wis;
     op->stats.Pow = pl->orig_stats.Pow;
     op->stats.Cha = pl->orig_stats.Cha;
+
+    // init natural wc/ac/dam settings
+    op->stats.ac = op->arch->clone.stats.ac;
+    op->stats.wc = op->arch->clone.stats.wc; // used melee only
+    op->stats.dam = op->arch->clone.stats.dam; // used melee only
+    // pl->dist_wc and pl->dist.dist_dps is used for range
+    // pl->wc_bonus and pl->dam_bonus is used for both
+
+    // init regen with default (2.0)
+    pl->gen_hp = 0; pl->gen_sp = 0; pl->gen_grace = 20;
+
+    // init sums
+    sum_str = 0, sum_dex = 0, sum_con = 0, sum_int = 0, sum_wis = 0, sum_pow = 0, sum_cha = 0;
+    sum_ac = 0, sum_wc = 0, sum_dam = 0;
+    sum_gen_hp = 0; sum_gen_sp = 0; sum_gen_grace = 0;
+
     validate_skills(pl);
     pl->guild_force = pl->selected_weapon = pl->skill_weapon = NULL;
     pl->quest_one_drop = pl->quests_done = pl->quests_type_kill = pl->quests_type_normal = NULL;
@@ -1057,15 +1150,6 @@ void fix_player(object_t *op)
     adjthac0 = op->arch->clone.stats.thac0;
     adjthacm = op->arch->clone.stats.thacm;
 
-    /* natural wc/ac/dam settings */
-    op->stats.wc = op->arch->clone.stats.wc;
-    op->stats.ac = op->arch->clone.stats.ac;
-    op->stats.dam = op->arch->clone.stats.dam;
-
-    op->stats.maxhp = op->arch->clone.stats.maxhp;
-    op->stats.maxsp = op->arch->clone.stats.maxsp;
-    op->stats.maxgrace = op->arch->clone.stats.maxgrace;
-
     pl->levhp[1] = (char) op->stats.maxhp;
     pl->levsp[1] = (char) op->stats.maxsp + 15;
     pl->levgrace[1] = (char) op->stats.maxgrace + 15;
@@ -1080,7 +1164,7 @@ void fix_player(object_t *op)
     op->path_attuned = op->arch->clone.path_attuned;
     op->path_repelled = op->arch->clone.path_repelled;
     op->path_denied = op->arch->clone.path_denied;
-    op->terrain_flag = op->arch->clone.terrain_flag;        /* reset terrain moving abilities */
+    op->terrain_flag = op->arch->clone.terrain_flag; // reset terrain moving abilities
 
     /* only adjust skills which has no own level/exp values */
     if (op->chosen_skill &&
@@ -1089,8 +1173,6 @@ void fix_player(object_t *op)
     {
         op->chosen_skill->level = op->chosen_skill->skillgroup->level;
     }
-
-    pl->gen_sp = pl->gen_grace = pl->gen_hp = 20;
 
     SHSTR_FREE(op->slaying);
 
@@ -1165,16 +1247,31 @@ void fix_player(object_t *op)
             resists_boni[i] = 0;
         }
     }
-    for (i = 0; i < NROFSKILLGROUPS; i++)
-        pl->highest_skill[i]=NULL;
 
-    /* ok, now we browse the inventory... there is not only our equipment - there
-     * are all our skills, forces and hidden system objects.
-     */
+    for (i = 0; i < NROFSKILLGROUPS; i++)
+        pl->highest_skill[i] = NULL;
+
+    // check if applied amunition is valid
+    if (pl->equipment[PLAYER_EQUIP_AMUN])
+    {
+        if (!pl->equipment[PLAYER_EQUIP_BOW] || pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
+            pl->equipment[PLAYER_EQUIP_AMUN]->subtype != pl->equipment[PLAYER_EQUIP_BOW]->subtype)
+        {
+            // wrong amunition - unapply it
+            CLEAR_FLAG(pl->equipment[PLAYER_EQUIP_AMUN], FLAG_APPLIED);
+            OBJECT_UPDATE_UPD(pl->equipment[PLAYER_EQUIP_AMUN], UPD_FLAGS);
+            pl->equipment[PLAYER_EQUIP_AMUN] = NULL;
+        }
+    }
+
+// inventory loop
+
+    // browse player inventory, check first for unapplied non system objects, then check for apply flag, then check applied objects
     for (tmp = op->inv; tmp != NULL; tmp = tmp_ptr)
     {
-        uint32 tmpflags[NUM_FLAGS_32];
+        tmp_ptr = tmp->below;
 
+        uint32 tmpflags[NUM_FLAGS_32];
         /* Remember tmp->flags. They PROBABLY won't be changed here but various
          * illegalities can force an object to be unapplied, etc. */
         for (i = 0; i < NUM_FLAGS_32; i++)
@@ -1182,51 +1279,37 @@ void fix_player(object_t *op)
             tmpflags[i] = tmp->flags[i];
         }
 
-        tmp_ptr = tmp->below;
-        /*
-         * add here more types we can and must skip.
-         */
-        if (tmp->type == SCROLL
-             || tmp->type == TYPE_SKILLGROUP
-             || tmp->type == POTION
-             || tmp->type == CONTAINER
-             || tmp->type == TYPE_LIGHT_REFILL
-             || tmp->type == MONSTER)
-            continue;
-        else if(tmp->type == TYPE_GUILD_FORCE && tmp->subtype == SUBTYPE_GUILD_IN)
+// guild force
+
+        if (tmp->type == TYPE_GUILD_FORCE && tmp->subtype == SUBTYPE_GUILD_IN)
         {
             pl->guild_force = tmp;
-            op->stats.Str = (sint8)sum_in_range(op->stats.Str, tmp->stats.Str, 1, 127); // += tmp->stats.Str;
-            op->stats.Int = (sint8)sum_in_range(op->stats.Int, tmp->stats.Int, 1, 127); // += tmp->stats.Int;
-            op->stats.Dex = (sint8)sum_in_range(op->stats.Dex, tmp->stats.Dex, 1, 127); // += tmp->stats.Dex;
-            op->stats.Con = (sint8)sum_in_range(op->stats.Con, tmp->stats.Con, 1, 127); // += tmp->stats.Con;
-            op->stats.Wis = (sint8)sum_in_range(op->stats.Wis, tmp->stats.Wis, 1, 127); // += tmp->stats.Wis;
-            op->stats.Pow = (sint8)sum_in_range(op->stats.Pow, tmp->stats.Pow, 1, 127); // += tmp->stats.Pow;
-            op->stats.Cha = (sint8)sum_in_range(op->stats.Cha, tmp->stats.Cha, 1, 127); // += tmp->stats.Cha;
+            if (tmp->stats.Str) sum_str += tmp->stats.Str;
+            if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
+            if (tmp->stats.Con) sum_con += tmp->stats.Con;
+            if (tmp->stats.Int) sum_int += tmp->stats.Int;
+            if (tmp->stats.Wis) sum_wis += tmp->stats.Wis;
+            if (tmp->stats.Pow) sum_pow += tmp->stats.Pow;
+            if (tmp->stats.Cha) sum_cha += tmp->stats.Cha;
+            // guild is missing player speed
+
+            if (tmp->stats.ac) sum_ac += tmp->stats.ac;
+            // guild force has not split between mellee/range weapon wc/damage
+            if (tmp->stats.wc) sum_wc += tmp->stats.wc;
+            if (tmp->stats.dam) sum_dam += tmp->stats.dam;
+
+            if (tmp->stats.hp) sum_gen_hp += tmp->stats.hp;
+            if (tmp->stats.sp) sum_gen_sp += tmp->stats.sp;
+            if (tmp->stats.grace) sum_gen_grace += tmp->stats.grace;
+
             tmpthac0 = tmp->stats.thac0;
             tmpthacm = tmp->stats.thacm;
             adjthac0 = ADJTHAC(adjthac0, tmpthac0);
             adjthacm = ADJTHAC(adjthacm, tmpthacm);
-            op->stats.ac += tmp->stats.ac; // sint16
-            if (op->stats.ac < 0) op->stats.ac = 0;
-            op->stats.dam += tmp->stats.dam; // sint16
-            if (op->stats.dam < 0) op->stats.dam = 0;
-            op->stats.wc += tmp->stats.wc; // sint16
-            if (op->stats.wc < 0) op->stats.wc = 0;
 
-            max_boni_hp += tmp->stats.maxhp; // sint32
-            max_boni_sp += tmp->stats.maxsp; // sint16
-            max_boni_grace += tmp->stats.maxgrace; // sint16
-
-            // theoretically we could go for 0 regen
-            // but there is a min check at other place to don't go under 1
-            // so makes no sense to go under 1 here
-            pl->gen_hp += tmp->stats.hp; // sint32
-            if (pl->gen_hp < 1) pl->gen_hp = 1;
-            pl->gen_sp += tmp->stats.sp; // sint16
-            if (pl->gen_sp < 1) pl->gen_sp = 1;
-            pl->gen_grace += tmp->stats.grace; // sint16
-            if (pl->gen_grace < 1) pl->gen_grace = 1;
+            if (tmp->stats.maxhp) max_boni_hp += tmp->stats.maxhp;
+            if (tmp->stats.maxsp) max_boni_sp += tmp->stats.maxsp;
+            if (tmp->stats.maxgrace) max_boni_grace += tmp->stats.maxgrace;
 
             op->weapon_speed -= tmp->weapon_speed; // float
             pl->weapon_sp -= (int)(tmp->weapon_speed * pticks_second);
@@ -1238,7 +1321,7 @@ void fix_player(object_t *op)
             pl->base_skill_group_exp[1] = tmp->magic;
             pl->base_skill_group_exp[2] = tmp->state;
 
-            for (i=0; i<NROFATTACKS; i++)
+            for (i = 0; i < NROFATTACKS; i++)
             {
                 if (tmp->resist[i] > 0)
                     resists_boni[i] += tmp->resist[i];
@@ -1248,11 +1331,14 @@ void fix_player(object_t *op)
             }
             continue;
         }
-        else if(tmp->type == TYPE_QUEST_CONTAINER)
+
+// quest container
+
+        else if (tmp->type == TYPE_QUEST_CONTAINER)
         {
             /* one drop container */
             /* TODO: this should be replaced with a switch statement */
-            if(tmp->subtype == SUBTYPE_QUEST_CONTAINER_ONEDROP)
+            if (tmp->subtype == SUBTYPE_QUEST_CONTAINER_ONEDROP)
             {
                 pl->quest_one_drop = tmp;
                 pl->quest_one_drop_count = tmp->count;
@@ -1280,11 +1366,13 @@ void fix_player(object_t *op)
             }
             continue;
         }
-        /* all skills, not only the applied ones */
-       else  if (tmp->type == TYPE_SKILL)
+
+// skills
+
+       else if (tmp->type == TYPE_SKILL)
         {
             /* create list of highest skills */
-            if(!pl->highest_skill[tmp->magic] || tmp->stats.exp > pl->highest_skill[tmp->magic]->stats.exp)
+            if (!pl->highest_skill[tmp->magic] || tmp->stats.exp > pl->highest_skill[tmp->magic]->stats.exp)
                 pl->highest_skill[tmp->magic] = tmp;
 
             /* TODO: no "crafting/trade" skills here */
@@ -1299,9 +1387,10 @@ void fix_player(object_t *op)
             }
         }
 
+// glow radius
+
         /* this is needed, because our applied light can be overruled by a light giving
-        * object like holy glowing aura force or something
-        */
+        * object like holy glowing aura force or something */
         if (tmp->glow_radius > light)
         {
             /* don't use this item when it is a 'not applied TYPE_LIGHT_APPLY' */
@@ -1309,37 +1398,43 @@ void fix_player(object_t *op)
                 light = tmp->glow_radius;
         }
 
-        /* this checks all applied items in the inventory */
+// applied items
+
         if (QUERY_FLAG(tmp, FLAG_APPLIED))
         {
-            switch (tmp->type) /* still applied stuff */
+            switch (tmp->type)
             {
+                // filter out applied containers
+                case CONTAINER:
+                    continue;
+
                 case WAND:
                 case ROD:
                 case HORN:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
 
-                    for (i = 0; i < STAT_NROF; i++)
-                        set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                    goto fix_player_weapon;
+
                     break;
 
                 /* throw/arrow dam & wc are dynmically calculated in the do_throw() function */
                 case ARROW:
-                    if(tmp->subtype < 127) /* its amun, not a throw weapon */
+                    if (tmp->subtype < 127) /* its amun, not a throw weapon */
                     {
                         if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN))
                             continue;
                         break;
                     }
 
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
-                break;
+                    break;
 
-                /* bow dam/wc are also added in the fire functions */
+                /* bow dam/wc are also added in the fire functions */ // is this still?
+                // bow dam/wc is calculated behind this loop checking directly the PLAYER_EQUIP_BOW slot
                 case BOW:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
 
                     if (tmp->subtype == RANGE_WEAP_BOW)
@@ -1349,16 +1444,14 @@ void fix_player(object_t *op)
                     else
                         pl->set_skill_archery = SK_RANGE_SLING;
 
-                    for (i = 0; i < STAT_NROF; i++)
-                        set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                    goto fix_player_weapon;
 
                     break;
 
                 case WEAPON:
                   /* Weapons need weapon speed. If it has none, lets unapply
                    * it. We could use a default value but if it fails this
-                   * basic requirement, who knows what else is wrong with
-                   * it? */
+                   * basic requirement, who knows what else is wrong with it? */
                   if (!tmp->weapon_speed)
                   {
                       LOG(llevBug, "BUG:: %s:fix_player(): %s applied weapon %s[%d] without weapon speed -- unapplying!\n",
@@ -1396,9 +1489,20 @@ void fix_player(object_t *op)
                           pl->set_skill_weapon = SK_MELEE_PIERCE;
                       }
 
-                      /* wc and damage of a melee weapon only count for melee! */
-                      op->stats.wc += (tmp->stats.wc + tmp->magic); /* add the weapon wc direct to the player wc */
-                      op->stats.dam = (tmp->stats.dam + tmp->magic);
+                      // wc and damage of a melee weapon only count for melee!
+                      if (tmp->stats.wc)
+                      {
+                          op->stats.wc += tmp->stats.wc;
+                          if (tmp->magic)
+                              op->stats.wc += tmp->magic;
+                      }
+                      if (tmp->stats.dam)
+                      {
+                          op->stats.dam += tmp->stats.dam;
+                          if (tmp->magic)
+                              op->stats.dam += tmp->magic;
+                      }
+
                       op->weapon_speed = tmp->weapon_speed;
 
                       if (tmp->slaying)
@@ -1406,227 +1510,269 @@ void fix_player(object_t *op)
                           SHSTR_FREE_AND_ADD_STRING(op->slaying, tmp->slaying);
                       }
 
-                      ac += tmp->stats.ac;
-                      temp_fumble += tmp->last_heal;
-                      tmpthac0 = tmp->stats.thac0;
-                      tmpthacm = tmp->stats.thacm;
-                      adjthac0 = ADJTHAC(adjthac0, tmpthac0);
-                      adjthacm = ADJTHAC(adjthacm, tmpthacm);
-                      for (i = 0; i < STAT_NROF; i++)
-                      {
-                          set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
-                      }
+                      goto fix_player_weapon;
                   }
 
                   break;
 
                 case TYPE_LIGHT_APPLY:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
                         continue;
                     if (tmp->glow_radius > light)
                         light = tmp->glow_radius;
                     break;
 
                 case TYPE_ITEM:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
                         continue;
-                    goto fix_player_jump1;
+                    goto fix_player_armour;
 
                 case TYPE_SKILL:
                     applied_skill = tmp;
                     break;
 
-                    /* all armours + rings and amulets */
                 case RING:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_RRING + ring_count))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_RRING + ring_count))
                         continue;
-                  ring_count++;
-                  goto fix_player_no_armour;
+                    ring_count ++;
+                    goto fix_player_no_armour;
                 case AMULET:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMULET))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMULET))
                         continue;
-                  if(tmp->last_grace)
+                  if (tmp->last_grace)
                       pl->exp_bonus += tmp->last_grace;
                   goto fix_player_no_armour;
 
                 case BRACERS:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BRACER))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BRACER))
                         continue;
-                  goto fix_player_jump1;
+                    goto fix_player_armour;
                 case ARMOUR:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_MAIL))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_MAIL))
                         continue;
-                  pl->encumbrance += (int) tmp->weight / 1000;
-                  goto fix_player_jump1;
+                    pl->encumbrance += (int) tmp->weight / 1000;
+                    goto fix_player_armour;
                 case SHIELD:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_SHIELD))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_SHIELD))
                         continue;
-                  pl->encumbrance += (int) tmp->weight / 2000;
-                  goto fix_player_jump1;
+                    pl->encumbrance += (int) tmp->weight / 2000;
+                    goto fix_player_armour;
                 case GIRDLE:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_GIRDLE))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_GIRDLE))
                         continue;
-                  goto fix_player_jump1;
+                    goto fix_player_armour;
                 case HELMET:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_HELM))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_HELM))
                         continue;
-                  goto fix_player_jump1;
+                    goto fix_player_armour;
                 case SHOULDER:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_SHOULDER))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_SHOULDER))
                         continue;
-                    goto fix_player_jump1;
+                    goto fix_player_armour;
                 case LEGS:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_LEGS))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_LEGS))
                         continue;
-                    goto fix_player_jump1;
+                    goto fix_player_armour;
                 case BOOTS:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOOTS))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOOTS))
                         continue;
-                  goto fix_player_jump1;
+                    goto fix_player_armour;
                 case GLOVES:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_GAUNTLET))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_GAUNTLET))
                         continue;
-                  goto fix_player_jump1;
+                    goto fix_player_armour;
                 case CLOAK:
-                    if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_CLOAK))
+                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_CLOAK))
                         continue;
+// jump in armour
+fix_player_armour:
+                    pl->speed_enc_base += tmp->last_sp;
+// jump in non armour like rings
+fix_player_no_armour:
+                    // wc and damage of non weapons go to mellee and range
+                    // for weapons this must be done inside switch logic
+                    if (tmp->stats.wc)
+                    {
+                        pl->wc_bonus += tmp->stats.wc;
+                        if (tmp->magic)
+                            pl->wc_bonus += tmp->magic;
+                    }
+                    if (tmp->stats.dam)
+                    {
+                        pl->dam_bonus += tmp->stats.dam;
+                        if (tmp->magic)
+                            pl->dam_bonus += tmp->magic;
+                    }
 
-                  fix_player_jump1:
-                  /* thats now used for ALL armours except rings and amulets */
-                  pl->speed_enc_base += tmp->last_sp;
+// jumpin for weapon (range/melee), devices
+fix_player_weapon:
+                    tmpthac0 = tmp->stats.thac0;
+                    tmpthacm = tmp->stats.thacm;
+                    adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                    adjthacm = ADJTHAC(adjthacm, tmpthacm);
+                    temp_fumble += tmp->last_heal; // spell fumble
 
-                  fix_player_no_armour: /* jump in for non armour like rings, ... */
-                  /* i must control this - at last food has for used_up forces
-                             * a differnet meaning
-                             * add some of this below when used from other applied objects too!
-                             */
-                  max_boni_hp += tmp->stats.maxhp;
-                  max_boni_sp += tmp->stats.maxsp;
-                  max_boni_grace += tmp->stats.maxgrace;
-                  pl->gen_sp += tmp->stats.sp;
-                  pl->gen_grace += tmp->stats.grace;
-                  pl->gen_hp += tmp->stats.hp;
-                  temp_fumble += tmp->last_heal; /* spell fumble chance */
+                    if (tmp->stats.ac)
+                    {
+                        sum_ac += tmp->stats.ac;
+                        if (tmp->magic)
+                            sum_ac += tmp->magic;
+                    }
 
-                  /* I moved a line from here down. Things here ONLY apply when the pl
-                     is actually wearing armour, which means that natural stat boni
-                     are only applied when they have something on. Other issues may
-                     come up with this fact.
-                  */
+                    if (tmp->stats.maxhp)
+                        max_boni_hp += tmp->stats.maxhp;
+                    if (tmp->stats.maxsp)
+                        max_boni_sp += tmp->stats.maxsp;
+                    if (tmp->stats.maxgrace)
+                        max_boni_grace += tmp->stats.maxgrace;
 
-                  tmpthac0 = tmp->stats.thac0;
-                  tmpthacm = tmp->stats.thacm;
-                  adjthac0 = ADJTHAC(adjthac0, tmpthac0);
-                  adjthacm = ADJTHAC(adjthacm, tmpthacm);
+                    if (tmp->stats.sp)
+                        sum_gen_sp += tmp->stats.sp;
+                    if (tmp->stats.grace)
+                        sum_gen_grace += tmp->stats.grace;
+                    if (tmp->stats.hp)
+                        sum_gen_hp += tmp->stats.hp;
 
-                  for (i = 0; i < STAT_NROF; i++)
-                      set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                    if (tmp->stats.Str)
+                        sum_str += tmp->stats.Str;
+                    if (tmp->stats.Dex)
+                        sum_dex += tmp->stats.Dex;
+                    if (tmp->stats.Con)
+                        sum_con += tmp->stats.Con;
+                    if (tmp->stats.Int)
+                        sum_int += tmp->stats.Int;
+                    if (tmp->stats.Wis)
+                        sum_wis += tmp->stats.Wis;
+                    if (tmp->stats.Pow)
+                        sum_pow += tmp->stats.Pow;
+                    if (tmp->stats.Cha)
+                        sum_cha += tmp->stats.Cha;
 
-                  if (tmp->stats.wc)
-                      pl->wc_bonus += (tmp->stats.wc + tmp->magic);
-                  if (tmp->stats.dam)
-                      pl->dam_bonus += (tmp->stats.dam + tmp->magic);
-                  if (tmp->stats.ac)
-                      ac += (tmp->stats.ac + tmp->magic);
-                  if (tmp->stats.exp)
-                      pl->speed_bonus += tmp->stats.exp;
-                  break;
+                    if (tmp->stats.exp) // player speed
+                        pl->speed_bonus += tmp->stats.exp;
 
-                  /* more exotic stuff! */
+                    break;
 
-                  /* now calc resistance and stuff for all the rest applyable objects! */
-                  /* i am not 100% sure this is safe for *all* objects - i have used for that
-                         * reason not default here.
-                         */
+                /* now calc resistance and stuff for all the rest applyable objects! */
+                /* i am not 100% sure this is safe for *all* objects - i have used for that
+                 * reason not default here. */
                 case TYPE_FOOD_FORCE:
-                  SET_FLAG(op, FLAG_EATING);
-                  goto fix_player_jump_resi;
+                    SET_FLAG(op, FLAG_EATING);
+                    goto fix_player_jump_resi;
 
                 case TYPE_AGE_FORCE:
-                  pl->age_force = tmp; /* store our age force */
-                  pl->age = tmp->stats.hp;
-                  pl->age_max = tmp->stats.maxhp;
-                  pl->age_add = tmp->stats.sp;
-                  pl->age_changes = tmp->stats.grace;
-                  if (pl->age >= (sint16) (((float) pl->age_max / 100.0f) * 60.0f))
-                      SET_FLAG(op, FLAG_IS_AGED);
-                  else
-                      CLEAR_FLAG(op, FLAG_IS_AGED);
-                  goto fix_player_jump_resi;
+                    pl->age_force = tmp; /* store our age force */
+                    pl->age = tmp->stats.hp;
+                    pl->age_max = tmp->stats.maxhp;
+                    pl->age_add = tmp->stats.sp;
+                    pl->age_changes = tmp->stats.grace;
+                    if (pl->age >= (sint16) (((float) pl->age_max / 100.0f) * 60.0f))
+                        SET_FLAG(op, FLAG_IS_AGED);
+                    else
+                        CLEAR_FLAG(op, FLAG_IS_AGED);
+                    goto fix_player_jump_resi;
 
                 case FORCE:
-                    if(tmp->subtype == SUBTYPE_FORCE_SNARE)
+                    if (tmp->subtype == SUBTYPE_FORCE_SNARE)
                     {
-                        if(tmp->last_heal >= 100)
+                        if (tmp->last_heal >= 100)
                             SET_FLAG(op, FLAG_ROOTED);
                         snare_penalty += tmp->last_heal;
                     }
-                    else if(tmp->subtype == SUBTYPE_FORCE_PARALYZE)
+                    else if (tmp->subtype == SUBTYPE_FORCE_PARALYZE)
                         SET_FLAG(op, FLAG_PARALYZED);
-                    else if(tmp->subtype == SUBTYPE_FORCE_CONFUSED)
+                    else if (tmp->subtype == SUBTYPE_FORCE_CONFUSED)
                         SET_FLAG(op, FLAG_CONFUSED);
-                    else if(tmp->subtype == SUBTYPE_FORCE_BLIND)
+                    else if (tmp->subtype == SUBTYPE_FORCE_BLIND)
                         SET_FLAG(op, FLAG_BLIND);
-                    else if(tmp->subtype == SUBTYPE_FORCE_FEAR)
+                    else if (tmp->subtype == SUBTYPE_FORCE_FEAR)
                         SET_FLAG(op, FLAG_FEARED);
-                    else if(tmp->subtype == SUBTYPE_FORCE_SLOWED) /* slowness */
+                    else if (tmp->subtype == SUBTYPE_FORCE_SLOWED) /* slowness */
                     {
                         slow_penalty += tmp->last_heal;
                         SET_FLAG(op, FLAG_SLOWED);
                     }
-                    else if(tmp->subtype == SUBTYPE_FORCE_DRAIN) /* level drain */
+                    else if (tmp->subtype == SUBTYPE_FORCE_DRAIN) /* level drain */
                     {
                             skill_level_drain += tmp->level;
                     }
-                    else if(tmp->subtype == SUBTYPE_FORCE_POISON) /* applied poison  */
+                    else if (tmp->subtype == SUBTYPE_FORCE_POISON) /* applied poison  */
                     {
-                        for (i = 0; i < STAT_NROF; i++)
-                            set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                        if (tmp->stats.Str) sum_str += tmp->stats.Str;
+                        if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
+                        if (tmp->stats.Con) sum_con += tmp->stats.Con;
+                        if (tmp->stats.Int) sum_int += tmp->stats.Int;
+                        if (tmp->stats.Wis) sum_wis += tmp->stats.Wis;
+                        if (tmp->stats.Pow) sum_pow += tmp->stats.Pow;
+                        if (tmp->stats.Cha) sum_cha += tmp->stats.Cha;
                     }
-                    else if(tmp->subtype == SUBTYPE_FORCE_POTION) /* applied potion  */
+                    else if (tmp->subtype == SUBTYPE_FORCE_POTION) /* applied potion  */
                     {
-                        /* no protection from potion effect -resist only! */
-                        for (i = 0; i < STAT_NROF; i++)
-                            set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
-                        /* collect highest boni & malus - only highest one count,
-                                   * no adding potion effects of same resist!
-                                   */
+                        if (tmp->stats.Str) sum_str += tmp->stats.Str;
+                        if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
+                        if (tmp->stats.Con) sum_con += tmp->stats.Con;
+                        if (tmp->stats.Int) sum_int += tmp->stats.Int;
+                        if (tmp->stats.Wis) sum_wis += tmp->stats.Wis;
+                        if (tmp->stats.Pow) sum_pow += tmp->stats.Pow;
+                        if (tmp->stats.Cha) sum_cha += tmp->stats.Cha;
+
                         tmpthac0 = tmp->stats.thac0;
                         tmpthacm = tmp->stats.thacm;
                         adjthac0 = ADJTHAC(adjthac0, tmpthac0);
                         adjthacm = ADJTHAC(adjthacm, tmpthacm);
 
+                        // collect highest/lowest resistance
                         for (i = 0; i < NROFATTACKS; i++)
                         {
-                            /* collect highest/lowest resistance */
                             if (tmp->resist[i] > potion_resist_boni[i])
                                 potion_resist_boni[i] = tmp->resist[i];
                             else if (tmp->resist[i] < potion_resist_mali[i])
                                 potion_resist_mali[i] = tmp->resist[i];
 
-                            /* collect highest attack!
-                                           * Remember: no attack mali - this is a unsigned value
-                                           */
+                            // collect highest attack
+                            // no attack mali - this is a unsigned value
                             if (tmp->attack[i] > potion_attack[i])
                                 potion_attack[i] = tmp->attack[i];
                         }
                         break;
                     }
-                    else
+                    else // all other forces
                     {
                         pl->speed_enc_base += tmp->last_sp;
 
-                        for (i = 0; i < STAT_NROF; i++)
-                            set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                        if (tmp->stats.Str) sum_str += tmp->stats.Str;
+                        if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
+                        if (tmp->stats.Con) sum_con += tmp->stats.Con;
+                        if (tmp->stats.Int) sum_int += tmp->stats.Int;
+                        if (tmp->stats.Wis) sum_wis += tmp->stats.Wis;
+                        if (tmp->stats.Pow) sum_pow += tmp->stats.Pow;
+                        if (tmp->stats.Cha) sum_cha += tmp->stats.Cha;
+
                         if (tmp->stats.wc)
-                            pl->wc_bonus += (tmp->stats.wc + tmp->magic);
-                        /* force effects goes to damage before calculation */
+                        {
+                            pl->wc_bonus += tmp->stats.wc;
+                            if (tmp->magic)
+                                pl->wc_bonus += tmp->magic;
+                        }
+
+                        // I changed this, that damage also goes to melee and range like the wc bonus above
                         if (tmp->stats.dam)
-                            op->stats.dam += (tmp->stats.dam + tmp->magic);
+                        {
+                            pl->dam_bonus += tmp->stats.dam;
+                            if (tmp->magic)
+                                pl->dam_bonus += tmp->magic;
+                        }
+
                         if (tmp->stats.ac)
-                            ac += (tmp->stats.ac + tmp->magic);
+                        {
+                            sum_ac += tmp->stats.ac;
+                            if (tmp->magic)
+                                sum_ac += tmp->magic;
+                        }
+
                         if (tmp->weapon_speed)
                             weapon_speed_mod += tmp->weapon_speed;
+
                         if (tmp->subtype == SUBTYPE_FORCE_RESERVATION)
                         {
                             pl->reserved_hp += tmp->stats.hp;
@@ -1635,11 +1781,11 @@ void fix_player(object_t *op)
                         }
                         else
                         {
-                            if (tmp->stats.maxhp && tmp->type != TYPE_AGE_FORCE)
+                            if (tmp->stats.maxhp)
                                 op->stats.maxhp += tmp->stats.maxhp;
-                            if (tmp->stats.maxsp && tmp->type != TYPE_AGE_FORCE)
+                            if (tmp->stats.maxsp)
                                 op->stats.maxsp += tmp->stats.maxsp;
-                            if (tmp->stats.maxgrace && tmp->type != TYPE_AGE_FORCE)
+                            if (tmp->stats.maxgrace)
                                 op->stats.maxgrace += tmp->stats.maxgrace;
                         }
                     }
@@ -1647,58 +1793,60 @@ void fix_player(object_t *op)
 
                 case DISEASE:
                 case SYMPTOM:
-                  pl->speed_reduce_from_disease = tmp->last_sp;
-                  for (i = 0; i < STAT_NROF; i++)
-                      set_stat_value(&(op->stats), i, get_stat_value(&(tmp->stats), i));
+                    pl->speed_reduce_from_disease = tmp->last_sp;
 
-                fix_player_jump_resi:
+                    if (tmp->stats.Str) sum_str += tmp->stats.Str;
+                    if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
+                    if (tmp->stats.Con) sum_con += tmp->stats.Con;
+                    if (tmp->stats.Int) sum_int += tmp->stats.Int;
+                    if (tmp->stats.Wis) sum_wis += tmp->stats.Wis;
+                    if (tmp->stats.Pow) sum_pow += tmp->stats.Pow;
+                    if (tmp->stats.Cha) sum_cha += tmp->stats.Cha;
 
-                  tmpthac0 = tmp->stats.thac0;
-                  tmpthacm = tmp->stats.thacm;
-                  adjthac0 = ADJTHAC(adjthac0, tmpthac0);
-                  adjthacm = ADJTHAC(adjthacm, tmpthacm);
+fix_player_jump_resi:
 
-                  /* calculate resistance and attacks */
-                  for (i = 0; i < NROFATTACKS; i++)
-                  {
-                      /* we add resists boni/mali */
-                      if (tmp->resist[i] > 0)
-                      {
-                          if(tmp->resist[i]>=100)
-                              resists_boni[i] = 100;
-                          else if(resists_boni[i]<100)
-                              resists_boni[i] += ((100 - resists_boni[i]) * tmp->resist[i]) / 100;
-                      }
-                      else if (tmp->resist[i] < 0)
-                          resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
+                    tmpthac0 = tmp->stats.thac0;
+                    tmpthacm = tmp->stats.thacm;
+                    adjthac0 = ADJTHAC(adjthac0, tmpthac0);
+                    adjthacm = ADJTHAC(adjthacm, tmpthacm);
 
-                      /* and we use adding attack boni - i set this for 120% max...
-                                     * exclude all what is damaging itself with attack[]
-                                    */
-                      if (tmp->type != DISEASE &&
-                          tmp->type != SYMPTOM &&
-                          (tmp->type != FORCE ||
-                           tmp->subtype != SUBTYPE_FORCE_POISON))
-                      {
-                          if (tmp->attack[i] > 0)
-                          {
-                              if ((op->attack[i] + tmp->attack[i]) <= 120)
-                                  op->attack[i] += tmp->attack[i];
-                              else
-                                  op->attack[i] = 120;
-                          }
-                      }
-                  }
-                  break;
+                    /* calculate resistance and attacks */
+                    for (i = 0; i < NROFATTACKS; i++)
+                    {
+                        /* we add resists boni/mali */
+                        if (tmp->resist[i] > 0)
+                        {
+                            if (tmp->resist[i] >= 100)
+                                resists_boni[i] = 100;
+                            else if (resists_boni[i] < 100)
+                                resists_boni[i] += ((100 - resists_boni[i]) * tmp->resist[i]) / 100;
+                        }
+                        else if (tmp->resist[i] < 0)
+                            resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
 
-                  /* catch item which are "applied" but should not -
-                         * or we forgot to catch them here!
-                         */
+                        /* and we use adding attack boni - i set this for 120% max...
+                         * exclude all what is damaging itself with attack[] */
+                        if (tmp->type != DISEASE &&
+                            tmp->type != SYMPTOM &&
+                            (tmp->type != FORCE ||
+                             tmp->subtype != SUBTYPE_FORCE_POISON))
+                        {
+                            if (tmp->attack[i] > 0)
+                            {
+                                if ((op->attack[i] + tmp->attack[i]) <= 120)
+                                    op->attack[i] += tmp->attack[i];
+                                else
+                                    op->attack[i] = 120;
+                            }
+                        }
+                    }
+                    break;
+
                 default:
-                  LOG(llevDebug, "DEBUG: fix_player(): unexpected applied object %s (%d)(clear flag now!)\n", STRING_OBJ_NAME(tmp), tmp->type);
-                  CLEAR_FLAG(tmp, FLAG_APPLIED);
-                  OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
-                  continue;
+                    LOG(llevDebug, "DEBUG: fix_player(): unexpected applied object %s (%d)(clear flag now!)\n", STRING_OBJ_NAME(tmp), tmp->type);
+                    CLEAR_FLAG(tmp, FLAG_APPLIED);
+                    OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+                    continue;
             }/*switch*/
 
             op->terrain_flag |= tmp->terrain_type;    /* we just add a given terrain */
@@ -1749,35 +1897,47 @@ void fix_player(object_t *op)
         }
     } /* Item is equipped - end of for loop going through items. */
 
-    /* lets check we have applied an amunition type equal to our distance weapon */
-    if(pl->equipment[PLAYER_EQUIP_AMUN])
-    {
-        if(!pl->equipment[PLAYER_EQUIP_BOW] || pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
-            pl->equipment[PLAYER_EQUIP_AMUN]->subtype != pl->equipment[PLAYER_EQUIP_BOW]->subtype)
-        {
-            /* wrong amunition - unapply it on the fly */
-            CLEAR_FLAG(pl->equipment[PLAYER_EQUIP_AMUN], FLAG_APPLIED);
-            OBJECT_UPDATE_UPD(pl->equipment[PLAYER_EQUIP_AMUN], UPD_FLAGS);
-            pl->equipment[PLAYER_EQUIP_AMUN] = NULL;
-        }
+    // atm MIN_STAT is 1 and MAX_STAT is 125, stat_t is sint8
+    // we must stay in range of sint8, later we can go higher if we changes stat_t to sint16
 
-    }
+    if (sum_str) op->stats.Str = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Str + sum_str));
+    if (sum_dex) op->stats.Dex = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Dex + sum_dex));
+    if (sum_con) op->stats.Con = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Con + sum_con));
+    if (sum_int) op->stats.Int = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Int + sum_int));
+    if (sum_wis) op->stats.Wis = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Wis + sum_wis));
+    if (sum_pow) op->stats.Pow = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Pow + sum_pow));
+    if (sum_cha) op->stats.Cha = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Cha + sum_cha));
 
-    /* setup thze distance weapon && calculate the distance dps/wc/time values for the client (visual values) */
-    if(pl->equipment[PLAYER_EQUIP_BOW])
+    // theoretically we could go for 0 regen
+    // but there is a min check at other place to don't go under 1
+    // so makes no sense to go under 1 here
+    // we have no overflow check here, sint16/32 should be enough range
+
+    if (sum_gen_hp) pl->gen_hp = MAX(1, pl->gen_hp + sum_gen_hp);
+    if (sum_gen_sp) pl->gen_sp = MAX(1, pl->gen_sp + sum_gen_sp);
+    if (sum_gen_grace) pl->gen_grace = MAX(1, pl->gen_grace + sum_gen_grace);
+
+    if (sum_ac) op->stats.ac = MAX(0, op->stats.ac + sum_ac);
+    if (sum_wc) op->stats.wc = MAX(0, op->stats.wc + sum_wc);
+    if (sum_dam) op->stats.dam = MAX(0, op->stats.dam + sum_dam);
+
+// bow damage
+
+    // setup the distance weapon && calculate the distance dps/wc/time values for the client (visual values)
+    if (pl->equipment[PLAYER_EQUIP_BOW])
     {
-        if(pl->equipment[PLAYER_EQUIP_BOW]->type == BOW || pl->equipment[PLAYER_EQUIP_BOW]->type == ARROW)
+        if (pl->equipment[PLAYER_EQUIP_BOW]->type == BOW || pl->equipment[PLAYER_EQUIP_BOW]->type == ARROW)
         {
             object_t *skill_ptr;
             int tmp_dam, tmp_wc, tmp_time;
 
-            if((tmp = pl->equipment[PLAYER_EQUIP_BOW])->type == ARROW)
+            if ((tmp = pl->equipment[PLAYER_EQUIP_BOW])->type == ARROW)
             {
                 skill_ptr = pl->skill_ptr[SK_THROWING];
-                tmp_dam = tmp_wc = tmp_time =0;
+                tmp_dam = tmp_wc = tmp_time = 0;
 
             }
-            else /* its a bow.. calc the arrow in */
+            else // its a bow.. calc the arrow in
             {
                 if (tmp->subtype == RANGE_WEAP_BOW)
                     skill_ptr = pl->skill_ptr[SK_RANGE_BOW];
@@ -1795,11 +1955,22 @@ void fix_player(object_t *op)
             }
 
             /* a last sanity check with emergency jmp */
-            if(!skill_ptr || !tmp)
+            if (!skill_ptr || !tmp)
                 goto no_skill_ptr_jmp;
 
-            tmp_dam += tmp->stats.dam + tmp->magic;
-            tmp_wc += tmp->stats.wc + tmp->magic;
+            if (tmp->stats.dam)
+            {
+                tmp_dam += tmp->stats.dam;
+                if (tmp->magic)
+                    tmp_dam += tmp->magic;
+            }
+            if (tmp->stats.wc)
+            {
+                tmp_wc += tmp->stats.wc;
+                if (tmp->magic)
+                    tmp_wc += tmp->magic;
+            }
+
             tmp_time += tmp->last_grace;
 
             if (pl->guild_force &&
@@ -1808,45 +1979,44 @@ void fix_player(object_t *op)
                tmp_time -= (int)(pl->guild_force->weapon_speed * pticks_second);
             }
 
-            /* we don't add op->stats.wc here because its melee.... our wc modifier comes from the skill.
-             * but we add in wc modifier from equipment - means ATM a ring wc+2 will add wc to melee AND
-             * to distance!
-             */
-            pl->dist_wc = (int)((float)(tmp_wc + skill_ptr->stats.wc) * stat_bonus[op->stats.Dex])+ pl->wc_bonus;
+            /* we don't add op->stats.wc here because its melee. our wc modifier comes from the skill.
+             * we add in wc modifier from equipment - means ATM a ring wc+2 will add wc to melee AND to distance! */
+            pl->dist_wc = (int)((float)(tmp_wc + skill_ptr->stats.wc) * stat_bonus[op->stats.Dex]) + pl->wc_bonus;
 
             /* lets calculate the real dmg and dps */
             pl->dist_dps = (int) ((float) tmp_dam * LEVEL_DAMAGE(skill_ptr->level)); /* dmg level adjusted */
 
             /* and now we adjust it by the stats and devide by 10 - thats the "real dmg" now */
             pl->dist_dps = (int)(((float)pl->dist_dps *
-                (stat_bonus[op->stats.Str]/2.0f + stat_bonus[op->stats.Dex]/2.0f)) /10.0f);
+                (stat_bonus[op->stats.Str] / 2.0f + stat_bonus[op->stats.Dex] / 2.0f)) / 10.0f);
 
             /* the damage bonus of rings and stuff are added AFTER dmg adjustment! */
             f = (float) (pl->equipment[PLAYER_EQUIP_BOW]->item_condition) / 100.0f;
-            f *= QUALITY_FACTOR (pl->equipment[PLAYER_EQUIP_BOW]->item_quality);
+            f *= QUALITY_FACTOR(pl->equipment[PLAYER_EQUIP_BOW]->item_quality);
 
-            pl->dist_dps = (int)((float)pl->dist_dps * f)+ pl->dam_bonus;
-            if(pl->dist_dps < 0)
+            pl->dist_dps = (int)((float)pl->dist_dps * f) + pl->dam_bonus;
+            if (pl->dist_dps < 0)
                 pl->dist_dps = 0;
 
             /* in pl->dist_dps is now only the "real" dmg this item does - now calculate human readable dps */
-            for(tmp_item=i=0;i<=LAST_ATNR_ATTACK;i++) /* collect the dmg parts */
+            for(tmp_item = i = 0; i <= LAST_ATNR_ATTACK; i++) /* collect the dmg parts */
                 tmp_item += tmp->attack[i];
 
             f = (float) (tmp_time + skill_ptr->last_grace) * WEAPON_SWING_TIME; /* the action time */
 
             /* because we transfer dps as INT to the client, we store it right shifted >>1 */
-            pl->dist_dps = (int) (( ((float)pl->dist_dps*((float)tmp_item/100.0f))/ f)*10.0f);
+            pl->dist_dps = (int) (( ((float)pl->dist_dps * ((float)tmp_item / 100.0f)) / f) * 10.0f);
 
             /* last work - cast the swing time to INT for transfering */
             pl->dist_action_time = (int)(f * 1000.0f);
-
         }
         else /* show '**' in the range weapon area of the client */
         {
-            no_skill_ptr_jmp:
-                pl->dist_dps = -2;
-                pl->dist_wc = -1;
+
+no_skill_ptr_jmp:
+
+            pl->dist_dps = -2;
+            pl->dist_wc = -1;
         }
     }
     else /* show '--' in the range weapon area of the client */
@@ -1905,9 +2075,9 @@ void fix_player(object_t *op)
             tmpthacm = skill_weapon->stats.thacm;
             adjthac0 = ADJTHAC(adjthac0, tmpthac0);
             adjthacm = ADJTHAC(adjthacm, tmpthacm);
-            op->stats.wc += skill_weapon->stats.wc; /* skill = weapon - we must add the wc now */
-            ac += skill_weapon->stats.ac;
-            op->stats.dam += skill_weapon->stats.dam; /* and the damage */
+            op->stats.wc += skill_weapon->stats.wc;
+            op->stats.ac += skill_weapon->stats.ac;
+            op->stats.dam += skill_weapon->stats.dam;
             op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(skill_weapon->level));
         }
         else
@@ -1950,10 +2120,11 @@ void fix_player(object_t *op)
         }
     }
 
-    check_stat_bounds(&(op->stats));
+    // we do the caps above
+    // check_stat_bounds(&(op->stats));
 
     /* now the last adds - stat boni to dam and wc! */
-    op->stats.dam = (int)((float)op->stats.dam * stat_bonus[op->stats.Str] /10.0f);
+    op->stats.dam = (int)((float)op->stats.dam * stat_bonus[op->stats.Str] / 10.0f);
     if (op->stats.dam < 0)
         op->stats.dam = 0;
 
@@ -1965,8 +2136,7 @@ void fix_player(object_t *op)
      * But the most important point is that we calc *here* and only here the equipment
      * quality modifier for players.
      * Note, that for bows/arrows the calculation is done "one the fly" when the
-     * throw/fire object is created!
-     */
+     * throw/fire object is created! */
     for (j = 0; j < PLAYER_EQUIP_MAX; j++)
     {
         if (pl->equipment[j])
@@ -1990,8 +2160,7 @@ void fix_player(object_t *op)
                     resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
 
                 /* and we use adding attack boni - i set this for 120% max...
-                         * exclude all what is damaging itself with attack[]
-                        */
+                 * exclude all what is damaging itself with attack[] */
                 if (tmp->type != BOW && tmp->type != ARROW && tmp->type != ROD && tmp->type != WAND && tmp->type != HORN)
                 {
                     if (tmp->attack[i] > 0)
@@ -2038,8 +2207,7 @@ void fix_player(object_t *op)
      */
 
     /* now we add in all our values... we add in our potions effects as well as
-      * our attack boni and/or protections.
-      */
+     * our attack boni and/or protections. */
     for (j = 1,i = 0; i < NROFATTACKS; i++,j <<= 1)
     {
         if (potion_attack[i])
@@ -2101,7 +2269,7 @@ void fix_player(object_t *op)
      * NOTE: all values are adjusted from clone at function start.
      */
     skill_level_max = skill_level_max-skill_level_drain;
-    if(skill_level_max <1)
+    if (skill_level_max <1)
         skill_level_max=1;
     op->level = skill_level_max;
 
@@ -2183,58 +2351,47 @@ void fix_player(object_t *op)
 
     /* wc and ac are level independent in the thac system - but Dex effects both now */
     f = stat_bonus[op->stats.Dex];
-    op->stats.ac = (int) ((float)(op->stats.ac + ac) * f);
+    op->stats.ac = (int) ((float)(op->stats.ac) * f);
     op->stats.wc = (int) ((float)(op->stats.wc + pl->wc_bonus) * f);
 
 
     /* adjust swing speed and move speed by slow penalty */
-    if(QUERY_FLAG(op,FLAG_FEARED))
+    if (QUERY_FLAG(op, FLAG_FEARED))
     {
-        int malus;
-
-        malus = op->stats.wc/8; /* 15% mali wc */
-        if(!malus)
-            malus=1;
-        op->stats.wc -= malus;
-
-        malus = op->stats.ac/8; /* 15% mali ac */
-        if(!malus)
-            malus=1;
-        op->stats.ac -= malus;
-
-        slow_penalty +=15; /* add a 15% slowness factor to swing & movement */
+        op->stats.wc -= MAX(1, op->stats.wc / 8); /* 15% mali wc */
+        op->stats.ac -= MAX(1, op->stats.ac / 8); /* 15% mali ac */
+        slow_penalty += 15; /* add a 15% slowness factor to swing & movement */
     }
 
     /* first, we cap slow effects to 80% */
-    if(slow_penalty > 80)
+    if (slow_penalty > 80)
         slow_penalty = 80;
 
-    if(slow_penalty)
+    if (slow_penalty)
     {
         snare_penalty += slow_penalty;
-        op->weapon_speed *= ((float)(100+slow_penalty)/100.0f);
+        op->weapon_speed *= ((float)(100 + slow_penalty)/100.0f);
     }
 
     /* we don't cap snare effects - if >=100% we set root flag */
-    if(snare_penalty)
+    if (snare_penalty)
     {
-        if(snare_penalty >= 100)
+        if (snare_penalty >= 100)
         {
             SET_FLAG(op,FLAG_ROOTED);
             op->speed = 0.0075f;
         }
         else
         {
-            op->speed *= ((float)(100-snare_penalty)/100.0f);
+            op->speed *= ((float)(100 - snare_penalty) / 100.0f);
         }
     }
 
     op->weapon_speed += weapon_speed_mod;
 
     /* this is right, root & paralyze flags will handle no movement
-     * for all other movement penalties, this is the cap
-     */
-    if(op->weapon_speed < 0.15f)
+     * for all other movement penalties, this is the cap */
+    if (op->weapon_speed < 0.15f)
         op->weapon_speed = 0.15f;
 
     // LOG(llevBug, "snare %d, slow %d weapon %f move %f\n", snare_penalty, slow_penalty, op->weapon_speed, op->speed);
@@ -2262,22 +2419,19 @@ void fix_player(object_t *op)
     pl->speed = op->speed;
 
     /* in stats.dam is now the real base damage we feed the attack function with. For the client
-    * and for probing we need to show a better "human readable" value - damage per second = DPS
-    */
-    for(tmp_item=i=0;i<=LAST_ATNR_ATTACK;i++) /* we can have more or less 100% damage output by attack modifiers */
+     * and for probing we need to show a better "human readable" value - damage per second = DPS */
+    for (tmp_item = i = 0; i <= LAST_ATNR_ATTACK; i++) /* we can have more or less 100% damage output by attack modifiers */
 
         /* Screen through to make sure we aren't adding corruption attacks to DPS.
          * Some attacks such as psionic attack for HP and either mana or grace through corruption.
-         * So corruption is the only one that needs to be ignored.
-         */
+         * So corruption is the only one that needs to be ignored. */
         if (i != ATNR_CORRUPTION)
             tmp_item += op->attack[i];
 
     /* because we transfer dps as INT to the client, we store it right shifted >>1 */
-    pl->dps = (int) (( ((float)op->stats.dam*((float)tmp_item/100.0f))/ op->weapon_speed)*10.0f);
+    pl->dps = (int) (( ((float)op->stats.dam * ((float)tmp_item / 100.0f)) / op->weapon_speed) * 10.0f);
 
-    /* If op wasn't invisible and now is, or was and now isn't, update the
-     * layer. */
+    /* If op wasn't invisible and now is, or was and now isn't, update the layer. */
     if (!inv_flag &&
         QUERY_FLAG(op, FLAG_IS_INVISIBLE))
     {
@@ -2320,7 +2474,7 @@ void fix_player(object_t *op)
     }
 }
 
-/** Adjust the monster's datas for level, map settings and game settings
+/* Adjust the monster's datas for level, map settings and game settings
  * when put in play.
  */
 void fix_monster(object_t *op)
