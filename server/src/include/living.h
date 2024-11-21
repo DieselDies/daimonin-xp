@@ -83,8 +83,6 @@ struct living_t
     sint16 dam;      // how much damage this object does when hitting
     sint16 wc;       // we can safe here 2 bytes by setting wc/ac to uint8
     sint16 ac;       // i had tested it for all uses until now.
-    sint8  thac0;    // every roll >= thac0 is a hit, despite of target ac
-    sint8  thacm;    // every roll < thacm is a miss, despite of target ac
     stat_t Str;
     stat_t Dex;
     stat_t Con;

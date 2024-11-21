@@ -97,13 +97,15 @@ attack_nr_t resist_table[] =
 /* some static defines */
 static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t *env_attack);
 static attack_envmode_t  AbortAttack(object_t *target, object_t *hitter, attack_envmode_t env_attack);
-static void SendAttackMsg(object_t *op, object_t *hitter, int attacknum, int dam,
-                          int damage);
+static void SendAttackMsg(object_t *op, object_t *hitter, int attacknum, int dam, int damage);
 static int  HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32 attacknum, int magic);
 
-/* check and adjust all pre-attack issues like checking attack is valid,
- * attack objects are in the right state and such.
- */
+// validate/adjust attack (check for freed objects, adjust head objects and check if on same tileset)
+// return 1 on bug, return 0 on no bug
+// return *env_attack ENV_ATTACK_YES or ENV_ATTACK_NO
+// ENV_ATTACK_NO is default, where ENV_ATTACK_YES is used in relation attacks out/in envelopes
+// only ENV_ATTACK_NO is used by outer function to do more adjusts or process the throwing potion logic
+// this need for sure more cleaning
 static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t *env_attack)
 {
     if (OBJECT_FREE(*target) || OBJECT_FREE(*hitter))
@@ -111,10 +113,15 @@ static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t 
         LOG(llevBug, "BUG:: %s/GetAttackMode(): freed object\n", __FILE__);
         return 1;
     }
+
+    // on multitle mobs adjust to the head objects
     if ((*target)->head)
         *target = (*target)->head;
     if ((*hitter)->head)
         *hitter = (*hitter)->head;
+
+    // attack out of an envelope, then return ENV_ATTACK_YES
+    // todo do we have still situations where attacker or target is in an envelope?
     if ((*hitter)->env != NULL || (*target)->env != NULL)
     {
         *env_attack = ENV_ATTACK_YES;
@@ -135,159 +142,205 @@ static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t 
     return 0;
 }
 
-/* compare the attacker and target and adjust the attack roll.
- * Like the attacker is invisible - adjust the roll depending on the
- * fact the target can see invisible or not - just as a example.
- */
+// todo remove this function
 static inline int adj_attackroll(object_t *hitter, object_t *target, int adjust)
 {
-    object_t *attacker    = hitter;
-
-    /* aimed missiles use the owning object's sight */
-    if (is_aimed_missile(hitter))
-    {
-        if ((attacker = get_owner(hitter)) == NULL)
-            attacker = hitter;
-    }
-    else if (hitter->type != PLAYER &&
-        hitter->type != MONSTER)
-        return 0;
-
-    /* determine the condtions under which we make an attack.
-    * Add more cases, as the need occurs. */
-
-    /* is invisible means, we can't see it - same for blind */
-    if (IS_NORMAL_INVIS_TO(target, attacker) ||
-        QUERY_FLAG(attacker, FLAG_BLIND))
-    {
-        adjust -= adjust / 25; /* - 25% */
-    }
-
-    if (QUERY_FLAG(target, FLAG_SCARED))
-        adjust += adjust/10; /* + 10% */
-
-    /* if we attack at a different 'altitude' its harder - remove 10% */
-    if (IS_AIRBORNE(attacker) != IS_AIRBORNE(target))
-        adjust -= adjust/10;
-
-    return adjust;
+    return 0;
 }
 
-//#define ATTACK_DEBUG
-/* here we decide a attack will happen and how. blocking, parry, missing is handled
- * here inclusive the sounds. All whats needed before we count damage and say "hit you".
- */
+// roll the attack in relation to ac/wc
+
+// players hate fumbling, so implementing a always fumble logic is always a dislike logic for players
+// compared to this, we have always hits on ma attacks, if gear sf is under 0
+// where priest with some few wisdom points comes fast to an always fumble 1%
+// we need an always hit/always fail logic, but I try to adjust the chances in relation to ac/wc
+// so players have a way to reduce their fumbles by having high wc
+
+// this function is called 2 times from hit_with_arrow (normal and deflect logic) and one time from do_skill_attack
+// there are no traps calling this function, like described inside here
+// todo : we have still code for throwing potions in here, we could use this perhaps for exploding ammo
+
+// return 0 = error and damage = 0
+// return > 0 = damage
+// return < 0 = fumble in % (-100 or < -100)
 int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
 {
-    attack_envmode_t env_attack;
-    int     hitdam, roll;
-    tag_t   op_tag, hitter_tag;
+    tag_t op_tag = target->count; // todo this is mostly used by older logics in here, do we still need this here
+    tag_t hitter_tag = hitter->count; // ..
 
-    /* GetAttackMode will pre-check and adjust *ANY* topic.
-     * Including setting ->head objects and checking maps
-     */
+    attack_envmode_t env_attack;
     if (GetAttackMode(&target, &hitter, &env_attack))
-        goto error;
+        return 0;
 
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hit_obj, NULL, 0, 0, 0))
-        goto error;
+        return 0;
 
-    if(!hit_obj)
+    if (!hit_obj)
         hit_obj = hitter;
 
-    op_tag = target->count;
-    hitter_tag = hitter->count;
-    hitdam  = hit_obj->stats.dam;
+    if (hitter->type == PLAYER && hit_obj == hitter)
+    {
+        CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* do one swing */
+    }
 
-    /* Missile hits on mobs who are looking the other way are stealth hits and
-     * do 1.5x damage. */
+    /* don't get in hp recovery mode when something is hitting you */
+    if (target->type == PLAYER)
+        CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;
+
+    int dam = hit_obj->stats.dam; // attacker damage
+    int wc = hit_obj->stats.wc;  // attacker wc
+    int ac = target->stats.ac; // defender ac
+
+    // sleeping target
+    if (QUERY_FLAG(target, FLAG_SLEEP))
+    {
+        CLEAR_FLAG(target, FLAG_SLEEP); // wake up
+        ac -= 100;
+    }
+
+    /* Missile hits on mobs who are looking the other way are stealth hits and do 1.5x damage. */
     /* TODO: To prevent exploits (A lures the mob so B can follow behind
      * scoring multiple stealth hits) we should only allow a stealth hit when
      * the mob is not alert. */
     /* Done, but the 'new' AI system of ai knowledge and the cf-era ob->enemy
      * are not especially well integrated yet so it may have some problems. */
+
     if (target->type == MONSTER &&
         !OBJECT_VALID(target->enemy, target->enemy_count) &&
         is_aimed_missile(hit_obj) &&
         MOB_DATA(target) != NULL &&
         !mob_can_see_obj(target, hitter, MOB_DATA(target)->known_mobs))
     {
-        ndi(NDI_ORANGE, 0, hitter, "Stealth attack direct hit! (+50%% damage)");
-        hitdam = (int)((double)hitdam * 1.5);
-
-        goto force_direct_hit;
+        ndi(NDI_ORANGE, 0, hitter, "Stealth attack! (increased hit chance)");
+        ac -= 100;
     }
 
-    /* Fight Step 1: Get the random hit value */
-    roll = RANDOM_ROLL(0, 100);
-
-    /* Fight Step 2: Adjust for special cases. Target is invinsible we can't see it? Is levitating? ... */
+    // Adjust special cases. Target is invisible we can't see it? Is levitating?
+    // things like blind should not be checked on every hit, this should be done in fix player
+    // also excluding ENV_ATTACK_YES/ENV_ATTACK_CHECK looks unclean
+    // orginally they used ENV_ATTACK_NO to say, we don't attack out/in an envelope, but this is mutated to an attack/no attack flag in other parts of code
+    // this need to get more cleaning here, we have mechanics in here we never trigger atm
     if (env_attack == ENV_ATTACK_NO)
-        roll = adj_attackroll(hitter, target, roll);
+    {
+        object_t *attacker = hitter;
 
+        /* aimed missiles use the owning object's sight */
+        if (is_aimed_missile(hitter))
+        {
+            if ((attacker = get_owner(hitter)) == NULL)
+                attacker = hitter;
+        }
+        else if (hitter->type != PLAYER && hitter->type != MONSTER)
+        {
+            // originaly code returned a dice 0 here, but logic behind could still hit if wc >= ac
+            // this looks really messed up for me? I add a loginfo for and stop attack_ob here
+            LOG(llevInfo, "Info:: %s/attack_ob(): ENV_ATTACK_NO with hitter is no aimed missile/player/monster: hitter is %s!\n", STRING_OBJ_NAME(hitter));
+            return 0;
+        }
+
+        // invisible target
+        if (IS_NORMAL_INVIS_TO(target, attacker))
+        {
+            wc -= 100;
+        }
+
+        // todo blind should be handled in fix player/monster
+        // todo target should be also capped, when blind
+        if (QUERY_FLAG(attacker, FLAG_BLIND))
+        {
+            wc -= 100;
+        }
+
+        // todo scared should be handled in fix player/monster
+        if (QUERY_FLAG(target, FLAG_SCARED))
+            ac -= 50;
+
+        // attack from a different 'altitude'
+        if (IS_AIRBORNE(attacker) != IS_AIRBORNE(target))
+            wc -= 50;
+    }
+
+    // old check
+    // else if (hit_obj->stats.wc + roll >= target->stats.ac)
+
+    // lets try a 50/50 roll when wc and ac is same
+    // if wc is that high, that our chance is 100% hitchance, we use the overlap for the critchance
+
+    // on a dice 100 (0-99) when wc and ac are equal we have 50% chance to hit
+    // a high roll result is better than a low roll result
+    // int result = roll - 50 + target->stats.ac - hit_obj->stats.wc;
+    // result 0 is a miss with 0% crit chance and 0% fumble chance
+
+    // wc - ac = 0 (wc == ac) is 50% chance to hit
+    // wc - ac < 0 (wc < ac) is < 50%
+    // wc - ac > 0 (wc > ac) is > 50%
+    // chance = 50% + factor * (wc - ac)
+    // I try factor 0.5f, so when wc is 100 above ac we have normal hit chance 100%, when wc is 100 below ac, we have normal hit chance 0%
+
+    int hit = 0;
+    int wc_ac = wc - ac;
+    int chance = 50 + 0.5f * (wc_ac); // wc compared to ac ; -100 = 0% chance, 0 = 50% chance, +100 = 100 chance
+
+    int roll = RANDOM_ROLL(0, 100); // dice 100 (0-99), lower the roll, better it is
+//#define ATTACK_DEBUG
 #ifdef ATTACK_DEBUG
     if (hitter->type == PLAYER)
-        ndi(NDI_RED, 0, hitter, "You roll: %d thac m:%d 0:%d (wc/roll: %d(%d) ac:%d)!", roll,hitter->stats.thac0,hitter->stats.thacm, hit_obj->stats.wc,hit_obj->stats.wc+roll,target->stats.ac);
+        ndi(NDI_RED, 0, hitter, "You roll %d chance %d wc %d ac %d", roll, chance, wc, ac);
     if (target->type == PLAYER)
-        ndi(NDI_RED, 0, target, "Hitter roll: %d thac m:%d 0:%d (wc/roll: %d(%d) ac:%d)!", roll,hitter->stats.thac0,hitter->stats.thacm, hit_obj->stats.wc,hit_obj->stats.wc+roll,target->stats.ac);
+        ndi(NDI_RED, 0, target, "Hitter roll %d chance %d wc %d ac%d", roll, chance, wc, ac);
 #endif
 
-    if (hitter->type == PLAYER && hit_obj == hitter)
+    if (roll < chance) // we hit, but ...
     {
-        CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* so we do one swing */
-    }
-
-    /* don't get in hp recovery mode when something is hitting you */
-    if(target->type == PLAYER)
-        CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;
-
-    /* Fight Step 3: Lets see our base THAC triggers - garantied miss and direct hit */
-    /* note 1: the attach messages for default THAC hit/miss are important when we add fight styles
-     * note 2: notice the "<" instead of "<=". This will ensure that an object with thacm = 0, thac0 = 0 will
-     * always hit (spells/traps...) and a thac = 101 will result in an always failed hit (why ever)
-     */
-    if(roll < hitter->stats.thacm) /* we have wc/ac independent miss! we call this default miss FUMBLE */
-    {
-        hitdam = 0;
-        if (hitter->type == MONSTER || hitter->type == PLAYER)
+        if (roll < 99) // roll 99 is the always 1% miss chance
         {
-            if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s fumbles!", hitter->name);
-            if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "You fumble!");
+            int always_miss = 95 - 0.02f * wc_ac;
+            // wc_ac -250 is 10% always miss
+            // wc_ac -200 is 9% always miss
+            // wc_ac -150 is 8% always miss
+            // wc_ac -100 is 7% always miss
+            // wc_ac  -50 is 6% always miss
+            // wc_ac    0 is 5% always miss
+            // wc_ac   50 is 4% always miss
+            // wc_ac  100 is 3% always miss
+            // wc_ac  150 is 2% always miss
+            // wc_ac  200 is 1% always miss
 
-            if (hitter->type == PLAYER)
-                play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_PLAYER, SOUND_NORMAL);
-            else
-                play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_MOB, SOUND_NORMAL);
+            if (always_miss < 99) // no need to check for 99 again
+            {
+                // cap to max 90% always miss, so really worse fighter can always fail by 10%
+                if (always_miss < 90) always_miss = 90;
+                if (roll < always_miss) hit = 1; // now we are sure we hit
+            }
         }
     }
-    /* Fight Step 3 - 2nd part: if thac0 is >= roll then don't use AC/WC - we call it a DIRECT HIT */
-    /* note: Normally this would be a good "critical hit" but i want use critical hits for fight
-     * styles.
-     */
-    else if (roll >= hitter->stats.thac0)
+    else // we miss, but ...
     {
-        if (hitter->type == MONSTER || hitter->type == PLAYER)
+        if (roll < 1) hit = 1; // roll 0 is the always 1% hit chance
+        else
         {
-            if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s Direct Hit! (+20%% damage)", hitter->name);
-            if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "Direct Hit! (+20%% damage)");
-            hitdam = (int) (hitdam * 1.2f);
+            int always_hit = 5 + 0.02f * wc_ac;
+            // wc_ac  250 is 10% always hit
+            // wc_ac  200 is 9% always hit
+            // wc_ac  150 is 8% always hit
+            // wc_ac  100 is 7% always hit
+            // wc_ac   50 is 6% always hit
+            // wc_ac    0 is 5% always hit
+            // wc_ac   -50 is 4% always hit
+            // wc_ac  -100 is 3% always hit
+            // wc_ac  -150 is 2% always hit
+            // wc_ac  -200 is 1% always hit
+            if (always_hit <= 0) // no need to check for 0 again
+            {
+                // cap to max 10% always hit, so really good fighter can always hit by 10%
+                if (always_hit > 10) always_hit = 10;
+                if (roll < always_hit) hit = 1; // we hit
+            }
         }
-
-        /* ugly but very useful goto */
-        goto force_direct_hit;
-
     }
-    /* Fight Step 4: compare AC with WC + thac-roll - if AC is lower we have a normal hit */
-    else if (hit_obj->stats.wc + roll >= target->stats.ac)
-    {
-        force_direct_hit:
-        CLEAR_FLAG(target, FLAG_SLEEP); /* at this point NO ONE will still sleep */
 
-        /* i don't use sub_type atm - using it should be smarter in the future */
+    if (hit)
+    {
         if (hitter->type == ARROW)
             play_sound_map(MSP_KNOWN(hitter), SOUND_ARROW_HIT, SOUND_NORMAL);
         else
@@ -303,7 +356,8 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         }
 
         /* we hook thrown potions and stuff in here? we should perhaps move this */
-        if (env_attack == ENV_ATTACK_NO && hitter->type == POTION)
+        // todo, is this still triggered somewhere? players can't throw potions
+        if (hitter->type == POTION && env_attack == ENV_ATTACK_NO)
         {
             if (hitter->stats.sp != SP_NO_SPELL && spells[hitter->stats.sp].flags & SPELL_DESC_DIRECTION)
                 cast_spell(hitter, hitter, hitter->direction, hitter->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
@@ -312,70 +366,122 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             if (!OBJECT_VALID(hitter, hitter_tag) ||
                 !OBJECT_VALID(target, op_tag) ||
                 AbortAttack(target, hitter, env_attack))
-                goto leave;
+                return 0;
         }
 
-        /* Need to do at least 1 damage, otherwise there is no point
-            * to go further and it will cause FPE's below.
-            */
-        if (hitdam <= 0)
-            hitdam = 1;
+        // chance 1 is 1% critchance for 100% critdamage
+        // chance 100 is 100% critchance for 100% critdamage
+        // chance >100 is 100% critchance for chance% critdamage
 
-        /* Handle monsters that hit back */
-        if (env_attack == ENV_ATTACK_NO &&
-            QUERY_FLAG(target, FLAG_HITBACK) &&
-            hitter->type == MONSTER)
+        if (chance >= 100) // 100% crit chance
         {
-            damage_ob(hitter, RANDOM_ROLL(0, target->stats.dam), target, env_attack);
-
-            if (!OBJECT_VALID(target, op_tag) ||
-                !OBJECT_VALID(hitter, hitter_tag) ||
-                AbortAttack(target, hitter, env_attack))
-                goto leave;
-        }
-
-        /* the damage is between 70 and 100% of the (adjusted) base damage */
-        hitdam = damage_ob(target, RANDOM_ROLL((int)(hitdam*0.7f)+1, hitdam), hit_obj, env_attack);
-        if (!OBJECT_VALID(target, op_tag) ||
-            !OBJECT_VALID(hitter, hitter_tag) ||
-            AbortAttack(target, hitter, env_attack))
-            goto leave;
-    }
-    else /* we missed, dam=0 */
-    {
-        hitdam = 0;
-        if (hitter->type != ARROW)
-        {
+            dam += 0.01f * chance * dam; // 100%+ crit damage derives from chance
             if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s misses you!", hitter->name);
+                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, chance);
             if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "you miss %s!", target->name);
+                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", chance);
+        }
+        else if (RANDOM_ROLL(0, 100) < chance) // 1-99% crit chance
+        {
+            dam *= 2; // fixed 100% crit damage
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+100%% damage)", hitter->name, chance);
+            if (hitter->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+100%% damage)", chance);
+        }
+    }
+    else // we miss
+    {
+        int fumble = 0;
+        if (hitter->type != ARROW) // arrows don't need a fumble logic
+        {
+            // to be consistent to the 50:50 chance we start in both direction with 1% (crit or fumble)
+            // 0 would be a miss with 1% fumblechance for 2x delay
+            // -99 would be a miss with 100% fumble chance for 2x+ delay
+
+            if (chance <= 0) // 100% fumble chance
+            {
+                fumble = chance - 100; // fumble 2x+
+
+                if (target->type == PLAYER)
+                    ndi(NDI_PURPLE, 0, target, "%s fumbles! (%d%%)", hitter->name, fumble);
+                if (hitter->type == PLAYER)
+                    ndi(NDI_ORANGE, 0, hitter, "You fumble! (%d%%)", fumble);
+            }
+            else
+            {
+                // if (RANDOM_ROLL(0, 100) >= chance) // 1-99% fumble chance
+                if (RANDOM_ROLL(0, 100) >= chance) // 1-99% fumble chance
+                {
+                    fumble = -100; // fumble 2x
+
+                    if (target->type == PLAYER)
+                        ndi(NDI_PURPLE, 0, target, "%s fumbles! (-100%%)", hitter->name);
+                    if (hitter->type == PLAYER)
+                        ndi(NDI_ORANGE, 0, hitter, "You fumble! (-100%%)");
+                }
+                else
+                {
+                    if (target->type == PLAYER)
+                        ndi(NDI_PURPLE, 0, target, "%s misses you!", hitter->name);
+                    if (hitter->type == PLAYER)
+                        ndi(NDI_ORANGE, 0, hitter, "You miss %s!", target->name);
+                }
+            }
 
             if (hitter->type == PLAYER)
                 play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_PLAYER, SOUND_NORMAL);
             else
                 play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_MOB, SOUND_NORMAL);
         }
+        return fumble; // we miss, return 0 damage
+    }
+    if (dam < 1) dam = 1; // do at least 1 damage
+
+    /* the damage is between 70 and 100% of the (adjusted) base damage */
+    dam = damage_ob(target, RANDOM_ROLL((int)(0.7f * dam) + 1, dam), hit_obj, env_attack);
+
+    if (!OBJECT_VALID(target, op_tag) ||
+        !OBJECT_VALID(hitter, hitter_tag) ||
+        AbortAttack(target, hitter, env_attack))
+        return 0;
+
+    // I moved the "hitback" behind the hit.
+
+    /* Handle monsters that hit back */
+    // todo we should test this
+    if (env_attack == ENV_ATTACK_NO &&
+        QUERY_FLAG(target, FLAG_HITBACK) &&
+        hitter->type == MONSTER)
+    {
+        if (target->stats.dam > 0)
+        {
+            damage_ob(hitter, RANDOM_ROLL(1, target->stats.dam), target, env_attack);
+
+            if (!OBJECT_VALID(target, op_tag) ||
+                !OBJECT_VALID(hitter, hitter_tag) ||
+                AbortAttack(target, hitter, env_attack))
+                return 0;
+        }
     }
 
-    goto leave;
-
-    error : hitdam = 1;
-    goto leave;
-
-    leave : return hitdam;
+    return dam;
 }
 
 /* damage_ob() (old: hit_player()) is called to generate damage - its the main hit function
- * when a monster, player or other "attackable" object is really damaged in terms of hp.
- */
+ * when a monster, player or other "attackable" object is really damaged in terms of hp. */
+
+// env_attack = ENV_ATTACK_CHECK (-1) is calling GetAttackMode() internal
+// where ENV_ATTACK_YES and ENV_ATTACK_NO are ignored here
+// this means the call to GetAttackMode() must be done before extern or GetAttackMode() is not needed in some situations?
+// we have also redundant checks for heads here and in GetAttackMode()
 int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack)
 {
-    object_t *hit_obj, *target_obj, *aggro_obj, *dmg_obj=NULL;
-    int     maxdam      = 0, flags = 0;
+    object_t *hit_obj, *target_obj, *aggro_obj, *dmg_obj = NULL;
+    int     maxdam = 0, flags = 0;
     int     attacknum, hit_level;
     tag_t   op_tag, hitter_tag;
-    int     rtn_kill    = 0;
+    int     rtn_kill = 0;
 
     /* if our target is invulnerable, spawn immune or is an SA, we can't hurt him. */
     if (QUERY_FLAG(op, FLAG_INVULNERABLE) ||
@@ -437,7 +543,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
 
     /* New (but still very basic) code for avoiding mobs (and players) on
      * the same side to damage each other. */
-    if(get_friendship(hit_obj, target_obj) >= FRIENDSHIP_HELP)
+    if (get_friendship(hit_obj, target_obj) >= FRIENDSHIP_HELP)
     {
         LOG(llevDebug, "DEBUG:: %s/damage_ob(): friendly hit (%s[%d] => %s[%d] / %s[%d] => %s[%d]) ignored\n",
             __FILE__, STRING_OBJ_NAME(hitter), TAG(hitter),
@@ -475,7 +581,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     /* this checks objects are valid, on same map and set them to head when needed! */
     /* also, simple_attack is set to 1, when one of the parts hav ->env != null
      * atm, this value is only used in the door attack */
-    if(env_attack == ENV_ATTACK_CHECK)
+    if (env_attack == ENV_ATTACK_CHECK)
     {
         if (GetAttackMode(&op, &hitter, &env_attack))
             return 0;
@@ -501,7 +607,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
      * Only a few kind of damage dealing objects need it.
      * AoE spells are one of it.
      */
-    if(QUERY_FLAG(hitter, FLAG_USE_DMG_INFO) )
+    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO) )
     {
         dmg_obj = aggro_get_damage(op, hitter);
         /* be sure we do damage only all hitter->last_heal ticks */
@@ -534,30 +640,24 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
         }
     }
 
-    if (op->type == MONSTER && QUERY_FLAG(op, FLAG_LIFELINKED) &&
-        OBJECT_VALID(op->owner, op->owner_count))
-    {
-        damage_ob(op->owner, dam, hitter, ENV_ATTACK_YES);
-    }
-
     /* don't get in hp recovery mode when something is hitting you */
-    if(op->type == PLAYER)
+    if (op->type == PLAYER)
         CONTR(op)->damage_timer = PLAYER_HPGEN_DELAY;
 
     /* attack is done - lets check we have possible item dmg */
-    if(flags & HIT_FLAG_DMG)
+    if (flags & HIT_FLAG_DMG)
     {
         int num = 1, chance = 2; /* base dmg chance for an dmg hit = 2% - for one item */
 
-        if(op->type == PLAYER)
+        if (op->type == PLAYER)
         {
             /* evil: bad dmg effects are stacking */
-            if(flags & HIT_FLAG_DMG_ACID)
+            if (flags & HIT_FLAG_DMG_ACID)
             {
                 num +=2; /* base chance for dmg = 3 items */
                 chance +=4; /* increase dmg chance by +4% */
             }
-            if(flags & HIT_FLAG_DMG_WMAGIC)
+            if (flags & HIT_FLAG_DMG_WMAGIC)
             {
                 num +=1; /* base chance for dmg = 2 items */
                 chance +=8; /* increase dmg chance by 8%  */
@@ -567,7 +667,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
         }
 
         /* now lets check our attacker is a player - if so, give weapon an extra chance of being damaged */
-        if(hitter->type == PLAYER)
+        if (hitter->type == PLAYER)
         {
             flags = (MATERIAL_BASE_PHYSICAL|MATERIAL_BASE_ELEMENTAL|MATERIAL_BASE_MAGICAL|MATERIAL_BASE_SPHERICAL|MATERIAL_BASE_SPECIAL|HIT_FLAG_WEAPON);
             material_attack_damage(hitter, num, chance/2, flags);
@@ -1426,10 +1526,20 @@ static attack_envmode_t AbortAttack(object_t *target, object_t *hitter, attack_e
           hitter->map &&
           on_same_tileset(hitter->map, target->map)))
     {
+        // we use ENV_ATTACK_YES here as error code, where it is used in GetAttackMode() for attacks out/in envs
+        // something is for sure wrong here
         return ENV_ATTACK_YES;
     }
 
     return env_attack != ENV_ATTACK_NO;
+    // great we have
+    // ENV_ATTACK_CHECK = -1
+    // ENV_ATTACK_YES = 0
+    // ENV_ATTACK_NO = 1
+    // so all this nonsense above to return 0 for ENV_ATTACK_YES (in sanity check)
+    // return 1(true) for ENV_ATTACK_YES, ENV_ATTACK_CHECK
+    // return 0(false) for ENV_ATTACK_NO
+    // todo this mess need to be cleaned, this can't be correct
 }
 
 /* hit_with_arrow() disassembles the missile, attacks the victim and
@@ -1483,7 +1593,8 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
         }
         else
         {
-            hit_something = attack_ob(victim, owner, op);
+            if (attack_ob(victim, owner, op) > 0)
+                hit_something = 1;
         }
     }
 

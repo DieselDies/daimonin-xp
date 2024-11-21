@@ -171,15 +171,11 @@ static object_t *IsValidTarget(object_t *what, object_t*who)
  * move_player() or skill_attack(). In this part we get on with
  * attacking, take care of messages from the attack and changes in invisible.
  * Returns true if the attack damaged the opponent.
- * -b.t. thomas@astro.psu.edu
- */
-
+ * -b.t. thomas@astro.psu.edu */
 int do_skill_attack(object_t *tmp, object_t *op, char *string)
 {
     int       hits = 0;
-    float     ticks = 0.0f;
     int       i;
-    uint8     weapon_type = 0; // used to store weapon type in case the weapon is destroyed
     object_t *targets[3] = { NULL, tmp, NULL };
 
     if (op->type == PLAYER)
@@ -202,17 +198,11 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
         }
         /* if we have 'ready weapon' but no 'melee weapons' skill readied
          * this will flip to that skill. This is only window dressing for
-         * the players--no need to do this for monsters.
-         */
+         * the players--no need to do this for monsters. */
         if (QUERY_FLAG(op, FLAG_READY_WEAPON)
              && (!op->chosen_skill || op->chosen_skill->stats.sp != CONTR(op)->set_skill_weapon))
         {
             change_skill(op, CONTR(op)->set_skill_weapon);
-        }
-
-        if (CONTR(op)->selected_weapon)
-        {
-            weapon_type = CONTR(op)->selected_weapon->subtype;
         }
 
         // Face the target.
@@ -242,8 +232,9 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
             tmp_dir = dir.direction;
         }
 
-
         // Polearm weapons hit the targeted foe (or direction), plus 1 on either side of it
+        // Fixed : Polearm no longer hit multitiles twice, when used diagonal
+
         if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
             op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
             CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
@@ -261,6 +252,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
             }
 
             targets[0] = TargetInDirection(op, tmp_dir);
+            if (targets[0] == targets[1]) targets[0] = NULL; // don't hit a same mob again (multitile)
 
             tmp_dir += 2;
             while (tmp_dir > 8)
@@ -269,50 +261,56 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
             }
 
             targets[2] = TargetInDirection(op, tmp_dir);
+            if (targets[2] == targets[1]) targets[2] = NULL; // don't hit a same mob again (multitile)
         }
     }
 
+    int delay = 0;
     for (i = 0; i < 3; i++)
     {
-        /* print appropriate  messages to the player */
-        if (targets[i] &&
-            attack_ob(targets[i], op, NULL))
+        /* print appropriate messages to the player */
+        if (targets[i])
         {
-            if (string)
+            int val = attack_ob(targets[i], op, NULL);
+            if (val > 0)
             {
-                if (op->type == PLAYER)
+                if (string)
                 {
-                    ndi(NDI_UNIQUE, 0, op, "You %s %s!",
-                        string, QUERY_SHORT_NAME(tmp, op));
+                    if (op->type == PLAYER)
+                    {
+                        ndi(NDI_UNIQUE, 0, op, "You %s %s!",
+                            string, QUERY_SHORT_NAME(tmp, op));
+                    }
+                    else if (tmp->type == PLAYER)
+                    {
+                        ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
+                            QUERY_SHORT_NAME(op, tmp), string);
+                    }
                 }
-                else if (tmp->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
-                        QUERY_SHORT_NAME(op, tmp), string);
-                }
+                hits++;
             }
-            hits++;
+            else if (val < 0)
+            {
+              // only increase once the delay, if players fumbles more times with a polearm swing
+              if (val < delay) delay = val; // take the worst delay
+            }
         }
     }
 
-    /* set the skill delay from the attack so we can't use other skills during the cooldown time */
+    // adjust the skill delay (cooldown)
     if (op->type == PLAYER)
     {
-        ticks = ABS(CONTR(op)->ob->weapon_speed);
-
-        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
-            op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
-            weapon_type >= WEAP_POLE_IMPACT)
+        float ticks = ABS(CONTR(op)->ob->weapon_speed);
+        if (delay)
         {
-            ticks += 3 * hits * WEAPON_SWING_TIME;
+            // delay is in negativ percent
+            ticks += -0.01f * delay * ticks;
         }
-
         set_action_time(op, ticks);
     }
 
     return hits;
 }
-
 
 /* This is in the same spirit as the similar routine for spells
  * it should be used anytime a function needs to check the user's

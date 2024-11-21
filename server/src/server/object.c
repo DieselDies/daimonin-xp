@@ -480,7 +480,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
          || ob1->face != ob2->face)
             return 0;
     }
-    
+
     // we can now egobind stackable items, we don't want merge different egos
     if (ob1->egoname != ob2->egoname
      || ob1->egomode != ob2->egomode)
@@ -3353,8 +3353,6 @@ void buff_set_original_stats(object_t *item)
     to->stats.Pow = from->stats.Pow;
     to->stats.sp = from->stats.sp;
     to->stats.Str = from->stats.Str;
-    to->stats.thac0 = from->stats.thac0;
-    to->stats.thacm = from->stats.thacm;
     to->stats.wc = from->stats.wc;
     to->stats.Wis = from->stats.Wis;
 
@@ -3440,24 +3438,6 @@ void buff_fix_stats(object_t *item)
         item->stats.Pow += inv->stats.Pow * n;
         item->stats.sp += inv->stats.sp * n;
         item->stats.Str += inv->stats.Str * n;
-
-        if (inv->stats.thac0 != 0)
-        {
-            sint8 tmpthac0 = inv->stats.thac0;
-
-            item->stats.thac0 = (tmpthac0 <= -126 || tmpthac0 >= 126)
-                ? tmpthac0
-                : MAX(-125, MIN((sint16)(tmpthac0 * n), 125));
-        }
-
-        if (inv->stats.thacm != 0)
-        {
-            sint8 tmpthacm = inv->stats.thacm;
-
-            item->stats.thacm = (tmpthacm <= -126 || tmpthacm >= 126)
-                ? tmpthacm
-                : MAX(-125, MIN((sint16)(tmpthacm * n), 125));
-        }
 
         item->stats.wc += inv->stats.wc * n;
         item->stats.Wis += inv->stats.Wis * n;

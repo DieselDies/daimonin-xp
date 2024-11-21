@@ -1878,84 +1878,6 @@ char *describe_monster(object_t *op, char *extern_buffer)
     return buffer;
 }
 
-#define DESCRIBE_THACM_BUFFER 32
-char *describe_thacm(object_t *op, char *extern_buffer)
-{
-    static char buffer[DESCRIBE_THACM_BUFFER];
-    char *pos;
-    if (extern_buffer)
-    {
-        pos = extern_buffer;
-    }
-    else
-    {
-        *buffer = '\0';
-        pos = buffer;
-    }
-
-    int val = 0;
-
-    if (op->stats.thacm >= 126)
-    {
-        val = sprintf(pos, "(always fumble)");
-    }
-    else if (op->stats.thacm <= -126)
-    {
-        val = sprintf(pos, "(never fumble)");
-    }
-    else
-    {
-        val = sprintf(pos, "(fumble%+d)", op->stats.thacm);
-    }
-    if (val > 0) pos += val;
-
-    if (extern_buffer) return pos;
-
-    if (pos >= buffer + DESCRIBE_THACM_BUFFER)
-        LOG(llevError, "ERROR: describe_thacm(): buffer overflow %s\n", STRING_OBJ_NAME(op));
-
-    return buffer;
-}
-
-#define DESCRIBE_THAC0_BUFFER 32
-char *describe_thac0(object_t *op, char *extern_buffer)
-{
-    static char buffer[DESCRIBE_THAC0_BUFFER];
-    char *pos;
-    if (extern_buffer)
-    {
-        pos = extern_buffer;
-    }
-    else
-    {
-        *buffer = '\0';
-        pos = buffer;
-    }
-
-    int val = 0;
-
-    if (op->stats.thac0 >= 126)
-    {
-        val = sprintf(pos, "(never direct hit)");
-    }
-    else if (op->stats.thac0 <= -126)
-    {
-        val = sprintf(pos, "(always direct hit)");
-    }
-    else
-    {
-        val = sprintf(pos, "(direct hit%+d)", -op->stats.thac0);
-    }
-    if (val > 0) pos += val;
-
-    if (extern_buffer) return pos;
-
-    if (pos >= buffer + DESCRIBE_THAC0_BUFFER)
-        LOG(llevError, "ERROR: describe_thac0(): buffer overflow %s\n", STRING_OBJ_NAME(op));
-
-    return buffer;
-}
-
 // name should be "Attuned", "Repelled" or "Denied"
 // path should be op->path_attuned, op->path_repelled or op->path_denied
 #define DESCRIBE_PATH_BUFFER 128
@@ -2167,16 +2089,6 @@ char *describe_item(object_t *op, char *extern_buffer)
                      if (val > 0) pos += val;
                  }
 
-                 if (op->stats.thacm)
-                 {
-                     pos = describe_thacm(op, pos);
-                 }
-
-                 if (op->stats.thac0)
-                 {
-                     pos = describe_thac0(op, pos);
-                 }
-
                  if (op->stats.wc)
                  {
                      val = sprintf(pos, "(wc%+d)", op->stats.wc);
@@ -2227,16 +2139,6 @@ char *describe_item(object_t *op, char *extern_buffer)
         case DRINK:
              if (id_true)
              {
-                 if (op->stats.thacm)
-                 {
-                     pos = describe_thacm(op, pos);
-                 }
-
-                 if (op->stats.thac0)
-                 {
-                     pos = describe_thac0(op, pos);
-                 }
-
                  if (op->last_eat <= 0)
                  {
                      val = sprintf(pos, "(no restorative qualities)");
@@ -2253,17 +2155,7 @@ char *describe_item(object_t *op, char *extern_buffer)
         case POTION:
             if (id_true)
             {
-                if (op->stats.thacm)
-                {
-                    pos = describe_thacm(op, pos);
-                }
-
-                if (op->stats.thac0)
-                {
-                    pos = describe_thac0(op, pos);
-                }
-
-                // atm we can not threw potions
+                // atm we can not throw potions
                 /*if (op->last_sp)
                 {
                     val = sprintf(pos, "(range%+d)", op->last_sp);

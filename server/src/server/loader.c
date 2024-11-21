@@ -374,16 +374,6 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
         val = sprintf(pos, "ac %d\n", op->stats.ac); // sint16
         if (val > 0) pos += val;
     }
-    if (op->stats.thac0 != op2->stats.thac0)
-    {
-        val = sprintf(pos, "thac0 %d\n", op->stats.thac0); // sint8
-        if (val > 0) pos += val;
-    }
-    if (op->stats.thacm != op2->stats.thacm)
-    {
-        val = sprintf(pos, "thacm %d\n", op->stats.thacm); // sint8
-        if (val > 0) pos += val;
-    }
     if (op->x != op2->x)
     {
         val = sprintf(pos, "x %d\n", op->x); // sint16
@@ -1088,8 +1078,8 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         else if (cmp(pos, "maxhp")) ob->stats.maxhp += (int)(FVAL * ob->stats.maxhp);
         else if (cmp(pos, "maxsp")) ob->stats.maxsp += (int)(FVAL * ob->stats.maxsp);
         else if (cmp(pos, "speed")) ob->speed += FVAL * ob->speed;
-        else if (cmp(pos, "thac0")) ob->stats.thac0 += (int)(FVAL * ob->stats.thac0);
-        else if (cmp(pos, "thacm")) ob->stats.thacm += (int)(FVAL * ob->stats.thacm);
+        else if (cmp(pos, "thac0")); // removed
+        else if (cmp(pos, "thacm")); // removed
         else if (cmp(pos, "last_sp")) ob->last_sp += (int)(FVAL * ob->last_sp);
         else if (cmp(pos, "last_eat")) ob->last_eat += (int)(FVAL * ob->last_eat);
         else if (cmp(pos, "maxgrace")) ob->stats.maxgrace += (int)(FVAL * ob->stats.maxgrace);
@@ -1119,8 +1109,8 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         else if (cmp(pos, "food")) ob->stats.food += IVAL;
         else if (cmp(pos, "grace")) ob->stats.grace += IVAL;
         else if (cmp(pos, "speed")) ob->speed += FVAL;
-        else if (cmp(pos, "thac0")) ob->stats.thac0 += IVAL;
-        else if (cmp(pos, "thacm")) ob->stats.thacm += IVAL;
+        else if (cmp(pos, "thac0")); // removed
+        else if (cmp(pos, "thacm")); // removed
         else if (cmp(pos, "maxhp")) ob->stats.maxhp += IVAL;
         else if (cmp(pos, "maxsp")) ob->stats.maxsp += IVAL;
         else if (cmp(pos, "last_sp")) ob->last_sp += IVAL;
@@ -1929,8 +1919,8 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
             }
             SHSTR_FREE_AND_ADD_STRING(ob->title, val);
         }
-        else if (cmp(pos, "hac0")) ob->stats.thac0 = IVAL;
-        else if (cmp(pos, "hacm")) ob->stats.thacm = IVAL;
+        else if (cmp(pos, "hac0")); // removed
+        else if (cmp(pos, "hacm")); // removed
         else if (cmp(pos, "ear_down")) SET_OR_CLEAR_FLAG(ob, FLAG_TEAR_DOWN , IVAL);
         else if (cmp(pos, "errain_flag")) ob->terrain_flag = IVAL;
         else if (cmp(pos, "errain_type")) ob->terrain_type = IVAL;

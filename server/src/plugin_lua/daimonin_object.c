@@ -322,8 +322,6 @@ struct attribute_decl GameObject_attributes[] =
     {"charisma",              FIELDTYPE_SINT8,     offsetof(object_t, stats.Cha),                 FIELDFLAG_PLAYER_FIX, 0},
     {"intelligence",          FIELDTYPE_SINT8,     offsetof(object_t, stats.Int),                 FIELDFLAG_PLAYER_FIX, 0},
     {"power",                 FIELDTYPE_SINT8,     offsetof(object_t, stats.Pow),                 FIELDFLAG_PLAYER_FIX, 0},
-    {"thac0",                 FIELDTYPE_SINT8,     offsetof(object_t, stats.thac0),               FIELDFLAG_PLAYER_READONLY, 0},
-    {"thacm",                 FIELDTYPE_SINT8,     offsetof(object_t, stats.thacm),               FIELDFLAG_PLAYER_READONLY, 0},
 
     {NULL, 0, 0, 0, 0}
 };
