@@ -108,7 +108,7 @@ _guilds = {
                 paralyze = 10,
                 snare = 10,
             },
-            weapon_speed = 0.30,
+            weapon_speed = 0.125,
             attacks = {
             },
             path_attuned = 0,
@@ -243,7 +243,7 @@ _guilds = {
             grace = -5,
             resists = {
             },
-            weapon_speed = 0.30, -- this goes to melee and range TODO
+            weapon_speed = 0.125, -- this goes to melee and range TODO
             attacks = {
             },
             path_attuned = 0,
@@ -369,7 +369,7 @@ _guilds = {
                 paralyze = 30,
                 snare = 30,
             },
-            weapon_speed = 0.30, -- this goes to melee and range TODO
+            weapon_speed = 0.125, -- this goes to melee and range TODO
             attacks = {
             },
             path_attuned = 0,
@@ -445,7 +445,7 @@ _guilds = {
                 paralyze = 20,
                 snare = 20,
             },
-            weapon_speed = 0.30, -- this goes to melee and range TODO
+            weapon_speed = 0.125, -- this goes to melee and range TODO
             attacks = { light = 10
             },
             path_attuned = 64,
