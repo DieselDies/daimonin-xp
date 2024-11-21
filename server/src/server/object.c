@@ -480,6 +480,11 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
          || ob1->face != ob2->face)
             return 0;
     }
+    
+    // we can now egobind stackable items, we don't want merge different egos
+    if (ob1->egoname != ob2->egoname
+     || ob1->egomode != ob2->egomode)
+        return 0;
 
     /* some stuff we should not need to test:
      * carrying: because container merge isa big nono - and we tested ->inv before. better no double use here.
