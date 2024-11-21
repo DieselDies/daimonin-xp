@@ -164,7 +164,6 @@ object_t *find_arrow(object_t *op, const char *type)
 object_t *create_missile(object_t * const owner, const object_t * const bow, object_t * const missile, const int dir)
 {
     object_t * const arrow = missile;
-    sint8 mob_dex;
 
     set_owner(arrow, owner);
     SET_ANIMATION(arrow, (NUM_ANIMATIONS(arrow) / NUM_FACINGS(arrow)) * dir);
@@ -174,60 +173,60 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
     arrow->stats.hp = arrow->stats.dam; /* will be put back in fix_arrow() */
     arrow->stats.sp = arrow->last_sp; /* how long the arrow is flying */
 
-    /* we have a bow object... adjust the arrow/missile values by it */
-    if(bow)
+    if (owner->type == PLAYER)
     {
-        /* our main values for archery are comming from the bow in B4 - we just add them to the arrow values */
-        arrow->stats.wc += bow->stats.wc + bow->magic + arrow->magic;
-        arrow->stats.dam += bow->stats.dam + bow->magic + arrow->magic;
-        arrow->last_sp += bow->last_sp; /* no magic adjustment here */
-    }
-
-    // first calculate the effects of item condition
-    arrow->stats.dam = (sint16)((float) arrow->stats.dam * QUALITY_FACTOR(arrow->item_quality) * ((float)arrow->item_condition/100.0f));
-
-    /* for players we add in the skill values */
-    if(owner->type == PLAYER)
-    {
-        if(!owner->chosen_skill) /* sanity check */
+        if (!owner->chosen_skill) /* sanity check */
         {
             LOG(llevNoLog, "create_missle: No chosen_skill for player %s\n", STRING_OBJ_NAME(owner));
             return NULL;
         }
 
-        /* adjust the values by the player skill settings */
-        arrow->stats.wc += owner->chosen_skill->stats.wc;
-        arrow->last_sp += owner->chosen_skill->last_sp;
+        // we calced this all in fixplayer, no need to calc everything twice
+        // for sure we have not good storage to store distance wc/dmg and can only use pl object atm
+        // todo we should add dist_wc and dist_dam in our objects
+        // then we can also go for nice splits on guilds and gear
+        // atm its still unnessary back math to get the values we need from pl object
+        // pl->dist_wc
+        // pl->dist_action_time is shifted by *1000
+        // pl->dist_dps (this is shifted by *10 and also divided by player speed
 
-        /* as a special adjustment we increase the WC with the dexterity skill + equipment bonus */
-        arrow->stats.wc = (int)((float)arrow->stats.wc * stat_bonus[owner->stats.Dex])+CONTR(owner)->wc_bonus;
+        // player_t pl = CONTR(owner); // this doesn't work with const owner
+        const player_t * pl = owner->custom_attrset; // I use a direct pointer on the owner player data constante
+        arrow->stats.wc = pl->dist_wc;
+        arrow->stats.dam = (0.1f * pl->dist_dps) * (0.001f * pl->dist_action_time);
+
+        // calc range
+        if (bow)
+        {
+            arrow->last_sp += bow->last_sp; // range bow, ammo
+        }
+        arrow->last_sp += owner->chosen_skill->last_sp; // and skill
 
         arrow->level = owner->chosen_skill->level;
-
-        /* the new damage code... we use the same as in fix_player for normal weapons */
-        arrow->stats.dam = (sint16) ((float) arrow->stats.dam * LEVEL_DAMAGE(owner->chosen_skill->level));
-        /* boni for throwing are 50% str + 50% dex (archery 100% dex, melee 100% str) + equipment bonus */
-        arrow->stats.dam = (int)(((float)arrow->stats.dam
-                        * (stat_bonus[owner->stats.Str]/2.0f
-                           + stat_bonus[owner->stats.Dex]/2.0f)) /10.0f)+CONTR(owner)->dam_bonus;
     }
     else /* its a mob or other "living" threaded object_t */
     {
+        // this should be done in fixmonster and not here on every shoot
+        // but need first distance wc and distance dam in our objects
+
+        /* we have a bow object... adjust the arrow/missile values by it */
+        if (bow)
+        {
+            /* our main values for archery are comming from the bow in B4 - we just add them to the arrow values */
+            arrow->stats.wc += bow->stats.wc + bow->magic + arrow->magic;
+            arrow->stats.dam += bow->stats.dam + bow->magic + arrow->magic;
+            arrow->last_sp += bow->last_sp; /* no magic adjustment here */
+        }
+
+        // first calculate the effects of item condition
+        // we only calc condition/quali from arrow and not from bow here?
+        arrow->stats.dam = (sint16)((float) arrow->stats.dam * QUALITY_FACTOR(arrow->item_quality) * ((float)arrow->item_condition / 100.0f));
+
         arrow->level = owner->level;
+        arrow->stats.wc += owner->stats.wc; // use monster wc for melee and for range, atm we have no other value
 
-        if (arrow->level >= MAX_STAT - 10)
-        {
-            mob_dex = MAX_STAT;
-        }
-        else
-        {
-            mob_dex = arrow->level + 10;
-        }
-
-        /* for mobs we simply get the mob level for the dmg adjustment AND, to cover the stats increase
-         * of players, we use the level+10 (to avoid negative values) as stat bonus! */
-        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level) *
-                                                stat_bonus[mob_dex])/10.0f);
+        // this is old absolut damage formula
+        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level)));
     }
 
     if (arrow->stats.dam < 0)
