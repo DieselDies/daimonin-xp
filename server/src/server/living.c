@@ -1997,7 +1997,7 @@ fix_player_jump_resi:
             for (tmp_item = i = 0; i <= LAST_ATNR_ATTACK; i++) /* collect the dmg parts */
                 tmp_item += tmp->attack[i];
 
-            f = WEAPON_SWING_TIME * tmp_time; /* the action time */
+            f = RANGED_DELAY_TIME * tmp_time; /* the action time */
 
             /* because we transfer dps as INT to the client, we store it right shifted >>1 */
             pl->dist_dps = (int) (( ((float)pl->dist_dps * ((float)tmp_item / 100.0f)) / f) * 10.0f);

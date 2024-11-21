@@ -24,8 +24,7 @@
 */
 #include <global.h>
 
-/* player throws a throw item (which are special arrows)
- */
+/* player throws a throw item (which are special arrows) */
 float do_throw(object_t *op, int dir)
 {
     float ticks;
@@ -52,19 +51,20 @@ float do_throw(object_t *op, int dir)
         return 0;
     }
 
-    if(!(throw_arrow = get_split_ob(throw_arrow, 1)))
+    if (!(throw_arrow = get_split_ob(throw_arrow, 1)))
     {
         ndi(NDI_UNIQUE, 0, op, "You have nothing to throw.");
         return 0;
     }
 
-    /* used action time - hotfix for possible action timer bug */
-    LOG(llevDebug, "AC-TICKS: item %s ->%d for skill %s ->%d.\n", STRING_OBJ_NAME(throw_arrow),throw_arrow->last_grace,STRING_OBJ_NAME(op->chosen_skill),op->chosen_skill->last_grace);
-    ticks = (float) (throw_arrow->last_grace + op->chosen_skill->last_grace) * RANGED_DELAY_TIME;
-    if(!ticks)
+    // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
+    ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
+    LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(throw_arrow), ticks);
+
+    if (ticks < 0.5f) //sanity check
     {
-        LOG(llevDebug, "ACBUG: ticks = 0\n");
-        ticks = 1.25f;
+        LOG(llevDebug, "ACBUG: ticks < 0.5.\n");
+        ticks = 0.5f;
     }
 
     create_missile(op, NULL, throw_arrow, dir);
@@ -110,21 +110,20 @@ float fire_bow(object_t *op, int dir)
 
     /* get an arrow from stack */
     arrow = get_split_ob(pl->equipment[PLAYER_EQUIP_AMUN], 1);
-    if(!arrow || arrow->subtype != bow->subtype)
+    if (!arrow || arrow->subtype != bow->subtype)
     {
         ndi(NDI_UNIQUE, 0, op, "You have no %s left.", bow->race);
         return 0;
     }
 
-    /* used action time */
-    LOG(llevDebug, "AC-TICKS: bow %s ->%2.2f arrow %s ->%2.2f for skill %s ->%2.2f.\n",
-        STRING_OBJ_NAME(bow),(float) (bow->last_grace) * RANGED_DELAY_TIME,STRING_OBJ_NAME(arrow),(float) (arrow->last_grace) * RANGED_DELAY_TIME,
-        STRING_OBJ_NAME(op->chosen_skill),(float) (op->chosen_skill->last_grace) * RANGED_DELAY_TIME);
-    ticks = (float) (arrow->last_grace + bow->last_grace + op->chosen_skill->last_grace) * RANGED_DELAY_TIME;
-    if(!ticks)
+    // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
+    ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
+    LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(bow), ticks);
+
+    if (ticks < 0.5f) //sanity check
     {
-        LOG(llevDebug, "ACBUG: ticks = 0\n");
-        ticks = 1.25f;
+        LOG(llevDebug, "ACBUG: ticks < 0.5.\n");
+        ticks = 0.5f;
     }
 
     create_missile(op, bow, arrow, dir);
