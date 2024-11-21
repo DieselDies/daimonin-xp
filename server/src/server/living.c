@@ -2510,14 +2510,16 @@ void fix_monster(object_t *op)
 
     // if mapmaker made changes compared to the arch definitions use this
     // if not use the arches and scale it by the mob level
+    // I removed the +26 ac/wc coming from the arches
+    // and use a 0.75 for level scaling
     arch_clone = &op->arch->clone;
     if (base->stats.ac == arch_clone->stats.ac)
-        op->stats.ac = arch_clone->stats.ac + op->level - ac_mali;
+        op->stats.ac = 0.75f * op->level - ac_mali; // +arch_clone->stats.ac
     else
         op->stats.ac = base->stats.ac - ac_mali;
 
     if (base->stats.wc == arch_clone->stats.wc)
-        op->stats.wc = arch_clone->stats.wc + op->level - wc_mali;
+        op->stats.wc = 0.75f * op->level - wc_mali; // +arch_clone->stats.wc
     else
         op->stats.wc = base->stats.wc - wc_mali;
 
