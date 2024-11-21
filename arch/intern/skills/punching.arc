@@ -8,18 +8,18 @@ msg
 is the basic 'bare-handed attack' skill.
 This skill is auto-used when attacking without a weapon.
 endmsg
-weapon_speed 4.0
+weapon_speed 2.0
 face skill.101
 inv_face sk_011.101
 attack_impact 100
-dam 27
+dam 10
 item_quality 100
 item_condition 100
 nrof 1
 identified 1
 known_magical 1
 known_cursed 1
-wc 25
+wc 5
 type 43
 subtype 3
 magic 3
