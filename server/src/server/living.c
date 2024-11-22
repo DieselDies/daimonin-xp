@@ -1520,11 +1520,16 @@ fix_player_no_armour:
                         if (tmp->magic)
                             pl->wc_bonus += tmp->magic;
                     }
+
                     if (tmp->stats.dam)
                     {
-                        pl->dam_bonus += tmp->stats.dam;
-                        if (tmp->magic)
-                            pl->dam_bonus += tmp->magic;
+                        // if damage on weapons scales to condition/quali, we should use same scaling for damage on armour/rings
+                        sint16 d = tmp->stats.dam;
+                        if (tmp->magic) d += tmp->magic;
+                        // condition/and quality changes
+                        float df = 0.01f * tmp->item_condition;
+                        df *= QUALITY_FACTOR(tmp->item_quality);
+                        pl->dam_bonus += (sint16)(df * d);
                     }
 
 // jumpin for weapon (range/melee), devices
@@ -1806,6 +1811,35 @@ fix_player_jump_resi:
         }
     } // loop
 
+    // atm MIN_STAT is 1 and MAX_STAT is 125, stat_t is sint8
+    // we must stay in range of sint8, later we can go higher if we changes stat_t to sint16
+
+    if (sum_str) op->stats.Str = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Str + sum_str));
+    if (sum_dex) op->stats.Dex = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Dex + sum_dex));
+    if (sum_con) op->stats.Con = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Con + sum_con));
+    if (sum_int) op->stats.Int = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Int + sum_int));
+    if (sum_wis) op->stats.Wis = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Wis + sum_wis));
+    if (sum_pow) op->stats.Pow = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Pow + sum_pow));
+    if (sum_cha) op->stats.Cha = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Cha + sum_cha));
+
+    // theoretically we could go for 0 regen
+    // but there is a min check at other place to don't go under 1
+    // so makes no sense to go under 1 here
+    // we have no overflow check here, sint16/32 should be enough range
+
+    if (sum_gen_hp) pl->gen_hp = MAX(1, pl->gen_hp + sum_gen_hp);
+    if (sum_gen_sp) pl->gen_sp = MAX(1, pl->gen_sp + sum_gen_sp);
+    if (sum_gen_grace) pl->gen_grace = MAX(1, pl->gen_grace + sum_gen_grace);
+
+    if (sum_ac) op->stats.ac += sum_ac; // negativ ac is allowed
+    if (sum_wc) op->stats.wc += sum_wc; // negativ wc is allowed
+    if (sum_dam) op->stats.dam += sum_dam; // we cap dam later to min 1 damage
+
+    // str goes only in melee
+    op->stats.dam += 10 * (op->stats.Str - 10); // superior strength would be double superior damage
+    // damage goes in melee and range
+    if (pl->dam_bonus) op->stats.dam += pl->dam_bonus; // pl->dam_bonus uses the server format
+
     // at this point op->weapon speed is the speed value of the used melee weapon or the player themselves
     // player base speed it mostly useless, we overwrite it with weapon speed or skill speed (punch)
     if (pl->set_skill_weapon == NO_SKILL_READY) // no weapon
@@ -1836,7 +1870,7 @@ fix_player_jump_resi:
             // here we add
             op->stats.ac += skill_weapon->stats.ac + skill_weapon->level / 2;
             op->stats.wc += skill_weapon->stats.wc + skill_weapon->level / 2;
-            op->stats.dam += (sint16) ((float) skill_weapon->stats.dam * LEVEL_DAMAGE(skill_weapon->level));
+            op->stats.dam += (sint16) ((float) (op->stats.dam + skill_weapon->stats.dam) * LEVEL_DAMAGE(skill_weapon->level));
         }
         else
         {
@@ -1846,40 +1880,17 @@ fix_player_jump_resi:
     }
     else // weapon in hand
     {
-             sint8 slevel = pl->skill_ptr[pl->set_skill_weapon]->level;
+        object_t *sk = pl->skill_ptr[pl->set_skill_weapon];
+        sint8 slevel = sk->level;
 
-            // becoming a master in a weapon skill, means not only you can better attack with your weapon
-            // this means also you can better defend
-            op->stats.ac += slevel / 2;
-            op->stats.wc += slevel / 2;
+        // becoming a master in a weapon skill, means not only you can better attack with your weapon
+        // this means also you can better defend
+        op->stats.ac += sk->stats.ac + slevel / 2;
+        op->stats.wc += sk->stats.wc + slevel / 2;
+        op->stats.dam = (sint16) ((float) (op->stats.dam + sk->stats.dam) * LEVEL_DAMAGE(slevel));
 
-            op->stats.dam = (sint16) ((float) op->stats.dam * LEVEL_DAMAGE(slevel));
-
-            op->weapon_speed -= 0.01f * slevel; // weapon speed adjustment by level should be relative to the skill/weapon
+        op->weapon_speed -= 0.01f * slevel; // weapon speed adjustment by level should be relative to the skill/weapon
     }
-
-    // atm MIN_STAT is 1 and MAX_STAT is 125, stat_t is sint8
-    // we must stay in range of sint8, later we can go higher if we changes stat_t to sint16
-
-    if (sum_str) op->stats.Str = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Str + sum_str));
-    if (sum_dex) op->stats.Dex = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Dex + sum_dex));
-    if (sum_con) op->stats.Con = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Con + sum_con));
-    if (sum_int) op->stats.Int = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Int + sum_int));
-    if (sum_wis) op->stats.Wis = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Wis + sum_wis));
-    if (sum_pow) op->stats.Pow = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Pow + sum_pow));
-    if (sum_cha) op->stats.Cha = (stat_t) MAX(MIN_STAT, MIN(MAX_STAT, op->stats.Cha + sum_cha));
-
-    // theoretically we could go for 0 regen
-    // but there is a min check at other place to don't go under 1
-    // so makes no sense to go under 1 here
-    // we have no overflow check here, sint16/32 should be enough range
-
-    if (sum_gen_hp) pl->gen_hp = MAX(1, pl->gen_hp + sum_gen_hp);
-    if (sum_gen_sp) pl->gen_sp = MAX(1, pl->gen_sp + sum_gen_sp);
-    if (sum_gen_grace) pl->gen_grace = MAX(1, pl->gen_grace + sum_gen_grace);
-
-    // because of the special code handling bow, weapon and punch skill outside the loop
-    // we should calc this special cases first, before adding sum_ac, sum_wc and sum_dam
 
 // bow damage
 
@@ -1978,6 +1989,10 @@ fix_player_jump_resi:
             // add all other wc bonus/malus calced before in loop and write it to pl->dist_wc
             pl->dist_wc = tmp_wc + pl->wc_bonus; // pl->wc bonus is bonus for melee and weapon
 
+            tmp_dam += pl->dam_bonus; // pl->dam_bonus uses the server format
+            // add all the other damage boni before the skill level scaling
+            // +10 damage on a ring/armour should be scaled same way than +10 damage on a weapon
+
             // adjust damage by skill level
             tmp_dam = (int) ((float) tmp_dam * LEVEL_DAMAGE(skill_ptr->level));
 
@@ -1986,12 +2001,13 @@ fix_player_jump_resi:
             // perhaps a little more sense for throwing, but I think best is to remove str also in total here
             // throwing weapons need a damage buff themselves on skill or need better throwing weapons
 
-            tmp_dam += pl->dam_bonus; // pl->dam_bonus uses the server format
-            // where pl_dist_dps uses the client format (/10)
-            pl->dist_dps = tmp_dam / 10; // devide by 10 for client dps format (10 damage is 1.0 there)
+            pl->dist_dps = tmp_dam / 10;  // somehow someone decided that we need to scale down now by / 10
+            // so looks like server uses intern *10 for the damage values
+            // we scale this down by / 10 to get real damage, cap it to min 1, add the % attack boni,
+            // calc the dps and finally shift it by *10 for the client transfer
 
-            if (pl->dist_dps < 0)
-                pl->dist_dps = 0;
+            if (pl->dist_dps < 1)
+                pl->dist_dps = 1;
 
             /* in pl->dist_dps is now only the "real" dmg this item does - now calculate human readable dps */
             for (tmp_item = i = 0; i <= LAST_ATNR_ATTACK; i++) /* collect the dmg parts */
@@ -2020,26 +2036,12 @@ no_skill_ptr_jmp:
         pl->dist_wc = -1;
     }
 
-    if (sum_ac) op->stats.ac += sum_ac; // todo test if negativ ac is working correctly
-    if (sum_wc) op->stats.wc += sum_wc; // negativ wc is allowed
-    if (sum_dam) op->stats.dam = MAX(0, op->stats.dam + sum_dam); // todo do we need the min cap here? we have later another?
-
     if (weapon_speed_mod) op->weapon_speed += weapon_speed_mod;
 
     // min cap for weapon swing
     if (op->weapon_speed < 0.5f) op->weapon_speed = 0.5f;
 
-    // we have this intern *10 factor on damage values compared to player view
-    // so damage 10 is (1.0)
-    // so all manipulations before this / 10 operation need to be in relation to intern damage value
-    // where all manipulations behind this / 10 operation need to be in relation to client shown damage value
-    // strength bonus should be not relativ to other boni, better use an absolut value.
-    // old formula
-    // op->stats.dam = (sint16)(0.1f * op->stats.dam * stat_bonus[op->stats.Str]);
-
-    op->stats.dam += 10 * (op->stats.Str - 10); // superior strength would be double superior damage
-    if (pl->dam_bonus) op->stats.dam += pl->dam_bonus; // pl->dam_bonus uses the server format
-    op->stats.dam = op->stats.dam / 10; // downscale for client format
+    op->stats.dam = op->stats.dam / 10; // downscale to real damage (server uses *10 format)
     if (op->stats.dam < 1) op->stats.dam = 1; // give at least one damage when we hit something
 
     /* now collect all our real armour stuff - this will now add *after* all force
