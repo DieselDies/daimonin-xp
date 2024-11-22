@@ -253,11 +253,15 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
 
         // todo scared should be handled in fix player/monster
         if (QUERY_FLAG(target, FLAG_SCARED))
+        {
             ac -= 50;
+        }
 
         // attack from a different 'altitude'
         if (IS_AIRBORNE(attacker) != IS_AIRBORNE(target))
+        {
             wc -= 50;
+        }
     }
 
     // old check
@@ -341,7 +345,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
 
     if (hit)
     {
-        if (hitter->type == ARROW)
+        if (hit_obj->type == ARROW)
             play_sound_map(MSP_KNOWN(hitter), SOUND_ARROW_HIT, SOUND_NORMAL);
         else
         {
@@ -385,15 +389,15 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         {
             dam *= 2; // fixed 100% crit damage
             if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+100%% damage)", hitter->name, chance);
+                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+100%% damage)", hitter->name);
             if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+100%% damage)", chance);
+                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+100%% damage)");
         }
     }
     else // we miss
     {
         int fumble = 0;
-        if (hitter->type != ARROW) // arrows don't need a fumble logic
+        if (hit_obj->type != ARROW) // arrows don't need a fumble logic
         {
             // to be consistent to the 50:50 chance we start in both direction with 1% (crit or fumble)
             // 0 would be a miss with 1% fumblechance for 2x delay
@@ -434,8 +438,31 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             else
                 play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_MOB, SOUND_NORMAL);
         }
-        return fumble; // we miss, return 0 damage
+        return fumble; // we miss/fumble
     }
+
+    if (hit_obj->type == PLAYER)
+    {
+        int sw_subtype = CONTR(hit_obj)->selected_weapon->subtype;
+
+        if (target->more)
+        {
+            if (sw_subtype >= WEAP_POLE_IMPACT && sw_subtype <= WEAP_POLE_CLEAVE)
+            {
+                dam *= 2; // polearm 100% (double) damage on big enemys (multitile)
+                ndi(NDI_ORANGE, 0, hitter, "Polearm Strike! (+100%% damage)");
+            }
+        }
+        else
+        {
+            if (sw_subtype >= WEAP_2H_IMPACT && sw_subtype <= WEAP_2H_CLEAVE)
+            {
+                dam = 1.5f * dam; // 2H 50% more damage on normal enemys (non multitile)
+                ndi(NDI_ORANGE, 0, hitter, "2Handed Strike! (+50%% damage)");
+            }
+        }
+    }
+
     if (dam < 1) dam = 1; // do at least 1 damage
 
     /* the damage is between 70 and 100% of the (adjusted) base damage */
@@ -1571,6 +1598,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
     {
         sint16 tmp_dam = op->stats.dam;
 
+        // todo fix deflect on multitiles that they can't hit themselves again
         if (victim->deflect_missile)
         {
             op->stats.dam = (sint16)((float)op->stats.dam * (1.0f - ((float)victim->deflect_missile / 100.0f)));
@@ -1605,6 +1633,21 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
     /* Missile hit victim */
     if (hit_something)
     {
+        if (op->last_eat > 0 && !victim->more) // pierce ammo and not a big mob (multitile) ?
+        {
+            op->last_eat--; // decrease pierce count
+        }
+        else
+        {
+            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, victim, NULL, NULL, 0, 0, 0);
+
+            stop_missile(op);
+            return NULL;
+        }
+    }
+    else
+    {
+        // when missed a mob, stop the arrow
         plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, victim, NULL, NULL, 0, 0, 0);
 
         stop_missile(op);
