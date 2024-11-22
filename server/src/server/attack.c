@@ -260,12 +260,9 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         // attack from a different 'altitude'
         if (IS_AIRBORNE(attacker) != IS_AIRBORNE(target))
         {
-            wc -= 50;
+            wc -= 10;
         }
     }
-
-    // old check
-    // else if (hit_obj->stats.wc + roll >= target->stats.ac)
 
     // lets try a 50/50 roll when wc and ac is same
     // if wc is that high, that our chance is 100% hitchance, we use the overlap for the critchance
@@ -280,13 +277,15 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     // wc - ac > 0 (wc > ac) is > 50%
     // chance = 50% + factor * (wc - ac)
     // I try factor 0.5f, so when wc is 100 above ac we have normal hit chance 100%, when wc is 100 below ac, we have normal hit chance 0%
+    // players don't like that, they don't like missing or fumbling to often, I shift this back
 
     int hit = 0;
     int wc_ac = wc - ac;
-    int chance = 50 + 0.5f * (wc_ac); // wc compared to ac ; -100 = 0% chance, 0 = 50% chance, +100 = 100 chance
+    // int chance = 50 + 0.5f * (wc_ac); // wc compared to ac ; -100 = 0% chance, 0 = 50% chance, +100 = 100 chance
+    int chance = 100 + wc_ac; // here is old ac/wc check
 
     int roll = RANDOM_ROLL(0, 100); // dice 100 (0-99), lower the roll, better it is
-//#define ATTACK_DEBUG
+// #define ATTACK_DEBUG
 #ifdef ATTACK_DEBUG
     if (hitter->type == PLAYER)
         ndi(NDI_RED, 0, hitter, "You roll %d chance %d wc %d ac %d", roll, chance, wc, ac);
@@ -373,25 +372,21 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
                 return 0;
         }
 
-        // chance 1 is 1% critchance for 100% critdamage
-        // chance 100 is 100% critchance for 100% critdamage
-        // chance >100 is 100% critchance for chance% critdamage
+        // we managed to pass the enemy defense
+        // now the critchance, it's a pure dexterity test
+        // dex 1 is chance 1%, dex 125 is chance 100%
+        chance = 0.5f + 0.8f * hitter->stats.Dex;
 
-        if (chance >= 100) // 100% crit chance
+        if (RANDOM_ROLL(0, 100) < chance)
         {
-            dam += 0.01f * chance * dam; // 100%+ crit damage derives from chance
+            // we crit, now the crit damage, also scaling randomly
+            // try 20% (old direct hit value) and additionally a roll between dex / 2 and dex * 2
+            int df = 20 + RANDOM_ROLL(hitter->stats.Dex / 2, hitter->stats.Dex * 2);
+            dam += 0.01f * df;
             if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, chance);
+                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, df);
             if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", chance);
-        }
-        else if (RANDOM_ROLL(0, 100) < chance) // 1-99% crit chance
-        {
-            dam *= 2; // fixed 100% crit damage
-            if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+100%% damage)", hitter->name);
-            if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+100%% damage)");
+                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", df);
         }
     }
     else // we miss
@@ -399,38 +394,26 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         int fumble = 0;
         if (hit_obj->type != ARROW) // arrows don't need a fumble logic
         {
-            // to be consistent to the 50:50 chance we start in both direction with 1% (crit or fumble)
-            // 0 would be a miss with 1% fumblechance for 2x delay
-            // -99 would be a miss with 100% fumble chance for 2x+ delay
-
-            if (chance <= 0) // 100% fumble chance
+            // lets try fumble in relation to dex
+            chance = 100 - 0.8f * hitter->stats.Dex;
+            if (chance < 1) chance = 1; // at least 1% fumble chance for high dex players
+            if (RANDOM_ROLL(0, 100) < chance)
             {
-                fumble = chance - 100; // fumble 2x+
+                // we know players don't like missing or long cooldowns
+                // try it simple here
+                fumble = - 100; // 100% delay (one full weapon swing)
 
                 if (target->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, target, "%s fumbles! (%d%%)", hitter->name, fumble);
+                    ndi(NDI_PURPLE, 0, target, "%s fumbles!", hitter->name);
                 if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You fumble! (%d%%)", fumble);
+                    ndi(NDI_ORANGE, 0, hitter, "You fumble!");
             }
             else
             {
-                // if (RANDOM_ROLL(0, 100) >= chance) // 1-99% fumble chance
-                if (RANDOM_ROLL(0, 100) >= chance) // 1-99% fumble chance
-                {
-                    fumble = -100; // fumble 2x
-
-                    if (target->type == PLAYER)
-                        ndi(NDI_PURPLE, 0, target, "%s fumbles! (-100%%)", hitter->name);
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_ORANGE, 0, hitter, "You fumble! (-100%%)");
-                }
-                else
-                {
-                    if (target->type == PLAYER)
-                        ndi(NDI_PURPLE, 0, target, "%s misses you!", hitter->name);
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_ORANGE, 0, hitter, "You miss %s!", target->name);
-                }
+                if (target->type == PLAYER)
+                    ndi(NDI_PURPLE, 0, target, "%s misses you!", hitter->name);
+                if (hitter->type == PLAYER)
+                    ndi(NDI_ORANGE, 0, hitter, "You miss %s!", target->name);
             }
 
             if (hitter->type == PLAYER)
@@ -441,24 +424,28 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         return fumble; // we miss/fumble
     }
 
-    if (hit_obj->type == PLAYER)
+    if (hitter->type == PLAYER)
     {
-        int sw_subtype = CONTR(hit_obj)->selected_weapon->subtype;
+        player_t *pl = CONTR(hitter);
 
-        if (target->more)
+        if (pl && pl->selected_weapon)
         {
-            if (sw_subtype >= WEAP_POLE_IMPACT && sw_subtype <= WEAP_POLE_CLEAVE)
+            int sw_subtype = pl->selected_weapon->subtype;
+            if (target->more)
             {
-                dam *= 2; // polearm 100% (double) damage on big enemys (multitile)
-                ndi(NDI_ORANGE, 0, hitter, "Polearm Strike! (+100%% damage)");
+                if (sw_subtype >= WEAP_POLE_IMPACT && sw_subtype <= WEAP_POLE_CLEAVE)
+                {
+                    dam *= 2; // polearm 100% (double) damage on big enemys (multitile)
+                    ndi(NDI_ORANGE, 0, hitter, "Polearm Strike! (+100%% damage)");
+                }
             }
-        }
-        else
-        {
-            if (sw_subtype >= WEAP_2H_IMPACT && sw_subtype <= WEAP_2H_CLEAVE)
+            else
             {
-                dam = 1.5f * dam; // 2H 50% more damage on normal enemys (non multitile)
-                ndi(NDI_ORANGE, 0, hitter, "2Handed Strike! (+50%% damage)");
+                if (sw_subtype >= WEAP_2H_IMPACT && sw_subtype <= WEAP_2H_CLEAVE)
+                {
+                    dam = 1.5f * dam; // 2H 50% more damage on normal enemys (non multitile)
+                    ndi(NDI_ORANGE, 0, hitter, "2Handed Strike! (+50%% damage)");
+                }
             }
         }
     }
