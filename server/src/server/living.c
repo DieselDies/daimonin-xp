@@ -1836,7 +1836,7 @@ fix_player_jump_resi:
     if (sum_dam) op->stats.dam += sum_dam; // we cap dam later to min 1 damage
 
     // str goes only in melee
-    op->stats.dam += 10 * (op->stats.Str - 10); // superior strength would be double superior damage
+    op->stats.dam += 5 * (op->stats.Str - 10); // superior strength would be a little higher than superior damage
     // damage goes in melee and range
     if (pl->dam_bonus) op->stats.dam += pl->dam_bonus; // pl->dam_bonus uses the server format
 
