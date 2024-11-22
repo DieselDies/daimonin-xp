@@ -225,8 +225,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->level = owner->level;
         arrow->stats.wc += owner->stats.wc; // use monster wc for melee and for range, atm we have no other value
 
-        // this is old absolut damage formula
-        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level)));
+        arrow->stats.dam = (sint16) ((float) (arrow->stats.dam * LEVEL_DAMAGE(arrow->level)) / 10.0f );
     }
 
     if (arrow->stats.dam < 0)
