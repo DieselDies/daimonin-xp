@@ -136,7 +136,7 @@ void close_newsocket(NewSocket *ns)
     }
     else
     {
-        LOG(llevSystem, "OK!");
+        LOG(llevSystem, "OK!\n");
     }
 }
 
