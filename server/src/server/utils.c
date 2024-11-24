@@ -24,7 +24,7 @@
 */
 
 /*
- * General convenience functions for crossfire.
+ * Functions we have no good other place for to add in.
  */
 
 #include <global.h>
@@ -194,4 +194,35 @@ void NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob, char *format, ...
     if (ob &&
         CONTR(ob))
         ndi(flags, pri, ob, "%s", buf);
+}
+
+// fast function to compare two strings
+// !has no check for NULL, so only call with valid strings
+int string_is_same(char *s1, char *s2)
+{
+    while (*s1 == *s2)
+    {
+        if (*s1 == '\0') return 1; // both are equal and end at same length
+        s1++;
+        s2++;
+    }
+    return 0;
+}
+
+// fast function to compare two strings
+// same as above, but compares only x chars
+// so works with not 0 terminated strings or can be used to compare partial
+// !has no check for NULL, so only call with valid strings
+// has no initial x<1 check, so call with x<1 is same than call with x=1
+int leftstring_is_same(char *s1, char *s2, int x)
+{
+    while (*s1 == *s2)
+    {
+        x--;
+        if (x < 1) return 1; // all x chars are same
+        if (*s1 == '\0') return 1; // both are equal and end at same length
+        s1++;
+        s2++;
+    }
+    return 0;
 }

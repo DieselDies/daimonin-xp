@@ -141,6 +141,8 @@ extern char            *get_token(char *string, char *token, uint8 qflag);
 extern int              buf_overflow(const char *buf1, const char *buf2, int bufsize);
 extern int              clipped_percent(int a, int b);
 extern void             NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob, char *format, ...) DAI_GNUC_PRINTF(5, 6);
+extern int              string_is_same(char *s1, char *s2);
+extern int              leftstring_is_same(char *s1, char *s2, int x);
 /* view_map.c */
 void            draw_client_map(player_t *pl);
 void            draw_client_map2(player_t *pl);
