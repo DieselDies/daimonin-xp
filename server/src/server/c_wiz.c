@@ -1440,33 +1440,43 @@ int command_silence(object_t *op, char *params)
     return COMMANDS_RTN_VAL_OK;
 }
 
+// "get word length" (only checks for space or end of string)
+// returns word len
+int word_len(char *pos)
+{
+    int count = 0;
+    while (*pos != '\0' && *pos != ' ')
+    {
+        count++;
+        pos++;
+    }
+    return count;
+}
+
 /* /ban usage:
- *    /ban list
+ *    /ban list (/ban without any parameters is same then /ban list)
  *    /ban <+/-> <pl / ac / ch / ip> <str> <time>
+ *    /ban without +/- is default + mode, but using a 0 time value is leading to - mode
+ *    between str and time we need at least one space
+ *    time format is a value directly followed by a char 'd' 'h' 'm' 's' (no char means seconds)
  *    Note:  /ban pl will ban account, character and IP. Player must be online.
  *    Note:  <seconds> = -1 means permanent ban (GMs and SAs only) */
-/* TODO: Tidy. */
+// I used atoi and atoi returned value can not differ between 0 and invalid input
+// so I added a small extra 0 check behind, if atoi returns 0
 int command_ban(object_t *op, char *params)
 {
-    int            pos = 0, s = 60;  // Default ban is 1 minute
-    char          *cp = params,
-                   str[MEDIUM_BUF],
-                   b_mode[MEDIUM_BUF] = "",
-                   b_type[MEDIUM_BUF] = "",
-                   b_str[MEDIUM_BUF] = "", // ban mode, ban type, etc.
-                   t_mod[MEDIUM_BUF] = "";
-    ENUM_BAN_TYPE  ban_type;
-
     if (!op)
-        return COMMANDS_RTN_VAL_ERROR;
+       return COMMANDS_RTN_VAL_ERROR;
 
-    if (!(cp = get_token(cp, str, 0)) ||
-        str[0] == '\0')
-        return COMMANDS_RTN_VAL_SYNTAX;
+    char *pos = params;
+    int seconds = 60; // default
+    int ban_mode; // mode 1 is '+" mode 0 is '-'
+    ENUM_BAN_TYPE ban_type; // player, account, char, ip
 
-    strcpy(b_mode, str);
+    if (params)
+        while (*pos == ' ') pos++; // ignore spaces.
 
-    if (!strcmp(b_mode, "list"))
+    if (!params || leftstring_is_same(pos, "list", 4))
     {
         ndi(NDI_UNIQUE, 0, op, "Ban List");
         ndi(NDI_UNIQUE, 0, op, "--- --- ---");
@@ -1478,67 +1488,126 @@ int command_ban(object_t *op, char *params)
         return COMMANDS_RTN_VAL_OK_SILENT;
     }
 
-    // mode must be is + or -
-    if (strcmp(b_mode, "+") && strcmp(b_mode, "-"))
-        return COMMANDS_RTN_VAL_SYNTAX;
+    // old command syntax +/-
+    if (*pos == '+')
+    {
+        ban_mode = 1;
+        pos++; // update pos
+    }
+    else if (*pos == '-')
+    {
+         ban_mode = 0;
+         pos++; // update pos
+    }
+    else // new command syntax, we use ban_mode 1 when we have no + and no -
+    {
+        ban_mode = 1;
+    }
 
-    cp = get_token(cp, str, 0);
+    while (*pos == ' ') pos++; // ignore spaces.
 
-    if (str[0] == '\0')
-        return COMMANDS_RTN_VAL_SYNTAX;
-
-    strcpy(b_type, str);
-
-    // type must be pl, ac, ch, ip
-    // player - a person, ac - account, ch - character in ac, ip - ip
-    if (!strcmp(b_type, "pl"))
+    if (leftstring_is_same(pos, "pl", 2))
         ban_type = BANTYPE_PLAYER;
-    else if (!strcmp(b_type, "ac"))
+    else if (leftstring_is_same(pos, "ac", 2))
         ban_type = BANTYPE_ACCOUNT;
-    else if (!strcmp(b_type, "ch"))
+    else if (leftstring_is_same(pos, "ch", 2))
         ban_type = BANTYPE_CHAR;
-    else if (!strcmp(b_type, "ip"))
+    else if (leftstring_is_same(pos, "ip", 2))
         ban_type = BANTYPE_IP;
     else
         return COMMANDS_RTN_VAL_SYNTAX;
 
-    // now get the player name
-    cp = get_token(cp, str, 0);
+    pos += 2; // update pos
 
-    if (str[0] == '\0')
+    while (*pos == ' ') pos++; // ignore spaces.
+
+    int ban_str_len = word_len(pos);
+    if (!ban_str_len)
         return COMMANDS_RTN_VAL_SYNTAX;
 
-    strcpy(b_str, str);
+    char *ban_str = pos; // this not a 0 terminated string, we need the ban_str_count to know where string ends
 
-    if (!strcmp(b_mode, "+"))
+    pos += ban_str_len; // update pointer
+
+    if (ban_mode)
     {
         // Get time if specified
-        cp = get_token(cp, str, 0);
 
-        if (sscanf(str, "%d%s", &s, t_mod))
+        while (*pos == ' ') pos++; // ignore spaces.
+
+        int time_str_len = word_len(pos);
+        if (time_str_len)
         {
-            if (!strcmp(t_mod, "d"))
-                s *= 24*60*60;
-            else if (!strcmp(t_mod, "h"))
-                s *= 60*60;
-            else if (!strcmp(t_mod, "m"))
-                s *= 60;
-            else if (!strcmp(t_mod, "s"))
-                s *= 1;
-            else if (t_mod[0] == '\0')
-                s *= 1;
-            else
-                return COMMANDS_RTN_VAL_SYNTAX;
+           char *end = pos + time_str_len - 1;
 
-            if (s < -1) s = -1;
+           if (*end == 'd')
+
+           {
+              *end = '\0';
+              seconds = atoi(pos);
+              *end = 'd';
+              if (seconds > 0)
+                  seconds *= 86400; // 24 * 60 * 60
+              else if (!seconds && *pos == '0') ban_mode = 0; // allow 0 to unban
+           }
+           else if (*end == 'h')
+           {
+              *end = '\0';
+              seconds = atoi(pos);
+              *end = 'h';
+              if (seconds > 0)
+                  seconds *= 3600; // 60 * 60
+              else if (!seconds && *pos == '0') ban_mode = 0; // allow 0 to unban
+           }
+           else if (*end == 'm')
+           {
+              *end = '\0';
+              seconds = atoi(pos);
+              *end = 'm';
+              if (seconds > 0)
+                  seconds *= 60;
+              else if (!seconds && *pos == '0') ban_mode = 0; // allow 0 to unban
+           }
+           else if (*end == 's')
+           {
+              *end = '\0';
+              seconds = atoi(pos);
+              *end = 's';
+              if (!seconds && *pos == '0') ban_mode = 0; // allow 0 to unban
+           }
+           else if (*(end + 1) == '\0' || *(end + 1) == ' ')
+           {
+              seconds = atoi(pos);
+              if (!seconds && *pos == '0') ban_mode = 0; // allow 0 to unban
+           }
+           else
+               return COMMANDS_RTN_VAL_SYNTAX;
         }
 
-        return BanAdd(op, ban_type, b_str, s);
+        if (ban_mode)
+        {
+            if (seconds < 1 && seconds != -1)
+                return COMMANDS_RTN_VAL_SYNTAX;
+
+            // temporary null terminate ban_str to call BanAdd
+            // looks ugly, but it's for sure faster and lesser memory usage, than work with multiply buffers and memcopy in the logics before.
+            pos = ban_str + ban_str_len;
+            char tmp = *pos; // remember this char
+            *pos = '\0';
+            int b = BanAdd(op, ban_type, ban_str, seconds);
+            *pos = tmp;
+            return b;
+        }
     }
-    else if (!strcmp(b_mode, "-"))
-        return BanRemove(op, ban_type, b_str);
-    else
-        return COMMANDS_RTN_VAL_SYNTAX;
+    if (!ban_mode)
+    {
+        pos = ban_str + ban_str_len;
+        char tmp = *pos; // remember this char
+        *pos = '\0';
+        int b = BanRemove(op, ban_type, ban_str);
+        *pos = tmp;
+        return b;
+    }
 }
 
 /* Helper functions for the main ban command */
