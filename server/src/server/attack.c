@@ -769,8 +769,9 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     }
     /* Eneq(@csd.uu.se): Check to see if monster runs away. */
     /* TODO: gecko: this should go into a behaviour... */
-    else if (op->type == MONSTER &&
-             op->stats.hp < (signed short)(((float)op->run_away / 100.0) * (float)op->stats.maxhp))
+    else if (op->type == MONSTER && op->run_away &&
+             //op->stats.hp < (signed short)(((float)op->run_away / 100.0) * (float)op->stats.maxhp))
+             op->stats.hp < (signed short)(0.01f * op->run_away * op->stats.maxhp))
     {
         SET_FLAG(op, FLAG_RUN_AWAY);
     }
@@ -1129,6 +1130,11 @@ static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int d
             *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
             dam = hitter->stats.sp; // use mana to directly damage
             ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
+
+            // channel attack costs mana
+            hitter->stats.sp -= (dam >= 1.0 ? (int) dam : 1);
+            if (hitter->stats.sp < 0)  hitter->stats.sp = 0;
+
             if (op->resist[attacknum])
                 ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
             if (damage && dam < 1.0)
