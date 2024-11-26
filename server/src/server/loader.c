@@ -1047,6 +1047,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 #define VAL(x) (strcmp(val, x) == 0)
 #define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
 #define LVAL atol(val) // same here
+#define LLVAL atoll(val) // same here
 #define FVAL atof(val) // and here
 
     char *pos;
@@ -1941,7 +1942,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
     else if (*cmd == 'v')
     {
         pos = cmd + 1;
-        if (cmp(pos, "alue")) ob->value = LVAL;
+        if (cmp(pos, "alue")) ob->value = LLVAL;
         else error = -1;
     }
 // w
