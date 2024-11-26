@@ -645,7 +645,8 @@ int enumerate_coins(sint64 value, struct moneyblock_t *money)
     if ((money->mithril = (uint32)(value / 10000000)))
     {
         money->mode = MONEY_MODE_AMOUNT;
-        value -= money->mithril * 10000000;
+        value -= (sint64)money->mithril * 10000000; // typecast is important here,
+        // if not the math would be in uint32 and would overflow at 200-300 mith coins
     }
     if ((money->gold = (uint32)(value / 10000)))
     {
