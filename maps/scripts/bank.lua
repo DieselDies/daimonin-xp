@@ -2,6 +2,9 @@ local npc = event.me
 local player = event.activator
 local pinfo_tag = "BANK_GENERAL"
 
+-- At which value script should generate a log info on bank transactions.
+local log_threshold = 100000000 -- 10 mith
+
 require("interface_builder")
 local ib = InterfaceBuilder()
 
@@ -67,10 +70,9 @@ function topicDeposit(what)
         if dpose == -1 then
             dpose = player:Deposit(pinfo, "deposit " .. what)
         end
-        -- Did player deposit 5m or more? If so, log it.
-        if pinfo.value - oldbalance >= 5 * 100 * 100 * 1000 then
-            game:Log(game.LOG_INFO, "BANKINFO: player >" .. player:GetName() .. "< deposited an amount of " .. oldbalance - pinfo.value ..
-                        ", which leaves: " .. pinfo.value .. " in account.")
+        if pinfo.value - oldbalance >= log_threshold then
+            game:Log(game.LOG_INFO, "BANKINFO: player " .. player:GetName() .. " deposits " .. pinfo.value - oldbalance ..
+                " and has " .. pinfo.value .. " in account.")
         end
         if dpose == 1 then
             ib:SetMsg( "You deposit ~" .. what .. "~.\n\n" )
@@ -87,11 +89,9 @@ function topicDeposit(what)
                 "or 'deposit all'.]|\n\n")
             ib:SetButton("Back", "deposit")
         elseif dpose == true then
-            -- Did player deposit 5m or more? If so, log it.
-            if pinfo.value - oldbalance >= 5 * 100 * 100 * 1000 then
-                game:Log(game.LOG_INFO, "BANKINFO: player >" .. player:GetName() ..
-                    "< deposited an amount of " .. oldbalance - pinfo.value ..
-                    ", which leaves: " .. pinfo.value .. " in account.")
+            if pinfo.value - oldbalance >= log_threshold then
+                game:Log(game.LOG_INFO, "BANKINFO: player " .. player:GetName() .. " deposits " .. pinfo.value - oldbalance ..
+                    " and has " .. pinfo.value .. " in account.")
             end
             ib:SetMsg( "You deposit ~" .. what .. "~.\n\n" )
             ib:AddMsg("Your new balance is ~" .. player:ShowCost(pinfo.value) .. "~.\n\n")
@@ -147,11 +147,9 @@ function topicWithdraw(what)
                 ib:SetMsg( "You withdraw ~" .. what .. "~.\n\n" )
                 ib:AddMsg("Your new balance is ~~" .. player:ShowCost(pinfo.value) .. "~.\n\n")
                 ib:SetButton("Ok", "hi")
-
-                -- Did player withdraw 5m or more? If so, log it.
-                if oldbalance - pinfo.value  >= 5 * 100 * 100 * 1000 then
-                    game:Log(game.LOG_INFO, "BANKINFO: player >" .. player:GetName() .. "< withdraw an amount of " .. oldbalance - pinfo.value ..
-                                ", which leaves: " .. pinfo.value .. " left.")
+                if oldbalance - pinfo.value >= log_threshold then
+                    game:Log(game.LOG_INFO, "BANKINFO: player " .. player:GetName() .. " withdraws " .. oldbalance - pinfo.value ..
+                        " and has " .. pinfo.value .. " in account.")
                 end
             elseif wdraw == 0 then
                 ib:SetMsg( "You try to withdraw ~" .. what .. "~.\n\n" )
@@ -165,11 +163,9 @@ function topicWithdraw(what)
                     "or 'withdraw all'.]|\n\n")
                 ib:SetButton("Back", "withdraw")
             elseif wdraw == true then
-                -- Did player withdraw 5m or more? If so, log it.
-                if oldbalance - pinfo.value >= 5 * 100 * 100 * 1000 then
-                    game:Log(game.LOG_INFO, "BANKINFO: player >" .. player:GetName() ..
-                        "< withdrew an amount of " .. oldbalance - pinfo.value ..
-                        ", which leaves: " .. pinfo.value .. " in account.")
+                if oldbalance - pinfo.value >= log_threshold then
+                    game:Log(game.LOG_INFO, "BANKINFO: player " .. player:GetName() .. " withdraws " .. oldbalance - pinfo.value ..
+                        " and has " .. pinfo.value .. " in account.")
                 end
                 ib:SetMsg( "You withdraw ~" .. what .. "~.\n\n" )
                 ib:AddMsg("Your new balance is ~" .. player:ShowCost(pinfo.value) .. "~.\n\n")
