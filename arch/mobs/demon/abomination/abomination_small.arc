@@ -19,7 +19,6 @@ can_open_door 1
 can_see_in_dark 1
 can_use_weapon 1
 can_use_armour 1
-has_ready_spell 1
 int 10
 wis 6
 dex 3
@@ -38,7 +37,8 @@ thacm 5
 dam 66
 item_condition 10
 weapon_speed 3.5
-attack_cleave 100
+attack_cleave 80
+attack_death 20
 speed -0.060
 level 1
 item_quality 5
