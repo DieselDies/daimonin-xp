@@ -488,6 +488,7 @@ extern int       buff_add(object_t *item, object_t *buff, short just_checking);
 extern int       buff_remove(object_t *item, char *name, uint32 nrof);
 extern char     *query_name(object_t *what, object_t *who, uint32 nrof, uint8 mode);
 extern map_t    *parent_map(object_t *what);
+extern void      clean_on_jump(object_t *obj);
 
 #endif /* ifndef __OBJECT_H */
 

@@ -2944,26 +2944,29 @@ static void ApplyHomestone(object_t *op, object_t *homestone)
                 ndi(NDI_UNIQUE, 0, op, "Powerful forces prevent using your homestone here!");
                 return;
             }
-            if(!pl->rest_sitting)
+            if (!pl->rest_sitting)
             {
                 ndi(NDI_UNIQUE, 0, op, "You need to rest to use your homestone.");
                 return;
             }
             // looks like rest_sitting and rest_mode and nearly same, so we need to check resting_reg_timer
-            if(pl->resting_reg_timer>0)
+            if (pl->resting_reg_timer > 0)
             {
                 ndi(NDI_UNIQUE, 0, op, "You need to fully rest to use your homestone.");
                 return;
             }
 
-           ndi(NDI_UNIQUE, 0, op, "You use your homestone.");
-           decrease_ob_nr(homestone, 1);
-           (void)enter_map_by_name(pl->ob, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
-           play_sound_player_only(pl, SOUND_TELEPORT, SOUND_NORMAL, 0, 0);
+            ndi(NDI_UNIQUE, 0, op, "You use your homestone.");
+            decrease_ob_nr(homestone, 1);
+            (void)enter_map_by_name(pl->ob, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
+            play_sound_player_only(pl, SOUND_TELEPORT, SOUND_NORMAL, 0, 0);
 
-           // standup after teleport
-           pl->rest_mode = pl->rest_sitting = 0;
-           pl->resting_reg_timer = 0;
-       }
+            // standup after teleport
+            pl->rest_mode = pl->rest_sitting = 0;
+            pl->resting_reg_timer = 0;
+
+            // remove objects used by map logics, which should not stay in player inventory when homestoning
+            clean_on_jump(op);
+        }
     }
 }

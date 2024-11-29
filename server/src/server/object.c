@@ -1994,6 +1994,10 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     /* STEP 4: Respawn victim. */
     (void)enter_map_by_name(victim, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
     play_sound_player_only(pl, SOUND_PLAYER_DIES, SOUND_NORMAL, 0, 0);
+
+    // remove objects used by map logics, which should not stay in player inventory when dying
+    clean_on_jump(victim);
+
     FIX_PLAYER(victim, "kill_object()");
     return 0;
 }
@@ -4114,5 +4118,42 @@ map_t *parent_map(object_t *what)
     }
 
     return m;
+}
+
+// remove objects used by map logics, which should not stay in player inventory when homestoning/dying
+
+// Remove objects flaged with FLAG_REMOVE_ON_JUMP
+// Clean invalid forces ticking endless down with no FLAG_IS_USED_UP set
+// This function should be called for sure after homestone and death. Perhaps also after summon, teleport and goto commands?
+void clean_on_jump(object_t *obj)
+{
+    if (obj && obj->type == PLAYER)
+    {
+        object_t *tmp = obj->inv;
+        object_t *next;
+        while (tmp)
+        {
+            next = tmp->below;
+            // remove forces or other objects flaged with remove_on_jump
+            if (QUERY_FLAG(tmp, FLAG_REMOVE_ON_JUMP))
+            {
+                remove_ob(tmp);
+            }
+            else
+            {
+                // fix for unclean decaying type FORCE with no FLAG_IS_USED_UP
+                // logic can't detect non decaying manuelly temporary forces, where removal logic is bypassed by jumping
+                // for that we should use FLAG_REMOVE_ON_JUMP when adding such temporary logics
+                if (tmp->type == FORCE && !tmp->subtype && tmp->speed_left < 0 && !QUERY_FLAG(tmp, FLAG_IS_USED_UP))
+                {
+                    SET_FLAG(tmp, FLAG_IS_USED_UP);
+
+                    LOG(llevInfo, "INFO: fixed force: name >%s< slaying >%s< FLAG_IS_USED_UP.\n",
+                        STRING_OBJ_NAME(tmp), tmp->slaying?tmp->slaying:"");
+                }
+            }
+            tmp = next;
+        }
+    }
 }
 

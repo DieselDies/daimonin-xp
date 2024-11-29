@@ -166,7 +166,7 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 130 */ NULL, // free
     /* 131 */ NULL, // free
     /* 132 */ "is_assassin",
-    /* 133 */ NULL, // free
+    /* 133 */ "remove_on_jump",
     /* 134 */ "no_save",
     /* 135 */ "pass_ethereal",
     /* 136 */ "no_pick",
@@ -1829,6 +1829,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
             }
             ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
         }
+        else if (cmp(pos, "emove_on_jump")) SET_OR_CLEAR_FLAG(ob, FLAG_REMOVE_ON_JUMP , IVAL);
 
         else if (cmp(pos, "eflect_spell")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_CASTABLE , IVAL); // deprecated, use can_reflect_castable
         else if (cmp(pos, "eflect_missile")) SET_OR_CLEAR_FLAG(ob, FLAG_REFL_MISSILE , IVAL); // deprecated, use can_reflect_missile

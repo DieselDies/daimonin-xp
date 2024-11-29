@@ -725,32 +725,32 @@
                                      * it decayed - then items drop on ground and all can grap it */
 #define FLAG_CORPSE_FORCED      121 /* normally, corpses will only be placed when the mob has some items to drop.
                                      * this flag will drop a corpse even the corpse is empty */
-#define FLAG_PLAYER_ONLY        122 // object can only be applied (if appliable at all) by a player
+#define FLAG_PLAYER_ONLY        122 // object can only be applied (if applicable at all) by a player
 #define FLAG_NO_PRAYERS         123
 #define FLAG_ONE_DROP           124 /* if this flag is set, the item marked with it will flaged
                                      * start equipment when a player gets it (item is inserted
                                      * in player inventory and/or touched by a player)
                                      */
-#define FLAG_PERM_CURSED        125  /* object will set to cursed when monster or player applies it.
-                                      * remove curse will remove cursed 1 but not this flag.
-                                      */
-#define FLAG_PERM_DAMNED        126   /* same as perm_cursed but for damned */
+#define FLAG_PERM_CURSED        125 /* object will set to cursed when monster or player applies it.
+                                     * remove curse will remove cursed 1 but not this flag.
+                                     */
+#define FLAG_PERM_DAMNED        126 /* same as perm_cursed but for damned */
 
-#define FLAG_DOOR_CLOSED        127   /* this object works like a closed door. Main function
-                                       * is to trigger the right map flags, so a moving objects
-                                       * know that spot is blocked by a door and he must open it first->
-                                       */
+#define FLAG_DOOR_CLOSED        127 /* this object works like a closed door. Main function
+                                     * is to trigger the right map flags, so a moving objects
+                                     * know that spot is blocked by a door and he must open it first->
+                                     */
 
 /* Start of values in flags[4] */
-#define FLAG_WAS_REFLECTED      128   /* object was reflected (arrow, throw object...) */
-#define FLAG_IS_MISSILE         129   /* object is used as missile (arrow, potion, magic bullet, ...) */
+#define FLAG_WAS_REFLECTED      128 /* object was reflected (arrow, throw object...) */
+#define FLAG_IS_MISSILE         129 /* object is used as missile (arrow, potion, magic bullet, ...) */
 /* flag 130 is free */
 /* flag 131 is free */
 
-#define FLAG_IS_ASSASSINATION   132     /* If a attacking force and slaying is set, this is 3 times damage */
-/* flag 133 is free */
-#define FLAG_NO_SAVE            134     /* don't save this object - remove it before we save */
-#define FLAG_PASS_ETHEREAL      135     /* can_pass light for ethereal */
+#define FLAG_IS_ASSASSINATION   132 /* If a attacking force and slaying is set, this is 3 times damage */
+#define FLAG_REMOVE_ON_JUMP     133 // remove this object when players use teleport mechanics (homestone/dying)
+#define FLAG_NO_SAVE            134 /* don't save this object - remove it before we save */
+#define FLAG_PASS_ETHEREAL      135 /* can_pass light for ethereal */
 
 #define FLAG_NO_PICK            136 /* Object can't be picked up */
 #define FLAG_WALK_ON            137 /* Applied when it's walked upon */
@@ -810,8 +810,8 @@
 /* Note: These values are only a default value, resizing can change them */
 #define INV_SIZE        12  /* How many items can be viewed in inventory */
 #define LOOK_SIZE       6   /* ditto, but for the look-window */
-#define MAX_INV_SIZE        40  /* For initializing arrays */
-#define MAX_LOOK_SIZE       40  /* ditto for the look-window */
+#define MAX_INV_SIZE    40  /* For initializing arrays */
+#define MAX_LOOK_SIZE   40  /* ditto for the look-window */
 
 #define F_BUY 0
 #define F_SELL 1

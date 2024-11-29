@@ -468,7 +468,7 @@ static const char *GameObject_flags[NUM_FLAGS + 1 + 1] =
     /* 130 */ NULL, // free
     /* 131 */ NULL, // free
     /* 132 */ "f_is_assassin",
-    /* 133 */ NULL, // free
+    /* 133 */ "f_remove_on_jump",
     /* 134 */ "?f_no_save",
     /* 135 */ "f_pass_ethereal",
     /* 136 */ "f_no_pick",
