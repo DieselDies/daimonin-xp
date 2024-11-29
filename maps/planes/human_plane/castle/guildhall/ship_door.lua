@@ -8,7 +8,9 @@ if player:GetEquipment(game.EQUIP_MAIL) then
 end
 
 if pants_worn and shirt_worn then
-    local force = game:LoadObject("arch force\nname dressed\nfood 2000\nend")
-    
-    force:InsertInside(player)
+    if player:CheckInventory(0, "force", "dressed", nil, -1) == nil then
+        local force = game:LoadObject("arch force\nname dressed\nend")
+        force.f_remove_on_jump = true
+        force:InsertInside(player)
+    end
 end

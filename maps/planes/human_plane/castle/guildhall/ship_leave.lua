@@ -4,6 +4,11 @@ local map = game:ReadyMap("/planes/human_plane/castle/castle_0300")
 
 player:SetPosition(map, 23, 18, game.OVERLAY_FIXED)
 
+--local dressed = player:CheckInventory(0, "force", "dressed", nil, -1)
+--if dressed ~= nil then
+--    dressed:Remove()
+--end
+
 require("interface_builder")
 local ib = InterfaceBuilder()
 
