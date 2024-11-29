@@ -441,20 +441,19 @@ int check_skill_to_apply(object_t *who, object_t *item)
               skill = SK_MELEE_PIERCE;
           break;
         case ARROW:
-            if(item->subtype > 127)
+            if (item->subtype > 127)
             {
                 skill = SK_THROWING;
                 break;
             }
-
+            /* fallthrough */
         case BOW:
           if (pl->guild_force &&
               pl->guild_force->weight_limit &&
              (pl->guild_force->weight_limit & GUILD_NO_ARCHERY))
           {
-            ndi(NDI_UNIQUE, 0, who, "That weapon is not permitted by your guild.");
-
-            return 0;
+              ndi(NDI_UNIQUE, 0, who, "That weapon is not permitted by your guild.");
+              return 0;
           }
           else
           {
