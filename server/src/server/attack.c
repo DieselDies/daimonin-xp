@@ -160,6 +160,12 @@ static inline int adj_attackroll(object_t *hitter, object_t *target, int adjust)
 // there are no traps calling this function, like described inside here
 // todo : we have still code for throwing potions in here, we could use this perhaps for exploding ammo
 
+// hitter is the player/monster behind the attack, // hit_obj could be a projectile
+// with hit_obj = null function copies hitter to hit_obj
+// hitter->type == PLAYER is a player attacking with melee or range
+// hit_obj->type == ARROW is a projectile from a player/monster
+// hit_obj->type == PLAYER is a player using melee
+
 // return 0 = error and damage = 0
 // return > 0 = damage
 // return < 0 = fumble in % (-100 or < -100)
@@ -424,9 +430,9 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         return fumble; // we miss/fumble
     }
 
-    if (hitter->type == PLAYER)
+    if (hit_obj->type == PLAYER) // (hitter->type == PLAYER && hit_obj->type != ARROW)
     {
-        player_t *pl = CONTR(hitter);
+        player_t *pl = CONTR(hit_obj);
 
         if (pl && pl->selected_weapon)
         {
