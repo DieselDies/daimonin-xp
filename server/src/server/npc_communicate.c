@@ -25,54 +25,52 @@
 
 #include <global.h>
 
-/* lets check the alive object has an say event script.
- * TODO: Iam not sure it would make sense for a FLAG_ANSWERSAY flag.
- * which drops the ->msg as default answer. I don't think so, lets use
- * scripts for it.
- * Return 1 or 0 according to event.returnvalue. I am not sure why we even have
- * this func. Why not simply call plugin_trigger_object_event() directly below?
- * -- Smacky 20090403
- */
-static int talk_to_object(object_t *op, object_t *npc, char *txt)
-{
-    return (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, npc, op, NULL, txt, 0, 0, 0));
-}
-
+// say
 /* This function is not to understimate when player talk alot
  * in areas which alot if map objects... This is one of this little extra cpu eaters
  * which adds cpu time here and there.
  * i added MSP_FLAG_MAGIC_EAR as map flag - later we should use a chained list in the map headers
  * perhaps. I also removed the npcs from the map search and use the target system.
- * This IS needed because in alot of cases in the past you was not able to target the
+ * This is needed because in a lot of cases in the past you were not able to target the
  * npc you want - if the search routine find another npc first, the other was silenced.
  * MT-2003
  */
+
+// this is called from /say command and from plugin communicate wrapper
+// todo logic has code for monsters, is this still used?
 void communicate(object_t *op, char *txt)
 {
-    object_t    *npc;
-    int        flags,
-               i;
+    object_t *mark, *target;
 
     if (!txt)
-    {
         return;
-    }
 
-    /* npc chars can hook in here with monster:Communicate("/kiss Fritz"). */
-    if (*txt == '/' &&
-        op->type != PLAYER)
+    if (op->type == PLAYER)
     {
-        CommArray_s *csp;
-        char        *cp  = NULL;
+        /* Players can chat with a marked object in their inventory */
+        if ((mark = find_marked_object(op)))
+        {
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, mark, op, NULL, txt, 0, 0, 0))
+                return;
+        }
+    }
+    else if (*txt == '/') // op->type != PLAYER
+    {
+        /* npc chars can hook in here with monster:Communicate("/kiss Fritz"). */
 
-        /* remove the command from the parameters */
+        CommArray_s *csp;
+        char        *cp = NULL;
+
+        // split txt in command and parameter string
         if ((cp = strchr(++txt, ' ')))
         {
             *(cp++) = '\0';
-            cp = cleanup_string(cp);
 
-            if (cp &&
-                *cp == '\0')
+            // skip whitespaces
+            while (*cp == ' ')
+                cp++;
+
+            if (*cp == '\0') // empty string or only whitespaces in string
             {
                 cp = NULL;
             }
@@ -86,66 +84,49 @@ void communicate(object_t *op, char *txt)
         return;
     }
 
-    /* Players can chat with a marked object in their inventory */
-    if(op->type == PLAYER &&
-       (npc = find_marked_object(op)))
-    {
-        /* If script returns 1, the say is not passed on.
-         * This simulates the player whispering to something in his inv. */
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, npc, op, NULL, txt, 0, 0, 0))
-        {
-            return;
-        }
-    }
+    // this code can be reached with op->type != PLAYER && first char != '/'
+    // monsters saying something to other monsters or magic ears? is this working and used somewhere?
 
     /* Search nearby for NPCs and magic ears. */
+    // close area check with no priorities
+    // multiply objects in say range could disturb the logics of each other
+
+    int i;
     for (i = 0; i <= OVERLAY_5X5; i++)
     {
         map_t *m = op->map;
-        sint16     x = op->x + OVERLAY_X(i),
-                   y = op->y + OVERLAY_Y(i);
-        msp_t  *msp = MSP_GET2(m, x, y);
+        sint16 x = op->x + OVERLAY_X(i),
+               y = op->y + OVERLAY_Y(i);
+        msp_t *msp = MSP_GET2(m, x, y);
 
         if (!msp)
-        {
             continue;
-        }
 
         if (msp->flags & (MSP_FLAG_MAGIC_EAR | MSP_FLAG_MONSTER)) /* quick check we have a magic ear */
         {
             object_t *next;
 
             /* ok, browse now only on demand */
-            FOREACH_OBJECT_IN_MSP(npc, msp, next)
+            FOREACH_OBJECT_IN_MSP(target, msp, next)
             {
                 /* search but avoid talking to self */
-                if ((npc->type == MAGIC_EAR ||
-                     npc->type == MONSTER ||
-                     QUERY_FLAG(npc, FLAG_SENTIENT)) &&
-                    op != npc)
+                if ((target->type == MAGIC_EAR ||
+                     target->type == MONSTER ||
+                     QUERY_FLAG(target, FLAG_SENTIENT)) &&
+                     op != target)
                 {
-                    /* If script returns 1, the say is not passed on.
-                     * Mappers must take care when a say script return 1
-                     * because subsequent say scripts in the area won't get
-                     * a look in and players will not hear the message!
-                     * TODO: Prioritise which objects get to react to
-                     * SAYs -- eg, NPCs first then magic ears. */
-                    if (talk_to_object(op, npc, txt))
-                    {
+                    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, target, op, NULL, txt, 0, 0, 0))
                         return;
-                    }
                 }
             }
         }
     }
 
     /* Broadcast the say to others (players) nearby. */
-    flags = NDI_WHITE;
+    int flags = NDI_WHITE;
 
     if (op->type == PLAYER)
-    {
         flags |= (NDI_SAY | NDI_PLAYER);
-    }
 
     ndi_map(flags, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, NULL, "%s says: %s",
         QUERY_SHORT_NAME(op, NULL), txt);
@@ -172,46 +153,62 @@ void communicate(object_t *op, char *txt)
  * and respond accordingly if the player woke up the mob. ;) */
 void talk_to_npc(player_t *pl, char *topic)
 {
-    object_t *t_obj;
+    object_t *mark, *target;
 
-    /* this happens when whitespace only string was submited */
-//    if (!topic ||
-//        !(topic = cleanup_chat_string(topic)))
-    if (!topic)
+    if (!topic) // no topic we send client info to close the gui
     {
         gui_npc(pl->ob, GUI_NPC_MODE_NO, NULL);
-
         return;
     }
 
     /* If we have a marked, talkable object in the inventory, talk to it. */
-    if ((t_obj = find_marked_object(pl->ob)) &&
-        (t_obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
+    if ((mark = find_marked_object(pl->ob)) &&
+        (mark->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
     {
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, t_obj, pl->ob, NULL, topic, 0, 0, 0);
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, mark, pl->ob, NULL, topic, 0, 0, 0);
         return;
     }
 
     /* If we have no or an invalid target or a valid target which is a player
      * (talk is player-mob only), look for a new one. */
+     // todo if target is out of view (range 8) also search for a new target
     if (!OBJECT_VALID(pl->target_ob, pl->target_tag) ||
         pl->target_ob->type == PLAYER)
     {
         los_find_target(pl, LOS_TARGET_TALK, pl->target_index - 1, pl->socket.mapx * pl->socket.mapy - 1, 0, 0);
     }
 
-    if (pl->target_ob->type != PLAYER)
+    target = pl->target_ob;
+    if (target && target->type != PLAYER)
     {
         rv_t rv;
 
-        t_obj = pl->target_ob;
+        // we have sometimes a crash bug, happens very rarely, where we try to read from illegal memory
+        // could be our objects have a invalid map pointer or x/y are not correct and MSP_RAW calcs a non allowed pointer
+        // I add some lines to check the target object, before we call RV_GET_OBJ_TO_OBJ() to try to prevent crashing.
+        if (!target->map)
+        {
+            LOG(llevBug, "BUG::talk_to_npc(): object >%s< has no map pointer.\n", target->name?target->name:"");
+            return;
+        }
+        if (target->x < 0 || target->x >= target->map->width)
+        {
+            LOG(llevBug, "BUG::talk_to_npc(): object >%s< has invalid x = %d.\n", target->name?target->name:"", target->x);
+            return;
+        }
+        if (target->y < 0 || target->y >= target->map->height)
+        {
+            LOG(llevBug, "BUG::talk_to_npc(): object >%s< has invalid y = %d.\n", target->name?target->name:"", target->y);
+            return;
+        }
 
         /* Is the target on this mapset and not too far away? */
-        if (RV_GET_OBJ_TO_OBJ(pl->ob, t_obj, &rv, RV_FLAG_DIAGONAL_D))
+        if (RV_GET_OBJ_TO_OBJ(pl->ob, target, &rv, RV_FLAG_DIAGONAL_D))
         {
-            unsigned int range = MAX(1, t_obj->stats.Wis);
+            // great we use wisdom for monster agro and for talk range
+            unsigned int range = MAX(1, target->stats.Wis);
 
-            if (QUERY_FLAG(t_obj, FLAG_SLEEP))
+            if (QUERY_FLAG(target, FLAG_SLEEP))
             {
                 range = MAX(1, range / 2);
             }
@@ -224,43 +221,37 @@ void talk_to_npc(player_t *pl, char *topic)
                 /* Is it visible to the player? */
                 if (!(pl->los_array[x][y] & (LOS_FLAG_BLOCKED | LOS_FLAG_OUT_OF_MAP)))
                 {
-                    if ((t_obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
+                    if ((target->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
                     {
-                        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, t_obj, pl->ob, NULL, topic, 0, 0, 0);
+                        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, target, pl->ob, NULL, topic, 0, 0, 0);
                     }
                     else
                     {
                         gui_npc(pl->ob, GUI_NPC_MODE_NO, NULL);
 
-                        if(t_obj->msg)
+                        if (target->msg)
                         {
                             ndi(NDI_NAVY | NDI_UNIQUE, 0, pl->ob, "%s",
-                                          t_obj->msg);
+                                          target->msg);
                         }
                         else
                         {
                             ndi(NDI_NAVY | NDI_UNIQUE, 0,
                                                  pl->ob, "%s has nothing to say.",
-                                                 QUERY_SHORT_NAME(t_obj, pl->ob));
+                                                 QUERY_SHORT_NAME(target, pl->ob));
                         }
                     }
 
                     /* Wake up target. Do it hear so the script can check
                      * me.f_sleep to see if the player's yakking interrupted
                      * the mob's snooze. */
-                    CLEAR_FLAG(t_obj, FLAG_SLEEP);
+                    CLEAR_FLAG(target, FLAG_SLEEP);
 
                     return;
                 }
             }
         }
-    }
 
-    gui_npc(pl->ob, GUI_NPC_MODE_NO, NULL);
-
-    /* If we have a target, it must be out of range. */
-    if (t_obj)
-    {
         ndi(NDI_UNIQUE, 0, pl->ob, "Your talk target is not in range!");
     }
     else
@@ -268,10 +259,13 @@ void talk_to_npc(player_t *pl, char *topic)
         ndi(NDI_UNIQUE, 0, pl->ob, "There's no-one around to talk to!");
     }
 
+    gui_npc(pl->ob, GUI_NPC_MODE_NO, NULL);
+
     return;
 }
 
-/* open a (npc) gui communication interface */
+/* give order to client to open/close a (npc) gui communication interface */
+// client sided gui communication interface is sending back user choices via talk command (see commands.c cs_cmd_talk)
 void gui_npc(object_t *who, uint8 mode, const char *text)
 {
     NewSocket *ns = &CONTR(who)->socket;
@@ -281,7 +275,7 @@ void gui_npc(object_t *who, uint8 mode, const char *text)
     if (mode == GUI_NPC_MODE_NO ||
         mode >= GUI_NPC_MODE_END)
     {
-        SockBuf_AddChar(ACTIVE_SOCKBUF(ns), GUI_NPC_MODE_NO);
+        SockBuf_AddChar(ACTIVE_SOCKBUF(ns), GUI_NPC_MODE_NO); // close
     }
     else
     {
@@ -289,7 +283,7 @@ void gui_npc(object_t *who, uint8 mode, const char *text)
 
         if (text)
         {
-            SockBuf_AddString(ACTIVE_SOCKBUF(ns), text, strlen(text));
+            SockBuf_AddString(ACTIVE_SOCKBUF(ns), text, strlen(text)); // open
         }
     }
 
