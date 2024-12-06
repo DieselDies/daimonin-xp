@@ -70,7 +70,7 @@ int command_rskill(object_t *pl, char *params)
     }
 }
 
-
+#if 0
 /* Gecko: added a recursive part to search so that we also search in containers */
 static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32 *marked_count)
 {
@@ -116,26 +116,39 @@ static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32
     }
     return NULL;
 }
+#endif
 
-/* op should be a player.
- * we return the object the player has marked with the 'mark' command
- * below.  If no match is found (or object has changed), we return
- * NULL.  We leave it up to the calling function to print messages if
- * nothing is found.
- */
+// I changed function to not browse anymore player inventory
+// with env pointer we can easy check where this item is.
+// name of this function would be better validate_marked_object
+// op must be a player
+// return NULL or marked object
 object_t * find_marked_object(object_t *op)
 {
-    if (op->type != PLAYER)
+    if (!op || op->type != PLAYER)
         return NULL;
 
-    if (!op || !CONTR(op))
-        return NULL;
-    if (!CONTR(op)->mark)
+    player_t *pl = CONTR(op);
+
+    if (!pl || !pl->mark)
         return NULL;
 
-    return find_marked_object_rec(op, &CONTR(op)->mark, &CONTR(op)->mark_count);
+    if (pl->mark->env != op) // this marked item is on ground, in a container or in another player
+        return NULL;
+
+    // this would be a back search (untested), but can only work if mark logic allows to mark an item in a container
+    /* object_t *tmp = pl->mark->env;
+    while (tmp)
+    {
+        if (tmp == op)
+           return pl->mark; // this marked item is in player or in one of his containers
+        tmp = tmp->env;
+    }
+    return NULL; */
+
+    return pl->mark;
+    // return find_marked_object_rec(op, &pl->mark, &pl->mark_count);
 }
-
 
 // examine_monster can be used with intern/extern buffer
 // intern buffer functions check for overflow at end and return pointer to intern buffer (start of string)
