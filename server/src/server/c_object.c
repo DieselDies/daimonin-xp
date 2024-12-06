@@ -70,57 +70,14 @@ int command_rskill(object_t *pl, char *params)
     }
 }
 
-#if 0
-/* Gecko: added a recursive part to search so that we also search in containers */
-static object_t * find_marked_object_rec(object_t *op, object_t **marked, uint32 *marked_count)
-{
-    object_t *tmp,
-           *next,
-           *tmp2;
-
-    /* TODO: wouldn't it be more efficient to search the other way? That is:
-     * start with the marked item, and search outwards through its env
-     * until we find the player? Isn't env always cleared when an object
-     * is removed from its container? */
-
-    /* This may seem like overkill, but we need to make sure that they
-     * player hasn't dropped the item.  We use count on the off chance that
-     * an item got reincarnated at some point.
-     */
-    FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
-    {
-        if (QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
-        {
-            continue;
-        }
-
-        if (tmp == *marked)
-        {
-            if (tmp->count == *marked_count)
-                return tmp;
-            else
-            {
-                *marked = NULL;
-                *marked_count = 0;
-                return NULL;
-            }
-        }
-        else if (tmp->inv)
-        {
-            tmp2 = find_marked_object_rec(tmp, marked, marked_count);
-            if (tmp2)
-                return tmp2;
-            if (*marked == NULL)
-                return NULL;
-        }
-    }
-    return NULL;
-}
-#endif
-
 // I changed function to not browse anymore player inventory
-// with env pointer we can easy check where this item is.
+// with env pointer we can easy check where this item is
 // name of this function would be better validate_marked_object
+// return marked objects in player container also as valid
+// atm client is not allowing to mark/unmark in containers directly
+// client is not sending a cs_cmd_mark command for items in containers
+// but players can mark items and put these in containers or sa can mark directly in containers
+
 // op must be a player
 // return NULL or marked object
 object_t * find_marked_object(object_t *op)
@@ -133,21 +90,19 @@ object_t * find_marked_object(object_t *op)
     if (!pl || !pl->mark)
         return NULL;
 
-    if (pl->mark->env != op) // this marked item is on ground, in a container or in another player
-        return NULL;
+    // if (pl->mark->env != op) // this marked item is on ground, in a container or in another player
+    //    return NULL;
+    // return pl->mark;
 
-    // this would be a back search (untested), but can only work if mark logic allows to mark an item in a container
-    /* object_t *tmp = pl->mark->env;
+    // check if this item is in player or in a container from player
+    object_t *tmp = pl->mark->env;
     while (tmp)
     {
         if (tmp == op)
            return pl->mark; // this marked item is in player or in one of his containers
         tmp = tmp->env;
     }
-    return NULL; */
-
-    return pl->mark;
-    // return find_marked_object_rec(op, &pl->mark, &pl->mark_count);
+    return NULL;
 }
 
 // examine_monster can be used with intern/extern buffer

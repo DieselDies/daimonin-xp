@@ -278,7 +278,7 @@ int command_channel(object_t *ob, char *params)
     {
         char buf[HUGE_BUF];
 
-        object_t *targetob = CONTR(ob)->mark;
+        object_t *targetob = find_marked_object(ob);
 
         if (!targetob) // Don't do anything if there is no marked item.
         {
