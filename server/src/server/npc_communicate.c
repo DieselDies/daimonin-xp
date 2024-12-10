@@ -49,37 +49,31 @@ void communicate(object_t *op, char *txt)
     {
         /* Players can chat with a marked object in their inventory */
         if ((mark = find_marked_object(op)))
-        {
             if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, mark, op, NULL, txt, 0, 0, 0))
                 return;
-        }
     }
     else if (*txt == '/') // op->type != PLAYER
     {
         /* npc chars can hook in here with monster:Communicate("/kiss Fritz"). */
 
         CommArray_s *csp;
-        char        *cp = NULL;
+        char        *cp; // no need to NULL here, strchr will do
 
         // split txt in command and parameter string
-        if ((cp = strchr(++txt, ' ')))
+        if ((cp = strchr(++txt, ' '))) // strchr returns NULL if it finds no whitespace
         {
-            *(cp++) = '\0';
+            *(cp++) = '\0'; // same as *cp = '\0'; cp++;
 
             // skip whitespaces
             while (*cp == ' ')
                 cp++;
 
             if (*cp == '\0') // empty string or only whitespaces in string
-            {
                 cp = NULL;
-            }
         }
 
         if ((csp = find_command_element(txt, EmoteCommands, EmoteCommandsSize)))
-        {
             csp->func(op, cp);
-        }
 
         return;
     }

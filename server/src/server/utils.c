@@ -43,8 +43,6 @@ int look_up_spell_name(const char *spname)
     }
     return -1;
 }
-
-
 racelink_t * find_racelink(const char *name)
 {
     racelink_t   *test    = NULL;
@@ -55,24 +53,6 @@ racelink_t * find_racelink(const char *name)
                 break;
 
     return test;
-}
-
-/* this function does 2 things: controlling we have
- * a legal string - if not, return NULL  - if return string*
- * - remove all whitespace in front (if all are whitespace
- *   we return NULL)
- */
-char * cleanup_string(char *ustring)
-{
-    /* kill all whitespace */
-    while (*ustring != '\0' && isspace(*ustring))
-        ustring++;
-
-    /* this happens when whitespace only string was submited */
-    if (!ustring || *ustring == '\0')
-        return NULL;
-
-    return ustring;
 }
 
 /* get_token() extracts the first 'token' from string, writing this to token
@@ -225,4 +205,81 @@ int leftstring_is_same(char *s1, char *s2, int x)
         s2++;
     }
     return 0;
+}
+
+// uint32 0 to 4,294,967,295 (max 9 digits are save, 10th digit need extra check. 11th+ digit is for sure overflow)
+// return 0 no overflow
+//        1 overflow
+// function has no initial NULL check
+// function is focused on findind uint32 overflows and don't care about non digit strings
+int string_overflows_uint32(char *string)
+{
+    int digit = 0;
+    char *s = string;
+    while (*s >= '0' && *s <= '9')
+    {
+        digit++;
+        if (digit > 10)
+            return 1; // diggit overflow
+        s++;
+    }
+
+    if (digit == 10)
+    {
+        const char *max = "4294967295";
+        int pos;
+        for (pos = 0; pos < 10; pos++)
+        {
+            if (*(string + pos) > *(max + pos))
+                return 1; // max overflow
+        }
+    }
+    return 0;
+}
+
+// fast function to parse string to value, focus is on speed and validation
+
+// function has no initial null check
+// we return pointer to next char behind our parsed value or NULL when invalid
+// we write the value to an extern adress we need the pointer before
+// in case of invalid (NULL)
+// we write value 0 for invalid syntax and value 1 for overflow
+
+// extern call is
+// *char pos ... points to the memory with the string (start)
+// uint32 value;
+// pos = string_to_uint32(pos, &value)
+// if (pos)
+//     printf("value is %lu\n", value);
+// else
+//     printf("%s error!\n", val?"overflow":"syntax");
+
+// because our source "value" is in string format, we can easy detect uint32 overflow without slow math
+// by counting the digits and comparing with a max string if nessessary -> see string_overflows_uint32
+char * string_to_uint32(char *string, uint32 *value)
+{
+    if (*string >= '0' && *string <= '9') // check for number
+    {
+        if (string_overflows_uint32(string))
+        {
+            *value = 1; // overflow error
+            return NULL;
+        }
+
+        *value = *string - '0'; // init value with first diggit
+        string++;
+
+        while (*string >= '0' && *string <= '9')
+        {
+           *value = *value * 10 + (*string - '0');
+           string++;
+        }
+        return string;
+    }
+    else
+    {
+        // error, in this case also the - is an error, we want parse an unsigned type here
+        *value = 0; // syntax error
+        return NULL;
+    }
 }

@@ -459,7 +459,7 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
     object_t          *ob;
     char            *cp;
     CommArray_s     *csp = NULL;
-    struct channels *channel=NULL;
+    struct channels *channel = NULL;
     char             ch_buf[512];  /* Player cmds max 250 chars, so should be enough */
 
     /* we assume that our slash command is always a zero terminated string */
@@ -471,7 +471,6 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
         ns->status != Ns_Playing)
     {
         ns->status = Ns_Dead;
-
         return;
     }
 
@@ -479,17 +478,21 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
 
     if (!(pl->state & ST_PLAYING))
     {
-        ndi(NDI_UNIQUE, 0, ob, "You can not issue commands - state is not ST_PLAYING (%s)",
-                             buf);
-
+        ndi(NDI_UNIQUE, 0, ob, "You can not issue commands - state is not ST_PLAYING (%s)", buf);
         return;
     }
 
-    /* remove the command from the parameters */
-    if ((cp = strchr(buf, ' ')))
+    // split txt in command and parameter string
+    if ((cp = strchr(buf, ' '))) // strchr returns NULL if it finds no whitespace
     {
-        *(cp++) = '\0';
-        cp = cleanup_string(cp);
+        *(cp++) = '\0'; // same as *cp = '\0'; cp++;
+
+        // skip whitespaces
+        while (*cp == ' ')
+            cp++;
+
+        if (*cp == '\0') // empty string or only whitespaces in string
+            cp = NULL;
     }
 
     /* Find the command. */
@@ -505,8 +508,7 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
          * think this can be set from the client yet, so its use would be
          * pointless ATM.
          * -- Smacky 20090607 */
-        ndi(NDI_UNIQUE | NDI_YELLOW, 0, ob, "/%s %s",
-                             buf, (cp) ? cp : "");
+        ndi(NDI_UNIQUE | NDI_YELLOW, 0, ob, "/%s %s", buf, (cp) ? cp : "");
     }
 
     /* Execute the command, and check it's return value */
@@ -531,7 +533,7 @@ void cs_cmd_generic(char *buf, int len, NewSocket *ns)
 
         case COMMANDS_RTN_VAL_ERROR:
             /* User has formatted command properly, but there was some other error
-             * Maybe, they got the parameters wrong, e.g. /kick non-existant-player-name
+             * Maybe, they got the parameters wrong, e.g. /kick non-existent-player-name
              * The specific function should handle the output to the player */
             return;
 
@@ -1213,6 +1215,21 @@ void cs_cmd_mark(char *data, int len, NewSocket *ns)
     SOCKBUF_REQUEST_FINISH(&pl->socket, SERVER_CMD_MARK, SOCKBUF_DYNAMIC);
 }
 
+// client sends a talk command (player uses /talk or gui communication interface wraps a talk)
+// first char in data is the mode send by client
+// client is sending GUI_NPC_MODE_NPC in relation to normal talk interactions
+// client is sending talk and GUI_NPC_MODE_QUEST for /qlist command
+// client is sending GUI_NPC_MODE_NPC and "/help" to target the help interface
+// without protocol changes we can only go in GUI_NPC_MODE_NPC like the /help logic is doing, to use this interface for non npc situations
+
+// I added the @ as a toogle to send data to an apply event
+// syntax "@count:data"
+// when finding a valid apply event syntax, logic loops objects on player spot and searches for the count
+// when finding this object and this object has also an apply event, logic starts this event with the data part of the string
+
+// this talk "hack" is visible for players and commands can also be direct typed by players
+// this is a cosmetic problem, but it would be better to have a better client/server protocol for the gui communication interface
+
 void cs_cmd_talk(char *data, int len, NewSocket *ns)
 {
     player_t *pl;
@@ -1229,19 +1246,81 @@ void cs_cmd_talk(char *data, int len, NewSocket *ns)
         return;
     }
 
-    mode = GetChar_Buffer(data);
+    mode = GetChar_Buffer(data); // !this is a macro, also processing a data++
 
     switch (mode)
     {
-        case GUI_NPC_MODE_NO:
+        case GUI_NPC_MODE_NO: // for what we have this mode server sided?
+            // using GUI_NPC_MODE_NO in direction to client is order to close npc interface
+            // but for what we need a mode, where client is sending something in GUI_NPC_MODE_NO and server is doing nothing?
             break;
 
         case GUI_NPC_MODE_NPC:
-            if (strncmp(data, "/help", 5) == 0)
+            if (*data == '@') // apply mode
             {
-                command_help(pl->ob, (data + 6));
-                return;
+                // validate syntax, parse the count
+                char *pos = data + 1;
+                char *msg;
+                if ((msg = strchr(pos, ':'))) // strchr returns NULL if it finds no :
+                {
+                    msg++; // adjust behind the :
+
+                    uint32 count;
+                    pos = string_to_uint32(pos, &count);
+
+                    // tmp debugs
+                    // if (pos)
+                    //     printf("count is %lu\n", count);
+                    // else
+                    //     printf("%s error!\n", count?"overflow":"syntax");
+
+                    // strict : we can do, if pos is not the ':' we declare this as syntax error
+                    // or we simple allow something like @123abc:hello and ignore the abc
+
+                    if (pos)
+                    {
+                        // we have a valid syntax and a valid object count
+                        // compare if it's on map tile from player
+                        msp_t *msp;
+                        msp = MSP_KNOWN(pl->ob); // get pointer to this map tile "space"
+
+                        object_t *obj = msp->first; // get first object on this tile
+
+                        while (obj) // find object and check for apply event
+                        {
+                            if (obj->count == count)
+                            {
+                                if (obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_APPLY))
+                                {
+                                    // send rest of talk data to event
+                                    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, obj, pl->ob, NULL, msg, 0, 0, 0);
+                                    return;
+                                }
+                                LOG(llevInfo, "INFO:: cs_cmd_talk : client sends talk to object without an apply event!\n");
+                                return;
+                            }
+                        obj = obj->below;
+                        } // while
+                        LOG(llevInfo, "INFO:: cs_cmd_talk : client sends talk to an object not found on player spot!\n");
+                        return;
+                    }
+                    LOG(llevInfo, "INFO:: cs_cmd_talk : client sends invalid count!\n");
+                    return;
+                }
+                // client send @ but no :
+                // we let pass this to normal talk
             }
+            else if (*data == '/')
+            {
+                data++;
+                // if (strncmp(data, "help", 4) == 0)
+                if (leftstring_is_same(data, "help", 4))
+                {
+                    command_help(pl->ob, data + 5);
+                    return;
+                }
+            }
+
             talk_to_npc(pl, data);
 
             break;
@@ -1782,7 +1861,7 @@ void cs_cmd_delchar(char *buf, int len, NewSocket *ns)
     /* no player with that name is part of this account.
      * this is a hack or a nasty sync problem - the client MUST send us a name which is part of account
      */
-    if(ret == ACCOUNT_STATUS_EXISTS)
+    if (ret == ACCOUNT_STATUS_EXISTS)
     {
         ns->status = Ns_Dead;
         return;
@@ -1791,7 +1870,7 @@ void cs_cmd_delchar(char *buf, int len, NewSocket *ns)
     /* save the account and update the client in any case - if we don't do it it stays in delete wait status*/
     account_save(&ns->pl_account, ns->pl_account.name);
 
-    if(ret != ACCOUNT_STATUS_OK) /* just tell the client we had a problem ... no need for details */
+    if (ret != ACCOUNT_STATUS_OK) /* just tell the client we had a problem ... no need for details */
         player_addme_failed(ns, ADDME_MSG_CORRUPT);
 
     /* we just refresh a valid account, so force an OK status */
