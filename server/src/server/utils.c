@@ -23,16 +23,11 @@
     The author can be reached via e-mail to info@daimonin.org
 */
 
-/*
- * Functions we have no good other place for to add in.
- */
+/* Functions we have no good other place for to add in. */
 
 #include <global.h>
 
-/*
- *  Return the number of the spell that whose name passes the pasesed string
- *  argument.   Return -1 if no such spell name match is found.
- */
+/* Search for a spell by name and return number of this spell or -1 if not found. */
 int look_up_spell_name(const char *spname)
 {
     register int i;
@@ -43,6 +38,7 @@ int look_up_spell_name(const char *spname)
     }
     return -1;
 }
+
 racelink_t * find_racelink(const char *name)
 {
     racelink_t   *test    = NULL;
@@ -125,10 +121,9 @@ char *get_token(char *string, char *token, uint8 qflag)
     return (string + i);
 }
 
-/* buf_overflow() - we don't want to exceed the buffer size of
- * buf1 by adding on buf2! Returns true if overflow will occur.
- */
-
+// needs two null terminated strings and the max allowed buffersize
+// checks if both string fits in this buffersize by calcing the string lengths
+// returns 1 if buffer overflows
 int buf_overflow(const char *buf1, const char *buf2, int bufsize)
 {
     int len1 = 0, len2 = 0;
@@ -177,7 +172,7 @@ void NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob, char *format, ...
 }
 
 // fast function to compare two strings
-// !has no check for NULL, so only call with valid strings
+// has no check for NULL, so only call with valid strings
 int string_is_same(char *s1, char *s2)
 {
     while (*s1 == *s2)
@@ -192,8 +187,8 @@ int string_is_same(char *s1, char *s2)
 // fast function to compare two strings
 // same as above, but compares only x chars
 // so works with not 0 terminated strings or can be used to compare partial
-// !has no check for NULL, so only call with valid strings
-// has no initial x<1 check, so call with x<1 is same than call with x=1
+// has no check for NULL, so only call with valid strings
+// has no initial x < 1 check, so call with x < 1 is same than call with x = 1
 int leftstring_is_same(char *s1, char *s2, int x)
 {
     while (*s1 == *s2)
@@ -211,7 +206,7 @@ int leftstring_is_same(char *s1, char *s2, int x)
 // return 0 no overflow
 //        1 overflow
 // function has no initial NULL check
-// function is focused on findind uint32 overflows and don't care about non digit strings
+// function is focused on finding uint32 overflows and don't care about non digit strings
 int string_overflows_uint32(char *string)
 {
     int digit = 0;
