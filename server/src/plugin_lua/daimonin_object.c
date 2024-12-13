@@ -1200,10 +1200,11 @@ static int GameObject_Interface(lua_State *L)
 
     get_lua_args(L, "Oi|s", &self, &mode, &txt);
 
-    if (mode >= GUI_NPC_MODE_END)
+    // unnessary redundant check here, gui_npc checks this again
+    /*if (mode >= GUI_NPC_MODE_END)
     {
         mode = GUI_NPC_MODE_NO;
-    }
+    }*/
 
     hooks->gui_npc(WHO, mode, txt);
 
