@@ -143,7 +143,6 @@ extern void             NDI_LOG(log_t logLevel, int flags, int pri, object_t *ob
 extern int              string_is_same(char *s1, char *s2);
 extern int              leftstring_is_same(char *s1, char *s2, int x);
 char                   *string_to_uint32(char *string, uint32 *value);
-char                   *string_to_sint32(char *string, sint32 *value);
 
 /* view_map.c */
 void            draw_client_map(player_t *pl);
