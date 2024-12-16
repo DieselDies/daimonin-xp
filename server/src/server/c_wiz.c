@@ -116,9 +116,8 @@ int command_kick(object_t *op, char *params)
      * Now we give him a 1min temp ban, so he can
      * think about it.
      * If its a "technical" kick, the 10 sec is a protection.
-     * Perhaps we want reset a map or whatever.
-     */
-    ticks = (int)(pticks_second * 60);
+     * Perhaps we want reset a map or whatever. */
+    ticks = (int)(pticks_second * 60); // pticks_second is uint32, then *60 and then the typcast to int (sint32)? luckyly pticks_seconds is mostly around 8
     add_ban_entry(NULL, params, NULL, ticks, ticks); // Note - obviously no need to call remove_ban_entry() here
 
     return COMMANDS_RTN_VAL_OK;
@@ -1148,8 +1147,7 @@ int command_serverspeed(object_t *op, char *params)
 
     if (!params)
     {
-        ndi(NDI_UNIQUE, 0, op, "Current server speed is %u ums per round (%u rounds per second)",
-            pticks_ums, pticks_second);
+        ndi(NDI_UNIQUE, 0, op, "Current server speed is %u ums per round (%u rounds per second)", pticks_ums, pticks_second);
         return COMMANDS_RTN_VAL_OK_SILENT;
     }
 
@@ -1160,8 +1158,7 @@ int command_serverspeed(object_t *op, char *params)
 
     set_pticks_time(i);
     GETTIMEOFDAY(&last_time);
-    ndi(NDI_UNIQUE, 0, op, "Set server speed to %u ums per round (%u rounds per second)",
-        pticks_ums, pticks_second);
+    ndi(NDI_UNIQUE, 0, op, "Set server speed to %u ums per round (%u rounds per second)", pticks_ums, pticks_second);
     return COMMANDS_RTN_VAL_OK;
 }
 

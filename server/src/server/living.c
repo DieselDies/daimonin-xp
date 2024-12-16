@@ -2318,7 +2318,7 @@ no_skill_ptr_jmp:
     }*/
 
     // this is better, server and client working synchronous
-    pl->weapon_sp = (int) (op->weapon_speed * 1000.0f); // whats pticks_second ??? should we use this here instead of constant 1000.0f?
+    pl->weapon_sp = (int) (op->weapon_speed * 1000.0f);
     pl->speed = op->speed;
 
     /* in stats.dam is now the real base damage we feed the attack function with. For the client

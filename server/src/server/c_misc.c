@@ -315,7 +315,7 @@ int command_mapinfo(object_t *op, char *params)
  * TODO: Finish listing layout. */
 static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
 {
-    uint32  seconds = (ROUND_TAG - ROUND_TAG % (long unsigned int)MAX(1, pticks_second)) / pticks_second;
+    uint32 seconds = (pticks - pticks % pticks_second) / pticks_second;
 
     if (list <= 0)
     {

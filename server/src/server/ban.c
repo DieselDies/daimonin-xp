@@ -355,7 +355,7 @@ static void ban_inform_client(NewSocket *ns, objectlink_t *ol, ENUM_BAN_TYPE ban
 
         Write_String_To_Socket(ns, SERVER_CMD_DRAWINFO, buf , strlen(buf));
         player_addme_failed(ns, ADDME_MSG_DISCONNECT); /* tell client we failed and kick him away */
-        ns->inactive_when = ROUND_TAG + INACTIVE_ZOMBIE * pticks_second;
+        ns->inactive_when = pticks + INACTIVE_ZOMBIE * pticks_second;
         ns->status = Ns_Zombie; /* we hold the socket open for a *bit* */
         ns->inactive_flag = 1;
     }

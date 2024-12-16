@@ -2187,7 +2187,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                 player_t *party;
                 for (party = CONTR(pl->group_leader); party; party = party->group_next ? CONTR(party->group_next) : NULL)
                 {
-                    if (party != pl && ROUND_TAG - party->last_skill_tick < 7 * pticks_second)
+                    if (party != pl && pticks - party->last_skill_tick < 7 * pticks_second)
                     {
                         corpse_copy = clone_object(corpse, corpse->type, 0);
                         corpse_copy->x = corpse->x;

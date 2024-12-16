@@ -3218,7 +3218,7 @@ void swap_map(map_t *map, int force_flag)
     if (
 #ifdef MAP_RESET
         !MAP_WHEN_RESET(map) ||
-         MAP_WHEN_RESET(map) > (ROUND_TAG - ROUND_TAG % (long unsigned int)MAX(1, pticks_second)) / pticks_second
+         MAP_WHEN_RESET(map) > (pticks - pticks % pticks_second) / pticks_second
 #else
         1
 #endif
@@ -3320,9 +3320,7 @@ void map_check_in_memory(map_t *m)
                      * -- Smacky 20120811 */
 #else
                 /* So it's swap time. */
-                if (MAP_WHEN_SWAP(this) <= (ROUND_TAG - ROUND_TAG %
-                                            (long unsigned int)MAX(1, pticks_second)) /
-                                            pticks_second)
+                if (MAP_WHEN_SWAP(this) <= (pticks - pticks % pticks_second) / pticks_second)
                 {
                     uint8 i,
                           noswap = 0;
@@ -3371,9 +3369,7 @@ void map_check_in_memory(map_t *m)
         if ((this->status & MAP_STATUS_MANUAL_RESET) &&
             MAP_WHEN_RESET(this))
         {
-            sint32 countdown = MAP_WHEN_RESET(this) - (ROUND_TAG - ROUND_TAG %
-                                                       (uint32)MAX(1, pticks_second)) /
-                                                      pticks_second;
+            sint32 countdown = MAP_WHEN_RESET(this) - (pticks - pticks % pticks_second) / pticks_second;
 
              if (countdown > 0 &&      // not for 0
                  (!(countdown % 30) || // every 30s
@@ -3402,9 +3398,7 @@ void map_check_in_memory(map_t *m)
                 ((this->status & MAP_STATUS_MANUAL_RESET) ||
                  this->tmpname) &&
                 MAP_WHEN_RESET(this) &&
-                MAP_WHEN_RESET(this) <= (ROUND_TAG - ROUND_TAG %
-                                          (long unsigned int)MAX(1, pticks_second)) /
-                                          pticks_second)
+                MAP_WHEN_RESET(this) <= (pticks - pticks % pticks_second) / pticks_second)
             {
                 /* On a manual reset we may want to immediately reload the
                  * source map which also means we need to juggle any players on
