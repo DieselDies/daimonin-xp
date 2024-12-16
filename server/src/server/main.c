@@ -61,9 +61,7 @@ static char     days[7][4]  =
  * -- Smacky 20090613 */
 void version(object_t *op)
 {
-    /* If in a socket, don't print out the list of authors.  It confuses the
-     * crossclient program.
-     */
+    /* If in a socket, don't print out the list of authors. It confuses the crossclient program. */
     if (op == NULL)
         return;
     ndi(NDI_UNIQUE, 0, op, "Authors and contributors to Daimonin & Crossfire:");
@@ -137,10 +135,8 @@ int get_new_instance_num(void)
  * extent for debugging as well as to get a better idea of the time used
  * by the various functions.  process_players1() does the processing before
  * objects have been updated, process_players2() does the processing that
- * is needed after the players have been updated.
- */
-
-void process_players1(map_t *map)
+ * is needed after the players have been updated. */
+void process_players1()
 {
     player_t *pl;
 
@@ -172,7 +168,7 @@ void process_players1(map_t *map)
             do_some_living(op);
         }
 
-        if ((pl->last_save_tick + AUTOSAVE) < ROUND_TAG &&
+        if ((pl->last_save_tick + AUTOSAVE) < pticks &&
             (pl->state & ST_PLAYING)) // don't save when player is logging in
         {
             map_t *om = pl->ob->map,
@@ -183,7 +179,7 @@ void process_players1(map_t *map)
     }
 }
 
-void process_players2(map_t *map)
+void process_players2()
 {
     player_t *pl;
 
@@ -191,15 +187,10 @@ void process_players2(map_t *map)
     {
         object_t *who = pl->ob;
 
-        if(pl->socket.status != Ns_Playing)
+        if (pl->socket.status != Ns_Playing)
             continue;
 
-        /* thats for debug spells - if enabled, mana/grace is always this value
-            who->stats.grace = 900;
-            who->stats.sp = 900;
-            */
-
-        /* Check that our target is still valid  -- if not, update client. When
+        /* Check that our target is still valid -- if not, update client. When
          * mode is SELF, assume that all is well. */
         if (pl->target_mode != LOS_TARGET_SELF)
         {
@@ -249,10 +240,9 @@ void process_players2(map_t *map)
             pl->action_timer = 0;
 
             /* now use the new target system to hit our target... Don't hit non
-            * friendly objects, ourself or when we are not in combat mode.
-            */
-            if(pl->combat_mode &&
-               pl->target_mode == LOS_TARGET_ENEMY)
+            * friendly objects, ourself or when we are not in combat mode. */
+            if (pl->combat_mode &&
+                pl->target_mode == LOS_TARGET_ENEMY)
             {
                 object_t *target = pl->target_ob;
 
@@ -277,7 +267,7 @@ static void process_map_events(map_t *map)
     tag_t   tag;
 
     /* Find first object in activelist (skip sentinel) */
-    if(map == NULL)
+    if (map == NULL)
         first_obj = active_objects->active_next;
     else
         first_obj = map->active_objects->active_next;
@@ -293,7 +283,7 @@ static void process_map_events(map_t *map)
         if (OBJECT_FREE(op))
         {
             LOG(llevBug, "BUG: process_events(): Free object %s (count: %d) on active list for %s (%d,%d) flag:%d\n",
-                            STRING_OBJ_NAME(op), op->count, STRING_MAP_PATH(op->map), op->x, op->y, QUERY_FLAG(op, FLAG_IN_ACTIVELIST));
+                STRING_OBJ_NAME(op), op->count, STRING_MAP_PATH(op->map), op->x, op->y, QUERY_FLAG(op, FLAG_IN_ACTIVELIST));
             SET_FLAG(op, FLAG_IN_ACTIVELIST);
             activelist_remove(op);
             continue;
@@ -301,14 +291,13 @@ static void process_map_events(map_t *map)
 
         /* Gecko: This is not really a bug, but it has to be thought trough...
          * If an active object is remove_ob():ed and not reinserted during process_events(),
-         * this might happen. It normally means that the object was killed, but you never know...
-         */
+         * this might happen. It normally means that the object was killed, but you never know... */
         if (QUERY_FLAG(op, FLAG_REMOVED))
         {
             /*
-                LOG(llevDebug, "PROBLEM: process_events(): Removed object on active list  %s (%s, type:%d count:%d)\n",
-                                      op->arch->name,STRING_OBJ_NAME(op),op->type, op->count);
-                */
+            LOG(llevDebug, "PROBLEM: process_events(): Removed object on active list  %s (%s, type:%d count:%d)\n",
+                op->arch->name,STRING_OBJ_NAME(op),op->type, op->count);
+            */
             op->speed = 0;
             update_ob_speed(op);
             continue;
@@ -323,7 +312,6 @@ static void process_map_events(map_t *map)
             update_ob_speed(op);
             continue;
         }
-
 
         if (op->map == NULL && op->env == NULL)
         {
@@ -348,7 +336,7 @@ static void process_map_events(map_t *map)
 
         /* only players and monsters should have weapon_speed set and be active */
         // if we make the PARALYZED check here, weapon swing timer is totally stopped when paralysed, this feels bad,
-        // when players come out of paralzye, but still have their 2handed/polearm cooldowns
+        // when players come out of paralyze, but still have their 2handed/polearm cooldowns
         if (op->weapon_speed) // && !QUERY_FLAG(op, FLAG_PARALYZED))
         {
             // instead we continue the timer
@@ -356,7 +344,7 @@ static void process_map_events(map_t *map)
                 op->weapon_speed_left -= WEAPON_SWING_TIME;
 
             // and then we delay the swing, when we are paralyzed
-            if (QUERY_FLAG(op, FLAG_PARALYZED) && op->weapon_speed_left<=0)
+            if (QUERY_FLAG(op, FLAG_PARALYZED) && op->weapon_speed_left <= 0)
                 op->weapon_speed_left = WEAPON_SWING_TIME; // so next unparalyzed tick we can hit
 
             /* PLAYER swings - monster swing will be done implicit in process_object() */
@@ -377,8 +365,6 @@ static void process_map_events(map_t *map)
         {
             move_monster(op, 0); /* false = only weapon action */
         }
-
-
 
         /* Eneq(@csd.uu.se): Handle archetype-field anim_speed differently when
            it comes to the animation. If we have a value on this we don't animate it
@@ -425,15 +411,15 @@ void process_events()
 #if defined TIME_PROCESS_EVENTS
     TPR_START();
 #endif
-    process_players1(NULL);
+    process_players1();
     /* Preprocess step: move all objects in inserted_active_objects
      * into their real activelists */
     /* TODO: to make AI more efficient, keep activelist sorted with
      * mobs&players first and less interesting objects next, or
      * have two activelists per map for that */
-    if(inserted_active_objects) {
+    if (inserted_active_objects) {
         object_t *obj, *next;
-        for(obj = inserted_active_objects; obj; obj = next)
+        for (obj = inserted_active_objects; obj; obj = next)
         {
             next = obj->active_next;
 
@@ -449,18 +435,18 @@ void process_events()
              * We must ensure that ->map is NULL when an inventory object is handled
              * by the active list. Or we can run in sideeffect too.
              */
-            if(obj->env && obj->map) /* object is in inventory! */
+            if (obj->env && obj->map) /* object is in inventory! */
             {
                 LOG( llevDebug, "ACTIVEBUG: object with env and map - set map to NULL! obj %s in %s\n",
                      STRING_OBJ_NAME(obj), STRING_OBJ_NAME(obj->env) );
                 obj->map = NULL;
             }
-            if(obj->map)
+            if (obj->map)
             {
                 /* In case the map was swapped out with an object in the insertion list
                  * (This probably doesn't happen, since all objects are removed when the map
                  * is swapped out) */
-                if(obj->map->in_memory != MAP_MEMORY_ACTIVE)
+                if (obj->map->in_memory != MAP_MEMORY_ACTIVE)
                 {
                     /* FIXME: for now we'll just see if this happens */
                     LOG( llevDebug, "ACTIVEBUG: object on map not in memory! obj %s in %s\n",
@@ -478,14 +464,13 @@ void process_events()
                 active_objects->active_next = obj;
                 obj->active_prev = active_objects;
             }
-            if(obj->active_next)
+            if (obj->active_next)
                 obj->active_next->active_prev = obj;
         }
         inserted_active_objects = NULL;
     }
 
-    /* Now, process all map-based activelists, and the activelist
-     * for objects not on maps */
+    /* Now, process all map-based activelists, and the activelist for objects not on maps */
     process_map_events(NULL);
 
     /* TODO: only go through maps in special list of maps with active objects */
@@ -495,7 +480,7 @@ void process_events()
             process_map_events(map);
     }
 
-    process_players2(NULL);
+    process_players2();
 
 #if defined TIME_PROCESS_EVENTS
     TPR_STOP("Process events");
@@ -510,8 +495,7 @@ void clean_tmp_files(int flag)
 
     /* We save the maps - it may not be intuitive why, but if there are unique
      * items, we need to save the map so they get saved off.  Perhaps we should
-     * just make a special function that only saves the unique items.
-     */
+     * just make a special function that only saves the unique items. */
     for (m = first_map; m != NULL; m = next)
     {
         next = m->next;
@@ -520,9 +504,8 @@ void clean_tmp_files(int flag)
          * update the log file.  Otherwise, save the map (mostly for unique item
          * stuff).  Note that the clean_tmp_map is called after the end of
          * the for loop but is in the #else bracket.  IF we are recycling the maps,
-         * we certainly don't want the temp maps removed.
-         */
-        if(flag)
+         * we certainly don't want the temp maps removed. */
+        if (flag)
 #ifdef RECYCLE_TMP_MAPS
         {
             swap_map(m, 0);
@@ -541,7 +524,7 @@ void cleanup_without_exit(void)
     LOG(llevDebug, "Cleanup called.  freeing data.\n");
     clean_tmp_files(1);
     write_book_archive();
-    write_tadclock();   /* lets just write the clock here */
+    write_tadclock(); /* lets just write the clock here */
     save_ban_file();
 
     /* that must be redone: clear cleanup so we know 100% all memory is freed */
@@ -610,8 +593,7 @@ void dequeue_path_requests()
 #endif /* LEFTOVER_CPU_FOR_PATHFINDING */
 }
 
-/*
- *  do_specials() is a collection of functions to call from time to time.
+/* do_specials() is a collection of functions to call from time to time.
  * Modified 2000-1-14 MSW to use the global pticks count to determine how
  * often to do things.  This will allow us to spred them out more often.
  * I use prime numbers for the factor count - in that way, it is less likely
@@ -621,37 +603,32 @@ void dequeue_path_requests()
  * done on the same tick, but that will happen very infrequently
  *
  * I also think this code makes it easier to see how often we really are
- * doing the various things.
- */
-
+ * doing the various things. */
 void do_specials()
 {
 #ifdef DEBUG_CALENDAR
-    if (!(ROUND_TAG % (PTICKS_PER_ARKHE_HOUR/* / ARKHE_MES_PER_HR*/)) &&
+    if (!(pticks % (PTICKS_PER_ARKHE_HOUR/* / ARKHE_MES_PER_HR*/)) &&
         first_player)
     {
         (void)command_time(first_player->ob, "verbose");
     }
 #endif
 
-    if (!(ROUND_TAG % PTICKS_PER_ARKHE_HOUR))
+    if (!(pticks % PTICKS_PER_ARKHE_HOUR))
         tick_tadclock();
 
-    if (!(ROUND_TAG % 2))
+    if (!(pticks % 2))
         dequeue_path_requests();
 
-    /*   if (!(ROUND_TAG % 20)) */ /*use this for debuging */
-
     /* We only check for maps needing swap/reset every second. */
-    if (!(ROUND_TAG % (long unsigned int)MAX(1, pticks_second)))
+    if (!(pticks % pticks_second))
     {
         map_check_in_memory(NULL);
     }
 
-    if (!(ROUND_TAG % 2521))
+    if (!(pticks % 2521))
         metaserver_update();    /* 2500 ticks is about 5 minutes */
 }
-
 
 /* The shutdown agent is a automatic timer which shuts down the server after
  * the given time. It gives out messages to all players to announce the
@@ -717,8 +694,7 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
         sd_timer = timer;
         GETTIMEOFDAY(&tv1);
 
-        /* Make a staic copy of the caller's name in case he logs before the
-           countdown is done. */
+        /* Make a copy of the caller's name in case he logs before the countdown is done. */
         if (pl)
         {
             sprintf(name, "%s", STRING_OBJ_NAME(pl->ob));
@@ -787,8 +763,7 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
         t_min = t_tot / 60;
         t_sec = t_tot - t_min * 60;
 
-        /* To everyone if the countdown has been reset or every minute on the
-         * minute. */
+        /* To everyone if the countdown has been reset or every minute on the minute. */
         if (!t_sec ||
             timer >= 0)
         {
@@ -811,15 +786,15 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
 }
 
 /* we traverse through the *all* saved player files in /data
-* and collect statistic data from them.
-* DEBUG & DEVELOPLEMT only.
-* We use this for player transformation for version changes but
-* this is also useful for statistic analyzes.
-* Why is it here and not in a extern script?
-* Simple reason: fix_player() and the loader will
-* alter the saved base data of a player alot and rebuilding
-* that external to get the real ingame stats is a source of possible bugs.
-*/
+ * and collect statistic data from them.
+ * DEBUG & DEVELOPLEMT only.
+ * We use this for player transformation for version changes but
+ * this is also useful for statistic analyzes.
+ * Why is it here and not in a extern script?
+ * Simple reason: fix_player() and the loader will
+ * alter the saved base data of a player alot and rebuilding
+ * that external to get the real ingame stats is a source of possible bugs.
+ */
 #ifdef DEBUG_TRAVERSE_PLAYER_DIR
 static void traverse_player_stats(char* start_dir)
 {
@@ -852,7 +827,7 @@ static void traverse_player_stats(char* start_dir)
     }
 
     /* scan the directory, traversing each sub-directory, and */
-    /* matching the pattern for each file name.               */
+    /* matching the pattern for each file name. */
     while ((entry = readdir(dir)))
     {
         /* check if the given entry is a directory. */
@@ -925,7 +900,7 @@ static void traverse_player_stats(char* start_dir)
 }
 #endif
 
-/* TODO: We can probab;y throw away add_time() and time_until_next_tick() and
+/* TODO: We can probably throw away add_time() and time_until_next_tick() and
  * just use some inline TPR calls. But my brain isn't tuned in to the maths
  * right now.
  *
@@ -937,19 +912,23 @@ static inline void add_time(struct timeval *dst, struct timeval *a, struct timev
     dst->tv_sec = a->tv_sec + b->tv_sec;
     dst->tv_usec = a->tv_usec + b->tv_usec;
 
-    if(dst->tv_sec < 0 || (dst->tv_sec == 0 && dst->tv_usec < 0))
+    if (dst->tv_sec < 0 || (dst->tv_sec == 0 && dst->tv_usec < 0))
     {
-        while(dst->tv_usec < -1000000) {
+        while (dst->tv_usec < -1000000)
+        {
             dst->tv_sec -= 1;
             dst->tv_usec += 1000000;
         }
-    } else
+    }
+    else
     {
-        while(dst->tv_usec < 0) {
+        while (dst->tv_usec < 0)
+        {
             dst->tv_sec -= 1;
             dst->tv_usec += 1000000;
         }
-        while(dst->tv_usec > 1000000) {
+        while (dst->tv_usec > 1000000)
+        {
             dst->tv_sec += 1;
             dst->tv_usec -= 1000000;
         }
@@ -975,14 +954,13 @@ static inline int time_until_next_tick(struct timeval *out)
     /* if(timercmp(&next_tick, &now, <) || timercmp(&next_tick, &now, ==)) */
 
     /* timercmp() seems be broken under windows. Well, this is even faster */
-    if( next_tick.tv_sec < now.tv_sec ||
+    if (next_tick.tv_sec < now.tv_sec ||
         (next_tick.tv_sec == now.tv_sec && next_tick.tv_usec <= now.tv_usec))
     {
         /* this must be now time and not next_tick.
          * IF the last tick was really longer as pticks_ums,
          * we need to come insync now again.
-         * Or, in bad cases, the more needed usecs will add up.
-         */
+         * Or, in bad cases, the more needed usecs will add up. */
         last_time.tv_sec = now.tv_sec;
         last_time.tv_usec = now.tv_usec;
 
@@ -1000,23 +978,17 @@ static inline int time_until_next_tick(struct timeval *out)
     return 1;
 }
 
-/* sleep_delta checks how much time has elapsed since last tick. If it is less
- * than pticks_ums, the remaining time is slept with select().
- *
- * Polls the sockets and handles or queues incoming requests returns at the
- * time for the next tick. */
+// sleep delta uses the rest of unused tick time to call doeric_server in SOCKET_UPDATE_CLIENT mode
+// to poll the sockets and handle/queue incoming requests
 static inline void sleep_delta()
 {
     struct timeval timeout;
 
-    /* TODO: ideally we should use the return value from select to know if it
-     * timed out or returned because of some other reason, but this also
-     * works reasonably well... */
-    while(time_until_next_tick(&timeout))  /* fill timeout... */
+    while (time_until_next_tick(&timeout)) // if we have still time before next tick, give this to doeric_server()
         doeric_server(SOCKET_UPDATE_CLIENT, &timeout);
 }
 
-void iterate_main_loop()
+void main_loop()
 {
     struct timeval timeout;
 
@@ -1025,52 +997,51 @@ void iterate_main_loop()
     CFParm  CFP;
 #endif
 
-    nroferrors = 0;                 /* every llevBug will increase this counter - avoid LOG loops */
-    pticks++;                       /* ROUND_TAG ! this is THE global tick counter . Use ROUND_TAG in the code */
-
-    /* Only call this every second. More precision is unnecessary.
-     * We assume it won't be called in the first second of the server's life,
-     * to save a check. */
-    if (!(ROUND_TAG % (long unsigned int)MAX(1, pticks_second)))
+    // main loop is here now, there is no need to call each tick this function from main() and loop there
+    for (; ;)
     {
-        shutdown_agent(-1, SERVER_EXIT_NORMAL, NULL, NULL);
-    }
+        nroferrors = 0; // every llevBug will increase this counter - avoid LOG loops
+        pticks++; // main loop counter
+        // partial we use ROUND_TAG macro instead of pticks in code here
+        // we should remove this macro, because most parts in code don't use it and we also use pticks_second and pticks_ums without a macro
+
+        // call the shutdown agent every second
+        if (!(pticks % pticks_second)) // set_pticks_time() in init.c prevents a pticks_second = 0
+        {
+            shutdown_agent(-1, SERVER_EXIT_NORMAL, NULL, NULL);
+        }
 
 #ifdef DEBUG_MEMPOOL_OBJECT_TRACKING
-    check_use_object_list();
+        check_use_object_list();
 #endif
 
-    process_events(); /* "do" something with objects with speed - process user cmds */
+        process_events(); /* "do" something with objects with speed - process user cmds */
 
-    /* this is the tricky thing...  This full read/write access to the
-     * socket ensure at last *ONE* read/write access to the socket in one round WITH player update.
-     * It seems odd to do the read after process_events() but sleep_delta() will poll on the socket.
-     * In that way, we will collect & process the commands as fast as possible.
-     * NOTE: sleep_delta() *can* loop some doeric_server() - but don't MUST.
-     * Perhaps we have alot players connected and process_events() and this doeric_server()
-     * has eaten up all tick time!!
-     */
-    timeout.tv_sec=0;
-    timeout.tv_usec=0;
-    doeric_server(SOCKET_UPDATE_PLAYER|SOCKET_UPDATE_CLIENT, &timeout);
+        /* this is the tricky thing... This full read/write access to the
+         * socket ensure at last *ONE* read/write access to the socket in one round WITH player update.
+         * It seems odd to do the read after process_events() but sleep_delta() will poll on the socket.
+         * In that way, we will collect & process the commands as fast as possible.
+         * NOTE: sleep_delta() *can* loop some doeric_server() - but don't have to.
+         * Perhaps we have alot players connected and process_events() and this doeric_server()
+         * has eaten up all tick time! */
+        timeout.tv_sec = 0;
+        timeout.tv_usec = 0;
+        doeric_server(SOCKET_UPDATE_PLAYER|SOCKET_UPDATE_CLIENT, &timeout);
 
-    /* This is where detached lua scripts get reactivated */
-    evtid = PLUGIN_EVENT_SPECIAL_DETACHED;
-    CFP.Value[0] = &evtid;
-    (void)PlugList[findPlugin(PLUGIN_NAME)].eventfunc(&CFP);
+        /* This is where detached lua scripts get reactivated */
+        evtid = PLUGIN_EVENT_SPECIAL_DETACHED;
+        CFP.Value[0] = &evtid;
+        (void)PlugList[findPlugin(PLUGIN_NAME)].eventfunc(&CFP);
 
-    do_specials();              /* Routines called from time to time. */
+        do_specials(); /* Routines called from time to time. */
 
-    object_gc();                /* Clean up the object pool */
-    sleep_delta();              /* Sleep proper amount of time before next tick but poll the socket */
+        object_gc();   /* Clean up the object pool */
+        sleep_delta(); /* Sleep proper amount of time before next tick but poll the socket */
+    }
 }
 
-#define AUTO_MSG_COUNTER (8*60*30) /* all 30 minutes */
 int main(int argc, char **argv)
 {
-#ifdef AUTO_MSG
-    int auto_msg_count = 8*60*3; /* kick the first message 3 minutes after server start */
-#endif
 
 #ifdef WIN32 /* ---win32 this sets the win32 from 0d0a to 0a handling */
     _fmode = _O_BINARY ;
@@ -1094,24 +1065,7 @@ int main(int argc, char **argv)
 #endif
 
     LOG(llevInfo, "Server ready.\nWaiting for connections...\n");
-    for (; ;)
-    {
-        /* TODO: move into iterate_main_loop() */
-#ifdef AUTO_MSG
-        if(!(auto_msg_count--))            /* trigger the auto message system */
-        {
-            /* TODO: add here a real customizable auto message system.
-             * ATM we only use it to spam hard coded messages
-             */
-            auto_msg_count = AUTO_MSG_COUNTER;
-            ndi(NDI_PLAYER | NDI_UNIQUE | NDI_ALL | NDI_GREEN, 5, NULL,
-                    "[INFO]: Please HELP US and VOTE for Daimonin DAILY!\nGo to www.daimonin.org and hit the VOTE ICONS!\nThanks and happy playing!! - Michtoen");
-        }
-#endif
-
-        iterate_main_loop();
-    }
-
+    main_loop();
     return 0;
 }
 

@@ -269,8 +269,8 @@ addme_login_msg             player_create(NewSocket *ns,player_t **pl_ret,char *
 void                        player_addme_failed(NewSocket *ns, int error_msg);
 /* main.c */
 int                         get_new_instance_num(void);
-void                        process_players1(map_t *map);
-void                        process_players2(map_t *map);
+void                        process_players1();
+void                        process_players2();
 void                        clean_tmp_files(int flag);
 void                        cleanup_without_exit(void);
 void                        dequeue_path_requests(void);

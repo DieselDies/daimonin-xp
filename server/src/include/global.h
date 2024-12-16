@@ -1386,9 +1386,11 @@ EXTERN racelink_t                *first_race;
 EXTERN long                     init_done;              /* Ignores signals until init_done is true */
 EXTERN long                     nroferrors;             /* If it exceeds MAX_ERRORS, call fatal() */
 
-EXTERN uint32                   pticks;                 /* this is the global round counter. Every main loop pticks=pticks+1 */
+EXTERN uint32                   pticks;                 /* global main loop counter -> see iterate_main_loop() */
 EXTERN uint32                   pticks_ums;             /* how many micro seconds has one pticks */
 EXTERN uint32                   pticks_second;          /* how many pticks in one second */
+// pticks_ums and pticks_second are adjusted in init.c set_pticks_time()
+// pticks_second derives from pticks_ums -> see set_pticks_time()
 
 /*
  * Misc global variables:

@@ -32,7 +32,7 @@ struct settings_t settings    =
     2,                      /* default max connections from single ip address */
     0,                      /* will be set from create_client_settings() */
     0,                      /* mute level = if set players below this level can't shout*/
-    1,                   /* login_allow */
+    1,                      /* login_allow */
     "",                     /* login_ip */
     "",                     /* tlogfile to use */
     "",                     /* clogfile to use */
@@ -58,7 +58,7 @@ struct settings_t settings    =
     STAT_LOSS,              /* If not 0, players lose random stats on death. */
     0,                      /* True if we should send updates */
     "",                     /* Hostname/ip addr of the metaserver */
-    "",                        /* name of the server */
+    "",                     /* name of the server */
     "",                     /* Hostname of this host */
     0,                      /* Port number to use for updates */
     "",                     /* Comment we send to the metaserver */
@@ -71,9 +71,9 @@ struct settings_t settings    =
     0,                      /* how dynamic is the world? */
 };
 
-/* Most of this is shamelessly stolen from XSysStats.  But since that is
- * also my program, no problem.
- */
+/* Most of this is shamelessly stolen from XSysStats. But since that is also my program, no problem. */
+// very helpful comment, I let this in, to keep the relation to XSysStats whatever program
+// but what exactly is meaned with "most of this"?
 struct Command_Line_Options
 {
     char                       *cmd_option;     /* how it is called on the command line */
@@ -89,18 +89,14 @@ static void FreeStrings(size_t nrof, shstr_t **ptr);
 static void CreateLogfiles(const char *tlogfilename, const char *clogfilename,
                            const char *mode, const uint8 llev);
 
-/*
- * Initialises global variables which can be changed by options.
- * Called by init_library().
- */
+// Initialises global variables which can be changed by options.
+// Called by init_library().
 static void init_defaults()
 {
     nroferrors = 0;
 }
 
-/*
- * Initialises global shared strings that we can use in comparisions
- */
+// Initialises global shared strings
 static void init_strings()
 {
     shstr_cons.undead = shstr_add_string("undead");
@@ -182,33 +178,41 @@ static void FreeStrings(size_t nrof, shstr_t **ptr)
     }
 }
 
-/* set_pticks_time() sets the various pticks_* variables (but not pticks itself
- * which is simply a counter of elapsed server 'rounds').
- *
- * The parameter t is restricted to the range 1-1000000 and this becomes the
- * value of pticks_ums (the number of ums a ptick takes). It follows that
- * pticks_second (the number of pticks which elapse per second) is 1000000
- * divided by this number. */
+// set_pticks_time() sets pticks_ums (microseconds a pticks takes)
+// and calcs pticks_second (amount of pticks needed for a second) from this
+// pticks is the main loop counter
+
 /* TODO: send new pticks_xx to all plugins! */
+// great if these plugins need this new values, this command should be better not used dynamically from a wiz command
+// t must be 1-1000000 or it will be capped here
+// this function is targeted with t = MAX_TIME = 125000 from init.c
+// and from command_serverspeed in c_wiz.c dynamically with user input
+// 100000 are 10 ticks per second
+// 125000 are 8 ticks per second
+// also why we use sint32 as function parameter when we need uint32?
 void set_pticks_time(sint32 t)
 {
-    t = MAX(1, MIN(t, 1000000));
+    // t = MAX(1, MIN(t, 1000000)); // this macro is slower than this if else check below
+    // in best case this is only one if check, in next case it is 2 checks and in worst case its 2 checks and one assignment
+    // where above line is always 2 if checks and always 2 assignments
+    if (t < 1)
+      t = 1;
+    else if (t > 1000000)
+      t = 1000000;
+
     pticks_ums = (uint32)t;
-    pticks_second = (uint32)(1000000 / pticks_ums);
+    pticks_second = (uint32)(1000000 / pticks_ums); // pticks_second can't be 0 here, it's alway 1 or higher, because of the min check before
+    // so there is no need to do a 0 check with slow MIN macro everywhere in code before a division/modula operation with pticks_seconds
 }
 
-/*
- * Initialises all global variables.
- * Might use environment-variables as default for some of them.
- */
-
+// Initialises global variables.
 static void init_globals()
 {
-    arch_cmp = 0;       /* How many strcmp's */
-    arch_search = 0;    /* How many searches */
-    arch_init = 0;      /* True if doing arch initialization */
+    arch_cmp = 0;            /* How many strcmp's */
+    arch_search = 0;         /* How many searches */
+    arch_init = 0;           /* True if doing arch initialization */
 
-    pticks = 1;        /* global round ticker ! this is real a global */
+    pticks = 1;              /* global round ticker */
 
     global_race_counter = 0; /* global race counter */
 
@@ -221,9 +225,9 @@ static void init_globals()
     gmaster_list_MM = NULL;
     gmaster_list_SA = NULL;
 
-    ban_list_account=NULL;
-    ban_list_player=NULL;
-    ban_list_ip=NULL;
+    ban_list_account = NULL;
+    ban_list_player = NULL;
+    ban_list_ip = NULL;
 
     exiting = 0;
     player_active_meta = player_active = 0;
@@ -249,8 +253,7 @@ static void init_globals()
 
 /* init_environ initializes values from the environmental variables.
  * it needs to be called very early, since command line options should
- * overwrite these if specified.
- */
+ * overwrite these if specified. */
 static void init_environ()
 {
     char   *cp;
@@ -288,8 +291,7 @@ static void init_environ()
 
 /* This loads the settings file.  There could be debate whether this should
  * be here or in the common directory - but since only the server needs this
- * information, having it here probably makes more sense.
- */
+ * information, having it here probably makes more sense. */
 static void load_settings()
 {
     char    buf[MEDIUM_BUF], *cp;
@@ -299,8 +301,7 @@ static void load_settings()
     sprintf(buf, "%s/%s", settings.localdir, SETTINGS);
     /* We don't require a settings file at current time, but down the road,
      * there will probably be so many values that not having a settings file
-     * will not be a good thing.
-     */
+     * will not be a good thing. */
     if ((fp = fopen(buf, "r")) == NULL)
     {
         LOG(llevBug, "BUG: No %s file found\n", SETTINGS);
@@ -321,8 +322,7 @@ static void load_settings()
             continue;
 
         /* Skip all the spaces and set them to nulls.  If not space,
-         * set cp to "" to make strcpy's and the like easier down below.
-         */
+         * set cp to "" to make strcpy's and the like easier down below. */
         if ((cp = strchr(buf, ' ')) != NULL)
         {
             while (*cp == ' ')
@@ -338,8 +338,7 @@ static void load_settings()
         /* default value of settings.login_allow is 1.
          * if set to 0, settings.login_ip is checked against
          * the login IP. If they match, login_allow is ignored.
-         * This allows to setup admin login when testing a installed server.
-         */
+         * This allows to setup admin login when testing a installed server. */
         if (!strcasecmp(buf, "login_allow"))
         {
             if (!strcasecmp(cp, "on") || !strcasecmp(cp, "true"))
@@ -772,8 +771,7 @@ static void add_ai_to_racelist(const char *race_name, archetype_t *op)
 
     /* if we don't have this race, just skip the corpse.
      * perhaps we add later the race or this corpse has
-     * special use (put by hand on map or by script)
-     */
+     * special use (put by hand on map or by script) */
     if (race)
     {
         LOG(llevDebug, " %s->'%s' ", STRING_OBJ_RACE(&op->clone), STRING_OBJ_NAME(&op->clone));
@@ -792,8 +790,7 @@ static void add_corpse_to_racelist(const char *race_name, archetype_t *op)
 
     /* if we don't have this race, just skip the corpse.
      * perhaps we add later the race or this corpse has
-     * special use (put by hand on map or by script)
-     */
+     * special use (put by hand on map or by script) */
     if (race)
         race->corpse = op;
 }
@@ -815,8 +812,7 @@ static racelink_t * get_racelist()
     return list;
 }
 
-/* free race list
- */
+/* free race list */
 void free_racelists()
 {
     racelink_t     *list,
@@ -883,9 +879,7 @@ static void dump_races()
  * from the arch list. We use subtype as selector - every monster of
  * race X will be added to race list. Instead of level will be the subtype
  * insert in list - the sub_type is used from the functions who need the
- * race list (like summon spells).
- */
-
+ * race list (like summon spells). */
 void init_races()
 {
     archetype_t  *at;
@@ -979,11 +973,8 @@ void init_races()
 }
 
 
-/*
- * compile_info(): activated with the -o flag.
- * It writes out information on how Imakefile and config.h was configured
- * at compile time.
- */
+/* compile_info(): activated with the -o flag.
+ * It writes out information on how Imakefile and config.h was configured at compile time. */
 void compile_info()
 {
     int i   = 0;
@@ -1046,10 +1037,8 @@ void compile_info()
     LOG(llevSystem, "SocketSize:\t%lu\n", sizeof(NewSocket) + MAXSOCKBUF_IN);
 }
 
-/*
-* fatal_signal() is meant to be called whenever a fatal signal is intercepted.
-* It will try to kick the player and save them and the clean_tmp_files functions.
-*/
+/* fatal_signal() is meant to be called whenever a fatal signal is intercepted.
+ * It will try to kick the player and save them and the clean_tmp_files functions. */
 void fatal_signal(int make_core, int close_sockets, uint8 status)
 {
     if (init_done)
@@ -1059,9 +1048,8 @@ void fatal_signal(int make_core, int close_sockets, uint8 status)
 #endif
         /* this line will try to save all player files when the server crashed.
          * thats good to avoid dubing but a evil source to destroy the player
-         * files. Thats one of the biggest problems we can have, so i disabled
-         * this line
-         */
+         * files. Thats one of the biggest problems we can have, so I disabled
+         * this line */
         /* kick_player(NULL); */
         clean_tmp_files(0);
         write_book_archive();
@@ -1092,13 +1080,11 @@ void fatal_signal(int make_core, int close_sockets, uint8 status)
  * the options passed to the program and a pass number.  If an option
  * matches both in name and in pass (and we have enough options),
  * we call the associated function.  This makes writing a multi
- * pass system very easy, and it is very easy to add in new options.
- */
+ * pass system very easy, and it is very easy to add in new options. */
 struct Command_Line_Options options[]   =
 {
     /* Pass 1 functions - STuff that can/should be called before we actually
-    * initialize any data.
-    */
+     * initialize any data. */
     {"-h", 0, 1, help},
     /* Honor -help also, since it is somewhat common */
     {"-help", 0, 1, help},
@@ -1120,14 +1106,12 @@ struct Command_Line_Options options[]   =
     {"-log", 1, 1, set_logfile},
 
     /* Pass 2 functions.  Most of these could probably be in pass 1,
-    * as they don't require much of anything to bet set up.
-    */
+     * as they don't require much of anything to bet set up. */
     {"-csport", 1, 2, set_csport},
     {"-detach", 0, 2, set_daemon},
 
     /* Start of pass 3 information. In theory, by pass 3, all data paths
-    * and defaults should have been set up.
-    */
+     * and defaults should have been set up. */
     {"-o", 0, 3, compile_info},
 #ifdef DUMP_SWITCHES
     {"-m1", 0, 3, set_dumpmon1}, {"-m2", 0, 3, set_dumpmon2}, {"-m3", 0, 3, set_dumpmon3}, {"-m4", 0, 3, set_dumpmon4},
@@ -1138,8 +1122,7 @@ struct Command_Line_Options options[]   =
 };
 
 /* Note since this may be called before the library has been set up,
- * we don't use any of crossfires built in logging functions.
- */
+ * we don't use any of crossfires built in logging functions. */
 static void parse_args(int argc, char *argv[], int pass)
 {
     int i, on_arg = 1;
@@ -1150,9 +1133,7 @@ static void parse_args(int argc, char *argv[], int pass)
         {
             if (!strcmp(options[i].cmd_option, argv[on_arg]))
             {
-                /* Found a matching option, but should not be processed on
-                     * this pass.  Just skip over it
-                     */
+                /* Found a matching option, but should not be processed on this pass. Just skip over it */
                 if (options[i].pass != pass)
                 {
                     on_arg += options[i].num_args + 1;
@@ -1201,10 +1182,10 @@ static void init_beforeplay()
 
     init_spells();     /* If not called before, links archetype_types used by spells */
     init_races();      /* overwrite race designations using entries in lib/races file */
-    init_gods();        /* init linked list of gods from archs*/
-    init_readable();    /* inits useful arrays for readable texts */
+    init_gods();       /* init linked list of gods from archs*/
+    init_readable();   /* inits useful arrays for readable texts */
 #ifdef ALCHEMY
-    init_formulae();    /* If not called before, reads formulae from file */
+    init_formulae();   /* If not called before, reads formulae from file */
 #endif
     init_skills();
 
@@ -1247,8 +1228,7 @@ static void init_beforeplay()
  * The id is important because its saved as instance info in the player files.
  * If we reseting num, id will avoid an old player file enters a invalid instance
  * To allow reenter of an instance between server shutdown we have to save id & num
- * and reload it.
- */
+ * and reload it. */
 static void init_instance_system(void)
 {
     struct timeval now;
@@ -1280,9 +1260,7 @@ char *version_string(void)
 
     return buf;
 }
-/*
- * init() is called only once, when starting the program.
- */
+/* init() is called only once, when starting the program. */
 void init(int argc, char **argv)
 {
     (void) umask(0);    /* We don't want to be affected by players' umask */
@@ -1317,9 +1295,9 @@ void init(int argc, char **argv)
                        llevInfo);
     }
 
-    init_library();             /* Must be called early */
+    init_library();     /* Must be called early */
     init_tadclock();
-    load_settings();            /* Load the settings file */
+    load_settings();    /* Load the settings file */
     SRANDOM((uint32)time(NULL));
     global_map_tag = (uint32) RANDOM();
     init_signals();     /* Sets up signal interceptions */
@@ -1331,12 +1309,12 @@ void init(int argc, char **argv)
 #ifdef SERVER_SEND_FACES
     read_client_images();
 #endif
-    init_srv_files(); /* load all srv_xxx files or generate them */
+    init_srv_files();   /* load all srv_xxx files or generate them */
     metaserver_init();
     init_arch_default_behaviours();
     load_ban_file();
 #ifdef USE_CHANNELS
-    load_channels();            /* load the saved channels */
+    load_channels();    /* load the saved channels */
 #endif
     load_gmaster_file();
     init_instance_system();
@@ -1363,8 +1341,7 @@ static void CreateLogfiles(const char *tlogfilename, const char *clogfilename,
         if (!(tlogfile = fopen(buf, mode)))
         {
             tlogfile = stderr;
-            LOG(llev, "Unable to open '%s' as the tlogfile!\n",
-                buf);
+            LOG(llev, "Unable to open '%s' as the tlogfile!\n", buf);
         }
     }
     else
@@ -1408,7 +1385,6 @@ void free_lists_and_tables()
     object_gc();
 }
 
-
 void init_lists_and_tables()
 {
     /* Add sentinels to the global activelist */
@@ -1426,14 +1402,14 @@ void init_lists_and_tables()
 void init_library()
 {
     init_environ();
-    shstr_init(); /* inits the shstr_t system */
+    shstr_init();            /* inits the shstr_t system */
     init_globals();
-    init_mempools();   /* Inits the mempool manager and the object system */
+    init_mempools();         /* Inits the mempool manager and the object system */
     LOG(llevInfo, "%s.\nCopyright (C) 2002-2009 Michael Toennies.\n",
         version_string());
     ReadBmapNames();
-    init_anim();        /* Must be after we read in the bitmaps */
-    init_archetypes();  /* Reads all archetypes from file */
+    init_anim();             /* Must be after we read in the bitmaps */
+    init_archetypes();       /* Reads all archetypes from file */
     init_sounds();
     init_lists_and_tables(); /* Initializes some global lists and tables */
 }
