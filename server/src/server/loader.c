@@ -1280,18 +1280,17 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
                     }
                     else
                     {
-                        // todo? found this in old loader, we had only done this in "arch" inv parsing and not in load_object() parsing
-                        // so it could be this is not needed here, or we better do this also for all living objects
-                        if (tmp->type == CONTAINER) /* do some safety for containers */
+                        if (tmp->type == CONTAINER)
                         {
-                            tmp->attacked_by = NULL; /* used for containers as link to players viewing it */
+                            // init container linking
+                            tmp->attacked_by = NULL;
                             tmp->attacked_by_count = 0;
                         }
-                        //same here
+
+                        // calc container->carrying and container->damage_round_tag (reduced weight)
+                        // but also ->carrying for non containers with inv pointer
                         if (tmp->inv && !QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
-                            tmp->carrying = sum_weight(tmp); /* ensure right weight for inventories */
-                        else
-                            tmp->carrying = 0; /* sanity setting... this means too - NO double use of ->carrying! */
+                            tmp->carrying = sum_weight(tmp); // damage_round_tag is adjusted inside sum_weight
                     }
                 }
                 // update the outer string pointer if necessary

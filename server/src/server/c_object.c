@@ -514,7 +514,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
                     if (tmp->weight_limit > 0)
                     {
                         val = sprintf(pos, "It can hold only %s and its weight limit is %.1f kg.\n", tmp->race,
-                            (float) tmp->weight_limit / 1000.0f);
+                            0.001f * tmp->weight_limit);
                     }
                     else
                     {
@@ -526,7 +526,7 @@ char *examine(object_t *op, object_t *tmp, int flag)
                 {
                     if (tmp->weight_limit > 0)
                     {
-                        val = sprintf(pos, "Its weight limit is %.1f kg.\n", (float) tmp->weight_limit / 1000.0f);
+                        val = sprintf(pos, "Its weight limit is %.1f kg.\n", 0.001f * tmp->weight_limit);
                         if (val > 0) pos += val;
                     }
                 }
@@ -535,12 +535,12 @@ char *examine(object_t *op, object_t *tmp, int flag)
                 {
                     if (tmp->weapon_speed > 1.0f)
                     {
-                        val = sprintf(pos, "It increases the weight of items inside by %.1f%%.\n", tmp->weapon_speed * 100.0f);
+                        val = sprintf(pos, "It increases the weight of items inside by %.1f%%.\n", 100.0f * tmp->weapon_speed);
                     }
                     else
                     {
                         val = sprintf(pos, "It decreases the weight of items inside by %.1f%%.\n",
-                            100.0f - (tmp->weapon_speed * 100.0f));
+                            100.0f - (100.0f * tmp->weapon_speed));
                     }
                     if (val > 0) pos += val;
                 }
@@ -549,11 +549,11 @@ char *examine(object_t *op, object_t *tmp, int flag)
             if (tmp->weapon_speed != 1.0f)
             {
                 val = sprintf(pos, "It contains %.1f kg reduced to %.1f kg.\n",
-                    (float) tmp->carrying / 1000.0f, (float) tmp->damage_round_tag / 1000.0f);
+                    0.001f * tmp->carrying, 0.001f * tmp->damage_round_tag);
             }
             else
             {
-                val = sprintf(pos, "It contains %.1f kg.\n", (float) tmp->carrying / 1000.0f);
+                val = sprintf(pos, "It contains %.1f kg.\n", 0.001f * tmp->carrying);
             }
             if (val > 0) pos += val;
             break;
@@ -603,8 +603,10 @@ char *examine(object_t *op, object_t *tmp, int flag)
 
     if (tmp->weight)
     {
-        val = sprintf(pos, tmp->nrof > 1 ? "They weigh %3.3f kg.\n" : "It weighs %3.3f kg.\n",
-            (float) (tmp->nrof ? tmp->weight * (sint32)tmp->nrof : tmp->weight) / 1000.0f);
+        if (tmp->nrof > 1)
+            val = sprintf(pos, "They weigh %3.3f kg.\n", 0.001f * tmp->weight * tmp->nrof);
+        else
+            val = sprintf(pos, "It weighs %3.3f kg.\n", 0.001f * tmp->weight);
         if (val > 0) pos += val;
     }
 

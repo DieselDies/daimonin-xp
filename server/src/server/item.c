@@ -268,7 +268,6 @@ static object_t *ThingCanReach(object_t *who, object_t *what)
  * If who is a player an ndi is sent to the player when what can't be picked up. */
 static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, uint32 nrof)
 {
-    sint32 tmp_nrof;
     sint32 weight;
 
     /* Picking up players would cause mayhem so it's not allowed. */
@@ -335,28 +334,26 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
             ;
         }
 
-        /* When what is not already in (a container in) who's inv, check who
-         * can lift it. */
+        /* When what is not already in (a container in) who's inv, check who can lift it. */
         if (from != who)
         {
             sint32 who_limit = (who->type == PLAYER) ?
                 (sint32)CONTR(who)->weight_limit :
                 ((who->weight_limit > 0) ? who->weight_limit : 20000);
 
-            // Hack to allow WEIGHT_OVERALL to not account for full stack.
-            // TODO: Change WEIGHT_OVERALL
-            tmp_nrof = what->nrof;
-            what->nrof = nrof;
-            weight = (sint32)(WEIGHT_OVERALL(what));
-            what->nrof = tmp_nrof;
+            weight = WEIGHT_OVERALL_NROF(what, nrof);
 
             if (who_limit < who->carrying + weight)
             {
                 if (who->type == PLAYER)
                 {
+                    // temporary overwrite what->nrof with nrof to call query_name with the nrof we want
+                    uint32 tmp_nrof = what->nrof;
+                    what->nrof = nrof;
                     ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to pick up!",
                         query_name(what, who, ARTICLE_DEFINITE, 0),
                         (what->nrof > 1) ? "are" : "is");
+                    what->nrof = tmp_nrof;
                 }
 
                 return NULL;
@@ -379,7 +376,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
 {
     player_t   *pl = (who->type == PLAYER) ? CONTR(who) : NULL;
     msp_t *msp;
-    sint32 weight, tmp_nrof;
+    sint32 weight;
 
     /* For a pick up to inv (ie, where is NULL), who might have an appropriate
      * readied container in his inventory, so check that. */
@@ -445,10 +442,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
     /* When where is non-NULL we're trying to put what in it. */
     else
     {
-        tmp_nrof = what->nrof;
-        what->nrof = nrof;
-        weight = (sint32)(WEIGHT_OVERALL(what));
-        what->nrof = tmp_nrof;
+        weight = WEIGHT_OVERALL_NROF(what, nrof);
 
         /* Apart from corpses, certain types of object can not be put in
          * containers. */
@@ -485,19 +479,14 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
         {
             if (pl)
             {
-                // query_name always output object->nrof except we use ARTICLE_NONE
-                // this leads to problems on output message when nrof is not object->nrof
-                // example you try only to transfer 501 copper to a pouch from a bigger pile,
-                // then you don't get the message the 501 copper don't fit, instead you get the amount of the bigger pile
-                // but we want the article from this functions, so we shortly hack the object->nrof
-                // funny to calculate WEIGHT_OVERALL above they used same hack
-                tmp_nrof=what->nrof;
-                what->nrof=nrof;
+                // temporary overwrite what->nrof with nrof to call query_name with the nrof we want
+                uint32 tmp_nrof = what->nrof;
+                what->nrof = nrof;
                 ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to fit in %s!",
                    query_name(what, who, ARTICLE_DEFINITE, 0),
                    (nrof > 1) ? "are" : "is",
                    query_name(where, who, ARTICLE_DEFINITE, 0));
-                what->nrof=tmp_nrof;
+                what->nrof = tmp_nrof;
             }
 
             return NULL;
@@ -727,9 +716,12 @@ static object_t *ThingNoDiscardContainer(object_t *who, object_t *what)
 /* TODO: While I think this works well enough, ALL fixing needs
  * reworking/making more efficient. But that is a separate job. */
 /* TODO: Currently monster encumbrance probably isn't handled. */
+
+// someone decided to deactivate the fix for what, I reduced the loop from 4 to 3 to remove unnecessary processing
+// todo : this need for sure a cleaning
 static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object_t *what)
 {
-    object_t *needfixing[4];
+    object_t *needfixing[3]; // object_t *needfixing[4];
     uint8   i;
     int     is_sys_object = QUERY_FLAG(what, FLAG_SYS_OBJECT);
 
@@ -747,9 +739,9 @@ static void ThingFixAsNeeded(object_t *who, object_t *to, object_t *from, object
     needfixing[0] = who;
     needfixing[1] = to;
     needfixing[2] = from;
-    needfixing[3] = NULL;
+    // needfixing[3] = NULL;
 
-    for (i = 0; i <= 3; i++)
+    for (i = 0; i <= 2; i++) // for (i = 0; i <= 3; i++)
     {
         object_t *this = needfixing[i];
 

@@ -580,17 +580,13 @@ object_t * merge_ob(object_t *op, object_t *tmp)
     return NULL;
 }
 
-
-/* calculates the weight an object is carrying.
- * its not recursive itself but the caller will take care of it.
- * thats for example the recursive flex loader and map.c/LoadObjects().
- */
+// called from loader, map loader and from player init
+// move item logics uses RegrowBurdenTree to update weight
 sint32 sum_weight(object_t *op)
 {
-    sint32  sum = 0;
+    sint32 sum = 0;
     object_t *inv,
-           *next;
-
+             *next;
     FOREACH_OBJECT_IN_OBJECT(inv, op, next)
     {
         if (QUERY_FLAG(inv, FLAG_SYS_OBJECT))
@@ -599,67 +595,64 @@ sint32 sum_weight(object_t *op)
         sum += WEIGHT_OVERALL(inv);
     }
 
-    /* we have a magical container? then precalculate the modified weight */
-    if(op->type == CONTAINER && op->weapon_speed != 1.0f)
-        op->damage_round_tag = (uint32)((float)sum * op->weapon_speed);
+    // calculate reduced weight for magical container
+    if (op->type == CONTAINER && op->weapon_speed != 1.0f)
+        op->damage_round_tag = (uint32)(op->weapon_speed * sum);
 
-    return sum;
+    return sum; // return sum goes to op->carrying outside this function, the reduced sum is in op->damage_round_tag
 }
 
 /* Changes the carrying value of any envs of op by nrof * op->weight. The
  * direction of change is specified by mode (positive or negative). */
+
+// mode >=0 means add this weight
+// mode <0 means sub this weight
 static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
 {
-    sint32  tmp_nrof,
-            weight;
+    sint32 weight;
     object_t *where;
 
-    /* This bit of ugliness is because WEIGHT_OVERALL() assumes op->nrof is the
-     * real nrof. */
-    tmp_nrof = op->nrof;
-    op->nrof = nrof;
-    weight = WEIGHT_OVERALL(op);
-    op->nrof = tmp_nrof;
-
-    /* If op is not in an env or has no weight, we have nothing to do. */
-    if (!(where = op->env) ||
-        !(weight))
-    {
+    if (!op->env) // no env
         return;
-    }
 
-    /* Ensure mode is either 1 or -1 */
-    mode = (mode >= 0) ? 1 : -1;
-    weight *= mode;
+    weight = WEIGHT_OVERALL_NROF(op, nrof); // get the weight of this object first
 
-    /* Loop through the ancestors (envs) of op, adjusting their carrying and
-     * notifying clients as necessary. */
+    if (!(weight)) // no weight
+        return;
+
+    if (mode < 0) // adjust the direction of weight (add/sub)
+        weight *= -1;
+
+    // Loop through the envs of op, adjust their carrying and notify clients
+    where = op->env;
     do
     {
-        /* A sys object breaks the chain. */
-        if (QUERY_FLAG(where, FLAG_SYS_OBJECT))
-        {
+        if (QUERY_FLAG(where, FLAG_SYS_OBJECT)) // A sys object breaks the chain.
             break;
-        }
 
-        if (where->type == CONTAINER)
+        // update all non system env objects (container, player, monster, bebenis buffed items)
+        where->carrying += weight; // add/sub the object weight from container carry
+
+        if (where->type == CONTAINER && where->weapon_speed != 1.0) // weight reduced containers
         {
-            where->carrying += weight;
-
-            /* A magical container modifying the weight by its magic. */
-            if (where->weapon_speed != 1.0)
+            if (where->env) // this is one extra check, but saves unnessary math in last loop iteration
             {
-                weight = where->damage_round_tag;
-                where->damage_round_tag = (uint32)((float)where->carrying *
-                                                   where->weapon_speed);
-                weight = (mode > 0)
-                         ? weight - where->damage_round_tag
-                         : where->damage_round_tag - weight;
+                // recalc the damage_round_tag and recalc the weight for next iteration
+                weight = where->damage_round_tag; // remember the old reduced weight
+                where->damage_round_tag = (uint32)(where->weapon_speed * where->carrying); // calc the new reduced weight
+
+                // calc the reduced weight change for next loop iteration
+                if (mode >= 0)
+                    weight = weight - where->damage_round_tag;
+                else
+                    weight = where->damage_round_tag - weight;
+
             }
-        }
-        else
-        {
-            where->carrying += weight;
+            else // no need to do all the math above, there is no env above us we need to inform about weight changes
+            {
+                // only calc the reduced weight for this env
+                where->damage_round_tag = (uint32)(where->weapon_speed * where->carrying); // calc the new reduced weight
+            }
         }
 
         OBJECT_UPDATE_UPD(where, UPD_WEIGHT);

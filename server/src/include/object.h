@@ -32,16 +32,59 @@
 #define OBJECT_HEAD(_O_) \
     (((_O_)->head) ? (_O_)->head : (_O_))
 
-/* Calculates the weight of _WHAT_ including any contents.
- *
- * _WHAT_ may be a container of holding (containers do not stack) or any other
- * object (which may or may not be stacked). */
+/* Calculates the weight of _WHAT_ including any contents. */
+
+// it took me several days to study the logics around weight calculation
+// the normal case for non containers is weight or weight * nrof
+// nrof 0 must be handled like nrof 1
+// normal containers get the weight of their content from ->carrying
+// containers with weight decrease get the weight of their reduced carry from ->damage_round_tag
+// beside the real containers, we have also other objects with inv pointer like player/monster using the ->carrying
+// I am not sure, if it makes sense to extend this logic to all objects with inv pointer, like bebenis buffed weapons?
+
+// but for the moment I use this primary rules
+// containers do not stack, we can extend this rule to all objects with inv pointer don't stack
+// containers with no inv pointer (empty) can be handled without checking for carrying/damage_round_tag
+
+// rules
+// no inv with nrof 0 or 1 we return weight
+// no inv with nrof > 1 we return nrof * weight
+// normal containers or other objects with inv we return weight + carrying
+// containers with weight reduce we return weight + damage_round_tag
+
+// old macro half the macro returned sint32, where other half returned uint32
+// I typecast all uint32 inside macros to sint32, so we don't need the sint32 typecastings outside this macro
+// damage_round_tag and nrof is uint32, weight and carrying is sint32
+// sint32 and uint32 have same rank, integer promotion rules would casts to uint32, but I prevent this with the typcast to sint32
+
+// I split the macro in sub macros for inv and non inv to make it readable
+// I added macro for user defined nrof
+
+// macro to check object with inv pointer
+// for magical container with weight decrease we use damage_round_tag for the reduced weight, for all other we use carrying
+#define WEIGHT_INV(_WHAT_) \
+    ((_WHAT_)->type == CONTAINER &&(_WHAT_)->weapon_speed != 1.0) ? \
+     (_WHAT_)->weight + (sint32)(_WHAT_)->damage_round_tag : (_WHAT_)->weight + (_WHAT_)->carrying
+
+// macro to check object with no inv pointer
+// for nrof > 1 we use weight * nrof, for nrof 0, 1 only the weight
+#define WEIGHT_NO_INV(_WHAT_) \
+    ((_WHAT_)->nrof > 1) ? (_WHAT_)->weight * (sint32)(_WHAT_)->nrof : (_WHAT_)->weight
+
+// macro to check object with no inv pointer, with user defined nrof
+#define WEIGHT_NO_INV_NROF(_WHAT_ , _NROF_) \
+    ((_NROF_) > 1) ? (_WHAT_)->weight * (sint32)(_NROF_) : (_WHAT_)->weight
+
+// default macro to call
 #define WEIGHT_OVERALL(_WHAT_) \
-    ((_WHAT_)->type == CONTAINER && \
-     (_WHAT_)->weapon_speed != 1.0) ? \
-    ((_WHAT_)->damage_round_tag + (_WHAT_)->weight) : \
-    (((_WHAT_)->weight * (((_WHAT_)->nrof > 0) ? (_WHAT_)->nrof : 1)) + \
-     (_WHAT_)->carrying)
+    ((_WHAT_)->inv != NULL) ? WEIGHT_INV(_WHAT_) : WEIGHT_NO_INV(_WHAT_)
+
+// default macro to call, with user defined nrof
+#define WEIGHT_OVERALL_NROF(_WHAT_ , _NROF_) \
+    ((_WHAT_)->inv != NULL) ? WEIGHT_INV(_WHAT_) : WEIGHT_NO_INV_NROF(_WHAT_ , _NROF_)
+
+// all these macros above are only to read precalced values
+// updating weight, carry, reduced carry is done initial in loader/maploader calling sum_weight and later with RegrowBurdenTree
 
 #define TAG(_O_) (((_O_)) ? (_O_)->count : 0)
 

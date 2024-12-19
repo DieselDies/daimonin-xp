@@ -1008,13 +1008,13 @@ int command_inventory(object_t *op, char *params)
 
             ndi(NDI_UNIQUE, 0, op, "%s- %s[%d] %6.1f",
                 in, query_name(tmp, op, ARTICLE_NONE, 1), TAG(tmp),
-                (float)WEIGHT_OVERALL(tmp) / 1000.0);
+                0.001f * WEIGHT_OVERALL(tmp));
         }
 
         if (!inv)
         {
             ndi(NDI_UNIQUE, 0, op, "Total weight: %6.1f",
-                (float)WEIGHT_OVERALL(tmp) / 1000.0);
+                0.001f * WEIGHT_OVERALL(tmp));
         }
     }
 

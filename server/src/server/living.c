@@ -791,9 +791,7 @@ static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
     return 1;
 }
 
-/* calculate speed through carrying, weight & encumbrance for fix_player() and fix_player_weight()
- * ignore some unlogical glitches. This code is in preparing for smooth/pixelwise moving and animation
- */
+/* calculate speed through carrying, weight & encumbrance for fix_player() and fix_player_weight() */
 static inline void set_speed_encumbrance(object_t *op, player_t *pl)
 {
     int tmp_speed_enc = pl->speed_enc;
@@ -802,13 +800,13 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
     /* calculate the increase/decrease multiplier */
     pl->speed_enc = 1000 - (pl->speed_enc_base + pl->speed_reduce_from_disease);
 
-    /* now... if we carry more as weight_linit-encumbrance limit (aka around 65%) then we have a speed decrease */
-    if(op->carrying > (sint32) (pl->weight_limit - pl->speed_enc_limit))
+    /* now... if we carry more as weight_limit - encumbrance limit (aka around 65%) then we have a speed decrease */
+    if (op->carrying > (sint32) (pl->weight_limit - pl->speed_enc_limit))
     {
         /* the * 1.15f is the trick. We add 15% because we don't want 0% speed (rooted) */
         speed_factor = (float)(op->carrying - (sint32) (pl->weight_limit - pl->speed_enc_limit))
             / ((float)pl->speed_enc_limit * 1.15f);
-        /* speed_factor should be now something between 0.15 and x.0 (when weight ins normal) */
+        /* speed_factor should be now something between 0.15 and x.0 (when weight is normal) */
 
         /* we never "overtaxe" like in nethack. We want avoid a "side effect" rooting effect when
         * we draw away strength. The decreased damage and base speed is worse enough.
@@ -816,18 +814,18 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
         */
         if (speed_factor < 0.0f)
             speed_factor = 0.0f;
-        else if (speed_factor > 0.85f) /* we nerver lose more as 85% of our speed by weight. unlogical, but key game element */
+        else if (speed_factor > 0.85f) /* we never lose more as 85% of our speed by weight. unlogical, but key game element */
             speed_factor = 0.85f;
 
-        pl->speed_enc -= (int)(speed_factor*1000.0f); /* remove the missing f % from speed_enc */
+        pl->speed_enc -= (int)(speed_factor * 1000.0f); /* remove the missing f % from speed_enc */
     }
 
-    if(pl->speed_enc == tmp_speed_enc) /* speed is unchanged! */
+    if (pl->speed_enc == tmp_speed_enc) /* speed is unchanged! */
         return;
 
-    if(pl->speed_enc < 150)
+    if (pl->speed_enc < 150)
         pl->speed_enc = 150;
-    else if(pl->speed_enc > 1000)
+    else if (pl->speed_enc > 1000)
         pl->speed_enc = 1000;
 
     /* now we have ->speed filled with our base speed and speed_enc with % of speed we are allowed */
@@ -857,12 +855,16 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
  * changed as the player carrying value.
  * We adjust speed and send the new values to the client.
  */
+
+// here is no fix for the weight, we only call set_speed_encumbrance to calc the player speed
+// weight fixing is done in RegrowBurdenTree or inital in sum_weight
 void fix_player_weight(object_t *op)
 {
-    if(!op || !CONTR(op) || op->carrying == CONTR(op)->carrying_last)
+    player_t * pl;
+    if (!op || !(pl = CONTR(op)) || op->carrying == pl->carrying_last)
         return;
 
-    set_speed_encumbrance(op, CONTR(op));
+    set_speed_encumbrance(op, pl);
 }
 
 // this function calculates a + b, but don't overflow/underflow min/max

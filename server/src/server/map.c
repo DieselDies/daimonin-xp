@@ -2411,7 +2411,7 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
                 goto next;
 
             case CONTAINER:
-                /* Unlink containers. */
+                // init container linking
                 op->attacked_by = NULL;
                 op->attacked_by_count = 0;
                 break;
@@ -2451,9 +2451,10 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
                 break;
         }
 
-        /* XXX: This means too - NO double use of ->carrying! */
-        op->carrying = (op->inv &&
-                        !QUERY_FLAG(op, FLAG_SYS_OBJECT)) ? sum_weight(op) : 0;
+        // calc container->carrying and container->damage_round_tag (reduced weight)
+        // but also ->carrying for non containers with inv pointer
+        if (op->inv && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+            op->carrying = sum_weight(op); // damage_round_tag is adjusted inside sum_weight
 
         /* expand a multi arch - we have only the head saved in a map!
         * the *real* fancy point is, that our head/tail don't must fit
