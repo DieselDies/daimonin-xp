@@ -861,7 +861,7 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
 void fix_player_weight(object_t *op)
 {
     player_t * pl;
-    if (!op || !(pl = CONTR(op)) || op->carrying == pl->carrying_last)
+    if (!op || !(pl = CONTR(op)))
         return;
 
     set_speed_encumbrance(op, pl);

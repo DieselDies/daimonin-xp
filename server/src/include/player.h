@@ -203,7 +203,6 @@ struct player_t
     int                 dist_action_time;
     int                 dist_last_action_time;
 
-    int                 carrying_last;          /* determinate we have to rebuild speed */
     sint8               speed_bonus;
     int                 dam_bonus;              /* damage bonus from equipment (additional to the weapons) */
     int                 wc_bonus;
@@ -363,7 +362,7 @@ struct player_t
     /* All pets owned by this player */
     objectlink_t   *pets;
     sint32          tadoffset; // offset of the last visited map
-    
+
     msp_t *path_dest; // player's current pathfinding destination
     struct path_segment *path_start; // start node of player's pathfinding
     struct path_segment *path_at; // current node of player's pathfinding
