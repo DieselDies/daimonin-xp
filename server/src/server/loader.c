@@ -2490,10 +2490,12 @@ int load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int m
     // obX.mapflags = mapflags; // mapflags from outside
     // obX.old_sleft = ob->speed_left; // see fix_after_load()
 
-    // compatible return, this could be optimized
+    loader_is_active = 1;
     int return_value = load_objectX(ob, &obX);
+    loader_is_active = 0;
 
     // LOG(llevInfo," load completed, object = %s\n", ob->name);
+    // compatible return, this could be optimized
     if (return_value > 0) // object with valid "end"
     {
         if (obX.mpart)

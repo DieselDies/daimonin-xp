@@ -566,11 +566,9 @@ object_t * merge_ob(object_t *op, object_t *tmp)
             op->nrof = op->nrof + tmp->nrof;
             remove_ob(tmp);
 
-            if (op->env &&
-                !QUERY_FLAG(op, FLAG_SYS_OBJECT))
-            {
-                RegrowBurdenTree(op, op->nrof, 1);
-            }
+            // loader uses sum_weight logic to calc weight for envs each time a container is full loaded
+            if (loader_is_active == 0 && op->env && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+                RegrowBurdenTree(op, op->nrof, 1); // update weight of ->env
 
             OBJECT_UPDATE_UPD(op, UPD_NROF);
             return op;
@@ -607,6 +605,7 @@ sint32 sum_weight(object_t *op)
 
 // mode >=0 means add this weight
 // mode <0 means sub this weight
+// todo rename this function to update_env_weight or something similiar
 static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
 {
     sint32 weight;
@@ -2859,18 +2858,14 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     }
 
     /* See if op moved between maps/containers. */
-    if (op->speed &&
-        m)
+    if (op->speed && m)
     {
         activelist_remove_inline(op);
     }
 
-    /* Recalc the chain of weights. */
-    if (!merged &&
-        !QUERY_FLAG(op, FLAG_SYS_OBJECT))
-    {
-        RegrowBurdenTree(op, op->nrof, 1);
-    }
+    // loader uses sum_weight logic to calc weight for envs each time a container is full loaded
+    if (loader_is_active == 0 && !merged && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+        RegrowBurdenTree(op, op->nrof, 1); // update weight of ->env
 
     /* For event objects set the new env's event flags. */
     if (op->type == TYPE_EVENT_OBJECT)
