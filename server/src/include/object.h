@@ -218,59 +218,60 @@ struct object_t
      * numbers. Mobs has no skill and player can grap it from player struct. For exp,
      * i will use skill numbers in golems/ammo and spell objects. So, this can be removed.
      */
-    object_t       *chosen_skill;   /* the skill chosen to use */
-    object_t       *skillgroup;     /* the exp. obj (category) assoc. w/ this object_t */
+    object_t       *chosen_skill;       /* the skill chosen to use */
+    object_t       *skillgroup;         /* the exp. obj (category) assoc. w/ this object_t */
 
     /* now "real" object releated data */
-    archetype_t    *other_arch;     /* Pointer used for various things */
-    New_Face       *face;           /* struct ptr to the 'face' - the picture(s) */
-    New_Face       *inv_face;       /* struct ptr to the inventory 'face' - the picture(s) */
+    archetype_t    *other_arch;         /* Pointer used for various things */
+    New_Face       *face;               /* struct ptr to the 'face' - the picture(s) */
+    New_Face       *inv_face;           /* struct ptr to the inventory 'face' - the picture(s) */
     void           *custom_attrset;     /* Type-dependant extra data. */
-    sint64          value;          /* How much money it is worth (or contains) */
-    uint32          event_flags;    /* flags matching events of event objects inside object ->inv */
-    sint32          weight;         /* Attributes of the object - the weight */
-    sint32          weight_limit;   /* Weight-limit of object - player and container should have this... perhaps we can substitute it?*/
-    sint32          carrying;       /* How much weight this object contains (of objects in inv) */
-    uint32          nrof;           /* How many of the objects */
-    uint32          damage_round_tag; /* needed for the damage info for client in map2 */
-    uint32          update_tag;     /* this is used from map2 update! */
-    uint32          flags[NUM_FLAGS_32]; /* various flags */
+    sint64          value;              /* How much money it is worth (or contains) */
+    uint32          event_flags;        /* flags matching events of event objects inside object ->inv */
+    sint32          weight;             /* Attributes of the object - the weight */
+    sint32          weight_limit;       /* Weight-limit of object - player and container should have this... perhaps we can substitute it?*/
+    sint32          carrying;           /* How much weight this object contains (of objects in inv) */
+    uint32          nrof;               /* How many of the objects */
+    uint32          damage_round_tag;   /* reduced weight for containers, needed for the damage info for client in map2 */
+    uint32          update_tag;         /* this is used from map2 update! */
+    uint32          flags[NUM_FLAGS_32];/* various flags */
 
-    tag_t           enemy_count;    /* What count the enemy has */
-    object_t       *enemy;          /* Monster/player to follow even if not closest */
-    /* (only used by containers now =) */
-    tag_t           attacked_by_count;  /* the tag of attacker, so we can be sure */
-    object_t       *attacked_by;    /* This object start to attack us! only player & monster */
-    tag_t           owner_count;    /* What count the owner had (in case owner has been freed) */
-    object_t       *owner;          /* Pointer to the object which controls this one
-                                     * Owner should not be referred to directly
-                                     * - get_owner() should be used instead.
-                                     */
-    object_t       *original;       /* Used to store the original, unbuffed version of an item. A buffed
-                                     * item will revert to this state when it is saved. */
-    uint8           buffed;         // Whether or not the object should contain any BUFF_FORCEs
+    tag_t           enemy_count;        /* What count the enemy has */
+    object_t       *enemy;              /* Monster/player to follow even if not closest */
+
+    tag_t           attacked_by_count;  /* object count opening a container */
+    object_t       *attacked_by;        /* object pointer opening a container, also used for linked spawnpoints */
+
+    tag_t           owner_count;        /* What count the owner had (in case owner has been freed) */
+    object_t       *owner;              /* Pointer to the object which controls this one
+                                         * Owner should not be referred to directly
+                                         * - get_owner() should be used instead.
+                                         */
+    object_t       *original;           /* Used to store the original, unbuffed version of an item. A buffed
+                                         * item will revert to this state when it is saved. */
+    uint8           buffed;             // Whether or not the object should contain any BUFF_FORCEs
 
     /* *map is part of "object head" but this not? hmm */
-    sint16          x;              /* X-Position in the map for this object_t */
-    sint16          y;              /* Y-Position in the map for this object_t */
+    sint16          x;                  /* X-Position in the map for this object_t */
+    sint16          y;                  /* Y-Position in the map for this object_t */
 #ifdef USE_TILESTRETCHER
-    sint16          z;              /* Z-Position in the map (in pixels) for this object_t */
+    sint16          z;                  /* Z-Position in the map (in pixels) for this object_t */
 #endif
 
-    sint8           deflect_castable; // % of castable damage deflected
-    sint8           deflect_missile;  // % of missile damage deflected
+    sint8           deflect_castable;   // % of castable damage deflected
+    sint8           deflect_missile;    // % of missile damage deflected
 
-    uint16          path_attuned;   /* Paths the object is attuned to */
-    uint16          path_repelled;  /* Paths the object is repelled from */
-    uint16          path_denied;    /* Paths the object is denied access to */
+    uint16          path_attuned;       /* Paths the object is attuned to */
+    uint16          path_repelled;      /* Paths the object is repelled from */
+    uint16          path_denied;        /* Paths the object is denied access to */
 
-    uint16          last_damage;    /* thats the damage send with map2 */
+    uint16          last_damage;        /* thats the damage send with map2 */
 
-    uint16          terrain_type;   /* type flags for different enviroment (tile is under water, firewalk,...)
-                                     * A object which can be applied GIVES this terrain flags to his owner
-                                     */
-    uint16          terrain_flag;   /* The object can move over/is unaffected from this terrain type */
-    uint16          block_movement; /* The object blocks objects moving in this direction from it's tile */
+    uint16          terrain_type;       /* type flags for different enviroment (tile is under water, firewalk,...)
+                                         * A object which can be applied GIVES this terrain flags to his owner
+                                         */
+    uint16          terrain_flag;       /* The object can move over/is unaffected from this terrain type */
+    uint16          block_movement;     /* The object blocks objects moving in this direction from it's tile */
     uint16          material;           /* What materials this object consist of */
     sint16          material_real;      /* This hold the real material value like what kind of steel */
 
@@ -311,30 +312,30 @@ struct object_t
     uint8           item_level;         /* level needed to use or apply this item */
     uint8           item_skill;         /* if set and item_level, item_level in this skill is needed */
 
-    sint8           anim_enemy_dir;     /**< special shadow variable: show dir to targeted enemy
-                                          for mobs: activate attack animation
-                                          for the given direction unless == -1 */
-    sint8           anim_moving_dir;    /* sic: shows moving dir or -1 when object do something else */
+    sint8           anim_enemy_dir;       /* special shadow variable: show dir to targeted enemy
+                                             for mobs: activate attack animation
+                                             for the given direction unless == -1 */
+    sint8           anim_moving_dir;      /* sic: shows moving dir or -1 when object do something else */
 
     sint8           anim_enemy_dir_last;  /* if we change facing in movement, we must test for update the anim*/
     sint8           anim_moving_dir_last; /* sic:*/
     sint8           anim_last_facing;     /* the last direction this monster was facing */
     sint8           anim_last_facing_last;/* the last direction this monster was facing backbuffer*/
     uint8           anim_speed;           /* animation speed in ticks */
-    uint8           anim_speed_last;          /* ticks between animation-frames */
+    uint8           anim_speed_last;      /* ticks between animation-frames */
     /* TODO: get rid of this one with AI system change */
-    uint8           run_away;           /* Monster runs away if it's hp goes below this percentage. */
-    uint8           layer;              /* the layer in a map, this object will be sorted in */
-    /* TODO: get rid of using attrsets? */
-    sint8           resist[NROFATTACKS];/* Intrinsic resist against damage - range from -125 to +125 */
-    uint8           attack[NROFATTACKS];/* our attack values (only positiv ones */
-    float           speed;              /* The overall speed of this object_t */
-    float           speed_left;         /* How much speed is left to spend this round */
-    float           weapon_speed;       /* new weapon speed system. swing of weapon */
+    uint8           run_away;             /* Monster runs away if it's hp goes below this percentage. */
+    uint8           layer;                /* the layer in a map, this object will be sorted in */
+    /* TODO: get rid of using attrsets?    */
+    sint8           resist[NROFATTACKS];  /* Intrinsic resist against damage - range from -125 to +125 */
+    uint8           attack[NROFATTACKS];  /* our attack values (only positiv ones */
+    float           speed;                /* The overall speed of this object_t */
+    float           speed_left;           /* How much speed is left to spend this round */
+    float           weapon_speed;         /* new weapon speed system. swing of weapon */
     float           weapon_speed_left;
-    living_t        stats;              /* object stats like hp, sp, grace ... */
+    living_t        stats;                /* object stats like hp, sp, grace ... */
 #ifdef POSITION_DEBUG
-    sint16          ox, oy;             /* For debugging: Where it was last inserted */
+    sint16          ox, oy;               /* For debugging: Where it was last inserted */
 #endif
 };
 

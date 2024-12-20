@@ -2410,12 +2410,6 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
                 msp->mask_face = op->face;
                 goto next;
 
-            case CONTAINER:
-                // init container linking
-                op->attacked_by = NULL;
-                op->attacked_by_count = 0;
-                break;
-
             case SPAWN_POINT:
                 /* Link spawns where necessary. */
                 if (op->slaying)

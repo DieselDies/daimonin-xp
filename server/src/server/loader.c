@@ -463,12 +463,6 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
         val = sprintf(pos, "object_int1 %d\n", op->enemy_count); // tag_t
         if (val > 0) pos += val;
     }
-    if (op->attacked_by_count != op2->attacked_by_count)
-    {
-        val = sprintf(pos, "object_int2 %d\n", op->attacked_by_count); // tag_t
-        if (val > 0) pos += val;
-    }
-
     if (op->value != op2->value)
     {
 #ifdef WIN32
@@ -1280,13 +1274,6 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
                     }
                     else
                     {
-                        if (tmp->type == CONTAINER)
-                        {
-                            // init container linking
-                            tmp->attacked_by = NULL;
-                            tmp->attacked_by_count = 0;
-                        }
-
                         // calc container->carrying and container->damage_round_tag (reduced weight)
                         // but also ->carrying for non containers with inv pointer
                         if (tmp->inv && !QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
@@ -1771,7 +1758,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
         }
         else if (cmp(pos, "nly_attack")) SET_OR_CLEAR_FLAG(ob, FLAG_ONLY_ATTACK , IVAL);
         else if (cmp(pos, "bject_int1")) ob->enemy_count = IVAL;
-        else if (cmp(pos, "bject_int2")) ob->attacked_by_count = IVAL;
+        else if (cmp(pos, "bject_int2")) LOG(llevInfo, "Info: parse_cmd(): ignoring object_int2 (attacked_by_count)\n");
         else if (cmp(pos, "bject_int3")) ob->owner_count = IVAL;
         else if (cmp(pos, "bscuresview")) SET_OR_CLEAR_FLAG(ob, FLAG_OBSCURESVIEW , IVAL);
         else error = -1;
