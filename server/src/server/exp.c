@@ -430,15 +430,15 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
         if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
         {
-            bexp = (pl->exp_bonus) ? (sint32)(((float)exp / 100.0f) * pl->exp_bonus) : 0;
-            if (global_exp_bonus) bexp += (sint32)(exp * global_exp_bonus);
+            bexp = pl->exp_bonus ? (sint32)(0.01f * pl->exp_bonus * exp) : 0;
+            if (global_exp_bonus) bexp += (sint32)(global_exp_bonus * exp);
             bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
             // todo change exp_from_base_skill to send back only bonus exp and not total exp
             // but atm its also used by old guild exp logic
 
             sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
             // we need to reduce shown bexp when we capped somehow, whole logic could be improved
-            if (sexp<exp+bexp) bexp=sexp-exp;
+            if (sexp < exp + bexp) bexp = sexp - exp;
         }
         else
         {
@@ -769,45 +769,40 @@ int calc_skill_exp(object_t *who, object_t *op, float mod, int level)
     return op_exp;
 }
 
-// this is guild exp
+// guild exp
 int exp_from_base_skill(player_t *pl, int base_exp, int sk)
 {
     int i;
-    float percent;
-
     for (i = 0; i <= 2; i++)
-    {
         if (pl->base_skill_group[i] == skills[sk]->clone.magic)
-        {
-            /* Let's say a mob gives 250 exp. And the player's guild gives them a 50%
-             * exp boost in the skill they used. (250 * (50 / 100 + 1)) = 250 * 1.5.
-             */
-            percent = (float)pl->base_skill_group_exp[i] / 100 + 1;
-            return (int)(base_exp * percent);
-        }
-    }
+            base_exp += (int) (0.01f * pl->base_skill_group_exp[i] * base_exp);
 
-    // No bonus. :(
     return base_exp;
 }
 
 // calc royal experience, also update royal_experience system object
+// who is player object, op is monster object, mod is modifactor, level is player level
 int calc_royal_exp(object_t *who, object_t *op, float mod, int level)
 {
     // passive bonus, we calc independent from player level, but we cap against player level
     int exp = (int) (GLOBAL_EXP_FACTOR * (float) op->stats.exp * LevExp[op->level] * mod); // this is ugly here, this is automated monster exp adjust in here
     // this should be not calculated for each player(also in group) when killing a monster, should be calculated when monster spawns
 
+    player_t * pl = CONTR(who);
+    if (pl->exp_bonus) exp += (int)(0.01f * pl->exp_bonus * exp);
+    if (global_exp_bonus) exp += (int)(global_exp_bonus * exp);
+
     if (exp > 0)
     {
-        exp = MIN(exp, (exp_threshold[level + 1] - exp_threshold[level]) / 4); // cap the exp, when necessary
+        int cap = (exp_threshold[level + 1] - exp_threshold[level]) / 4;
+        if (exp > cap) exp = cap;  // cap the exp, when necessary
         // and store in royal_experience object
         object_t *obj = present_arch_in_ob(archetype_global._royal_experience, who);
         if (!obj) obj = insert_ob_in_ob(arch_to_object(archetype_global._royal_experience), who);
         if (obj)
         {
             obj->stats.exp += exp;
-            if (obj->stats.exp>ROYAL_MAXEXP) obj->stats.exp=ROYAL_MAXEXP;
+            if (obj->stats.exp > ROYAL_MAXEXP) obj->stats.exp = ROYAL_MAXEXP;
         }
     }
     return exp;
