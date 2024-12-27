@@ -59,7 +59,7 @@ float do_throw(object_t *op, int dir)
 
     // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
     ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
-    LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(throw_arrow), ticks);
+    // LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(throw_arrow), ticks);
 
     if (ticks < 0.5f) //sanity check
     {
@@ -118,7 +118,7 @@ float fire_bow(object_t *op, int dir)
 
     // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
     ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
-    LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(bow), ticks);
+    // LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(bow), ticks);
 
     if (ticks < 0.5f) //sanity check
     {
