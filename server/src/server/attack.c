@@ -631,11 +631,11 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     {
         dmg_obj = aggro_get_damage(op, hitter);
         /* be sure we do damage only all hitter->last_heal ticks */
-        if(dmg_obj)
+        if (dmg_obj)
         {
-            if(dmg_obj->damage_round_tag+hitter->last_heal >= ROUND_TAG)
+            if (dmg_obj->damage_round_tag + hitter->last_heal >= pticks)
                 return 0;
-            dmg_obj->damage_round_tag = ROUND_TAG;
+            dmg_obj->damage_round_tag = pticks;
         }
         else
             dmg_obj = aggro_insert_damage(op, hitter);
@@ -702,10 +702,10 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     /* this is needed to send the hit number animations to the clients */
-    if (op->damage_round_tag != ROUND_TAG && !(flags & HIT_FLAG_NO_DISPLAY))
+    if (op->damage_round_tag != pticks && !(flags & HIT_FLAG_NO_DISPLAY))
     {
         op->last_damage = 0;
-        op->damage_round_tag = ROUND_TAG;
+        op->damage_round_tag = pticks;
     }
     op->last_damage += maxdam;
 
@@ -749,25 +749,35 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
             }
         }
 
-        if (!kill_object(op, hitter, headline, detail))
+        // kill_object (kill player) teleports players to their home spots, so remember this map spot first
+        msp_t *msp = NULL;
+        if (op->map)
+            msp = MSP_KNOWN(op);
+
+        if (kill_object(op, hitter, headline, detail) == NULL) // kill_object returns NULL when killed something
         {
+            // coming here monsters are replaced by their corpses, where a dead player is teleported to his homespot
+            // in both cases the damage is written to the map spot directly, so client can show something
+
             /* Show Damage System for clients
              * whatever is dead now, we check map. If it on map, we redirect last_damage
              * to map space, giving player the chance to see the last hit damage they had
              * done. If there is more as one object killed on a single map tile, we overwrite
              * it now. This visual effect works pretty good. MT */
             /* no pet/player/monster checking now, perhaps not needed */
-            if (op->map)
+
+            if (msp)
             {
-                msp_t *msp = MSP_KNOWN(op);
-
-                if (op->damage_round_tag == ROUND_TAG)
+                // in situations where only one player is on map, and he is the one who is dying and teleporting to his homespot
+                // showing the last damage and triggering the dead sound is unnessarry processing
+                // but in 99,9% it is the player killing a monster here, so to check for other players on maps in this 99,9% cases would be a lot more unnessary processing
+                if (op->damage_round_tag == pticks) // damage is done this server tick? do we really need this extra check here?
                 {
-                    msp->last_damage = op->last_damage;
-                    msp->round_tag = ROUND_TAG;
+                    // show damage on the spot where the kill was and play the sound there
+                    msp->last_damage = op->last_damage; // damage
+                    msp->round_tag = pticks; // and ptick stamp
+                    play_sound_map(msp, SOUND_PLAYER_KILLS, SOUND_NORMAL);
                 }
-
-                play_sound_map(msp, SOUND_PLAYER_KILLS, SOUND_NORMAL);
             }
 
             return maxdam;
@@ -776,7 +786,6 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     /* Eneq(@csd.uu.se): Check to see if monster runs away. */
     /* TODO: gecko: this should go into a behaviour... */
     else if (op->type == MONSTER && op->run_away &&
-             //op->stats.hp < (signed short)(((float)op->run_away / 100.0) * (float)op->stats.maxhp))
              op->stats.hp < (signed short)(0.01f * op->run_away * op->stats.maxhp))
     {
         SET_FLAG(op, FLAG_RUN_AWAY);
