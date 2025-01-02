@@ -383,6 +383,40 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
     sint16    i;
     object_t *who = pl->ob;
 
+    int error = 0;
+    if (who == NULL)
+    {
+        LOG(llevInfo, "Info:: los_find_target(): called with pl->ob == NULL\n");
+        error = 1;
+    }
+    else if (who->map == NULL)
+    {
+        LOG(llevInfo, "Info:: los_find_target(): called with pl->ob->map == NULL\n");
+        error = 1;
+    }
+
+    if (error)
+    {
+        if (mode == LOS_TARGET_ENEMY)
+            LOG(llevInfo, "Info:: mode is LOS_TARGET_ENEMY\n");
+        else if (mode == LOS_TARGET_FRIEND)
+            LOG(llevInfo, "Info:: mode is LOS_TARGET_FRIEND\n");
+        else if (mode == LOS_TARGET_TALK)
+            LOG(llevInfo, "Info:: mode is LOS_TARGET_TALK\n");
+        else if (mode == LOS_TARGET_MOUSE)
+            LOG(llevInfo, "Info:: mode is LOS_TARGET_MOUSE\n");
+        else
+          LOG(llevInfo, "Info:: mode is %d\n", mode);
+
+        LOG(llevInfo, "Info:: start is %d\n", start);
+        LOG(llevInfo, "Info:: stop is %d\n", stop);
+        LOG(llevInfo, "Info:: ox is %d\n", ox);
+        LOG(llevInfo, "Info:: oy is %d\n", oy);
+
+        LOS_SET_TARGET(pl, who, LOS_TARGET_SELF, 0);
+        return;
+    }
+
     /* Loop i from start + 1 to stop to start or 0. */
     for (i = start + 1; i > start; i = (i < stop) ? i + 1 : ((start < 0) ? start : 0))
     {
