@@ -1,6 +1,5 @@
 Object cleave_priest
-name axe
-title of light
+name battle priest axe
 value 111500
 dam 1
 wc 420

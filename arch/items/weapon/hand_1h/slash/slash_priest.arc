@@ -1,6 +1,5 @@
 Object slash_priest
-name sword
-title of light
+name battle priest sword
 value 111500
 dam 1
 wc 420

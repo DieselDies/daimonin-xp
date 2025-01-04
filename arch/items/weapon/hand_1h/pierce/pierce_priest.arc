@@ -1,6 +1,5 @@
 Object pierce_priest
-name saber
-title of light
+name battle priest saber
 value 111500
 dam 1
 wc 420
