@@ -35,11 +35,11 @@
  * at an msp in M or not. Usually that is only half the story and if we aren't,
  * we then want to know where our coordinates point on the tileset (see
  * OUT_OF_MAP()). */
+
+// is true (1) when out of map
 #define OUT_OF_REAL_MAP(_M_, _X_, _Y_) \
-    ((_X_) < 0 || \
-     (_X_) >= MAP_WIDTH((_M_)) || \
-     (_Y_) < 0 || \
-     (_Y_) >= MAP_HEIGHT((_M_)))
+    ((_X_) < 0 || (_X_) >= MAP_WIDTH((_M_)) || \
+     (_Y_) < 0 || (_Y_) >= MAP_HEIGHT((_M_)))
 
 /* OUT_OF_MAP() checks to which map the coordinates M, X, Y point, loading the
  * map and updating M, X, Y as necessary. Note that this means that M, X, Y may
@@ -47,25 +47,27 @@
  * to an msp not in any valid map, M will be NULL on exit, X and Y unchanged;
  * if the coordinates point to an msp on some tiled map, all are updated to
  * this msp. The possibly updated value of M is returned. */
+ // is pointer to map or NULL
 #if 0
 #define OUT_OF_MAP(_M_, _X_, _Y_) \
     ((!LOG(llevDebug, ">>>>FILE=%s,%d IN=%s,%d,%d", __FILE__, __LINE__, STRING_MAP_PATH((_M_)), (_X_), (_Y_)) && \
-      (!OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) || \
-       ((_M_) = out_of_map((_M_), &(_X_), &(_Y_)))) && \
+      (OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) == 0 || \
+       ((_M_) = out_of_map((_M_), &(_X_), &(_Y_))) != NULL) && \
       !LOG(llevDebug, " OUT=%s,%d,%d\n", STRING_MAP_PATH((_M_)), (_X_), (_Y_))) \
      ? (_M_) : NULL)
 #else
 #define OUT_OF_MAP(_M_, _X_, _Y_) \
-    ((!OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) || \
-      ((_M_) = out_of_map((_M_), &(_X_), &(_Y_)))) ? (_M_) : NULL)
+    ((OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) == 0 || \
+      ((_M_) = out_of_map((_M_), &(_X_), &(_Y_))) != NULL) ? (_M_) : NULL)
 #endif
 
 /* OUT_OF_MAP2() is similar to OUT_OF_MAP() but won't load tiled maps not yet
  * in memory. It's only really intended for things like managing light masks.
  * You should use OUT_OF_MAP(). */
+// is pointer to map or NULL
 #define OUT_OF_MAP2(_M_, _X_, _Y_) \
-    ((!OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) || \
-      ((_M_) = out_of_map2((_M_), &(_X_), &(_Y_)))) ? (_M_) : NULL)
+    ((OUT_OF_REAL_MAP((_M_), (_X_), (_Y_)) == 0 || \
+      ((_M_) = out_of_map2((_M_), &(_X_), &(_Y_))) != NULL) ? (_M_) : NULL)
 
 enum tiling_direction_t
 {

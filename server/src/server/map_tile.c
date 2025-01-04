@@ -29,28 +29,35 @@
 
 static map_t  *LoadAndLinkTiledMap(map_t *orig_map, int tile_num);
 
-#define CHECKTILEDMAP(_OLD_, _DIR_, _NEW_) \
-    if (!(_OLD_)->tiling.tile_path[(_DIR_)]) \
+// return NULL if there is no map in this direction
+// return in _MAP2_ the map in direction
+// if this is not in memory try to load and link it
+// if this fails, return NULL
+#define CHECKTILEDMAP(_MAP_, _DIR_, _MAP2_) \
+    if ((_MAP_)->tiling.tile_path[(_DIR_)] == NULL) \
     { \
         return NULL; \
     } \
-    else if (!((_NEW_) = (_OLD_)->tiling.tile_map[(_DIR_)]) || \
-             (_NEW_)->in_memory != MAP_MEMORY_ACTIVE) \
+    else \
     { \
-        if (!((_NEW_) = LoadAndLinkTiledMap((_OLD_), (_DIR_)))) \
+        (_MAP2_) = (_MAP_)->tiling.tile_map[(_DIR_)]; \
+        if ((_MAP2_) == NULL || (_MAP2_)->in_memory != MAP_MEMORY_ACTIVE) \
         { \
-            return NULL; \
+            (_MAP2_) = LoadAndLinkTiledMap((_MAP_), (_DIR_)); \
+            if ((_MAP2_) == NULL) \
+            { \
+                return NULL; \
+            } \
         } \
     }
 
-/* out of map now checks all 8 possible neighbours of
-* a tiled map and loads them in when needed.
-*/
+// this function loops recursive over all necessary maps, recalcing x/y in relation to map width/height
+// and load maps if needed, it touches only the maps in the direction needed to reach the destination
 map_t *out_of_map(map_t *m, sint16 *x, sint16 *y)
 {
     map_t *m2;
 
-    if (!m)
+    if (m == NULL)
     {
         return NULL;
     }
@@ -120,12 +127,11 @@ map_t *out_of_map(map_t *m, sint16 *x, sint16 *y)
 
 #undef CHECKTILEDMAP
 
-/** Try loading the connected map tile with the given number.
+/* Try loading the connected map tile with the given number.
  * @param orig_map base map for tiling
  * @param tile_num tile-number to connect to (not direction).
  * @return If loading _or_ tiling fails NULL is returned,
- * otherwise the loaded map neighbouring orig_map is returned.
- */
+ * otherwise the loaded map neighbouring orig_map is returned. */
 static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
 {
     /* Nowadays the loader keeps track of tiling. Gecko 2006-12-31 */
@@ -134,8 +140,7 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
         MAP_STATUS_TYPE(orig_map->status), orig_map->reference, orig_map->difficulty_override);
 
     /* If loading or linking failed */
-    if (!m ||
-        m != orig_map->tiling.tile_map[tile_num])
+    if (m == NULL || m != orig_map->tiling.tile_map[tile_num])
     {
         /* ensure we don't get called again over and over */
         LOG(llevMapbug, "MAPBUG: failed to connect map %s with tile no %d (%s).\n",
@@ -149,33 +154,40 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
     return m;
 }
 
-#define CHECKTILEDMAP(_OLD_, _DIR_, _NEW_, _X_) \
-    if (!(_OLD_)->tiling.tile_path[(_DIR_)]) \
+// overwrite above macro
+// return NULL and ERROR 0 if there is no map in this direction
+// return in _MAP2_ the map in direction
+// if not in memory return NULL and ERROR -1
+// I am not sure if there is somewhere a calling code interested in this ERROR code?
+#define CHECKTILEDMAP(_MAP_, _DIR_, _MAP2_, _ERROR_) \
+    if ((_MAP_)->tiling.tile_path[(_DIR_)] == NULL) \
     { \
-        *(_X_) = 0; \
+        *(_ERROR_) = 0; \
         return NULL; \
     } \
-    else if (!((_NEW_) = (_OLD_)->tiling.tile_map[(_DIR_)]) || \
-             (_NEW_)->in_memory != MAP_MEMORY_ACTIVE) \
+    else \
     { \
-        *(_X_) = -1; \
-        return NULL; \
+        (_MAP2_) = (_MAP_)->tiling.tile_map[(_DIR_)]; \
+        if ((_MAP2_) == NULL || (_MAP2_)->in_memory != MAP_MEMORY_ACTIVE) \
+        { \
+            *(_ERROR_) = -1; \
+            return NULL; \
+        } \
     }
 
 /* this is a special version of out_of_map() - this version ONLY
-* adjust to loaded maps - it will not trigger a re/newload of a
-* tiled map not in memory. If out_of_map() fails to adjust the
-* map positions, it will return NULL when the there is no tiled
-* map and NULL when the map is not loaded.
-* As special marker, x is set 0 when the coordinates are not
-* in a map (outside also possible tiled maps) and to -1 when
-* there is a tiled map but its not loaded.
-*/
+ * adjust to loaded maps - it will not trigger a re/newload of a
+ * tiled map not in memory. If out_of_map() fails to adjust the
+ * map positions, it will return NULL when the there is no tiled
+ * map and NULL when the map is not loaded.
+ * As special marker, x is set 0 when the coordinates are not
+ * in a map (outside also possible tiled maps) and to -1 when
+ * there is a tiled map but its not loaded. */
 map_t *out_of_map2(map_t *m, sint16 *x, sint16 *y)
 {
     map_t *m2;
 
-    if (!m)
+    if (m == NULL)
     {
         return NULL;
     }
@@ -251,8 +263,7 @@ map_t *out_of_map2(map_t *m, sint16 *x, sint16 *y)
 sint8 on_same_tileset(map_t *m1, map_t *m2)
 {
     /* If either m1 or m2 is NULL. they can't be on the same tileset. */
-    if (!m1 ||
-        !m2)
+    if (m1 == NULL || m2 == NULL)
     {
         return 0;
     }
@@ -266,11 +277,9 @@ sint8 on_same_tileset(map_t *m1, map_t *m2)
      * DIRECTLY connected tiled maps, they must be on the same tileset. Note
      * that this only works for such direct connections; any recursive idea
      * here will kill the server in a big tileset. */
-    if (m1->tiling.tileset_id == 0 ||
-        m2->tiling.tileset_id == 0)
+    if (m1->tiling.tileset_id == 0 || m2->tiling.tileset_id == 0)
     {
         int i;
-
         for (i = 0; i < TILING_DIRECTION_NROF; i++)
         {
             if (m1->tiling.tile_map[i] == m2)
@@ -281,8 +290,7 @@ sint8 on_same_tileset(map_t *m1, map_t *m2)
     }
     /* If ->tiling.tileset_id is the same and they're on the same tiling instance (see
      * below for definition), they're on the same tileset. */
-    else if (m1->tiling.tileset_id == m2->tiling.tileset_id &&
-             on_same_instance(m1, m2))
+    else if (m1->tiling.tileset_id == m2->tiling.tileset_id && on_same_instance(m1, m2))
     {
         return 1;
     }
@@ -300,15 +308,13 @@ sint8 on_same_tileset(map_t *m1, map_t *m2)
 sint8 on_same_instance(map_t *m1, map_t *m2)
 {
     /* Common case: both maps are on the singleton MULTI "instance" */
-    if ((m1->status & MAP_STATUS_MULTI) &&
-        (m2->status & MAP_STATUS_MULTI))
+    if ((m1->status & MAP_STATUS_MULTI) && (m2->status & MAP_STATUS_MULTI))
     {
         return 1;
     }
 
     /* Instance maps? */
-    if ((m1->status & MAP_STATUS_INSTANCE) &&
-        (m2->status & MAP_STATUS_INSTANCE))
+    if ((m1->status & MAP_STATUS_INSTANCE) && (m2->status & MAP_STATUS_INSTANCE))
     {
         /* A player can only have a single active instance, so we
          * assume that if we have two valid map pointers to instance maps,
@@ -324,8 +330,7 @@ sint8 on_same_instance(map_t *m1, map_t *m2)
     }
 
     /* Unique maps? */
-    if ((m1->status & MAP_STATUS_UNIQUE) &&
-        (m2->status & MAP_STATUS_UNIQUE))
+    if ((m1->status & MAP_STATUS_UNIQUE) && (m2->status & MAP_STATUS_UNIQUE))
     {
         /* A unique map is always referenced by a single player */
         if (m1->reference == m2->reference)
@@ -374,16 +379,11 @@ static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv);
 */
 sint8 rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, uint8 flags)
 {
-    map_t *m1,
-          *m2;
-    sint16 x1,
-           y1,
-           x2,
-           y2;
+    map_t *m1, *m2;
+    sint16 x1, y1, x2, y2;
 
     /* Sanity check. */
-    if (!msp1 ||
-        !msp2)
+    if (msp1 == NULL || msp2 == NULL)
     {
         return 0;
     }
@@ -405,7 +405,7 @@ sint8 rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, u
     }
     else if (m1->tiling.tileset_id > 0 && m2->tiling.tileset_id > 0)
     {
-        if(m1->tiling.tileset_id == m2->tiling.tileset_id && on_same_instance(m1, m2))
+        if (m1->tiling.tileset_id == m2->tiling.tileset_id && on_same_instance(m1, m2))
         {
             rv->distance_x += m2->tiling.tileset_x - m1->tiling.tileset_x;
             rv->distance_y += m2->tiling.tileset_y - m1->tiling.tileset_y;
@@ -454,7 +454,7 @@ sint8 rv_get(object_t *op1, msp_t *msp1, object_t *op2, msp_t *msp2, rv_t *rv, u
     }
     else if (flags & RV_FLAG_RECURSIVE_SEARCH) /* Search */
     {
-        if (!RelativeTilePosition(m1, m2, rv))
+        if (RelativeTilePosition(m1, m2, rv) == 0)
         {
             FAIL(rv);
             return 0;
@@ -563,19 +563,16 @@ static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv)
     int                    searched_tiles = 0;
 
     /* Save some time in the simplest cases ( very similar to on_same_map() )*/
-    if (!map1 ||
-        !map2)
+    if (map1 == NULL || map2 == NULL)
     {
         return 0;
     }
 
     /* Precalculated tileset data available? */
-    if (map1->tiling.tileset_id > 0 &&
-        map2->tiling.tileset_id > 0)
+    if (map1->tiling.tileset_id > 0 && map2->tiling.tileset_id > 0)
     {
-//        LOG(llevDebug, "RelativeTilePosition(): Could use tileset data for %s -> %s\n", map1->path, map2->path);
-        if (map1->tiling.tileset_id == map2->tiling.tileset_id &&
-            on_same_instance(map1, map2))
+        // LOG(llevDebug, "RelativeTilePosition(): Could use tileset data for %s -> %s\n", map1->path, map2->path);
+        if (map1->tiling.tileset_id == map2->tiling.tileset_id && on_same_instance(map1, map2))
         {
             rv->distance_x += map2->tiling.tileset_x - map1->tiling.tileset_x;
             rv->distance_y += map2->tiling.tileset_y - map1->tiling.tileset_y;
@@ -592,7 +589,7 @@ static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv)
         return 1;
     }
 
-//    LOG(llevBug, "RelativeTilePosition(): One or both of maps %s and %s lacks tileset data\n", map1->path, map2->path);
+    // LOG(llevBug, "RelativeTilePosition(): One or both of maps %s and %s lacks tileset data\n", map1->path, map2->path);
 
     /* Check for cached pathfinding */
     /* The caching really helps when pathfinding across map tiles but not in many other cases. */
@@ -664,40 +661,40 @@ static int RelativeTilePosition(map_t *map1, map_t *map2, rv_t *rv)
                 switch (i)
                 {
                     case 0:  /* North */
-                    node->dy -= curr->map->tiling.tile_map[i]->height;
-                    break;
+                        node->dy -= curr->map->tiling.tile_map[i]->height;
+                        break;
 
                     case 1:  /* East */
-                    node->dx += curr->map->width;
-                    break;
+                        node->dx += curr->map->width;
+                        break;
 
                     case 2:  /* South */
-                    node->dy += curr->map->height;
-                    break;
+                        node->dy += curr->map->height;
+                        break;
 
                     case 3:  /* West */
-                    node->dx -= curr->map->tiling.tile_map[i]->width;
-                    break;
+                        node->dx -= curr->map->tiling.tile_map[i]->width;
+                        break;
 
                     case 4:  /* Northest */
-                    node->dy -= curr->map->tiling.tile_map[i]->height;
-                    node->dx += curr->map->width;
-                    break;
+                        node->dy -= curr->map->tiling.tile_map[i]->height;
+                        node->dx += curr->map->width;
+                        break;
 
                     case 5:  /* Southest */
-                    node->dy += curr->map->height;
-                    node->dx += curr->map->width;
-                    break;
+                        node->dy += curr->map->height;
+                        node->dx += curr->map->width;
+                        break;
 
                     case 6:  /* Southwest */
-                    node->dy += curr->map->height;
-                    node->dx -= curr->map->tiling.tile_map[i]->width;
-                    break;
+                        node->dy += curr->map->height;
+                        node->dx -= curr->map->tiling.tile_map[i]->width;
+                        break;
 
                     case 7:  /* Northwest */
-                    node->dy -= curr->map->tiling.tile_map[i]->height;
-                    node->dx -= curr->map->tiling.tile_map[i]->width;
-                    break;
+                        node->dy -= curr->map->tiling.tile_map[i]->height;
+                        node->dx -= curr->map->tiling.tile_map[i]->width;
+                        break;
                 }
 
                 /* Correct map? */

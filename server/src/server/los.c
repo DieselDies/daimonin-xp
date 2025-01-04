@@ -369,7 +369,7 @@ int obj_in_line_of_sight(object_t *op, object_t *obj, rv_t *rv)
 /* los_find_target() attempts to find the next appropriate target in player's
  * LoS. If nothing can be found, default self. */
 
-// we have 4 calls here with modes LOS_TARGET_ENEMY, LOS_TARGET_FRIEND, LOS_TARGET_TALK, LOS_TARGET_MOUSE
+// we have 4 calls here with mode LOS_TARGET_ENEMY, LOS_TARGET_FRIEND, LOS_TARGET_TALK, LOS_TARGET_MOUSE
 // the los_find_target(): missing msp bug happens also in combat situation for keyboard players
 // so we can focus on LOS_TARGET_ENEMY situations to find the bug
 
@@ -417,20 +417,27 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
         return;
     }
 
+    // no need to process this again in loop, also declaration can be done outside loop
+    map_t *m;
+    sint16 X = who->x + ox;
+    sint16 Y = who->y + oy;
+
+    sint16 AX = MAP_CLIENT_X / 2 + ox;
+    sint16 AY = MAP_CLIENT_Y / 2 + oy;
+
+    sint16 ax, ay;
+    sint16 x, y;
+
+    msp_t    *msp;
+    object_t *this, *next;
+
     /* Loop i from start + 1 to stop to start or 0. */
     for (i = start + 1; i > start; i = (i < stop) ? i + 1 : ((start < 0) ? start : 0))
     {
-        sint16    ax = MAP_CLIENT_X / 2 + ox + LosX[i],
-                  ay = MAP_CLIENT_Y / 2 + oy + LosY[i];
-        map_t    *m;
-        sint16    x,
-                  y;
-        msp_t    *msp;
-        object_t *this,
-                 *next;
+        ax = AX + LosX[i];
+        ay = AY + LosY[i];
 
-        /* Can't see this square for whatever reason? It's obviously not in
-         * contention for targeting then. */
+        /* Can't see this square for whatever reason? It's obviously not in contention for targeting then. */
         if (ax < 0 ||
             ax >= pl->socket.mapx ||
             ay < 0 ||
@@ -440,22 +447,22 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
             continue;
         }
 
-        m = who->map;
-        x = who->x + ox + LosX[i];
-        y = who->y + oy + LosY[i];
-        msp = MSP_GET2(m, x, y);
+        m = who->map; // we need to re adjust this here every loop, because MSP_GET2 macro can change m pointer
 
-        /* Should be impossible... */
-        // todo it happens around 1 times in an hour for active player
-        if (!msp)
+        x = X + LosX[i];
+        y = Y + LosY[i];
+
+        msp = MSP_GET2(m, x, y); // this macro can go recursiv over multiply maps and can change m, x and y
+
+        // todo this bug happens when a player is near the edge of map and we start to search in neighboring maps
+        if (msp == NULL)
         {
             LOG(llevBug, "BUG:: %s:los_find_target(): missing msp?\n", __FILE__);
             // temporary extra debug messages, to find out why we have no msp
-            LOG(llevInfo, "INFO:: x = %d y = %d\n", x, y);
-            if (who && m)
-                LOG(llevInfo, "INFO:: who has a map\n");
-            else
-                LOG(llevInfo, "INFO:: who or map is NULL\n");
+            LOG(llevInfo, "INFO:: absolut x = %d absolut y = %d\n", X + LosX[i], Y + LosY[i]);
+            LOG(llevInfo, "INFO:: relativ x = %d relativ y = %d\n", x, y);
+            LOG(llevInfo, "INFO:: player x = %d player y = %d\n", who->x, who->y);
+            LOG(llevInfo, "INFO:: offset x = %d offset y = %d\n", ox, oy);
 
             LOS_SET_TARGET(pl, who, LOS_TARGET_SELF, 0);
             return;
@@ -465,7 +472,7 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
          * only monsters, are targetable. So we can immediately discount this
          * msp if it lacks the relevant flags. */
         if ((mode == LOS_TARGET_TALK &&
-             !(msp->flags & MSP_FLAG_MONSTER)) ||
+            !(msp->flags & MSP_FLAG_MONSTER)) ||
             !(msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
         {
             continue;
