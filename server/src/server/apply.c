@@ -741,7 +741,7 @@ static void ApplySign(object_t *op, object_t *sign)
             {
                 return;
             }
-            else if((op->chosen_skill->weight_limit & sign->weight_limit) != sign->weight_limit)
+            else if ((op->chosen_skill->weight_limit & sign->weight_limit) != sign->weight_limit)
             {
                 ndi(NDI_UNIQUE, 0, op, "You are unable to decipher %s.\nIt is written in %s.",
                     query_name(sign, op, ARTICLE_DEFINITE, 0), get_language(sign->weight_limit));
@@ -2830,14 +2830,12 @@ static void ApplyPowerCrystal(object_t *op, object_t *crystal)
 static void ApplyAnvil(object_t *op, object_t *anv)
 {
     object_t *nug;
-    object_t *item = NULL;
+    object_t *item;
     object_t *this, *next;
     msp_t *msp;
     char *anv_name;
     char *item_name;
-#if 0
     char *nug_name;
-#endif
     uint8 repair_amt;
     uint8 orig_quality;
     char *amount;
@@ -2855,6 +2853,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
         return;
     }
 
+    item = NULL;
     msp = MSP_KNOWN(anv);
 
     FOREACH_OBJECT_IN_MSP(this, msp, next)
@@ -2868,7 +2867,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
         }
     }
 
-    if (!item)
+    if (item == NULL)
     {
         ndi(NDI_UNIQUE, 0, op, "You need to place a damaged item on %s to repair it.", anv_name);
         return;
@@ -2882,12 +2881,19 @@ static void ApplyAnvil(object_t *op, object_t *anv)
         return;
     }
 
-#if 0
-    nug_name = query_name(nug, op, ARTICLE_POSSESSIVE, 0);
+    // check for "nugget" as name, we could also check for arch "nugget_generic"
+    if (strcmp(nug->name, "nugget") != 0)
+    {
+          nug_name = query_name(nug, op, ARTICLE_POSSESSIVE, 0);
+          ndi(NDI_UNIQUE, 0, op, "%s is not the right material to repair %s.", nug_name, item_name);
+          return;
+    }
 
+#if 0
     // Check the repair object is in the same material group as the item
     if ((nug->material_real - 1) / 64 != (item->material_real - 1) / 64)
     {
+        nug_name = query_name(nug, op, ARTICLE_POSSESSIVE, 0);
         ndi(NDI_UNIQUE, 0, op, "%s is not the right material to repair %s.", nug_name, item_name);
         return;
     }
