@@ -415,7 +415,7 @@ int command_spawn(object_t *op, char *params)
 // if second is magic, third must be arch name
 // GENERATE can not be used to spawn monsters or generate system/donation items
 
-// I cleaned function, add clone looping instead of parse looping and prevent server looping over 100
+// I cleaned function, added clone looping instead of parse looping and prevent server looping over 100
 // nrof cap for non stackable is 100, for stackable is 100000
 // "/create 10 dagger" will generate 10 non stacked daggers, where "/create dagger nrof 10" will create 10 stacked daggers
 // these daggers only stack initial once, such stacks should not be given to players
@@ -478,7 +478,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     {
         nrof = 1; // default
     }
-    // when coming here, cp should target the arch name
+    // when coming here, str should be the arch name
 
     // Check if str is a valid archetype
     at = find_archetype(str);
@@ -498,7 +498,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     {
         ndi(NDI_UNIQUE, 0, op, "Can't create players!");
         return COMMANDS_RTN_VAL_ERROR;
-	  }
+    }
 
     if (mode == GENERATE)
     {
@@ -512,7 +512,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
             ndi(NDI_UNIQUE, 0, op, "Generate cannot be used to create system objects.");
             return COMMANDS_RTN_VAL_ERROR;
         }
-        else if (QUERY_FLAG(&at->clone, FLAG_DONATION_ITEM))
+        else if (QUERY_FLAG(&at->clone, FLAG_DONATION_ITEM)) // this don't work, when donation items miss the flag
         {
             ndi(NDI_UNIQUE, 0, op, "Generate cannot be used to create donation items.");
             return COMMANDS_RTN_VAL_ERROR;
@@ -598,10 +598,10 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
 
     if (set_magic == 1) // a sent magic parameter is prioritized higher than a magic value from arch, amask or parameter string
         tmp->magic = magic; // allow also to override with magic 0
-    // this also works for monsters, but makes atm no different for the spawned monsters
+    // this also works for monsters, but makes atm no difference for the spawned monsters
 
     if (tmp->magic != 0 && tmp->type != MONSTER) // and only call set_abs_magic for magic not 0 for non monsters
-        set_abs_magic(tmp, tmp->magic); // I add no check for sa wants to set magic on system/donation objects
+        set_abs_magic(tmp, tmp->magic); // I added no check for sa wants to set magic on system/donation objects
 
     if (set_nrof == 1) // a sent nrof parameter is prioritized higher than a nrof value from arch, amask or parameter string
     {
