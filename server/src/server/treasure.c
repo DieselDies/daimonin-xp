@@ -1294,15 +1294,15 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
  */
 static void change_treasure(struct _change_arch *ca, object_t *op)
 {
-    if(ca->face_id != -1)
+    if (ca->face_id != -1)
         op->face = ca->face;
 
-    if(ca->anim_id != -1)
+    if (ca->anim_id != -1)
         op->animation_id = ca->anim_id;
 
-    if(ca->animate != -1)
+    if (ca->animate != -1)
     {
-        if(ca->animate)
+        if (ca->animate)
             SET_FLAG(op, FLAG_ANIMATE);
         else
             CLEAR_FLAG(op, FLAG_ANIMATE);
@@ -1329,115 +1329,88 @@ static void change_treasure(struct _change_arch *ca, object_t *op)
     }
 }
 
-/*
- * Sets a random magical bonus in the given object based upon
- * the given difficulty, and the given max possible bonus.
- * the old system based on difficulty for setting the +x value.
- * i changed this in 2 ways: difficulty now effects only artifacts
- * but now artifacts generation don't based on +x value anymore.
- * so, a sword+1 can be Sunword +3 if difficulty is right.
- * The reason why we don't want +3 or +4 "base" items is that
- * we want include crafting later - there we can build from 2 +1 items
- * of same kind one +2.
- */
-
+// todo difficulty is unused here
+// fix_magic forces this value
+// chance_magic is the chance to trigger a bonus
+// max_magic is the chance for the amount of the bonus, if this is negativ the magic will be rolled also negativ
+// flag GT_ONLY_GOOD prevents negativ bonus
+// I am not sure if we use this negativ magic mechanics somewhere?
 static void set_magic(int difficulty, object_t *op, int max_magic, int fix_magic, int chance_magic, int flags)
 {
-    int i;
+    int magic;
 
     if (max_magic == 0)
-    {
         return;
-    }
 
-    if (fix_magic) /* if we have a fixed value, force it */
-        i = fix_magic;
+    if (fix_magic)
+        magic = fix_magic;
     else
     {
-        i = 0;
+        magic = 0;
 
-        if (((RANDOM() % 100) + 1) <= chance_magic) /* chance_magic 0 means allways no magic bonus */
+        if (((RANDOM() % 100) + 1) <= chance_magic) /* chance_magic 0 means always no magic bonus */
         {
-            i = (RANDOM() % abs(max_magic)) + 1;
+            magic = (RANDOM() % abs(max_magic)) + 1;
             if (max_magic < 0)
-                i = -i;
+                magic = -magic;
         }
     }
 
+    if (magic < 0 && (flags & GT_ONLY_GOOD))
+        magic = 0;
 
-    if ((flags & GT_ONLY_GOOD) && i < 0)
-        i = 0;
-    set_abs_magic(op, i);
-
-    if (i < 0)
-        SET_FLAG(op, FLAG_CURSED);
-    if (i != 0)
-        SET_FLAG(op, FLAG_IS_MAGICAL);
+    set_abs_magic(op, magic);
 }
 
+// no need to calc with absolut arch values here.
+// we call this once when generating an item via treasure list or from wiz command
+// I made it simply and let it calc from the object value directly.
+// ac/wc/damage changes for players are done in fix player, perhaps better to do this also here?
+// but we can't shift this from fix player to set_magic without breaking existing player stock
+// also only items coming from treasure generation or from wiz command calling set_abs_magic function
+// so random drop container items or quest one drop items don't trigger the value/weight/emcumbrance change
+// this needs for sure more cleaning
 
-/*
- * Sets magical bonus in an object, and recalculates the effect on
- * the armour variable, and the effect on speed of armour.
- * This function doesn't work properly, should add use of archetypes
- * to make it truly absolute.
- */
-
+// function sets magic value, handles flags, calcs item value, weight and encumbrance
 void set_abs_magic(object_t *op, int magic)
 {
-    if (!magic)
+    if (magic == 0)
         return;
 
+    // better cap this, below math breaks, if we leave this range
+    if (magic > 10)
+        magic = 10;
+    else if (magic < -10)
+        magic = -10;
+
+    op->magic = magic;
 
     SET_FLAG(op, FLAG_IS_MAGICAL);
 
-    op->magic = magic;
-    if (op->arch)
-    {
-/*      if (magic == 1)
-           op->value += 5300;
-       else if (magic == 2)
-           op->value += 12300;
-       else if (magic == 3)
-           op->value += 62300;
-       else if (magic == 4)
-           op->value += 130300;
-       else
-           op->value += 250300; 13 Jul 07 L00natyk & Longir*/
-    /*    here can be added additive system too and we can switch it by
-    eg. is_multiplicative 0/1 so it will make items pricing more
-    elastic. 13 Jul 07 L00natyk & Longir
-    */
-        op->value += (op->value * magic);
-
-        if (op->type == ARMOUR)
-            op->last_sp = (op->arch->clone.last_sp * (100 + magic * 10)) / 100;
-
-        if (magic < 0 && !(RANDOM() % 3)) /* You can't just check the weight always */
-            magic = (-magic);
-        op->weight = (op->arch->clone.weight * (100 - magic * 10)) / 100;
-    }
+    if (magic < 0)
+        SET_FLAG(op, FLAG_CURSED); // I am not sure, if we want keep this rule, I moved this from set_magic() to here to be consistent to wiz command
     else
-    {
-        if (op->type == ARMOUR)
-            op->last_sp = (op->last_sp * (100 + magic * 10)) / 100;
-        if (magic < 0 && !(RANDOM() % 3)) /* You can't just check the weight always */
-            magic = (-magic);
-        op->weight = (op->weight * (100 - magic * 10)) / 100;
-    }
+       op->value += op->value * magic / 10; // value increase 10% each magic above 0
+
+    // magic 10 would reduce encumbrance to 0%
+    if (op->last_sp && op->type == ARMOUR)
+        op->last_sp = op->last_sp * (100 - magic * 10) / 100; // encumbrance +/-10%
+
+    // magic 10 would reduce weight to 0%, if we go that high or want to go higher, we should rethink this
+    op->weight = op->weight * (100 - magic * 10) / 100; // weight +/- 10%
 }
 
 int roll_ring_bonus_stat(int current, int level, int bonus) {
 
      int roll;
 
-     if(level <= 20)
+     if (level <= 20)
      {
           roll = 1;
-     } else if(level <= 50)
+     } else if (level <= 50)
      {
           roll = RANDOM_ROLL(1,2);
-     } else if(level <= 80)
+     } else if (level <= 80)
      {
           if (current == 6)
           {
@@ -1446,7 +1419,7 @@ int roll_ring_bonus_stat(int current, int level, int bonus) {
           {
                roll = RANDOM_ROLL(1,3);
           }
-     } else if(level <= 100)
+     } else if (level <= 100)
      {
           if (current >= 7)
           {
@@ -1455,7 +1428,7 @@ int roll_ring_bonus_stat(int current, int level, int bonus) {
           {
                roll = RANDOM_ROLL(1,4);
           }
-     } else if(level > 100)
+     } else if (level > 100)
      {
           if (current >= 7)
           {
@@ -1474,10 +1447,9 @@ int roll_ring_bonus_stat(int current, int level, int bonus) {
      }
 }
 
-
 void set_ring_bonus_value_calc(object_t *op)
 {
-    /*    here we can easy adjust values for each stat and to annoy
+    /* here we can easy adjust values for each stat and to annoy
     players cursed rings will be in material price as stats
     does nothing. :D
     */

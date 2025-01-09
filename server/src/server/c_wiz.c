@@ -406,69 +406,103 @@ int command_spawn(object_t *op, char *params)
     return CreateObject(op, params, SPAWN);
 }
 
-/* TODO: Tidy. */
+// [/command] is handled extern and set the mode (SPAWN, GENERATE, CREATE)
+// command params is handled intern and uses the format [nrof] [magic] [arch name] [attributename attributevalue] [attributename attributevalue] ...
+// also [amask ...] is possible, like "/create sandals amask boots_damage_7"
+// type is not allowed
+// first parameter must be quantity value (nrof) or arch name
+// if first is nrof, second must be magic value or arch name
+// if second is magic, third must be arch name
+// GENERATE can not be used to spawn monsters or generate system/donation items
+
+// I cleaned function, add clone looping instead of parse looping and prevent server looping over 100
+// nrof cap for non stackable is 100, for stackable is 100000
+// "/create 10 dagger" will generate 10 non stacked daggers, where "/create dagger nrof 10" will create 10 stacked daggers
+// these daggers only stack initial once, such stacks should not be given to players
+// set_abs_magic capping magic range from -10 to 10, also when coming from attribute/mask definition
+// the logic around negativ magic values leading to cursed items is no where used atm, but interesting concept perhaps?
+// I am not sure if we want keep this system?
+// Parsing uses string buffers and sscanf, this could be optimized for more speed, lesser memory usage and more savety
+// but it's a frequently rar used wiz command here, atm we have more important things todo
 static int CreateObject(object_t *op, char *params, CreateMode_t mode)
 {
-    int        nrof = 1,
-               magic = 0, set_magic = 0,
-               i,
-               allow_nrof_set = 0;
-    char      *cp = params,
+    int        nrof, magic, set_magic, set_nrof, i;
+    char      *cp,
                str[MEDIUM_BUF],
               *start,
                var[LARGE_BUF] = "",
                val[LARGE_BUF] = "";
-    object_t    *tmp = NULL;
+    object_t    *tmp, *tmp2;
     archetype_t *at;
-    artifact_t  *art = NULL;
+    artifact_t  *art;
 
-    if (!op || op->type != PLAYER)
+    if (op == NULL || op->type != PLAYER) // no player
         return COMMANDS_RTN_VAL_ERROR;
 
-    if (!(cp = get_token(cp, str, 0)) &&
-        str[0] == '\0')
-        return COMMANDS_RTN_VAL_SYNTAX;
+    if (params == NULL)
+        return COMMANDS_RTN_VAL_SYNTAX; // NULL params
 
-    // First parameter must be quantity, or blank
-    if (sscanf(str, "%d", &nrof))
+    cp = get_token(params, str, 0);
+    if (str[0] == '\0')
+        return COMMANDS_RTN_VAL_SYNTAX; // empty params
+
+    set_nrof = 0;
+    if (sscanf(str, "%d", &nrof)) // if first parameter is valid number it is the quantity(nrof)
     {
-        /* Constrain nrof to sensible values. */
-        if (mode == CREATE)
-            nrof = MAX(1, nrof); // Only constraint is min qty = 1
-        else
-            nrof = MAX(1, MIN(nrof, 100));
+        if (nrof < 1)
+        {
+            ndi(NDI_UNIQUE, 0, op, "First parameter must be nrof > 0 or archetype name.");
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+        set_nrof = 1;
 
         // Second parameter may be magic bonus (only if quantity was specified), or blank
         cp = get_token(cp, str, 0);
+        if (str[0] == '\0')
+            return COMMANDS_RTN_VAL_SYNTAX; // missing params
 
+        set_magic = 0; // flag
+        magic = 0;
         if (sscanf(str, "%d", &magic))
         {
             set_magic = 1;
-
-            /* Constrain nrof to sensible values. */
-            if (mode == CREATE)
-                magic = MAX(-127, MIN(magic, 127));
-            else
-                magic = MAX(-10, MIN(magic, 10));
+            // restrict magic in range -10 to 10 is done in set_abs_magic in treasure.c
 
             // Next parameter *must* be arch name
             cp = get_token(cp, str, 0);
-
             if (str[0] == '\0')
                 return COMMANDS_RTN_VAL_SYNTAX;
         }
     }
+    else
+    {
+        nrof = 1; // default
+    }
+    // when coming here, cp should target the arch name
 
-    // Browse the archetype_types for the name - perhaps it is a base item
-    if ((at = find_archetype(str)) == NULL)
+    // Check if str is a valid archetype
+    at = find_archetype(str);
+    if (at == NULL)
     {
         ndi(NDI_UNIQUE, 0, op, "No such archetype name: %s.", str);
         return COMMANDS_RTN_VAL_ERROR;
     }
 
+    if (at->more)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Can't create multiparts.");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    if (at->clone.type == PLAYER)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Can't create players!");
+        return COMMANDS_RTN_VAL_ERROR;
+	  }
+
     if (mode == GENERATE)
     {
-        if (at->clone.type == MONSTER || at->clone.type == PLAYER)
+        if (at->clone.type == MONSTER)
         {
             ndi(NDI_UNIQUE, 0, op, "Generate cannot be used to create mobs.");
             return COMMANDS_RTN_VAL_ERROR;
@@ -486,157 +520,213 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     }
 
     if (mode == SPAWN)
-        if (at->clone.type != MONSTER) // Don't allow spawning of PLAYER objects
+        if (at->clone.type != MONSTER)
         {
             ndi(NDI_UNIQUE, 0, op, "Spawn must only be used to create mobs.");
             return COMMANDS_RTN_VAL_ERROR;
         }
 
-    // Does the arch definition allow direct set of nrof?
-    if (at->clone.nrof)
-       allow_nrof_set = 1;
+    tmp = arch_to_object(at); // start object data with the arch data
 
-    /* Now, start to create the object ...
-     * If the base arch definition allows direct set of nrof, we only run
-     * the loop once and create an item stack; else we run it nrof times
-     * and create individual objects */
-    for (i = 0, start = cp; i < (allow_nrof_set ? 1 : nrof); i++, cp = start)
+    // Read the remaining attribute / value pairs
+    art = NULL;
+    do
     {
-        archetype_t      *atmp;
-        object_t*prev =   NULL, *head = NULL;
+        cp = get_token(cp, str, 0);
 
-        // Create head and, if they exist, tail (more) objects
-        for (atmp = at; atmp != NULL; atmp = atmp->more)
+        if (str[0] == '\0')
+            break;
+        // amask is handled differently to other attributes
+        else if (!strcmp(str, "amask"))
         {
-            tmp = arch_to_object(atmp);
-            if (head == NULL)
-                head = tmp;  // For simple objects, we'll only get head
-
-            tmp->x = op->x + tmp->arch->clone.x;
-            tmp->y = op->y + tmp->arch->clone.y;
-            tmp->map = op->map;
-
-            if (allow_nrof_set)
-                tmp->nrof = nrof;
-
-            if (set_magic)
-                set_abs_magic(tmp, magic);
-
-            // Read the remaining attribute / value pairs
-            do
-            {
             cp = get_token(cp, str, 0);
 
-                if (str[0] == '\0')
-                    break;
-                // amask is handled differently to other attributes
-                else if (!strcmp(str, "amask"))
+            if (str[0] == '\0')
+                return COMMANDS_RTN_VAL_SYNTAX;
+
+            // Does this arch actually have any artifacts?
+            if (find_artifactlist(at->clone.type) == NULL)
+                ndi(NDI_UNIQUE, 0, op, "No artifact list for type %d\n", at->clone.type);
+            else
+            {
+                // Only allowed to apply one amask to each arch
+                if (!art)
                 {
-                    cp = get_token(cp, str, 0);
+                    art = find_artifact(str);
 
-                    if (str[0] == '\0')
-                        return COMMANDS_RTN_VAL_SYNTAX;
-
-                    // Does this arch actually have any artifacts?
-                    if (find_artifactlist(at->clone.type) == NULL)
-                        ndi(NDI_UNIQUE, 0, op, "No artifact list for type %d\n",
-                                      at->clone.type);
-                    else
-                    {
-                        // Only allowed to apply one amask to each arch (I think)
-                        if (!art)
-                        {
-                            art = find_artifact(str);
-
-                            if (art)
-                                if(legal_artifact_combination(tmp, art))
-                                    give_artifact_abilities(tmp, art);
-                                else
-                                {
-                                    ndi(NDI_UNIQUE, 0, op, "Illegal artifact combination ([%d] of %s)",
-                                                         at->clone.type, str);
-                                    art = NULL;
-                                }
-                            else
-                                ndi(NDI_UNIQUE, 0, op, "No such artifact ([%d] of %s)",
-                                                     at->clone.type, str);
-
-
-                        }
-                    }
-                }  // end of str == amask
-                // Type cannot be set with these commands.
-                else if (!strcmp(str, "type"))
-                {
-                    ndi(NDI_UNIQUE, 0, op, "Cannot set type -- choose a different archetype instead!");
-
-                    return COMMANDS_RTN_VAL_ERROR;
-                }
-                else
-                {  // any other parameter
-                    strcpy(var, str);  // Save the variable name
-                    cp = get_token(cp, str, 1);
-
-                    if (str[0] == '\0')
-                        return COMMANDS_RTN_VAL_SYNTAX;
-
-                    strcpy(val, str);  // Save the value
-
-                    // Check for restrictions
-                    if (CheckAttributeValue(var, val, mode))
-                    {
-                        if (set_variable(var, val, tmp) < 0)
-                            ndi(NDI_UNIQUE, 0, op, "Unknown variable '%s'", var);
+                    if (art)
+                        if (legal_artifact_combination(tmp, art))
+                            give_artifact_abilities(tmp, art);
                         else
-                            ndi(NDI_UNIQUE, 0, op, "(%s#%d)->%s=%s",
-                                          tmp->name, tmp->count, var, val);
-                    }
+                        {
+                            ndi(NDI_UNIQUE, 0, op, "Illegal artifact combination ([%d] of %s)", at->clone.type, str);
+                            art = NULL;
+                        }
                     else
-                        ndi(NDI_UNIQUE, 0, op, "Not allowed to set variable '%s'", var);
+                        ndi(NDI_UNIQUE, 0, op, "No such artifact ([%d] of %s)", at->clone.type, str);
                 }
-            }  // end of reading parameter string
-            while (cp);
+            }
+        }  // end of str == amask
+        else if (!strcmp(str, "type"))
+        {
+            ndi(NDI_UNIQUE, 0, op, "Cannot set type -- choose a different archetype instead!");
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+        else
+        { // any other parameter
+            strcpy(var, str); // Save the variable name
+            cp = get_token(cp, str, 1);
 
-            if (head != tmp)
-                tmp->head = head,prev->more = tmp;
+            if (str[0] == '\0')
+                return COMMANDS_RTN_VAL_SYNTAX;
 
-            prev = tmp;
-        }  // end of for-loop for reading head and ->more objects
+            strcpy(val, str); // Save the value
 
+            // Check for restrictions
+            if (CheckAttributeValue(var, val, mode))
+            {
+                if (set_variable(var, val, tmp) < 0)
+                    ndi(NDI_UNIQUE, 0, op, "Unknown variable '%s'", var);
+                else
+                    ndi(NDI_UNIQUE, 0, op, "(%s#%d)->%s=%s", tmp->name, tmp->count, var, val);
+            }
+            else
+                ndi(NDI_UNIQUE, 0, op, "Not allowed to set variable '%s'", var);
+        }
+    }  // end of reading parameter string
+    while (cp);
+
+    if (set_magic == 1) // a sent magic parameter is prioritized higher than a magic value from arch, amask or parameter string
+        tmp->magic = magic; // allow also to override with magic 0
+    // this also works for monsters, but makes atm no different for the spawned monsters
+
+    if (tmp->magic != 0 && tmp->type != MONSTER) // and only call set_abs_magic for magic not 0 for non monsters
+        set_abs_magic(tmp, tmp->magic); // I add no check for sa wants to set magic on system/donation objects
+
+    if (set_nrof == 1) // a sent nrof parameter is prioritized higher than a nrof value from arch, amask or parameter string
+    {
+        if (at->clone.nrof && QUERY_FLAG(tmp, FLAG_CAN_STACK)) // arch definition allow direct set of nrof and is stackable
+        {
+            if (nrof > 100000)
+            {
+                ndi(NDI_UNIQUE, 0, op, "capping nrof for stackables to 100000");
+                nrof = 100000;
+            }
+
+            tmp->nrof = nrof;
+            i = 0; // don't trigger clone loop
+        }
+        else
+        {
+            if (nrof > 100)
+            {
+                ndi(NDI_UNIQUE, 0, op, "capping nrof for non stackables to 100");
+                nrof = 100;
+            }
+            i = nrof - 1; // don't trigger clone loop for nrof 1 and do the loop -1 iteration.
+            // we do last iteration outside. no need to clone last object.
+        }
+    }
+
+    while (i > 0)
+    {
+       i--;
+       // create a clone
+       tmp2 = get_object();
+       copy_object_data(tmp, tmp2);
+
+       if (tmp2->type == MONSTER)
+       {
+            if (at->clone.randomitems)
+            {
+                create_treasure_list(at->clone.randomitems, tmp2, GT_APPLY, tmp2->level, ART_CHANCE_UNSET, 0);
+            }
+
+            if (at->clone.abilities)
+            {
+                create_treasure_list(at->clone.abilities, tmp2, GT_APPLY, tmp2->level, ART_CHANCE_UNSET, 0);
+            }
+
+            tmp2->x = op->x;
+            tmp2->y = op->y;
+            tmp2->map = op->map;
+            make_mob_homeless(tmp2);
+            insert_ob_in_map(tmp2, op->map, op, INS_NO_MERGE | INS_NO_WALK_ON);
+        }
+        else
+        {
+            if (at->clone.abilities)
+            {
+                create_treasure_list(at->clone.abilities, tmp2, GT_APPLY, get_enviroment_level(tmp2), ART_CHANCE_UNSET, 0);
+            }
+
+            if (at->clone.abilities)
+            {
+                create_treasure_list(at->clone.abilities, tmp2, GT_APPLY, get_enviroment_level(tmp2), ART_CHANCE_UNSET, 0);
+            }
+
+            insert_ob_in_ob(tmp2, op);
+        }
+    } // while
+
+    if (tmp->type == MONSTER)
+    {
         if (at->clone.randomitems)
         {
-            create_treasure_list(at->clone.randomitems, head, GT_APPLY,
-                (head->type == MONSTER) ? head->level : get_enviroment_level(head),
-                ART_CHANCE_UNSET, 0);
+            create_treasure_list(at->clone.randomitems, tmp, GT_APPLY, tmp->level, ART_CHANCE_UNSET, 0);
         }
 
         if (at->clone.abilities)
         {
-            create_treasure_list(at->clone.abilities, head, GT_APPLY,
-                (head->type == MONSTER) ? head->level : get_enviroment_level(head),
-                ART_CHANCE_UNSET, 0);
+            create_treasure_list(at->clone.abilities, tmp, GT_APPLY, tmp->level, ART_CHANCE_UNSET, 0);
         }
 
-        if (head->type == PLAYER)
-        {
-            ndi(NDI_UNIQUE, 0, op, "Can't create players!");
-            return COMMANDS_RTN_VAL_ERROR;
-	}
-        else if (head->more)
-        {
-            ndi(NDI_UNIQUE, 0, op, "Can't create multiparts!");
-            return COMMANDS_RTN_VAL_ERROR;
-        }
-        else if (head->type == MONSTER)
-        {
-            make_mob_homeless(head);
-            insert_ob_in_map(head, op->map, op, INS_NO_MERGE | INS_NO_WALK_ON);
-        }
-        else
-        {
-            head = insert_ob_in_ob(head, op);
-        }
+        tmp->x = op->x;
+        tmp->y = op->y;
+        tmp->map = op->map;
+        make_mob_homeless(tmp);
+        insert_ob_in_map(tmp, op->map, op, INS_NO_MERGE | INS_NO_WALK_ON);
     }
+    else
+    {
+        if (at->clone.abilities)
+        {
+            create_treasure_list(at->clone.abilities, tmp, GT_APPLY, get_enviroment_level(tmp), ART_CHANCE_UNSET, 0);
+        }
+
+        if (at->clone.abilities)
+        {
+            create_treasure_list(at->clone.abilities, tmp, GT_APPLY, get_enviroment_level(tmp), ART_CHANCE_UNSET, 0);
+        }
+
+        insert_ob_in_ob(tmp, op);
+    }
+
+// old code "produced" multitiles, only to say later "multitiles are not allowed"
+// I keep this logic in comments, perhaps we want allow spawn multitile mobs
+// for sure this don't work anymore this way, but could be helpful information
+/*  archetype_t *atmp;
+    object_t *prev = NULL, *head = NULL;
+
+    // Create head and, if they exist, tail (more) objects
+    for (atmp = at; atmp != NULL; atmp = atmp->more)
+    {
+        tmp = arch_to_object(atmp);
+        if (head == NULL)
+            head = tmp;  // For simple objects, we'll only get head
+
+        tmp->x = op->x + tmp->arch->clone.x;
+        tmp->y = op->y + tmp->arch->clone.y;
+        tmp->map = op->map;
+
+        if (at->clone.nrof)
+            tmp->nrof = nrof;
+
+        if (head != tmp)
+            tmp->head = head, prev->more = tmp;
+
+        prev = tmp;
+    }*/
 
     return COMMANDS_RTN_VAL_OK;
 }
