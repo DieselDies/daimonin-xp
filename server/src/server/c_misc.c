@@ -1251,43 +1251,58 @@ int command_exp(object_t *op, char *params) // we don't need params here
     object_t *obj;
     int i;
 
-    if (!op)
+    if (op == NULL)
         return COMMANDS_RTN_VAL_ERROR;
 
     if (pl = CONTR(op))
     {
         if (obj = present_arch_in_ob(archetype_global._royal_experience, op))
         {
-          ndi(NDI_UNIQUE | NDI_YELLOW, 0, op, "Royal Experience : %d", obj->stats.exp);
+            ndi(NDI_UNIQUE | NDI_YELLOW, 0, op, "Royal Experience : %d", obj->stats.exp);
         }
 
-        if (global_exp_bonus>0)
+        if (global_exp_bonus > 0)
         {
-            ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Server Bonus Experience : +%d%%", (int)(global_exp_bonus*100));
+            ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Server Bonus Experience : +%d%%", (int)(global_exp_bonus * 100));
         }
-        else if (global_exp_bonus<0)
+        else if (global_exp_bonus < 0)
         {
-            ndi(NDI_UNIQUE | NDI_RED, 0, op, "Server Bonus Experience : %d%%", (int)(global_exp_bonus*100));
+            ndi(NDI_UNIQUE | NDI_RED, 0, op, "Server Bonus Experience : %d%%", (int)(global_exp_bonus * 100));
         }
         // 0 bonus we skip
 
-        if (pl->exp_bonus>0)
+        if (pl->exp_bonus > 0)
         {
             ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Player Bonus Experience : +%d%%", pl->exp_bonus);
         }
-        else if (pl->exp_bonus<0)
+        else if (pl->exp_bonus < 0)
         {
             ndi(NDI_UNIQUE | NDI_RED, 0, op, "Player Bonus Experience : %d%%", pl->exp_bonus);
         }
         // 0 bonus we skip
 
-        ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Guild Bonus");
+        int flag = 1;
         for (i = 0; i <= 2; i++)
         {
             if (pl->base_skill_group[i] >= 0)
             {
-                ndi(NDI_UNIQUE, 0, op, "Skill : %s", STRING_OBJ_NAME(skillgroups[pl->base_skill_group[i]]));
-                ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Skill Bonus Experience : +%d%%", pl->base_skill_group_exp[i]);
+                if (flag)
+                {
+                    ndi(NDI_UNIQUE, 0, op, "Guild Bonus");
+                    flag = 0;
+                }
+
+                if (pl->base_skill_group_exp[i] > 0)
+                {
+                    ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Skillgroup %s : +%d%% experience",
+                        STRING_SAFE(skillgroups[pl->base_skill_group[i]]->clone.name), pl->base_skill_group_exp[i]);
+                }
+                else if (pl->base_skill_group_exp[i] < 0)
+                {
+                    ndi(NDI_UNIQUE | NDI_RED, 0, op, "Skillgroup %s : %d%% experience",
+                        STRING_SAFE(skillgroups[pl->base_skill_group[i]]->clone.name), pl->base_skill_group_exp[i]);
+                }
+                // 0 bonus we skip
             }
         }
     }
