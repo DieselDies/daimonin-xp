@@ -383,40 +383,6 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
     sint16    i;
     object_t *who = pl->ob;
 
-    int error = 0;
-    if (who == NULL)
-    {
-        LOG(llevInfo, "Info:: los_find_target(): called with pl->ob == NULL\n");
-        error = 1;
-    }
-    else if (who->map == NULL)
-    {
-        LOG(llevInfo, "Info:: los_find_target(): called with pl->ob->map == NULL\n");
-        error = 1;
-    }
-
-    if (error)
-    {
-        if (mode == LOS_TARGET_ENEMY)
-            LOG(llevInfo, "Info:: mode is LOS_TARGET_ENEMY\n");
-        else if (mode == LOS_TARGET_FRIEND)
-            LOG(llevInfo, "Info:: mode is LOS_TARGET_FRIEND\n");
-        else if (mode == LOS_TARGET_TALK)
-            LOG(llevInfo, "Info:: mode is LOS_TARGET_TALK\n");
-        else if (mode == LOS_TARGET_MOUSE)
-            LOG(llevInfo, "Info:: mode is LOS_TARGET_MOUSE\n");
-        else
-          LOG(llevInfo, "Info:: mode is %d\n", mode);
-
-        LOG(llevInfo, "Info:: start is %d\n", start);
-        LOG(llevInfo, "Info:: stop is %d\n", stop);
-        LOG(llevInfo, "Info:: ox is %d\n", ox);
-        LOG(llevInfo, "Info:: oy is %d\n", oy);
-
-        LOS_SET_TARGET(pl, who, LOS_TARGET_SELF, 0);
-        return;
-    }
-
     // no need to process this again in loop, also declaration can be done outside loop
     map_t *m;
     sint16 X = who->x + ox;
@@ -454,18 +420,9 @@ void los_find_target(player_t *pl, uint8 mode, sint16 start, sint16 stop, sint16
 
         msp = MSP_GET2(m, x, y); // this macro can go recursiv over multiply maps and can change m, x and y
 
-        // todo this bug happens when a player is near the edge of map and we start to search in neighboring maps
-        if (msp == NULL)
+        if (msp == NULL) // no map there or a linked but non existing/loaded or unloaded map
         {
-            LOG(llevBug, "BUG:: %s:los_find_target(): missing msp?\n", __FILE__);
-            // temporary extra debug messages, to find out why we have no msp
-            LOG(llevInfo, "INFO:: absolut x = %d absolut y = %d\n", X + LosX[i], Y + LosY[i]);
-            LOG(llevInfo, "INFO:: relativ x = %d relativ y = %d\n", x, y);
-            LOG(llevInfo, "INFO:: player x = %d player y = %d\n", who->x, who->y);
-            LOG(llevInfo, "INFO:: offset x = %d offset y = %d\n", ox, oy);
-
-            LOS_SET_TARGET(pl, who, LOS_TARGET_SELF, 0);
-            return;
+            continue;
         }
 
         /* For modes other than TALK only monsters and players, and for TALK
@@ -889,6 +846,8 @@ static inline uint8 AddLightMask(map_t *map, sint16 x, sint16 y, sint8 id)
 
         if (!msp)
         {
+            // this is the only place we check the secondary return code -1 from MSP_GET2/CHECKTILEDMAP overwriting x2 for a linked but missing map
+            // is this so important here, that we slow down all other 70+ calls to MSP_GET2, ignoring this secondary return code?
             if (x2)
             {
                 map_flag = 1;

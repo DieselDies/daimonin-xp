@@ -157,8 +157,11 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
 // overwrite above macro
 // return NULL and ERROR 0 if there is no map in this direction
 // return in _MAP2_ the map in direction
-// if not in memory return NULL and ERROR -1
-// I am not sure if there is somewhere a calling code interested in this ERROR code?
+// if not loaded or unloaded return NULL and ERROR -1
+// we have only one function interested in this error code. see loc.c AddLightMask
+// Adding a log info, to see how often we call this macro for linked, but non existing/loaded maps, spams the logs
+// a tiling.tile_path == NULL is not an error, its a normal situation, if we search outside maps in non existing areas.
+// calling this macro before neighbouring maps are loaded or producing permanent calls in not loaded/unloaded maps, is not a good code style
 #define CHECKTILEDMAP(_MAP_, _DIR_, _MAP2_, _ERROR_) \
     if ((_MAP_)->tiling.tile_path[(_DIR_)] == NULL) \
     { \
@@ -171,6 +174,7 @@ static map_t *LoadAndLinkTiledMap(map_t *orig_map, int tile_num)
         if ((_MAP2_) == NULL || (_MAP2_)->in_memory != MAP_MEMORY_ACTIVE) \
         { \
             *(_ERROR_) = -1; \
+            /*LOG(llevInfo, "called CHECKTILEDMAP for map %s with tile_path but not existing/loaded map2.\n", STRING_SAFE((_MAP_)->name));*/ \
             return NULL; \
         } \
     }
@@ -192,6 +196,8 @@ map_t *out_of_map2(map_t *m, sint16 *x, sint16 *y)
         return NULL;
     }
 
+    // CHECKTILEDMAP macro has return NULL code and can end this function
+    // in this case x is also overwritten with error code 0 or -1
     if (*x < 0)
     {
         if (*y < 0)
