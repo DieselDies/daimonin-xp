@@ -355,7 +355,7 @@ int find_traps(object_t *op, int level)
                  *this;
 
         /* Ensure the square isn't out of bounds. */
-        if (!msp)
+        if (msp == NULL)
         {
             continue;
         }
@@ -370,7 +370,8 @@ int find_traps(object_t *op, int level)
                 continue;
             }
 
-            if (this->type == RUNE && this->stats.Cha > 1) // hidden trap
+            // trap, is hidden and not hallowed ground
+            if (this->type == RUNE && this->stats.Cha > 1 && this->subtype != SUBTYPE_TRAP_HALLOWED_GROUND)
             {
                 if (trap_find(op, this, level))
                 {
@@ -383,7 +384,7 @@ int find_traps(object_t *op, int level)
 
     if (op->type == PLAYER && CONTR(op))
     {
-        if (!found)
+        if (found == 0)
         {
             ndi(NDI_UNIQUE, 0, op, "You find no new traps this time.");
         }
