@@ -2823,8 +2823,7 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     /* A stackable object with nrof 0 is junk.
      * We do this because otherwise objects marked for removal by merge_ob()
      * can be un-removed here. */
-    if (QUERY_FLAG(op, FLAG_CAN_STACK) &&
-        !op->nrof)
+    if (op->nrof == 0 && QUERY_FLAG(op, FLAG_CAN_STACK))
     {
         return NULL;
     }
@@ -2838,6 +2837,10 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     op->ox = 0;
     op->oy = 0;
 #endif
+
+    // cleaning x/y before inserting in other objects costs some extra time, but saves parsing time when saving/loading player/apartment/maps
+    op->x = 0;
+    op->y = 0;
 
     /* We only care about merged as an indicator of whether it did or not
      * (whether merged != NULL) so we know whether or not to call
