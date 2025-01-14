@@ -446,7 +446,10 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     if (str[0] == '\0')
         return COMMANDS_RTN_VAL_SYNTAX; // empty params
 
-    set_nrof = 0;
+    set_nrof = 0; // flag
+    set_magic = 0; // flag
+    magic = 0; // for value coming from wiz command
+
     if (sscanf(str, "%d", &nrof)) // if first parameter is valid number it is the quantity(nrof)
     {
         if (nrof < 1)
@@ -461,8 +464,6 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
         if (str[0] == '\0')
             return COMMANDS_RTN_VAL_SYNTAX; // missing params
 
-        set_magic = 0; // flag
-        magic = 0;
         if (sscanf(str, "%d", &magic))
         {
             set_magic = 1;
@@ -603,6 +604,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     if (tmp->magic != 0 && tmp->type != MONSTER) // and only call set_abs_magic for magic not 0 for non monsters
         set_abs_magic(tmp, tmp->magic); // I added no check for sa wants to set magic on system/donation objects
 
+    i = 0; // init i with don't trigger clone loop
     if (set_nrof == 1) // a sent nrof parameter is prioritized higher than a nrof value from arch, amask or parameter string
     {
         if (at->clone.nrof && QUERY_FLAG(tmp, FLAG_CAN_STACK)) // arch definition allow direct set of nrof and is stackable
@@ -614,7 +616,7 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
             }
 
             tmp->nrof = nrof;
-            i = 0; // don't trigger clone loop
+            // don't trigger clone loop
         }
         else
         {
