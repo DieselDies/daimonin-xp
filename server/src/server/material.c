@@ -1040,47 +1040,28 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
 }
 
 /* repair costs for item - owner is owner of that item */
+// todo owner is not used here, also we can easy calc the costs in smith script
 sint64 material_repair_cost(object_t *item, object_t *owner)
 {
-    double tmp;
-    sint64 costs=0;
-
-    if(item->value && item->item_quality && item->item_condition < 100)
+    if (item->item_condition < 100)
     {
-        sint64 value = item->value;
-        /* this is a problem.. we assume, that costs (as 64 bit value) will be covered
-         * by tmp as double. This will work fine if costs is not insane high - what should
-         * not be. If we have here problems, then we need to split this calc in a 64 bit one
-         * with high values and small one
-         */
-        if(value < item->item_quality)
-            value = (sint64) item->item_quality;
-
-        tmp = (double) value / (double)item->item_quality; /* how much cost is 1 point of quality */
-        tmp *= (double)(100 - item->item_condition); /* number of condition we miss */
-        costs = (sint64) tmp;
+        if (item->value > 0)
+        {
+            return (sint64)(0.01f * item->value * (100 - item->item_condition));
+        }
     }
-
-    return costs;
+    return 0;
 }
 
 /* repair the item */
 void material_repair_item(object_t *item, uint8 amount)
 {
     // amount can not be negative here because of uint8
-
-    //if (amount < 0)
-    //{
-    //    item->item_condition = 100;
-    //}
-    //else
-    //{
-        item->item_condition += amount;
-        if (item->item_condition > 100)
-        {
-            item->item_condition = 100;
-        }
-    //}
+    item->item_condition += amount;
+    if (item->item_condition > 100)
+    {
+        item->item_condition = 100;
+    }
 }
 
 /* Adjust material in relation to quality.                            */
@@ -1092,9 +1073,9 @@ int material_adjust_real(object_t *item, int checkonly)
 {
     int m_start, m_best, m_max, m_index, quality;
 
-    if (item->material_real<=0)
+    if (item->material_real <= 0)
     {
-      return -1;
+        return -1;
     }
 
     // first material (first entry in material table) in relation to our item
@@ -1103,27 +1084,27 @@ int material_adjust_real(object_t *item, int checkonly)
     // we only adjust names for our normal material types, everything else we keep untouched
     if (m_start == M_START_IRON || m_start == M_START_WOOD || m_start == M_START_LEATHER || m_start == M_START_CLOTH || m_start == M_START_STONE)
     {
-        m_best= m_start;
+        m_best = m_start;
         m_max = m_start + NROFMATERIALS_REAL;
 
-        for (m_index = m_start+1; m_index < m_max; m_index++) // we can skip first index
+        for (m_index = m_start + 1; m_index < m_max; m_index++) // we can skip first index
         {
-            quality=material_real[m_index].quality;
+            quality = material_real[m_index].quality;
 
-            if (quality==0) break; // normally 0 quality items should be only at the end of table, so we can break loop
-            if (quality>item->item_quality) continue; // quality of material from table is better then our item quality
+            if (quality == 0) break; // normally 0 quality items should be only at the end of table, so we can break loop
+            if (quality > item->item_quality) continue; // quality of material from table is better then our item quality
             // we don't break here and continue searching, perhaps we have unclean table definitions, if tables are sorted, we could break here too
-            if (quality>material_real[m_best].quality)
+            if (quality > material_real[m_best].quality)
             {
-                m_best=m_index;
+                m_best = m_index;
             }
         }
         // when we have different material_real, then we take this
         if (m_best != item->material_real)
         {
-            if (checkonly==0)
+            if (checkonly == 0)
             {
-                item->material_real=m_best;
+                item->material_real = m_best;
             }
             return m_best;
         }
