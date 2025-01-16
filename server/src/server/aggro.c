@@ -181,9 +181,19 @@ object_t *aggro_update_info(object_t *target, object_t *hitter, object_t *hitter
     if (target->type == MONSTER)
     {
         /* Update hittee's friendship level towards hitter */
+        object_t *root_hitter;
+        struct mob_known_obj *enemy;
 
-        object_t               *root_hitter = hitter_owner ? hitter_owner : hitter;
-        struct mob_known_obj   *enemy       = update_npc_knowledge(target, root_hitter, NULL, -dmg, 0);
+        if (QUERY_FLAG(hitter, FLAG_LIFELINKED))
+        {
+            root_hitter = hitter;
+        }
+        else
+        {
+            root_hitter = hitter_owner ? hitter_owner : hitter;
+        }
+
+        enemy = update_npc_knowledge(target, root_hitter, NULL, -dmg, 0);
 
         /* Attacking someone neutral always makes you an enemy (for now) */
         if (enemy && enemy->friendship > FRIENDSHIP_ATTACK && dmg > 0)
