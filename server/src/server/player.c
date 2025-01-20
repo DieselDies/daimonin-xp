@@ -248,8 +248,9 @@ void give_initial_items(object_t *pl, struct objectlink_t *items)
            *next;
 
     if (pl->randomitems != NULL)
-        create_treasure_list(items, pl, GT_ONLY_GOOD | GT_NO_VALUE | GT_IDENTIFIED,
-            1, ART_CHANCE_UNSET, 0);
+    {
+        create_treasure_list(items, pl, GT_IDENTIFIED, 1, ART_CHANCE_UNSET, 0);
+    }
 
     FOREACH_OBJECT_IN_OBJECT(op, pl, next)
     {
@@ -283,7 +284,7 @@ void give_initial_items(object_t *pl, struct objectlink_t *items)
             continue;
         }
         /* now we apply the stuff on default - *very* useful for real new players! */
-        else  if(op->type == WEAPON || op->type == AMULET || op->type == RING ||
+        else if (op->type == WEAPON || op->type == AMULET || op->type == RING ||
                 op->type == BOOTS || op->type == HELMET || op->type == BRACERS || op->type == GIRDLE ||
                 op->type == CLOAK || op->type == ARMOUR || op->type == SHIELD || op->type == GLOVES ||
                 op->type == SHIELD || op->type == GLOVES || op->type == LEGS || op->type == SHOULDER)

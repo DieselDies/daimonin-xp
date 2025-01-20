@@ -35,23 +35,11 @@
 
 #include <global.h>
 
-#define PUT(_O_, _C_, _F_) \
-    if (((_F_) & GT_ENVIRONMENT)) \
-    { \
-        (_O_)->x = (_C_)->x; \
-        (_O_)->y = (_C_)->y; \
-        (void)insert_ob_in_map((_O_), (_C_)->map, (_O_), INS_NO_WALK_ON); \
-    } \
-    else \
-    { \
-        (void)insert_ob_in_ob((_O_), (_C_)); \
-    }
-
 /* static functions */
-static treasure_t        *load_treasure(FILE *fp, int *t_style, int *a_chance);
+static treasure_t      *load_treasure(FILE *fp, int *t_style, int *a_chance);
 static void             change_treasure(struct _change_arch *ca, object_t *op); /* overrule default values */
-static treasurelist_t    *get_empty_treasurelist(void);
-static treasure_t        *get_empty_treasure(void);
+static treasurelist_t  *get_empty_treasurelist(void);
+static treasure_t      *get_empty_treasure(void);
 static inline void      set_material_real(object_t *op, struct _change_arch *change_arch);
 static void             create_money_table(void);
 static void             postparse_treasurelist(treasure_t *t, treasurelist_t *tl);
@@ -97,6 +85,7 @@ static void init_treasures(FILE *fp)
                 first_treasurelist = tl;
             else
                 previous->next = tl;
+
             previous = tl;
             t_style = T_STYLE_UNSET;
             a_chance = ART_CHANCE_UNSET;
@@ -145,13 +134,14 @@ static void traverse_treasures_files(char* start_dir)
     struct stat dir_stat;        /* used by stat().                   */
 
     /* first, save path of current working directory */
-    if (!getcwd(cwd, HUGE_BUF+1)) {
+    if (!getcwd(cwd, HUGE_BUF+1))
+    {
         perror("getcwd:");
         return;
     }
 
     /* open the directory for reading */
-    if(start_dir)
+    if (start_dir)
     {
         if ((dir = opendir(start_dir)))
         {
@@ -166,7 +156,8 @@ static void traverse_treasures_files(char* start_dir)
     else
         dir = opendir(".");
 
-    if (!dir) {
+    if (!dir)
+    {
         fprintf(stderr, "Cannot read directory '%s': ", cwd);
         perror("");
         return;
@@ -210,7 +201,7 @@ static void traverse_treasures_files(char* start_dir)
         else
         {
             /* lets check its a valid, local artifacts file */
-            if(entry->d_name[0] != '.' && (fptr = strrchr(entry->d_name, '.')) && !strcmp(fptr, ".tl") )
+            if (entry->d_name[0] != '.' && (fptr = strrchr(entry->d_name, '.')) && !strcmp(fptr, ".tl") )
             {
                 FILE *fp;
 
@@ -230,7 +221,7 @@ static void traverse_treasures_files(char* start_dir)
 
     closedir(dir);
 
-    if(start_dir) /* clean restore */
+    if (start_dir) /* clean restore */
     {
         if (chdir(cwd) == -1)
         {
@@ -240,12 +231,11 @@ static void traverse_treasures_files(char* start_dir)
     }
 }
 
-
 void load_treasures(void)
 {
-    FILE                   *fp;
-    char                    filename[MEDIUM_BUF];
-    treasurelist_t           *previous = NULL;
+    FILE           *fp;
+    char            filename[MEDIUM_BUF];
+    treasurelist_t *previous = NULL;
 
     /* load default treasure list file from /lib */
     sprintf(filename, "%s/%s", settings.datadir, settings.treasures);
@@ -267,10 +257,9 @@ void load_treasures(void)
     create_money_table();
 }
 
-
 static void postparse_treasurelist(treasure_t *t, treasurelist_t *tl)
 {
-    treasurelist_t   *tl_tmp;
+    treasurelist_t *tl_tmp;
 
     if (t->item == NULL && t->name == NULL)
         LOG(llevError, "ERROR: Treasurelist %s has element with no name or archetype\n", STRING_SAFE(tl->listname));
@@ -321,13 +310,10 @@ static void create_money_table(void)
     }
 }
 
-
-
 /*
  * Reads the lib/treasure file from disk, and parses the contents
  * into an internal treasure structure (very linked lists)
  */
-
 static treasure_t * load_treasure(FILE *fp, int *t_style, int *a_chance)
 {
     char        buf[MEDIUM_BUF], *cp=NULL, variable[MEDIUM_BUF];
@@ -484,11 +470,9 @@ static treasure_t * load_treasure(FILE *fp, int *t_style, int *a_chance)
     return t;
 }
 
-
 /*
  * Allocate and return the pointer to an empty treasurelist structure.
  */
-
 static treasurelist_t * get_empty_treasurelist(void)
 {
     treasurelist_t   *tl  = (treasurelist_t *) malloc(sizeof(treasurelist_t));
@@ -525,7 +509,6 @@ static inline void set_change_arch(_change_arch *ca)
 /*
  * Allocate and return the pointer to an empty treasure structure.
  */
-
 static treasure_t * get_empty_treasure(void)
 {
     treasure_t   *t   = (treasure_t *) malloc(sizeof(treasure_t));
@@ -549,7 +532,6 @@ static treasure_t * get_empty_treasure(void)
     t->nrof = 0;
     return t;
 }
-
 
 /*
  * Searches for the given treasurelist in the globally linked list
@@ -669,17 +651,17 @@ static inline void parse_tlist_parm(tlist_tweak *tweak, char *parm)
  * argument.
  * Return: objectlink_t * to list of treasurelist
  */
-objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32 flags)
+objectlink_t * link_treasurelists(objectlink_t *link, char *liststring, uint32 flags)
 {
-    char               *tmp, *parm;
-    const char         *name;
-    treasurelist_t       *tl;
-    objectlink_t*list =   NULL, *list_start = NULL;
+    char            *tmp, *parm;
+    const char      *name;
+    treasurelist_t  *tl;
+    objectlink_t *list = NULL, *list_start = NULL;
 
     if (!first_treasurelist)
         return NULL;
 
-    /*LOG(llevNoLog,"LINK list: %s - ",liststring);*/
+    /*LOG(llevNoLog,"LINK list: %s - ", liststring);*/
     do
     {
         if ((tmp = strchr(liststring, ';')))
@@ -728,7 +710,7 @@ objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32 f
 
                     list->objlink.tl = tl;
 
-                    if(parm) /* we have a parameter list ('&' tail) for this list? parse it */
+                    if (parm) /* we have a parameter list ('&' tail) for this list? parse it */
                     {
                         tlist_tweak  *tweak = (tlist_tweak *) get_poolchunk(pool_tlist_tweak);
 
@@ -756,23 +738,21 @@ objectlink_t * link_treasurelists(objectlink_t *base, char *liststring, uint32 f
     }
     while (tmp);
 
-    if (base)
+    if (link)
     {
-        list->next = base;
-        base->prev = list;
+        list->next = link;
+        link->prev = list;
     }
 
     return list_start;
 }
 
-objectlink_t *branch_treasurelist(objectlink_t *tl)
+objectlink_t *branch_treasurelist(objectlink_t *link)
 {
-    objectlink_t *list = NULL,
-                 *list_start = NULL,
-                 *new;
-    tlist_tweak *tweak = NULL;
+    objectlink_t *list, *list_start, *new;
 
-    for (list = tl; list; list = list->next)
+    list_start = NULL;
+    for (list = link; list; list = list->next)
     {
         if (!list_start)
         {
@@ -808,28 +788,23 @@ void append_treasure_string(const objectlink_t *link, char *buf)
     }
     else /* we have different lists - generate the "list1;list2;list3" string */
     {
-        if (link->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
+        while (1) // endless loop with a break is perfect here, we can add the ";" after NULL check and before next iteration
         {
-            strcat(buf, link->parmlink.tl_tweak->name); /* save name and '&' tail */
-        }
-        else
-        {
-            strcat(buf, link->objlink.tl->listname); /* clean default list name */
-        }
-
-        objectlink_t *ol = link->next;
-
-        for (; ol; ol = ol->next)
-        {
-            strcat(buf, ";");
-            if (ol->parmlink.tl_tweak)
+            if (link->parmlink.tl_tweak) /* tlist with or without '&' parameter list* */
             {
-                strcat(buf, ol->parmlink.tl_tweak->name);
+                strcat(buf, link->parmlink.tl_tweak->name); /* save name and '&' tail */
             }
             else
             {
-                strcat(buf, ol->objlink.tl->listname);
+                strcat(buf, link->objlink.tl->listname); /* clean default list name */
             }
+
+            link = link->next;
+
+            if (link == NULL)
+                break;
+
+            strcat(buf, ";");
         }
     }
 }
@@ -837,34 +812,34 @@ void append_treasure_string(const objectlink_t *link, char *buf)
 /* unlink a treasure list.
  * if flag is set to 1, ignore (delete) the OBJLNK_FLAG_STATIC flag
  */
-void unlink_treasurelists(objectlink_t *list, int flag)
+void unlink_treasurelists(objectlink_t *link, int flag)
 {
-    /*LOG(llevNoLog,"unlink list: %s (%x - %d)\n",list->objlink.tl->listname, list->flags, list->ref_count );*/
-    if (list && (list->flags & OBJLNK_FLAG_REF))
-        list->ref_count--;
+    /*LOG(llevNoLog,"unlink list: %s (%x - %d)\n", link->objlink.tl->listname, link->flags, link->ref_count );*/
+    if (link && (link->flags & OBJLNK_FLAG_REF))
+        link->ref_count--;
 
     /* skip if we have no list or refcount shows
      * that still other objects points to this list.
      */
-    if (!list || list->ref_count || ((list->flags & OBJLNK_FLAG_STATIC) && !flag))
+    if (!link || link->ref_count || ((link->flags & OBJLNK_FLAG_STATIC) && !flag))
     {
-        /*LOG(llevNoLog,"skiped listpart: %s\n",list->objlink.tl->listname);*/
+        /*LOG(llevNoLog,"skiped listpart: %s\n", link->objlink.tl->listname);*/
         return;
     }
 
     do
     {
-        /*LOG(llevNoLog,"freed listpat: %s\n",list->objlink.tl->listname); */
-        if(list->parmlink.tl_tweak)
+        /*LOG(llevNoLog,"freed listpat: %s\n", link->objlink.tl->listname); */
+        if (link->parmlink.tl_tweak)
         {
-            SHSTR_FREE(list->parmlink.tl_tweak->name);
-            return_poolchunk(list->parmlink.tl_tweak, pool_tlist_tweak);
+            SHSTR_FREE(link->parmlink.tl_tweak->name);
+            return_poolchunk(link->parmlink.tl_tweak, pool_tlist_tweak);
         }
-        return_poolchunk(list, pool_objectlink);
+        return_poolchunk(link, pool_objectlink);
         /* hm, this should work... return_poolchunk() should not effect the objectlink itself */
-        list = list->next;
+        link = link->next;
     }
-    while (list);
+    while (link);
 }
 
 /* The point of generate_treasure is that is generates exactly *one*
@@ -874,51 +849,51 @@ void unlink_treasurelists(objectlink_t *list, int flag)
  * We break if we have a item or we are at the end of the list.
  * MT-2005
  */
-object_t * generate_treasure(struct objectlink_t *t, int difficulty, object_t *where)
+object_t * generate_treasure(struct objectlink_t *link, int difficulty, object_t *where)
 {
     struct _change_arch *captr;
     int t_style, a_chance, flag, magic, magic_chance;
     object_t *tmp = NULL;
     object_t *ob = (where) ? where : get_object();
 
-    while (t)
+    while (link)
     {
         flag = 0;
         captr = NULL;
-        t_style = t->objlink.tl->t_style;
-        a_chance = t->objlink.tl->artifact_chance;
+        t_style = link->objlink.tl->t_style;
+        a_chance = link->objlink.tl->artifact_chance;
         magic = T_MAGIC_UNSET;
         magic_chance = T_MAGIC_CHANCE_UNSET;
 
-        if(t->parmlink.tl_tweak) /* this treasure list had a '&' paramter list */
+        if (link->parmlink.tl_tweak) /* this treasure list had a '&' paramter list */
         {
             /* random chance tests for 1/x, drop100 for % chance (1-100%) */
-            if((t->parmlink.tl_tweak->drop_chance && (RANDOM() % t->parmlink.tl_tweak->drop_chance))
-                 || (t->parmlink.tl_tweak->drop100 && ((RANDOM()%100) >= t->parmlink.tl_tweak->drop100)))
+            if ((link->parmlink.tl_tweak->drop_chance && (RANDOM() % link->parmlink.tl_tweak->drop_chance))
+                || (link->parmlink.tl_tweak->drop100 && ((RANDOM()%100) >= link->parmlink.tl_tweak->drop100)))
             {
-                t = t->next;
+                link = link->next;
                 continue;
             }
 
             /* setup the '&' parameter values insertation to the treasure list */
-            captr = &t->parmlink.tl_tweak->c_arch;
-            magic = t->parmlink.tl_tweak->magic;
-            magic_chance = t->parmlink.tl_tweak->magic_chance;
-            if(t->parmlink.tl_tweak->style != T_STYLE_UNSET)
-                t_style = t->parmlink.tl_tweak->style;
-            if(t->parmlink.tl_tweak->difficulty)
-                difficulty = t->parmlink.tl_tweak->difficulty;
-            if(t->parmlink.tl_tweak->artifact_chance != ART_CHANCE_UNSET)
-                a_chance = t->parmlink.tl_tweak->artifact_chance;
-            if(t->parmlink.tl_tweak->identified)
+            captr = &link->parmlink.tl_tweak->c_arch;
+            magic = link->parmlink.tl_tweak->magic;
+            magic_chance = link->parmlink.tl_tweak->magic_chance;
+            if (link->parmlink.tl_tweak->style != T_STYLE_UNSET)
+                t_style = link->parmlink.tl_tweak->style;
+            if (link->parmlink.tl_tweak->difficulty)
+                difficulty = link->parmlink.tl_tweak->difficulty;
+            if (link->parmlink.tl_tweak->artifact_chance != ART_CHANCE_UNSET)
+                a_chance = link->parmlink.tl_tweak->artifact_chance;
+            if (link->parmlink.tl_tweak->identified)
                 flag |= GT_IDENTIFIED;
         }
 
-        create_treasure(t->objlink.tl, ob, flag, difficulty, t_style, a_chance, magic, magic_chance, 0, captr);
+        create_treasure(link->objlink.tl, ob, flag, difficulty, t_style, a_chance, magic, magic_chance, 0, captr);
 
         if (!ob->inv) /* no treasure, try next tlist */
         {
-            t = t->next;
+            link = link->next;
             continue;
         }
 
@@ -928,7 +903,7 @@ object_t * generate_treasure(struct objectlink_t *t, int difficulty, object_t *w
         if (!where && ob->inv)
         {
             LOG(llevBug, "BUG: generate treasure(): created multiple objects for tlist %s.\n",
-                STRING_SAFE(t->objlink.tl->listname));
+                STRING_SAFE(link->objlink.tl->listname));
             /* remove objects so garbage collection can put them back */
             for (; ob->inv;)
                 remove_ob(ob->inv);
@@ -938,9 +913,9 @@ object_t * generate_treasure(struct objectlink_t *t, int difficulty, object_t *w
     return tmp;
 }
 
-/* This calls the appropriate treasure creation function.  tries is passed
+/* This calls the appropriate treasure creation function. tries is passed
  * to determine how many list transitions or attempts to create treasure
- * have been made.  It is really in place to prevent infinite loops with
+ * have been made. It is really in place to prevent infinite loops with
  * list transitions, or so that excessively good treasure will not be
  * created on weak maps, because it will exceed the number of allowed tries
  * to do that.
@@ -951,50 +926,50 @@ object_t * generate_treasure(struct objectlink_t *t, int difficulty, object_t *w
  */
 /* help function to call a objectlink linked list of treasure lists */
 
-void create_treasure_list(struct objectlink_t *t, object_t *op, int flag, int difficulty, int art_chance, int tries)
+void create_treasure_list(struct objectlink_t *link, object_t *op, int flag, int difficulty, int art_chance, int tries)
 {
     struct _change_arch *captr;
     int t_style, a_chance, magic, magic_chance;
 
-    while (t)
+    while (link)
     {
-        if(t->parmlink.tl_tweak) /* this treasure list had a '&' paramter list */
+        if (link->parmlink.tl_tweak) /* this treasure list had a '&' paramter list */
         {
             /* random chance tests for 1/x, drop100 for % chance (1-100%) */
-            if((t->parmlink.tl_tweak->drop_chance && (RANDOM() % t->parmlink.tl_tweak->drop_chance))
-                || (t->parmlink.tl_tweak->drop100 && ((RANDOM()%100) >= t->parmlink.tl_tweak->drop100)))
+            if ((link->parmlink.tl_tweak->drop_chance && RANDOM() % link->parmlink.tl_tweak->drop_chance)
+                || (link->parmlink.tl_tweak->drop100 && RANDOM() % 100 >= link->parmlink.tl_tweak->drop100))
             {
-                t = t->next;
+                link = link->next;
                 continue;
             }
 
             a_chance = art_chance;
             /* setup the '&' parameter values to the treasure list */
-            captr = &t->parmlink.tl_tweak->c_arch;
+            captr = &link->parmlink.tl_tweak->c_arch;
 
-            magic = t->parmlink.tl_tweak->magic;
-            magic_chance = t->parmlink.tl_tweak->magic_chance;
+            magic = link->parmlink.tl_tweak->magic;
+            magic_chance = link->parmlink.tl_tweak->magic_chance;
 
-            if(t->parmlink.tl_tweak->style != T_STYLE_UNSET)
-                t_style = t->parmlink.tl_tweak->style;
+            if (link->parmlink.tl_tweak->style != T_STYLE_UNSET)
+                t_style = link->parmlink.tl_tweak->style;
             else
-                t_style = t->objlink.tl->t_style;
+                t_style = link->objlink.tl->t_style;
 
-            if(t->parmlink.tl_tweak->artifact_chance != ART_CHANCE_UNSET)
-                a_chance = t->parmlink.tl_tweak->artifact_chance;
-            else if(t->objlink.tl->artifact_chance != ART_CHANCE_UNSET)
-                a_chance = t->objlink.tl->artifact_chance;
+            if (link->parmlink.tl_tweak->artifact_chance != ART_CHANCE_UNSET)
+                a_chance = link->parmlink.tl_tweak->artifact_chance;
+            else if (link->objlink.tl->artifact_chance != ART_CHANCE_UNSET)
+                a_chance = link->objlink.tl->artifact_chance;
 
-            if(t->parmlink.tl_tweak->difficulty)
-                difficulty = t->parmlink.tl_tweak->difficulty;
-            if(t->parmlink.tl_tweak->identified)
+            if (link->parmlink.tl_tweak->difficulty)
+                difficulty = link->parmlink.tl_tweak->difficulty;
+            if (link->parmlink.tl_tweak->identified)
                 flag |= GT_IDENTIFIED;
         }
         else
         {
             a_chance = art_chance;
-            if(t->objlink.tl->artifact_chance != ART_CHANCE_UNSET)
-                a_chance = t->objlink.tl->artifact_chance;
+            if (link->objlink.tl->artifact_chance != ART_CHANCE_UNSET)
+                a_chance = link->objlink.tl->artifact_chance;
             captr = NULL;
             t_style = T_STYLE_UNSET;
             magic = T_MAGIC_UNSET;
@@ -1002,38 +977,45 @@ void create_treasure_list(struct objectlink_t *t, object_t *op, int flag, int di
 
         }
         /* if we have a breakpoint set here, stop creating treasures for this list */
-        if( create_treasure(t->objlink.tl, op, flag, difficulty, t_style, a_chance, magic, magic_chance, tries, captr) &&
-                (t->parmlink.tl_tweak && t->parmlink.tl_tweak->break_list))
+        if (create_treasure(link->objlink.tl, op, flag, difficulty, t_style, a_chance, magic, magic_chance, tries, captr) &&
+            (link->parmlink.tl_tweak && link->parmlink.tl_tweak->break_list))
             return;
 
-        t = t->next;
+        link = link->next;
     }
 }
 
-int create_treasure(treasurelist_t *t, object_t *op, int flag, int difficulty, int t_style, int a_chance,
-        int magic, int magic_chance, int tries, struct _change_arch *arch_change)
-{
-    int ret = 0;
+// this is the jump in this recursion chain
+// we have one call from generate_treasure with initing tries to 0, don't care about our return value
+// and one call from create_treasure_list interested in our ret code with initing tries to 0, from a lot of outside calling functions
+// if treasure list has a tl->total_chance definition, we create one treasure from this list by calling create_one_treasure
+// create_one_treasure themselves generates 1 item/wealth object or is calling us again to search in next sublist
+// if treasure list has no tl->total_chance, we jump in create_all_treasures
+// create_all_treasures is looping via recursion next_yes, next_no and next objects in tl->items chain
 
+// so where create_one_treasure is looping tl->items only with an existing tl->total_chance to pick one item from this chain
+// create_all_treasures loops tl->items recursiv till end, also jumping in next_yes, next_no and next linked items behind
+
+// for more info see create_one_treasure
+int create_treasure(treasurelist_t *tl, object_t *op, int flag, int difficulty, int t_style, int a_chance,
+    int magic, int magic_chance, int tries, struct _change_arch *arch_change)
+{
     if (tries++ > 100)
     {
-        LOG(llevDebug, "create_treasure(): tries >100 for t-list %s.", t->listname ? t->listname : "<noname>");
-        return ret;
+        LOG(llevDebug, "create_treasure(): tries >100 for t-list %s.", tl->listname ? tl->listname : "<noname>");
+        return 0;
     }
 
-    if (t->t_style != T_STYLE_UNSET)
-        t_style = t->t_style;
-    if (t->artifact_chance != ART_CHANCE_UNSET)
-        a_chance = t->artifact_chance;
+    if (tl->t_style != T_STYLE_UNSET)
+        t_style = tl->t_style;
+    if (tl->artifact_chance != ART_CHANCE_UNSET)
+        a_chance = tl->artifact_chance;
 
-    if (t->total_chance)
-        ret = create_one_treasure(t, op, flag, difficulty, t_style, a_chance, magic, magic_chance, tries, arch_change);
+    if (tl->total_chance)
+        return create_one_treasure(tl, op, flag, difficulty, t_style, a_chance, magic, magic_chance, tries, arch_change);
     else
-        ret = create_all_treasures(t->items, op, flag, difficulty, t_style, a_chance, magic, magic_chance,tries, arch_change);
-
-    return ret;
+        return create_all_treasures(tl->items, op, flag, difficulty, t_style, a_chance, magic, magic_chance, tries, arch_change);
 }
-
 
 /*
  * Generates the objects specified by the given treasure.
@@ -1042,21 +1024,21 @@ int create_treasure(treasurelist_t *t, object_t *op, int flag, int difficulty, i
  * this is taken into consideration.
  * The second argument specifies for which object the treasure is
  * being generated.
- * If flag is GT_INVISIBLE, only invisible objects are generated (ie, only
- * abilities.  This is used by summon spells, thus no summoned monsters
- * start with equipment, but only their abilities).
  */
 
+// for more informations, on parameters see create_one_treasure
 int create_all_treasures(treasure_t *t, object_t *op, int flag, int difficulty, int t_style, int a_chance,
-                          int magic, int magic_chance, int tries, struct _change_arch *change_arch)
+    int magic, int magic_chance, int tries, struct _change_arch *change_arch)
 {
-    int     ret = 0;
+    int       ret = 0;
     object_t *tmp;
 
-    /*  LOG(llevNoLog,"-CAT-: %s (%d)\n", STRING_SAFE(t->name),change_arch?t->change_arch.material_quality:9999); */
+    /* LOG(llevNoLog,"-CAT-: %s (%d)\n", STRING_SAFE(t->name),change_arch?t->change_arch.material_quality:9999); */
     /* LOG(llevNoLog,"CAT: cs: %d (%d)(%s)\n", t->chance_fix, t->chance, t->name); */
+
     if (t->t_style != T_STYLE_UNSET)
         t_style = t->t_style;
+
     if (t->artifact_chance != ART_CHANCE_UNSET)
         a_chance = t->artifact_chance;
 
@@ -1069,196 +1051,220 @@ int create_all_treasures(treasure_t *t, object_t *op, int flag, int difficulty, 
         {
             /*  LOG(llevNoLog,"-CAT2: %s (%d)\n", STRING_SAFE(t->name),change_arch?t->change_arch.material_quality:9999); */
             ret = create_treasure(t->tlist, op, flag, difficulty, t_style, a_chance,
-                t->magic!=T_MAGIC_UNSET?magic:t->magic,
-                t->magic_chance!=T_MAGIC_CHANCE_UNSET?magic_chance:t->magic_chance,
+                t->magic != T_MAGIC_UNSET ?magic : t->magic,
+                t->magic_chance != T_MAGIC_CHANCE_UNSET ? magic_chance : t->magic_chance,
                 tries, change_arch ? change_arch : &t->change_arch);
         }
         else if (t->item && t->item->name != shstr_cons.none && difficulty >= t->difficulty)
         {
-            if (QUERY_FLAG(&t->item->clone, FLAG_SYS_OBJECT) ||
-                !(flag & GT_INVISIBLE))
+            ret = 1; /* we have generated an item! */
+            if (t->item->clone.type != TYPE_WEALTH)
             {
-                ret = 1; /* we have generated an item! */
-                if (t->item->clone.type != TYPE_WEALTH)
-                {
-                    /*LOG(llevNoLog,"*CAT*: %s (%d)\n", t->item->clone.name,change_arch?t->change_arch.material_quality:9999); */
-                    tmp = arch_to_object(t->item);
-                    if (t->nrof && tmp->nrof <= 1)
-                        tmp->nrof = RANDOM() % ((int) t->nrof) + 1;
+                /*LOG(llevNoLog,"*CAT*: %s (%d)\n", t->item->clone.name,change_arch?t->change_arch.material_quality:9999); */
+                tmp = arch_to_object(t->item);
+                if (t->nrof && tmp->nrof <= 1)
+                    tmp->nrof = RANDOM() % ((int) t->nrof) + 1;
 
-                    set_material_real(tmp, &t->change_arch);
-                    change_treasure(&t->change_arch, tmp);
-                    if(change_arch)
-                    {
-                        set_material_real(tmp, change_arch);
-                        change_treasure(change_arch, tmp);
-                    }
-                    fix_generated_item(&tmp, op, difficulty, a_chance, t_style,
-                            (t->magic==T_MAGIC_UNSET)?magic:t->magic,
-                            (t->magic_chance==T_MAGIC_CHANCE_UNSET)?magic_chance:t->magic_chance, flag);
-                    PUT(tmp, op, flag);
-                    /* if treasure is "identified", created items are too */
-                    if (op->type == TREASURE && QUERY_FLAG(op, FLAG_IDENTIFIED))
-                    {
-                        THING_IDENTIFY(tmp);
-                    }
+                set_material_real(tmp, &t->change_arch);
+                change_treasure(&t->change_arch, tmp);
+                if (change_arch)
+                {
+                    set_material_real(tmp, change_arch);
+                    change_treasure(change_arch, tmp);
                 }
-                else /* we have a wealth object - expand it to real money */
+                fix_generated_item(&tmp, op, difficulty, a_chance, t_style,
+                    (t->magic==T_MAGIC_UNSET)?magic:t->magic,
+                    (t->magic_chance==T_MAGIC_CHANCE_UNSET)?magic_chance:t->magic_chance, flag);
+                insert_ob_in_ob(tmp, op);
+                /* if treasure is "identified", created items are too */
+                if (op->type == TREASURE && QUERY_FLAG(op, FLAG_IDENTIFIED))
                 {
-                    /* if t->magic is != 0, thats our value - if not use default setting */
-                    int i;
-                    sint64 value = t->magic==T_MAGIC_UNSET?magic==T_MAGIC_UNSET?t->item->clone.value:magic:t->magic;
+                    THING_IDENTIFY(tmp);
+                }
+            }
+            else /* we have a wealth object - expand it to real money */
+            {
+                int i;
+                sint64 value; // = t->magic == T_MAGIC_UNSET ? magic == T_MAGIC_UNSET ? t->item->clone.value : magic : t->magic;
 
-                    value *= (difficulty / 2) + 1;
-                    /* so we have 80% to 120% of the fixed value */
-                    value = (sint64) ((float) value * 0.8f + (float) value * ((float) (RANDOM() % 40) / 100.0f));
-                    for (i = 0; i < NUM_COINS; i++)
+                // t->magic has highest priority, behind this magic, behind this we take the clone.value
+                if (t->magic == T_MAGIC_UNSET)
+                {
+                    if (magic == T_MAGIC_UNSET)
+                        value = t->item->clone.value;
+                    else
+                        value = magic;
+                }
+                else
+                {
+                    value = t->magic;
+                }
+
+                value *= difficulty / 2 + 1;
+                value = (sint64) ((0.8f + 0.01f * (RANDOM() % 40)) * value); // 80% + (0-39%)
+                for (i = 0; i < NUM_COINS; i++)
+                {
+                    if (value / coins_arch[i]->clone.value > 0)
                     {
-                        if (value / coins_arch[i]->clone.value > 0)
-                        {
-                            tmp = get_object();
-                            copy_object(&coins_arch[i]->clone, tmp);
-                            tmp->nrof = (uint32) (value / tmp->value);
-                            value -= tmp->nrof * tmp->value;
-                            PUT(tmp, op, flag);
-                        }
+                        tmp = get_object();
+                        copy_object(&coins_arch[i]->clone, tmp);
+                        tmp->nrof = (uint32) (value / tmp->value);
+                        value -= tmp->nrof * tmp->value;
+                        insert_ob_in_ob(tmp, op);
                     }
                 }
             }
         }
 
+    // ? this 3 checks would overwrite above ret value if they trigger
+
+        // trigger this check only inside the bracket for a succeeded roll
         if (t->next_yes != NULL)
             ret = create_all_treasures(t->next_yes, op, flag, difficulty,
                                  (t->next_yes->t_style == T_STYLE_UNSET) ? t_style : t->next_yes->t_style, a_chance,
-                                 (t->magic!=T_MAGIC_UNSET)?t->next_yes->magic:magic,
-                                 (t->magic_chance!=T_MAGIC_CHANCE_UNSET)?t->next_yes->magic_chance:magic,
-                                 tries, change_arch);
-    }
+                                 (t->magic != T_MAGIC_UNSET) ? t->next_yes->magic : magic,
+                             (t->magic_chance != T_MAGIC_CHANCE_UNSET) ? t->next_yes->magic_chance : magic,
+                             tries, change_arch);
+    } // trigger this check only outside this bracket for a non succeeded roll
     else if (t->next_no != NULL)
         ret = create_all_treasures(t->next_no, op, flag, difficulty,
-                             (t->next_no->t_style == T_STYLE_UNSET) ? t_style : t->next_no->t_style, a_chance,
-                             (t->magic!=T_MAGIC_UNSET)?t->next_no->magic:magic,
-                             (t->magic_chance!=T_MAGIC_CHANCE_UNSET)?t->next_no->magic_chance:magic,
-                             tries, change_arch);
+            (t->next_no->t_style == T_STYLE_UNSET) ? t_style : t->next_no->t_style, a_chance,
+            (t->magic != T_MAGIC_UNSET) ? t->next_no->magic : magic,
+            (t->magic_chance != T_MAGIC_CHANCE_UNSET) ? t->next_no->magic_chance : magic,
+            tries, change_arch);
+
+    // we have no loop here, instead we call this function recursiv for each next object in list
+    // ? we are also overwriting ret codes from above calls
+    // todo this return ret need for sure more checking, atm this return code is only checked in create_treasure_list
     if (t->next != NULL)
         ret = create_all_treasures(t->next, op, flag, difficulty,
-                             (t->next->t_style == T_STYLE_UNSET) ? t_style : t->next->t_style, a_chance,
-                             (t->magic!=T_MAGIC_UNSET)?t->next->magic:magic,
-                             (t->magic_chance!=T_MAGIC_CHANCE_UNSET)?t->next->magic_chance:magic,
-                             tries, change_arch);
+            (t->next->t_style == T_STYLE_UNSET) ? t_style : t->next->t_style, a_chance,
+            (t->magic != T_MAGIC_UNSET) ? t->next->magic : magic,
+            (t->magic_chance != T_MAGIC_CHANCE_UNSET) ? t->next->magic_chance : magic,
+            tries, change_arch);
     return ret;
 }
 
+// tl is treasure list -> see arch/treasure or .tl files in maps
+// tl->total_chance is the total chance (sum of all chances) in a list
+// t is an item or a sub list in this list
+// t->difficulty is the difficulty cap
+// t->chance is the chance for this item inside tl->total_chance range
+// t->chance_fix is an extra chance 1 to x to roll this, this is in relation to list order,
+// so earlier treasures in list with chance_fix reducing chances for later treasures in list with chance_fix
+
+// op is the container object(corpse) we put in generated treasures
+// flag can be used to id when generated and to apply when generated, see treasure.h
+
+// difficulty is the max we are allowed to roll for, if objects in tl are higher difficulty, we don't roll for this objects.
+// t_style can be send from outside, but will be ignored if rolled object has own definitions
+// with t_style we can roll from fire/winter themed lists
+// t_style logic is a not good working logic, if the style treasure lists are missing information
+// like fire themed style on cs fire giants have no toy mobs in their list and fall back always to the default generic_toy definition
+
+// same for a_chance, if artifact_chance is set on rolled object, this force this
+// magic and magic_chance is in relation to generation of magic items -> see set_magic
+// tries is counter to skip treasure gen process when reached 100 tries.
+// change arch forces a secondary call to set_material_real and change_treasure, behind the calls for &t->change_arch
 int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficulty, int t_style, int a_chance,
-                         int magic, int magic_chance,int tries,struct _change_arch *change_arch)
+                        int magic, int magic_chance, int tries, struct _change_arch *change_arch)
 {
-    int         ret = 0, value, diff_tries = 0;
-    treasure_t   *t;
-    object_t     *tmp;
+    int         dice, roll;
+    treasure_t *t;
+    object_t   *tmp;
 
-    /*LOG(llevNoLog,"-COT-: %s (%d)\n", tl->name,change_arch?tl->items->change_arch.material_quality:9999); */
-    /*LOG(llevNoLog,"COT: cs: %d (%s)\n", tl->chance_fix, tl->name );*/
-    if (tries++ > 100)
-        return ret;
+    if (tries++ > 100) // total max 100 tries over all recursions
+        return 0;
 
-    /* well, at some point we should rework this whole system... */
-    create_one_treasure_again_jmp:
-    if (diff_tries > 10)
-        return ret;
-    value = RANDOM() % tl->total_chance + 1;
+    dice = tl->total_chance;
 
+    // reduce the dice for to difficulty objects
     for (t = tl->items; t != NULL; t = t->next)
     {
-        /* chance_fix will overrule the normal chance stuff! */
-        if (t->chance_fix != CHANCE_FIX)
+        if (difficulty < t->difficulty) // difficulty of treasure is to high
         {
-            if (!(RANDOM() % t->chance_fix))
-            {
-                /* LOG(llevNoLog,"COT: HIT: cs: %d (%s)\n", t->chance_fix, t->name);*/
-                /* only when allowed, we go on! */
-                if (difficulty >= t->difficulty)
-                {
-                    value = 0;
-                    break;
-                }
-
-                /* ok, difficulty is bad lets try again or break! */
-                if (tries++ > 100)
-                    return ret;
-                diff_tries++;
-                goto create_one_treasure_again_jmp;
-            }
-
-            if (!t->chance)
-                continue;
-        }
-        value -= t->chance;
-        if (value <= 0) /* we got one! */
-        {
-            /* only when allowed, we go on! */
-            if (difficulty >= t->difficulty)
-                break;
-
-            /* ok, difficulty is bad lets try again or break! */
-            if (tries++ > 100)
-                return ret;
-            diff_tries++;
-            goto create_one_treasure_again_jmp;
+            dice -= t->chance; // reduce the dice, we don't roll for this
         }
     }
 
+    if (dice < 1) // all treasures are to difficulty or tl->total_chance is not correct
+        return 0;
+
+    roll = RANDOM() % dice + 1; // a dice 100 would lead to roll 1-100, a dice 1 is always 1
+
+    int found = 0;
+    for (t = tl->items; t != NULL; t = t->next)
+    {
+        if (difficulty < t->difficulty) // continue when difficulty of treasure is to high
+            continue;
+
+        // this is the fixed chance doing the rolls in relation to position in list
+        if (t->chance_fix != CHANCE_FIX)
+        {
+            if (RANDOM() % t->chance_fix == 0) // 1 to x chance
+            {
+                found = 1;
+                break;
+            }
+        }
+
+        if (t->chance == 0)
+            continue;
+
+        // this is the normal way, we reduce the roll, till we are in range of our treasure chance
+        roll -= t->chance;
+        if (roll <= 0)
+        {
+              found = 1;
+              break;
+        }
+    } // for
+
+    if (found == 0)
+    {
+        // this can happen, if we have an unclean chance compare logic
+        LOG(llevInfo, "INFO: create_one_treasure: not able to find treasure - tl:%s op:%s\n",
+            PTR_STRING_SAFE(tl, listname), STRING_OBJ_NAME(op));
+        return 0;
+    }
+
+    // forcing t_style and a_chance when set in t
     if (t->t_style != T_STYLE_UNSET)
         t_style = t->t_style;
     if (t->artifact_chance != ART_CHANCE_UNSET)
         a_chance = t->artifact_chance;
 
-    if (!t || value > 0)
+    if (t->tlist) // object we rolled for is another list
     {
-        LOG(llevBug, "BUG: create_one_treasure: got null object or not able to find treasure - tl:%s op:%s\n",
-            PTR_STRING_SAFE(tl, listname), STRING_OBJ_NAME(op));
-        return ret;
+        return create_treasure(t->tlist, op, flag, difficulty, t_style, a_chance,
+                t->magic == T_MAGIC_UNSET ? magic : t->magic,
+                t->magic_chance == T_MAGIC_CHANCE_UNSET ? magic_chance : t->magic_chance,
+                tries, change_arch);
     }
 
-    if (t->tlist)
+    // object we found is a valid item, not null and not empty name
+    if (t->item && t->item->name != shstr_cons.none)
     {
-        if (difficulty >= t->difficulty)
-            ret = create_treasure(t->tlist, op, flag, difficulty, t_style, a_chance,
-                            t->magic==T_MAGIC_UNSET?magic:t->magic,
-                            t->magic_chance==T_MAGIC_CHANCE_UNSET?magic_chance:t->magic_chance,
-                            tries, change_arch);
-        else if (t->nrof)
-            ret = create_one_treasure(tl, op, flag, difficulty, t_style, a_chance,
-                                t->magic==T_MAGIC_UNSET?magic:t->magic,
-                                t->magic_chance==T_MAGIC_CHANCE_UNSET?magic_chance:t->magic_chance,
-                                tries, change_arch);
-        return ret;
-    }
-
-    if (t->item &&
-        t->item->name != shstr_cons.none &&
-        (QUERY_FLAG(&t->item->clone, FLAG_SYS_OBJECT) ||
-         flag != GT_INVISIBLE))
-    {
-        ret = 1;
-        if (t->item->clone.type != TYPE_WEALTH)
+        if (t->item->clone.type != TYPE_WEALTH) // non wealth item
         {
             /*LOG(llevNoLog,"*COT*: %s (%d)\n", t->item->clone.name,change_arch?t->change_arch.material_quality:9999); */
             tmp = arch_to_object(t->item);
             if (t->nrof && tmp->nrof <= 1)
-                tmp->nrof = RANDOM() % ((int) t->nrof) + 1;
+                tmp->nrof = RANDOM() % t->nrof + 1; // t->nrof is uint16, RANDOM is sint32, so higher ranked, no need for a manuel typcast to int
+                // tmp->nrof is uint32, RANDOM returns in range 0-2147483647
 
             set_material_real(tmp, &t->change_arch);
             change_treasure(&t->change_arch, tmp);
-            if(change_arch)
+            if (change_arch)
             {
                 set_material_real(tmp, change_arch);
                 change_treasure(change_arch, tmp);
             }
             fix_generated_item(&tmp, op, difficulty, a_chance,
-                                    (t->t_style == T_STYLE_UNSET) ? t_style : t->t_style,(t->magic!=T_MAGIC_UNSET)?t->magic:magic,
-                                    (t->magic_chance!=T_MAGIC_CHANCE_UNSET)?t->magic_chance:magic_chance, flag);
-            PUT(tmp, op, flag);
-            /* if trasure is "identified", created items are too */
+                (t->t_style == T_STYLE_UNSET) ? t_style : t->t_style,(t->magic!=T_MAGIC_UNSET)?t->magic:magic,
+                (t->magic_chance!=T_MAGIC_CHANCE_UNSET)?t->magic_chance:magic_chance, flag);
+            insert_ob_in_ob(tmp, op);
+            /* if treasure is "identified", created items are too */
             if (op->type == TREASURE && QUERY_FLAG(op, FLAG_IDENTIFIED))
             {
                 THING_IDENTIFY(tmp);
@@ -1266,13 +1272,24 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
         }
         else /* we have a wealth object - expand it to real money */
         {
-            /* if t->magic is != 0, thats our value - if not use default setting */
             int i;
-            sint64 value = t->magic==T_MAGIC_UNSET?magic==T_MAGIC_UNSET?t->item->clone.value:magic:t->magic;
+            sint64 value; // = t->magic == T_MAGIC_UNSET ? magic == T_MAGIC_UNSET ? t->item->clone.value : magic : t->magic;
+
+            // t->magic has highest priority, behind this magic, behind this we take the clone.value
+            if (t->magic == T_MAGIC_UNSET)
+            {
+                if (magic == T_MAGIC_UNSET)
+                    value = t->item->clone.value;
+                else
+                    value = magic;
+            }
+            else
+            {
+                value = t->magic;
+            }
 
             value *= difficulty;
-            /* so we have 80% to 120% of the fixed value */
-            value = (sint64) ((float) value * 0.8f + (float) value * ((float) (RANDOM() % 40) / 100.0f));
+            value = (sint64) ((0.8f + 0.01f * (RANDOM() % 40)) * value); // 80% + (0-39%)
             for (i = 0; i < NUM_COINS; i++)
             {
                 if (value / coins_arch[i]->clone.value > 0)
@@ -1281,12 +1298,13 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
                     copy_object(&coins_arch[i]->clone, tmp);
                     tmp->nrof = (uint32)(value / tmp->value);
                     value -= tmp->nrof * tmp->value;
-                    PUT(tmp, op, flag);
+                    insert_ob_in_ob(tmp, op);
                 }
             }
         }
+        return 1;
     }
-    return ret;
+    return 0;
 }
 
 /* if there are change_xxx commands in the treasure, we include the changes
@@ -1329,11 +1347,10 @@ static void change_treasure(struct _change_arch *ca, object_t *op)
     }
 }
 
-// todo difficulty is unused here
+// todo difficulty is unused here, also flags is not used here anymore
 // fix_magic forces this value
 // chance_magic is the chance to trigger a bonus
 // max_magic is the chance for the amount of the bonus, if this is negativ the magic will be rolled also negativ
-// flag GT_ONLY_GOOD prevents negativ bonus
 // I am not sure if we use this negativ magic mechanics somewhere?
 static void set_magic(int difficulty, object_t *op, int max_magic, int fix_magic, int chance_magic, int flags)
 {
@@ -1355,9 +1372,6 @@ static void set_magic(int difficulty, object_t *op, int max_magic, int fix_magic
                 magic = -magic;
         }
     }
-
-    if (magic < 0 && (flags & GT_ONLY_GOOD))
-        magic = 0;
 
     set_abs_magic(op, magic);
 }
@@ -1400,98 +1414,72 @@ void set_abs_magic(object_t *op, int magic)
     op->weight = op->weight * (100 - magic * 10) / 100; // weight +/- 10%
 }
 
-int roll_ring_bonus_stat(int current, int level, int bonus) {
-
+// current is the stat value our roll will be added later
+// level is the level we roll for
+// bonus is a flag to return the roll positiv/negativ
+int roll_ring_bonus_stat(int current, int level, int bonus)
+{
      int roll;
 
      if (level <= 20)
-     {
           roll = 1;
-     } else if (level <= 50)
-     {
-          roll = RANDOM_ROLL(1,2);
-     } else if (level <= 80)
-     {
-          if (current == 6)
-          {
-               roll = RANDOM_ROLL(1,2);
-          } else
-          {
-               roll = RANDOM_ROLL(1,3);
-          }
-     } else if (level <= 100)
-     {
-          if (current >= 7)
-          {
-               roll = RANDOM_ROLL(1,2);
-          } else
-          {
-               roll = RANDOM_ROLL(1,4);
-          }
-     } else if (level > 100)
-     {
-          if (current >= 7)
-          {
-               roll = RANDOM_ROLL(1,2);
-          } else
-          {
-               roll = RANDOM_ROLL(1,5);
-          }
-     }
+     else if (level <= 50 || current >= 4)
+          roll = RANDOM_ROLL(1, 2);
+     else if (level <= 80)
+          roll = RANDOM_ROLL(1, 3);
+     else if (level <= 100)
+          roll = RANDOM_ROLL(1, 4);
+     else
+          roll = RANDOM_ROLL(1, 5);
+
      if (bonus < 0)
-     {
-          return (roll * -1);
-     } else
-     {
+          return -roll;
+     else
           return roll;
-     }
 }
 
+// calc ring/amulet value
+// todo I would prefer to adjust the value by level requirement, but that's atm not a clean logic
 void set_ring_bonus_value_calc(object_t *op)
 {
-    /* here we can easy adjust values for each stat and to annoy
-    players cursed rings will be in material price as stats
-    does nothing. :D
-    */
-    //op->value = 0;
     int resist;
 
-    for(resist = 0; resist < num_resist_table; resist++) {
-    if (op->resist[resist_table[resist]] > 0) {
-        op->value += (sint64)(op->resist[resist_table[resist]] * QUALITY_FACTOR(op->item_quality) * 500);
+    for (resist = 0; resist < num_resist_table; resist++)
+    {
+        if (op->resist[resist_table[resist]] > 0)
+        {
+            op->value += (sint64)(op->resist[resist_table[resist]] * QUALITY_FACTOR(op->item_quality) * 500);
         }
     }
 
-    if (op->stats.Str > 0) op->value += op->stats.Str * 10400;
-    if (op->stats.Dex > 0) op->value += op->stats.Dex * 10030;
-    if (op->stats.Con > 0) op->value += op->stats.Con * 10002;
-    if (op->stats.Int > 0) op->value += op->stats.Int * 10004;
-    if (op->stats.Wis > 0) op->value += op->stats.Wis * 10005;
-    if (op->stats.Pow > 0) op->value += op->stats.Pow * 10010;
-    if (op->stats.Cha > 0) op->value += op->stats.Cha * 10001;
+    if (op->stats.Str > 0) op->value += op->stats.Str * 10000;
+    if (op->stats.Dex > 0) op->value += op->stats.Dex * 10000;
+    if (op->stats.Con > 0) op->value += op->stats.Con * 10000;
+    if (op->stats.Int > 0) op->value += op->stats.Int * 10000;
+    if (op->stats.Wis > 0) op->value += op->stats.Wis * 10000;
+    if (op->stats.Pow > 0) op->value += op->stats.Pow * 10000;
+    if (op->stats.Cha > 0) op->value += op->stats.Cha * 10000;
 
-    if (op->stats.wc > 0) op->value += op->stats.wc * 10010;
-    if (op->stats.ac > 0) op->value += op->stats.ac * 10040;
+    if (op->stats.wc > 0) op->value += op->stats.wc * 10000;
+    if (op->stats.ac > 0) op->value += op->stats.ac * 10000;
 
-    if (op->stats.dam > 0) op->value += op->stats.dam * 5003;
+    if (op->stats.dam > 0) op->value += op->stats.dam * 5000;
 
-    if (op->stats.sp > 0) op->value += op->stats.sp * 11002;
-    if (op->stats.hp > 0) op->value += op->stats.hp * 11001;
+    if (op->stats.sp > 0) op->value += op->stats.sp * 10000;
+    if (op->stats.hp > 0) op->value += op->stats.hp * 10000;
 
-    if (op->stats.maxsp > 0) op->value += op->stats.maxsp * 603;
-    if (op->stats.maxhp > 0) op->value += op->stats.maxhp * 501;
+    if (op->stats.maxsp > 0) op->value += op->stats.maxsp * 500;
+    if (op->stats.maxhp > 0) op->value += op->stats.maxhp * 500;
 
-    if (op->stats.exp > 0) op->value += op->stats.exp * 3002;
+    if (op->stats.exp > 0) op->value += op->stats.exp * 5000;
 
-    if(op->type == AMULET) {
-        if(QUERY_FLAG(op, FLAG_REFL_MISSILE)) op->value += (sint64)(20000 * QUALITY_FACTOR(op->item_quality));
-        if(QUERY_FLAG(op, FLAG_REFL_CASTABLE)) op->value += (sint64)(60000 * QUALITY_FACTOR(op->item_quality));
+    if (op->type == AMULET)
+    {
+        if (QUERY_FLAG(op, FLAG_REFL_MISSILE)) op->value += (sint64)(20000 * QUALITY_FACTOR(op->item_quality));
+        if (QUERY_FLAG(op, FLAG_REFL_CASTABLE)) op->value += (sint64)(60000 * QUALITY_FACTOR(op->item_quality));
     }
 
-
-    /* freak copper coins for make prices more fun */
-
-    op->value += RANDOM_ROLL(0, 199);
+    op->value += RANDOM_ROLL(0, 199); // randomize prices
 }
 /*
  * Randomly adds one magical ability to the given object.
@@ -1502,248 +1490,178 @@ void set_ring_bonus_value_calc(object_t *op)
  * 2) Add code to deal with new PR method.
  * return 0: no special added. 1: something added.
  */
-int set_ring_bonus(object_t *op, int bonus, int level)
+// todo needs for sure more cleaning or a replacement
+void set_ring_bonus(object_t *op, int bonus, int level)
 {
-/*    int tmp, r, off;*/
-    int tmp, off, roll, r;
-    off = (level >= 50 ? 1 : 0) + (level >= 60 ? 1 : 0) + (level >= 70 ? 1 : 0) + (level >= 80 ? 1 : 0);
-    set_ring_bonus_jump1: /* lets repeat, to lazy for a loop */
-/*    r = RANDOM() % (bonus > 0 ? 15 : 13);
-    SET_FLAG(op, FLAG_IS_MAGICAL);*/
+    int tmp, roll, r;
 
-    if(op->type == AMULET) {
-/*     if (!(RANDOM() % 21))
-           r = 20 + RANDOM() % 2;
-       else if (!(RANDOM() % 20))
-       {
-           tmp = RANDOM() % 3;
-           if (tmp == 2)
-               r = 0;
-           else if (!tmp)
-               r = 11;
-           else
-               r = 12;
-       }
-       else if (RANDOM() & 2)
-           r = 10;
-       else
-           r = 13 + RANDOM() % 7;*/
-    roll = RANDOM_ROLL(0,100);
+    if (op->type == AMULET)
+    {
+        roll = RANDOM_ROLL(0, 100);
 
-    if(roll < 7) {
-        r = 0; /* hp + */
-        }
-    else if(roll < 15) {
-        r = 1; /* sp + */
-        }
-    else if(roll < 70) {
-        r = 2; /* resist */
-        }
-    else if(roll < 75) {
-        r = 3; /* reflect spells */
-        }
-    else if(roll < 80) {
-        r = 4; /* reflect missles */
-        }
-    else {
-        r = 14; /* ac */
-        }
+        if (roll < 7)
+            r = 0; // hp
+        else if (roll < 15)
+            r = 1; // sp
+        else if (roll < 70)
+            r = 2; // resist
+        else if (roll < 75)
+            r = 3; // deflect spells
+        else if (roll < 80)
+            r = 4; // deflect missles
+        else
+            r = 14; // ac
     }
-/*   switch (r % 25)*/
-    else {
-    roll = RANDOM_ROLL(0,100);
+    else // ring
+    {
+        roll = RANDOM_ROLL(0, 100);
 
-    if(roll < 4) {
-        r = 0; /* hp + */
-        }
-    else if(roll < 9) {
-        r = 1; /* sp + */
-        }
-    else if(roll < 29) {
-        r = 2; /* resist */
-        }
-    else if(roll < 34) {
-        r = 3; /* sp regen */
-        }
-    else if(roll < 39) {
-        r = 4; /* hp regen */
-        }
-    else if(roll < 40) {
-        r = 5; /* str */
-        }
-    else if(roll < 42) {
-        r = 6; /* dex */
-        }
-    else if(roll < 44) {
-        r = 7; /* con */
-        }
-    else if(roll < 46) {
-        r = 8; /* int */
-        }
-    else if(roll < 48) {
-        r = 9; /* wis */
-        }
-    else if(roll < 50) {
-        r = 10; /* pow */
-        }
-    else if(roll < 52) {
-        r = 11; /* cha */
-        }
-    else if(roll < 58) {
-        r = 12; /* dam */
-        }
-    else if(roll < 65) {
-        r = 13; /* wc */
-        }
-    else if(roll < 75) {
-        r = 14; /* ac */
-        }
-    else {
-        r = 15; /* speed */
-        }
-
+        if (roll < 4)
+            r = 0; // hp
+        else if (roll < 9)
+            r = 1; // sp
+        else if (roll < 29)
+            r = 2; // resist
+        else if (roll < 34)
+            r = 3; // sp regen
+        else if (roll < 39)
+            r = 4; // hp regen
+        else if (roll < 40)
+            r = 5; // str
+        else if (roll < 42)
+            r = 6; // dex
+        else if (roll < 44)
+            r = 7; // con
+        else if (roll < 46)
+            r = 8; // int
+        else if (roll < 48)
+            r = 9; // wis
+        else if (roll < 50)
+            r = 10; // pow
+        else if (roll < 52)
+            r = 11; // cha
+        else if (roll < 58)
+            r = 12; // dam
+        else if (roll < 65)
+            r = 13; // wc
+        else if (roll < 75)
+            r = 14; // ac
+        else
+            r = 15; // speed
     }
 
     switch (r)
     {
-          /* Redone by MSW 2000-11-26 to have much less code.  Also,
-           * bonuses and penalties will stack and add to existing values.
-           * of the item.
-           */
-        case 0:
-          /* we are creating hp stuff! */
-          tmp = 5;
-          if (level < 5)
-          {
-              tmp += RANDOM() % 10;
-          }
-          else if (level < 10)
-          {
-              tmp += 10 + RANDOM() % 10;
-          }
-          else if (level < 15)
-          {
-              tmp += 15 + RANDOM() % 20;
-          }
-          else if (level < 20)
-          {
-              tmp += 20 + RANDOM() % 21;
-          }
-          else if (level < 25)
-          {
-              tmp += 25 + RANDOM() % 23;
-          }
-          else if (level < 30)
-          {
-              tmp += 30 + RANDOM() % 25;
-          }
-          else if (level < 40)
-          {
-              tmp += 40 + RANDOM() % 30;
-          }
-          else
-          {
-              tmp += (int) ((double) level * 0.65) + 50 + RANDOM() % 40;
-          }
-          if (bonus < 0)
-          {
-              tmp = -tmp;
-          }
-          else
-          {
-              op->item_level = (int) ((double) level * (0.5 + ((double) (RANDOM() % 40) / 100.0)));
-          }
-          op->stats.maxhp = tmp;
-          break;
-        case 1:
-    // mana+
-          tmp = 3;
-          if (level < 5)
-          {
-              tmp += RANDOM() % 3;
-          }
-          else if (level < 10)
-          {
-              tmp += 3 + RANDOM() % 4;
-          }
-          else if (level < 15)
-          {
-              tmp += 4 + RANDOM() % 6;
-          }
-          else if (level < 20)
-          {
-              tmp += 6 + RANDOM() % 8;
-          }
-          else if (level < 25)
-          {
-              tmp += 8 + RANDOM() % 10;
-          }
-          else if (level < 33)
-          {
-              tmp += 10 + RANDOM() % 12;
-          }
-          else if (level < 44)
-          {
-              tmp += 15 + RANDOM() % 15;
-          }
-          else
-          {
-              tmp += (int) ((double) level * 0.53) + 20 + RANDOM() % 20;
-          }
-          if (bonus < 0)
-          {
-              tmp = -tmp;
-          }
-          else
-          {
-              op->item_level = (int) ((double) level * (0.5 + ((double) (RANDOM() % 40) / 100.0)));
-          }
-          op->stats.maxsp = tmp;
-          break;
-        case 2:
-        {
-        //resist
-              int b = 5 + ABS( bonus),val,resist = RANDOM() % (num_resist_table - 4 + off);
+        /* Redone by MSW 2000-11-26 to have much less code. Also bonuses and penalties
+           will stack and add to existing values of the item. */
+        case 0: // hp
+            tmp = 5;
+            if (level < 5)
+                tmp += RANDOM() % 10;
+            else if (level < 10)
+                tmp += 10 + RANDOM() % 10;
+            else if (level < 15)
+                tmp += 15 + RANDOM() % 20;
+            else if (level < 20)
+                tmp += 20 + RANDOM() % 21;
+            else if (level < 25)
+                tmp += 25 + RANDOM() % 23;
+            else if (level < 30)
+                tmp += 30 + RANDOM() % 25;
+            else if (level < 40)
+                tmp += 40 + RANDOM() % 30;
+            else
+                tmp += (int) ((double) level * 0.65) + 50 + RANDOM() % 40;
 
-              /* Roughly generate a bonus between 100 and 35 (depending on the bonus) */
-              val = 10 + RANDOM() % b + RANDOM() % b + RANDOM() % b + RANDOM() % b;
+            if (bonus < 0)
+                tmp = -tmp;
+            else
+                op->item_level = (int) ((double) level * (0.5 + ((double) (RANDOM() % 40) / 100.0))); // can produce lvl 111
 
-              /* Cursed items need to have higher negative values to equal out with
-                 * positive values for how protections work out.  Put another
-                 * little random element in since that they don't always end up with
-                 * even values.
-                 */
-              if (bonus < 0)
-                  val = 2 * -val - RANDOM() % b;
+            op->stats.maxhp = tmp;
+            break;
+        case 1: // mana
+            tmp = 3;
+            if (level < 5)
+                tmp += RANDOM() % 3;
+            else if (level < 10)
+                tmp += 3 + RANDOM() % 4;
+            else if (level < 15)
+                tmp += 4 + RANDOM() % 6;
+            else if (level < 20)
+                tmp += 6 + RANDOM() % 8;
+            else if (level < 25)
+                tmp += 8 + RANDOM() % 10;
+            else if (level < 33)
+                tmp += 10 + RANDOM() % 12;
+            else if (level < 44)
+                tmp += 15 + RANDOM() % 15;
+            else
+                tmp += (int) ((double) level * 0.53) + 20 + RANDOM() % 20;
 
-              if (val > 35)
-                  val = 35; /* Upper limit */
-              b = 0;
-              while (op->resist[resist_table[resist]] != 0)
-              {
-                  if (b++ >= 4)
-                      goto set_ring_bonus_jump1; /* Not able to find a free resistance */
-                  resist = RANDOM() % (num_resist_table - 4 + off);
-              }
-              op->resist[resist_table[resist]] = val;
-              /* We should probably do something more clever here to adjust value
-                 * based on how good a resistance we gave.
-                 */
-              break;
-          }
+            if (bonus < 0)
+                tmp = -tmp;
+            else
+                op->item_level = (int) ((double) level * (0.5 + ((double) (RANDOM() % 40) / 100.0))); // can produce lvl 111
+
+            op->stats.maxsp = tmp;
+            break;
+        case 2: // resist
+        { // we need this block to allow var declaration in case
+            int b = 5 + ABS(bonus);
+            int resist = RANDOM() % num_resist_table;
+            /* Roughly generate a bonus between 100 and 35 (depending on the bonus) */
+            int val = 10 + RANDOM() % b + RANDOM() % b + RANDOM() % b + RANDOM() % b;
+
+            /* Cursed items need to have higher negative values to equal out with
+             * positive values for how protections work out.  Put another
+             * little random element in since that they don't always end up with even values. */
+            if (bonus < 0)
+                val = -2 * val - RANDOM() % b;
+
+            if (val > 35)
+                val = 35; /* Upper limit */
+
+            if (op->resist[resist_table[resist]] == 0) // in most cases we jump in here
+            {
+                op->resist[resist_table[resist]] = val; // set rolled val on rolled resist
+            }
+            else
+            {
+                // if rolled resist has a value, iterate up to max index and if necessary continue search from index 0
+                // if all 32 resists are defined, we don't care anymore and overwrite the rolled resist index
+                int i = resist;
+                do // search
+                {
+                    i++;
+                    if (i == resist)
+                        break;
+
+                    if (i >= num_resist_table)
+                    {
+                        i = 0;
+                    }
+
+                } while (op->resist[resist_table[i]] != 0); // end search
+                op->resist[resist_table[i]] = val;
+            }
+            /* We should probably do something more clever here to adjust value
+             * based on how good a resistance we gave. */
+            break;
+        }
         case 3:
             if (op->type == AMULET)
             {
                 op->deflect_castable = RANDOM_ROLL(10, level / 3);
 
-                if(bonus < 0)
+                if (bonus < 0)
                 {
                     op->item_quality -= RANDOM_ROLL(1,30), op->item_condition = 100;
                 }
             }
             else
             {
-                if(bonus > 0)
+                if (bonus > 0)
                 {
                     roll = RANDOM_ROLL(1,10);
                     op->stats.sp = roll; /* regenerate spell points */
@@ -1751,7 +1669,7 @@ int set_ring_bonus(object_t *op, int bonus, int level)
                 else
                 {
                     roll = RANDOM_ROLL(1,3);
-                    op->stats.sp = (roll * -1);
+                    op->stats.sp = -roll;
                 }
             }
             break;
@@ -1775,67 +1693,63 @@ int set_ring_bonus(object_t *op, int bonus, int level)
                 else
                 {
                     roll = RANDOM_ROLL(1, 3);
-                    op->stats.hp = (roll * -1);
+                    op->stats.hp = -roll;
                 }
             }
             break;
         case 5:
-        op->stats.Str += roll_ring_bonus_stat(op->stats.Str, level, bonus);
-        break;
+            op->stats.Str += roll_ring_bonus_stat(op->stats.Str, level, bonus);
+            break;
         case 6:
-        op->stats.Dex += roll_ring_bonus_stat(op->stats.Dex, level, bonus);
-        break;
+            op->stats.Dex += roll_ring_bonus_stat(op->stats.Dex, level, bonus);
+            break;
         case 7:
-        op->stats.Con += roll_ring_bonus_stat(op->stats.Con, level, bonus);
-        break;
+            op->stats.Con += roll_ring_bonus_stat(op->stats.Con, level, bonus);
+            break;
         case 8:
-        op->stats.Int += roll_ring_bonus_stat(op->stats.Int, level, bonus);
-        break;
+            op->stats.Int += roll_ring_bonus_stat(op->stats.Int, level, bonus);
+            break;
         case 9:
-        op->stats.Wis += roll_ring_bonus_stat(op->stats.Wis, level, bonus);
-        break;
+            op->stats.Wis += roll_ring_bonus_stat(op->stats.Wis, level, bonus);
+            break;
         case 10:
-        op->stats.Pow += roll_ring_bonus_stat(op->stats.Pow, level, bonus);
-        break;
+            op->stats.Pow += roll_ring_bonus_stat(op->stats.Pow, level, bonus);
+            break;
         case 11:
-        op->stats.Cha += roll_ring_bonus_stat(op->stats.Cha, level, bonus);
-        break;
+            op->stats.Cha += roll_ring_bonus_stat(op->stats.Cha, level, bonus);
+            break;
         case 12:
-          tmp = 1 + (RANDOM()%(10*bonus));
-          if(bonus<0)
-              op->stats.dam-=tmp;
-          else
-          {
-            op->stats.dam+=tmp;
-            if((RANDOM()%20) > 16)
+            tmp = 1 + RANDOM() % (10 * bonus);
+            if (bonus < 0)
+                op->stats.dam -= tmp;
+            else
             {
-                op->stats.dam+=(RANDOM() % 9);
+                op->stats.dam += tmp;
+                if (RANDOM() % 20 > 16)
+                    op->stats.dam += RANDOM() % 9;
             }
-          }
-          break;
+            break;
         case 13:
-          op->stats.wc += bonus;
-          if (bonus > 0 && (RANDOM() % 20) > 16)
-          {
-              op->stats.wc++;
-          }
+            op->stats.wc += bonus;
+            if (bonus > 0 && RANDOM() % 20 > 16)
+                op->stats.wc++;
           break;
         case 14:
-          op->stats.ac += bonus;
-          if (bonus > 0 && (RANDOM() % 20) > 16)
-          {
-              op->stats.ac++;
-          }
-          break;
+            op->stats.ac += bonus;
+            if (bonus > 0 && RANDOM() % 20 > 16)
+                op->stats.ac++;
+            break;
         default:
-          if (!bonus)
-              bonus = 1;
-          op->stats.exp += bonus; /* Speed! */
-          break;
+            op->stats.exp += bonus ? bonus : 1; // speed
+            break;
     }
-    if (op->value < 0) /* check possible overflow */
+    if (op->value < 0) // catch possible overflow
         op->value = 0;
-    return 1;
+
+    if (op->level > 110) // catch lvl 110+ items
+        op->level = 110;
+
+    return;
 }
 
 /*
@@ -1846,7 +1760,6 @@ int set_ring_bonus(object_t *op, int bonus, int level)
  * rings and amulets.
  * Another scheme is used to calculate the magic of weapons and armours.
  */
-
 int get_magic(int diff)
 {
     int i;
@@ -1907,14 +1820,14 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
     if (difficulty < 1)
         difficulty = 1;
 
-    if(chance_magic==T_MAGIC_CHANCE_UNSET)
+    if (chance_magic == T_MAGIC_CHANCE_UNSET)
         chance_magic = 6;
     else if(chance_magic==100 && max_magic > 0)
         fix_magic = ABS(max_magic);
 
-    if(max_magic == T_MAGIC_UNSET) /* default setting: adjust the magic boni to diff level */
+    if (max_magic == T_MAGIC_UNSET) /* default setting: adjust the magic boni to diff level */
     {
-        if(difficulty > 79)
+        if (difficulty > 79)
             max_magic = 3;
         else if(difficulty > 37)
             max_magic = 2;
@@ -2022,7 +1935,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                    * difficult. Applying this potions without identify
                    * is a great risk!
                    */
-                  if (is_special && !(flags & GT_ONLY_GOOD))
+                  if (is_special)
                   {
                       if (RANDOM() % 2)
                           SET_FLAG(op, FLAG_CURSED);
@@ -2050,9 +1963,9 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   break;
 
               /* We have no special ring - now we create one.
-                     * we first get us a value, material & face
-                     * changed prototype. Then we cast the powers over it.
-                     */
+               * we first get us a value, material & face
+               * changed prototype. Then we cast the powers over it.
+               */
               if (op->arch == archetype_global._ring_generic)
               {
                   if (!QUERY_FLAG(op, FLAG_REMOVED))
@@ -2061,29 +1974,32 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   generate_artifact(op, difficulty, t_style, 99);
               }
 
-              if (!(flags & GT_ONLY_GOOD) && !(RANDOM() % 3))
-                  SET_FLAG(op, FLAG_CURSED);
+              if (RANDOM() % 3 == 0) // 33% chance for cursed
+                  SET_FLAG(op, FLAG_CURSED); // cursed flag is only set on first roll
+
               set_ring_bonus(op, QUERY_FLAG(op, FLAG_CURSED) ? -DICE2 : DICE2, difficulty);
 
-              if (!(RANDOM() % 4) && op->type != AMULET) /* Amulets have only one ability */
+              if (op->type != AMULET && RANDOM() % 4 == 0) // 25% chance for a second stat, if not an amulet
               {
-                  int   d   = (RANDOM() % 2 || QUERY_FLAG(op, FLAG_CURSED)) ? -DICE2 : DICE2;
-                  if (set_ring_bonus(op, d, difficulty))
-                  if (!(RANDOM() % 4))
+                  // if cursed or a 33% chance for next negativ roll
+                  int d = (QUERY_FLAG(op, FLAG_CURSED) || RANDOM() % 3) ? -DICE2 : DICE2;
+                  set_ring_bonus(op, d, difficulty);
+                  if (RANDOM() % 4 == 0) // 25% chance for a third stat
                   {
-                      int   d   = (RANDOM() % 3 || QUERY_FLAG(op, FLAG_CURSED)) ? -DICE2 : DICE2;
+                      // if cursed or a 33% chance for next negativ roll
+                      int d = (QUERY_FLAG(op, FLAG_CURSED) || RANDOM() % 3) ? -DICE2 : DICE2;
                       set_ring_bonus(op, d, difficulty);
                   }
               }
 
-          set_ring_bonus_value_calc(op);
+              set_ring_bonus_value_calc(op);
               break;
 
             case BOOK:
-              /* Is it an empty book?, if yes lets make a special
-                    * msg for it, and tailor its properties based on the
-                    * creator and/or map level we found it on.
-                    */
+                /* Is it an empty book?, if yes lets make a special
+                 * msg for it, and tailor its properties based on the
+                 * creator and/or map level we found it on.
+                 */
               if (!op->arch->base_clone && !op->title && !op->msg && RANDOM() % 10)
               {
                   /* set the book level properly */
@@ -2210,17 +2126,6 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
         }
     }
 
-    if (flags & GT_NO_VALUE && op->type != MONEY)
-        op->value = 0;
-
-    if (flags & GT_NO_DROP)
-    {
-        if (op->nrof < 2 && op->type != CONTAINER && op->type != MONEY && !QUERY_FLAG(op, FLAG_IS_THROWN))
-            SET_FLAG(op, FLAG_NO_DROP);
-        else if (op->type != MONEY)
-            op->value = 0;
-    }
-
     if (flags & GT_IDENTIFIED)
     {
         THING_IDENTIFY(op);
@@ -2292,11 +2197,9 @@ void free_treasurestruct(treasure_t *t)
     free(t);
 }
 
-
 void free_all_treasures()
 {
     treasurelist_t   *tl, *next;
-
 
     for (tl = first_treasurelist; tl != NULL; tl = next)
     {
@@ -2311,13 +2214,12 @@ void free_all_treasures()
     free_artifactlist(first_artifactlist);
 }
 
-/* set material_real... use fixed number when start == end or random range
- */
+/* set material_real use fixed number when start == end or random range */
 static inline void set_material_real(object_t *op, struct _change_arch *change_arch)
 {
     if (change_arch->item_race != -1)
-        op->item_race = (uint8) change_arch->item_race;
-
+        op->item_race = (uint8) change_arch->item_race; // typecast int -> uint8?
+    // todo change op->item_race to int or change_arch->item_race to uint8
 
     /* this must be tested - perhaps we want that change_arch->material
      * also overrule the material_real -1 marker?
@@ -2325,9 +2227,9 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
     if (op->material_real == -1) /* skip all objects with -1 as marker */
     {
         /* WARNING: material_real == -1 skips also the quality modifier.
-             * this is really for objects which don't fit in the material/quality
-             * system (like system objects, forces, effects and stuff).
-             */
+         * this is really for objects which don't fit in the material/quality
+         * system (like system objects, forces, effects and stuff).
+         */
         op->material_real = 0;
         return;
     }
@@ -2336,10 +2238,10 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
     {
         op->material_real = change_arch->material;
         /* this is tricky: material_range will be used
-             * for change_arch->material if change_arch->material
-             * is set - if not, it is used for material_quality
-             * if that is set.
-             */
+         * for change_arch->material if change_arch->material
+         * is set - if not, it is used for material_quality
+         * if that is set.
+         */
         /* skip if material == 0 (aka neutralized material setting) */
         /* change_arch->material_range == 1 means: 0 or +1 */
         if (change_arch->material_range > 0 && change_arch->material)
@@ -2379,7 +2281,7 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             op->material_real = M_START_ICE;
     }
 
-    /* now lets see we have seomthing to change */
+    /* now lets see we have something to change */
 
     /* ok - now we do some work: we define a (material) quality and try to find
      * a best matching pre-set material_real for that item.
@@ -2413,9 +2315,9 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             m_tmp = m_tmp * 64 + 1; /* the first entry of the material_real of material table */
 
             /* some material_real stuff works difference - for example
-                     * organics (which defines scales, chitin and stuff).
-                     * At this point we exclude the different used tables
-                     */
+             * organics (which defines scales, chitin and stuff).
+             * At this point we exclude the different used tables
+             */
             /* we should add paper & cloth here too later */
             if (m_tmp == M_START_IRON || m_tmp == M_START_WOOD || m_tmp == M_START_LEATHER || m_tmp == M_START_CLOTH || m_tmp == M_START_STONE)
             {
