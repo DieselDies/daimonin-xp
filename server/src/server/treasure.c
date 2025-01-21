@@ -1178,7 +1178,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
 
     dice = tl->total_chance;
 
-    // reduce the dice for to difficulty objects
+    // reduce the dice for too difficulty objects
     for (t = tl->items; t != NULL; t = t->next)
     {
         if (difficulty < t->difficulty) // difficulty of treasure is to high
@@ -1187,7 +1187,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
         }
     }
 
-    if (dice < 1) // all treasures are to difficulty or tl->total_chance is not correct
+    if (dice < 1) // all treasures are too difficulty or tl->total_chance is not correct
         return 0;
 
     roll = RANDOM() % dice + 1; // a dice 100 would lead to roll 1-100, a dice 1 is always 1
@@ -1195,7 +1195,7 @@ int create_one_treasure(treasurelist_t *tl, object_t *op, int flag, int difficul
     int found = 0;
     for (t = tl->items; t != NULL; t = t->next)
     {
-        if (difficulty < t->difficulty) // continue when difficulty of treasure is to high
+        if (difficulty < t->difficulty) // continue when difficulty of treasure is too high
             continue;
 
         // this is the fixed chance doing the rolls in relation to position in list
@@ -1634,13 +1634,14 @@ void set_ring_bonus(object_t *op, int bonus, int level)
                 do // search
                 {
                     i++;
-                    if (i == resist)
-                        break;
 
                     if (i >= num_resist_table)
                     {
                         i = 0;
                     }
+
+                    if (i == resist)
+                        break;
 
                 } while (op->resist[resist_table[i]] != 0); // end search
                 op->resist[resist_table[i]] = val;
@@ -1746,8 +1747,8 @@ void set_ring_bonus(object_t *op, int bonus, int level)
     if (op->value < 0) // catch possible overflow
         op->value = 0;
 
-    if (op->level > 110) // catch lvl 110+ items
-        op->level = 110;
+    if (op->item_level > 110) // catch lvl 110+ items
+        op->item_level = 110;
 
     return;
 }
