@@ -10,7 +10,7 @@ item_level 7
 item_skill 1
 face slingshot.101
 last_grace 8
-dam 26
+dam 30
 wc 40
 last_sp 4
 weight 550

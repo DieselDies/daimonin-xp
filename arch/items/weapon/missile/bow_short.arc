@@ -4,7 +4,7 @@ layer 3
 race arrows
 type 14
 last_grace 8
-dam 32
+dam 35
 wc 45
 last_sp 4
 subtype 1

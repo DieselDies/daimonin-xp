@@ -4,7 +4,7 @@ layer 3
 race arrows
 type 14
 last_grace 8
-dam 36
+dam 45
 wc 45
 item_level 19
 item_skill 1

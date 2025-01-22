@@ -10,7 +10,7 @@ material 8
 material_real 193
 face sling_staff.101
 last_grace 8
-dam 32
+dam 40
 wc 40
 last_sp 5
 weight 1700

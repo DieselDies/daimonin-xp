@@ -11,7 +11,7 @@ material_real 257
 face crossbow_large.101
 weight 4250
 last_grace 11
-dam 46
+dam 50
 wc 50
 last_sp 5
 value 1450

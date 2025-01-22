@@ -3,7 +3,7 @@ name bow
 layer 3
 race arrows
 type 14
-dam 34
+dam 40
 wc 45
 last_sp 4
 last_grace 8

@@ -8,7 +8,7 @@ material 16
 material_real 257
 face crossbow_small.101
 weight 1250
-dam 42
+dam 40
 last_grace 10
 wc 50
 last_sp 4
