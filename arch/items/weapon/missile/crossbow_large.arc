@@ -7,12 +7,12 @@ subtype 2
 item_level 19
 item_skill 1
 material 16
-material_real 258
+material_real 257
 face crossbow_large.101
 weight 4250
 last_grace 11
 dam 46
-wc 45
+wc 50
 last_sp 5
 value 1450
 nrof 1

@@ -11,7 +11,7 @@ item_skill 1
 last_sp 5
 subtype 1
 material 16
-material_real 258
+material_real 257
 face bow_long.101
 weight 1700
 value 1450

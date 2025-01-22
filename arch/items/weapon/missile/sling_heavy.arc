@@ -11,7 +11,7 @@ material_real 193
 face sling_heavy.101
 last_grace 8
 dam 36
-wc 45
+wc 40
 last_sp 5
 weight 400
 value 850

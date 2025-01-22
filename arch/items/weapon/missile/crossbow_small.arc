@@ -5,12 +5,12 @@ race crossbow bolts
 type 14
 subtype 2
 material 16
-material_real 258
+material_real 257
 face crossbow_small.101
 weight 1250
 dam 42
 last_grace 10
-wc 45
+wc 50
 last_sp 4
 value 250
 nrof 1

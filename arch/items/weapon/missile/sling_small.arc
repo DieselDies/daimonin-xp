@@ -9,7 +9,7 @@ material_real 193
 face sling_small.101
 last_grace 8
 dam 30
-wc 45
+wc 40
 last_sp 3
 weight 250
 value 250

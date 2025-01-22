@@ -9,7 +9,7 @@ wc 45
 last_sp 4
 subtype 1
 material 16
-material_real 258
+material_real 257
 face bow_short.101
 weight 1300
 value 350
