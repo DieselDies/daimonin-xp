@@ -503,10 +503,26 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     tag_t   op_tag, hitter_tag;
     int     rtn_kill = 0;
 
+    if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
+    {
+        if (hitter->type == PLAYER)
+        {
+            ndi(NDI_RED, 0, hitter, "%s is spawn immune.", op->name);
+        }
+        else
+        {
+            object_t *owner = get_owner(hitter);
+            if (owner && owner->type == PLAYER)
+            {
+              ndi(NDI_RED, 0, owner, "%s is spawn immune.", op->name);
+            }
+        }
+        return 0;
+    }
+
     /* if our target is invulnerable, spawn immune or is an SA, we can't hurt him. */
     if (QUERY_FLAG(op, FLAG_INVULNERABLE) ||
-         QUERY_FLAG(op, FLAG_SPAWN_IMMUNE) ||
-          (GET_GMASTER_MODE(op) & GMASTER_MODE_SA))
+        (GET_GMASTER_MODE(op) & GMASTER_MODE_SA))
     {
         if (hitter->type == PLAYER)
         {
