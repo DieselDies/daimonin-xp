@@ -1876,7 +1876,9 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
                   break;
 
               SET_FLAG(op, FLAG_IS_MAGICAL); /* marks at magical */
-              op->stats.food = RANDOM() % spells[op->stats.sp].charges + 1; /* charges */
+              // op->stats.food = RANDOM() % spells[op->stats.sp].charges + 1; /* charges */
+              // we don't use charges anywhere and this only prevents scrolls from stacking
+
               temp = difficulty * (80 + RANDOM() % 35) / 100;
               if (temp > 110)
                   temp = 110;
@@ -1921,7 +1923,7 @@ int fix_generated_item(object_t **op_ptr, object_t *creator, int difficulty, int
 
                   temp = difficulty * (80 + RANDOM() % 35) / 100;
                   if (temp > 110)
-                  temp = 110;
+                      temp = 110;
                   else
                   {
                       if (!is_special && temp < spells[op->stats.sp].level)
