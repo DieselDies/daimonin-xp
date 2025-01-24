@@ -132,7 +132,7 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             }
 
             /* now copy stats values */
-            if(QUERY_FLAG(tmp, FLAG_DAMNED))
+            if (QUERY_FLAG(tmp, FLAG_DAMNED))
                 bonus = -2;
             else if(QUERY_FLAG(tmp, FLAG_CURSED))
                 bonus = -1;
@@ -184,7 +184,7 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             }
             if ((at = find_archetype("drain")) == NULL)
             {
-                LOG(llevBug, "BUG: Could not find archetype depletion");
+                LOG(llevBug, "BUG: Could not find archetype drain");
                 return;
             }
             depl = present_arch_in_ob(at, op);
@@ -352,22 +352,41 @@ static void ApplyPotion(object_t *op, object_t *tmp)
         }
     }
 
-
     if (tmp->stats.sp == SP_NO_SPELL)
     {
         ndi(NDI_UNIQUE, 0, op, "Nothing happens as you apply it.");
         decrease_ob_nr(tmp, 1);
         return;
     }
-
-
-    /* A potion that casts a spell.  Healing, restore spellpoint (power potion)
-     * and heroism all fit into this category.
-     */
-    if (tmp->stats.sp != SP_NO_SPELL)
+    else // potion that casts a spell
     {
+        // potion without delay can spam kill(very bad for pvp)
+        // I do this check behind all the non spell based potions
+        // I exclude also non combat spells, like cure poison from this delay.
+
+        int delay = 0; // flag (add delay only for valid and non combat spells)
+        if (find_spell(tmp->stats.sp))
+        {
+            if ((spells[tmp->stats.sp].flags & SPELL_DESC_TOWN) == 0)
+            {
+                if (!check_skill_action_time(op, op->chosen_skill))
+                {
+                    return;
+                }
+                delay = 1;
+            }
+        }
+
         cast_spell(op, tmp, 0, tmp->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
         decrease_ob_nr(tmp, 1);
+
+        if (delay)
+        {
+            // add the delay
+            float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
+            set_action_time(op, ticks);
+        }
+
         /* if youre dead, no point in doing this... */
         if (!QUERY_FLAG(op, FLAG_REMOVED))
             FIX_PLAYER(op ,"ApplyPotion - cast something");
@@ -379,9 +398,12 @@ static void ApplyPotion(object_t *op, object_t *tmp)
      * stat will not be raised by them.  fix_player just clears
      * up all the stats.
      */
-    CLEAR_FLAG(tmp, FLAG_APPLIED);
-    FIX_PLAYER(op ,"ApplyPotion - end");
-    decrease_ob_nr(tmp, 1);
+
+    // ? code never reaches this place
+
+    //CLEAR_FLAG(tmp, FLAG_APPLIED);
+    //FIX_PLAYER(op ,"ApplyPotion - end");
+    //decrease_ob_nr(tmp, 1);
 }
 
 /* Eneq(@csd.uu.se): Handle apply on containers.
@@ -1245,14 +1267,19 @@ static void ApplyScroll(object_t *op, object_t *tmp)
         }
 
         /* thats new: literacy for reading but a player need also the
-             * right spellcasting spell. Reason: the exp goes then in that
-             * skill. This makes scroll different from wands or potions.
-             */
+         * right spellcasting spell. Reason: the exp goes then in that
+         * skill. This makes scroll different from wands or potions.
+         */
         if (!change_skill(op, (spells[scroll_spell].type == SPELL_TYPE_PRIEST ? SK_DIVINE_PRAYERS : SK_WIZARDRY_SPELLS)))
         {
             return;
         }
 
+        // scrolls without delay can spam kill(very bad for pvp)
+        if (!check_skill_action_time(op, op->chosen_skill))
+        {
+            return;
+        }
     }
 
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
@@ -1261,7 +1288,7 @@ static void ApplyScroll(object_t *op, object_t *tmp)
     if (cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL))
     {
         ndi(NDI_WHITE, 0, op, "The scroll of %s turns to dust.", spells[tmp->stats.sp].name);
-        tmp=decrease_ob_nr(tmp, 1);
+        tmp = decrease_ob_nr(tmp, 1);
         // THING_IDENTIFY is a worse return scenario, we can't use it, to find out, if we need identify, so we need our checks outside
         // we also produce one extra !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) when using this macro
         // but at least macro is only called when we really need it.
@@ -1270,6 +1297,10 @@ static void ApplyScroll(object_t *op, object_t *tmp)
             THING_IDENTIFY(tmp);
             OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
         }
+
+        // scrolls without delay can spam kill(very bad for pvp)
+        float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
+        set_action_time(op, ticks);
     }
 }
 
@@ -1624,7 +1655,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             }
 
             ApplyPotion(who, what);
-            r = (1+8);
+            r = 9; // flag 1+8 // players don't stand up here, when using potions like firestorm
             break;
 
         case TYPE_LIGHT_APPLY:
@@ -1774,7 +1805,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
     if (pl)
     {
         /* we have applied something which makes us standing up */
-        if(pl->rest_sitting &&
+        if (pl->rest_sitting &&
            !(r & 8))
         {
             pl->rest_sitting = pl->rest_mode = 0;
