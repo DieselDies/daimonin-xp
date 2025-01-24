@@ -28,22 +28,25 @@ if game:IsValid(player) then
         -- Maybe we can move it over to a weak table?
         _data_store.save_player(player.name, true)
     end
+
+    ---------------------------------------
+    -- Announce on the PA channel.
+    ---------------------------------------
+    if kicked == 0 then
+        if player:GetPrivacy() == false then -- respect privacy only when not kicked
+            player:ChannelMsg("PA", "left the game!", game.CHANNEL_MODE_EMOTE)
+        end
+    else
+        player:ChannelMsg("PA", "was kicked out of the game!", game.CHANNEL_MODE_EMOTE)
+    end
 end
 
----------------------------------------
--- Below here the event is announced to the world, so respect privacy, unless
--- the player was kicked.
----------------------------------------
-if kicked == 1 or
-    player:GetPrivacy() == true then
-    return
-end
+-- don't trigger any messages, for "no_name" players, coming from dead zombies by double login because of shortly internet disconnection
+-- in this cases we can not check for privacy, what leads only to log spamming
+-- and there is also no need to check for the kicked parameter, because a kicked player would be not a "no_name" player
+-- I am not sure, why we can not simply check for event == nil or me == noname and must call game:IsValid(player) ?
 
----------------------------------------
--- Announce on the PA channel.
----------------------------------------
-if kicked == 0 then
-    player:ChannelMsg("PA", "left the game!", game.CHANNEL_MODE_EMOTE)
-else
-    player:ChannelMsg("PA", "was kicked out of the game!", game.CHANNEL_MODE_EMOTE)
-end
+-- when not in privacy other players want see, if players left game
+-- informing other players about kicked players has reasons for and against
+-- I fixed logic, to post it again, so the "Announce on the PA channel" part makes sense again
+-- also previous commit said respect privacy, EXCEPT a player got kicked
