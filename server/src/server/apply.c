@@ -378,7 +378,6 @@ static void ApplyPotion(object_t *op, object_t *tmp)
         }
 
         cast_spell(op, tmp, 0, tmp->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
-        decrease_ob_nr(tmp, 1);
 
         if (delay)
         {
@@ -386,6 +385,8 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
             set_action_time(op, ticks);
         }
+
+        decrease_ob_nr(tmp, 1);
 
         /* if youre dead, no point in doing this... */
         if (!QUERY_FLAG(op, FLAG_REMOVED))
@@ -1288,7 +1289,12 @@ static void ApplyScroll(object_t *op, object_t *tmp)
     if (cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL))
     {
         ndi(NDI_WHITE, 0, op, "The scroll of %s turns to dust.", spells[tmp->stats.sp].name);
-        tmp = decrease_ob_nr(tmp, 1);
+
+        // scrolls without delay can spam kill(very bad for pvp)
+        float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
+        set_action_time(op, ticks);
+
+        tmp = decrease_ob_nr(tmp, 1); // tmp goes NULL on last scroll
         // THING_IDENTIFY is a worse return scenario, we can't use it, to find out, if we need identify, so we need our checks outside
         // we also produce one extra !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) when using this macro
         // but at least macro is only called when we really need it.
@@ -1297,10 +1303,6 @@ static void ApplyScroll(object_t *op, object_t *tmp)
             THING_IDENTIFY(tmp);
             OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
         }
-
-        // scrolls without delay can spam kill(very bad for pvp)
-        float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
-        set_action_time(op, ticks);
     }
 }
 
