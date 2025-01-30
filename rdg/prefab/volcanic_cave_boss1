@@ -925,6 +925,7 @@ y 18
 arch event_obj
 subtype 10
 race /random/scripts/volcanic_cave/flame_geyser.lua
+slaying @S
 end
 end
 arch floor_volcano_2
@@ -1491,6 +1492,7 @@ y 10
 arch event_obj
 subtype 10
 race /random/scripts/volcanic_cave/flame_geyser.lua
+slaying @S
 end
 end
 arch floor_volcano_2
@@ -2149,6 +2151,7 @@ y 22
 arch event_obj
 subtype 10
 race /random/scripts/volcanic_cave/flame_geyser.lua
+slaying @S
 end
 end
 arch floor_volcano_3
