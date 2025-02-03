@@ -41,7 +41,7 @@
  * strange because of the hinges but for gameplay purposes these are ignored
  * anyway). Since 0.10.7 multiparts can move through doors if their is enough
  * room. */
-/* ->slaying = non-NULL if door is lockef, NULL if it is not
+/* ->slaying = non-NULL if door is locked, NULL if it is not
  * FLAG_CURSED = if also locked, cannot be picked UNIMPLEMENTED
  * ->msg = themessage when a locked door is tried without success
  * ->inv = traps go here
@@ -70,36 +70,46 @@
 
 #include "global.h"
 
-/* door_find_key() browse the inv of who (assumed to be PLAYER or MONSTER) and
- * any CONTAINER in there for a KEY or FORCE with a matching ->slaying to that
- * of what. The first match is returned if found, or NULL.
- *
- * Although this function is primarily used for TYPE_DOOR, it is also used
- * for CONTAINER and TRAPDOOR.
- *
- * Both who and what must be non-NULL. The precise types are flexible as noted
- * above. */
+/* door_find_key() find key or force */
+// search in inventory of who
+// what is the object we search a key/force for
+// what can be TYPE_DOOR, CONTAINER or (TRAPDOOR)
+// function don't check for who/what == NULL
+// return NULL or the key/force
+
+// players run around with 1k loot items from dungeons in their containers, we need to reduce the key search
+// I changed logic to browse only player root inv and keyrings inv
+// would be helpfully to know if we should search for a force or a key
+// there is no need to search for forces in keyrings
+// forces to unlock doors really don't need to be in any subcontainers
 object_t *door_find_key(object_t *who, object_t *what)
 {
-    object_t *this;
-    object_t *next;
-    object_t *container = NULL;
-    object_t *null = NULL;
+    object_t *this, *next;
+    object_t *this2, *next2;
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
-        /* Note that a NULL third input means we can browse in all
-         * locked/personalised containers. This makes some browses less
-         * costly/possible at all and prevents players locking keys in their
-         * own containers... */
-        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, null, next);
-
-        if (this->type == TYPE_KEY ||
-            this->type == FORCE)
+        if (this->inv && this->race && strcmp(this->race, "keys") == 0) // only search in keyrings with inv
         {
-            if (this->slaying == what->slaying)
+            FOREACH_OBJECT_IN_OBJECT(this2, this, next2)
             {
-                return this;
+                if (this2->type == TYPE_KEY || this2->type == FORCE)
+                {
+                    if (this2->slaying == what->slaying)
+                    {
+                        return this2;
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (this->type == TYPE_KEY || this->type == FORCE)
+            {
+                if (this->slaying == what->slaying)
+                {
+                    return this;
+                }
             }
         }
     }
@@ -107,52 +117,46 @@ object_t *door_find_key(object_t *who, object_t *what)
     return NULL;
 }
 
-/* door_open() checks if who can open the door (what) and/or actually does it.
- *
- * who may be NULL. Othwerwise it is assumed who will be either PLAYER or
- * MONSTER but this is probably not terribly important.
- *
- * what must be TYPE_DOOR.
- *
- * mode should be either DOOR_MODE_TEST or DOOR_MODE_OPEN depending on what is
- * being attempted.
- *
- * The return is 0 if it is not possible for who to open what (either mode) or
- * 1 if who opening what is possible (in test mode) or was actually done (in
- * open mode).
- *
- * It is the caller's responsibility to QUERY_FLAG(who, FLAG_CAN_OPEN_DOOR), if
- * appropriate (it usually is) before calling this function. */
+/* door_open() check or open door */
+// who opens what
+// who NULL will always open a door and ignore keys and traps and return 1 in testmode? do we really need this?
+// what must be TYPE_DOOR.
+// DOOR_MODE_TEST stops before opening the door, but trigger the key check
+// DOOR_MODE_OPEN trigger key check and open doors
+// return 0 not possible to open
+// return 1 possible to open or door opened
+// check for FLAG_CAN_OPEN_DOOR must be done outside
+
+// we call this with DOOR_MODE_TEST for pathfinding (monster and player mouse click) and once for each keyboard walk ..
+// .. when checking a map tile, if this is walkable in IsBlocked map.c
+// so when we get a call behind this with DOOR_MODE_OPEN from move_ob move.c we can be normaly sure, there is a door we can open
+// sadly we need to search for the key again for the player message
+// so each time we open a door, we search 2 times for the key
+// there are also calls to move objects without doing a DOOR_MODE_TEST? (player mover/cone push)
+// we have a similiar problem in relation to inv checkers?
 sint8 door_open(object_t *who, object_t *what, uint8 mode)
 {
-    object_t *key = NULL;
-
-    /* Sanity checks. */
-    if (!what ||
-        what->type != TYPE_DOOR)
+    if (what == NULL || what->type != TYPE_DOOR) // no door
     {
         return 0;
     }
 
-    /* Prevents the wrong ego OPENING the door, not going through an already
-     * open one. */
-    if (egoitem_check(who, what, 1) != 0)
+    if (egoitem_check(who, what, 1) != 0) // egobound door
     {
         return 0;
     }
 
-    /* If the door is locked, does who have the right key? Note that if who is
-     * NULL this check is skipped. */
     if (who &&
-        what->slaying)
+        what->slaying) // door need a key
     {
         object_t *key = door_find_key(who, what);
 
-        /* Message players as appropriate. */
-        if (who->type == PLAYER && mode == DOOR_MODE_OPEN)
+        if (who->type == PLAYER && mode == DOOR_MODE_OPEN) // msg player only in DOOR_MODE_OPEN
         {
             if (!key)
             {
+                // players running endless against a close door will spam this message
+                // this is a big impact for server to loop players inventories again and again to search for keys
                 ndi(NDI_UNIQUE | NDI_NAVY, 0, who, "%s", what->msg);
             }
             else
@@ -165,20 +169,18 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
             }
         }
 
-        /* Regardless of mode and who->type, no key means no open. */
-        if (!key)
+        if (!key) // no key
         {
             return 0;
         }
     }
 
-    /* If this is just testing mode, that's it; who CAN open this door. */
-    if (mode == DOOR_MODE_TEST)
+    if (mode == DOOR_MODE_TEST) // possible to open this door
     {
         return 1;
     }
 
-    /* Is the door trapped? Note that if who is NULL this check is skipped. */
+    // check for traps in door inventory
     if (who &&
         what->inv)
     {
@@ -190,6 +192,7 @@ sint8 door_open(object_t *who, object_t *what, uint8 mode)
             if (this->type == RUNE &&
                 this->level)
             {
+                // todo find/disarm trap, but atm we have no trapped doors in game
                 spring_trap(this, who);
             }
         }

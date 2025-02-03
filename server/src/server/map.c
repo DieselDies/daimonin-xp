@@ -3788,18 +3788,15 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 {
     uint32 block = 0;
 
-    /* Is msp blocked? */
-    if (!what)
+    if (!what) // when what is NULL, check the tile in map m at pos x/y
     {
         msp_t *msp = MSP_GET2(m, x, y);
 
         block = IsBlocked(msp, what);
     }
-    /* Multiparts (remember, the calling function must ensure what is ->head). */
-    else if (what->more)
+    else if (what->more) // Multiparts - what MUST be the ->head!
     {
-        object_t *part,
-               *next;
+        object_t *part, *next;
 
         /* Step through each part of what, setting x2 and y2 to the part's arch
          * x and y offsets plus the x and y parameters passed to this
@@ -3808,11 +3805,10 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
          * is hoping to move to. */
         FOREACH_PART_OF_OBJECT(part, what, next)
         {
-            map_t *m2;
-            sint16     x2 = part->arch->clone.x + x,
-                       y2 = part->arch->clone.y + y;
-            object_t    *part2,
-                      *next2;
+            map_t    *m2;
+            sint16    x2 = part->arch->clone.x + x,
+                      y2 = part->arch->clone.y + y;
+            object_t *part2, *next2;
 
             /* Now step through each part of what again. The pointer part2 is
              * still the old (current) position of that part of the object.
@@ -3823,14 +3819,15 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
             /* If m is NULL, x and y are offsets so break if x2 and y2
              * are equal to part2's arch offsets. This means that the
              * proposed move would cause part to overlap part2. */
-            if (!m)
+
+            if (!m) // x and y are offsets
             {
                 FOREACH_PART_OF_OBJECT(part2, what, next2)
                 {
                     if (x2 == part2->arch->clone.x &&
                         y2 == part2->arch->clone.y)
                     {
-                        break;
+                        break; // we can walk here, because other part of us is here
                     }
                 }
             }
@@ -3838,19 +3835,18 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
             {
                 FOREACH_PART_OF_OBJECT(part2, what, next2)
                 {
-                    if (1 &&//m == what->map &&
+                    if (//m == what->map &&
                         x2 == part->x &&
                         y2 == part->y)
                     {
-                        break;
+                        break; // we can walk here, because other part of us is here
                     }
                 }
             }
 
-            /* FIXME: Refs to what should be part?
-             *
-             * -- Smacky 20201012 */
-            if (!part2) /* if this is NULL, part will move in a new node */
+            // part2 is here used as a kind of flag, if the loops above don't find anything part2 is NULL
+            // if part2 is NULL, this means non of our parts are at this spot and we need to test this spot now
+            if (part2 == NULL)
             {
                 msp_t *msp;
 
@@ -3866,16 +3862,14 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
                     msp = MSP_GET2(m, x, y);
                 }
 
-                /* Block one, block all. */
                 if ((block = IsBlocked(msp, what)))
                 {
-                    return block;
+                    return block; // stop when one part is blocked
                 }
             }
         }
     }
-    /* Singleparts. */
-    else
+    else // Singleparts
     {
         msp_t *msp;
 
@@ -3893,7 +3887,7 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
     return block;
 }
 
-/* I total reworked the blocked functions. There was several bugs, glitches
+/* I total reworked the blocked functions. There were several bugs, glitches
 * and loops in. The loops really scaled with bigger load very badly, slowing
 * this part down for heavy traffic.
 * Changes: check ALL MSP_FLAG_xxx flags (and really all) of a tile node here. If its impossible
@@ -3920,6 +3914,9 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 * we can pass_thru, then we want skip the door (means not open it).
 * MT-29.01.2004
 */
+
+// msp is the spot we check if we can go there, what is the object want to go there.
+// this function checks one tile, multitile is handled in msp_blocked
 static uint32 IsBlocked(msp_t *msp, object_t *what)
 {
     /* if this new node is illegal - we can skip all */
@@ -3927,28 +3924,27 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
     {
         return MSP_FLAG_OUT_OF_MAP;
     }
-    /* tricky: we use always head for tests - no need to copy any flags to the tail */
-    /* we should kick in here the door test - but we need to diff we are
-     * just testing here or we doing a real step!  */
     else
     {
-        uint32    inflags = msp->flags;
-        uint32    outflags = MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV;
+        // start with msp->flags and filter out not mentioned flags
+        uint32 flags = msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU |
+            MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV);
+
         sint32    terrain;
         object_t *this;
         object_t *next;
 
-
+        // build the terrain flag
         if (what)
         {
+            // if we have a floor direction block blocking our direction return no pass
             if (msp->floor_direction_block &&
                 (msp->floor_direction_block & (1 << absdir(what->direction))))
             {
-                return (inflags & outflags) | MSP_FLAG_NO_PASS;
+                return flags | MSP_FLAG_NO_PASS;
             }
 
             /* Flying/levitating allows us to stay over more terrains */
-            /* TODO: Terrain types will change. */
             terrain = what->terrain_flag;
 
             if (QUERY_FLAG(what, FLAG_FLYING))
@@ -3966,54 +3962,46 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
         }
 
         /* If we don't have a valid terrain flag, msp is forbidden to enter. */
-        if ((msp->move_flags & ~terrain))
+        if (msp->move_flags & ~terrain) // ~ bitwise NOT
         {
-            return (inflags & outflags) | MSP_FLAG_NO_PASS;
+            return flags | MSP_FLAG_NO_PASS;
         }
 
-        /* A.) MSP_FLAG_MONSTER - we leave without question. */
-        if ((inflags & MSP_FLAG_MONSTER))
+        if (flags & MSP_FLAG_MONSTER) // monsters are always blocking except ...
         {
-            /* If this is a player pet, all players can pass it on non-pvp maps */
+            // only player pet in non pvp map don't block here
             if (!what ||
                 what->type != PLAYER ||
-                !(inflags & MSP_FLAG_PET) ||
-                (inflags & MSP_FLAG_PVP))
+                !(flags & MSP_FLAG_PET) ||
+                (flags & MSP_FLAG_PVP))
             {
-                return (inflags & outflags);
+                return flags;
             }
+            // ... this is a player pet. All players can pass it on non-pvp maps.
         }
 
-        outflags &= ~MSP_FLAG_MONSTER;
+        flags &= ~MSP_FLAG_MONSTER; // filter out this "monster"
 
-        /* a.) perhaps is a player in and we are a monster or the player is in a pvp area. */
-        if ((inflags & MSP_FLAG_PLAYER))
+        // check player blocking and pvp area blocking.
+        if (flags & MSP_FLAG_PLAYER)
         {
-            /* ok... we leave here when
-            * a.) what == NULL (because we can't check for what==PLAYER then)
-            * b.) MSP_FLAG_PVP
-            */
-            if (!what ||
-                (inflags & MSP_FLAG_PVP))
-
+            if (flags & MSP_FLAG_PVP) // pvp flag is blocking everything against this player
             {
-                return (inflags & outflags);
+                return flags;
             }
 
-            outflags &= ~MSP_FLAG_PVP;
-
-            if (what->type != PLAYER)
+            if (what == NULL || what->type != PLAYER) // NULL or nonplayers are blocked by player and NOT pvp flag
             {
-                return (inflags & outflags);
+                flags &= ~MSP_FLAG_PVP;
+                return flags;
             }
         }
+        // non blocking player or player against player in non pvp can pass here, filter out these flags
+        flags &= ~MSP_FLAG_PVP;
+        flags &= ~MSP_FLAG_PLAYER;
 
-        // No player on that square, so don't worry about PvP.
-        outflags &= ~MSP_FLAG_PVP;
-        outflags &= ~MSP_FLAG_PLAYER;
-
-        /* B.) MSP_FLAG_NO_PASS - if set we leave here when no PASS_THRU is set and/or the passer has no CAN_PASS_THRU. */
-        if ((inflags & MSP_FLAG_NO_PASS))
+        /* MSP_FLAG_NO_PASS - if set we leave here when no PASS_THRU is set and/or the passer has no CAN_PASS_THRU. */
+        if (flags & MSP_FLAG_NO_PASS)
         {
             /* logic is: no_pass when..
             * - no PASS_THRU... or
@@ -4022,34 +4010,46 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
             * - the same for PASS_ETHEREAL and IS_ETHEREAL
             */
             if (!what ||
-                ((!(inflags & MSP_FLAG_PASS_THRU) ||
+                ((!(flags & MSP_FLAG_PASS_THRU) ||
                   !QUERY_FLAG(what, FLAG_CAN_PASS_THRU)) &&
-                 (!(inflags & MSP_FLAG_PASS_ETHEREAL) ||
+                 (!(flags & MSP_FLAG_PASS_ETHEREAL) ||
                   !QUERY_FLAG(what, FLAG_IS_ETHEREAL))))
             {
-                return (inflags & outflags);
+                return flags;
             }
         }
 
-        outflags &= ~(MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL);
+        flags &= ~(MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU | MSP_FLAG_PASS_ETHEREAL);
 
         if (what) /* we have a object ptr - do some last checks */
         {
             /* player only space and not a player... */
-            if ((inflags & MSP_FLAG_PLAYER_ONLY) &&
+            if ((flags & MSP_FLAG_PLAYER_ONLY) &&
                 what->type != PLAYER)
             {
-               return (inflags & outflags);
+               return flags;
             }
 
-            outflags &= ~MSP_FLAG_PLAYER_ONLY;
+            flags &= ~MSP_FLAG_PLAYER_ONLY;
 
-            // Previously we would test door_open() here, but with as often as this function
-            // is called it makes much more sense to move the door lock check to move_ob().
-            // Checking door_open() can be very expensive, and this function is called often by mobs.
-            if ((inflags & MSP_FLAG_DOOR_CLOSED))
+            /* closed door and can't open doors or locked and no key */
+            if (flags & MSP_FLAG_DOOR_CLOSED)
             {
-                return (inflags & outflags);
+                if (!QUERY_FLAG(what, FLAG_CAN_OPEN_DOOR))
+                {
+                    return flags;
+                }
+                else
+                {
+                    FOREACH_OBJECT_IN_MSP(this, msp, next)
+                    {
+                        if (this->type == TYPE_DOOR &&
+                            !door_open(what, this, DOOR_MODE_TEST))
+                        {
+                            return flags;
+                        }
+                    }
+                }
             }
 
             /* and here is our CHECK_INV. */
@@ -4057,7 +4057,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
              * CHECK_INV to block the space. The check_inv is called again in
              * move_apply() - there it will do the trigger and so on. This here is only
              * for testing the tile - not for invoking the check_inv power! */
-            if ((inflags & MSP_FLAG_CHECK_INV) &&
+            if ((flags & MSP_FLAG_CHECK_INV) &&
                 (what->type == PLAYER ||
                  what->type == MONSTER))
             {
@@ -4073,20 +4073,20 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                         if (moveon == 1 &&
                             check_inv(what, this) == 0)
                         {
-                            return (inflags & outflags);
+                            return flags;
                         }
                     }
                 }
             }
 
-            outflags &= ~MSP_FLAG_CHECK_INV;
+            flags &= ~MSP_FLAG_CHECK_INV;
         }
-        else
+        else // no what pointer
         {
-            outflags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_CHECK_INV);
+            flags &= ~(MSP_FLAG_PLAYER_ONLY | MSP_FLAG_CHECK_INV);
         }
 
-        return (inflags & outflags);
+        return flags;
     }
 }
 

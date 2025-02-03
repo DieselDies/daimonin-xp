@@ -39,13 +39,13 @@ static int PushLiving(object_t *who, sint8 dir, object_t *pusher);
  */
 sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
 {
-    uint32  block;
+    uint32    block;
     object_t *part,
-           *next;
-    sint16  wx,
-            wy;
-    sint8   ox,
-            oy;
+             *next;
+    sint16    wx,
+              wy;
+    sint8     ox,
+              oy;
 
     /* Sanity checks. */
     if (!who)
@@ -84,13 +84,16 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
          * and unblocked (apart from the door(s)) and that who can open any
          * door(s) on those msps so all we need to do is issue the
          * instructions. */
+         // that's wrong, move_ob is also called from different places without previous msp_blocked() checks
+         // see conepush, playermover, ...
+
         /* Much of the following code block is adapted from msp_blocked(), so
          * see that function for futher explanation. */
-        if (block == MSP_FLAG_DOOR_CLOSED || block == (MSP_FLAG_DOOR_CLOSED | MSP_FLAG_CHECK_INV))
+        if (block == MSP_FLAG_DOOR_CLOSED)
         {
             /* For multiparts we need to loop through each part again to find
              * the msps of the non-overlapping parts after the move. */
-            if (who->more)
+            if (who->more) // Multiparts
             {
                 FOREACH_PART_OF_OBJECT(part, who, next)
                 {
@@ -122,16 +125,13 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                             if (this->type == TYPE_DOOR)
                             {
                                 if (!door_open(who, this, DOOR_MODE_OPEN))
-                                {
                                     return MOVE_RETURN_INSERTION_FAILED;
-                                }
                             }
                         }
                     }
                 }
             }
-            /* Singleparts are easy. */
-            else
+            else // Singleparts
             {
                 map_t    *m = who->map;
                 sint16    x = wx + ox,
@@ -145,17 +145,14 @@ sint8 move_ob(object_t *who, sint8 dir, object_t *originator)
                     if (this->type == TYPE_DOOR)
                     {
                         if (!door_open(who, this, DOOR_MODE_OPEN))
-                        {
                             return MOVE_RETURN_INSERTION_FAILED;
-                        }
                     }
                 }
             }
 
             return MOVE_RETURN_SUCCESS;
         }
-        /* Any other block halts movement. */
-        else if (block)
+        else if (block) // any other block halts movement
         {
             return MOVE_RETURN_INSERTION_FAILED;
         }

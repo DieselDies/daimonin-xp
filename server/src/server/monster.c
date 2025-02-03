@@ -361,18 +361,18 @@ static int calc_direction_towards_waypoint(object_t *op, object_t *wp)
 
 int choose_direction_from_bitmap(object_t *op, int bitmap)
 {
-    int numdirs=0, dirs[9], i;
+    int numdirs = 0, dirs[9], i;
 
-    for(i=0; i<9; i++)
+    for (i = 0; i < 9; i++)
     {
-        if(bitmap & (1 << i))
+        if (bitmap & (1 << i))
         {
             dirs[numdirs] = i;
             numdirs++;
         }
     }
 
-    if(numdirs == 0)
+    if (numdirs == 0)
         return 0;
 
     return dirs[RANDOM()%(numdirs)];
@@ -406,54 +406,84 @@ static inline int direction_from_response(object_t *op, move_response *response)
 
 /* Actually move the monster in the specified direction. If there is something blocking,
  * try to go on either side of it */
+
+// dir is direction (dir 0 is stand still)
+// forbidden is a bitmask coming from monster behaviour to forbid monsters movement in a direction
 static int do_move_monster(object_t *op, int dir, uint16 forbidden)
 {
     int m;
 
     /* Confused monsters need a small adjustment */
-    if (QUERY_FLAG(op, FLAG_CONFUSED)) {
+    if (QUERY_FLAG(op, FLAG_CONFUSED))
+    {
         dir = absdir(dir + RANDOM() % 3 + RANDOM() % 3 - 2);
-        forbidden = 0;
+        forbidden = 0; // ? all we processed before, we undo when confused, better react on confuse in monster behaviour
     }
 
     /* Attempt to move in direction dir. */
     if (dir)
     {
-        /* Can the monster move directly toward waypoint? */
-        if (!(forbidden & (1 << dir)) &&
-            move_ob(op, dir, NULL) == MOVE_RETURN_SUCCESS)
+        if (forbidden == 0) // 99,9% we run in here, no need to slow down code with all this extra bit operations when forbidden is 0
         {
-            return 1;
+            // try dir first
+            if (move_ob(op, dir, NULL) == MOVE_RETURN_SUCCESS)
+            {
+                return 1;
+            }
+
+            m = (RANDOM() & 2) ? 1 : -1; // randomize
+
+            // try different directions
+            if ((move_ob(op, absdir(dir + m), NULL) == MOVE_RETURN_SUCCESS) ||
+                (move_ob(op, absdir(dir - m), NULL) == MOVE_RETURN_SUCCESS) ||
+                (move_ob(op, absdir(dir + m * 2), NULL) == MOVE_RETURN_SUCCESS) ||
+                (move_ob(op, absdir(dir - m * 2), NULL) == MOVE_RETURN_SUCCESS))
+            {
+                return 1;
+            }
         }
-
-        m = (RANDOM() & 2) ? 1 : -1;          /* Try left or right first? */
-
-        /* try different detours */
-        if ((!(forbidden & (1 << absdir(dir + m))) &&
-             move_ob(op, absdir(dir + m), NULL) == MOVE_RETURN_SUCCESS) ||
-            (!(forbidden & (1 << absdir(dir - m))) &&
-             move_ob(op, absdir(dir - m), NULL) == MOVE_RETURN_SUCCESS) ||
-            (!(forbidden & (1 << absdir(dir + m * 2))) &&
-             move_ob(op, absdir(dir + m * 2), NULL) == MOVE_RETURN_SUCCESS) ||
-            (!(forbidden & (1 << absdir(dir - m * 2))) &&
-             move_ob(op, absdir(dir - m * 2), NULL) == MOVE_RETURN_SUCCESS))
+        else // monster behavior has set forbidden flag (monster dodge a bullet)
         {
-            return 1;
+            /* Can the monster move directly toward waypoint? */
+            if (!(forbidden & (1 << dir)) &&
+                move_ob(op, dir, NULL) == MOVE_RETURN_SUCCESS)
+            {
+                return 1;
+            }
+
+            m = (RANDOM() & 2) ? 1 : -1;  /* Try left or right first? */
+
+            /* try different detours */
+            if ((!(forbidden & (1 << absdir(dir + m))) &&
+                 move_ob(op, absdir(dir + m), NULL) == MOVE_RETURN_SUCCESS) ||
+                (!(forbidden & (1 << absdir(dir - m))) &&
+                 move_ob(op, absdir(dir - m), NULL) == MOVE_RETURN_SUCCESS) ||
+                (!(forbidden & (1 << absdir(dir + m * 2))) &&
+                 move_ob(op, absdir(dir + m * 2), NULL) == MOVE_RETURN_SUCCESS) ||
+                (!(forbidden & (1 << absdir(dir - m * 2))) &&
+                 move_ob(op, absdir(dir - m * 2), NULL) == MOVE_RETURN_SUCCESS))
+            {
+                return 1;
+            }
         }
     }
 
-    /* Stand still or direction dir is forbidden. */
-    if (!(forbidden & 1))
+    // that looks unclean here, only forbidden bit 1 set to 1 don't trigger this?
+    // also calling move_ob with dir 0 makes no sense
+    // I test this deactived
+#if 0
+    if ((forbidden & 1) == 0) // ? only forbidden bit 1 dont trigger here
     {
         /* FIXME: What's this meant to achieve? If we don't move, just set
          * ->direction, etc to 0 and return, surely?
          *
          * -- Smacky 20140803 */
-        (void)move_ob(op, 0, NULL);
+        (void)move_ob(op, 0, NULL); // ? call a move with dir 0
         return 1;
     }
+#endif
 
-    /* Couldn't move at all nor stand still... */
+    /* Stand still or direction dir is forbidden. */
     return 0;
 }
 /*
@@ -483,7 +513,7 @@ static inline void regenerate_stats(object_t *op)
         /* if the monster has gained enough HP that they are no longer afraid */
         /* TODO: should be handled elsewhere */
         if (QUERY_FLAG(op, FLAG_RUN_AWAY)
-         && op->stats.hp >= (signed short) (((float) op->run_away / (float) 100) * (float) op->stats.maxhp))
+         && op->stats.hp >= (signed short) (0.01f * op->run_away * op->stats.maxhp))
             CLEAR_FLAG(op, FLAG_RUN_AWAY);
     }
 
@@ -656,7 +686,7 @@ int move_monster(object_t *op, int mode)
         return 0;
     }
 
-    if(QUERY_FLAG(op,FLAG_PARALYZED))
+    if (QUERY_FLAG(op,FLAG_PARALYZED))
         return 0;
 
     /* Set up mob data if missing */
@@ -670,7 +700,7 @@ int move_monster(object_t *op, int mode)
     old_speed_factor = MOB_DATA(op)->move_speed_factor;
 
     /* we only have a valid weapon swing - no move */
-    if(mode == 0)
+    if (mode == 0)
         goto jump_move_monster_action;
 
     MOB_DATA(op)->move_speed_factor = 2;
@@ -680,16 +710,16 @@ int move_monster(object_t *op, int mode)
      */
 
     /* Pets temporarily stored inside a player gets a chance to escape */
-    if(op->env && op->env->type == PLAYER && QUERY_FLAG(op, FLAG_SYS_OBJECT))
+    if (op->env && op->env->type == PLAYER && QUERY_FLAG(op, FLAG_SYS_OBJECT))
     {
-        if(op->owner == NULL)
-            if(add_pet(op->env, op, 0))
+        if (op->owner == NULL)
+            if (add_pet(op->env, op, 0))
                 return 0;
 
         pet_follow_owner(op);
 
         /* We won't do anything with them unless they actually got out */
-        if(op->map == NULL)
+        if (op->map == NULL)
             return 0;
     }
 
@@ -714,7 +744,7 @@ int move_monster(object_t *op, int mode)
 
     /* Only do movement if we are actually on a map
      * (jumping out from a container should be an action) */
-    if(ai_obj_can_move(op))
+    if (ai_obj_can_move(op))
     {
         /*
          * Normal-priority movement behaviours. The first to return
@@ -741,26 +771,31 @@ int move_monster(object_t *op, int mode)
 
         /* Calculate direction from response needed and execute movement */
         dir = direction_from_response(op, &response);
-        
-        success = do_move_monster(op, dir, response.forbidden);
 
-        /* Moving may have killed the monster */
-        if(QUERY_FLAG(op, FLAG_REMOVED))
+        // don't process movement for 0 direction
+        if (dir != 0)
         {
-            LOG(llevDebug, "move_monster(): %s (%d) died when moving.\n",  STRING_OBJ_NAME(op), op->count);
-            return 0;
-        }
+            success = do_move_monster(op, dir, response.forbidden);
 
-        if(success) {
-            did_move = op->direction;
-            if(response.success_callback != NULL)
-                response.success_callback(op, op->direction);
+            /* Moving may have killed the monster */
+            if (QUERY_FLAG(op, FLAG_REMOVED))
+            {
+                LOG(llevDebug, "move_monster(): %s (%d) died when moving.\n",  STRING_OBJ_NAME(op), op->count);
+                return 0;
+            }
+
+            if (success)
+            {
+                did_move = op->direction;
+                if (response.success_callback != NULL)
+                    response.success_callback(op, op->direction);
+            }
         }
     }
 
     /* Clear anim indicators if we didn't do anything.
      * This enables idle animations */
-    if(!did_move)
+    if (!did_move)
         op->anim_moving_dir = -1;
 
     /*
@@ -782,7 +817,7 @@ jump_move_monster_action:
             break;
         }
     }
-        
+
     /* The action may have killed the monster */
     if(QUERY_FLAG(op, FLAG_REMOVED))
     {
@@ -938,7 +973,7 @@ void object_accept_path(object_t *op)
     }
     /* Early exit if we are already close enough */
     else if ((goal_msp = MSP_GET2(goal_m, goal_x, goal_y)) &&
-             RV_GET_OBJ_TO_MSP(op, goal_msp, &rv, RV_FLAG_DIAGONAL_D) && 
+             RV_GET_OBJ_TO_MSP(op, goal_msp, &rv, RV_FLAG_DIAGONAL_D) &&
              rv.distance <= 1)
     {
         return;
