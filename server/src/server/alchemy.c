@@ -77,39 +77,24 @@
 // function don't check for who/what == NULL
 // return NULL or the key/force
 
-// players run around with 1k loot items from dungeons in their containers, we need to reduce the key search
-// I changed logic to browse only player root inv and keyrings inv
-// would be helpfully to know if we should search for a force or a key
-// there is no need to search for forces in keyrings
-// forces to unlock doors really don't need to be in any subcontainers
+// we mainly use this to find keys for locked containers, most or all of our doors are using additionally inv checkers
 object_t *door_find_key(object_t *who, object_t *what)
 {
-    object_t *this, *next;
-    object_t *this2, *next2;
+    object_t *this;
+    object_t *next;
+    object_t *container = NULL; // init for ITERATIVE_BROWSE_NORMAL_INVENTORY
+    object_t *null = NULL; // we can't directly use NULL because of used macro structure, instead we need to send an object with null pointer
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
-        if (this->inv && this->race && strcmp(this->race, "keys") == 0) // only search in keyrings with inv
+        ITERATIVE_BROWSE_NORMAL_INVENTORY(container, this, null, next); // NULL skips some "owner checks"
+
+        if (this->type == TYPE_KEY ||
+            this->type == FORCE)
         {
-            FOREACH_OBJECT_IN_OBJECT(this2, this, next2)
+            if (this->slaying == what->slaying)
             {
-                if (this2->type == TYPE_KEY || this2->type == FORCE)
-                {
-                    if (this2->slaying == what->slaying)
-                    {
-                        return this2;
-                    }
-                }
-            }
-        }
-        else
-        {
-            if (this->type == TYPE_KEY || this->type == FORCE)
-            {
-                if (this->slaying == what->slaying)
-                {
-                    return this;
-                }
+                return this;
             }
         }
     }

@@ -941,32 +941,36 @@ sint64 get_button_value(object_t *button)
     return 0;
 }
 
-/* check_inv() browses the inventory of an entity which moves on to/off of
- * (according to standard flags) its msp, attempting to find a matching item
- * according to certain criteria.
- *
- * If a match is/is not found then, depending on ->last_sp 1/0, checker will
- * trigger, which signals ->connection and/or runs a script.
- *
- * There is also a way checker may block entity from moving to msp at all. If
- * ->last_grace 1 and checker does not trigger, the move is blocked. Under
- * these circumstances the side effects just mentioned do not happen if
- * checker triggers.
- *
- * The return is 0 if checker did not trigger, 1 for a positive trigger, or -1
- * for a negative trigger. Positive/negative are simply where ->last_sp 1/0
- * and a match is/is not found. Currently calling code does not distinguish
- * between the two; a trigger is a trigger. */
+/* check_inv() searchs in entity and compares with checker */
+// mostly used to check for keys/forces
+
+// ->stats.hp > 0                 compare type
+// ->slaying and ->stats.sp == 0  compare name
+// ->slaying and ->stats.sp != 0  compare slaying
+// ->race                         compare arch
+// FLAG_SEE_INVISIBLE == NULL     criteria all
+// FLAG_SEE_INVISIBLE != NULL     criteria one
+// ->last_sp != 0                 positive trigger
+// ->last_sp == 0                 negative trigger
+// ->last_heal != 0               decrease match->nrof on positive trigger
+
+// -> last_grace != 0             checker blocks when NOT trigger (extern)
+// -> last_grace == 0             checker does not block (extern)
+
+// ->weight_limit                 flag we negate when trigger
+
+// return 0 not triggered
+//        1 triggered
+
 sint32 check_inv(object_t *entity, object_t *checker)
 {
     object_t *match;
     object_t *next;
-    object_t *container = NULL;
-    object_t *null = NULL;
-    sint32    musthave;
+    object_t *container;
+    object_t *null;
     sint32    triggered;
 
-    /* Sanity. */
+    // Sanity
     if (!entity ||
         OBJECT_FREE(entity) ||
         (entity->type != PLAYER &&
@@ -978,60 +982,42 @@ sint32 check_inv(object_t *entity, object_t *checker)
         return 0;
     }
 
-    /* Browse entity->inv for a match to checker's criteria.
-     *
-     * Checker has (currently) a maximum of 3 criteria. Non-broken checkers
-     * must provide for at least one of these criteria and a match must meet
-     * any/all of the provided criteria,
-     *
-     * ->stats.hp (if >0) must match item->type.
-     *
-     * ->slaying !NULL  must match (if ->stats.sp 1) item->slaying or (if
-     * ->stats.sp 0) item->name.
-     *
-     * ->race !NULL must match item->arch->name.
-     *
-     * FLAG_SEE_INVISIBLE set requires any provided criteria to match, unset
-     * requires all provided criteria to match. */
+    // browse inv and check criteria
+    container = NULL; // init for ITERATIVE_BROWSE_NORMAL_INVENTORY
+    null = NULL; // we can't directly use NULL because of used macro structure, instead we need to send an object with null pointer
     FOREACH_OBJECT_IN_OBJECT(match, entity, next)
     {
-        sint32 m = 0;
-        sint32 n = 0;
+        sint32 m = 0; // count criteria
+        sint32 n = 0; // count matching criteria
 
         ITERATIVE_BROWSE_NORMAL_INVENTORY(container, match, null, next);
 
-        /* compare type */
-        if (checker->stats.hp > 0)
+        if (checker->stats.hp > 0) // compare type
         {
             m++;
-            n += (checker->stats.hp == match->type) ? 1 : 0;
+            if (checker->stats.hp == match->type) n++;
         }
 
-        /* compare slaying with slaying or name */
-        if (checker->slaying)
+        if (checker->slaying) // compare slaying with slaying or name
         {
             m++;
-
             if (checker->stats.sp)
             {
-                n += (checker->slaying == match->slaying) ? 1 : 0;
+                if (checker->slaying == match->slaying) n++;
             }
             else
             {
-                n += (checker->slaying == match->name) ? 1 : 0;
+                if (checker->slaying == match->name) n++;
             }
         }
 
-        /* compare arch name */
-        if (checker->race)
+        if (checker->race) // compare arch name
         {
             m++;
-            n += (checker->race == match->arch->name) ? 1 : 0;
+            if (checker->race == match->arch->name) n++;
         }
 
-        /* A checker with no criteria is pointless, so log a mapbug and
-         * return. */
-        if (m == 0)
+        if (m == 0) // no criteria
         {
             LOG(llevMapbug, "MAPBUG:: check_inv(): checker with no criteria (%s @ %s %d %d)!\n",
                 STRING_OBJ_NAME(checker), STRING_MAP_PATH(checker->map),
@@ -1039,56 +1025,49 @@ sint32 check_inv(object_t *entity, object_t *checker)
             return 0;
         }
 
-        /* AND or OR logic? */
         if (!QUERY_FLAG(checker, FLAG_SEE_INVISIBLE))
         {
-            if (n == m)
+            if (n == m) // criteria all yes
             {
                 break;
             }
         }
-        else if (n >= 1)
+        else if (n >= 1) // criteria one yes
         {
             break;
         }
     }
 
-    /* Now we interpret whether or not the checker is triggered and how it
-     * behaves.
-     *
-     * ->last_sp 1 means checker triggers when match != NULL, 0 means checker
-     * triggers when match == NULL. */
-    musthave = checker->last_sp;
-    triggered = (match && musthave) ? 1 : ((!match && !musthave) ? -1 : 0);
-
-    /* When entity and checker are on different msps -- we assume entity is
-     * trying to move to checker's msp. Checker may block this move.
-     *
-     * ->last_grace 1 means checker blocks entity when checker DOES NOT
-     * trigger, 0 means checker does not block movement (this is checked
-     * externally). */
-    if (entity->map != checker->map ||
-        entity->x != checker->x ||
-        entity->y != checker->y)
+    if (match)
     {
-        return triggered;
+        if (checker->last_sp) // positive trigger
+            triggered = 1;
+        else
+            triggered = 0;
+    }
+    else
+    {
+        if (!checker->last_sp) // negative trigger
+            triggered = 1;
+        else
+            triggered = 0;
     }
 
-    /* A positive or negative trigger signals connected objects (and runs a
-     * script, etc). Note also that a positive trigger may be set to decrement
-     * match->nrof. */
-    if (triggered)
+    if (triggered) // trigger
     {
-        /* ->last_heal 1 means decrement match->nrof, 0 means do not decrement
-         *  match->nrof. */
-        if (triggered == 1 &&
-            checker->last_heal)
+        if (entity->map != checker->map ||
+            entity->x != checker->x ||
+            entity->y != checker->y)
         {
-            decrease_ob_nr(match, 1);
+            return triggered; // entity and checker are not on same spot
+            // this is equivalent to door testmode, pathfinder can check inv checkers from distance without fully invoke the trigger
         }
 
-        checker->weight_limit = !checker->weight_limit;
-        signal_connection(checker, entity, entity, checker->map);
+        if (match && checker->last_heal) // decrease match->nrof when checker->last_heal is not 0
+            decrease_ob_nr(match, 1);
+
+        checker->weight_limit = !checker->weight_limit; // negate this flag
+        signal_connection(checker, entity, entity, checker->map); // signal connected objects to trigger
     }
 
     return triggered;

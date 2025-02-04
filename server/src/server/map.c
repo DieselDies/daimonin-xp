@@ -3917,6 +3917,8 @@ uint32 msp_blocked(object_t *what, map_t *m, sint16 x, sint16 y)
 
 // msp is the spot we check if we can go there, what is the object want to go there.
 // this function checks one tile, multitile is handled in msp_blocked
+#define ISBLOCKED_FILTER (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU |\
+            MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV)
 static uint32 IsBlocked(msp_t *msp, object_t *what)
 {
     /* if this new node is illegal - we can skip all */
@@ -3927,8 +3929,7 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
     else
     {
         // start with msp->flags and filter out not mentioned flags
-        uint32 flags = msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER | MSP_FLAG_NO_PASS | MSP_FLAG_PASS_THRU |
-            MSP_FLAG_PASS_ETHEREAL | MSP_FLAG_PVP | MSP_FLAG_PLAYER_ONLY | MSP_FLAG_DOOR_CLOSED| MSP_FLAG_CHECK_INV);
+        uint32 flags = msp->flags & ISBLOCKED_FILTER;
 
         sint32    terrain;
         object_t *this;
@@ -4052,29 +4053,31 @@ static uint32 IsBlocked(msp_t *msp, object_t *what)
                 }
             }
 
-            /* and here is our CHECK_INV. */
-            /* Note: we only do this check here because the last_grace cause the
-             * CHECK_INV to block the space. The check_inv is called again in
-             * move_apply() - there it will do the trigger and so on. This here is only
-             * for testing the tile - not for invoking the check_inv power! */
+            // check if inv blocker is blocking (inv checker triggering is done extern, when we really go this spot)
             if ((flags & MSP_FLAG_CHECK_INV) &&
                 (what->type == PLAYER ||
                  what->type == MONSTER))
             {
                 FOREACH_OBJECT_IN_MSP(this, msp, next)
                 {
+                    // only inv checkers with last_grace != 0 can block if we have not the item to pass
                     if (this->type == CHECK_INV &&
                         this->last_grace != 0)
                     {
-                        sint32 moveon = (IS_AIRBORNE(what))
-                            ? QUERY_FLAG(this, FLAG_FLY_ON)
-                            : QUERY_FLAG(this, FLAG_WALK_ON);
-
-                        if (moveon == 1 &&
-                            check_inv(what, this) == 0)
-                        {
-                            return flags;
-                        }
+                         if (IS_AIRBORNE(what))
+                         {
+                             if (QUERY_FLAG(this, FLAG_FLY_ON) && check_inv(what, this) == 0)
+                             {
+                                 return flags;
+                             }
+                         }
+                         else
+                         {
+                             if (QUERY_FLAG(this, FLAG_WALK_ON) && check_inv(what, this) == 0)
+                             {
+                                 return flags;
+                             }
+                         }
                     }
                 }
             }
