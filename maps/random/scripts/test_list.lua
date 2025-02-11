@@ -32,10 +32,10 @@ local function topicAdd(name, tier)
     local ds = DataStore("listtest")
     local list = ds:Get("list")
     local max_pos = 10 -- max entries
-    local mem_pos
+    local mem_pos -- remember pos at end of a loop iteration
     local in_list = false -- flag to prevent adding a player double ranked in list
     local change = false -- flag to trigger a datastore write
-    local msg_pos = 0
+    local msg_pos = 0 -- remember pos for pa message
     if list ~= nil then
         for pos, entry in ipairs(list) do
             if in_list == false and tier > entry.tier then
@@ -51,7 +51,7 @@ local function topicAdd(name, tier)
                 pos = pos - 1
             elseif name == entry.name then                                                -- player.name
                 if in_list == true then
-                    table.remove(list, pos) -- prevent double ranking
+                    table.remove(list, pos) -- remove double rank
                     change = true
                     pos = pos - 1
                 else
@@ -73,12 +73,13 @@ local function topicAdd(name, tier)
         msg_pos = 1
     end
 
+    -- modified output for this test scenario
     if msg_pos == 1 then
         player:ChannelMsg("PA", ": " .. name .. " " .. "is the first player to reach |" ..
             npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
             game.CHANNEL_MODE_EMOTE)
     elseif msg_pos > 1 then
-        player:ChannelMsg("PA", ": " .. name .. " " .. "is on position |" .. tostring(msg_pos) .. "| in |" ..
+        player:ChannelMsg("PA", ": " .. name .. " " .. "reaches position |" .. tostring(msg_pos) .. "| in |" ..
             npc.map.name .. "| at tier |" .. tostring(tier) .. "|!",
             game.CHANNEL_MODE_EMOTE)
     end
@@ -87,9 +88,10 @@ local function topicAdd(name, tier)
         ds:Set("list", list)
     end
 --
-            topicDefault()
+
         end
     end
+    topicDefault()
 end
 
 require("topic_list")
