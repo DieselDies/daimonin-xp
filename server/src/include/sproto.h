@@ -53,7 +53,7 @@ int                         is_melee_range(object_t *hitter, object_t *enemy);
 /* ban.c */
 void                        load_ban_file(void);
 void                        save_ban_file(void);
-struct objectlink_t          *add_ban_entry(const char *account, const char *name, char *ip, int ticks, int ticks_left);
+struct objectlink_t        *add_ban_entry(const char *account, const char *name, char *ip, int ticks, int ticks_left);
 void                        remove_ban_entry(struct objectlink_t *entry);
 int                         check_banned(NewSocket *ns, const char *account, const char *name, char *ip);
 /* c_chat.c */
@@ -155,8 +155,8 @@ int                         command_target(object_t *op, char *params);
 void                        command_face_request(char *params, int len, NewSocket *ns);
 void                        generate_ext_title(player_t *pl);
 /* c_object.c */
-int                         command_uskill(object_t *pl, char *params);
-int                         command_rskill(object_t *pl, char *params);
+int                         command_uskill(object_t *op, char *params);
+int                         command_rskill(object_t *op, char *params);
 object_t                   *find_marked_object(object_t *op);
 char                       *examine_monster(object_t *op, object_t *tmp, int flag, char *extern_buffer);
 char                       *examine(object_t *op, object_t *tmp, int flag);
@@ -265,7 +265,7 @@ void                        free_iplist(objectlink_t *ip_list);
 /* login.c */
 int                         player_save(object_t *op);
 addme_login_msg             player_load(NewSocket *ns, const char *name);
-addme_login_msg             player_create(NewSocket *ns,player_t **pl_ret,char *name,int race,int gender,int skill_nr);
+addme_login_msg             player_create(NewSocket *ns, player_t **pl_ret, char *name, int race, int gender, int skill_nr);
 void                        player_addme_failed(NewSocket *ns, int error_msg);
 /* main.c */
 int                         get_new_instance_num(void);
@@ -317,18 +317,16 @@ int                         get_money_from_string(char *text, struct moneyblock_
 int                         enumerate_coins(sint64 value, struct moneyblock_t *money);
 object_t                   *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
 /* skills.c */
-int                         attack_melee_weapon(object_t *op, int dir, char *string);
-int                         attack_hth(object_t *pl, int dir, char *string);
-int                         skill_attack(object_t *tmp, object_t *pl, int dir, char *string);
-int                         do_skill_attack(object_t *tmp, object_t *op, char *string);
+void                        skill_attack(object_t *target, object_t *op, int dir);
+void                        do_skill_attack(object_t *target, object_t *op);
 int                         SK_level(object_t *op);
 int                         find_traps(object_t *pl, int level);
 int                         disarm_traps(object_t *op, int dir, int level);
-int                         rage(object_t *op, int dir, int level);
+void                        rage(object_t *op, int level);
 /* skill_util.c */
 void                        init_skills(void);
 void                        validate_skills(player_t *pl);
-int                         do_skill(object_t *op, int dir, char *string);
+int                         do_skill(object_t *op, int dir);
 void                        dump_skills(void);
 int                         lookup_skill_by_name(char *name);
 int                         check_skill_to_apply(object_t *who, object_t *item);
@@ -361,8 +359,7 @@ spell                      *find_spell(int spelltype);
 int                         check_spell_known(object_t *op, int spell_type);
 void                        do_learn_spell(object_t *op, int spell);
 void                        do_forget_spell(object_t *op, int spell);
-int                         cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, SpellTypeFrom item,
-                                       char *stringarg);
+int                         cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, SpellTypeFrom item, char *stringarg);
 int                         fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic);
 int                         cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_type,
                                       archetype_t *spell_arch, int level, int magic);

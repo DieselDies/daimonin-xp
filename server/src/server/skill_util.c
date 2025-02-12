@@ -235,126 +235,81 @@ void validate_skills(player_t *pl)
 #endif
 }
 
-/* do_skill() - Main skills use function-similar in scope to cast_spell().
- * We handle all requests for skill use outside of some combat here.
- * We require a separate routine outside of fire() so as to allow monsters
- * to utilize skills. Success should be the amount of experience gained
- * from the activity. Also, any skills that monster will use, will need
- * to return a positive value of success if performed correctly. Usually
- * this is handled in calc_skill_exp(). Thus failed skill use re-
- * sults in a 0, or false value of 'success'.
- *  - b.t.  thomas@astro.psu.edu
- */
-
-int do_skill(object_t *op, int dir, char *string)
+/* do_skill() triggers skill, if allowed for direct use*/
+// only called from use_skill, so op->type is PLAYER
+// return 0 if we don't trigger, because of paralyzed, no weapon or forbidden to use this way
+// return 1 when we trigger the skill
+int do_skill(object_t *op, int dir)
 {
-    int success = 0;        /* needed for monster_skill_use() too */
-    int skill   = op->chosen_skill->stats.sp;
-    float ticks = 0.0f;
-
-    /*LOG(llevNoLog,"DO SKILL: skill %s ->%d\n", op->chosen_skill->name, get_skill_time(op,skill));*/
+    int skill;
 
     if (QUERY_FLAG(op, FLAG_PARALYZED))
-    {
-        success = 0;
-        return success;
-    }
+        return 0;
 
+    skill = op->chosen_skill->stats.sp;
     switch (skill)
     {
         case SK_MELEE_IMPACT:
         case SK_MELEE_SLASH:
         case SK_MELEE_CLEAVE:
         case SK_MELEE_PIERCE:
-          (void)attack_melee_weapon(op, dir, NULL);
-          break;
+            if (!QUERY_FLAG(op, FLAG_READY_WEAPON))
+            {
+                ndi(NDI_UNIQUE, 0, op, "You need to ready a weapon to attack.");
+                return 0;
+            }
+            skill_attack(NULL, op, dir); // target = NULL
+            break;
+        case SK_PUNCHING:
+            if (QUERY_FLAG(op, FLAG_READY_WEAPON))
+            {
+                ndi(NDI_UNIQUE, 0, op, "You can't punch with a weapon in your hand.");
+                return 0;
+            }
+            skill_attack(NULL, op, dir); // target = NULL
+            break;
         case SK_FIND_TRAPS:
-          success = find_traps(op, op->chosen_skill->level);
-          break;
+            find_traps(op, op->chosen_skill->level);
+            break;
         case SK_DISARM_TRAPS:
-          success = disarm_traps(op, dir, op->chosen_skill->level);
-          break;
+            disarm_traps(op, dir, op->chosen_skill->level);
+            break;
         case SK_THROWING:
-          ndi(NDI_UNIQUE, 0, op, "This skill is not usable in this way.");
-          return success;
-          break;
-        case SK_MAGIC_DEVICES:
         case SK_RANGE_BOW:
-          ndi(NDI_UNIQUE, 0, op, "There is no special attack for this skill.");
-          return success;
-          break;
+        case SK_MAGIC_DEVICES:
         case SK_WIZARDRY_SPELLS:
         case SK_DIVINE_PRAYERS:
-          ndi(NDI_UNIQUE, 0, op, "This skill is not usable in this way.");
-          return success;
-          /*success = pray(op);*/
+            ndi(NDI_UNIQUE, 0, op, "This skill is not usable in this way.");
+            return 0;
         case SK_RAGE:
-            if (op->type == PLAYER && CONTR(op))
-            {
-                success = rage(op, dir, CONTR(op)->highest_skill[op->chosen_skill->subtype]->level);
-            }
-            else
-            {
-                success = rage(op, dir, op->chosen_skill->level);
-            }
-          break;
+            rage(op, CONTR(op)->highest_skill[op->chosen_skill->subtype]->level);
+            break;
         default:
-          LOG(llevDebug, "%s attempted to use unknown skill: %d\n", STRING_OBJ_NAME(op), op->chosen_skill->stats.sp);
-          return success;
-          break;
+            LOG(llevDebug, "%s attempted to use unknown skill: %d\n", STRING_OBJ_NAME(op), op->chosen_skill->stats.sp);
+            return 0;
     }
 
-    /* For players we now update the speed_left from using the skill.
-     * Monsters have no skill use time because of the random nature in
-     * which use_monster_skill is called already simulates this. -b.t.
-     */
+    // set actiontime (time stamp and skill delay)
+    set_action_time(op, skills[skill]->clone.stats.food * RANGED_DELAY_TIME);
 
-    if (op->type == PLAYER)
-    {
-        ticks = (float) (skills[skill]->clone.stats.food) * RANGED_DELAY_TIME;
-        set_action_time(op, ticks);
-    }
-
-    /* this is a good place to add experience for successfull use of skills.
-     * Note that add_exp() will figure out player/monster experience
-     * gain problems.
-     */
-    // hm?
-    // using ranged, priest or mage skill we return without coming here
-    // success on rage is 1 or 0
-    // success on find traps is 0
-    // success on remove traps is 0
-    // using melee we void the return, so success is also 0
-    // and then we send success as exp to exp_adjust?
-    // so atm it makes no sense to call exp_adjust from here
-    /*if (success && skills[skill]->clone.magic < NROFSKILLGROUPS_ACTIVE)
-    {
-        exp_adjust(CONTR(op), op->chosen_skill->stats.sp, success, EXP_FLAG_CAP);
-    }*/
-
-    return success;
+    return 1;
 }
 
 void dump_skills()
 {
 }
 
-/* Returns the index of the named skill in the skills array or -1 if it doesn't
- * exist. */
+// return skill index or -1
 int lookup_skill_by_name(char *name)
 {
     int i;
-
     for (i = 0; i < NROFSKILLS; i++)
     {
-        /* Unfortunately we need to be case insensitive here, so no hash
-         * lookup. */
-        if (!strcasecmp(skills[i]->clone.name, name))
+        if (!strcasecmp(skills[i]->clone.name, name)) // compare case insensitive
         {
             return i;
         }
     }
-
     return -1;
 }
 
@@ -516,36 +471,40 @@ int check_skill_to_apply(object_t *who, object_t *item)
     return 1;
 }
 
-// return 2 is wild here, normally we use 1 for success and 0 for error
-// but no calling function is checking this
+// op wants to learn skill(skillnr)
+// return 0 on fail
+//        1 on success
+//       -1 when skill was learned before
 int learn_skill(object_t *op, int skillnr)
 {
-    player_t *pl = CONTR(op);
-    object_t *skill = NULL;
+    player_t *pl;
+    object_t *skill;
 
-    if(op->type != PLAYER || !pl)
-        return 2;
+    if (op->type != PLAYER)
+        return 0;
 
-    if (skillnr >= 0 &&
-        skillnr < NROFSKILLS)
-    {
-        skill = arch_to_object(skills[skillnr]);
-    }
+    if (skillnr < 0 || skillnr >= NROFSKILLS)
+        return 0;
 
-    if (!skill)
-        return 2;
+    pl = CONTR(op);
+    if (pl == NULL)
+        return 0;
+
+    skill = arch_to_object(skills[skillnr]);
+    if (skill == NULL)
+        return 0;
 
     if (pl->skill_ptr[skillnr])
     {
         ndi(NDI_UNIQUE, 0, op, "You already know the skill '%s'!", skill->name);
-        return 0;
+        return -1;
     }
 
-    /* Everything is cool. Give'em the skill */
+    // add skill
     insert_ob_in_ob(skill, op);
     pl->skill_ptr[skillnr] = skill;
 
-    if(pl->state & ST_PLAYING)
+    if (pl->state & ST_PLAYING)
     {
         play_sound_player_only(pl, SOUND_LEARN_SPELL, SOUND_NORMAL, op->x, op->y);
         ndi(NDI_UNIQUE, 0, op, "You have learned the skill %s!", skill->name);
@@ -557,21 +516,26 @@ int learn_skill(object_t *op, int skillnr)
     return 1;
 }
 
+// op wants to unlearn skill(skillnr)
+// return 0 on fail
+//        1 on success
 int unlearn_skill(object_t *op, int skillnr)
 {
-    player_t *pl = CONTR(op);
-    object_t *skill = pl->skill_ptr[skillnr];
+    player_t *pl;
+    object_t *skill;
 
-    if (op->type != PLAYER || !pl)
+    if (op->type != PLAYER)
         return 0;
 
-    if (skillnr < 0 ||
-        skillnr >= NROFSKILLS)
-    {
+    if (skillnr < 0 || skillnr >= NROFSKILLS)
         return 0;
-    }
 
-    if (!pl->skill_ptr[skillnr])
+    pl = CONTR(op);
+    if (pl == NULL)
+        return 0;
+
+    skill = pl->skill_ptr[skillnr];
+    if (skill == NULL)
     {
         ndi(NDI_UNIQUE, 0, op, "You don't know that skill!");
         return 0;
@@ -581,7 +545,7 @@ int unlearn_skill(object_t *op, int skillnr)
     pl->skill_ptr[skill->stats.sp] = NULL;
     remove_ob(skill);
 
-    if(pl->state & ST_PLAYING)
+    if (pl->state & ST_PLAYING)
     {
         play_sound_player_only(pl, SOUND_LOSE_SOME, SOUND_NORMAL, op->x, op->y);
         ndi(NDI_UNIQUE, 0, op, "You have unlearned the skill %s!", skill->name);
@@ -593,74 +557,41 @@ int unlearn_skill(object_t *op, int skillnr)
     return 1;
 }
 
-/* use_skill() - similar to invoke command, it executes the skill in the
- * direction that the user is facing. Returns false if we are unable to
- * change to the requested skill, or were unable to use the skill properly.
- * -b.t.
- */
-
+// trigger a skill by name if possible (execute the skill in the direction player is facing)
+// we get triggered by command_uskill
+// op->type is PLAYER
+// return 1 on success
+// return 0 in any other cases
 int use_skill(object_t *op, char *string)
 {
-    int sknum   = -1;
+    if (string == NULL)
+        return 0;
 
-    /* the skill name appears at the beginning of the string,
-     * need to reset the string to next word, if it exists. */
-    /* first eat name of skill and then eat any leading spaces */
-
-    if (string && (sknum = lookup_skill_by_name(string)) >= 0)
+    int sknum = lookup_skill_by_name(string); // find the skillnumber by name (-1 when fail)
+    if (sknum == -1)
     {
-        int len;
-
-        if (sknum == -1)
-        {
-            ndi(NDI_UNIQUE, 0, op, "Unable to find skill by name %s", string);
+            ndi(NDI_UNIQUE, 0, op, "Unable to find skill named %s.", string);
             return 0;
-        }
-
-        len = strlen(skills[sknum]->clone.name);
-
-        /* All this logic goes and skips over the skill name to find any
-         * options given to the skill.
-         */
-        if (len >= (int) strlen(string))
-        {
-            *string = 0x0;
-        }
-        else
-        {
-            while (len--)
-            {
-                string++;
-            }
-            while (*string == 0x20)
-            {
-                string++;
-            }
-        }
-        if (strlen(string) == 0)
-            string = NULL;
     }
 
 #ifdef DEBUG_SKILL_UTIL
-    LOG(llevDebug, "use_skill() got skill: %s\n", sknum > -1 ? skills[sknum]->clone.name : "none");
+    LOG(llevDebug, "use_skill() got skill: %s\n", skills[sknum]->clone.name);
 #endif
 
-    /* Change to the new skill, then execute it. */
+    // try to change to this skill
     if (!change_skill(op, sknum))
-    {
         return 0;
-    }
 
+    // if skill can be used "this way" and action timer allows it, trigger this skill
     if (op->chosen_skill->subtype != SUBTYPE_SKILL_USE &&
             op->chosen_skill->subtype != SUBTYPE_SKILL_AUTOMAN)
     {
-        ndi(NDI_UNIQUE, 0, op, "You can't use ~%s~ in this way!",
-            op->chosen_skill->name);
+        ndi(NDI_UNIQUE, 0, op, "You can't use ~%s~ in this way!", op->chosen_skill->name);
     }
     else
     {
-        if (check_skill_action_time(op, op->chosen_skill) && /* are we idle from other action? */
-            do_skill(op, op->facing, string))
+        if (check_skill_action_time(op, op->chosen_skill) &&
+            do_skill(op, op->facing))
         {
             return 1;
         }
@@ -687,8 +618,6 @@ int use_skill(object_t *op, char *string)
  *
  * If nr is NO_SKILL_READY, any old skill is unapplied, but no new skill is
  * applied. The return is 0. */
-/* TODO: As the function is only relevant to players, the parameter should be
- * player_t, not object_t. */
 sint8 change_skill(object_t *who, sint16 nr)
 {
     object_t *old,
@@ -696,6 +625,8 @@ sint8 change_skill(object_t *who, sint16 nr)
     sint8    success;
 
     /* Sanity checks. */
+    // I don't think we need a who and who->type check here, but we have a lot of calls here ..
+    // .. I dont want to check all the calls atm, if who->type is always player, but looks like it is.
     if (!who ||
         who->type != PLAYER ||
         nr < NO_SKILL_READY ||
@@ -758,43 +689,62 @@ sint8 change_skill(object_t *who, sint16 nr)
     return success;
 }
 
-/* sets the action timer for skills like throwing, archery, casting... */
+/* sets the action timer for skills */
 void set_action_time(object_t *op, float t)
 {
-    if (op->type != PLAYER)
+    if (op->type != PLAYER) // this check is for sure partial redundant, some of our callers also check this, others not
         return;
 
-    CONTR(op)->ob->weapon_speed_left += ABS(t);
+    player_t *pl = CONTR(op);
+    // pl->ob is same than op
+    op->weapon_speed_left += ABS(t);
 
     /* update the value for the client */
-    CONTR(op)->action_timer = (int) (CONTR(op)->ob->weapon_speed_left / pticks_second / WEAPON_SWING_TIME * 1000.0f);
+    pl->action_timer = (int) (op->weapon_speed_left / pticks_second / WEAPON_SWING_TIME * 1000.0f);
 
     /* a little trick here, we want the server to always update the client with the new skill delay time,
      * even if the value is identical to the one sent before. this is because the client pre-emptively ticks
      * this down, so the client would need to be updated again that there is a new delay time.
      * to do this, we make it negative if the last value sent was positive, and the client uses ABS on it */
-    if (CONTR(op)->last_action_timer > 0)
-        CONTR(op)->action_timer *= -1;
+    if (pl->last_action_timer > 0)
+        pl->action_timer *= -1;
 
-    CONTR(op)->last_skill_tick = ROUND_TAG;
+      pl->last_skill_tick = pticks;
 }
 
-/* player only: we check the action time for a skill.
- * if skill action is possible, return true.
- * if the action is not possible, drop the right message
- * and/or queue the command.
- */
+/* check if player is blocked by previous processed (skill) action */
+// op MUST be a player, skill is mainly to skip when caller send a NULL skill
+// return 1 if next action is allowed
+// return 0 when not allowed
+// this is not called for ph autocombat, what is handled in process_players2 main.c
 int check_skill_action_time(object_t *op, object_t *skill)
 {
-    if(!skill)
+    // the skill check here looks strange, because weapon_speed_left is independent from skill
+    // I let it activ, because I don't want to check all callers, if they call us with a NULL skill
+    // could be also interesting to have different cooldowns ...
+    if (skill == NULL)
         return 0;
 
-    if (CONTR(op)->ob->weapon_speed_left > 0.0f)
+    // great! CONTR(op) gets the pl object from op object, only to get the op object back from pl object via pl->ob pointer
+    // if (CONTR(op)->ob->weapon_speed_left > 0.0f)
+    if (op->weapon_speed_left > 0.0f)
     {
         /* update the value for the client */
-        CONTR(op)->action_timer = (int) (CONTR(op)->ob->weapon_speed_left / pticks_second / WEAPON_SWING_TIME * 1000.0f);
+        // is our client ticking down his skill delay value really that asyncrone, that we need to syncronize it here?
+        // for sure this asyncronity can increase, if client and server use different pticks_second
+        // lets try this here without this addionally sycronizing
+        // we also have this extra syncronize not for ph autocombat in process_players2 main.c
+        // CONTR(op)->action_timer = (int) (CONTR(op)->ob->weapon_speed_left / pticks_second / WEAPON_SWING_TIME * 1000.0f);
         return 0;
     }
 
+    CONTR(op)->last_activity_tick = pticks; // time stamp the player activity here
+    // it's a compromise, instead of time stamp in process_command_queue commands.c to eat less server cpu
+    // problem on using ->last_skill_tick for an activity check is, we need to time stamp this after we processed our skill
+    // skills have different delays, also fumble can increase delay.
+    // this means using ->last_skill_tick for activity check fails for a melee doing the final kill strike on a mob.
+    // in skill exp and loot sharing we would target the time stamp of the skill we used BEFORE this final strike
+    // here we can be sure, we have time stamped, before we process the skill, and exp/loot sharing can check for this timestamp
+    // but we need also timestamp for ph autocombat in process_players2 main.c
     return 1;
 }

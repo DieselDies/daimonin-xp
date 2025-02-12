@@ -2471,7 +2471,7 @@ int ai_melee_attack_enemy(object_t *op, struct mob_behaviour_param *params)
     op->anim_enemy_dir = rv->direction;
     if (QUERY_FLAG(op, FLAG_RUN_AWAY))
         rv->part->stats.wc -= 10;
-    skill_attack(op->enemy, rv->part, 0, NULL);
+    skill_attack(op->enemy, rv->part, 0);
     op->weapon_speed_left += ABS(op->weapon_speed);
     if (QUERY_FLAG(op, FLAG_RUN_AWAY))
         rv->part->stats.wc += 10;

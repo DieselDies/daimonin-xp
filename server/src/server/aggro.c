@@ -421,31 +421,37 @@ static inline int in_group_exp_range(object_t *victim, object_t *hitter, object_
     return 0;
 }
 
-
-/* calc exp for a group
- * CONTR() will access here always players, so no need for sanity checks
- */
- // function uses 2 loops (pre compute all necessary data and then handle the exp/quest)
+/* calc exp for a group */
+// CONTR() will access here always players, so no need for sanity checks
+// function uses 2 loops (pre compute all necessary data and then handle the exp/quest)
 static inline void aggro_exp_group(object_t *victim, object_t *aggro)
 {
     object_t *leader = CONTR(aggro->enemy)->group_leader;
     object_t *member, *drain;
+    player_t *pl;
     int exp, real_level;
     int total_group_count = 0; // count near group members
     int total_group_level = 0; // count total group level
     int total_damage = 0; // count full damage from our group on enemy
 
 #ifdef DEBUG_AGGRO
-    LOG(llevNoLog,".. GROUP:: " );
+    LOG(llevNoLog, ".. GROUP:: " );
 #endif
-    // TODO is it possible to count total damage on target, also from non group members and npc's?
+    // todo we could count total damage on target, also from non group members and npc's (see aggro_calculate_exp)
     // this would mean guards/players helping inflicting <50% damage would also lower the exp for agro player/groups
     // atm we can use guards/other players to finish our mobs and get full exp.
+
     for (member = leader; member; member = CONTR(member)->group_next)
     {
-        player_t *pl = CONTR(member);
-        // only pre calculate players in range, if 2 players want group for chat, but play at different areas, we won't punish them
-        if (in_group_exp_range(victim, aggro->enemy == member ? NULL : aggro->enemy, member))
+        pl = CONTR(member);
+
+        // check for inactive or out of range
+        if ((pticks - pl->last_activity_tick > 10 * pticks_second) ||
+             !in_group_exp_range(victim, aggro->enemy == member ? NULL : aggro->enemy, member))
+        {
+            pl->group_mask |= GROUP_BIT_NOQUEST; // mask player for no quest reward
+        }
+        else
         {
             total_group_count++;
 
@@ -457,33 +463,26 @@ static inline void aggro_exp_group(object_t *victim, object_t *aggro)
             }
 
             object_t *index, *next;
-
             // total damage
             FOREACH_OBJECT_IN_OBJECT(index, pl->exp_calc_obj, next)
             {
-                 total_damage += index->stats.hp;
+                total_damage += index->stats.hp;
             }
 
-            pl->group_mask &= ~GROUP_BIT_NOQUEST;
-        }
-        else // we mask distance players here for no quest reward
-        {
-            pl->group_mask |= GROUP_BIT_NOQUEST;
+            pl->group_mask &= ~GROUP_BIT_NOQUEST; // mask player for quest reward
         }
     }
 
     for (member = leader; member; member = CONTR(member)->group_next)
     {
-        player_t *pl = CONTR(member);
-
 #ifdef DEBUG_AGGRO
-        LOG(llevNoLog,"GROUP_MEMBER: %s (%p)\n", STRING_OBJ_NAME(member), pl);
+        LOG(llevNoLog, "GROUP_MEMBER: %s\n", STRING_OBJ_NAME(member));
 #endif
-        // skip exp when we are not in range to victim/hitter.
-        if (!in_group_exp_range(victim, aggro->enemy == member ? NULL : aggro->enemy, member))
-        {
+        pl = CONTR(member);
+
+        // no need to do the activity/distance checks again, we check GROUP_BIT_NOQUEST bit
+        if (pl->group_mask & GROUP_BIT_NOQUEST)
             continue;
-        }
 
         if (pl->quests_type_kill && pl->quests_type_kill->inv)
             check_kill_quest_event(member, victim);
@@ -513,7 +512,7 @@ static inline void aggro_exp_group(object_t *victim, object_t *aggro)
     }
 
 #ifdef DEBUG_AGGRO
-    LOG(llevNoLog,"\n" );
+    LOG(llevNoLog, "\n" );
 #endif
     return;
 }

@@ -25,42 +25,52 @@
 
 #include <global.h>
 
-int command_uskill(object_t *pl, char *params)
+// use_skill
+// we get triggered by player_fire_command or via process_command_queue
+// both calls don't care about our return value
+// op->type is PLAYER
+int command_uskill(object_t *op, char *params)
 {
     if (!params)
         return 1;
 
-    if (pl->type == PLAYER)
-        CONTR(pl)->rest_mode = 0;
+    CONTR(op)->rest_mode = 0; // interrupt resting, but don't standup
 
-    if (!use_skill(pl, params))
+    if (!use_skill(op, params))
     {
-        return COMMANDS_RTN_VAL_ERROR;
+        return COMMANDS_RTN_VAL_ERROR; // 2
     }
     else
     {
-        return COMMANDS_RTN_VAL_OK;
+        return COMMANDS_RTN_VAL_OK; // 0
     }
 }
 
-int command_rskill(object_t *pl, char *params)
+// ready_skill
+// we get triggered by old wrapper in plugins.c
+// old wrapper is not calling us with invalid skill names
+// and need also case sensitive skill names
+// so "ready_skill Rage" is calling us, but not "ready_skill rage"
+// old wrapper send a clean op->type PLAYER
+int command_rskill(object_t *op, char *params)
 {
     int skillno;
 
     if (!params)
         return 1;
 
-    if (pl->type == PLAYER)
-        CONTR(pl)->rest_mode = 0;
+    // no need to reset restmode here, we also don't do this for ready_spell or tab switching
 
     if ((skillno = lookup_skill_by_name(params)) == -1)
     {
-        ndi(NDI_UNIQUE, 0, pl, "Couldn't find the skill %s", params);
-
+        // with the pre check from old wrapper, we do not trigger here
+        // so atm we have only silent reaction, when trying to ready_skill invalid names
+        // see CFWCmdRSkill plugin.c
+        ndi(NDI_UNIQUE, 0, op, "Couldn't find skill named %s", params);
         return 0;
     }
 
-    if (!change_skill(pl, skillno))
+    if (!change_skill(op, skillno))
     {
         return COMMANDS_RTN_VAL_ERROR;
     }

@@ -342,9 +342,11 @@ struct player_t
     long                last_weight;
     unsigned char       last_level;        /* client data: level player */
 
+    uint32              last_activity_tick; // time stamped BEFORE the skill is processed in
+                                            // process_players2 main.c and check_skill_action_time skill_util.c
     uint32              last_save_tick;
     uint32              last_death_tick;
-    uint32              last_skill_tick;
+    uint32              last_skill_tick;    // time stamped AFTER the skill is full processed in set_action_time skill_util.c
 
 #ifdef USE_CHANNELS
     struct player_channel *channels;    /*channels player is 'on' */

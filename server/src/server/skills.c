@@ -55,99 +55,30 @@ static object_t *TargetInDirection(object_t *op, int dir)
     return NULL;
 }
 
-/* attack_melee_weapon() - this handles melee weapon attacks -b.t.
- * For now we are just checking to see if we have a ready weapon here.
- * But there is a real neato possible feature of this scheme which
- * bears mentioning:
- * Since we are only calling this from do_skill() in the future
- * we may make this routine handle 'special' melee weapons attacks
- * (like disarming manuever with sai) based on player SK_level and
- * weapon type.
- */
-
-int attack_melee_weapon(object_t *op, int dir, char *string)
-{
-    if (!QUERY_FLAG(op, FLAG_READY_WEAPON))
-    {
-        if (op->type == PLAYER)
-            ndi(NDI_UNIQUE, 0, op, "You have no ready weapon to attack with!");
-        return 0;
-    }
-
-    return skill_attack(NULL, op, dir, string);
-}
-
-/* attack_hth() - this handles all hand-to-hand attacks -b.t. */
-
-/* July 5, 1995 - I broke up attack_hth() into 2 parts. In the first
- * (attack_hth) we check for weapon use, etc in the second (the new
- * function skill_attack() we actually attack.
- */
-
-int attack_hth(object_t *pl, int dir, char *string)
-{
-    object_t *enemy = NULL;
-
-    if (QUERY_FLAG(pl, FLAG_READY_WEAPON))
-    {
-        object_t *weapon,
-               *next;
-
-        FOREACH_OBJECT_IN_OBJECT(weapon, pl, next)
-        {
-            if (weapon->type != WEAPON ||
-                !QUERY_FLAG(weapon, FLAG_APPLIED))
-            {
-                continue;
-            }
-
-            CLEAR_FLAG(weapon, FLAG_APPLIED);
-            CLEAR_FLAG(pl, FLAG_READY_WEAPON);
-            FIX_PLAYER(pl ,"attack hth");
-            ndi(NDI_UNIQUE, 0, pl, "You unwield your weapon in order to attack.");
-            OBJECT_UPDATE_UPD(weapon, UPD_FLAGS);
-            break;
-        }
-    }
-
-    return skill_attack(enemy, pl, dir, string);
-}
-
-/* skill_attack() - Core routine for use when we attack using a skills
- * system. There are'nt too many changes from before, basically this is
- * a 'wrapper' for the old attack system. In essence, this code handles
- * all skill-based attacks, ie hth, missile and melee weapons should be
- * treated here. If an opponent is already supplied by move_player(),
- * we move right onto do_skill_attack(), otherwise we find if an
- * appropriate opponent exists.
- *
- * This is called by move_player() and attack_hth()
- *
- * Initial implementation by -bt thomas@astro.psu.edu */
-int skill_attack(object_t *tmp, object_t *pl, int dir, char *string)
+// we have 3 calls : from ph auto attack, manuelly triggered skills and monster behavior
+// validate or search a target in direction and call do_skill_attack when allowed
+void skill_attack(object_t *target, object_t *op, int dir)
 {
     if (!dir)
     {
-        dir = pl->facing;
+        dir = op->facing;
     }
 
-    /* If we don't yet have an opponent, find if one exists, and attack.
-     * Legal opponents are the same as outlined in move_player(). */
-    if (!tmp)
+    if (!target)
     {
-        tmp = TargetInDirection(pl, dir);
+        target = TargetInDirection(op, dir);
     }
     else
     {
-        tmp = IsValidTarget(tmp, pl);
+        target = IsValidTarget(target, op);
     }
 
-    if (!tmp || (tmp && get_friendship(pl, tmp) < FRIENDSHIP_HELP))
+    if (!target || (target && get_friendship(op, target) < FRIENDSHIP_HELP))
     {
-        return do_skill_attack(tmp, pl, string);
+        do_skill_attack(target, op);
     }
 
-    return 0;
+    return;
 }
 
 /* IsValidTarget() returns what if what is attackable by who or NULL. */
@@ -167,42 +98,37 @@ static object_t *IsValidTarget(object_t *what, object_t*who)
     return NULL;
 }
 
-/* do_skill_attack() - We have got an appropriate opponent from either
- * move_player() or skill_attack(). In this part we get on with
- * attacking, take care of messages from the attack and changes in invisible.
- * Returns true if the attack damaged the opponent.
- * -b.t. thomas@astro.psu.edu */
-int do_skill_attack(object_t *tmp, object_t *op, char *string)
+// called only by skill_attack
+void do_skill_attack(object_t *target, object_t *op)
 {
-    int       hits = 0;
-    int       i;
-    object_t *targets[3] = { NULL, tmp, NULL };
+    object_t *targets[3] = { NULL, target, NULL };
 
     if (op->type == PLAYER)
     {
-        if (!CONTR(op)->selected_weapon) /* ok... lets change to our hth skill */
+        player_t *pl = CONTR(op);
+        if (!pl->selected_weapon) // no selected weapon
         {
-            if (CONTR(op)->skill_weapon)
+            if (pl->skill_weapon)
             {
-                if (!change_skill(op, CONTR(op)->skill_weapon->stats.sp))
+                if (!change_skill(op, pl->skill_weapon->stats.sp))
                 {
                     LOG(llevBug, "BUG: do_skill_attack() could'nt give new hth skill to %s\n", STRING_OBJ_NAME(op));
-                    return 0;
+                    return;
                 }
             }
             else
             {
                 LOG(llevBug, "BUG: do_skill_attack(): no hth skill in player %s\n", STRING_OBJ_NAME(op));
-                return 0;
+                return;
             }
         }
         /* if we have 'ready weapon' but no 'melee weapons' skill readied
          * this will flip to that skill. This is only window dressing for
          * the players--no need to do this for monsters. */
         if (QUERY_FLAG(op, FLAG_READY_WEAPON)
-             && (!op->chosen_skill || op->chosen_skill->stats.sp != CONTR(op)->set_skill_weapon))
+             && (!op->chosen_skill || op->chosen_skill->stats.sp != pl->set_skill_weapon))
         {
-            change_skill(op, CONTR(op)->set_skill_weapon);
+            change_skill(op, pl->set_skill_weapon);
         }
 
         // Face the target.
@@ -237,7 +163,7 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
 
         if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
             op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
-            CONTR(op)->selected_weapon->subtype >= WEAP_POLE_IMPACT)
+            pl->selected_weapon->subtype >= WEAP_POLE_IMPACT)
         {
             if (!targets[1])
             {
@@ -266,30 +192,13 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     }
 
     int delay = 0;
+    int i;
     for (i = 0; i < 3; i++)
     {
-        /* print appropriate messages to the player */
         if (targets[i])
         {
-            int val = attack_ob(targets[i], op, NULL);
-            if (val > 0)
-            {
-                if (string)
-                {
-                    if (op->type == PLAYER)
-                    {
-                        ndi(NDI_UNIQUE, 0, op, "You %s %s!",
-                            string, QUERY_SHORT_NAME(tmp, op));
-                    }
-                    else if (tmp->type == PLAYER)
-                    {
-                        ndi(NDI_UNIQUE, 0, tmp, "%s %s you!",
-                            QUERY_SHORT_NAME(op, tmp), string);
-                    }
-                }
-                hits++;
-            }
-            else if (val < 0)
+            int val = attack_ob(targets[i], op, NULL); // returns positiv when hit and negativ when fumbled
+            if (val < 0)
             {
               // only increase once the delay, if players fumbles more times with a polearm swing
               if (val < delay) delay = val; // take the worst delay
@@ -300,26 +209,25 @@ int do_skill_attack(object_t *tmp, object_t *op, char *string)
     // adjust the skill delay (cooldown)
     if (op->type == PLAYER)
     {
-        float ticks = ABS(CONTR(op)->ob->weapon_speed);
+        float ticks = ABS(op->weapon_speed);
         if (delay)
         {
             // delay is in negativ percent
-            ticks += -0.01f * delay * ticks;
+            // -0.01f would be the full fumble time, this feels really hard on ph, I half the fumble to -0.005f
+            ticks += -0.005f * delay * ticks;
         }
         set_action_time(op, ticks);
     }
 
-    return hits;
+    return;
 }
 
-/* This is in the same spirit as the similar routine for spells
- * it should be used anytime a function needs to check the user's
- * level.
- */
+ // get the skill level
+ // for player it's the chosen skill if possible, in any other cases its the op level
 int SK_level(object_t *op)
 {
-    object_t *head    = op->head ? op->head : op;
-    int     level;
+    object_t *head = op->head ? op->head : op;
+    int level;
 
     if (head->type == PLAYER && head->chosen_skill && head->chosen_skill->level != 0)
     {
@@ -439,14 +347,14 @@ int disarm_traps(object_t *op, int dir, int level)
     return 0;
 }
 
-int rage(object_t *op, int dir, int level)
+void rage(object_t *op, int level)
 {
     object_t *force = present_arch_in_ob(archetype_global._rage_effect, op);
 
     if (force != NULL)
     {
         remove_ob(force);
-        return 0;
+        return;
     }
     else
     {
@@ -454,10 +362,10 @@ int rage(object_t *op, int dir, int level)
     }
 
     force->stats.hp *= level;
-    force->weapon_speed -= level / 165.0f;
+    force->weapon_speed -= 0.005f * level; // level 110 would be -0.55
 
     SET_FLAG(force, FLAG_APPLIED);
     insert_ob_in_ob(force, op);
 
-    return 1;
+    return;
 }

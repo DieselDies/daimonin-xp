@@ -2029,7 +2029,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                   QUERY_FLAG(victim, FLAG_CORPSE_FORCED)) ? victim : NULL;
         bounty = aggro_calculate_exp(victim, killer_owner);
 
-        if (bounty)
+        if (bounty) // bounty is the monster/player/group player won the agro
         {
             if (bounty->type == PLAYER)
             {
@@ -2043,30 +2043,29 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 
         loot = (bounty && !QUERY_FLAG(victim, FLAG_NO_DROP)) ? 1 : 0;
 
-        /* Players on quests get quest items delivered straight to
-         * their inv. */
+        /* Players on quests get quest items delivered straight to their inv. */
         FOREACH_OBJECT_IN_OBJECT(this, victim, next)
         {
-            if(this->type == TYPE_QUEST_TRIGGER)
+            if (this->type == TYPE_QUEST_TRIGGER)
             {
                 remove_ob(this);
 
                 if (pl)
                 {
-                    if (pl->group_id <= 0)
+                    if (pl->group_id <= 0)  // single player
                     {
-                        insert_quest_item(this, pl->ob); /* single player */
+                        insert_quest_item(this, pl->ob);
                     }
-                    else
+                    else // group
                     {
                         object_t *member;
 
                         for (member = pl->group_leader; member; member = CONTR(member)->group_next)
                         {
-                            /* check for out of (kill) range */
+                            // inactive or out of range (see aggro.c aggro_exp_group)
                             if (!(CONTR(member)->group_mask & GROUP_BIT_NOQUEST))
                             {
-                                insert_quest_item(this, member); /* give it to member */
+                                insert_quest_item(this, member);
                             }
                         }
                     }
@@ -2148,10 +2147,10 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                     remove_ob(this);
                     CLEAR_FLAG(this, FLAG_APPLIED);
 
-                    if(!this->item_level &&
-                       !this->level &&
-                       this->type != RING &&
-                       this->type != AMULET)
+                    if (!this->item_level &&
+                        !this->level &&
+                        this->type != RING &&
+                        this->type != AMULET)
                     {
                         THING_IDENTIFY(this);
                     }
@@ -2179,7 +2178,10 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                 player_t *party;
                 for (party = CONTR(pl->group_leader); party; party = party->group_next ? CONTR(party->group_next) : NULL)
                 {
-                    if (party != pl && pticks - party->last_skill_tick < 7 * pticks_second)
+                    // don't clone corpse for pl (he owns the original corpse)
+                    // and for inactive or out of range (see aggro.c aggro_exp_group)
+                    // we can check for GROUP_BIT_NOQUEST here, this is set, when inactive or out of range
+                    if (party != pl && !(party->group_mask & GROUP_BIT_NOQUEST))
                     {
                         corpse_copy = clone_object(corpse, corpse->type, 0);
                         corpse_copy->x = corpse->x;

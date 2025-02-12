@@ -399,6 +399,10 @@ void process_command_queue(NewSocket *ns, player_t *pl)
                 return;
             }
 
+            // we could time stamp player activity here, we would catch every player activity
+            // but I try the time stamp first in check_skill_action_time skill_util.c and process_players2 main.c to eat less server cpu
+            // pl->last_activity_tick = pticks;
+
             /* simple and fast: we call the cmd function in binary style */
             cs_commands[cmd].cmdproc(ns->cmd_start->buf, ns->cmd_start->len, ns);
             /* and remove the command from the queue */

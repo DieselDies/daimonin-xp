@@ -251,7 +251,11 @@ void process_players2()
                     /* tell our enemy we swing at him now */
                     update_npc_knowledge(pl->target_ob, who, NULL, FRIENDSHIP_TRY_ATTACK, 0);
                     pl->rest_mode = 0;
-                    skill_attack(pl->target_ob, who, 0, NULL);
+
+                    // time stamp player activity for ph autocombat here, see also check_skill_action_time skill_util.c
+                    pl->last_activity_tick = pticks;
+
+                    skill_attack(pl->target_ob, who, 0);
                 }
             }
         }
