@@ -26,80 +26,61 @@ local function update_leaderboards(player, tier)
         return
     end
 
-    local top = ds:Get(mapset)
-    local new_top = {}
-    local change = false
-    local pos = 1
-    local max_pos = 10
-    local found = false -- flag to prevent adding a player in empty list, if he is in before
-
-    if top ~= nil then
-        for pos, entry in ipairs(top) do
-            if pos <= max_pos then -- only compare allowed amount of entries
-
-                if player.name == entry.name then
-                    found = true
-                end
-
-                if change == true then
-                    -- we have added our player to list, no need to check this twice
-                    -- we only need to copy the rest of the list
-                    -- we also filter out all lower places with this playername
-                    if player.name ~= entry.name then
-                        table.insert(new_top, entry)
-                    else
-                        -- filter out this name
-                        -- we get one more free place
-                        max_pos = max_pos + 1
-                    end
-                else
-                    -- player is not higher than this one - keep the old entry
-                    if tier <= entry.tier then
-                        table.insert(new_top, entry)
-                    else
-                        -- player is higher than this one - insert the new entry
-                        table.insert(new_top, {name = player.name, tier = tier})
-                        change = true
-
-                        -- and insert the old, but only if it's not another
-                        -- entry for the same player
-                        if player.name ~= entry.name then
-                            table.insert(new_top, entry)
-                            -- adjust max_pos, this means in a full populated list, the last entry is no more
-                            max_pos = max_pos - 1
-                        end
-
-                        -- don't spam - only announce the highest-tier player, and
-                        -- only when they complete every 5 tiers.
-                        if pos == 1 and math.mod(tier, 5) == 0 then
-                            player:ChannelMsg("PA", "is the first player to reach |" ..
-                                npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
-                                game.CHANNEL_MODE_EMOTE)
-                        end
-                    end
-                end
-            end
-        end
-
-        if not change and pos <= max_pos then
-            -- player is not higher than any of the top players, but there's room
-            -- for them in the list, but only enter this player, if he is not in list before
-            if found == false then
-                table.insert(new_top, {name = player.name, tier = tier})
+    local list = ds:Get(mapset) -- get current list
+    local max_pos = 10 -- max allowed entries
+    local mem_pos -- remember pos at end of a loop iteration
+    local in_list = false -- flag to prevent adding a player double ranked in list
+    local change = false -- flag to trigger a datastore write
+    local msg_pos = 0 -- remember pos for pa message
+    if list ~= nil then
+        for pos, entry in ipairs(list) do
+            if in_list == false and tier > entry.tier then
+                table.insert(list, pos, {name = player.name, tier = tier})
+                -- this insert data at this pos AND increments the size of the array
+                in_list = true
                 change = true
+                msg_pos = pos
+            elseif pos > max_pos then
+                table.remove(list) -- no need to remove exactly this position
+                -- we want remove all behind this, so we can also remove last entry
+                change = true
+                pos = pos - 1
+            elseif player.name == entry.name then
+                if in_list == true then
+                    table.remove(list, pos) -- remove double rank
+                    change = true
+                    pos = pos - 1
+                else
+                    in_list = true -- prevent double ranking
+                end
             end
+            mem_pos = pos -- remember this pos, before we reach end of loop and pos goes nil
         end
-    else
-        -- first player to complete this dungeon - guaranteed #1
-        table.insert(new_top, {name = player.name, tier = tier})
+        -- all others are higher tier, but there is place in list
+        if in_list == false and mem_pos < max_pos then
+            table.insert(list, {name = player.name, tier = tier}) -- insert at last position
+            change = true
+            msg_pos = mem_pos + 1
+        end
+    else -- first player to complete this dungeon
+        list = {}
+        table.insert(list, {name = player.name, tier = tier})
         change = true
+        msg_pos = 1
+    end
 
-        player:ChannelMsg("PA", "is the first player to complete |" ..
-                        npc.map.name .. "|!", game.CHANNEL_MODE_EMOTE)
+    if msg_pos == 1 then
+        player:ChannelMsg("PA", "is the first player to reach |" ..
+            npc.map.name .. "| tier |" .. tostring(tier) .. "|!",
+            game.CHANNEL_MODE_EMOTE)
+    elseif msg_pos > 1 then
+        player:ChannelMsg("PA", "reaches position |" .. tostring(msg_pos) .. "| in |" ..
+            npc.map.name .. "| at tier |" .. tostring(tier) .. "|!",
+            game.CHANNEL_MODE_EMOTE)
     end
 
     if change then
-        ds:Set(mapset, new_top)
+        ds:Set(mapset, list)
     end
 end
 
