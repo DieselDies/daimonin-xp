@@ -42,6 +42,8 @@
 <listentry value="11" name="close" />
 <listentry value="12" name="examine" />
 <listentry value="13" name="talk" />
+<listentry value="14" name="knowledge" />
+<listentry value="15" name="prespawn" />
 </list>
 
 <list name="direction">
