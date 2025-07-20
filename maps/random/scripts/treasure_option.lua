@@ -56,7 +56,7 @@ function TreasureOption:New(name, ...)
 
     t.name = name
     t.vectors = {}
-    t.scalars = {'I'}
+    t.scalars = {}
 
     for _, vector in ipairs(arg) do
         local lv = LootVector.new(unpack(vector))
