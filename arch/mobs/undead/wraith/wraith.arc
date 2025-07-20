@@ -22,7 +22,6 @@ can_pass_thru 1
 is_ethereal 1
 flying 1
 undead 1
-int 10
 wis 6
 dex 3
 con 15

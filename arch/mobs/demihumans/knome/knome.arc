@@ -17,7 +17,6 @@ is_neutral 1
 terrain_flag 1
 can_use_weapon 1
 run_away 10
-int 25
 wis 15
 dex 3
 con 15

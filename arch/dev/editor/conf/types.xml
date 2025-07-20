@@ -3390,6 +3390,10 @@
     fast enough, give it the spell-ability of "regenerate mana".
     That, paired with high &lt;max spellpoints&gt;, is the ultimate thing.
   </attribute>
+  <attribute arch="int" editor="intelligence" type="int">
+    The &lt;intelligence&gt; value increases the effect (generally damage)
+    of spells cast by this mob.
+  </attribute>
   <attribute arch="magic" editor="casting delay" type="int">
   The casting delay this monster invoke every cast.
   This is cumulative added to the spell default casting delay.
@@ -3432,12 +3436,6 @@
     Thus, if the &lt;sensing range&gt; is 11, any player that moves within the
     11x11 square of the monster will wake the monster up. If the player
     has stealth, the size of this square is reduced in half plus 1.
-  </attribute>
-  <attribute arch="int" editor="detect hidden" type="int">
-    The &lt;detect hidden&gt; value gives monsters the ability to find
-    hidden/invisible creatures. Higher values make for better
-    detection-skills. Enabling &lt;see invisible&gt; makes this value
-    obsolete.
   </attribute>
   <attribute arch="can_see_in_dark" editor="see in darkness" type="bool">
     A monster with the ability to &lt;see in darkness&gt; cannot be fooled
@@ -3905,6 +3903,10 @@
     fast enough, give it the spell-ability of "regenerate mana".
     That, paired with high &lt;max spellpoints&gt;, is the ultimate thing.
   </attribute>
+  <attribute arch="int" editor="intelligence" type="int">
+    The &lt;intelligence&gt; value increases the effect (generally damage)
+    of spells cast by this mob.
+  </attribute>
   <attribute arch="magic" editor="casting delay" type="int">
   The casting delay this monster invoke every cast.
   This is cumulative added to the spell default casting delay.
@@ -3947,12 +3949,6 @@
     Thus, if the &lt;sensing range&gt; is 11, any player that moves within the
     11x11 square of the monster will wake the monster up. If the player
     has stealth, the size of this square is reduced in half plus 1.
-  </attribute>
-  <attribute arch="int" editor="detect hidden" type="int">
-    The &lt;detect hidden&gt; value gives monsters the ability to find
-    hidden/invisible creatures. Higher values make for better
-    detection-skills. Enabling &lt;see invisible&gt; makes this value
-    obsolete.
   </attribute>
   <attribute arch="can_see_in_dark" editor="see in darkness" type="bool">
     A monster with the ability to &lt;see in darkness&gt; cannot be fooled

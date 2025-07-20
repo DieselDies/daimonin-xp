@@ -476,6 +476,7 @@ void SP_stat_adjust(object_t *caster, int spell, float *value)
 
     if (caster->type != PLAYER)
     {
+        *value *= 1 + 0.05f * caster->stats.Int;
         return;
     }
 

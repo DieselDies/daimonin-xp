@@ -21,7 +21,6 @@ can_reflect_missile 1
 can_use_weapon 1
 can_use_armour 1
 can_use_ring 1
-int 10
 wis 7
 dex 3
 con 15

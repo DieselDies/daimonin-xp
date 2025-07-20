@@ -19,7 +19,6 @@ terrain_flag 1
 can_see_in_dark 1
 can_use_weapon 1
 run_away 2
-int 10
 wis 6
 dex 3
 con 15

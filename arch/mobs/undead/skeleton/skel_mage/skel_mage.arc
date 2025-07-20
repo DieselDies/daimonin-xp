@@ -24,7 +24,6 @@ can_use_ring 1
 has_ready_spell 1
 undead 1
 run_away 3
-int 10
 wis 6
 dex 3
 con 15

@@ -22,7 +22,6 @@ can_use_weapon 1
 has_ready_spell 1
 has_ready_weapon 1
 levitate 1
-int 7
 wis 6
 dex 5
 con 15
