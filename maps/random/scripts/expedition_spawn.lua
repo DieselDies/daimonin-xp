@@ -18,9 +18,16 @@
 
 local spawn = event.me
 local npc = event.activator
-local ds = DataStore("random_dungeons")
-local seed = string.match(npc.map.path, ".+\$(%d+)\$.*$")
-local data = ds:Get(seed)
+local data
+
+if event.options == "testing" then
+    npc.max_hitpoints = 1
+    data = { tier = 50}
+else
+    local ds = DataStore("random_dungeons")
+    local seed = string.match(npc.map.path, ".+\$(%d+)\$.*$")
+    data = ds:Get(seed)
+end
 
 -- map was directly accessed, so no ds info
 if data == nil or not spawn then
@@ -31,11 +38,29 @@ end
 npc.experience = npc.experience + data.tier
 
 require("/random/scripts/buff_list")
+require("/random/scripts/treasure_option")
 local buffstr = ""
+local next_po2 = 1
+local treasures = {}
 
 for i = 1, data.tier do
+    local additional_treasure = math.random(next_po2 / 2, next_po2)
     buffstr = buffstr .. RDGBuffs[math.random(1, table.getn(RDGBuffs))] .. ";"
-    npc:CreateTreasureInside(RDGTreasures[math.random(1, table.getn(RDGTreasures))])
+
+    if i == next_po2 or additional_treasure <= i then
+        local new = TreasureOption.Static[math.random(table.getn(TreasureOption.Static))]
+        table.insert(treasures, TreasureOption:New(unpack(new)))
+
+        if additional_treasure <= i then
+            next_po2 = next_po2 * 2
+        end
+    else
+        treasures[math.random(table.getn(treasures))]:AddPoints()
+    end
+end
+
+for _, treasure in ipairs(treasures) do
+    npc:CreateTreasureInside(tostring(treasure))
 end
 
 if spawn.name ~= "updated" then
