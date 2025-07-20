@@ -2,14 +2,14 @@ Allowed none
 artifact rdg_healthy
 def_arch spawn_point
 Object
-+maxhp 30
++maxhp 35
 end
 
 Allowed none
 artifact rdg_speedy
 def_arch spawn_point
 Object
-+speed 0.04
++speed 0.05
 end
 
 Allowed none
@@ -26,19 +26,20 @@ Allowed none
 artifact rdg_ele_resistant
 def_arch spawn_point
 Object
-+resist_fire 6
-+resist_cold 6
-+resist_electricity 6
-+resist_poison 6
-+resist_acid 6
-+resist_sonic 6
++resist_fire 7
++resist_cold 7
++resist_electricity 7
++resist_poison 7
++resist_acid 7
++resist_sonic 7
 end
 
 Allowed none
 artifact rdg_destructive
 def_arch spawn_point
 Object
-+dam 6
++dam 8
++int 3
 end
 
 Allowed none
@@ -59,41 +60,47 @@ Allowed none
 artifact rdg_fire_damage
 def_arch spawn_point
 Object
-+attack_fire 5
++attack_fire 6
++int 1
 end
 
 Allowed none
 artifact rdg_cold_damage
 def_arch spawn_point
 Object
-+attack_cold 5
++attack_cold 6
++int 1
 end
 
 Allowed none
 artifact rdg_electric_damage
 def_arch spawn_point
 Object
-+attack_electricity 5
++attack_electricity 6
++int 1
 end
 
 Allowed none
 artifact rdg_poison_damage
 def_arch spawn_point
 Object
-+attack_poison 5
++attack_poison 6
++int 1
 end
 
 Allowed none
 artifact rdg_acid_damage
 def_arch spawn_point
 Object
-+attack_acid 5
++attack_acid 6
++int 1
 end
 
 Allowed none
 artifact rdg_sonic_damage
 def_arch spawn_point
 Object
-+attack_sonic 5
++attack_sonic 6
++int 1
 end
 
