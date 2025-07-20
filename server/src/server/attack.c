@@ -303,7 +303,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     {
         if (roll < 99) // roll 99 is the always 1% miss chance
         {
-            int always_miss = 95 - 0.02f * wc_ac;
+            int always_miss = 95 - (int)(0.02f * wc_ac);
             // wc_ac -250 is 10% always miss
             // wc_ac -200 is 9% always miss
             // wc_ac -150 is 8% always miss
@@ -328,7 +328,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         if (roll < 1) hit = 1; // roll 0 is the always 1% hit chance
         else
         {
-            int always_hit = 5 + 0.02f * wc_ac;
+            int always_hit = 5 + (int)(0.02f * wc_ac);
             // wc_ac  250 is 10% always hit
             // wc_ac  200 is 9% always hit
             // wc_ac  150 is 8% always hit
@@ -381,14 +381,14 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         // we managed to pass the enemy defense
         // now the critchance, it's a pure dexterity test
         // dex 1 is chance 1%, dex 125 is chance 100%
-        chance = 0.5f + 0.8f * hitter->stats.Dex;
+        chance = (int)(0.5f + 0.8f * hitter->stats.Dex);
 
         if (RANDOM_ROLL(0, 100) < chance)
         {
             // we crit, now the crit damage, also scaling randomly
             // try 20% (old direct hit value) and additionally a roll between dex / 2 and dex * 2
             int df = 20 + RANDOM_ROLL(hitter->stats.Dex / 2, hitter->stats.Dex * 2);
-            dam += 0.01f * df;
+            dam += (int)(0.01f * df);
             if (target->type == PLAYER)
                 ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, df);
             if (hitter->type == PLAYER)
@@ -401,7 +401,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         if (hit_obj->type != ARROW) // arrows don't need a fumble logic
         {
             // lets try fumble in relation to dex
-            chance = 100 - 0.8f * hitter->stats.Dex;
+            chance = 100 - (int)(0.8f * hitter->stats.Dex);
             if (chance < 1) chance = 1; // at least 1% fumble chance for high dex players
             if (RANDOM_ROLL(0, 100) < chance)
             {
@@ -449,7 +449,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             {
                 if (sw_subtype >= WEAP_2H_IMPACT && sw_subtype <= WEAP_2H_CLEAVE)
                 {
-                    dam = 1.5f * dam; // 2H 50% more damage on normal enemys (non multitile)
+                    dam = (int)(1.5f * dam); // 2H 50% more damage on normal enemys (non multitile)
                     ndi(NDI_ORANGE, 0, hitter, "2Handed Strike! (+50%% damage)");
                 }
             }

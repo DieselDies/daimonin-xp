@@ -2518,12 +2518,12 @@ void fix_monster(object_t *op)
     // and use a 0.75 for level scaling
     arch_clone = &op->arch->clone;
     if (base->stats.ac == arch_clone->stats.ac)
-        op->stats.ac = 0.75f * op->level - ac_mali; // +arch_clone->stats.ac
+        op->stats.ac = (sint16)(0.75f * op->level - ac_mali); // +arch_clone->stats.ac
     else
         op->stats.ac = base->stats.ac - ac_mali;
 
     if (base->stats.wc == arch_clone->stats.wc)
-        op->stats.wc = 0.75f * op->level - wc_mali; // +arch_clone->stats.wc
+        op->stats.wc = (sint16)(0.75f * op->level - wc_mali); // +arch_clone->stats.wc
     else
         op->stats.wc = base->stats.wc - wc_mali;
 

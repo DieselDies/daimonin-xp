@@ -1042,7 +1042,7 @@ int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 #define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
 #define LVAL atol(val) // same here
 #define LLVAL atoll(val) // same here
-#define FVAL atof(val) // and here
+#define FVAL (float)atof(val) // and here
 
     char *pos;
     int error = 0;

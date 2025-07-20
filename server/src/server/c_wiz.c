@@ -429,7 +429,6 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     int        nrof, magic, set_magic, set_nrof, i;
     char      *cp,
                str[MEDIUM_BUF],
-              *start,
                var[LARGE_BUF] = "",
                val[LARGE_BUF] = "";
     object_t    *tmp, *tmp2;
@@ -1697,6 +1696,8 @@ int command_ban(object_t *op, char *params)
         *pos = tmp;
         return b;
     }
+
+    return COMMANDS_RTN_VAL_ERROR;
 }
 
 /* Helper functions for the main ban command */

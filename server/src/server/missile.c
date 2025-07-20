@@ -190,10 +190,9 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         // pl->dist_action_time is shifted by *1000
         // pl->dist_dps (this is shifted by *10 and also divided by player speed
 
-        // player_t pl = CONTR(owner); // this doesn't work with const owner
-        const player_t * pl = owner->custom_attrset; // I use a direct pointer on the owner player data constante
+        player_t *pl = CONTR(owner);
         arrow->stats.wc = pl->dist_wc;
-        arrow->stats.dam = (0.1f * pl->dist_dps) * (0.001f * pl->dist_action_time);
+        arrow->stats.dam = (sint16)((0.1f * pl->dist_dps) * (0.001f * pl->dist_action_time));
 
         // calc range
         if (bow)

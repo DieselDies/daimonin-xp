@@ -1906,7 +1906,7 @@ char *describe_path(char* name, uint16 path, char *extern_buffer)
           }
       }
 
-      val = sprintf(pos, ")", name);
+      val = sprintf(pos, ")");
       if (val > 0) pos += val;
     }
 
