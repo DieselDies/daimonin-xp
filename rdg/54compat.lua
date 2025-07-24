@@ -7,14 +7,10 @@
 bit = bit or bit32 or require("bitcompat")
 table.unpack = table.unpack or unpack
 
-if table.getn == nil then
-    table.getn = require("table_getn")
-end
-
 local _, _, version = string.find(_VERSION, "Lua (%d+%.%d+)")
 if tonumber(version) < 5.4 then
     local old = math.randomseed
     math.randomseed = function(x)
-        return old(x + 12)
+        return old(x)
     end
 end

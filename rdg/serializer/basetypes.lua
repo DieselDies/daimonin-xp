@@ -235,7 +235,7 @@ local function process_set(ref, name, data)
         tooltip(data)
         local remove = nil
 
-        for i = 1, table.getn(ref) do
+        for i = 1, #ref do
             local set_name = tostring(i)
 
             if ref[i] ~= nil then
@@ -264,7 +264,7 @@ local function process_set(ref, name, data)
 end
 
 local function load_set(base, obj, def)
-    for i = 1, table.getn(obj) do
+    for i = 1, #obj do
         base[i] = {}
         load_object(base[i], obj[i], def.template)
     end
@@ -275,7 +275,7 @@ local function save_set(str, obj, key, def)
     str = str .. "[\"" .. key .. "\"] = \n"
     str = tab(str) .. "{\n"
 
-    for i = 1, table.getn(obj) do
+    for i = 1, #obj do
         tabcount = tabcount + 1
         str = tab(str) .. "[" .. tostring(i) .. "] = \n"
         str = tab(str) .. "{\n"

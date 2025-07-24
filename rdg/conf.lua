@@ -25,6 +25,7 @@ RDG =
     Colors =
     {
         WALL = {1, 0, 0},
+        DOOR = {0.3, 0.6, 0.1},
         FLOOR = {0, 0, 1},
         ROOM = {0.5, 0.5, 1},
         CONNECTION = {0, 1, 0},

@@ -22,14 +22,12 @@ local function bresenham_plot(x, y, _, tbl)
     return true
 end
 
--- TODO: it is likely that the possible outputs are very finite and also
--- very similar. perlin noise should be randomly seeded to ensure diversity
-function GenerateEdges(out, data)
+function GenerateEdges(out, data, width, height)
     out = out or {}
     prev_point = nil -- reset diagonal-fill tracking
 
-    local radius = data.width / 2 * data.radius_factor
-    local center = {x = data.width / 2, y = data.height / 2}
+    local radius = width / 2 * data.radius_factor
+    local center = {x = width / 2, y = data.height / 2}
     local verts = {}
     
     -- sample a number of points on a circle
@@ -47,8 +45,8 @@ function GenerateEdges(out, data)
         local y = math.floor(center.y + r * math.sin(theta))
 
         -- ensure all points are within the bounds of the room
-        x = math.min(data.width, math.max(1, x))
-        y = math.min(data.height, math.max(1, y))
+        x = math.min(width, math.max(1, x))
+        y = math.min(height, math.max(1, y))
 
         table.insert(verts, delaunay.Point(x, y))
     end

@@ -13,12 +13,19 @@ local function coords(x, y)
     return output
 end
 
-local function export_arch(arch, x, y)
+local function export_arch(arch, x, y, extras)
     if arch == nil or arch == "" then
         return ""
     end
 
     local output = "arch " .. arch .. "\n"
+
+    if extras ~= nil then
+        for i = 1, #extras do
+            output = output .. extras[i] .. "\n"
+        end
+    end
+
     output = output .. coords(x, y)
     output = output .. "end\n"
 
@@ -74,8 +81,8 @@ end
 function Tile:Export(x, y, tilesets, seed, neighbors)
     local dump = ""
 
-    if x < 0 or y < 0 or x >= 24 or y >= 24 then
-        return nil
+    if self.biome == nil or x < 0 or y < 0 or x >= 24 or y >= 24 then
+        return dump
     end
 
     if self.prefab then
@@ -90,23 +97,22 @@ function Tile:Export(x, y, tilesets, seed, neighbors)
         end
         
         if not has_floor then
-            local floor = table.getweighted(tilesets[self.biome].floors)
+            local floor = table.getweighted(self.biome.floors)
             dump = dump .. export_arch(floor, x, y)
         end
 
         return dump
     end
 
-    local floor = table.getweighted(tilesets[self.biome].floors)
-    if self.floor and floor then
-        
+    if self.floor then
+        local floor = table.getweighted(self.biome.floors)
         dump = dump .. export_arch(floor, x, y)
     else
         dump = dump .. export_arch("blocked", x, y)
     end
 
     if self.wall then
-        local wall = table.getweighted(tilesets[self.biome].walls)
+        local wall = table.getweighted(self.biome.walls)
 
         if AutojoinArches[wall] and neighbors then
             wall = Autojoin[AutojoinArches[wall]][neighbors + 1]
@@ -114,8 +120,12 @@ function Tile:Export(x, y, tilesets, seed, neighbors)
         dump = dump .. export_arch(wall, x, y)
     end
 
+    if self.door ~= nil then
+        dump = dump .. export_arch("door1_locked", x, y, {"direction " .. tostring(self.door)})
+    end
+
     if self.decor then
-        local decor = table.getweighted(tilesets[self.biome].floordecor)
+        local decor = table.getweighted(self.biome.floordecor)
 
         if decor ~= nil then
             dump = dump .. export_arch(decor, x, y)
@@ -123,7 +133,7 @@ function Tile:Export(x, y, tilesets, seed, neighbors)
     end
 
     if self.mob then
-        local mob = table.getweighted(tilesets[self.biome].monsters)
+        local mob = table.getweighted(self.biome.monsters)
 
         if mob then
             dump = dump .. "arch spawn_point\n"
@@ -140,7 +150,7 @@ function Tile:Export(x, y, tilesets, seed, neighbors)
         dump = dump .. "arch spawn_point\n"
         dump = dump .. "magic 1\n"
         dump = dump .. coords(x, y)
-        dump = dump .. export_ob_table(table.getweighted(tilesets[self.biome].bosses), true)
+        dump = dump .. export_ob_table(table.getweighted(self.biome.bosses), true)
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.BOSS_DEATH .. "\nsubtype 3\nend\n"
         dump = dump .. "end\n"
         dump = dump .. "arch event_obj\nrace " .. RDG.Scripts.SPAWN .. "\nsubtype 1\nend\n"

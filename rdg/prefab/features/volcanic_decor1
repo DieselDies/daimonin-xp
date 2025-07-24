@@ -36,7 +36,6 @@ y 1
 arch event_obj
 subtype 10
 race /random/scripts/volcanic_cave/flame_geyser.lua
-slaying @S
 end
 end
 arch floor_volcano_1

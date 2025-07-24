@@ -1,7 +1,6 @@
 require("room")
 require("grid")
 require("conf")
-require("corridor")
 require("feature")
 require("54compat")
 local delaunay = require("tools.delaunay")
@@ -19,26 +18,6 @@ Dungeon.__index = Dungeon
 --------------------------------------------------
 -- Internal functions
 --------------------------------------------------
-
--- With an input table in the form:
--- {[key] = (number < 1), [key2] = (number < 1), ...}
--- where the sum of all values <= 1, 
--- will return a random key based on the weights as well as the sum of the weights.
--- if the sum is < 1, this may return nil.
-local function get_weighted_entry(tab)
-    local sum = 0
-    local rand = math.random()
-
-    for name, odds in pairs(tab) do
-        sum = sum + odds
-
-        if rand <= sum then
-            return name
-        end
-    end
-
-    return nil
-end
 
 local function angle_from_points(p1, p2, x, y)
     local theta1 = math.atan2(p1.y - y, p1.x - x)
@@ -127,13 +106,13 @@ function Dungeon:Create(template, seed)
 end
 
 function Dungeon:LoadFeatures()
-    for bnum, biome in pairs(self.tilesets) do
+    for bnum, biome in pairs(self.biomes) do
         if biome.features then
             for definition, odds in pairs(biome.features) do
                 local feature = Feature(definition, odds)
 
                 if feature and feature.child and next(feature.child) ~= nil then
-                    feature.child = Feature(get_weighted_entry(feature.child))
+                    feature.child = Feature(table.getweighted(feature.child))
 
                     if feature.child == nil then
                         feature = nil
@@ -217,7 +196,7 @@ end
 -- Generates walls for each room.
 function Dungeon:OutlineRooms()
     for _, room in ipairs(self.rooms) do
-        room:Generate(self.tilesets[room.biome].shape)
+        room:Outline()
     end
 end
 
@@ -244,6 +223,8 @@ function Dungeon:GeneratePaths()
         add_weighted_edge(tri.p3, tri.p1)
     end
 
+    
+
     self.mst = require("luagraphs.mst.KruskalMST").create()
     self.mst:run(self.tri_graph)
     self.mst_graph = require("luagraphs.data.graph").create(#self.nodes)
@@ -251,7 +232,6 @@ function Dungeon:GeneratePaths()
     for i = 0, self.mst.path:size() - 1 do
         self.mst_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
     end
-
 end
 
 -- Performs a breadth-first search twice:
@@ -309,13 +289,16 @@ function Dungeon:AddBiomes()
 
     local main_path = bfs:getPathTo(self.end_room.roomid)
     local transition_nodes = {}
-    local num_transitions = #self.tilesets - 1
+    local num_transitions = #self.biomes - 1
 
     for i = 1, num_transitions do
         -- TODO: Consider making this range configurable
         local variance = i / (num_transitions + 1) + math.random() * 0.2 - 0.1
         transition_nodes[math.ceil(main_path:size() * variance)] = i
+        self.biomes[i].id = i
     end
+
+    self.biomes[#self.biomes].id = #self.biomes
 
     local current_biome = 1
     local nodes_traversed = 0
@@ -327,17 +310,17 @@ function Dungeon:AddBiomes()
         end
 
         nodes_traversed = nodes_traversed + 1
-        self.rooms[node]:SetBiome(current_biome)
+        self.rooms[node]:SetBiome(self.biomes[current_biome])
 
         local branches = branchList(self.bfs_graph, node)
 
         for start, branch in pairs(branches) do
-            if not main_path:toList():contains(start) and 
+            if not main_path:toList():contains(start) and
                 start ~= prev_node then
 
                 for _, child_node in pairs(branch) do
                     if child_node ~= node then
-                        self.rooms[child_node]:SetBiome(current_biome)
+                        self.rooms[child_node]:SetBiome(self.biomes[current_biome])
                     end
                 end
             end
@@ -352,7 +335,7 @@ end
 function Dungeon:SelectPrefabRooms(import)
     local rooms = {}
 
-    for id, biome in pairs(self.tilesets) do
+    for id, biome in pairs(self.biomes) do
         if biome.prefabs and #biome.prefabs > 0 then
             if type(biome.prefabs) ~= "table" then
                 print("Invalid prefab list for biome: " .. id)
@@ -378,14 +361,13 @@ function Dungeon:SelectPrefabRooms(import)
         loaded.nrof = loaded.nrof + 1
     end
 
-    local bosses = self.tilesets[self.end_room.biome].boss_room_templates
-
-    if bosses == nil then
+    if self.end_room.biome.boss_room_templates == nil then
         print("Dungeon without boss room.")
         return nil
     end
 
-    local bossroom = table.getweighted(self.tilesets[self.end_room.biome].boss_room_templates)
+    local bossroom = table.getweighted(self.end_room.biome.boss_room_templates)
+
     if bossroom ~= nil then
         loaded["boss"] = Room:CreatePrefab("prefab/" .. bossroom)
     else
@@ -474,12 +456,14 @@ function Dungeon:ConnectRooms()
         local p2 = self.nodes[branch:to()]
         local room1 = self.rooms[p1.roomid]
         local room2 = self.rooms[p2.roomid]
-        -- TODO: Replace with something more useful like biome-dependent sizes
-        local width = math.random(self.corridor_size[1], self.corridor_size[2])
+        local walls_removed = room1:ConnectTo(room2)
 
-        if not room1:ConnectTo(room2, width, self.tilesets[room1.biome].monoaxial_connection) then
+        if not walls_removed or #walls_removed.self < 3 or #walls_removed.other < 3 then
             return false
         end
+
+        room1:AddDoors(walls_removed.self, room2)
+        room2:AddDoors(walls_removed.other, room1)
     end
 
     return true
@@ -562,21 +546,23 @@ function Dungeon:VerifyPaths()
 
     local function as_cost()
         return function(to)
+            -- blocked comes before prefab so non-blocking prefabs are assumed passable
             if to.blocked then
                 return 999999
             elseif to.prefab then
                 return 1
             elseif to.wall or not to.floor then
-                return 999999
+                return 888888
             elseif to.decor then
-                return 15
+                return 777777
             else
                 return 1
             end
         end
     end
 
-    local dest_node
+    local src_node = self.grid:GetTile(self.start_room:GetCenter())
+    local dest_node = self.grid:GetTile(self.end_room:GetCenter())
 
     local as_heuristic = function(n)
         return math.abs(dest_node.x - n.x) + math.abs(dest_node.y - n.y)
@@ -586,27 +572,23 @@ function Dungeon:VerifyPaths()
         return n == dest_node
     end
 
-    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
-        dest_node = self.grid:GetTile(self.nodes[branch:to()].x, self.nodes[branch:to()].y)
-        local src_node = self.grid:GetTile(self.nodes[branch:from()].x, self.nodes[branch:from()].y)
-        local path = astar(as_expand)(as_cost)(as_heuristic)(as_goal)(src_node)
+    local path = astar(as_expand)(as_cost)(as_heuristic)(as_goal)(src_node)
 
-        if path == nil then
+    if path == nil then
+        return false
+    end
+
+    for _, node in pairs(path) do
+        if as_cost(node)(node) >= 777777 then
             return false
         end
 
-        for _, node in pairs(path) do
-            if as_cost(node)(node) >= 999999 then
-                return false
-            end
+        table.insert(self.path, delaunay.Point(node.x, node.y))
 
-            table.insert(self.path, delaunay.Point(node.x, node.y))
-
-            if node.decor then
-                node.decor = nil
-            elseif not node.prefab and (node.wall or not node.floor) then
-                return false
-            end
+        if node.decor then
+            node.decor = nil
+        elseif not node.prefab and (node.wall or not node.floor) then
+            return false
         end
     end
 
@@ -645,7 +627,7 @@ function Dungeon:AddFeatures()
         local rooms = {}
 
         for _, room in pairs(self.rooms) do
-            if room.biome == biome and self.start_room ~= room.roomid and
+            if room.biome.id == biome and self.start_room ~= room.roomid and
                 self.end_room ~= room.roomid then
 
                 table.insert(rooms, room)

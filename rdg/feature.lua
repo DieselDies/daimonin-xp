@@ -25,8 +25,6 @@ function Feature.new(definition, odds)
     if not self.grid then
         print("Failed to load feature: " .. self.file_path)
         return nil
-    else
-        print("Loaded feature: " .. self.file_path)
     end
 
     return self

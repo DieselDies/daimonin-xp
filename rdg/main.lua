@@ -58,27 +58,52 @@ for n = 1, #arg do
     end
 end
 
-math.randomseed(os.time())
 difficulty = difficulty or 1
 nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
 dspath = dspath or "."
-archpath = archpath or "../arch"
-autojoinpath = autojoinpath or "../arch/dev/editor"
+archpath = archpath or "../arch/archetypes"
+autojoinpath = autojoinpath or "../arch/dev/editor/conf/autojoin.txt"
 format = format or "daimonin"
 require("tools.mkdir")(dspath)
+require("tools.prng")
+math.randomseed(os.time())
 
-if not love and not daemon then
+if not love and not daemon and not dungeon_template then
     assert(dungeon_template, "Dungeon template must be defined!")
 end
 
+if love ~= nil then
+    require("tools.table_ext")
+    require("54compat")
+    require("dungeon")
+    require("visual.dungeon")
+    require("loveengine")
+    require("visual.ui.console")
+    require("visual.ui.quickbar")
+    require("visual.ui.menu")
+    require("visual.ui.save")
+    require("serializer.project")
+    require("exports." .. format .. ".renderer")
+
+    AsyncTasks = {}
+    OpenProject = Project()
+
+    local console = Console("Console", 0, -1, nil, 200)
+    Widgets["main console"] = console
+    Widgets["quickbar"] = Quickbar(600, 20)
+    Widgets["main menu"] = MainMenu()
+    Widgets["save"] = SaveDialog()
+    GameRenderer = MapRenderer()
+end
+
 require("arch_parser")
-require("tools.table_getrandom")
+require("tools.table_ext")
 require("54compat")
 require("dungeon")
 
-Archetypes = parse_archetypes(archpath .. "/archetypes")
-LoadAutojoin(autojoinpath .. "/autojoin.txt")
+Archetypes = parse_archetypes(archpath)
+LoadAutojoin(autojoinpath)
 
 if love then
     Images = LoadImageData()
@@ -91,12 +116,13 @@ function YieldIfVisual()
 end
 
 function CreateDungeon(input_seed, template, template_name)
+    local generated_seed = math.random(1, 1000000000)
+    local seed = input_seed and input_seed or generated_seed
     local dungeon
-    local seed = input_seed or math.random(1, 1000000000)
 
     dungeon = Dungeon:Create(template, seed, difficulty)
     dungeon.template_name = template_name
-    dungeon:LoadFeatures()
+    --dungeon:LoadFeatures()
     dungeon:GenerateRooms()
 
     if not dungeon:SeparateRooms() then
@@ -148,38 +174,23 @@ function CreateDungeon(input_seed, template, template_name)
     return dungeon
 end
 
-if love ~= nil then
-    require("visual.dungeon")
-    require("loveengine")
-    require("visual.ui.console")
-    require("visual.ui.quickbar")
-    require("visual.ui.menu")
-    require("visual.ui.save")
-    require("serializer.project")
-    require("exports." .. format .. ".renderer")
-
-    AsyncTasks = {}
-    OpenProject = Project()
-
-    local console = Console("Console", 0, -1, nil, 200)
-    Widgets["main console"] = console
-    Widgets["quickbar"] = Quickbar(600, 20)
-    Widgets["main menu"] = MainMenu()
-    Widgets["save"] = SaveDialog()
-    GameRenderer = MapRenderer()
-else
+if love == nil then
     if daemon then
         require("daemon")
         DaemonLoop(dspath, mappath, format)
     else
         local dungeon = nil
-        require("exports." .. format .. ".dungeon")
 
         if love == nil then
             for i = 1, nrof_dungeons do
                 while dungeon == nil or not dungeon.completed do
                     local def = require("saves." .. dungeon_template)
+                    require("exports." .. format .. ".dungeon")
                     dungeon = CreateDungeon(test_seed, def, difficulty)
+
+                    if test_seed then
+                        break
+                    end
                 end
 
                 dungeon:Export(mappath, difficulty)

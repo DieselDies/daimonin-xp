@@ -9,11 +9,12 @@ Tile =
     y = -1,
     wall = false,
     floor = false,
+    door = nil,
     decor = nil,
     mob = false,
     boss = false,
     prefab = nil,
-    biome = 1,
+    biome = nil,
 }
 Tile.__index = Tile
 
@@ -30,33 +31,13 @@ function Tile:Create(x, y)
     return tile
 end
 
-function Tile:EmptyFloor()
-    if self.floor and
-        not self.wall and
-        not self.mob and
-        not self.prefab then
-
-        return true
-    end
-    return false
-end
-
-function Tile:IsEmpty()
-    if not self.floor and
-        not self.prefab and
-        not self.wall then
-
-        return true
-    end
-end
-
 function Tile:Clear()
     self.wall = false
+    self.door = nil
     self.decor = false
     self.mob = false
     self.floor = false
     self.prefab = false
-    --self.biome = 1
 end
 
 function Tile:SetBiome(biome)
@@ -84,6 +65,10 @@ function Tile:MatchFeature(other)
     end
 
     if self.wall ~= other.wall then
+        return false
+    end
+
+    if self.door ~= other.door then
         return false
     end
 

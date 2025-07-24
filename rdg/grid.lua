@@ -33,12 +33,14 @@ function Grid:Create(width, height)
 end
 
 function Grid:GetTile(x, y)
+    local c = {["x"] = x, ["y"] = y}
+
     if type(x) == "table" then
-        y = x.y
-        x = x.x
+        c.x = x.x
+        c.y = x.y
     end
 
-    return self.tiles[x][y]
+    return self.tiles[c.x][c.y]
 end
 
 function Grid:CopyTo(other, off_x, off_y)

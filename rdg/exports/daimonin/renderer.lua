@@ -31,7 +31,7 @@ function MapRenderer:UpdateMap(width, height)
     self.width = width
     self.height = height
     self.canvas_width = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 24)
-    self.canvas_height = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 12)
+    self.canvas_height = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 24)
     self.framebuffer = nil
 
     for x = 1, width do
@@ -125,7 +125,7 @@ function MapRenderer:Draw()
         for layer = 1, 7 do
             for x = 1, self.width do
                 for y = 1, self.height do
-                    for i = 1, table.getn(self.tiles[x][y]) do
+                    for i = 1, #self.tiles[x][y] do
                         if Archetypes[self.tiles[x][y][i]] ~= nil and 
                             Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
 
@@ -133,8 +133,8 @@ function MapRenderer:Draw()
                                 local yoff = Images[Archetypes[self.tiles[x][y][i]].face]:getHeight()
 
                                 love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
-                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2),
-                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 3200 - yoff)
+                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2) + 500,
+                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 2000 - yoff)
                             end
                         end
                     end
@@ -151,9 +151,9 @@ function MapRenderer:Draw()
         10 + self.offset_y, 0, scale, scale)
 end
 
-function Tile:RenderGameView(renderer, x, y, tilesets)
-    if self.floor and tilesets[self.biome].floors then
-        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].floors))
+function Tile:RenderGameView(renderer, x, y)
+    if self.floor and self.biome.floors then
+        renderer:AddArch(x, y, table.getweighted(self.biome.floors))
     end
 
     if self.prefab then
@@ -172,16 +172,20 @@ function Tile:RenderGameView(renderer, x, y, tilesets)
         return
     end
 
-    if self.wall and tilesets[self.biome].walls then
-        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].walls))
+    if self.wall and self.biome.walls then
+        renderer:AddArch(x, y, table.getweighted(self.biome.walls))
     end
 
-    if self.decor and tilesets[self.biome].floordecor then
-        renderer:AddArch(x, y, table.getweighted(tilesets[self.biome].floordecor))
+    if self.door ~= nil then
+        renderer:AddArch(x, y, "door1_locked")
     end
 
-    if self.mob and tilesets[self.biome].monsters then
-        local mob = table.getweighted(tilesets[self.biome].monsters)
+    if self.decor and self.biome.floordecor then
+        renderer:AddArch(x, y, table.getweighted(self.biome.floordecor))
+    end
+
+    if self.mob and self.biome.monsters then
+        local mob = table.getweighted(self.biome.monsters)
 
         if mob and mob.arch then
             renderer:AddArch(x, y, mob.arch)
@@ -199,7 +203,7 @@ function Dungeon:RenderGameView(renderer)
 
     for x = 1, self.width do
         for y = 1, self.height do
-            self.grid:GetTile(x, y):RenderGameView(renderer, x, y, self.tilesets)
+            self.grid:GetTile(x, y):RenderGameView(renderer, x, y)
         end
     end
 

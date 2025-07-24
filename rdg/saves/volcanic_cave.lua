@@ -1,16 +1,12 @@
 return
 {
-        ["separation_magnitude_y"] = 5,
-    ["room_height_variance"] = 0,
-    ["corridor_size"] = {6, 6},
-    ["nrof_rooms"] = 15,
-    ["darkness"] = 3,
+        ["mob_density"] = 0.041999999433756,
+    ["room_height"] = 35,
     ["room_width"] = 34,
-    ["room_width_variance"] = 0,
     ["decor_density"] = 0.050000000745058,
-    ["separation_magnitude_x"] = 5,
-    ["mob_density"] = 0.041999999433756,
-    ["tilesets"] = 
+    ["room_height_variance"] = 0,
+    ["room_width_variance"] = 0,
+    ["biomes"] = 
     {
         [1] = 
         {
@@ -37,11 +33,12 @@ return
                     ["arch"] = "demon_sfire",
                 }] = 0.090999998152256,
             },
+            ["corridor_size"] = {8, 12},
             ["boss_room_templates"] = 
             {
                 ["volcanic_cave_boss1"] = 0.33000001311302,
                 ["volcanic_cave_boss2"] = 0.34000000357628,
-                ["volcanic_cave_boss3"] = 0.33000001311302,
+                ["volcanic_cave_boss3"] = 0.33000001311301,
             },
             ["floors"] = 
             {
@@ -63,20 +60,6 @@ return
             {
                 [{
                         ["max_generations"] = 1,
-                        ["file_path"] = "volcanic_sacrifice",
-                        ["child"] = 
-                        {
-                        },
-                }] = 0.32300001382828,
-                [{
-                        ["max_generations"] = 1,
-                        ["file_path"] = "volcanic_fissure3",
-                        ["child"] = 
-                        {
-                        },
-                }] = 0.39800000190735,
-                [{
-                        ["max_generations"] = 1,
                         ["file_path"] = "volcanic_fissure2",
                         ["child"] = 
                         {
@@ -91,11 +74,11 @@ return
                 }] = 0.33300000429153,
                 [{
                         ["max_generations"] = 1,
-                        ["file_path"] = "volcanic_wall1",
+                        ["file_path"] = "volcanic_decor1",
                         ["child"] = 
                         {
                         },
-                }] = 0.69999998807907,
+                }] = 0.57499998807907,
                 [{
                         ["max_generations"] = 1,
                         ["file_path"] = "volcanic_fissure1",
@@ -103,6 +86,20 @@ return
                         {
                         },
                 }] = 0.591000020504,
+                [{
+                        ["max_generations"] = 1,
+                        ["file_path"] = "volcanic_sacrifice",
+                        ["child"] = 
+                        {
+                        },
+                }] = 0.32300001382828,
+                [{
+                        ["max_generations"] = 1,
+                        ["file_path"] = "volcanic_fissure3",
+                        ["child"] = 
+                        {
+                        },
+                }] = 0.39800000190735,
                 [{
                         ["max_generations"] = 50,
                         ["file_path"] = "volcanic_treasure_key",
@@ -122,13 +119,16 @@ return
                 }] = 0.20000000298023,
                 [{
                         ["max_generations"] = 1,
-                        ["file_path"] = "volcanic_decor1",
+                        ["file_path"] = "volcanic_wall1",
                         ["child"] = 
                         {
                         },
-                }] = 0.57499998807907,
+                }] = 0.69999998807907,
             },
-            ["monoaxial_connection"] = false,
+            ["corridor_style"] =
+            {
+                ["corridor_style"] = "direct",
+            },
             ["prefabs"] = 
             {
             },
@@ -144,8 +144,11 @@ return
             },
         },
     },
+    ["separation_magnitude_x"] = 5,
+    ["nrof_rooms"] = 15,
+    ["darkness"] = 3,
     ["name"] = "Volcanic Cave",
     ["width"] = 264,
+    ["separation_magnitude_y"] = 5,
     ["height"] = 264,
-    ["room_height"] = 35,
 }

@@ -119,8 +119,15 @@ end
 
 function list.ArrayList:enumerate()
     local temp = {}
+
     for i = 0,(self.N-1) do
-        temp[i] = self.a[i]
+        table.insert(temp, self.a[i])
+        -- I replaced this with the line above because I'm having problems with tables
+        -- having not guaranteeing order of indices with arrays which start with 0.
+        -- This manifests in a difference between the headless version and the graphical version's
+        -- generation ordering.
+        -- There may be some unintended consequences here though...
+        --temp[i] = self.a[i]
     end
     return temp
 end

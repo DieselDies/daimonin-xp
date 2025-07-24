@@ -47,7 +47,7 @@ function Console:Draw()
     imgui.Begin(self.title)
     imgui.PushTextWrapPos(0)
 
-    for i = 1, table.getn(self.text) do
+    for i = 1, #self.text do
         imgui.TextUnformatted(self.text[i])
     end
 

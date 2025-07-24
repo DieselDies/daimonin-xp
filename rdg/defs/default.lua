@@ -13,10 +13,9 @@ return
         "separation_magnitude_x",
         "separation_magnitude_y",
         "nrof_rooms",
-        "corridor_size",
         "decor_density",
         "mob_density",
-        "tilesets",
+        "biomes",
     },
     name =
     {
@@ -93,7 +92,7 @@ return
         default = 5,
         min = 0,
         max = 40,
-        increment = 5
+        increment = 5,
     },
     separation_magnitude_y =
     {
@@ -102,7 +101,7 @@ return
         default = 5,
         min = 0,
         max = 40,
-        increment = 5
+        increment = 5,
     },
     nrof_rooms =
     {
@@ -111,15 +110,7 @@ return
         default = 15,
         min = 1,
         max = 30,
-        increment = 1
-    },
-    corridor_size =
-    {
-        type = "int range",
-        tooltip = "Maximum and minimum corridor width.",
-        default = 6,
-        min = 3,
-        max = 15
+        increment = 1,
     },
     decor_density = 
     {
@@ -127,7 +118,7 @@ return
         tooltip = "Probability that any given tile will have a decorative object on it.",
         default = 0.05,
         min = 0,
-        max = 1
+        max = 1,
     },
     mob_density = 
     {
@@ -135,10 +126,10 @@ return
         tooltip = "Probability that any given tile will have a monster on it.",
         default = 0.02,
         min = 0,
-        max = 1
+        max = 1,
     },
 
-    tilesets =
+    biomes =
     {
         order = 
         {
@@ -151,7 +142,8 @@ return
             {
                 "name",
                 "shape",
-                "monoaxial_connection",
+                "corridor_style",
+                "corridor_size",
                 "floors",
                 "floordecor",
                 "walls",
@@ -163,7 +155,49 @@ return
             name =
             {
                 type = "string",
-                tooltip = "Name of this tileset (only used for organization purposes)"
+                tooltip = "Name of this tileset (only used for organization purposes)",
+            },
+            corridor_size =
+            {
+                type = "int range",
+                tooltip = "Maximum and minimum corridor width.",
+                default = 6,
+                min = 3,
+                max = 30,
+            },
+            corridor_style =
+            {
+                type = "selection",
+                name = "corridor_style",
+                default = "direct",
+                tooltip = "Which algorithm to use to generate connections between romes.",
+                options =
+                {
+                    "direct",
+                    "monoaxial",
+                },
+                extras =
+                {
+                    direct =
+                    {
+                        order = {},
+                    },
+                    monoaxial =
+                    {
+                        order =
+                        {
+                            "bias_factor",
+                        },
+                        bias_factor =
+                        {
+                            type = "float",
+                            tooltip = "A higher bias factor will tend to generate corridors closer to the edges of rooms.",
+                            default = 0.0,
+                            min = 0.0,
+                            max = 0.5,
+                        },
+                    },
+                },
             },
             shape = 
             {
@@ -259,12 +293,6 @@ return
                         },
                     },
                 },
-            },
-            monoaxial_connection =
-            {
-                type = "bool",
-                tooltip = "If checked, connections between rooms will only be made on a single axis.",
-                default = false
             },
             floors =
             {

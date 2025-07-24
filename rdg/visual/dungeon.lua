@@ -37,9 +37,11 @@ function Dungeon:Draw(what)
             end
         elseif what[i] == "mstgraph" then
             love.graphics.setColor(table.unpack(RDG.Colors.CONNECTION))
-            for _, edge in pairs(self.mst_graph:edges():enumerate()) do
-                love.graphics.line(self.nodes[edge:from()].x, self.nodes[edge:from()].y, 
-                    self.nodes[edge:to()].x, self.nodes[edge:to()].y)
+            if self.mst_graph then
+                for _, edge in pairs(self.mst_graph:edges():enumerate()) do
+                    love.graphics.line(self.nodes[edge:from()].x, self.nodes[edge:from()].y, 
+                        self.nodes[edge:to()].x, self.nodes[edge:to()].y)
+                end
             end
         elseif what[i] == "corridors" then
             love.graphics.setColor(table.unpack(RDG.Colors.CORRIDOR))

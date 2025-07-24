@@ -127,6 +127,8 @@ local function parse_object(file, arch)
                 end
             elseif object.type == 77 then
                 object.wall = true
+            elseif object.type == 20 then
+                object.door = true
             elseif object.type == 28 then
                 object.decor = true
             end
