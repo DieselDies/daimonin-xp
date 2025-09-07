@@ -53,4 +53,7 @@ extern int   set_variable(char *cmd, char *val, object_t *ob);
 extern char *get_ob_diff(const object_t *op, const object_t *op2);
 extern void  save_object(FILE *fp, object_t *op, int flag);
 
+extern void init_parse_cmd();
+extern void free_parse_cmd();
+
 #endif /* ifndef __LOADER_H */

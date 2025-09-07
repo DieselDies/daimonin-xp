@@ -523,6 +523,11 @@ void clean_tmp_files(int flag)
     }
 }
 
+// this is irritating name, its called from 2 places (from shutdown_agent or when a SIGHUP is received)
+// both calls immediately call an exit() behind
+// so this cleanup is only usable, wenn we call exit behind
+// without this exit, server would no more functionally, because EVERYTHING is freed
+
 void cleanup_without_exit(void)
 {
     LOG(llevDebug, "Cleanup called.  freeing data.\n");
@@ -550,6 +555,7 @@ void cleanup_without_exit(void)
     free_lists_and_tables();
     cleanup_all_behavioursets();
     free_gmaster_list();
+    free_parse_cmd();
     cleanup_mempools();
 
     /* free_all_srv_files(); */

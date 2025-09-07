@@ -364,7 +364,7 @@ static void load_settings()
             }
             else
             {
-                LOG(llevBug, "BUG: load_settings: Unkown value for metaserver_notification: %s\n", cp);
+                LOG(llevBug, "BUG: load_settings: Unknown value for metaserver_notification: %s\n", cp);
             }
         }
         else if (!strcasecmp(buf, "metaserver_server"))
@@ -1408,6 +1408,7 @@ void init_library()
     init_mempools();         /* Inits the mempool manager and the object system */
     LOG(llevInfo, "%s.\nCopyright (C) 2002-2009 Michael Toennies.\n",
         version_string());
+    init_parse_cmd();        // init brain loader
     ReadBmapNames();
     init_anim();             /* Must be after we read in the bitmaps */
     init_archetypes();       /* Reads all archetypes from file */
