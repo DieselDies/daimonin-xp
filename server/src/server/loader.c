@@ -1859,7 +1859,7 @@ static CommandEntry commands[] =
 
     BrainTableEntry *current_entry = brain_table; // start at root
 
-    // outer loop loops the command chars step by step, also the ''/0' marker"
+    // outer loop loops the command chars step by step, also the '/0' marker"
     int l = strlen(cmd);
     int i = 0;
     char *pos = cmd;
@@ -2994,7 +2994,6 @@ int parse_line(char *line, object_t * ob, struct _obX *obX)
         if (val) *val_end = '\0';
 
         int retval = parse_cmd(PARSE_CMD_EXECUTE, cmd, val, ob, obX); // val could be NULL for single commands like "end"
-        //int retval = parse_cmd_old(cmd, val, ob, obX); // val could be NULL for single commands like "end"
         if (retval < 0) return 0; // we ignore all "minor" errors
         return retval;
     }
