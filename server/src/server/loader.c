@@ -1098,7 +1098,8 @@ int count_table(CommandEntry *cmds, int start_idx, int end_idx, int current_char
     int block_start_idx = start_idx;
 
     // Loop over the relevant commands (from start_idx to end_idx)
-    for (int i = start_idx; i < end_idx; i++)
+    int i;
+    for (i = start_idx; i < end_idx; i++)
     {
         char current_char;
         if (current_char_pos <= (int)strlen(cmds[i].name))
@@ -1164,7 +1165,8 @@ int generate_table(CommandEntry *cmds, int start_idx, int end_idx, int current_c
     int pass_check = 1;
 
     // Loop over the relevant commands (from start_idx to end_idx)
-    for (int i = start_idx; i < end_idx; i++)
+    int i;
+    for (i = start_idx; i < end_idx; i++)
     {
         char current_char;
         if (current_char_pos <= (int)strlen(cmds[i].name)) // allow explitcit the '\0' char to pass here
