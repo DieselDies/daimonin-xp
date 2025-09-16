@@ -579,101 +579,101 @@
 /* NOTE: the first 32 bits are flags which are always sent to the client if set.
  * Consequently they must remain in order, otherwise the client will misinterpret them.
  */
-#define FLAG_SLEEP          0 /* NPC is sleeping */
-#define FLAG_CONFUSED       1 /* confused... random dir when moving and problems to do actions */
-#define FLAG_PARALYZED      2 /* Object is paralyzed */
-#define FLAG_SCARED         3 /* Monster is scared. This is "run away" panic - don't confuse it with fear */
-#define FLAG_EATING         4 /* target is eating/resting */
-#define FLAG_IS_INVISIBLE   5 /* only THIS invisible can be seen with seen_invisible */
-#define FLAG_IS_ETHEREAL    6 /* object is etheral  - means transparent and special protected */
-#define FLAG_BLIND          7 /* If set, object cannot see (the map) with eyes */
+#define FLAG_SLEEP              0 /* NPC is sleeping */
+#define FLAG_CONFUSED           1 /* confused... random dir when moving and problems to do actions */
+#define FLAG_PARALYZED          2 /* Object is paralyzed */
+#define FLAG_SCARED             3 /* Monster is scared. This is "run away" panic - don't confuse it with fear */
+#define FLAG_EATING             4 /* target is eating/resting */
+#define FLAG_IS_INVISIBLE       5 /* only THIS invisible can be seen with seen_invisible */
+#define FLAG_IS_ETHEREAL        6 /* object is etheral  - means transparent and special protected */
+#define FLAG_BLIND              7 /* If set, object cannot see (the map) with eyes */
 // 8 is reserved for FFLAG_PROBE - it doesn't work as a server FLAG but is used
 // to send target info to the client
 
 
 /* Start of values in flags[1] */
-#define FLAG_SPLITTING      32 /* Object splits into stats.food other objs */
-#define FLAG_HITBACK        33 /* Object will hit back when hit */
-#define FLAG_ALLOWSVIEW     34 /* Object allows view (windows, fences, etc) */
-#define FLAG_BLOCKSVIEW     35 /* Object blocks view */
-#define FLAG_UNDEAD         36 /* Monster is undead */
-#define FLAG_FIX_PLAYER     37 /* fix_player() WILL be called one time (use it dynamically in scripts!) */
-#define FLAG_UNAGGRESSIVE   38 /* Monster doesn't attack players */
-#define FLAG_REFL_MISSILE   39 /* object will give missile reflection */
+#define FLAG_SPLITTING          32 /* Object splits into stats.food other objs */
+#define FLAG_HITBACK            33 /* Object will hit back when hit */
+#define FLAG_ALLOWSVIEW         34 /* Object allows view (windows, fences, etc) */
+#define FLAG_BLOCKSVIEW         35 /* Object blocks view */
+#define FLAG_UNDEAD             36 /* Monster is undead */
+#define FLAG_FIX_PLAYER         37 /* fix_player() WILL be called one time (use it dynamically in scripts!) */
+#define FLAG_UNAGGRESSIVE       38 /* Monster doesn't attack players */
+#define FLAG_REFL_MISSILE       39 /* object will give missile reflection */
 
-#define FLAG_REFL_CASTABLE  40 /* object will give spell reflection */
-#define FLAG_NO_SPELLS      41 /* Spells (some) can't pass this object_t */
-#define FLAG_NO_FIX_PLAYER  42 /* fix_player() won't be called */
-#define FLAG_IS_EVIL        43 /* alignment flags */
-#define FLAG_TEAR_DOWN      44 /* at->faces[hp*animations/maxhp] at hit */
-#define FLAG_RUN_AWAY       45 /* Object runs away from nearest player
-                                * but can still attack at a distance.
-                                * don't confuse it with FLAG_SCARED
-                                */
-#define FLAG_PASS_THRU      46 /* Objects with can_pass_thru can pass
-                                * thru this object as if it wasn't there
-                                */
-#define FLAG_CAN_PASS_THRU  47 /* Can pass thru... */
+#define FLAG_REFL_CASTABLE      40 /* object will give spell reflection */
+#define FLAG_NO_SPELLS          41 /* Spells (some) can't pass this object_t */
+#define FLAG_NO_FIX_PLAYER      42 /* fix_player() won't be called */
+#define FLAG_IS_EVIL            43 /* alignment flags */
+#define FLAG_TEAR_DOWN          44 /* at->faces[hp*animations/maxhp] at hit */
+#define FLAG_RUN_AWAY           45 /* Object runs away from nearest player
+                                    * but can still attack at a distance.
+                                    * don't confuse it with FLAG_SCARED
+                                    */
+#define FLAG_PASS_THRU          46 /* Objects with can_pass_thru can pass
+                                    * thru this object as if it wasn't there
+                                    */
+#define FLAG_CAN_PASS_THRU      47 /* Can pass thru... */
 
-#define FLAG_FEARED         48 /* player or monster is feared - attacks and acts alot more worse */
-#define FLAG_IS_GOOD        49 /* alignment flag */
-#define FLAG_NO_DROP        50 /* Object can't be dropped */
-#define FLAG_FIGHT_HPREG    51 /* monster (player - not implemented): mob can reg hp when fighting! */
-#define FLAG_READY_SPELL    52 /* (Monster) can learn and cast spells */
-#define FLAG_SURRENDERED    53 /* (Monster) has surrendered and count not as "targetable enemy" */
-#define FLAG_ROOTED         54 /* monster or player is rooted/snared - can't move but fight */
-#define FLAG_SLOWED         55 /* monster/player is slowed */
+#define FLAG_FEARED             48 /* player or monster is feared - attacks and acts alot more worse */
+#define FLAG_IS_GOOD            49 /* alignment flag */
+#define FLAG_NO_DROP            50 /* Object can't be dropped */
+#define FLAG_FIGHT_HPREG        51 /* monster (player - not implemented): mob can reg hp when fighting! */
+#define FLAG_READY_SPELL        52 /* (Monster) can learn and cast spells */
+#define FLAG_SURRENDERED        53 /* (Monster) has surrendered and count not as "targetable enemy" */
+#define FLAG_ROOTED             54 /* monster or player is rooted/snared - can't move but fight */
+#define FLAG_SLOWED             55 /* monster/player is slowed */
 
-#define FLAG_USE_ARMOUR     56 /* (player/deity) INTERNAL flag to allow armour use (for example from the deity) */
-#define FLAG_USE_WEAPON     57 /* (player/deity) INTERNAL same as armour: can wield weapons */
-#define FLAG_USE_RING       58 /* (player/deity) INTERNAL can use rings and amulet (not implemented for gods ATM!) */
-#define FLAG_IN_ACTIVELIST  59 /* INTERNAL (not saved): mark object as in active list */
-#define FLAG_READY_BOW      60 /* mob or player has a bow readied */
-#define FLAG_XRAYS          61 /* X-ray vision */
-#define FLAG_NO_APPLY       62 /* Avoids step_on/fly_on to this object_t */
-#define FLAG_CAN_STACK      63 /* a clean flag to mark stackable items */
+#define FLAG_USE_ARMOUR         56 /* (player/deity) INTERNAL flag to allow armour use (for example from the deity) */
+#define FLAG_USE_WEAPON         57 /* (player/deity) INTERNAL same as armour: can wield weapons */
+#define FLAG_USE_RING           58 /* (player/deity) INTERNAL can use rings and amulet (not implemented for gods ATM!) */
+#define FLAG_IN_ACTIVELIST      59 /* INTERNAL (not saved): mark object as in active list */
+#define FLAG_READY_BOW          60 /* mob or player has a bow readied */
+#define FLAG_XRAYS              61 /* X-ray vision */
+#define FLAG_NO_APPLY           62 /* Avoids step_on/fly_on to this object_t */
+#define FLAG_CAN_STACK          63 /* a clean flag to mark stackable items */
 
 /* Start of values in flags[2] */
-#define FLAG_LIFESAVE       64 /* Saves a players' life once, then destr. */
-#define FLAG_IS_MAGICAL     65 /* item is magic - intern used.
-                                * player use FLAG_KNOWN_MAGICAL
-                                */
-#define FLAG_SENTIENT       66 /* Object has limited ai */
-#define FLAG_STAND_STILL    67 /* NPC will not (ever) move */
-#define FLAG_RANDOM_MOVE    68 /* NPC will move randomly */
-#define FLAG_ONLY_ATTACK    69 /* NPC will evaporate if there is no enemy */
-#define FLAG_NO_SEND        70 // do not send data about this object to clients
-#define FLAG_STEALTH        71 /* Will wake monsters with less range */
-#define FLAG_IS_GIVING      72 /* Monster is giving items from their inv */
-#define FLAG_IS_LINKED      73 /* The object is linked with other objects */
-#define FLAG_CURSED         74 /* The object is cursed */
-#define FLAG_DAMNED         75 /* The object is _very_ cursed */
-#define FLAG_SEE_ANYWHERE   76 /* The object will be visible behind walls (disabled MT2003 - read los.c) */
-#define FLAG_KNOWN_MAGICAL  77 /* The object is known to be magical */
-#define FLAG_KNOWN_CURSED   78 /* The object is known to be cursed */
-#define FLAG_CAN_OPEN_DOOR  79 /* object (mob, player,..) can open a door */
+#define FLAG_LIFESAVE           64 /* Saves a players' life once, then destr. */
+#define FLAG_IS_MAGICAL         65 /* item is magic - intern used.
+                                    * player use FLAG_KNOWN_MAGICAL
+                                    */
+#define FLAG_SENTIENT           66 /* Object has limited ai */
+#define FLAG_STAND_STILL        67 /* NPC will not (ever) move */
+#define FLAG_RANDOM_MOVE        68 /* NPC will move randomly */
+#define FLAG_ONLY_ATTACK        69 /* NPC will evaporate if there is no enemy */
+#define FLAG_NO_SEND            70 // do not send data about this object to clients
+#define FLAG_STEALTH            71 /* Will wake monsters with less range */
+#define FLAG_IS_GIVING          72 /* Monster is giving items from their inv */
+#define FLAG_IS_LINKED          73 /* The object is linked with other objects */
+#define FLAG_CURSED             74 /* The object is cursed */
+#define FLAG_DAMNED             75 /* The object is _very_ cursed */
+#define FLAG_SEE_ANYWHERE       76 /* The object will be visible behind walls (disabled MT2003 - read los.c) */
+#define FLAG_KNOWN_MAGICAL      77 /* The object is known to be magical */
+#define FLAG_KNOWN_CURSED       78 /* The object is known to be cursed */
+#define FLAG_CAN_OPEN_DOOR      79 /* object (mob, player,..) can open a door */
 
-#define FLAG_IS_THROWN      80 /* Object is designed to be thrown. */
-#define FLAG_EGOLOCK        81 // not (un/re)bindable unless ->egomode < 0 // inactive, was also only used in lua object:MakeEgo
-/* flag 82 is free */
-#define FLAG_IS_MALE        83 /* gender flags. it effects only player & mobs */
-#define FLAG_IS_FEMALE      84 /* is not female nor male, it is a neuter */
+#define FLAG_IS_THROWN          80 /* Object is designed to be thrown. */
+#define FLAG_EGOLOCK            81 // not (un/re)bindable unless ->egomode < 0 // inactive, was also only used in lua object:MakeEgo
+#define FLAG_UNAPPLIED_NEED_FIX 82 // to force a FIX_PLAYER (in RemoveFromEnv)
+#define FLAG_IS_MALE            83 /* gender flags. it effects only player & mobs */
+#define FLAG_IS_FEMALE          84 /* is not female nor male, it is a neuter */
 
 // Keep these 2 together for can_merge()
-#define FLAG_APPLIED        85 /* Object is ready for use by living */
+#define FLAG_APPLIED            85 /* Object is ready for use by living */
 #define FLAG_APPLIED_LSHIFT (0b1 << (FLAG_APPLIED - (FLAG_APPLIED / 32 * 32)))
 
-#define FLAG_INV_LOCKED     86 /* Item will not be dropped from inventory */
-#define FLAG_IS_WOODED      87 /* Item is wooded terrain */
+#define FLAG_INV_LOCKED         86 /* Item will not be dropped from inventory */
+#define FLAG_IS_WOODED          87 /* Item is wooded terrain */
 
-#define FLAG_IS_HILLY       88 /* Item is hilly/mountain terrain */
-#define FLAG_LEVITATE       89 /* levitating... similiar to flying */
-#define FLAG_READY_WEAPON   90 /* (Monster or Player) has a weapon readied */
+#define FLAG_IS_HILLY           88 /* Item is hilly/mountain terrain */
+#define FLAG_LEVITATE           89 /* levitating... similiar to flying */
+#define FLAG_READY_WEAPON       90 /* (Monster or Player) has a weapon readied */
 /* 91 is free. */
-#define FLAG_USE_DMG_INFO   92 /* used for asynchron dmg of AoE spells */
-#define FLAG_SEE_IN_DARK    93 /* if set ob not effected by darkness */
-#define FLAG_IS_CAULDRON    94 /* container can make alchemical stuff */
-#define FLAG_DUST           95 /* item is a 'powder', effects throwing */
+#define FLAG_USE_DMG_INFO       92 /* used for asynchron dmg of AoE spells */
+#define FLAG_SEE_IN_DARK        93 /* if set ob not effected by darkness */
+#define FLAG_IS_CAULDRON        94 /* container can make alchemical stuff */
+#define FLAG_DUST               95 /* item is a 'powder', effects throwing */
 
 /* Start of values in flags[3] */
 #define FLAG_NO_STEAL           96 /* Item can't be stolen */
@@ -763,22 +763,22 @@
 #define FLAG_FRIENDLY           143 /* Will help players */
 
 // Keep these 4 all together and in the same uint32 boundaries for can_merge()
-#define FLAG_REMOVED        144 /* Object is not in any map or invenory */
-#define FLAG_BEEN_APPLIED   145 /* The object has been applied in the past - its "identified by using" */
-#define FLAG_INSERTED       146 /* Object is or has been in a map or invenory */
+#define FLAG_REMOVED            144 /* Object is not in any map or invenory */
+#define FLAG_BEEN_APPLIED       145 /* The object has been applied in the past - its "identified by using" */
+#define FLAG_INSERTED           146 /* Object is or has been in a map or invenory */
 #define FLAG_REMOVED_LSHIFT (0b111 << (FLAG_REMOVED - (FLAG_REMOVED / 32 * 32)))
 
-#define FLAG_UNIDENTIFIABLE 147 /* Object should not be identified */
-#define FLAG_IS_NEUTRAL     148 /* alignment of this object: we need the explicit neutral setting for items */
-#define FLAG_SEE_INVISIBLE  149 /* Will see invisible player */
-#define FLAG_CAN_ROLL       150 /* Object can be rolled */
-#define FLAG_OBSCURESVIEW   151 /* Object obscures view */
+#define FLAG_UNIDENTIFIABLE     147 /* Object should not be identified */
+#define FLAG_IS_NEUTRAL         148 /* alignment of this object: we need the explicit neutral setting for items */
+#define FLAG_SEE_INVISIBLE      149 /* Will see invisible player */
+#define FLAG_CAN_ROLL           150 /* Object can be rolled */
+#define FLAG_OBSCURESVIEW       151 /* Object obscures view */
 
-#define FLAG_IS_TURNABLE    152 /* Object can change face with direction */
-#define FLAG_WALK_OFF       153 /* Object is applied when left */
-#define FLAG_FLY_ON         154 /* As WALK_ON, but only with FLAG_FLYING */
-#define FLAG_FLY_OFF        155 /* As WALK_OFF, but only with FLAG_FLYING */
-#define FLAG_IS_USED_UP     156 /* When (--food<0) the object will exit */
+#define FLAG_IS_TURNABLE        152 /* Object can change face with direction */
+#define FLAG_WALK_OFF           153 /* Object is applied when left */
+#define FLAG_FLY_ON             154 /* As WALK_ON, but only with FLAG_FLYING */
+#define FLAG_FLY_OFF            155 /* As WALK_OFF, but only with FLAG_FLYING */
+#define FLAG_IS_USED_UP         156 /* When (--food<0) the object will exit */
  /* IDENTIFIED, KNOWN_CURSED, and KNOWN_MAGICAL are three distinct flags.
   * IDENTIFIED *implies* the other two, so it makes little sense to flag an
   * object as IDENTIFIED only, but the onus here is on the arch/map/function
@@ -792,9 +792,9 @@
    *
    * For example, object foo is KNOWN_MAGICAL, KNOWN_CURSED, and UNIDENTIFIABLE.
    * Foo's  */
-#define FLAG_IDENTIFIED     157 /* item is identified */
-#define FLAG_REFLECTING     158 /* Object reflects from walls (lightning) */
-#define FLAG_CHANGING       159 /* Changes to other_arch when anim is done*/
+#define FLAG_IDENTIFIED         157 /* item is identified */
+#define FLAG_REFLECTING         158 /* Object reflects from walls (lightning) */
+#define FLAG_CHANGING           159 /* Changes to other_arch when anim is done*/
 /* Start of values in flags[5] */
 
 

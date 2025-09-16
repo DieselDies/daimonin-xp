@@ -149,17 +149,27 @@ int container_link(player_t *const pl, object_t *const sack)
     if (sack->subtype & SUBTYPE_CONTAINER_CORPSE && sack->map)
     {
         object_t *mark = find_marked_object(pl->ob);
-        if (mark && mark->type==CONTAINER)
+        if (mark && mark->type == CONTAINER)
         {
             object_t *this, *next;
+            int success = 0;
+            SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
             FOREACH_OBJECT_IN_OBJECT(this, sack, next)
             {
                 // we only precheck race, we don't want the messages here from thing_pick_up
                 if (!mark->race || mark->race == this->race)
                 {
                     // thing_pick_up handle all other. it's also adjust nrof, when we have nrof 0 items.
-                    thing_pick_up(pl->ob, this, mark, this->nrof);
+                    if (thing_pick_up(pl->ob, this, mark, this->nrof))
+                    {
+                        success++;
+                    }
                 }
+            }
+            CLEAR_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
+            if (success)
+            {
+                fix_player_weight(pl->ob); // fix encumbrance and speed
             }
         }
     }

@@ -898,11 +898,6 @@ int sum_in_range(int a, int b, int min, int max)
 // to do the stat min/max caps at end of loop and not each time on manipulation
 // todo we still have a lot manipulations need to be cleaned
 // also redundance, unnessary math and unclean logics
-// but need to test all my changes first
-
-// todo we should really reduce the calls to this function
-// when players pick up items (or buy) we always calculate full players stats
-// a player buying 20 potions in floor shop, produces 20 calls to fix_player
 
 #ifdef DEBUG_FIX_PLAYER
 void fix_player(object_t *op, char *debug_msg)

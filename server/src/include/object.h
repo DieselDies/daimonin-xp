@@ -511,6 +511,7 @@ extern void      replace_insert_ob_in_map(char *arch_string, object_t *op);
 extern object_t *get_split_ob(object_t *orig_ob, uint32 nr);
 extern object_t *decrease_ob_nr(object_t *op, uint32 i);
 extern object_t *insert_ob_in_ob(object_t *op, object_t *where);
+extern object_t *loader_insert_ob_in_ob(object_t *op, object_t *where);
 extern object_t *present_arch(archetype_t *at, map_t *m, sint16 x, sint16 y);
 extern object_t *present(unsigned char type, map_t *m, sint16 x, sint16 y);
 extern object_t *present_in_ob(unsigned char type, object_t *op);

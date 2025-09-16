@@ -208,8 +208,6 @@ void set_pticks_time(sint32 t)
 // Initialises global variables.
 static void init_globals()
 {
-    loader_is_active = 0;    // atm only used to toogle off "weight env updating" when objects inserted/merged in containers/players/monsters
-
     arch_cmp = 0;            /* How many strcmp's */
     arch_search = 0;         /* How many searches */
     arch_init = 0;           /* True if doing arch initialization */

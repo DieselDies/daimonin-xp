@@ -1861,7 +1861,7 @@ static CommandEntry commands[] =
 
     BrainTableEntry *current_entry = brain_table; // start at root
 
-    // outer loop loops the command chars step by step, also the '/0' marker"
+    // outer loop loops the command chars step by step, also the '/0' marker
     int l = strlen(cmd);
     int i = 0;
     char *pos = cmd;
@@ -2118,7 +2118,7 @@ static CommandEntry commands[] =
                 // then the inventory object would be inserted, before logic could react on FLAG_NO_INVENTORY!
                 // this is reason we must do such checks at the "end" of the the parent object
                 // see fix_after_load
-                if (!insert_ob_in_ob(tmp, ob))
+                if (!loader_insert_ob_in_ob(tmp, ob))
                 {
                     // old loader has ignored this, and discard the object, without a message
                     LOG(llevBug, "BUG: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
@@ -3189,9 +3189,7 @@ int load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int m
     // obX.mapflags = mapflags; // mapflags from outside
     // obX.old_sleft = ob->speed_left; // see fix_after_load()
 
-    loader_is_active = 1;
     int return_value = load_objectX(ob, &obX);
-    loader_is_active = 0;
 
     // LOG(llevInfo," load completed, object = %s\n", ob->name);
     // compatible return, this could be optimized

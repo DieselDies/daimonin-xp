@@ -46,8 +46,6 @@
 
 extern int   nroffiles, nrofpixmaps;
 
-EXTERN int   loader_is_active; // 0 not active, 1 active
-
 extern int   load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int mapflags);
 extern int   set_variable(char *cmd, char *val, object_t *ob);
 extern char *get_ob_diff(const object_t *op, const object_t *op2);

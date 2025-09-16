@@ -283,11 +283,7 @@ void object_gc()
     }
 }
 
-/* Function examines the 2 objects given to it, and returns true if
- * they can be merged together.
- *
- * Improvements made with merge:  Better checking on potion, and also
- * check weight. */
+/* Function examines the 2 objects given to it, and returns true if they can be merged together. */
 static inline int can_merge(object_t *ob1, object_t *ob2)
 {
     /* Non-stackable objects of course cannot merge. */
@@ -302,8 +298,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
         return 1;
 
     /* Gecko: Moved out special handling of event object nrof */
-    if ((!ob1->nrof || !ob2->nrof) &&
-         ob1->type != TYPE_EVENT_OBJECT)
+    if (ob1->type != TYPE_EVENT_OBJECT && (ob1->nrof == 0 || ob2->nrof == 0))
         return 0;
 
     /* important: don't merge objects with glow_radius set - or we come
@@ -311,7 +306,7 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
     * our calling function will do after this merge (and the calling function
     * then must first find out a merge has happen or not). The sense of stacks
     * are to store inactive items. Because glow_radius items can be active even
-    * when not apllied, merging is simply wrong here. MT.
+    * when not applied, merging is simply wrong here. MT.
     */
     if (ob1->glow_radius ||
         ob2->glow_radius)
@@ -344,6 +339,11 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      * Idea is: if inv is identical events only then go ahead and merge)
      * This goes hand in hand with the event keeping addition in get_split_ob()
      */
+
+    // this is not the best concept to allow event objects on stackable/mergeable items
+    // it needs a special time expensive handling
+    // that's reason the ob1->type == CONTAINER check is before this chain of checks
+    // if container merging is forbidden in generally, than it makes no sense to browse their inv and search for TYPE_EVENT_OBJECT
     if (ob1->inv ||
          ob2->inv)
     {
@@ -359,12 +359,17 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
         }
 
         /* Check that all inv objects are event objects */
+        // this is a fast pre scan of both inv pointers in 1 "dirty" loop, till one below pointer reaches NULL
+        // it needs a final check behind the loop, if both loops have same length
+        // it scans if ALL objects in are TYPE_EVENT_OBJECT
+        // it could prevent to fall in the next more costly loop, where we need to call expensive can_merge()
+        // BUT we would come to problems here, when bebenis buffing system would be allowed on stackable items
+        // so better keep bebenis buffing far aways from stackables
+        // if we want add more new buff logics to items, like temporary buffing or slots we will fail here
+        // this code here is also mainly not reached, because most TYPE_EVENT_OBJECT are on non stackables
+
         for (; tmp1 && tmp2; tmp1 = tmp1->below, tmp2 = tmp2->below)
         {
-            /* I don't understand how this relates to the for loops below.
-             * Surely if both invs are event objects only (so we get through
-             * this test) the following can_merge() test is redundant?
-             * -- Smacky 20100712 */
             if (tmp1->type != TYPE_EVENT_OBJECT ||
                 tmp2->type != TYPE_EVENT_OBJECT)
             {
@@ -372,19 +377,15 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
             }
         }
 
-        /* FIXME: This seems wrong. 1) this takes no account of the event types
-         * of those objects. Is it OK to stack an object with an APPLY event
-         * and one with a TRIGGER event for example. 3) even if the event types
-         * are the same, the scripts might not be. 4) even if the events and
-         * scripts are the same, the script data might not be.
-         * -- Smacky 20100712 */
-        /* Same number of events */
+        // both loops have same length (ends with NULL pointers)
         if (tmp1 ||
             tmp2)
         {
             return 0;
         }
 
+        // here is the full costly check, where event_types will be checked with recursiv calls
+        // each event in tmp1 MUST find a match in tmp2, if not we return 0 (can't merge)
         FOREACH_OBJECT_IN_OBJECT(tmp1, ob1, next1)
         {
             FOREACH_OBJECT_IN_OBJECT(tmp2, ob2, next2)
@@ -516,13 +517,15 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
  * mergeable). tmp is also marked for removal.
  * Returns pointer to op if it succeeded in the merge, otherwise NULL
  */
+
+// todo, we have still unnecessary and also redundant calls to merge_ob (see decrease_ob_nr)
 object_t * merge_ob(object_t *op, object_t *tmp)
 {
     /* Nothing to merge with or op is non-stackable or has nrof 0, */
     if (!op || !QUERY_FLAG(op, FLAG_CAN_STACK) || !op->nrof)
         return NULL;
 
-    /* Calculate tmp. It is a bug to attempt a merge with an obj in limbo. */
+    // this is mode to calculate tmp in relation to where op is in (map or env)
     if (tmp == NULL)
     {
         if (op->map)
@@ -551,10 +554,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
         if (tmp == op)
             continue;
 
-        /* Just merge with the first match. This should be fine as previous
-         * merges will have taken care of other matches: there should never be
-         * a situation where there are more than two mergeable objects on a
-         * square/in an env. */
+        // merge with first match we find
         if (tmp->nrof && can_merge(op, tmp))
         {
 #if DEBUG_MERGE_OB
@@ -563,12 +563,26 @@ object_t * merge_ob(object_t *op, object_t *tmp)
                 STRING_OBJ_NAME(tmp), TAG(tmp), tmp->nrof,
                 STRING_OBJ_NAME(op), TAG(op), op->nrof);
 #endif
+            // current logic : instead of merging op in tmp, we merge tmp in op
+            // we update nrof of op and remove tmp and outer functions can insert op
+            // normally a simple increase of tmp->nrof would be much faster
+            // but every call to insert_ob_in_ob or insert_ob_in_map would needed to be informed about this merge
+            // and would need to discard their own object ob and process with the existing object tmp
+            // atm I have better things to do, so I keep it this way
+            // but because each merge is a remove_ob and a insert_ob_in_ob/insert_ob_in_map
+            // we can at least avoid double calls to fix_player_weight in insert_ob_in_ob, see there
+
             op->nrof = op->nrof + tmp->nrof;
             remove_ob(tmp);
 
-            // loader uses sum_weight logic to calc weight for envs each time a container is full loaded
-            if (loader_is_active == 0 && op->env && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
-                RegrowBurdenTree(op, op->nrof, 1); // update weight of ->env
+            // we call merge_ob from so different places, I keep RegrowBurdenTree and OBJECT_UPDATE_UPD(op, UPD_NROF) in here
+            // don't want to check and rewrite all the calling places
+            // but its stupid to call a OBJECT_UPDATE_UPD(op, UPD_NROF), when we also call a OBJECT_UPDATE_INS(op)
+            // also currently OBJECT_UPDATE_UPD is redirected to a OBJECT_UPDATE_INS, so we call this twice
+            // so makes no sense to optimize this, so long client update is this dirty
+
+            if (op->env && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+                RegrowBurdenTree(op, op->nrof, 1); // update carry of env
 
             OBJECT_UPDATE_UPD(op, UPD_NROF);
             return op;
@@ -579,7 +593,8 @@ object_t * merge_ob(object_t *op, object_t *tmp)
 }
 
 // called from loader, map loader and from player init
-// move item logics uses RegrowBurdenTree to update weight
+// move item logics uses RegrowBurdenTree to update env carry
+// here we return sum and outer call sets carry on env
 sint32 sum_weight(object_t *op)
 {
     sint32 sum = 0;
@@ -673,8 +688,10 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
 object_t * is_player_inv(object_t *op)
 {
     for (; op != NULL && op->type != PLAYER; op = op->env)
-        if (op->env == op)
-            op->env = NULL;
+        // we check here if op->env is pointing on itself. At several other places we don't do this validation
+        // we can remove this, if op would be op->env, we can be sure we would loop endless at these other places
+        //if (op->env == op)
+        //    op->env = NULL;
     return op;
 }
 
@@ -1459,7 +1476,6 @@ static void RemoveFromEnv(object_t *op)
     if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
     {
         RegrowBurdenTree(op, op->nrof, -1);
-        fix_player_weight(is_player_inv(op->env));
     }
 
     /* Sort out the revised object chain. */
@@ -1487,10 +1503,51 @@ static void RemoveFromEnv(object_t *op)
         RecalculateEventFlags(env);
     }
 
-    if (env->type == PLAYER &&
-        !QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
+    // most important rule is, that we call any FIX_PLAYER or fix_player_weight BEHIND the remove and RegrowBurdenTree call
+    // this is reason, best place do to this is normaly inside here
+    // for system object, we don't need to recalc op->carrying
+    // but we need situationally call a FIXPLAYER when removed directly from player
+    // this could be improved, because not all system objects removed from players need a FIXPLAYER
+    // we can also force a FIXPLAYER on non system items, for example if player has removed an applied item
+    // this flag should only be used, in this special situation, when player env is directly above us.
+    if (env->type == PLAYER) // directly in a player
     {
-        FIX_PLAYER(env, "remove_ob()");
+        if (!QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
+        {
+            if (QUERY_FLAG(op, FLAG_SYS_OBJECT)) // this makes only sense when directly removed from player
+            {
+                FIX_PLAYER(env, "RemoveFromEnv SYSTEM");
+            }
+            else if (QUERY_FLAG(op, FLAG_UNAPPLIED_NEED_FIX)) // ThingCanDiscard in item.c wants us to force a fixplayer
+            {
+                FIX_PLAYER(env, "RemoveFromEnv APPLIED");
+                CLEAR_FLAG(op, FLAG_UNAPPLIED_NEED_FIX);
+                // situations where this flag is set on system items or also a FLAG_NO_FIX_PLAYER is set should not happen
+                // if so, we would also need a clean of this flag there
+            }
+            else
+            {
+                fix_player_weight(env);
+            }
+        }
+    }
+    else // not directly in a player
+    {
+        // check if we are in an env inside a player
+        object_t *tmp = env;
+        while (tmp->env != NULL)
+        {
+            tmp = tmp->env;
+            if (tmp->type == PLAYER)
+            {
+                if (!QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
+                {
+                    fix_player_weight(tmp);
+                }
+                // no need to check FLAG_UNAPPLIED_NEED_FIX. we can only unapply equipped items when directly in player env
+                break;
+            }
+        }
     }
 }
 
@@ -1567,6 +1624,9 @@ static void RemoveFromMap(object_t *op, msp_t *msp)
 }
 
 /* Recursively remove the inventory of op. */
+// only used to clear quest data inventory
+// using this for non system in player env would be brutal
+// because for each object we remove we would trigger RegrowBurdenTree and a FIXPLAYER
 void remove_ob_inv(object_t *op)
 {
     object_t *this,
@@ -1646,6 +1706,8 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
         /* Players may have lifesaving through some applied inventory item. */
         if (victim->type == PLAYER)
         {
+            // todo loop over item slots and not over full inventory
+            // but looping over slots, players can't control anymore what livesave item is triggered first
             FOREACH_OBJECT_IN_OBJECT(this, victim, next)
             {
                 if (QUERY_FLAG(this, FLAG_APPLIED) &&
@@ -2284,11 +2346,10 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         }
     }
 
-    /* A stackable object with nrof 0 is junk.
-     * We do this because otherwise objects marked for removal by merge_ob() can be un-removed here. */
-    if (QUERY_FLAG(op, FLAG_CAN_STACK) &&
+    // I moved this check some lines below.
+    /*if (QUERY_FLAG(op, FLAG_CAN_STACK) &&
         !op->nrof)
-        return NULL;
+        return NULL;*/
 
 #ifdef POSITION_DEBUG
     op->ox = op->x;
@@ -2315,8 +2376,20 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
         op->y = y;
     }
 
-    if (!(flag & INS_NO_MERGE))
-        (void)merge_ob(op, NULL);
+    if (QUERY_FLAG(op, FLAG_CAN_STACK))
+    {
+        /* A stackable object with nrof 0 is junk.
+         * We do this because otherwise objects marked for removal by merge_ob() can be un-removed here. */
+        if (op->nrof == 0)
+        {
+            LOG(llevInfo, "INFO: insert_ob_in_map(): Discard stackable nrof 0 object %s in map %s\n",
+                STRING_OBJ_NAME(op), m->name); // log this as a llevBug?
+            return NULL;
+        }
+
+        if (!(flag & INS_NO_MERGE))
+            (void)merge_ob(op, NULL);
+    }
 
     CLEAR_FLAG(op, FLAG_REMOVED);
     SET_FLAG(op, FLAG_INSERTED);
@@ -2690,6 +2763,8 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
     copy_object(orig_ob, newob);
 
     /* Gecko: copy inventory (event objects)  */
+
+    // if we split items with event objects in, we need to copy this event objects also to the new object
     FOREACH_OBJECT_IN_OBJECT(tmp, orig_ob, next)
     {
         if (tmp->type == TYPE_EVENT_OBJECT)
@@ -2716,11 +2791,12 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
 
 object_t * decrease_ob_nr(object_t *op, uint32 i)
 {
-    if (i == 0) // objects with op->nrof require this check
+    if (i == 0) // objects with op->nrof require this check. // some more info why this is needed would be nice.
+    // why should someone call decrease_ob_nr by 0? also we don't handle i <= 0
     {
         return op;
     }
-    else if (i > op->nrof) // can't decrease by more than there are
+    else if (i > op->nrof) // can't decrease more than we have
     {
         i = op->nrof;
     }
@@ -2730,37 +2806,51 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
     {
         if (op->env)
         {
-            /* There are still some left. */
-            if (i < op->nrof)
+            if (i < op->nrof) // remove partially (decrease a stack)
             {
-                uint16 flags = UPD_NROF;
-
                 op->nrof -= i;
+                uint16 flags = UPD_NROF;
 
                 if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
                 {
                     RegrowBurdenTree(op, i, -1);
-                    fix_player_weight(is_player_inv(op->env));
                     flags |= UPD_WEIGHT;
+
+                    object_t *tmp = op->env;
+                    do // check if we are in a player
+                    {
+                        if (tmp->type == PLAYER)
+                        {
+                            if (!QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
+                            {
+                                fix_player_weight(tmp);
+                            }
+                            break;
+                        }
+                        tmp = tmp->env;
+                    } while (tmp != NULL);
                 }
 
                 OBJECT_UPDATE_UPD(op, flags);
             }
-            /* We removed all! */
-            else
+            else // remove all (remove object)
             {
                 remove_ob(op);
-                op->nrof = 0; // after remove_ob() so RegrowBurdenTree() works
+                op->nrof = 0; // need to be done after remove_ob so RegrowBurdenTree can calc weight of op
             }
         }
         else // if (op->map)
         {
+            // instead of remove nrof, we remove and reinsert op
+            // this triggers a second call to merge_ob including the expensive call to can_merge
+            // at least we are not in a player or an env in a player and produce redundant fix_player_weight calls
+            // I must ignore this for the moment, I made to much other changes around insert/remove logics need to be tested first
+
             op->nrof -= i;
             remove_ob(op);
             move_check_off(op, NULL, MOVE_FLAG_VANISHED);
 
-            /* Anything left? Reinsert it at head of inv. */
-            if (op->nrof)
+            if (op->nrof) // something to reinsert?
             {
                 insert_ob_in_map(op, op->map, op, 0);
             }
@@ -2777,42 +2867,27 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
     }
 }
 
-/* Inserts op in the linked list inside where.
- *
- * The function returns now pointer to inserted item, and return value can
- * be != op, if items are merged. */
-object_t *insert_ob_in_ob(object_t *op, object_t *where)
+// Everywhere, we have this massiv overloaded functions, want to handle a ton of different situations.
+// In insert_ob_in_ob we see, how extrem this could be for performance.
+// Better have some redundant code and two functions is this situation.
+// Loading maps and players is costly, so why also slow this process down to handle non loading related insert logics?
+
+// this is split of insert_ob_in_ob especially for loader
+// loader is only calling this from one place, when loading containers
+// this call is save, so op and where can't be NULL
+object_t *loader_insert_ob_in_ob(object_t *op, object_t *where)
 {
-    map_t *m;
-    object_t    *merged;
-
-    if (!op)
-    {
-        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert nothing!\n",
-            __FILE__);
-
-        return NULL;
-    }
-    else if (!where)
-    {
-        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert %s[%d] in nowhere!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
-
-        return op;
-    }
-    if (!QUERY_FLAG(op, FLAG_REMOVED))
-    {
-        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert non-removed %s[%d]!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
-
-        return op;
-    }
-    else if (op->more)
+    // skip op and where NULL check
+    // FLAG_REMOVED is not a flag saved or loaded by loader
+    // loader starts with new initialised objects, where objects start with FLAG_REMOVED == "true"
+    // so we can skip FLAG_REMOVED check
+    // I keep the 3 other sanity checks, could be they are partially unnessary, because loader checks them too
+    if (op->more)
     {
         LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert multipart %s[%d]!\n",
             __FILE__, STRING_OBJ_NAME(op), TAG(op));
 
-        return op;
+        return NULL; // loader want for sure know about this
     }
     else if (where->head)
     {
@@ -2821,56 +2896,57 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
             __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(where),
             TAG(where));
     }
-
-    /* A stackable object with nrof 0 is junk.
-     * We do this because otherwise objects marked for removal by merge_ob()
-     * can be un-removed here. */
     if (op->nrof == 0 && QUERY_FLAG(op, FLAG_CAN_STACK))
     {
+        LOG(llevInfo, "Info:: %s:insert_ob_in_ob(): Called with FLAG_CAN_STACK on nrof 0 for %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+        // I want to log this, if this is common practice or a rar situation, if so we should log it as llevBug
         return NULL;
     }
 
-    /* Sort out the revised object chain. */
-    m = op->map;    // if op was removed from a map op->map != NULL
-    op->map = NULL; // op->map must be nulled for merge_ob()
+    // skip all on the fly value reset
+    // we coming from loader, where objects starting clean initialised and values get loaded after in
+    // so we have no old map, above, below pointers
+
     op->env = where;
-    op->above = op->below = NULL;
+
 #ifdef POSITION_DEBUG
     op->ox = 0;
     op->oy = 0;
 #endif
 
     // cleaning x/y before inserting in other objects costs some extra time, but saves parsing time when saving/loading player/apartment/maps
-    op->x = 0;
-    op->y = 0;
+    // op->x = 0;
+    // op->y = 0;
+    // I deactivated this, our current active player base should be cleaned enough
+    // if we have a big revival of older players, we can activate this cleaning again
+    // we also still have this cleaning activ on non loader inserts
 
-    /* We only care about merged as an indicator of whether it did or not
-     * (whether merged != NULL) so we know whether or not to call
-     * RegrowBurdenTree() below. Either way, op is still our real object being
-     * inserted. */
-    merged = merge_ob(op, NULL);
-    CLEAR_FLAG(op, FLAG_REMOVED);
+    // I skip the merge logic during loading, checking each object if it can merge is expensive
+    // normally in 99,99...% when we insert in envs for map loading or player loading there should be no situation to merge
+    // it can only be a bad map definition or a merge bug at running time saved to player or apartment
+    // to work again such rar situation with testing all inserts if they can merge is crazy
+    // players can clean such bugs and merge on their own by simple droping/picking up
+    // bugs in maps need to be notifed, so a mapmaker can fix this
+    // loader gains a lot speed here, if we skip the merge check
+
+    CLEAR_FLAG(op, FLAG_REMOVED); // !!! this is important to clear !!!
+    // all new initialised objects are flagged by default with FLAG_REMOVED == "true"
+    // missing this clean would wipe out all player data during loading and also would not load container and mobs on maps
     SET_FLAG(op, FLAG_INSERTED);
-
-    if (!where->inv)
+    if (where->inv == NULL) // no other item in where
     {
+        // link us as first item in where
         where->inv = op;
     }
     else
     {
+        // link us before the old first item in where
         op->below = where->inv;
         op->below->above = where->inv = op;
     }
 
-    /* See if op moved between maps/containers. */
-    if (op->speed && m)
-    {
-        activelist_remove_inline(op);
-    }
-
-    // loader uses sum_weight logic to calc weight for envs each time a container is full loaded
-    if (loader_is_active == 0 && !merged && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
-        RegrowBurdenTree(op, op->nrof, 1); // update weight of ->env
+    // we can skip activelist_remove_inline reset
 
     /* For event objects set the new env's event flags. */
     if (op->type == TYPE_EVENT_OBJECT)
@@ -2892,13 +2968,216 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
         }
     }
 
-    update_ob_speed(op);
-    OBJECT_UPDATE_INS(op);
+    // loader uses sum_weight logic to calc weight for envs each time a container is full loaded
+    // also loader is probably in FLAG_NO_FIX_PLAYER mode, if not would be pain for cpu
+    // so no need to check this flag and simply don't call fixplayer
+    // also no need to call update client, for each object we are inserting during loading.
+    // why do we need client update, when we are in loader mode?
+    // in most cases for sure not and it would be only a waste of cpu ticks
+    // if we have special situations where loader is used to insert content in player linked containers and a client update is needed
+    // the calls there should trigger a client update
+    // it's like in 1 of a several thousands calls we perhaps need this and then someone is saying:
+    // "ok then let's do this for all x k objects to be save we trigger it on the one"
+    // atm I also don't see situations, where we directly load in an object in a container/player
+    // we use loader to generate objects with to parse strings, but don't load them directly.
+    // also the insert_ob_in_ob is only called from loader directly when we load content from container.
+    // in all other situations, we parse an object and insert it outside loading
+    // map loading and player loading insert their parsed object on their own
+    // map loading NEVER need a client update, because no other player can't be in an unloaded map
+    // player loading needs an update client for other players at same spot, but thats done outside loader
 
-    if (op->env->type == PLAYER &&
-        !QUERY_FLAG(op->env, FLAG_NO_FIX_PLAYER))
+    // update_ob_speed(op); // this is also done during loading when reaching an "end" command
+    // also its not needed for arches and artifact loading, its only needed for "living" objects
+    return op;
+}
+
+// insert op in where
+// return op or NULL (op can have different nrof after merged)
+object_t *insert_ob_in_ob(object_t *op, object_t *where)
+{
+    map_t    *map;
+    object_t *merged;
+
+    if (!op)
     {
-        FIX_PLAYER(op->env, "insert_ob_in_ob()");
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert nothing!\n",
+            __FILE__);
+
+        return NULL;
+    }
+    else if (!where)
+    {
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert %s[%d] in nowhere!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+
+        return op;
+    }
+    if (!QUERY_FLAG(op, FLAG_REMOVED))
+    {
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert non-removed %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+
+        // we call this bug and return "everything is fine" ?
+        return op; // todo rethink this
+    }
+    else if (op->more)
+    {
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert multipart %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+
+        return op; // todo rethink this return
+    }
+    else if (where->head)
+    {
+        where = where->head;
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert %s[%d] in multipart's body, redirecting to head %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(where),
+            TAG(where));
+    }
+
+    /* A stackable object with nrof 0 is junk.
+     * We do this because otherwise objects marked for removal by merge_ob()
+     * can be un-removed here. */
+    if (op->nrof == 0 && QUERY_FLAG(op, FLAG_CAN_STACK))
+    {
+        LOG(llevInfo, "Info:: %s:insert_ob_in_ob(): Called with FLAG_CAN_STACK on nrof 0 for %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+        // I want to log this, if this is common practice or a rar situation, if so we should log it as llevBug.
+        return NULL;
+    }
+
+    /* Sort out the revised object chain. */
+    // thats so clean code
+    // at other place, when we have removed our item from a map, we let the ob->map pointer untouched
+    // so we can use it here as a flag to remove it later from activelist
+    // but we need first to remember this flag-map-pointer
+    // because we need to NULL it before calling merge
+    // then we can later do the activelist_remove_inline(op) if we are flagged
+
+    map = op->map; // if op was removed from a map op->map != NULL
+    // remember map, we need this only as addionally flag. objects with speed and map need to be removed from activelist
+    op->map = NULL; // op->map must be nulled for merge_ob()
+    op->env = where;
+    op->above = op->below = NULL;
+#ifdef POSITION_DEBUG
+    op->ox = 0;
+    op->oy = 0;
+#endif
+
+    // cleaning x/y before inserting in other objects costs some extra time, but saves parsing time when saving/loading player/apartment/maps
+    op->x = 0;
+    op->y = 0;
+
+    // merge uses twisted logic
+    // when found a match it's adding his nrof to our op and deleting his match
+    // so because of the remove_ob call in merge_ob when "merging", we produce a second call to fix_player_weight
+    // if we want not double call fix_player_weight we need flag FLAG_NO_FIX_PLAYER
+    // but where could be also a non player env in a player and we NEED to set FLAG_NO_FIX_PLAYER on player
+    // that's reason we need get the player object here, what means more processing time
+    // but we save extra math of emcumbrance and speed
+
+    object_t *env = where;
+    if (env->type != PLAYER) // if env is directly a player, we can skip the env search
+    {
+        while (env->env != NULL)
+        {
+            env = env->env;
+            if (env->type == PLAYER)
+            {
+                break;
+            }
+        }
+    }
+
+    if (env->type == PLAYER && !QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
+    {
+        SET_FLAG(env, FLAG_NO_FIX_PLAYER);
+        merged = merge_ob(op, NULL); // returns op or NULL
+        CLEAR_FLAG(env, FLAG_NO_FIX_PLAYER);
+    }
+    else
+    {
+        merged = merge_ob(op, NULL); // returns op or NULL
+    }
+
+    // we use merged only as flag, when merged, the call to RegrowBurdenTree() was done in merge_ob
+    // when not merged, we need to call the RegrowBurdenTree() inside here
+    // merge is also manipulating directly nrof of op and is calling an OBJECT_UPDATE_UPD
+
+    CLEAR_FLAG(op, FLAG_REMOVED);
+    SET_FLAG(op, FLAG_INSERTED);
+
+    if (where->inv == NULL) // no other item in where
+    {
+        // link us as first item in where
+        where->inv = op;
+    }
+    else
+    {
+        // link us before the old first item in where
+        op->below = where->inv;
+        op->below->above = where->inv = op;
+    }
+
+    /* See if op moved between maps/containers. */
+    // remove op with speed and map from activelist
+    if (op->speed && map)
+    {
+        activelist_remove_inline(op);
+    }
+
+    /* For event objects set the new env's event flags. */
+    if (op->type == TYPE_EVENT_OBJECT)
+    {
+        if (op->subtype >= 1)
+        {
+            where->event_flags |= PLUGIN_EVENT_FLAG(op->subtype);
+        }
+    }
+    /* For normal or item quest triggers being inserted into a container set
+     * the container's event flag. */
+    else if (op->type == TYPE_QUEST_TRIGGER)
+    {
+        if ((op->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
+             op->subtype == SUBTYPE_QUEST_TRIGGER_ITEM) &&
+             where->type == CONTAINER)
+        {
+            where->event_flags |= PLUGIN_EVENT_FLAG(PLUGIN_EVENT_SPECIAL_QUEST);
+        }
+    }
+
+    // call RegrowBurdenTree only when not done in merge and for non system objects
+    if (!merged && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
+        RegrowBurdenTree(op, op->nrof, 1); // update weight of ->env
+
+    update_ob_speed(op); // this is update_ob_speed on op, FIX_PLAYER or fix_player_weight do this on player
+    OBJECT_UPDATE_INS(op); // for system objects probably not needed for players, but could be sa is linked to
+    // todo could be optimized
+
+    if (where->type == PLAYER) // directly in player
+    {
+        if (!QUERY_FLAG(where, FLAG_NO_FIX_PLAYER))
+        {
+            // redirect non system to fix_player_weight saves a lot cpu ticks
+            if (QUERY_FLAG(op, FLAG_SYS_OBJECT))
+            {
+                // it's still an overload doing a fixplayer for all system objects.
+                // todo : we could add some type checks here, where we don't need a fixplayer
+                // but wait first, when and how often this triggers now, after we redirected the majority to fix_player_weight
+                FIX_PLAYER(where, "insert_ob_in_ob()");
+            }
+            else
+            {
+                fix_player_weight(where);
+            }
+        }
+    }
+    else if (env->type == PLAYER) // not directly in player (instead we are in an env in a player)
+    {
+        if (!QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
+        {
+            fix_player_weight(env);
+        }
     }
 
     return op;
