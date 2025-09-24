@@ -687,7 +687,7 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
  */
 object_t * is_player_inv(object_t *op)
 {
-    for (; op != NULL && op->type != PLAYER; op = op->env)
+    for (; op != NULL && op->type != PLAYER; op = op->env);
         // we check here if op->env is pointing on itself. At several other places we don't do this validation
         // we can remove this, if op would be op->env, we can be sure we would loop endless at these other places
         //if (op->env == op)
