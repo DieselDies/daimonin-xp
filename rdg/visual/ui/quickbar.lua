@@ -21,11 +21,13 @@ local function attempt_generation(seed)
     if tonumber(seed) then
         seed = tonumber(seed)
         max_attempts = 1
+    else
+        seed = nil
     end
 
     for i = 1, max_attempts do
         attempts = attempts + 1
-        dungeon = CreateDungeon(seed, OpenProject:Convert())
+        dungeon = Dungeon.Create(seed, OpenProject:Convert())
 
         if dungeon and dungeon.completed then
             OpenProject.dungeon = dungeon
@@ -69,7 +71,7 @@ function Quickbar.new(width, height)
         path = ffi.new("bool[1]"),
     }
     self.template = OpenProject.generation
-    self.seed = nil
+    self.seed = ffi.new("char[16]")
 
     return self
 end
@@ -110,19 +112,8 @@ function Quickbar:Draw()
         end
     end
 
-    local new_seed = ffi.new("char[16]")
-
-    if tonumber(self.seed) then
-        ffi.copy(new_seed, self.seed, 16)
-    end
-
     imgui.SameLine()
-    imgui.InputText("Seed value", new_seed, 16)
-    self.seed = ffi.string(new_seed)
-
-    if not tonumber(self.seed) then
-        self.seed = last_seed
-    end
+    imgui.InputText("Seed value", self.seed, 16)
 
     if imgui.Button("Map View") then
         if OpenProject.dungeon then

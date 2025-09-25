@@ -4,18 +4,30 @@ local path = (...):gsub("[^%.]*$", "")
 local M = require(path .. "master")
 local ffi = require("ffi")
 local bit = require("bit")
+local love = require("love")
 
 local C = M.C
+local L = M.love
+local _common = M._common
 
-local L = {}
-M.love = L
+local vertexformat
 
-
-local vertexformat = {
-    {"VertexPosition", "float", 2},
-    {"VertexTexCoord", "float", 2},
-    {"VertexColor", "byte", 4}
-}
+local major, minor = love.getVersion()
+if major == 12 then
+    vertexformat = {
+        {location=0, format="floatvec2"},
+        {location=1, format="floatvec2"},
+        {location=2, format="unorm8vec4"}
+    }
+elseif major == 11 then
+    vertexformat = {
+        {"VertexPosition", "float", 2},
+        {"VertexTexCoord", "float", 2},
+        {"VertexColor", "byte", 4}
+    }
+else
+    error("This version of LÖVE is not supported by cimgui-love")
+end
 
 local lovekeymap = {
     ["return"] = C.ImGuiKey_Enter,
@@ -124,36 +136,41 @@ local lovekeymap = {
 
     ["menu"] = C.ImGuiKey_Menu,
 
-    ["lctrl"] = {C.ImGuiKey_LeftCtrl, C.ImGuiKey_ModCtrl},
-    ["lshift"] = {C.ImGuiKey_LeftShift, C.ImGuiKey_ModShift},
-    ["lalt"] = {C.ImGuiKey_LeftAlt, C.ImGuiKey_ModAlt},
-    ["lgui"] = {C.ImGuiKey_LeftSuper, C.ImGuiKey_ModSuper},
-    ["rctrl"] = {C.ImGuiKey_RightCtrl, C.ImGuiKey_ModCtrl},
-    ["rshift"] = {C.ImGuiKey_RightShift, C.ImGuiKey_ModShift},
-    ["ralt"] = {C.ImGuiKey_RightAlt, C.ImGuiKey_ModAlt},
-    ["rgui"] = {C.ImGuiKey_RightSuper, C.ImGuiKey_ModSuper},
+    ["lctrl"] = {C.ImGuiKey_LeftCtrl, C.ImGuiMod_Ctrl},
+    ["lshift"] = {C.ImGuiKey_LeftShift, C.ImGuiMod_Shift},
+    ["lalt"] = {C.ImGuiKey_LeftAlt, C.ImGuiMod_Alt},
+    ["lgui"] = {C.ImGuiKey_LeftSuper, C.ImGuiMod_Super},
+    ["rctrl"] = {C.ImGuiKey_RightCtrl, C.ImGuiMod_Ctrl},
+    ["rshift"] = {C.ImGuiKey_RightShift, C.ImGuiMod_Shift},
+    ["ralt"] = {C.ImGuiKey_RightAlt, C.ImGuiMod_Alt},
+    ["rgui"] = {C.ImGuiKey_RightSuper, C.ImGuiMod_Super},
 }
+_common.lovekeymap = lovekeymap
 
-local textureObject
 local strings = {}
 
-L._textures = setmetatable({},{__mode="v"})
+_common.callbacks = setmetatable({},{__mode="v"})
+
+local cliboard_callback_get, cliboard_callback_set
+local io, platform_io
 
 function L.Init()
     C.igCreateContext(nil)
-    L.BuildFontAtlas()
+    io = C.igGetIO()
+    platform_io = C.igGetPlatformIO()
 
-    local io = C.igGetIO()
-
-    io.GetClipboardTextFn = function(userdata)
+    cliboard_callback_get = ffi.cast("const char* (*)(void*)", function(userdata)
         return love.system.getClipboardText()
-    end
-    io.SetClipboardTextFn = function(userdata, text)
+    end)
+    cliboard_callback_set = ffi.cast("void (*)(void*, const char*)", function(userdata, text)
         love.system.setClipboardText(ffi.string(text))
-    end
+    end)
+
+    platform_io.Platform_GetClipboardTextFn = cliboard_callback_get
+    platform_io.Platform_SetClipboardTextFn = cliboard_callback_set
 
     local dpiscale = love.window.getDPIScale()
-    io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.x = dpiscale, dpiscale
+    io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y = dpiscale, dpiscale
 
     love.filesystem.createDirectory("/")
     strings.ini_filename = love.filesystem.getSaveDirectory() .. "/imgui.ini"
@@ -163,29 +180,22 @@ function L.Init()
     io.BackendPlatformName = strings.impl_name
     io.BackendRendererName = strings.impl_name
 
-    io.BackendFlags = bit.bor(C.ImGuiBackendFlags_HasMouseCursors, C.ImGuiBackendFlags_HasSetMousePos)
+    io.BackendFlags = bit.bor(C.ImGuiBackendFlags_HasMouseCursors, C.ImGuiBackendFlags_HasSetMousePos, C.ImGuiBackendFlags_RendererHasTextures)
 end
 
-function L.BuildFontAtlas()
-    local io = C.igGetIO()
-    local pixels, width, height = ffi.new("unsigned char*[1]"), ffi.new("int[1]"), ffi.new("int[1]")
-    C.ImFontAtlas_GetTexDataAsRGBA32(io.Fonts, pixels, width, height, nil)
-    local imgdata = love.image.newImageData(width[0], height[0], "rgba8", ffi.string(pixels[0], width[0]*height[0]*4))
-    textureObject = love.graphics.newImage(imgdata)
+local custom_shader
+
+function L.SetShader(shader)
+    custom_shader = shader
 end
 
 function L.Update(dt)
-    local io = C.igGetIO()
     io.DisplaySize.x, io.DisplaySize.y = love.graphics.getDimensions()
     io.DeltaTime = dt
 
     if io.WantSetMousePos then
         love.mouse.setPosition(io.MousePos.x, io.MousePos.y)
     end
-end
-
-local function love_texture_test(t)
-    return t:typeOf("Texture")
 end
 
 local cursors = {
@@ -200,9 +210,72 @@ local cursors = {
     [C.ImGuiMouseCursor_NotAllowed] = love.mouse.getSystemCursor("no"),
 }
 
+local mesh, meshdata, idx_buffer
+local max_vertexcount = -math.huge
+local max_indexcount = -math.huge
+
+local textures = setmetatable({}, {__mode = "v"})
+local external_textures = setmetatable({}, {__mode = "k"})
+local internal_textures_set = {}
+
+function L.TextureRef(texture)
+    assert(texture, "Argument should be a LÖVE texture")
+    local id = external_textures[texture]
+    if not id then
+        id = #textures + 1
+        textures[id] = texture
+        external_textures[texture] = id
+    end
+    local ref = ffi.new("ImTextureRef")
+    ref._TexData = nil
+    ref._TexID = id
+    return ref
+end
+
 function L.RenderDrawLists()
-    local io = C.igGetIO()
+    -- Avoid rendering when minimized
+    if io.DisplaySize.x == 0 or io.DisplaySize.y == 0 or not love.window.isVisible() then return end
+
+    love.graphics.push("all")
+
+    _common.RunShortcuts()
     local data = C.igGetDrawData()
+
+    -- process textures
+    if (data.Textures) then
+        for i = 0, data.Textures.Size - 1 do
+            local tex = data.Textures.Data[i]
+            local status = tex.Status
+            if status ~= C.ImTextureStatus_OK then
+                if status == C.ImTextureStatus_WantCreate then
+                    assert(tex.Format == C.ImTextureFormat_RGBA32, "Only the RGBA32 texture format is supported.")
+                    local imgdata = love.image.newImageData(tex.Width, tex.Height)
+                    ffi.copy(imgdata:getFFIPointer(), tex.Pixels, tex:GetSizeInBytes());
+                    local img = love.graphics.newImage(imgdata)
+                    local id = #textures + 1
+                    textures[id] = img
+                    internal_textures_set[img] = true
+                    tex:SetTexID(id)
+                    tex:SetStatus(C.ImTextureStatus_OK)
+                elseif status == C.ImTextureStatus_WantUpdates then
+                    local id = tonumber(tex.TexID)
+                    local img = textures[id]
+                    local imgdata = love.image.newImageData(tex.Width, tex.Height)
+                    ffi.copy(imgdata:getFFIPointer(), tex.Pixels, tex:GetSizeInBytes());
+                    img:replacePixels(imgdata)
+                    tex:SetStatus(C.ImTextureStatus_OK)
+                elseif status == C.ImTextureStatus_WantDestroy and tex.UnusedFrames > 0 then
+                    local id = tonumber(tex.TexID)
+                    local img = textures[id]
+                    img:release()
+                    textures[id] = nil
+                    internal_textures_set[img] = nil
+                    tex:SetTexID(0)
+                    tex:SetStatus(C.ImTextureStatus_Destroyed)
+                end
+            end
+        end
+    end
 
     -- change mouse cursor
     if bit.band(io.ConfigFlags, C.ImGuiConfigFlags_NoMouseCursorChange) ~= C.ImGuiConfigFlags_NoMouseCursorChange then
@@ -215,59 +288,70 @@ function L.RenderDrawLists()
         end
     end
 
-    -- Avoid rendering when minimized, scale coordinates for retina displays
-    -- (screen coordinates != framebuffer coordinates)
-    if io.DisplaySize.x == 0 or io.DisplaySize.y == 0 or not love.window.isVisible() then return end
-    C.ImDrawData_ScaleClipRects(data, io.DisplayFramebufferScale)
-
     for i = 0, data.CmdListsCount - 1 do
-        local cmd_list = data.CmdLists[i]
-        local VtxSize = cmd_list.VtxBuffer.Size*ffi.sizeof("ImDrawVert")
-        local meshdata = love.image.newImageData(VtxSize/4, 1)
-        ffi.copy(meshdata:getFFIPointer(), cmd_list.VtxBuffer.Data, VtxSize)
-        local mesh = love.graphics.newMesh(vertexformat, meshdata, "triangles", "static")
+        local cmd_list = data.CmdLists.Data[i]
 
-        local IdxBuffer = {}
-        for k = 1, cmd_list.IdxBuffer.Size do
-            IdxBuffer[k] = cmd_list.IdxBuffer.Data[k - 1] + 1
+        local vertexcount = cmd_list.VtxBuffer.Size
+        local data_size = vertexcount * ffi.sizeof("ImDrawVert")
+        if vertexcount > max_vertexcount then
+            max_vertexcount = vertexcount
+            if mesh then mesh:release() end
+            if meshdata then meshdata:release() end
+            meshdata = love.data.newByteData(math.max(data_size, ffi.sizeof("ImDrawVert")))
+            ffi.copy(meshdata:getFFIPointer(), cmd_list.VtxBuffer.Data, data_size)
+            mesh = love.graphics.newMesh(vertexformat, meshdata, "triangles", "stream")
+        else
+            ffi.copy(meshdata:getFFIPointer(), cmd_list.VtxBuffer.Data, data_size)
+            mesh:setVertices(meshdata)
         end
-        mesh:setVertexMap(IdxBuffer)
+
+        local indices_data_size = cmd_list.IdxBuffer.Size * ffi.sizeof("ImDrawIdx")
+
+        if cmd_list.IdxBuffer.Size > max_indexcount then
+            max_indexcount = cmd_list.IdxBuffer.Size
+            if idx_buffer then idx_buffer:release() end
+            idx_buffer = love.data.newByteData(math.max(indices_data_size, ffi.sizeof("ImDrawIdx")))
+        end
+
+        ffi.copy(idx_buffer:getFFIPointer(), cmd_list.IdxBuffer.Data, indices_data_size)
+
+        mesh:setVertexMap(idx_buffer, "uint16")
 
         for k = 0, cmd_list.CmdBuffer.Size - 1 do
             local cmd = cmd_list.CmdBuffer.Data[k]
-            if cmd.ElemCount > 0 then
+            if cmd.UserCallback ~= nil then
+                local callback = _common.callbacks[ffi.string(ffi.cast("void*", cmd.UserCallback))] or cmd.UserCallback
+                callback(cmd_list, cmd)
+            elseif cmd.ElemCount > 0 then
                 local clipX, clipY = cmd.ClipRect.x, cmd.ClipRect.y
                 local clipW = cmd.ClipRect.z - clipX
                 local clipH = cmd.ClipRect.w - clipY
 
-                love.graphics.setBlendMode("alpha")
+                love.graphics.setBlendMode("alpha", "alphamultiply")
 
-                local texture_id = C.ImDrawCmd_GetTexID(cmd)
-                if texture_id ~= nil then
-                    local obj = L._textures[tostring(texture_id)]
-                    local status, value = pcall(love_texture_test, obj)
-                    assert(status and value, "Only LÖVE Texture objects can be passed as ImTextureID arguments.")
-                    if obj:typeOf("Canvas") then
+                local texture_id = tonumber(C.ImDrawCmd_GetTexID(cmd))
+                local texture = textures[texture_id]
+                mesh:setTexture(texture)
+                if texture then
+                    if texture:typeOf("Canvas") then
                         love.graphics.setBlendMode("alpha", "premultiplied")
                     end
-                    mesh:setTexture(obj)
-                else
-                    mesh:setTexture(textureObject)
+                    love.graphics.setShader(custom_shader)
+                    mesh:setTexture(texture)
                 end
 
                 love.graphics.setScissor(clipX, clipY, clipW, clipH)
                 mesh:setDrawRange(cmd.IdxOffset + 1, cmd.ElemCount)
                 love.graphics.draw(mesh)
-                love.graphics.setBlendMode("alpha")
             end
         end
     end
-    love.graphics.setScissor()
+    love.graphics.pop()
 end
 
 function L.MouseMoved(x, y)
     if love.window.hasMouseFocus() then
-        C.igGetIO():AddMousePosEvent(x, y)
+        io:AddMousePosEvent(x, y)
     end
 end
 
@@ -275,22 +359,21 @@ local mouse_buttons = {true, true, true}
 
 function L.MousePressed(button)
     if mouse_buttons[button] then
-        C.igGetIO():AddMouseButtonEvent(button - 1, true)
+        io:AddMouseButtonEvent(button - 1, true)
     end
 end
 
 function L.MouseReleased(button)
     if mouse_buttons[button] then
-        C.igGetIO():AddMouseButtonEvent(button - 1, false)
+        io:AddMouseButtonEvent(button - 1, false)
     end
 end
 
 function L.WheelMoved(x, y)
-    C.igGetIO():AddMouseWheelEvent(x, y)
+    io:AddMouseWheelEvent(x, y)
 end
 
 function L.KeyPressed(key)
-    local io = C.igGetIO()
     local t = lovekeymap[key]
     if type(t) == "table" then
         io:AddKeyEvent(t[1], true)
@@ -301,7 +384,6 @@ function L.KeyPressed(key)
 end
 
 function L.KeyReleased(key)
-    local io = C.igGetIO()
     local t = lovekeymap[key]
     if type(t) == "table" then
         io:AddKeyEvent(t[1], false)
@@ -311,17 +393,28 @@ function L.KeyReleased(key)
     end
 end
 
+function L.Focus(focused)
+    io:AddFocusEvent(focused)
+end
+
 function L.TextInput(text)
-    C.ImGuiIO_AddInputCharactersUTF8(C.igGetIO(), text)
+    C.ImGuiIO_AddInputCharactersUTF8(io, text)
 end
 
 function L.Shutdown()
     C.igDestroyContext(nil)
+    io = nil
+    cliboard_callback_get:free()
+    cliboard_callback_set:free()
+    cliboard_callback_get, cliboard_callback_set = nil
+
+    textures = setmetatable({}, {__mode = "v"})
+    external_textures = setmetatable({}, {__mode = "k"})
+    internal_textures_set = {}
 end
 
 function L.JoystickAdded(joystick)
     if not joystick:isGamepad() then return end
-    local io = C.igGetIO()
     io.BackendFlags = bit.bor(io.BackendFlags, C.ImGuiBackendFlags_HasGamepad)
 end
 
@@ -329,7 +422,6 @@ function L.JoystickRemoved()
     for _, joystick in ipairs(love.joystick.getJoysticks()) do
         if joystick:isGamepad() then return end
     end
-    local io = C.igGetIO()
     io.BackendFlags = bit.band(io.BackendFlags, bit.bnot(C.ImGuiBackendFlags_HasGamepad))
 end
 
@@ -358,16 +450,15 @@ local gamepad_map = {
 }
 
 function L.GamepadPressed(button)
-    C.igGetIO():AddKeyEvent(gamepad_map[button] or C.ImGuiKey_None, true)
+    io:AddKeyEvent(gamepad_map[button] or C.ImGuiKey_None, true)
 end
 
 function L.GamepadReleased(button)
-    C.igGetIO():AddKeyEvent(gamepad_map[button] or C.ImGuiKey_None, false)
+    io:AddKeyEvent(gamepad_map[button] or C.ImGuiKey_None, false)
 end
 
 function L.GamepadAxis(axis, value, threshold)
     threshold = threshold or 0
-    local io = C.igGetIO()
     local imguikey = gamepad_map[axis]
     if type(imguikey) == "table" then
         if value > threshold then
@@ -388,15 +479,15 @@ end
 -- input capture
 
 function L.GetWantCaptureMouse()
-    return C.igGetIO().WantCaptureMouse
+    return io.WantCaptureMouse
 end
 
 function L.GetWantCaptureKeyboard()
-    return C.igGetIO().WantCaptureKeyboard
+    return io.WantCaptureKeyboard
 end
 
 function L.GetWantTextInput()
-    return C.igGetIO().WantTextInput
+    return io.WantTextInput
 end
 
 -- flag helpers
@@ -433,3 +524,5 @@ function L.RevertToOldNames()
         M[k] = v
     end
 end
+
+

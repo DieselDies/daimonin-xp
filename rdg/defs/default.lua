@@ -6,13 +6,7 @@ return
         "width",
         "height",
         "darkness",
-        "room_width",
-        "room_width_variance",
-        "room_height",
-        "room_height_variance",
-        "separation_magnitude_x",
-        "separation_magnitude_y",
-        "nrof_rooms",
+        "length",
         "decor_density",
         "mob_density",
         "biomes",
@@ -49,65 +43,11 @@ return
         max = 7,
         increment = 1,
     },
-    room_width =
+    length =
     {
-        type = "int",
-        tooltip = "The average width of an individual room.",
-        default = 30,
-        min = 5,
-        max = 60,
-        increment = 1,
-    },
-    room_width_variance =
-    {
-        type = "int",
-        tooltip = "Variance from the average room width (both smaller and larger). Larger numbers here mean the room may be much larger or much smaller than the average.",
-        default = 10,
-        min = 0,
-        max = 20,
-        increment = 1,
-    },
-    room_height =
-    {
-        type = "int",
-        tooltip = "The average height of an individual room.",
-        default = 30,
-        min = 5,
-        max = 60,
-        increment = 1,
-    },
-    room_height_variance =
-    {
-        type = "int",
-        tooltip = "Variance from the average room height (both smaller and larger). Larger numbers here mean the room may be much larger or much smaller than the average.",
-        default = 10,
-        min = 0,
-        max = 20,
-        increment = 1,
-    },
-    separation_magnitude_x =
-    {
-        type = "int",
-        tooltip = "How far apart rooms are on the horizontal axis.",
-        default = 5,
-        min = 0,
-        max = 40,
-        increment = 5,
-    },
-    separation_magnitude_y =
-    {
-        type = "int",
-        tooltip = "How far apart rooms are on the vertical axis.",
-        default = 5,
-        min = 0,
-        max = 40,
-        increment = 5,
-    },
-    nrof_rooms =
-    {
-        type = "int",
-        tooltip = "Number of rooms which will be generated.",
-        default = 15,
+        type = "int range",
+        tooltip = "A roll between the minimum and maximum values will be the shortest number of rooms from start to end.",
+        default = 7,
         min = 1,
         max = 30,
         increment = 1,
@@ -128,7 +68,6 @@ return
         min = 0,
         max = 1,
     },
-
     biomes =
     {
         order = 
@@ -141,9 +80,14 @@ return
             order = 
             {
                 "name",
+                "room_width",
+                "room_height",
+                "separation_magnitude_x",
+                "separation_magnitude_y",
+                "layout",
                 "shape",
                 "corridor_style",
-                "corridor_size",
+                "corridor_width",
                 "floors",
                 "floordecor",
                 "walls",
@@ -157,7 +101,56 @@ return
                 type = "string",
                 tooltip = "Name of this tileset (only used for organization purposes)",
             },
-            corridor_size =
+            room_width =
+            {
+                type = "int range",
+                tooltip = "The minimum and maximum width of an individual room.",
+                default = 12,
+                min = 3,
+                max = 60,
+                increment = 1,
+            },
+            room_height =
+            {
+                type = "int range",
+                tooltip = "The minimum and maximum height of an individual room.",
+                default = 12,
+                min = 3,
+                max = 60,
+                increment = 1,
+            },
+            separation_magnitude_x =
+            {
+                type = "int range",
+                tooltip = "Minimum horizontal distance between room boundaries. A value of -1 will combine the walls of 2 rooms into 1 wall.",
+                default = 6,
+                min = -1,
+                max = 30,
+            },
+            separation_magnitude_y =
+            {
+                type = "int range",
+                tooltip = "Minimum vertical distance between room boundaries. A value of -1 will combine the walls of 2 rooms into 1 wall.",
+                default = 6,
+                min = -1,
+                max = 30,
+            },
+            layout =
+            {
+                type = "selection",
+                name = "layout",
+                default = "line",
+                tooltip = "Which algorithm to use to place rooms along the main path and its branches.",
+                options =
+                {
+                    "line",
+                    "spiral",
+                },
+                extras =
+                {
+                },
+            },
+            corridor_width =
             {
                 type = "int range",
                 tooltip = "Maximum and minimum corridor width.",
@@ -170,7 +163,7 @@ return
                 type = "selection",
                 name = "corridor_style",
                 default = "direct",
-                tooltip = "Which algorithm to use to generate connections between romes.",
+                tooltip = "Which algorithm to use to generate connections between rooms.",
                 options =
                 {
                     "direct",
@@ -198,6 +191,12 @@ return
                         },
                     },
                 },
+            },
+            allow_corridor_intersection =
+            {
+                type = "bool",
+                tooltip = "If unchecked, generation will fail if intersecting corridors are generated.",
+                default = false,
             },
             shape = 
             {

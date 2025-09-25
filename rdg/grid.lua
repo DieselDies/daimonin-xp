@@ -24,7 +24,7 @@ function Grid:Create(width, height)
     for x = 1, grid.width do
         table.insert(grid.tiles, {})
         for y = 1, grid.height do
-            table.insert(grid.tiles[x], Tile:Create(x, y))
+            table.insert(grid.tiles[x], Tile(x, y))
         end
     end   
 
@@ -55,4 +55,63 @@ function Grid:CopyTo(other, off_x, off_y)
             other.tiles[off_x + x][off_y + y]:SetBiome(biome)
         end
     end
+end
+
+-- Checks a tile's 8 neighbors for a specific status (wall, floor, etc.) and returns a table of all
+-- matching neighbors, as well as the number of neighbor tiles which exist (should be 8 except in
+-- the case of a check at the boundary of the grid).
+function Grid:CheckNeighbors(x, y, check)
+    local neighbors = {}
+    local possible_neighbors = 0
+
+    if self.tiles[x] and self.tiles[x][y + 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x][y + 1][check] then
+            table.insert(neighbors, self.tiles[x][y + 1])
+        end
+    end
+    if self.tiles[x + 1] and self.tiles[x + 1][y + 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x + 1][y + 1][check] then
+            table.insert(neighbors, self.tiles[x + 1][y + 1])
+        end
+    end
+    if self.tiles[x + 1] and self.tiles[x + 1][y] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x + 1][y][check] then
+            table.insert(neighbors, self.tiles[x + 1][y])
+        end
+    end
+    if self.tiles[x + 1] and self.tiles[x + 1][y - 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x + 1][y - 1][check] then
+            table.insert(neighbors, self.tiles[x + 1][y - 1])
+        end
+    end
+    if self.tiles[x] and self.tiles[x][y - 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x][y - 1][check] then
+            table.insert(neighbors, self.tiles[x][y - 1])
+        end
+    end
+    if self.tiles[x - 1] and self.tiles[x - 1][y - 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x - 1][y - 1][check] then
+            table.insert(neighbors, self.tiles[x - 1][y - 1])
+        end
+    end
+    if self.tiles[x - 1] and self.tiles[x - 1][y] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x - 1][y][check] then
+            table.insert(neighbors, self.tiles[x - 1][y])
+        end
+    end
+    if self.tiles[x - 1] and self.tiles[x - 1][y + 1] then
+        possible_neighbors = possible_neighbors + 1
+        if self.tiles[x - 1][y + 1][check] then
+            table.insert(neighbors, self.tiles[x - 1][y + 1])
+        end
+    end
+
+    return neighbors, possible_neighbors
 end

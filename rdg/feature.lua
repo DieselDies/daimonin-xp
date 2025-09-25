@@ -6,8 +6,8 @@ Feature.__index = Feature
 
 setmetatable(Feature, 
 {
-    __call = function(w, ...)
-        return w.new(...)
+    __call = function(f, ...)
+        return f.new(...)
     end,
 })
 

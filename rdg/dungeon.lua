@@ -10,10 +10,14 @@ local vary = require("tools.vary")
 --------------------------------------------------
 -- Class declaration
 --------------------------------------------------
-Dungeon =
-{
-}
+Dungeon = {}
 Dungeon.__index = Dungeon
+setmetatable(Dungeon, 
+{
+    __call = function(d, ...)
+        return d.new(...)
+    end,
+})
 
 --------------------------------------------------
 -- Internal functions
@@ -75,34 +79,93 @@ end
 -- Public functions
 --------------------------------------------------
 
+function Dungeon.Create(input_seed, template, template_name)
+    local generated_seed = math.random(1, 1000000000)
+    local seed = input_seed and input_seed or generated_seed
+    local dungeon = Dungeon(template, seed, difficulty)
+    dungeon.template_name = template_name
+    dungeon:LoadFeatures()
+
+
+    if not dungeon:GenerateRooms() then
+        print("Dungeon generation failed: Could not generate rooms.")
+        return dungeon
+    end
+
+    if not dungeon:AlignToOrigin() then
+        print("Dungeon generation failed: Attempted to generate a dungeon larger than maximum dimensions.")
+        return dungeon
+    end
+
+    dungeon:SelectEndpoints()
+    dungeon:OutlineRooms()
+
+    local rooms = dungeon:SelectPrefabRooms(format)
+
+    if rooms == nil then
+        print("Dungeon generation failed: Required prefab room missing.")
+        return dungeon
+    end
+
+    -- if not dungeon:SubstitutePrefabRooms(rooms) then
+    --     print("Dungeon generation failed: Incompatible prefab room size")
+    --     return dungeon
+    -- end
+
+    dungeon:FillBiomes()
+    dungeon:FillFloors()
+
+    if not dungeon:ConnectRooms() then
+        print("Dungeon generation failed: Room connection failed.")
+        return dungeon
+    end
+
+    dungeon:TransitionBiomes()
+    dungeon:Decorate()
+
+    if not dungeon:AddFeatures() then
+        print("Dungeon generation failed: Feature addition failed.")
+        return dungeon
+    end
+
+    dungeon:PopulateMobs()
+
+    if not dungeon:VerifyPaths() then
+        print("Dungeon generation failed: Failed A* validation.")
+        return dungeon
+    end
+
+    dungeon.completed = true
+    return dungeon
+end
+
 -- Initializes a dungeon and configures the metatable as a class
-function Dungeon:Create(template, seed)
+function Dungeon.new(template, seed)
     assert(seed, "Seed must be specified to generate dungeon.")
     assert(template, "Dungeon template has not been configured.")
 
-    local dungeon = template
-    dungeon.rooms = {}
-    dungeon.corridors = {}
-    dungeon.grid = Grid:Create(dungeon.width, dungeon.height)
-    dungeon.seed = seed
-    dungeon.fakerooms = {}
-    dungeon.prefab_rooms = {}
-    dungeon.triangles = {}
-    dungeon.mst = {}
-    dungeon.bfs_graph = nil
-    dungeon.nodes = {}
-    dungeon.start_room = nil
-    dungeon.end_room = nil
-    dungeon.features = {}
-    dungeon.path = {}
-    dungeon.completed = false
+    local self = setmetatable(template, Dungeon)
+    self.rooms = {}
+    self.corridors = {}
+    self.grid = Grid:Create(self.width, self.height)
+    self.seed = seed
+    self.fakerooms = {}
+    self.prefab_rooms = {}
+    self.triangles = {}
+    self.mst = {}
+    self.bfs_graph = nil
+    self.nodes = {}
+    self.start_room = nil
+    self.end_room = nil
+    self.features = {}
+    self.path = {}
+    self.completed = false
 
-    print("SEED DUNGEON: " .. dungeon.seed)
-    math.randomseed(dungeon.seed)
+    print("SEED DUNGEON: " .. self.seed)
+    math.randomseed(self.seed)
 
-    Dungeon.__index = Dungeon
-    setmetatable(dungeon, self)
-    return dungeon
+    self.__index = self
+    return self
 end
 
 function Dungeon:LoadFeatures()
@@ -138,59 +201,107 @@ function Dungeon:LoadFeatures()
     end
 end
 
--- Initializes rooms based on provided templates
-function Dungeon:GenerateRooms()
-    for i = 1, self.nrof_rooms do
-        local room = Room:Create(self.grid, vary(self.room_width, self.room_width_variance),
-                                vary(self.room_height, self.room_height_variance))
-        room.roomid = i
-        table.insert(self.rooms, room)
+local function monoaxial(parent, dist)
+    local center = parent:GetCenter()
+    local dir = math.random(1, 4)
+    
+    if dir == 1 then
+        if math.random() < 0.5 then
+            dir = math.random(7 * math.pi / 4, 2 * math.pi)
+        else
+            dir = math.random(0, math.pi / 4)
+        end
+    elseif dir == 2 then
+        dir = math.random(math.pi / 4, 3 * math.pi / 4)
+    elseif dir == 3 then
+        dir = math.random(3 * math.pi / 4, 5 * math.pi / 4)
+    else
+        dir = math.random(5 * math.pi / 4, 7 * math.pi / 4)
     end
+
+    dist = table.getrange(dist)
+
+    return math.floor(parent.pos.x + dist * math.cos(dir)), math.floor(parent.pos.y + dist * math.sin(dir))
 end
 
--- Iterates through all rooms, separating them from each other
-function Dungeon:SeparateRooms()
-    local iterations = 100
+function Dungeon:GenerateRooms()
+    local length = table.getrange(self.length)
+    local bid = 1
+    local biome = self.biomes[bid]
+    local biome_length = length / #self.biomes
+    local biome_boundaries = {}
 
-    for n = 1, iterations do
-        for _, room in ipairs(self.rooms) do
-            room:Separate(self.rooms,
-                self.separation_magnitude_x, self.separation_magnitude_y)
-
-            if room.pos.x <= 0 then
-                room.pos.x = 1
-            end
-            if room.pos.x + room.width >= self.grid.width then
-                room.pos.x = self.grid.width - room.width - 1
-            end
-
-            if room.pos.y <= 0 then
-                room.pos.y = 1
-            end
-            if room.pos.y + room.height >= self.grid.height then
-                room.pos.y = self.grid.height - room.height - 1
-            end
-        end
-
-        YieldIfVisual()
+    for i = 1, #self.biomes - 1 do
+        -- TODO: add more variance here
+        table.insert(biome_boundaries, math.floor(i * biome_length + math.random(0.5, 1)))
     end
 
-    for _, room in ipairs(self.rooms) do
-        for _, room2 in ipairs(self.rooms) do
-            if room ~= room2 and room:Intersects(room2) then
-                return false
-            end
+    local current_node = 0
+    self.mst_graph = require("luagraphs.data.graph").create(1)
+    local travel_direction = math.random() * 2 * math.pi
+
+    while true do
+        current_node = current_node + 1
+
+        if bid <= #biome_boundaries and current_node == biome_boundaries[bid] + 1 then
+            bid = bid + 1
+            biome = self.biomes[bid]
+        end
+
+        local layout = require("layouts." .. biome.layout.layout)({travel_direction = travel_direction})
+        local room = nil
+        local attempts = 0
+
+        while not room and attempts < 50 do
+            room = layout:NextRoom(self.grid, self.rooms, current_node - 1, biome)
+            travel_direction = layout.travel_direction
+            attempts = attempts + 1
+        end
+
+        if not room then
+            return false
+        end
+
+        table.insert(self.rooms, room)
+
+        if room.roomid > 1 then
+            self.mst_graph:addEdge(current_node - 1, room.roomid)
+        end
+
+        if current_node == length then
+            break
         end
     end
 
     return true
 end
 
-function Dungeon:PopulateNodes()
-    for n, room in ipairs(self.rooms) do
-        table.insert(self.nodes, room:GetCenter())
-        self.nodes[#self.nodes].roomid = n
+function Dungeon:AlignToOrigin()
+    local lowest_x = 1
+    local lowest_y = 1
+
+    for _, room in ipairs(self.rooms) do
+        if room.pos.x < lowest_x then
+            lowest_x = room.pos.x
+        end
+        if room.pos.y < lowest_y then
+            lowest_y = room.pos.y
+        end
     end
+
+    for _, room in ipairs(self.rooms) do
+        room:Shift(-lowest_x + 1, -lowest_y + 1)
+    end
+
+    for _, room in ipairs(self.rooms) do
+        if room.pos.x + room.width >= self.width then
+            return false
+        elseif room.pos.y + room.height >= self.height then
+            return false
+        end
+    end
+
+    return true
 end
 
 -- Generates walls for each room.
@@ -200,37 +311,10 @@ function Dungeon:OutlineRooms()
     end
 end
 
--- Performs Delaunay triangulation to generate connections between nearby rooms.
--- Then, generates a Minimum Spanning Tree to connect all rooms using the most efficient path.
--- This means that "loops" are impossible at this point.
-function Dungeon:GeneratePaths()
-    local longest
-
-    self.triangles, longest = delaunay:run(table.unpack(self.nodes))
-    self.tri_graph = require("luagraphs.data.graph").create(#self.nodes)
-
-    local function add_weighted_edge(a, b)
-        local weight = a:dist(b) / longest
-
-        if a.roomid ~= b.roomid then
-            self.tri_graph:addEdge(a.id, b.id, weight)
-        end
-    end
-
-    for _, tri in pairs(self.triangles) do
-        add_weighted_edge(tri.p1, tri.p2)
-        add_weighted_edge(tri.p2, tri.p3)
-        add_weighted_edge(tri.p3, tri.p1)
-    end
-
-    
-
-    self.mst = require("luagraphs.mst.KruskalMST").create()
-    self.mst:run(self.tri_graph)
-    self.mst_graph = require("luagraphs.data.graph").create(#self.nodes)
-
-    for i = 0, self.mst.path:size() - 1 do
-        self.mst_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
+-- Sets the biome of each tile within each room to the room's biome.
+function Dungeon:FillBiomes()
+    for _, room in ipairs(self.rooms) do
+        room:FillBiome()
     end
 end
 
@@ -240,9 +324,10 @@ end
 -- This calculates the 2 nodes furthest from each other (connection-wise, not tile-wise).
 -- These 2 nodes are the start and end nodes for this dungeon.
 function Dungeon:SelectEndpoints()
-    self.bfs_graph = require("luagraphs.data.graph").create(#self.nodes)
-    for i = 0, self.mst.path:size() - 1 do
-        self.bfs_graph:addEdge(self.mst.path:get(i):from(), self.mst.path:get(i):to())
+    local edges = self.mst_graph:edges()
+    self.bfs_graph = require("luagraphs.data.graph").create(#self.rooms)
+    for i = 0, edges:size() - 1 do
+        self.bfs_graph:addEdge(edges:get(i):from(), edges:get(i):to())
     end
 
     local bfs = require("luagraphs.search.BreadthFirstSearch").create()
@@ -251,7 +336,7 @@ function Dungeon:SelectEndpoints()
     local longest_size = 0
     local furthest_node = nil
 
-    for i = 1, #self.nodes do
+    for i = 1, #self.rooms do
         local path = bfs:getPathTo(i)
 
         if path:size() > longest_size then
@@ -262,12 +347,11 @@ function Dungeon:SelectEndpoints()
     end
 
     bfs:run(self.bfs_graph, furthest_node)
-
-    self.rooms[self.nodes[furthest_node].roomid].start_node = true
-    self.start_room = self.rooms[self.nodes[furthest_node].roomid]
+    self.rooms[furthest_node].start_node = true
+    self.start_room = self.rooms[furthest_node]
 
     longest_size = 0
-    for i = 1, #self.nodes do
+    for i = 1, #self.rooms do
         local path = bfs:getPathTo(i)
 
         if path:size() > longest_size then
@@ -277,58 +361,8 @@ function Dungeon:SelectEndpoints()
         end
     end
 
-    self.rooms[self.nodes[furthest_node].roomid].end_node = true
-    self.end_room = self.rooms[self.nodes[furthest_node].roomid]
-end
-
--- Sets the tileset on large areas to a different value.
-function Dungeon:AddBiomes()
-    local branchList = require("luagraphs.search.BranchList")
-    local bfs = require("luagraphs.search.BreadthFirstSearch").create()
-    bfs:run(self.bfs_graph, self.start_room.roomid)
-
-    local main_path = bfs:getPathTo(self.end_room.roomid)
-    local transition_nodes = {}
-    local num_transitions = #self.biomes - 1
-
-    for i = 1, num_transitions do
-        -- TODO: Consider making this range configurable
-        local variance = i / (num_transitions + 1) + math.random() * 0.2 - 0.1
-        transition_nodes[math.ceil(main_path:size() * variance)] = i
-        self.biomes[i].id = i
-    end
-
-    self.biomes[#self.biomes].id = #self.biomes
-
-    local current_biome = 1
-    local nodes_traversed = 0
-    local node = main_path:pop()
-    local prev_node = nil
-    while node ~= nil do
-        if transition_nodes[nodes_traversed] ~= nil then
-            current_biome = current_biome + 1
-        end
-
-        nodes_traversed = nodes_traversed + 1
-        self.rooms[node]:SetBiome(self.biomes[current_biome])
-
-        local branches = branchList(self.bfs_graph, node)
-
-        for start, branch in pairs(branches) do
-            if not main_path:toList():contains(start) and
-                start ~= prev_node then
-
-                for _, child_node in pairs(branch) do
-                    if child_node ~= node then
-                        self.rooms[child_node]:SetBiome(self.biomes[current_biome])
-                    end
-                end
-            end
-        end
-
-        prev_node = node
-        node = main_path:pop()
-    end
+    self.rooms[furthest_node].end_node = true
+    self.end_room = self.rooms[furthest_node]
 end
 
 -- Returns the prefab room data for prefabs to be added to this dungeon
@@ -391,20 +425,20 @@ function Dungeon:SubstitutePrefabRooms(rooms)
             end
         else
             for i = 1, #self.rooms do
-                if i ~= self.end_room.roomid and self.rooms[i].biome == biome then
-                    for _, prefab in pairs(candidates) do
-                        local compatible = prefab:CheckCompatibleNeighbors(i,
-                            self.mst_graph:adj(i), self.rooms[i].pos, self.rooms)
+                -- if i ~= self.end_room.roomid and self.rooms[i].biome == biome then
+                --     for _, prefab in pairs(candidates) do
+                --         local compatible = prefab:CheckCompatibleNeighbors(i,
+                --             self.mst_graph:adj(i), self.rooms[i].pos, self.rooms)
 
-                        if compatible and not prefab.substituted then
-                            prefab.substituted = true
-                            if not self.rooms[i]:ReplaceWith(prefab) then
-                                print("Attempted to replace room with too-large prefab.")
-                                return false
-                            end
-                        end
-                    end
-                end
+                --         if compatible and not prefab.substituted then
+                --             prefab.substituted = true
+                --             if not self.rooms[i]:ReplaceWith(prefab) then
+                --                 print("Attempted to replace room with too-large prefab.")
+                --                 return false
+                --             end
+                --         end
+                --     end
+                -- end
             end
         end
     end
@@ -452,13 +486,11 @@ end
 
 function Dungeon:ConnectRooms()
     for _, branch in pairs(self.mst_graph:edges():enumerate()) do
-        local p1 = self.nodes[branch:from()]
-        local p2 = self.nodes[branch:to()]
-        local room1 = self.rooms[p1.roomid]
-        local room2 = self.rooms[p2.roomid]
+        local room1 = self.rooms[branch:from()]
+        local room2 = self.rooms[branch:to()]
         local walls_removed = room1:ConnectTo(room2)
 
-        if not walls_removed or #walls_removed.self < 3 or #walls_removed.other < 3 then
+        if not walls_removed or #walls_removed < 1 then
             return false
         end
 

@@ -1,33 +1,47 @@
 require("conf")
+local delaunay = require("tools.delaunay")
 
 --------------------------------------------------
 -- Class declaration
 --------------------------------------------------
-Tile = 
+Tile = {}
+setmetatable(Tile,
 {
-    x = -1,
-    y = -1,
-    wall = false,
-    floor = false,
-    door = nil,
-    decor = nil,
-    mob = false,
-    boss = false,
-    prefab = nil,
-    biome = nil,
-}
-Tile.__index = Tile
+    __call = function(t, ...)
+        delaunay.Point.__init(t, ...)
+        return t:new(t, ...)
+    end,
+
+    __index = delaunay.Point,
+})
 
 --------------------------------------------------
 -- Public functions
 --------------------------------------------------
 
-function Tile:Create(x, y)
-    tile = {}
-    tile.x = x
-    tile.y = y
+local once = false
 
+function Tile:new()
+    local tile = {}
+    
     setmetatable(tile, self)
+    self.__index = self
+
+    for k,v in pairs(delaunay.Point) do
+        if not rawget(self,k) and k:match("^__") then
+            self[k] = v
+        end
+    end
+
+    tile.wall = false
+    tile.floor = false
+    tile.door = nil
+    tile.decor = nil
+    tile.mob = false
+    tile.boss = false
+    tile.prefab = nil
+    tile.biome = nil
+
     return tile
 end
 

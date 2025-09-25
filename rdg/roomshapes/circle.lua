@@ -27,7 +27,7 @@ function GenerateEdges(out, data, width, height)
     prev_point = nil -- reset diagonal-fill tracking
 
     local radius = width / 2 * data.radius_factor
-    local center = {x = width / 2, y = data.height / 2}
+    local center = {x = width / 2, y = height / 2}
     local verts = {}
     
     -- sample a number of points on a circle
@@ -51,6 +51,9 @@ function GenerateEdges(out, data, width, height)
         table.insert(verts, delaunay.Point(x, y))
     end
 
+    -- ensure edge always returns to start point to prevent gaps
+    table.insert(verts, verts[1])
+
     -- plot a line connecting each sample point 
     for i = 1, #verts - 1 do
         local x1 = verts[i].x
@@ -61,6 +64,8 @@ function GenerateEdges(out, data, width, height)
 
         bresenham.line(x1, y1, x2, y2, bresenham_plot, out)
     end
+
+    table.remove(out, #out)
 end
 
 return GenerateEdges

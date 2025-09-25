@@ -1,7 +1,10 @@
 --------------------------------------------------
--- This program can either be run via the Love game engine, which provides
--- graphics libraries which can be used to generate a visual representation
--- of dungeons for debugging purposes.
+-- This program can be run in three modes:
+-- * Via the Love2D game engine, which facilitates visual editing of dungeon parameters
+-- * Via a terminal to generate a single dungeon
+-- * Via a terminal with the --daemon switch, which will read/write a DataStore which 
+--      continually generates dungeons as needed based on how many the DataStore says
+--      are still unused.
 --------------------------------------------------
 
 print(_VERSION)
@@ -65,6 +68,7 @@ dspath = dspath or "."
 archpath = archpath or "../arch/archetypes"
 autojoinpath = autojoinpath or "../arch/dev/editor/conf/autojoin.txt"
 format = format or "daimonin"
+
 require("tools.mkdir")(dspath)
 require("tools.prng")
 math.randomseed(os.time())
@@ -74,6 +78,8 @@ if not love and not daemon and not dungeon_template then
 end
 
 if love ~= nil then
+    print("Initializing GUI...")
+
     require("tools.table_ext")
     require("54compat")
     require("dungeon")
@@ -88,6 +94,7 @@ if love ~= nil then
 
     AsyncTasks = {}
     OpenProject = Project()
+    OpenProject:Load("saves/2biome.lua")
 
     local console = Console("Console", 0, -1, nil, 200)
     Widgets["main console"] = console
@@ -102,9 +109,12 @@ require("tools.table_ext")
 require("54compat")
 require("dungeon")
 
+print("Loading archetypes...")
 Archetypes = parse_archetypes(archpath)
+print("Loading AutoJoin definitions...")
 LoadAutojoin(autojoinpath)
 
+print("Loading image data...")
 if love then
     Images = LoadImageData()
 end
@@ -113,65 +123,6 @@ function YieldIfVisual()
     if love ~= nil then
         coroutine.yield()
     end
-end
-
-function CreateDungeon(input_seed, template, template_name)
-    local generated_seed = math.random(1, 1000000000)
-    local seed = input_seed and input_seed or generated_seed
-    local dungeon
-
-    dungeon = Dungeon:Create(template, seed, difficulty)
-    dungeon.template_name = template_name
-    --dungeon:LoadFeatures()
-    dungeon:GenerateRooms()
-
-    if not dungeon:SeparateRooms() then
-        print("Dungeon generation failed: Room separation failed.")
-        return dungeon
-    end
-
-    dungeon:PopulateNodes()
-    dungeon:GeneratePaths()
-    dungeon:SelectEndpoints()
-    dungeon:AddBiomes()
-    dungeon:OutlineRooms()
-
-    local rooms = dungeon:SelectPrefabRooms(format)
-
-    if rooms == nil then
-        print("Dungeon generation failed: Required prefab room missing.")
-        return dungeon
-    end
-
-    if not dungeon:SubstitutePrefabRooms(rooms) then
-        print("Dungeon generation failed: Incompatible prefab room size")
-        return dungeon
-    end
-
-    dungeon:FillFloors()
-
-    if not dungeon:ConnectRooms() then
-        print("Dungeon generation failed: Room connection failed.")
-        return dungeon
-    end
-
-    dungeon:TransitionBiomes()
-    dungeon:Decorate()
-
-    if not dungeon:AddFeatures() then
-        print("Dungeon generation failed: Feature addition failed.")
-        return dungeon
-    end
-
-    dungeon:PopulateMobs()
-
-    if not dungeon:VerifyPaths() then
-        print("Dungeon generation failed: Failed A* validation.")
-        return dungeon
-    end
-
-    dungeon.completed = true
-    return dungeon
 end
 
 if love == nil then
@@ -186,7 +137,7 @@ if love == nil then
                 while dungeon == nil or not dungeon.completed do
                     local def = require("saves." .. dungeon_template)
                     require("exports." .. format .. ".dungeon")
-                    dungeon = CreateDungeon(test_seed, def, difficulty)
+                    dungeon = Dungeon.Create(test_seed, def, difficulty)
 
                     if test_seed then
                         break

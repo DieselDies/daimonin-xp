@@ -78,7 +78,7 @@ local function export_prefab(prefab, x, y, seed)
     return dump
 end
 
-function Tile:Export(x, y, tilesets, seed, neighbors)
+function Tile:Export(x, y, seed, neighbors)
     local dump = ""
 
     if self.biome == nil or x < 0 or y < 0 or x >= 24 or y >= 24 then

@@ -10,14 +10,14 @@ function Dungeon:Draw(what)
         elseif what[i] == "rooms" then
             for i, room in ipairs(self.rooms) do
                 room:Draw()
-                love.graphics.print(tostring(i), room.pos.x + 2, room.pos.y + 2)
+                love.graphics.print(tostring(i), room.pos.x + 2 + 400, room.pos.y + 2 + 400)
 
                 if room.start_node then
-                    love.graphics.print("S", room.pos.x + 2, room.pos.y + 14)
+                    love.graphics.print("S", room.pos.x + 2 + 400, room.pos.y + 14 + 400)
                 end
 
                 if room.end_node then
-                    love.graphics.print("F", room.pos.x + 2, room.pos.y + 14)
+                    love.graphics.print("F", room.pos.x + 2 + 400, room.pos.y + 14 + 400)
                 end
             end
         elseif what[i] == "triangles" then
@@ -39,8 +39,8 @@ function Dungeon:Draw(what)
             love.graphics.setColor(table.unpack(RDG.Colors.CONNECTION))
             if self.mst_graph then
                 for _, edge in pairs(self.mst_graph:edges():enumerate()) do
-                    love.graphics.line(self.nodes[edge:from()].x, self.nodes[edge:from()].y, 
-                        self.nodes[edge:to()].x, self.nodes[edge:to()].y)
+                    love.graphics.line(self.rooms[edge:from()]:GetCenter().x + 400, self.rooms[edge:from()]:GetCenter().y + 400,
+                        self.rooms[edge:to()]:GetCenter().x + 400, self.rooms[edge:to()]:GetCenter().y + 400)
                 end
             end
         elseif what[i] == "corridors" then
@@ -64,7 +64,7 @@ function Dungeon:Draw(what)
         elseif what[i] == "path" then
             love.graphics.setColor(table.unpack(RDG.Colors.PATH))
             for _, node in pairs(self.path) do
-                love.graphics.points(node.x - 0.5, node.y - 0.5)
+                love.graphics.points(node.x - 0.5 + 400, node.y - 0.5 + 400)
             end
         end
     end

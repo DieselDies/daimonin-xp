@@ -14,11 +14,11 @@ Widgets = {}
 local dungeon
 
 function table.pack(...)
-	return { n = select("#", ...), ... }
+    return { n = select("#", ...), ... }
 end
 
 local function create_framebuffer()
-	framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
+    framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
 end
 
 local print_old = print
@@ -26,7 +26,7 @@ local print_old = print
 -- Redirect print() to the imgui console
 function print(...)
     local text = ""
-	local arg = table.pack(...)
+    local arg = table.pack(...)
     if arg.n >= 1 then
         text = tostring(arg[1])
         for i=2,arg.n do
@@ -60,41 +60,40 @@ function coroutine.resume(...)
 end
 
 function love.load()
-	imgui.love.Init()
+    imgui.love.Init()
     love.window.setMode(1920, 1080)
     love.window.setTitle("Dungeon Generator")
     create_framebuffer()
 end
 
 function love.draw()
-	love.graphics.setCanvas()
+    love.graphics.setCanvas()
     love.graphics.setColor(255, 255, 255)
 
-	if OpenProject.dungeon then
-		OpenProject.dungeon:Draw(Widgets["quickbar"]:GetMapModes())
-		love.graphics.setColor(255, 255, 255)
-	end
+    if OpenProject.dungeon then
+        OpenProject.dungeon:Draw(Widgets["quickbar"]:GetMapModes())
+        love.graphics.setColor(255, 255, 255)
+    end
 
-	--imgui.ShowDemoWindow()
+    --imgui.ShowDemoWindow()
 
     love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 23)
-
     GameRenderer:Draw()
 
-	for _, widget in pairs(Widgets) do
-		widget:Draw()
-	end
+    for _, widget in pairs(Widgets) do
+        widget:Draw()
+    end
 
-	imgui.Render()
-	imgui.love.RenderDrawLists()
+    imgui.Render()
+    imgui.love.RenderDrawLists()
 end
 
 function love.update(dt)
-	for name, task in pairs(AsyncTasks) do
-		if coroutine.status(task) ~= "dead" then
-			coroutine.resume(task)
-		end
-	end
+    for name, task in pairs(AsyncTasks) do
+        if coroutine.status(task) ~= "dead" then
+            coroutine.resume(task)
+        end
+    end
 
     imgui.love.Update(dt)
     imgui.NewFrame()

@@ -1,15 +1,16 @@
 return
 {
-        ["mob_density"] = 0.019999999552965,
+    ["mob_density"] = 0.019999999552965,
     ["separation_magnitude_y"] = 0,
-    ["room_width"] = 35,
     ["decor_density"] = 0.050000000745058,
-    ["room_height_variance"] = 10,
-    ["room_width_variance"] = 10,
     ["biomes"] = 
     {
         [1] = 
         {
+            ["room_height_variance"] = 10,
+            ["room_width_variance"] = 10,
+            ["room_width"] = 35,
+            ["room_height"] = 35,
             ["shape"] =
             {
                 ["shape"] = "rectangle",
@@ -52,6 +53,5 @@ return
     ["darkness"] = 3,
     ["height"] = 360,
     ["width"] = 336,
-    ["room_height"] = 35,
     ["name"] = "Fortress",
 }

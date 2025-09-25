@@ -152,6 +152,10 @@ function MapRenderer:Draw()
 end
 
 function Tile:RenderGameView(renderer, x, y)
+    if not self.biome then
+        return
+    end
+
     if self.floor and self.biome.floors then
         renderer:AddArch(x, y, table.getweighted(self.biome.floors))
     end

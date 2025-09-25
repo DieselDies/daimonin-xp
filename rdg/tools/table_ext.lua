@@ -48,6 +48,11 @@ function(tab)
     return out
 end
 
+table.getrange =
+function(tab)
+    return math.random(tab[1], tab[2])
+end
+
 table.reverse =
 function(t)
     local len = #t

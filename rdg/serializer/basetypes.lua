@@ -197,12 +197,6 @@ local function save_string(str, obj, key)
     return str
 end
 
-local function setup_set(base, name, data)
-    if base[name] == nil then
-        base[name] = {}
-    end
-end
-
 local function setup_bool(base, name, data)
     if base[name] == nil then
         base[name] = ffi.new("bool[1]")
@@ -224,6 +218,12 @@ local function save_bool(str, obj, key)
     str = str .. "[\"" .. key .. "\"] = " .. tostring(obj[0]) .. ",\n"
 
     return str
+end
+
+local function setup_set(base, name, data)
+    if base[name] == nil then
+        base[name] = {}
+    end
 end
 
 local function process_set(ref, name, data)
@@ -351,9 +351,11 @@ local function save_selection(str, obj, key, def)
     tabcount = tabcount + 1
     str = tab(str) .. "[\"" .. def.name .. "\"] = \"" .. ffi.string(obj[key]) .. "\",\n"
 
-    for k, v in pairs(def.extras[ffi.string(obj[key])]) do
-        if obj[k] ~= nil then
-            str = Template.savers[v.type](str, obj[k], k, def[k])
+    if def.extras and def.extras[ffi.string(obj[key])] then
+        for k, v in pairs(def.extras[ffi.string(obj[key])]) do
+            if obj[k] ~= nil then
+                str = Template.savers[v.type](str, obj[k], k, def[k])
+            end
         end
     end
 

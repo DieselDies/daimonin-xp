@@ -20,14 +20,14 @@ MainMenu =
             text = "Draw failed generations",
             tooltip = "If enabled, the renderer draw failed generations in addition to successful generations.",
             type = "bool",
-            data = ffi.new("bool[1]", false),
+            data = ffi.new("bool[1]", true),
         },
         GenerationAttempts =
         {
             text = "Generation attempts",
             tooltip = "How many attempts will be made to generate the dungeon before giving up.",
             type = "int",
-            data = ffi.new("int[1]", 20),
+            data = ffi.new("int[1]", 1),
         }
     }
 }

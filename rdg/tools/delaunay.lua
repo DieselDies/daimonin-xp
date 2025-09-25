@@ -145,7 +145,14 @@ function Point:ceil()
 end
 
 function Point:offset(off_x, off_y)
-  return Point(self.x + off_x, self.y + off_y)
+  local off = {["x"] = off_x, ["y"] = off_y}
+
+  if type(off_x) == "table" and type(off_x.x) == "number" and type(off_x.y) == "number" then
+    off.x = off_x.x
+    off.y = off_x.y
+  end
+
+  return Point(self.x + off.x, self.y + off.y)
 end
 
 function Point:angleTo(other)

@@ -105,7 +105,7 @@ end
 -- Public functions
 --------------------------------------------------
 
-function Room:Create(grid, width, height)
+function Room:Create(grid, x, y, width, height)
     local room = {}
     room.width = width
     room.height = height
@@ -117,9 +117,6 @@ function Room:Create(grid, width, height)
     room.corridors = {}
     room.connections = {}
     room.biome = nil
-
-    local x = math.floor(grid.width / 2 + math.random(-5, 5))
-    local y = math.floor(grid.height / 2 + math.random(-5, 5))
     room.pos = delaunay.Point(x, y)
 
     setmetatable(room, self)
@@ -162,6 +159,12 @@ function Room:Outline()
 
     for _, point in ipairs(self.border) do
         local tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
+
+        if not tile then
+            print(point, self.pos)
+            print(self.grid.width, self.grid.height)
+        end
+
         tile.wall = true
     end
 end
@@ -195,63 +198,48 @@ function Room:Intersects(room, x_buffer, y_buffer)
     return false
 end
 
-function Room:Separate(others, x_magnitude, y_magnitude)
-    local count = 0
-    local x_force = 0
-    local y_force = 0
+function Room:Separate(other, angle, monoaxial)
+    local dir = other:GetCenter():angleTo(self:GetCenter())
+    local offset_x = math.cos(angle)
+    local offset_y = math.sin(angle)
 
-    for _, room in ipairs(others) do
-        if room ~= self then
-            local dist = self:GetCenter():dist(room:GetCenter())
-
-            -- concentric rooms will give infinity otherwise
-            if dist == 0 then
-                dist = 1
-            end
-
-            -- TODO: re-add buffer space to room:Intersects to allow greater
-            -- flexibility in room placement
-            if self ~= room and room:Intersects(self) then
-                local x_diff = (room.pos.x - self.pos.x) / dist
-                local y_diff = (room.pos.y - self.pos.y) / dist
-
-                x_force = x_force + x_diff
-                y_force = y_force + y_diff
-
-                count = count + 1
+    if monoaxial then
+        if math.abs(offset_x) > math.abs(offset_y) then
+            offset_y = 0
+        elseif math.abs(offset_y) > math.abs(offset_x) then
+            offset_x = 0
+        else
+            -- If equidistant, move in a random direction. Next pass won't be equidistant.
+            if math.random() < 0.5 then
+                offset_x = 0
+            else
+                offset_y = 0
             end
         end
     end
 
-    if self.pos.x <= 0 then
-        x_force = x_force - math.abs(self.pos.x)
-        count = count + 1
-    end
-    if self.pos.y <= 0 then
-        y_force = y_force - math.abs(self.pos.y)
-        count = count + 1
-    end
-    if self.pos.x + self.width >= self.grid.width then
-        x_force = x_force + self.pos.x + self.width - self.grid.width
-        count = count + 1
-    end
-    if self.pos.y + self.height >= self.grid.height then
-        y_force = y_force + self.pos.y + self.height - self.grid.height
-        count = count + 1
+    local rx = math.floor(offset_x + 0.5)
+    local ry = math.floor(offset_y + 0.5)
+
+    -- If both would round to zero, set the larger to 1 to force movement
+    if rx == 0 and ry == 0 then
+        local abs_x = math.abs(offset_x)
+        local abs_y = math.abs(offset_y)
+
+        if abs_x > abs_y then
+            rx = (offset_x >= 0) and 1 or -1
+        elseif abs_y > abs_x then
+            ry = (offset_y >= 0) and 1 or -1
+        else
+            if math.random() < 0.5 then
+                rx = (offset_x >= 0) and 1 or -1
+            else
+                ry = (offset_y >= 0) and 1 or -1
+            end
+        end
     end
 
-    if count > 0 and (x_force ~= 0 or y_force ~= 0) then
-        x_force = x_force / count
-        y_force = y_force / count
-
-        local vector = math.sqrt(x_force ^ 2 + y_force ^ 2)
-
-        x_force = x_force / vector * math.max(x_magnitude, 1)
-        y_force = y_force / vector * math.max(y_magnitude, 1)
-
-        self.pos.x = math.floor(self.pos.x - x_force)
-        self.pos.y = math.floor(self.pos.y - y_force)
-    end
+    self:Shift(rx, ry)
 end
 
 function Room:AddDoors(walls_removed, other)
@@ -291,182 +279,106 @@ function Room:AddDoors(walls_removed, other)
     end
 end
 
--- Find the midpoints between each room edge and draw a thick line
--- between the two, knocking down walls at room edges and adding walls
--- around the thick line.
--- Returns a list of points at which walls were removed to create this
--- connection, or nil if no connection was made.
 function Room:ConnectTo(other)
-    if self.connections[other.roomid] ~= nil then
-        -- already connected, nothing to be done
-        return nil
-    end
+    local src = self:GetCenter()
+    local dest = other:GetCenter()
+    local width = table.getrange(self.biome.corridor_width)
+    local even = (width % 2 == 0) and true or false
+    local tiles = {}
+    local walls_removed = {}
+    local fail = false
 
-    local traversed = {}
-    local walls_removed = {["self"] = {}, ["other"] = {}}
-    local conn_pts = self:GetConnectionPoints(other)
+    local function fill_tile(x, y)
+        if fail then
+            return
+        end
 
-    if #conn_pts.self < 3 or #conn_pts.other < 3 then
-        print("Unable to get connections between rooms " .. tostring(self.roomid) .. " and " .. tostring(other.roomid))
-        return nil
-    end
-
-    local e1 = delaunay.Edge(conn_pts.self[1], conn_pts.other[1])
-    local e2 = delaunay.Edge(conn_pts.self[#conn_pts.self], conn_pts.other[#conn_pts.other])
-
-    local function traverse_corr(x, y, _, walls)
         local tile = self.grid:GetTile(x, y)
 
-        if not tile.prefab then
-            tile.floor = true
+        -- if tile.floor then
+        --     if tile.corridor then
+        --         if not self.biome.allow_corridor_intersection then
+        --             print("Attempted to generate corridor which intersected another corridor, which isn't allowed in this biome.")
+        --             fail = true
+        --             return
+        --         end
+        --     else
+        --         print("Attempted to generate corridor which intersected a room.")
+        --         fail = true
+        --         return
+        --     end
+        -- end
 
-            if walls == true then
-                tile.wall = true
-            end
+        tile.floor = true
+        tile.corridor = true
+
+        if tile.wall then
+            tile.wall = false
+            table.insert(walls_removed, tile)
         end
 
-        table.insert(traversed, delaunay.Point(x, y))
+        if tile:dist2(src) < tile:dist2(dest) then
+            tile.biome = self.biome
+        else
+            tile.biome = other.biome
+        end
+
+        if tiles[x] == nil then
+            tiles[x] = {}
+            tiles[x][y] = true
+        else
+            tiles[x][y] = true
+        end
+    end
+
+    local function fill_corridor(x, y)
+        local radius = math.floor((width - 0.5) / 2)
+
+        fill_tile(x, y)
+
+        for i = 1, radius do
+            fill_tile(x + i, y)
+            fill_tile(x, y + i)
+            fill_tile(x - i, y)
+            fill_tile(x, y - i)
+            fill_tile(x + i, y - i)
+            fill_tile(x - i, y + i)
+            fill_tile(x - i, y - i)
+            fill_tile(x + i, y + i)
+        end
+
         return true
     end
 
-    -- TODO: Instead of doing more Bresenham lines to generate floors, just floodfill from the intersection
-    -- between opposite points in the corridor. Should be faster.
-    if e1:intersects(e2) then
-        table.reverse(conn_pts.other)
-    end
+    bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor)
 
-    for i = 1, #conn_pts.self do
-        if i > 1 and i < #conn_pts.self then
-            self.grid:GetTile(conn_pts.self[i].x, conn_pts.self[i].y).wall = false
-            table.insert(walls_removed.self, conn_pts.self[i])
-        end
+    if even then
+        local dir = (math.random() < 0.5) and -1 or 1
 
-        for j = 1, #conn_pts.other do
-            bresenham.line(conn_pts.self[i].x, conn_pts.self[i].y,
-                            conn_pts.other[j].x, conn_pts.other[j].y, traverse_corr, false)
+        if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
+            bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor)
+        elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
+            bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor)
         end
     end
 
-    for i = 1, #conn_pts.other do
-        if i > 1 and i < #conn_pts.other then
-            self.grid:GetTile(conn_pts.other[i].x, conn_pts.other[i].y).wall = false
-            table.insert(walls_removed.other, conn_pts.other[i])
-        end
-    end
+    for x, v in pairs(tiles) do
+        for y in pairs(v) do
+            local neighbors = self.grid:CheckNeighbors(x, y, "floor")
 
-    bresenham.line(conn_pts.self[1].x, conn_pts.self[1].y,
-                    conn_pts.other[1].x, conn_pts.other[1].y, traverse_corr, true)
-    bresenham.line(conn_pts.self[#conn_pts.self].x, conn_pts.self[#conn_pts.self].y,
-                    conn_pts.other[#conn_pts.other].x, conn_pts.other[#conn_pts.other].y, traverse_corr, true)
-
-    local biome_transition = nil
-
-    if self.biome ~= other.biome then
-        biome_transition = delaunay.Edge(self:GetCenter(), other:GetCenter()):getMidPoint()
-    end
-
-    for _, trav in pairs(traversed) do
-        if biome_transition then
-            if trav:dist(self:GetCenter()) < biome_transition:dist(self:GetCenter()) then
-                self.grid:GetTile(trav.x, trav.y).biome = self.biome
-            else
-                self.grid:GetTile(trav.x, trav.y).biome = other.biome
+            -- Note that we use 8 here rather than the 2nd return of CheckNeighbors because
+            -- there should always be a wall at the edge of the grid if tiles are present.
+            if #neighbors < 8 then
+                self.grid:GetTile(x, y).wall = true
             end
-        else
-            self.grid:GetTile(trav.x, trav.y).biome = self.biome
         end
     end
 
-    self.connections[other.roomid] = delaunay.Edge(e1.p1, e2.p1)
-    other.connections[self.roomid] = delaunay.Edge(e1.p2, e2.p2)
+    if fail then
+        return nil
+    end
 
     return walls_removed
-end
-
--- Finds the room this connector is meant to be connected to, and checks that
--- there's a valid angle for that room to be connected at. If so, returns
--- a table of tiles in a bresenham line between the 2 nodes in this connector.
--- Returns an empty table if the line could not be formed.
-function Room:GetPrefabConnectionPoints(other)
-    local conn_pts = {}
-
-    if not self.connector then
-        print("Attempted to connect prefab room without connector.")
-        return conn_pts
-    end
-
-    for nid in pairs(self.connector.nodes) do
-        local midpoint = delaunay.Edge(self.connector.walls[nid][1], self.connector.walls[nid][2]):
-                            getMidPoint():round()
-        local o_midpoint = other:GetCenter()
-
-        if other.prefab then
-            o_midpoint = delaunay.Edge(other.connector.walls[nid][1], other.connector.walls[nid][2]):
-                            getMidPoint():round()
-        end
-
-        if not raycast.getStatusBetweenPoints(midpoint, o_midpoint, self.grid, "prefab", true) then
-            conn_pts = raycast.getPointsBetweenPoints(self.connector.walls[nid][1], self.connector.walls[nid][2])
-            break
-        end
-    end
-
-    return conn_pts
-end
-
-function Room:GetConnectionPoints(other, dbg)
-    local conn_pts = {["self"] = {}, ["other"] = {}}
-
-    if self.prefab then
-        conn_pts.self = self:GetPrefabConnectionPoints(other)
-    end
-
-    local width = math.floor(math.random(self.biome.corridor_size[1], self.biome.corridor_size[2]))
-
-    return require("connections." .. self.biome.corridor_style.corridor_style)(self, other,
-        width, conn_pts, self.biome.corridor_style, dbg)
-end
-
-function Room:CheckCompatibleNeighbors(roomid, adj_list, offset, roomlist)
-    if not self.prefab then
-        print("CheckCompatibleNeighbors should not be called on non-prefab rooms.")
-        return true
-    elseif not self.connector then
-        print("Prefab room without connector. Refusing insertion.")
-        return false
-    end
-
-    local matches = 0
-
-    for _, node in pairs(self.connector.nodes) do
-        for _, adj in pairs(adj_list:enumerate()) do
-            local other
-
-            if adj:from() == roomid then
-                other = adj:to()
-            else
-                other = adj:from()
-            end
-
-            local angle = node:offset(offset.x, offset.y):
-                angleTo(roomlist[other]:GetCenter())
-
-            -- TODO: It seems low angles in prefab definitions(<45 deg ish) are
-            -- less likely to pass this check. I suspect the issue is possibly in
-            -- how Point:angleTo() works.
-            if angle > node.angle - 0.2 * math.pi and angle < node.angle + 0.2 * math.pi then
-                matches = matches + 1
-                break
-            end
-        end
-    end
-
-    if matches == adj_list:size() and matches == self.connector.num_connections then
-        print("Succesfully added room with " .. adj_list:size() .. " connections")
-        return true
-    end
-
-    return false
 end
 
 function Room:Compact()
@@ -541,16 +453,26 @@ function Room:ReplaceWith(other)
     return true
 end
 
-function Room:SetBiome(biome)
-    self.biome = biome
-
+function Room:FillBiome()
     for x = 1, self.width do
         for y = 1, self.height do
-            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetBiome(biome)
+            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetBiome(self.biome)
         end
     end
 end
 
 function Room:GetCenter()
     return delaunay.Point(self.pos.x + self.width / 2, self.pos.y + self.height / 2):round()
+end
+
+function Room:Shift(x, y)
+    local c = {["x"] = x, ["y"] = y}
+
+    if type(x) == "table" then
+        c.x = x.x
+        c.y = x.y
+    end
+
+    self.pos.x = self.pos.x + c.x
+    self.pos.y = self.pos.y + c.y
 end

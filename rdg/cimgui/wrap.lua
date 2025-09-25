@@ -19,6 +19,7 @@ local M = require(path .. "master")
 local ffi = require("ffi")
 
 local C = M.C
+local _common = M._common
 
 -- add metamethods to ImVec2 and ImVec4
 
@@ -83,6 +84,14 @@ end
 local FLT_MIN, FLT_MAX = C.igGET_FLT_MIN(), C.igGET_FLT_MAX()
 M.FLT_MIN, M.FLT_MAX = FLT_MIN, FLT_MAX
 
+-- handwritten functions
+
+M.ImVector_ImWchar = function()
+    jit.off(true)
+    local p = C.ImVector_ImWchar_create()
+    return ffi.gc(p[0], C.ImVector_ImWchar_destroy)
+end
+
 -----------------------
 -- BEGIN GENERATED CODE
 -----------------------
@@ -92,9 +101,9 @@ ImColor.__index = ImColor
 ImColor["HSV"] = ImColor["HSV"]  or function(i1, i2, i3, i4)
     jit.off(true)
     if i4 == nil then i4 = 1.0 end
-    local o1 = ffi.new("ImColor[1]")
+    local o1 = M.ImColor_Nil()
     local out = C.ImColor_HSV(o1, i1, i2, i3, i4)
-    return o1[0], out
+    return o1, out
 end
 ImColor["SetHSV"] = ImColor["SetHSV"]  or function(i1, i2, i3, i4, i5)
     jit.off(true)
@@ -107,16 +116,6 @@ M.ImColor_Nil = M.ImColor_Nil  or function()
     local p = C.ImColor_ImColor_Nil()
     return ffi.gc(p[0], C.ImColor_destroy)
 end
-M.ImColor_Int = M.ImColor_Int  or function(i1, i2, i3, i4)
-    jit.off(true)
-    local p = C.ImColor_ImColor_Int(i1, i2, i3, i4)
-    return ffi.gc(p[0], C.ImColor_destroy)
-end
-M.ImColor_U32 = M.ImColor_U32  or function(i1)
-    jit.off(true)
-    local p = C.ImColor_ImColor_U32(i1)
-    return ffi.gc(p[0], C.ImColor_destroy)
-end
 M.ImColor_Float = M.ImColor_Float  or function(i1, i2, i3, i4)
     jit.off(true)
     local p = C.ImColor_ImColor_Float(i1, i2, i3, i4)
@@ -125,6 +124,16 @@ end
 M.ImColor_Vec4 = M.ImColor_Vec4  or function(i1)
     jit.off(true)
     local p = C.ImColor_ImColor_Vec4(i1)
+    return ffi.gc(p[0], C.ImColor_destroy)
+end
+M.ImColor_Int = M.ImColor_Int  or function(i1, i2, i3, i4)
+    jit.off(true)
+    local p = C.ImColor_ImColor_Int(i1, i2, i3, i4)
+    return ffi.gc(p[0], C.ImColor_destroy)
+end
+M.ImColor_U32 = M.ImColor_U32  or function(i1)
+    jit.off(true)
+    local p = C.ImColor_ImColor_U32(i1)
     return ffi.gc(p[0], C.ImColor_destroy)
 end
 M.ImColor = ImColor
@@ -149,6 +158,11 @@ ffi.metatype("ImDrawCmd", ImDrawCmd)
 
 local ImDrawData = ImDrawData or {}
 ImDrawData.__index = ImDrawData
+ImDrawData["AddDrawList"] = ImDrawData["AddDrawList"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImDrawData_AddDrawList(i1, i2)
+    return out
+end
 ImDrawData["Clear"] = ImDrawData["Clear"]  or function(i1)
     jit.off(true)
     local out = C.ImDrawData_Clear(i1)
@@ -188,9 +202,15 @@ ImDrawList["AddBezierQuadratic"] = ImDrawList["AddBezierQuadratic"]  or function
     local out = C.ImDrawList_AddBezierQuadratic(i1, i2, i3, i4, i5, i6, i7)
     return out
 end
-ImDrawList["AddCallback"] = ImDrawList["AddCallback"]  or function(i1, i2, i3)
+ImDrawList["AddCallback"] = ImDrawList["AddCallback"]  or function(i1, i2, i3, i4)
     jit.off(true)
-    local out = C.ImDrawList_AddCallback(i1, i2, i3)
+    if i4 == nil then i4 = 0 end
+    if not ffi.istype("ImDrawCallback", i2) then
+        local str = tostring(i2)
+        _common.callbacks[str] = i2
+        i2 = ffi.cast("ImDrawCallback", str)
+    end
+    local out = C.ImDrawList_AddCallback(i1, i2, i3, i4)
     return out
 end
 ImDrawList["AddCircle"] = ImDrawList["AddCircle"]  or function(i1, i2, i3, i4, i5, i6)
@@ -206,6 +226,11 @@ ImDrawList["AddCircleFilled"] = ImDrawList["AddCircleFilled"]  or function(i1, i
     local out = C.ImDrawList_AddCircleFilled(i1, i2, i3, i4, i5)
     return out
 end
+ImDrawList["AddConcavePolyFilled"] = ImDrawList["AddConcavePolyFilled"]  or function(i1, i2, i3, i4)
+    jit.off(true)
+    local out = C.ImDrawList_AddConcavePolyFilled(i1, i2, i3, i4)
+    return out
+end
 ImDrawList["AddConvexPolyFilled"] = ImDrawList["AddConvexPolyFilled"]  or function(i1, i2, i3, i4)
     jit.off(true)
     local out = C.ImDrawList_AddConvexPolyFilled(i1, i2, i3, i4)
@@ -216,14 +241,26 @@ ImDrawList["AddDrawCmd"] = ImDrawList["AddDrawCmd"]  or function(i1)
     local out = C.ImDrawList_AddDrawCmd(i1)
     return out
 end
+ImDrawList["AddEllipse"] = ImDrawList["AddEllipse"]  or function(i1, i2, i3, i4, i5, i6, i7)
+    jit.off(true)
+    if i5 == nil then i5 = 0.0 end
+    if i6 == nil then i6 = 0 end
+    if i7 == nil then i7 = 1.0 end
+    local out = C.ImDrawList_AddEllipse(i1, i2, i3, i4, i5, i6, i7)
+    return out
+end
+ImDrawList["AddEllipseFilled"] = ImDrawList["AddEllipseFilled"]  or function(i1, i2, i3, i4, i5, i6)
+    jit.off(true)
+    if i5 == nil then i5 = 0.0 end
+    if i6 == nil then i6 = 0 end
+    local out = C.ImDrawList_AddEllipseFilled(i1, i2, i3, i4, i5, i6)
+    return out
+end
 ImDrawList["AddImage"] = ImDrawList["AddImage"]  or function(i1, i2, i3, i4, i5, i6, i7)
     jit.off(true)
     if i5 == nil then i5 = M.ImVec2_Float(0, 0) end
     if i6 == nil then i6 = M.ImVec2_Float(1, 1) end
     if i7 == nil then i7 = 4294967295 end
-    local ptr = ffi.cast("void *", i2)
-    M.love._textures[tostring(ptr)] = i2
-    i2 = ptr
     local out = C.ImDrawList_AddImage(i1, i2, i3, i4, i5, i6, i7)
     return out
 end
@@ -234,18 +271,12 @@ ImDrawList["AddImageQuad"] = ImDrawList["AddImageQuad"]  or function(i1, i2, i3,
     if i9 == nil then i9 = M.ImVec2_Float(1, 1) end
     if i10 == nil then i10 = M.ImVec2_Float(0, 1) end
     if i11 == nil then i11 = 4294967295 end
-    local ptr = ffi.cast("void *", i2)
-    M.love._textures[tostring(ptr)] = i2
-    i2 = ptr
     local out = C.ImDrawList_AddImageQuad(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11)
     return out
 end
 ImDrawList["AddImageRounded"] = ImDrawList["AddImageRounded"]  or function(i1, i2, i3, i4, i5, i6, i7, i8, i9)
     jit.off(true)
     if i9 == nil then i9 = 0 end
-    local ptr = ffi.cast("void *", i2)
-    M.love._textures[tostring(ptr)] = i2
-    i2 = ptr
     local out = C.ImDrawList_AddImageRounded(i1, i2, i3, i4, i5, i6, i7, i8, i9)
     return out
 end
@@ -346,15 +377,15 @@ ImDrawList["CloneOutput"] = ImDrawList["CloneOutput"]  or function(i1)
 end
 ImDrawList["GetClipRectMax"] = ImDrawList["GetClipRectMax"]  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.ImDrawList_GetClipRectMax(o1, i1)
-    return o1[0], out
+    return o1, out
 end
 ImDrawList["GetClipRectMin"] = ImDrawList["GetClipRectMin"]  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.ImDrawList_GetClipRectMin(o1, i1)
-    return o1[0], out
+    return o1, out
 end
 ImDrawList["PathArcTo"] = ImDrawList["PathArcTo"]  or function(i1, i2, i3, i4, i5, i6)
     jit.off(true)
@@ -382,6 +413,17 @@ end
 ImDrawList["PathClear"] = ImDrawList["PathClear"]  or function(i1)
     jit.off(true)
     local out = C.ImDrawList_PathClear(i1)
+    return out
+end
+ImDrawList["PathEllipticalArcTo"] = ImDrawList["PathEllipticalArcTo"]  or function(i1, i2, i3, i4, i5, i6, i7)
+    jit.off(true)
+    if i7 == nil then i7 = 0 end
+    local out = C.ImDrawList_PathEllipticalArcTo(i1, i2, i3, i4, i5, i6, i7)
+    return out
+end
+ImDrawList["PathFillConcave"] = ImDrawList["PathFillConcave"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImDrawList_PathFillConcave(i1, i2)
     return out
 end
 ImDrawList["PathFillConvex"] = ImDrawList["PathFillConvex"]  or function(i1, i2)
@@ -418,9 +460,9 @@ ImDrawList["PopClipRect"] = ImDrawList["PopClipRect"]  or function(i1)
     local out = C.ImDrawList_PopClipRect(i1)
     return out
 end
-ImDrawList["PopTextureID"] = ImDrawList["PopTextureID"]  or function(i1)
+ImDrawList["PopTexture"] = ImDrawList["PopTexture"]  or function(i1)
     jit.off(true)
-    local out = C.ImDrawList_PopTextureID(i1)
+    local out = C.ImDrawList_PopTexture(i1)
     return out
 end
 ImDrawList["PrimQuadUV"] = ImDrawList["PrimQuadUV"]  or function(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10)
@@ -474,12 +516,9 @@ ImDrawList["PushClipRectFullScreen"] = ImDrawList["PushClipRectFullScreen"]  or 
     local out = C.ImDrawList_PushClipRectFullScreen(i1)
     return out
 end
-ImDrawList["PushTextureID"] = ImDrawList["PushTextureID"]  or function(i1, i2)
+ImDrawList["PushTexture"] = ImDrawList["PushTexture"]  or function(i1, i2)
     jit.off(true)
-    local ptr = ffi.cast("void *", i2)
-    M.love._textures[tostring(ptr)] = i2
-    i2 = ptr
-    local out = C.ImDrawList_PushTextureID(i1, i2)
+    local out = C.ImDrawList_PushTexture(i1, i2)
     return out
 end
 ImDrawList["_CalcCircleAutoSegmentCount"] = ImDrawList["_CalcCircleAutoSegmentCount"]  or function(i1, i2)
@@ -497,9 +536,9 @@ ImDrawList["_OnChangedClipRect"] = ImDrawList["_OnChangedClipRect"]  or function
     local out = C.ImDrawList__OnChangedClipRect(i1)
     return out
 end
-ImDrawList["_OnChangedTextureID"] = ImDrawList["_OnChangedTextureID"]  or function(i1)
+ImDrawList["_OnChangedTexture"] = ImDrawList["_OnChangedTexture"]  or function(i1)
     jit.off(true)
-    local out = C.ImDrawList__OnChangedTextureID(i1)
+    local out = C.ImDrawList__OnChangedTexture(i1)
     return out
 end
 ImDrawList["_OnChangedVtxOffset"] = ImDrawList["_OnChangedVtxOffset"]  or function(i1)
@@ -525,6 +564,16 @@ end
 ImDrawList["_ResetForNewFrame"] = ImDrawList["_ResetForNewFrame"]  or function(i1)
     jit.off(true)
     local out = C.ImDrawList__ResetForNewFrame(i1)
+    return out
+end
+ImDrawList["_SetDrawListSharedData"] = ImDrawList["_SetDrawListSharedData"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImDrawList__SetDrawListSharedData(i1, i2)
+    return out
+end
+ImDrawList["_SetTexture"] = ImDrawList["_SetTexture"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImDrawList__SetTexture(i1, i2)
     return out
 end
 ImDrawList["_TryMergeDrawCmds"] = ImDrawList["_TryMergeDrawCmds"]  or function(i1)
@@ -581,31 +630,20 @@ ffi.metatype("ImDrawListSplitter", ImDrawListSplitter)
 
 local ImFont = ImFont or {}
 ImFont.__index = ImFont
-ImFont["AddGlyph"] = ImFont["AddGlyph"]  or function(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12)
+ImFont["AddRemapChar"] = ImFont["AddRemapChar"]  or function(i1, i2, i3)
     jit.off(true)
-    local out = C.ImFont_AddGlyph(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12)
-    return out
-end
-ImFont["AddRemapChar"] = ImFont["AddRemapChar"]  or function(i1, i2, i3, i4)
-    jit.off(true)
-    if i4 == nil then i4 = true end
-    local out = C.ImFont_AddRemapChar(i1, i2, i3, i4)
-    return out
-end
-ImFont["BuildLookupTable"] = ImFont["BuildLookupTable"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFont_BuildLookupTable(i1)
+    local out = C.ImFont_AddRemapChar(i1, i2, i3)
     return out
 end
 ImFont["CalcTextSizeA"] = ImFont["CalcTextSizeA"]  or function(i1, i2, i3, i4, i5, i6, i7)
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.ImFont_CalcTextSizeA(o1, i1, i2, i3, i4, i5, i6, i7)
-    return o1[0], out
+    return o1, out
 end
-ImFont["CalcWordWrapPositionA"] = ImFont["CalcWordWrapPositionA"]  or function(i1, i2, i3, i4, i5)
+ImFont["CalcWordWrapPosition"] = ImFont["CalcWordWrapPosition"]  or function(i1, i2, i3, i4, i5)
     jit.off(true)
-    local out = C.ImFont_CalcWordWrapPositionA(i1, i2, i3, i4, i5)
+    local out = C.ImFont_CalcWordWrapPosition(i1, i2, i3, i4, i5)
     return out
 end
 ImFont["ClearOutputData"] = ImFont["ClearOutputData"]  or function(i1)
@@ -613,29 +651,20 @@ ImFont["ClearOutputData"] = ImFont["ClearOutputData"]  or function(i1)
     local out = C.ImFont_ClearOutputData(i1)
     return out
 end
-ImFont["FindGlyph"] = ImFont["FindGlyph"]  or function(i1, i2)
-    jit.off(true)
-    local out = C.ImFont_FindGlyph(i1, i2)
-    return out
-end
-ImFont["FindGlyphNoFallback"] = ImFont["FindGlyphNoFallback"]  or function(i1, i2)
-    jit.off(true)
-    local out = C.ImFont_FindGlyphNoFallback(i1, i2)
-    return out
-end
-ImFont["GetCharAdvance"] = ImFont["GetCharAdvance"]  or function(i1, i2)
-    jit.off(true)
-    local out = C.ImFont_GetCharAdvance(i1, i2)
-    return out
-end
 ImFont["GetDebugName"] = ImFont["GetDebugName"]  or function(i1)
     jit.off(true)
     local out = C.ImFont_GetDebugName(i1)
     return out
 end
-ImFont["GrowIndex"] = ImFont["GrowIndex"]  or function(i1, i2)
+ImFont["GetFontBaked"] = ImFont["GetFontBaked"]  or function(i1, i2, i3)
     jit.off(true)
-    local out = C.ImFont_GrowIndex(i1, i2)
+    if i3 == nil then i3 = -1.0 end
+    local out = C.ImFont_GetFontBaked(i1, i2, i3)
+    return out
+end
+ImFont["IsGlyphInFont"] = ImFont["IsGlyphInFont"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImFont_IsGlyphInFont(i1, i2)
     return out
 end
 ImFont["IsGlyphRangeUnused"] = ImFont["IsGlyphRangeUnused"]  or function(i1, i2, i3)
@@ -648,9 +677,9 @@ ImFont["IsLoaded"] = ImFont["IsLoaded"]  or function(i1)
     local out = C.ImFont_IsLoaded(i1)
     return out
 end
-ImFont["RenderChar"] = ImFont["RenderChar"]  or function(i1, i2, i3, i4, i5, i6)
+ImFont["RenderChar"] = ImFont["RenderChar"]  or function(i1, i2, i3, i4, i5, i6, i7)
     jit.off(true)
-    local out = C.ImFont_RenderChar(i1, i2, i3, i4, i5, i6)
+    local out = C.ImFont_RenderChar(i1, i2, i3, i4, i5, i6, i7)
     return out
 end
 ImFont["RenderText"] = ImFont["RenderText"]  or function(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10)
@@ -658,11 +687,6 @@ ImFont["RenderText"] = ImFont["RenderText"]  or function(i1, i2, i3, i4, i5, i6,
     if i9 == nil then i9 = 0.0 end
     if i10 == nil then i10 = false end
     local out = C.ImFont_RenderText(i1, i2, i3, i4, i5, i6, i7, i8, i9, i10)
-    return out
-end
-ImFont["SetGlyphVisible"] = ImFont["SetGlyphVisible"]  or function(i1, i2, i3)
-    jit.off(true)
-    local out = C.ImFont_SetGlyphVisible(i1, i2, i3)
     return out
 end
 local mt = getmetatable(ImFont) or {}
@@ -677,15 +701,9 @@ ffi.metatype("ImFont", ImFont)
 
 local ImFontAtlas = ImFontAtlas or {}
 ImFontAtlas.__index = ImFontAtlas
-ImFontAtlas["AddCustomRectFontGlyph"] = ImFontAtlas["AddCustomRectFontGlyph"]  or function(i1, i2, i3, i4, i5, i6, i7)
+ImFontAtlas["AddCustomRect"] = ImFontAtlas["AddCustomRect"]  or function(i1, i2, i3, i4)
     jit.off(true)
-    if i7 == nil then i7 = M.ImVec2_Float(0, 0) end
-    local out = C.ImFontAtlas_AddCustomRectFontGlyph(i1, i2, i3, i4, i5, i6, i7)
-    return out
-end
-ImFontAtlas["AddCustomRectRegular"] = ImFontAtlas["AddCustomRectRegular"]  or function(i1, i2, i3)
-    jit.off(true)
-    local out = C.ImFontAtlas_AddCustomRectRegular(i1, i2, i3)
+    local out = C.ImFontAtlas_AddCustomRect(i1, i2, i3, i4)
     return out
 end
 ImFontAtlas["AddFont"] = ImFontAtlas["AddFont"]  or function(i1, i2)
@@ -700,35 +718,27 @@ ImFontAtlas["AddFontDefault"] = ImFontAtlas["AddFontDefault"]  or function(i1, i
 end
 ImFontAtlas["AddFontFromFileTTF"] = ImFontAtlas["AddFontFromFileTTF"]  or function(i1, i2, i3, i4, i5)
     jit.off(true)
+    if i3 == nil then i3 = 0.0 end
     local out = C.ImFontAtlas_AddFontFromFileTTF(i1, i2, i3, i4, i5)
     return out
 end
 ImFontAtlas["AddFontFromMemoryCompressedBase85TTF"] = ImFontAtlas["AddFontFromMemoryCompressedBase85TTF"]  or function(i1, i2, i3, i4, i5)
     jit.off(true)
+    if i3 == nil then i3 = 0.0 end
     local out = C.ImFontAtlas_AddFontFromMemoryCompressedBase85TTF(i1, i2, i3, i4, i5)
     return out
 end
 ImFontAtlas["AddFontFromMemoryCompressedTTF"] = ImFontAtlas["AddFontFromMemoryCompressedTTF"]  or function(i1, i2, i3, i4, i5, i6)
     jit.off(true)
+    if i4 == nil then i4 = 0.0 end
     local out = C.ImFontAtlas_AddFontFromMemoryCompressedTTF(i1, i2, i3, i4, i5, i6)
     return out
 end
 ImFontAtlas["AddFontFromMemoryTTF"] = ImFontAtlas["AddFontFromMemoryTTF"]  or function(i1, i2, i3, i4, i5, i6)
     jit.off(true)
+    if i4 == nil then i4 = 0.0 end
     local out = C.ImFontAtlas_AddFontFromMemoryTTF(i1, i2, i3, i4, i5, i6)
     return out
-end
-ImFontAtlas["Build"] = ImFontAtlas["Build"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_Build(i1)
-    return out
-end
-ImFontAtlas["CalcCustomRectUV"] = ImFontAtlas["CalcCustomRectUV"]  or function(i1, i2)
-    jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
-    local o2 = ffi.new("ImVec2[1]")
-    local out = C.ImFontAtlas_CalcCustomRectUV(i1, i2, o1, o2)
-    return o1[0], o2[0], out
 end
 ImFontAtlas["Clear"] = ImFontAtlas["Clear"]  or function(i1)
     jit.off(true)
@@ -750,24 +760,14 @@ ImFontAtlas["ClearTexData"] = ImFontAtlas["ClearTexData"]  or function(i1)
     local out = C.ImFontAtlas_ClearTexData(i1)
     return out
 end
-ImFontAtlas["GetCustomRectByIndex"] = ImFontAtlas["GetCustomRectByIndex"]  or function(i1, i2)
+ImFontAtlas["CompactCache"] = ImFontAtlas["CompactCache"]  or function(i1)
     jit.off(true)
-    local out = C.ImFontAtlas_GetCustomRectByIndex(i1, i2)
+    local out = C.ImFontAtlas_CompactCache(i1)
     return out
 end
-ImFontAtlas["GetGlyphRangesChineseFull"] = ImFontAtlas["GetGlyphRangesChineseFull"]  or function(i1)
+ImFontAtlas["GetCustomRect"] = ImFontAtlas["GetCustomRect"]  or function(i1, i2, i3)
     jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesChineseFull(i1)
-    return out
-end
-ImFontAtlas["GetGlyphRangesChineseSimplifiedCommon"] = ImFontAtlas["GetGlyphRangesChineseSimplifiedCommon"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesChineseSimplifiedCommon(i1)
-    return out
-end
-ImFontAtlas["GetGlyphRangesCyrillic"] = ImFontAtlas["GetGlyphRangesCyrillic"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesCyrillic(i1)
+    local out = C.ImFontAtlas_GetCustomRect(i1, i2, i3)
     return out
 end
 ImFontAtlas["GetGlyphRangesDefault"] = ImFontAtlas["GetGlyphRangesDefault"]  or function(i1)
@@ -775,64 +775,14 @@ ImFontAtlas["GetGlyphRangesDefault"] = ImFontAtlas["GetGlyphRangesDefault"]  or 
     local out = C.ImFontAtlas_GetGlyphRangesDefault(i1)
     return out
 end
-ImFontAtlas["GetGlyphRangesJapanese"] = ImFontAtlas["GetGlyphRangesJapanese"]  or function(i1)
+ImFontAtlas["RemoveCustomRect"] = ImFontAtlas["RemoveCustomRect"]  or function(i1, i2)
     jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesJapanese(i1)
+    local out = C.ImFontAtlas_RemoveCustomRect(i1, i2)
     return out
 end
-ImFontAtlas["GetGlyphRangesKorean"] = ImFontAtlas["GetGlyphRangesKorean"]  or function(i1)
+ImFontAtlas["RemoveFont"] = ImFontAtlas["RemoveFont"]  or function(i1, i2)
     jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesKorean(i1)
-    return out
-end
-ImFontAtlas["GetGlyphRangesThai"] = ImFontAtlas["GetGlyphRangesThai"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesThai(i1)
-    return out
-end
-ImFontAtlas["GetGlyphRangesVietnamese"] = ImFontAtlas["GetGlyphRangesVietnamese"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_GetGlyphRangesVietnamese(i1)
-    return out
-end
-ImFontAtlas["GetMouseCursorTexData"] = ImFontAtlas["GetMouseCursorTexData"]  or function(i1, i2)
-    jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
-    local o2 = ffi.new("ImVec2[1]")
-    local o3 = ffi.new("ImVec2[2][1]")
-    local o4 = ffi.new("ImVec2[2][1]")
-    local out = C.ImFontAtlas_GetMouseCursorTexData(i1, i2, o1, o2, o3, o4)
-    return o1[0], o2[0], o3[0], o4[0], out
-end
-ImFontAtlas["GetTexDataAsAlpha8"] = ImFontAtlas["GetTexDataAsAlpha8"]  or function(i1)
-    jit.off(true)
-    local o1 = ffi.new("unsigned char*[1]")
-    local o2 = ffi.new("int[1]")
-    local o3 = ffi.new("int[1]")
-    local o4 = ffi.new("int[1]")
-    local out = C.ImFontAtlas_GetTexDataAsAlpha8(i1, o1, o2, o3, o4)
-    return o1[0], o2[0], o3[0], o4[0], out
-end
-ImFontAtlas["GetTexDataAsRGBA32"] = ImFontAtlas["GetTexDataAsRGBA32"]  or function(i1)
-    jit.off(true)
-    local o1 = ffi.new("unsigned char*[1]")
-    local o2 = ffi.new("int[1]")
-    local o3 = ffi.new("int[1]")
-    local o4 = ffi.new("int[1]")
-    local out = C.ImFontAtlas_GetTexDataAsRGBA32(i1, o1, o2, o3, o4)
-    return o1[0], o2[0], o3[0], o4[0], out
-end
-ImFontAtlas["IsBuilt"] = ImFontAtlas["IsBuilt"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlas_IsBuilt(i1)
-    return out
-end
-ImFontAtlas["SetTexID"] = ImFontAtlas["SetTexID"]  or function(i1, i2)
-    jit.off(true)
-    local ptr = ffi.cast("void *", i2)
-    M.love._textures[tostring(ptr)] = i2
-    i2 = ptr
-    local out = C.ImFontAtlas_SetTexID(i1, i2)
+    local out = C.ImFontAtlas_RemoveFont(i1, i2)
     return out
 end
 local mt = getmetatable(ImFontAtlas) or {}
@@ -845,22 +795,54 @@ setmetatable(ImFontAtlas, mt)
 M.ImFontAtlas = ImFontAtlas
 ffi.metatype("ImFontAtlas", ImFontAtlas)
 
-local ImFontAtlasCustomRect = ImFontAtlasCustomRect or {}
-ImFontAtlasCustomRect.__index = ImFontAtlasCustomRect
-ImFontAtlasCustomRect["IsPacked"] = ImFontAtlasCustomRect["IsPacked"]  or function(i1)
-    jit.off(true)
-    local out = C.ImFontAtlasCustomRect_IsPacked(i1)
-    return out
-end
-local mt = getmetatable(ImFontAtlasCustomRect) or {}
+local ImFontAtlasRect = ImFontAtlasRect or {}
+ImFontAtlasRect.__index = ImFontAtlasRect
+local mt = getmetatable(ImFontAtlasRect) or {}
 mt.__call = mt.__call or function(self)
     jit.off(true)
-    local p = C.ImFontAtlasCustomRect_ImFontAtlasCustomRect()
-    return ffi.gc(p[0], C.ImFontAtlasCustomRect_destroy)
+    local p = C.ImFontAtlasRect_ImFontAtlasRect()
+    return ffi.gc(p[0], C.ImFontAtlasRect_destroy)
 end
-setmetatable(ImFontAtlasCustomRect, mt)
-M.ImFontAtlasCustomRect = ImFontAtlasCustomRect
-ffi.metatype("ImFontAtlasCustomRect", ImFontAtlasCustomRect)
+setmetatable(ImFontAtlasRect, mt)
+M.ImFontAtlasRect = ImFontAtlasRect
+ffi.metatype("ImFontAtlasRect", ImFontAtlasRect)
+
+local ImFontBaked = ImFontBaked or {}
+ImFontBaked.__index = ImFontBaked
+ImFontBaked["ClearOutputData"] = ImFontBaked["ClearOutputData"]  or function(i1)
+    jit.off(true)
+    local out = C.ImFontBaked_ClearOutputData(i1)
+    return out
+end
+ImFontBaked["FindGlyph"] = ImFontBaked["FindGlyph"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImFontBaked_FindGlyph(i1, i2)
+    return out
+end
+ImFontBaked["FindGlyphNoFallback"] = ImFontBaked["FindGlyphNoFallback"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImFontBaked_FindGlyphNoFallback(i1, i2)
+    return out
+end
+ImFontBaked["GetCharAdvance"] = ImFontBaked["GetCharAdvance"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImFontBaked_GetCharAdvance(i1, i2)
+    return out
+end
+ImFontBaked["IsGlyphLoaded"] = ImFontBaked["IsGlyphLoaded"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImFontBaked_IsGlyphLoaded(i1, i2)
+    return out
+end
+local mt = getmetatable(ImFontBaked) or {}
+mt.__call = mt.__call or function(self)
+    jit.off(true)
+    local p = C.ImFontBaked_ImFontBaked()
+    return ffi.gc(p[0], C.ImFontBaked_destroy)
+end
+setmetatable(ImFontBaked, mt)
+M.ImFontBaked = ImFontBaked
+ffi.metatype("ImFontBaked", ImFontBaked)
 
 local ImFontConfig = ImFontConfig or {}
 ImFontConfig.__index = ImFontConfig
@@ -873,6 +855,18 @@ end
 setmetatable(ImFontConfig, mt)
 M.ImFontConfig = ImFontConfig
 ffi.metatype("ImFontConfig", ImFontConfig)
+
+local ImFontGlyph = ImFontGlyph or {}
+ImFontGlyph.__index = ImFontGlyph
+local mt = getmetatable(ImFontGlyph) or {}
+mt.__call = mt.__call or function(self)
+    jit.off(true)
+    local p = C.ImFontGlyph_ImFontGlyph()
+    return ffi.gc(p[0], C.ImFontGlyph_destroy)
+end
+setmetatable(ImFontGlyph, mt)
+M.ImFontGlyph = ImFontGlyph
+ffi.metatype("ImFontGlyph", ImFontGlyph)
 
 local ImFontGlyphRangesBuilder = ImFontGlyphRangesBuilder or {}
 ImFontGlyphRangesBuilder.__index = ImFontGlyphRangesBuilder
@@ -893,9 +887,9 @@ ImFontGlyphRangesBuilder["AddText"] = ImFontGlyphRangesBuilder["AddText"]  or fu
 end
 ImFontGlyphRangesBuilder["BuildRanges"] = ImFontGlyphRangesBuilder["BuildRanges"]  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVector_ImWchar[1]")
+    local o1 = M.ImVector_ImWchar()
     local out = C.ImFontGlyphRangesBuilder_BuildRanges(i1, o1)
-    return o1[0], out
+    return o1, out
 end
 ImFontGlyphRangesBuilder["Clear"] = ImFontGlyphRangesBuilder["Clear"]  or function(i1)
     jit.off(true)
@@ -964,6 +958,11 @@ ImGuiIO["AddMousePosEvent"] = ImGuiIO["AddMousePosEvent"]  or function(i1, i2, i
     local out = C.ImGuiIO_AddMousePosEvent(i1, i2, i3)
     return out
 end
+ImGuiIO["AddMouseSourceEvent"] = ImGuiIO["AddMouseSourceEvent"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiIO_AddMouseSourceEvent(i1, i2)
+    return out
+end
 ImGuiIO["AddMouseViewportEvent"] = ImGuiIO["AddMouseViewportEvent"]  or function(i1, i2)
     jit.off(true)
     local out = C.ImGuiIO_AddMouseViewportEvent(i1, i2)
@@ -974,14 +973,24 @@ ImGuiIO["AddMouseWheelEvent"] = ImGuiIO["AddMouseWheelEvent"]  or function(i1, i
     local out = C.ImGuiIO_AddMouseWheelEvent(i1, i2, i3)
     return out
 end
-ImGuiIO["ClearInputCharacters"] = ImGuiIO["ClearInputCharacters"]  or function(i1)
+ImGuiIO["ClearEventsQueue"] = ImGuiIO["ClearEventsQueue"]  or function(i1)
     jit.off(true)
-    local out = C.ImGuiIO_ClearInputCharacters(i1)
+    local out = C.ImGuiIO_ClearEventsQueue(i1)
     return out
 end
 ImGuiIO["ClearInputKeys"] = ImGuiIO["ClearInputKeys"]  or function(i1)
     jit.off(true)
     local out = C.ImGuiIO_ClearInputKeys(i1)
+    return out
+end
+ImGuiIO["ClearInputMouse"] = ImGuiIO["ClearInputMouse"]  or function(i1)
+    jit.off(true)
+    local out = C.ImGuiIO_ClearInputMouse(i1)
+    return out
+end
+ImGuiIO["SetAppAcceptingEvents"] = ImGuiIO["SetAppAcceptingEvents"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiIO_SetAppAcceptingEvents(i1, i2)
     return out
 end
 ImGuiIO["SetKeyEventNativeData"] = ImGuiIO["SetKeyEventNativeData"]  or function(i1, i2, i3, i4, i5)
@@ -1050,9 +1059,19 @@ ImGuiListClipper["End"] = ImGuiListClipper["End"]  or function(i1)
     local out = C.ImGuiListClipper_End(i1)
     return out
 end
-ImGuiListClipper["ForceDisplayRangeByIndices"] = ImGuiListClipper["ForceDisplayRangeByIndices"]  or function(i1, i2, i3)
+ImGuiListClipper["IncludeItemByIndex"] = ImGuiListClipper["IncludeItemByIndex"]  or function(i1, i2)
     jit.off(true)
-    local out = C.ImGuiListClipper_ForceDisplayRangeByIndices(i1, i2, i3)
+    local out = C.ImGuiListClipper_IncludeItemByIndex(i1, i2)
+    return out
+end
+ImGuiListClipper["IncludeItemsByIndex"] = ImGuiListClipper["IncludeItemsByIndex"]  or function(i1, i2, i3)
+    jit.off(true)
+    local out = C.ImGuiListClipper_IncludeItemsByIndex(i1, i2, i3)
+    return out
+end
+ImGuiListClipper["SeekCursorForItem"] = ImGuiListClipper["SeekCursorForItem"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiListClipper_SeekCursorForItem(i1, i2)
     return out
 end
 ImGuiListClipper["Step"] = ImGuiListClipper["Step"]  or function(i1)
@@ -1149,6 +1168,71 @@ end
 setmetatable(ImGuiPlatformMonitor, mt)
 M.ImGuiPlatformMonitor = ImGuiPlatformMonitor
 ffi.metatype("ImGuiPlatformMonitor", ImGuiPlatformMonitor)
+
+local ImGuiSelectionBasicStorage = ImGuiSelectionBasicStorage or {}
+ImGuiSelectionBasicStorage.__index = ImGuiSelectionBasicStorage
+ImGuiSelectionBasicStorage["ApplyRequests"] = ImGuiSelectionBasicStorage["ApplyRequests"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_ApplyRequests(i1, i2)
+    return out
+end
+ImGuiSelectionBasicStorage["Clear"] = ImGuiSelectionBasicStorage["Clear"]  or function(i1)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_Clear(i1)
+    return out
+end
+ImGuiSelectionBasicStorage["Contains"] = ImGuiSelectionBasicStorage["Contains"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_Contains(i1, i2)
+    return out
+end
+ImGuiSelectionBasicStorage["GetNextSelectedItem"] = ImGuiSelectionBasicStorage["GetNextSelectedItem"]  or function(i1, i2)
+    jit.off(true)
+    local o1 = ffi.new("ImGuiID[1]")
+    local out = C.ImGuiSelectionBasicStorage_GetNextSelectedItem(i1, i2, o1)
+    return o1[0], out
+end
+ImGuiSelectionBasicStorage["GetStorageIdFromIndex"] = ImGuiSelectionBasicStorage["GetStorageIdFromIndex"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_GetStorageIdFromIndex(i1, i2)
+    return out
+end
+ImGuiSelectionBasicStorage["SetItemSelected"] = ImGuiSelectionBasicStorage["SetItemSelected"]  or function(i1, i2, i3)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_SetItemSelected(i1, i2, i3)
+    return out
+end
+ImGuiSelectionBasicStorage["Swap"] = ImGuiSelectionBasicStorage["Swap"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiSelectionBasicStorage_Swap(i1, i2)
+    return out
+end
+local mt = getmetatable(ImGuiSelectionBasicStorage) or {}
+mt.__call = mt.__call or function(self)
+    jit.off(true)
+    local p = C.ImGuiSelectionBasicStorage_ImGuiSelectionBasicStorage()
+    return ffi.gc(p[0], C.ImGuiSelectionBasicStorage_destroy)
+end
+setmetatable(ImGuiSelectionBasicStorage, mt)
+M.ImGuiSelectionBasicStorage = ImGuiSelectionBasicStorage
+ffi.metatype("ImGuiSelectionBasicStorage", ImGuiSelectionBasicStorage)
+
+local ImGuiSelectionExternalStorage = ImGuiSelectionExternalStorage or {}
+ImGuiSelectionExternalStorage.__index = ImGuiSelectionExternalStorage
+ImGuiSelectionExternalStorage["ApplyRequests"] = ImGuiSelectionExternalStorage["ApplyRequests"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiSelectionExternalStorage_ApplyRequests(i1, i2)
+    return out
+end
+local mt = getmetatable(ImGuiSelectionExternalStorage) or {}
+mt.__call = mt.__call or function(self)
+    jit.off(true)
+    local p = C.ImGuiSelectionExternalStorage_ImGuiSelectionExternalStorage()
+    return ffi.gc(p[0], C.ImGuiSelectionExternalStorage_destroy)
+end
+setmetatable(ImGuiSelectionExternalStorage, mt)
+M.ImGuiSelectionExternalStorage = ImGuiSelectionExternalStorage
+ffi.metatype("ImGuiSelectionExternalStorage", ImGuiSelectionExternalStorage)
 
 local ImGuiStorage = ImGuiStorage or {}
 ImGuiStorage.__index = ImGuiStorage
@@ -1340,6 +1424,11 @@ ImGuiTextBuffer["reserve"] = ImGuiTextBuffer["reserve"]  or function(i1, i2)
     local out = C.ImGuiTextBuffer_reserve(i1, i2)
     return out
 end
+ImGuiTextBuffer["resize"] = ImGuiTextBuffer["resize"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImGuiTextBuffer_resize(i1, i2)
+    return out
+end
 ImGuiTextBuffer["size"] = ImGuiTextBuffer["size"]  or function(i1)
     jit.off(true)
     local out = C.ImGuiTextBuffer_size(i1)
@@ -1401,11 +1490,10 @@ ImGuiTextRange["empty"] = ImGuiTextRange["empty"]  or function(i1)
     local out = C.ImGuiTextRange_empty(i1)
     return out
 end
-ImGuiTextRange["split"] = ImGuiTextRange["split"]  or function(i1, i2)
+ImGuiTextRange["split"] = ImGuiTextRange["split"]  or function(i1, i2, i3)
     jit.off(true)
-    local o1 = ffi.new("ImVector_ImGuiTextRange[1]")
-    local out = C.ImGuiTextRange_split(i1, i2, o1)
-    return o1[0], out
+    local out = C.ImGuiTextRange_split(i1, i2, i3)
+    return out
 end
 M.ImGuiTextRange_Nil = M.ImGuiTextRange_Nil  or function()
     jit.off(true)
@@ -1424,15 +1512,15 @@ local ImGuiViewport = ImGuiViewport or {}
 ImGuiViewport.__index = ImGuiViewport
 ImGuiViewport["GetCenter"] = ImGuiViewport["GetCenter"]  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.ImGuiViewport_GetCenter(o1, i1)
-    return o1[0], out
+    return o1, out
 end
 ImGuiViewport["GetWorkCenter"] = ImGuiViewport["GetWorkCenter"]  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.ImGuiViewport_GetWorkCenter(o1, i1)
-    return o1[0], out
+    return o1, out
 end
 local mt = getmetatable(ImGuiViewport) or {}
 mt.__call = mt.__call or function(self)
@@ -1455,6 +1543,88 @@ end
 setmetatable(ImGuiWindowClass, mt)
 M.ImGuiWindowClass = ImGuiWindowClass
 ffi.metatype("ImGuiWindowClass", ImGuiWindowClass)
+
+local ImTextureData = ImTextureData or {}
+ImTextureData.__index = ImTextureData
+ImTextureData["Create"] = ImTextureData["Create"]  or function(i1, i2, i3, i4)
+    jit.off(true)
+    local out = C.ImTextureData_Create(i1, i2, i3, i4)
+    return out
+end
+ImTextureData["DestroyPixels"] = ImTextureData["DestroyPixels"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureData_DestroyPixels(i1)
+    return out
+end
+ImTextureData["GetPitch"] = ImTextureData["GetPitch"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureData_GetPitch(i1)
+    return out
+end
+ImTextureData["GetPixels"] = ImTextureData["GetPixels"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureData_GetPixels(i1)
+    return out
+end
+ImTextureData["GetPixelsAt"] = ImTextureData["GetPixelsAt"]  or function(i1, i2, i3)
+    jit.off(true)
+    local out = C.ImTextureData_GetPixelsAt(i1, i2, i3)
+    return out
+end
+ImTextureData["GetSizeInBytes"] = ImTextureData["GetSizeInBytes"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureData_GetSizeInBytes(i1)
+    return out
+end
+ImTextureData["GetTexID"] = ImTextureData["GetTexID"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureData_GetTexID(i1)
+    return out
+end
+ImTextureData["GetTexRef"] = ImTextureData["GetTexRef"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImTextureData_GetTexRef(i1, i2)
+    return out
+end
+ImTextureData["SetStatus"] = ImTextureData["SetStatus"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImTextureData_SetStatus(i1, i2)
+    return out
+end
+ImTextureData["SetTexID"] = ImTextureData["SetTexID"]  or function(i1, i2)
+    jit.off(true)
+    local out = C.ImTextureData_SetTexID(i1, i2)
+    return out
+end
+local mt = getmetatable(ImTextureData) or {}
+mt.__call = mt.__call or function(self)
+    jit.off(true)
+    local p = C.ImTextureData_ImTextureData()
+    return ffi.gc(p[0], C.ImTextureData_destroy)
+end
+setmetatable(ImTextureData, mt)
+M.ImTextureData = ImTextureData
+ffi.metatype("ImTextureData", ImTextureData)
+
+local ImTextureRef = ImTextureRef or {}
+ImTextureRef.__index = ImTextureRef
+ImTextureRef["GetTexID"] = ImTextureRef["GetTexID"]  or function(i1)
+    jit.off(true)
+    local out = C.ImTextureRef_GetTexID(i1)
+    return out
+end
+M.ImTextureRef_Nil = M.ImTextureRef_Nil  or function()
+    jit.off(true)
+    local p = C.ImTextureRef_ImTextureRef_Nil()
+    return ffi.gc(p[0], C.ImTextureRef_destroy)
+end
+M.ImTextureRef_TextureID = M.ImTextureRef_TextureID  or function(i1)
+    jit.off(true)
+    local p = C.ImTextureRef_ImTextureRef_TextureID(i1)
+    return ffi.gc(p[0], C.ImTextureRef_destroy)
+end
+M.ImTextureRef = ImTextureRef
+ffi.metatype("ImTextureRef", ImTextureRef)
 
 local ImVec2 = ImVec2 or {}
 ImVec2.__index = ImVec2
@@ -1486,6 +1656,21 @@ end
 M.ImVec4 = ImVec4
 ffi.metatype("ImVec4", ImVec4)
 
+M.ImGuiFreeType_DebugEditFontLoaderFlags = M.ImGuiFreeType_DebugEditFontLoaderFlags  or function(i1)
+    jit.off(true)
+    local out = C.ImGuiFreeType_DebugEditFontLoaderFlags(i1)
+    return out
+end
+M.ImGuiFreeType_GetFontLoader = M.ImGuiFreeType_GetFontLoader  or function()
+    jit.off(true)
+    local out = C.ImGuiFreeType_GetFontLoader()
+    return out
+end
+M.ImGuiFreeType_SetAllocatorFunctions = M.ImGuiFreeType_SetAllocatorFunctions  or function(i1, i2, i3)
+    jit.off(true)
+    local out = C.ImGuiFreeType_SetAllocatorFunctions(i1, i2, i3)
+    return out
+end
 M.AcceptDragDropPayload = M.AcceptDragDropPayload  or function(i1, i2)
     jit.off(true)
     if i2 == nil then i2 = 0 end
@@ -1511,7 +1696,7 @@ end
 M.BeginChild_Str = M.BeginChild_Str  or function(i1, i2, i3, i4)
     jit.off(true)
     if i2 == nil then i2 = M.ImVec2_Float(0, 0) end
-    if i3 == nil then i3 = false end
+    if i3 == nil then i3 = 0 end
     if i4 == nil then i4 = 0 end
     local out = C.igBeginChild_Str(i1, i2, i3, i4)
     return out
@@ -1519,15 +1704,9 @@ end
 M.BeginChild_ID = M.BeginChild_ID  or function(i1, i2, i3, i4)
     jit.off(true)
     if i2 == nil then i2 = M.ImVec2_Float(0, 0) end
-    if i3 == nil then i3 = false end
+    if i3 == nil then i3 = 0 end
     if i4 == nil then i4 = 0 end
     local out = C.igBeginChild_ID(i1, i2, i3, i4)
-    return out
-end
-M.BeginChildFrame = M.BeginChildFrame  or function(i1, i2, i3)
-    jit.off(true)
-    if i3 == nil then i3 = 0 end
-    local out = C.igBeginChildFrame(i1, i2, i3)
     return out
 end
 M.BeginCombo = M.BeginCombo  or function(i1, i2, i3)
@@ -1558,6 +1737,11 @@ M.BeginGroup = M.BeginGroup  or function()
     local out = C.igBeginGroup()
     return out
 end
+M.BeginItemTooltip = M.BeginItemTooltip  or function()
+    jit.off(true)
+    local out = C.igBeginItemTooltip()
+    return out
+end
 M.BeginListBox = M.BeginListBox  or function(i1, i2)
     jit.off(true)
     if i2 == nil then i2 = M.ImVec2_Float(0, 0) end
@@ -1578,6 +1762,13 @@ end
 M.BeginMenuBar = M.BeginMenuBar  or function()
     jit.off(true)
     local out = C.igBeginMenuBar()
+    return out
+end
+M.BeginMultiSelect = M.BeginMultiSelect  or function(i1, i2, i3)
+    jit.off(true)
+    if i2 == nil then i2 = -1 end
+    if i3 == nil then i3 = -1 end
+    local out = C.igBeginMultiSelect(i1, i2, i3)
     return out
 end
 M.BeginPopup = M.BeginPopup  or function(i1, i2)
@@ -1660,21 +1851,9 @@ M.CalcTextSize = M.CalcTextSize  or function(i1, i2, i3, i4)
     jit.off(true)
     if i3 == nil then i3 = false end
     if i4 == nil then i4 = -1.0 end
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igCalcTextSize(o1, i1, i2, i3, i4)
-    return o1[0], out
-end
-M.CaptureKeyboardFromApp = M.CaptureKeyboardFromApp  or function(i1)
-    jit.off(true)
-    if i1 == nil then i1 = true end
-    local out = C.igCaptureKeyboardFromApp(i1)
-    return out
-end
-M.CaptureMouseFromApp = M.CaptureMouseFromApp  or function(i1)
-    jit.off(true)
-    if i1 == nil then i1 = true end
-    local out = C.igCaptureMouseFromApp(i1)
-    return out
+    return o1, out
 end
 M.Checkbox = M.Checkbox  or function(i1, i2)
     jit.off(true)
@@ -1738,9 +1917,9 @@ M.ColorConvertRGBtoHSV = M.ColorConvertRGBtoHSV  or function(i1, i2, i3)
 end
 M.ColorConvertU32ToFloat4 = M.ColorConvertU32ToFloat4  or function(i1)
     jit.off(true)
-    local o1 = ffi.new("ImVec4[1]")
+    local o1 = M.ImVec4_Nil()
     local out = C.igColorConvertU32ToFloat4(o1, i1)
-    return o1[0], out
+    return o1, out
 end
 M.ColorEdit3 = M.ColorEdit3  or function(i1, i2, i3)
     jit.off(true)
@@ -1785,10 +1964,10 @@ M.Combo_Str = M.Combo_Str  or function(i1, i2, i3, i4)
     local out = C.igCombo_Str(i1, i2, i3, i4)
     return out
 end
-M.Combo_FnBoolPtr = M.Combo_FnBoolPtr  or function(i1, i2, i3, i4, i5, i6)
+M.Combo_FnStrPtr = M.Combo_FnStrPtr  or function(i1, i2, i3, i4, i5, i6)
     jit.off(true)
     if i6 == nil then i6 = -1 end
-    local out = C.igCombo_FnBoolPtr(i1, i2, i3, i4, i5, i6)
+    local out = C.igCombo_FnStrPtr(i1, i2, i3, i4, i5, i6)
     return out
 end
 M.CreateContext = M.CreateContext  or function(i1)
@@ -1799,6 +1978,26 @@ end
 M.DebugCheckVersionAndDataLayout = M.DebugCheckVersionAndDataLayout  or function(i1, i2, i3, i4, i5, i6, i7)
     jit.off(true)
     local out = C.igDebugCheckVersionAndDataLayout(i1, i2, i3, i4, i5, i6, i7)
+    return out
+end
+M.DebugFlashStyleColor = M.DebugFlashStyleColor  or function(i1)
+    jit.off(true)
+    local out = C.igDebugFlashStyleColor(i1)
+    return out
+end
+M.DebugLog = M.DebugLog  or function(i1, ...)
+    jit.off(true)
+    local out = C.igDebugLog(i1, ...)
+    return out
+end
+M.DebugStartItemPicker = M.DebugStartItemPicker  or function()
+    jit.off(true)
+    local out = C.igDebugStartItemPicker()
+    return out
+end
+M.DebugTextEncoding = M.DebugTextEncoding  or function(i1)
+    jit.off(true)
+    local out = C.igDebugTextEncoding(i1)
     return out
 end
 M.DestroyContext = M.DestroyContext  or function(i1)
@@ -1818,10 +2017,11 @@ M.DockSpace = M.DockSpace  or function(i1, i2, i3, i4)
     local out = C.igDockSpace(i1, i2, i3, i4)
     return out
 end
-M.DockSpaceOverViewport = M.DockSpaceOverViewport  or function(i1, i2, i3)
+M.DockSpaceOverViewport = M.DockSpaceOverViewport  or function(i1, i2, i3, i4)
     jit.off(true)
-    if i2 == nil then i2 = 0 end
-    local out = C.igDockSpaceOverViewport(i1, i2, i3)
+    if i1 == nil then i1 = 0 end
+    if i3 == nil then i3 = 0 end
+    local out = C.igDockSpaceOverViewport(i1, i2, i3, i4)
     return out
 end
 M.DragFloat = M.DragFloat  or function(i1, i2, i3, i4, i5, i6, i7)
@@ -1953,11 +2153,6 @@ M.EndChild = M.EndChild  or function()
     local out = C.igEndChild()
     return out
 end
-M.EndChildFrame = M.EndChildFrame  or function()
-    jit.off(true)
-    local out = C.igEndChildFrame()
-    return out
-end
 M.EndCombo = M.EndCombo  or function()
     jit.off(true)
     local out = C.igEndCombo()
@@ -2008,6 +2203,11 @@ M.EndMenuBar = M.EndMenuBar  or function()
     local out = C.igEndMenuBar()
     return out
 end
+M.EndMultiSelect = M.EndMultiSelect  or function()
+    jit.off(true)
+    local out = C.igEndMultiSelect()
+    return out
+end
 M.EndPopup = M.EndPopup  or function()
     jit.off(true)
     local out = C.igEndPopup()
@@ -2048,14 +2248,9 @@ M.GetAllocatorFunctions = M.GetAllocatorFunctions  or function(i1, i2, i3)
     local out = C.igGetAllocatorFunctions(i1, i2, i3)
     return out
 end
-M.GetBackgroundDrawList_Nil = M.GetBackgroundDrawList_Nil  or function()
+M.GetBackgroundDrawList = M.GetBackgroundDrawList  or function(i1)
     jit.off(true)
-    local out = C.igGetBackgroundDrawList_Nil()
-    return out
-end
-M.GetBackgroundDrawList_ViewportPtr = M.GetBackgroundDrawList_ViewportPtr  or function(i1)
-    jit.off(true)
-    local out = C.igGetBackgroundDrawList_ViewportPtr(i1)
+    local out = C.igGetBackgroundDrawList(i1)
     return out
 end
 M.GetClipboardText = M.GetClipboardText  or function()
@@ -2074,9 +2269,10 @@ M.GetColorU32_Vec4 = M.GetColorU32_Vec4  or function(i1)
     local out = C.igGetColorU32_Vec4(i1)
     return out
 end
-M.GetColorU32_U32 = M.GetColorU32_U32  or function(i1)
+M.GetColorU32_U32 = M.GetColorU32_U32  or function(i1, i2)
     jit.off(true)
-    local out = C.igGetColorU32_U32(i1)
+    if i2 == nil then i2 = 1.0 end
+    local out = C.igGetColorU32_U32(i1, i2)
     return out
 end
 M.GetColumnIndex = M.GetColumnIndex  or function()
@@ -2103,15 +2299,9 @@ M.GetColumnsCount = M.GetColumnsCount  or function()
 end
 M.GetContentRegionAvail = M.GetContentRegionAvail  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetContentRegionAvail(o1)
-    return o1[0], out
-end
-M.GetContentRegionMax = M.GetContentRegionMax  or function()
-    jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
-    local out = C.igGetContentRegionMax(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetCurrentContext = M.GetCurrentContext  or function()
     jit.off(true)
@@ -2120,9 +2310,9 @@ M.GetCurrentContext = M.GetCurrentContext  or function()
 end
 M.GetCursorPos = M.GetCursorPos  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetCursorPos(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetCursorPosX = M.GetCursorPosX  or function()
     jit.off(true)
@@ -2136,15 +2326,15 @@ M.GetCursorPosY = M.GetCursorPosY  or function()
 end
 M.GetCursorScreenPos = M.GetCursorScreenPos  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetCursorScreenPos(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetCursorStartPos = M.GetCursorStartPos  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetCursorStartPos(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetDragDropPayload = M.GetDragDropPayload  or function()
     jit.off(true)
@@ -2166,6 +2356,11 @@ M.GetFont = M.GetFont  or function()
     local out = C.igGetFont()
     return out
 end
+M.GetFontBaked = M.GetFontBaked  or function()
+    jit.off(true)
+    local out = C.igGetFontBaked()
+    return out
+end
 M.GetFontSize = M.GetFontSize  or function()
     jit.off(true)
     local out = C.igGetFontSize()
@@ -2173,18 +2368,13 @@ M.GetFontSize = M.GetFontSize  or function()
 end
 M.GetFontTexUvWhitePixel = M.GetFontTexUvWhitePixel  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetFontTexUvWhitePixel(o1)
-    return o1[0], out
+    return o1, out
 end
-M.GetForegroundDrawList_Nil = M.GetForegroundDrawList_Nil  or function()
+M.GetForegroundDrawList = M.GetForegroundDrawList  or function(i1)
     jit.off(true)
-    local out = C.igGetForegroundDrawList_Nil()
-    return out
-end
-M.GetForegroundDrawList_ViewportPtr = M.GetForegroundDrawList_ViewportPtr  or function(i1)
-    jit.off(true)
-    local out = C.igGetForegroundDrawList_ViewportPtr(i1)
+    local out = C.igGetForegroundDrawList(i1)
     return out
 end
 M.GetFrameCount = M.GetFrameCount  or function()
@@ -2217,33 +2407,38 @@ M.GetID_Ptr = M.GetID_Ptr  or function(i1)
     local out = C.igGetID_Ptr(i1)
     return out
 end
+M.GetID_Int = M.GetID_Int  or function(i1)
+    jit.off(true)
+    local out = C.igGetID_Int(i1)
+    return out
+end
 M.GetIO = M.GetIO  or function()
     jit.off(true)
     local out = C.igGetIO()
     return out
 end
+M.GetItemID = M.GetItemID  or function()
+    jit.off(true)
+    local out = C.igGetItemID()
+    return out
+end
 M.GetItemRectMax = M.GetItemRectMax  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetItemRectMax(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetItemRectMin = M.GetItemRectMin  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetItemRectMin(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetItemRectSize = M.GetItemRectSize  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetItemRectSize(o1)
-    return o1[0], out
-end
-M.GetKeyIndex = M.GetKeyIndex  or function(i1)
-    jit.off(true)
-    local out = C.igGetKeyIndex(i1)
-    return out
+    return o1, out
 end
 M.GetKeyName = M.GetKeyName  or function(i1)
     jit.off(true)
@@ -2274,21 +2469,21 @@ M.GetMouseDragDelta = M.GetMouseDragDelta  or function(i1, i2)
     jit.off(true)
     if i1 == nil then i1 = 0 end
     if i2 == nil then i2 = -1.0 end
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetMouseDragDelta(o1, i1, i2)
-    return o1[0], out
+    return o1, out
 end
 M.GetMousePos = M.GetMousePos  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetMousePos(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetMousePosOnOpeningCurrentPopup = M.GetMousePosOnOpeningCurrentPopup  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetMousePosOnOpeningCurrentPopup(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetPlatformIO = M.GetPlatformIO  or function()
     jit.off(true)
@@ -2360,18 +2555,6 @@ M.GetVersion = M.GetVersion  or function()
     local out = C.igGetVersion()
     return out
 end
-M.GetWindowContentRegionMax = M.GetWindowContentRegionMax  or function()
-    jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
-    local out = C.igGetWindowContentRegionMax(o1)
-    return o1[0], out
-end
-M.GetWindowContentRegionMin = M.GetWindowContentRegionMin  or function()
-    jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
-    local out = C.igGetWindowContentRegionMin(o1)
-    return o1[0], out
-end
 M.GetWindowDockID = M.GetWindowDockID  or function()
     jit.off(true)
     local out = C.igGetWindowDockID()
@@ -2394,15 +2577,15 @@ M.GetWindowHeight = M.GetWindowHeight  or function()
 end
 M.GetWindowPos = M.GetWindowPos  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetWindowPos(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetWindowSize = M.GetWindowSize  or function()
     jit.off(true)
-    local o1 = ffi.new("ImVec2[1]")
+    local o1 = M.ImVec2_Nil()
     local out = C.igGetWindowSize(o1)
-    return o1[0], out
+    return o1, out
 end
 M.GetWindowViewport = M.GetWindowViewport  or function()
     jit.off(true)
@@ -2414,29 +2597,29 @@ M.GetWindowWidth = M.GetWindowWidth  or function()
     local out = C.igGetWindowWidth()
     return out
 end
-M.Image = M.Image  or function(i1, i2, i3, i4, i5, i6)
+M.Image = M.Image  or function(i1, i2, i3, i4)
     jit.off(true)
     if i3 == nil then i3 = M.ImVec2_Float(0, 0) end
     if i4 == nil then i4 = M.ImVec2_Float(1, 1) end
-    if i5 == nil then i5 = M.ImVec4_Float(1, 1, 1, 1) end
-    if i6 == nil then i6 = M.ImVec4_Float(0, 0, 0, 0) end
-    local ptr = ffi.cast("void *", i1)
-    M.love._textures[tostring(ptr)] = i1
-    i1 = ptr
-    local out = C.igImage(i1, i2, i3, i4, i5, i6)
+    local out = C.igImage(i1, i2, i3, i4)
     return out
 end
 M.ImageButton = M.ImageButton  or function(i1, i2, i3, i4, i5, i6, i7)
     jit.off(true)
-    if i3 == nil then i3 = M.ImVec2_Float(0, 0) end
-    if i4 == nil then i4 = M.ImVec2_Float(1, 1) end
-    if i5 == nil then i5 = -1 end
+    if i4 == nil then i4 = M.ImVec2_Float(0, 0) end
+    if i5 == nil then i5 = M.ImVec2_Float(1, 1) end
     if i6 == nil then i6 = M.ImVec4_Float(0, 0, 0, 0) end
     if i7 == nil then i7 = M.ImVec4_Float(1, 1, 1, 1) end
-    local ptr = ffi.cast("void *", i1)
-    M.love._textures[tostring(ptr)] = i1
-    i1 = ptr
     local out = C.igImageButton(i1, i2, i3, i4, i5, i6, i7)
+    return out
+end
+M.ImageWithBg = M.ImageWithBg  or function(i1, i2, i3, i4, i5, i6)
+    jit.off(true)
+    if i3 == nil then i3 = M.ImVec2_Float(0, 0) end
+    if i4 == nil then i4 = M.ImVec2_Float(1, 1) end
+    if i5 == nil then i5 = M.ImVec4_Float(0, 0, 0, 0) end
+    if i6 == nil then i6 = M.ImVec4_Float(1, 1, 1, 1) end
+    local out = C.igImageWithBg(i1, i2, i3, i4, i5, i6)
     return out
 end
 M.Indent = M.Indent  or function(i1)
@@ -2614,9 +2797,19 @@ M.IsItemToggledOpen = M.IsItemToggledOpen  or function()
     local out = C.igIsItemToggledOpen()
     return out
 end
+M.IsItemToggledSelection = M.IsItemToggledSelection  or function()
+    jit.off(true)
+    local out = C.igIsItemToggledSelection()
+    return out
+end
 M.IsItemVisible = M.IsItemVisible  or function()
     jit.off(true)
     local out = C.igIsItemVisible()
+    return out
+end
+M.IsKeyChordPressed = M.IsKeyChordPressed  or function(i1)
+    jit.off(true)
+    local out = C.igIsKeyChordPressed(i1)
     return out
 end
 M.IsKeyDown = M.IsKeyDown  or function(i1)
@@ -2673,6 +2866,11 @@ M.IsMouseReleased = M.IsMouseReleased  or function(i1)
     local out = C.igIsMouseReleased(i1)
     return out
 end
+M.IsMouseReleasedWithDelay = M.IsMouseReleasedWithDelay  or function(i1, i2)
+    jit.off(true)
+    local out = C.igIsMouseReleasedWithDelay(i1, i2)
+    return out
+end
 M.IsPopupOpen = M.IsPopupOpen  or function(i1, i2)
     jit.off(true)
     if i2 == nil then i2 = 0 end
@@ -2727,10 +2925,10 @@ M.ListBox_Str_arr = M.ListBox_Str_arr  or function(i1, i2, i3, i4, i5)
     local out = C.igListBox_Str_arr(i1, i2, i3, i4, i5)
     return out
 end
-M.ListBox_FnBoolPtr = M.ListBox_FnBoolPtr  or function(i1, i2, i3, i4, i5, i6)
+M.ListBox_FnStrPtr = M.ListBox_FnStrPtr  or function(i1, i2, i3, i4, i5, i6)
     jit.off(true)
     if i6 == nil then i6 = -1 end
-    local out = C.igListBox_FnBoolPtr(i1, i2, i3, i4, i5, i6)
+    local out = C.igListBox_FnStrPtr(i1, i2, i3, i4, i5, i6)
     return out
 end
 M.LoadIniSettingsFromDisk = M.LoadIniSettingsFromDisk  or function(i1)
@@ -2871,16 +3069,6 @@ M.PlotLines_FnFloatPtr = M.PlotLines_FnFloatPtr  or function(i1, i2, i3, i4, i5,
     local out = C.igPlotLines_FnFloatPtr(i1, i2, i3, i4, i5, i6, i7, i8, i9)
     return out
 end
-M.PopAllowKeyboardFocus = M.PopAllowKeyboardFocus  or function()
-    jit.off(true)
-    local out = C.igPopAllowKeyboardFocus()
-    return out
-end
-M.PopButtonRepeat = M.PopButtonRepeat  or function()
-    jit.off(true)
-    local out = C.igPopButtonRepeat()
-    return out
-end
 M.PopClipRect = M.PopClipRect  or function()
     jit.off(true)
     local out = C.igPopClipRect()
@@ -2894,6 +3082,11 @@ end
 M.PopID = M.PopID  or function()
     jit.off(true)
     local out = C.igPopID()
+    return out
+end
+M.PopItemFlag = M.PopItemFlag  or function()
+    jit.off(true)
+    local out = C.igPopItemFlag()
     return out
 end
 M.PopItemWidth = M.PopItemWidth  or function()
@@ -2924,24 +3117,14 @@ M.ProgressBar = M.ProgressBar  or function(i1, i2, i3)
     local out = C.igProgressBar(i1, i2, i3)
     return out
 end
-M.PushAllowKeyboardFocus = M.PushAllowKeyboardFocus  or function(i1)
-    jit.off(true)
-    local out = C.igPushAllowKeyboardFocus(i1)
-    return out
-end
-M.PushButtonRepeat = M.PushButtonRepeat  or function(i1)
-    jit.off(true)
-    local out = C.igPushButtonRepeat(i1)
-    return out
-end
 M.PushClipRect = M.PushClipRect  or function(i1, i2, i3)
     jit.off(true)
     local out = C.igPushClipRect(i1, i2, i3)
     return out
 end
-M.PushFont = M.PushFont  or function(i1)
+M.PushFont = M.PushFont  or function(i1, i2)
     jit.off(true)
-    local out = C.igPushFont(i1)
+    local out = C.igPushFont(i1, i2)
     return out
 end
 M.PushID_Str = M.PushID_Str  or function(i1)
@@ -2962,6 +3145,11 @@ end
 M.PushID_Int = M.PushID_Int  or function(i1)
     jit.off(true)
     local out = C.igPushID_Int(i1)
+    return out
+end
+M.PushItemFlag = M.PushItemFlag  or function(i1, i2)
+    jit.off(true)
+    local out = C.igPushItemFlag(i1, i2)
     return out
 end
 M.PushItemWidth = M.PushItemWidth  or function(i1)
@@ -2987,6 +3175,16 @@ end
 M.PushStyleVar_Vec2 = M.PushStyleVar_Vec2  or function(i1, i2)
     jit.off(true)
     local out = C.igPushStyleVar_Vec2(i1, i2)
+    return out
+end
+M.PushStyleVarX = M.PushStyleVarX  or function(i1, i2)
+    jit.off(true)
+    local out = C.igPushStyleVarX(i1, i2)
+    return out
+end
+M.PushStyleVarY = M.PushStyleVarY  or function(i1, i2)
+    jit.off(true)
+    local out = C.igPushStyleVarY(i1, i2)
     return out
 end
 M.PushTextWrapPos = M.PushTextWrapPos  or function(i1)
@@ -3059,6 +3257,11 @@ M.Separator = M.Separator  or function()
     local out = C.igSeparator()
     return out
 end
+M.SeparatorText = M.SeparatorText  or function(i1)
+    jit.off(true)
+    local out = C.igSeparatorText(i1)
+    return out
+end
 M.SetAllocatorFunctions = M.SetAllocatorFunctions  or function(i1, i2, i3)
     jit.off(true)
     local out = C.igSetAllocatorFunctions(i1, i2, i3)
@@ -3115,14 +3318,19 @@ M.SetDragDropPayload = M.SetDragDropPayload  or function(i1, i2, i3, i4)
     local out = C.igSetDragDropPayload(i1, i2, i3, i4)
     return out
 end
-M.SetItemAllowOverlap = M.SetItemAllowOverlap  or function()
-    jit.off(true)
-    local out = C.igSetItemAllowOverlap()
-    return out
-end
 M.SetItemDefaultFocus = M.SetItemDefaultFocus  or function()
     jit.off(true)
     local out = C.igSetItemDefaultFocus()
+    return out
+end
+M.SetItemKeyOwner = M.SetItemKeyOwner  or function(i1)
+    jit.off(true)
+    local out = C.igSetItemKeyOwner(i1)
+    return out
+end
+M.SetItemTooltip = M.SetItemTooltip  or function(i1, ...)
+    jit.off(true)
+    local out = C.igSetItemTooltip(i1, ...)
     return out
 end
 M.SetKeyboardFocusHere = M.SetKeyboardFocusHere  or function(i1)
@@ -3136,10 +3344,46 @@ M.SetMouseCursor = M.SetMouseCursor  or function(i1)
     local out = C.igSetMouseCursor(i1)
     return out
 end
+M.SetNavCursorVisible = M.SetNavCursorVisible  or function(i1)
+    jit.off(true)
+    local out = C.igSetNavCursorVisible(i1)
+    return out
+end
+M.SetNextFrameWantCaptureKeyboard = M.SetNextFrameWantCaptureKeyboard  or function(i1)
+    jit.off(true)
+    local out = C.igSetNextFrameWantCaptureKeyboard(i1)
+    return out
+end
+M.SetNextFrameWantCaptureMouse = M.SetNextFrameWantCaptureMouse  or function(i1)
+    jit.off(true)
+    local out = C.igSetNextFrameWantCaptureMouse(i1)
+    return out
+end
+M.SetNextItemAllowOverlap = M.SetNextItemAllowOverlap  or function()
+    jit.off(true)
+    local out = C.igSetNextItemAllowOverlap()
+    return out
+end
 M.SetNextItemOpen = M.SetNextItemOpen  or function(i1, i2)
     jit.off(true)
     if i2 == nil then i2 = 0 end
     local out = C.igSetNextItemOpen(i1, i2)
+    return out
+end
+M.SetNextItemSelectionUserData = M.SetNextItemSelectionUserData  or function(i1)
+    jit.off(true)
+    local out = C.igSetNextItemSelectionUserData(i1)
+    return out
+end
+M.SetNextItemShortcut = M.SetNextItemShortcut  or function(i1, i2)
+    jit.off(true)
+    if i2 == nil then i2 = 0 end
+    local out = C.igSetNextItemShortcut(i1, i2)
+    return out
+end
+M.SetNextItemStorageID = M.SetNextItemStorageID  or function(i1)
+    jit.off(true)
+    local out = C.igSetNextItemStorageID(i1)
     return out
 end
 M.SetNextItemWidth = M.SetNextItemWidth  or function(i1)
@@ -3184,6 +3428,11 @@ M.SetNextWindowPos = M.SetNextWindowPos  or function(i1, i2, i3)
     if i2 == nil then i2 = 0 end
     if i3 == nil then i3 = M.ImVec2_Float(0, 0) end
     local out = C.igSetNextWindowPos(i1, i2, i3)
+    return out
+end
+M.SetNextWindowScroll = M.SetNextWindowScroll  or function(i1)
+    jit.off(true)
+    local out = C.igSetNextWindowScroll(i1)
     return out
 end
 M.SetNextWindowSize = M.SetNextWindowSize  or function(i1, i2)
@@ -3273,11 +3522,6 @@ M.SetWindowFocus_Str = M.SetWindowFocus_Str  or function(i1)
     local out = C.igSetWindowFocus_Str(i1)
     return out
 end
-M.SetWindowFontScale = M.SetWindowFontScale  or function(i1)
-    jit.off(true)
-    local out = C.igSetWindowFontScale(i1)
-    return out
-end
 M.SetWindowPos_Vec2 = M.SetWindowPos_Vec2  or function(i1, i2)
     jit.off(true)
     if i2 == nil then i2 = 0 end
@@ -3302,9 +3546,20 @@ M.SetWindowSize_Str = M.SetWindowSize_Str  or function(i1, i2, i3)
     local out = C.igSetWindowSize_Str(i1, i2, i3)
     return out
 end
+M.Shortcut = M.Shortcut  or function(i1, i2)
+    jit.off(true)
+    if i2 == nil then i2 = 0 end
+    local out = C.igShortcut(i1, i2)
+    return out
+end
 M.ShowAboutWindow = M.ShowAboutWindow  or function(i1)
     jit.off(true)
     local out = C.igShowAboutWindow(i1)
+    return out
+end
+M.ShowDebugLogWindow = M.ShowDebugLogWindow  or function(i1)
+    jit.off(true)
+    local out = C.igShowDebugLogWindow(i1)
     return out
 end
 M.ShowDemoWindow = M.ShowDemoWindow  or function(i1)
@@ -3317,14 +3572,14 @@ M.ShowFontSelector = M.ShowFontSelector  or function(i1)
     local out = C.igShowFontSelector(i1)
     return out
 end
+M.ShowIDStackToolWindow = M.ShowIDStackToolWindow  or function(i1)
+    jit.off(true)
+    local out = C.igShowIDStackToolWindow(i1)
+    return out
+end
 M.ShowMetricsWindow = M.ShowMetricsWindow  or function(i1)
     jit.off(true)
     local out = C.igShowMetricsWindow(i1)
-    return out
-end
-M.ShowStackToolWindow = M.ShowStackToolWindow  or function(i1)
-    jit.off(true)
-    local out = C.igShowStackToolWindow(i1)
     return out
 end
 M.ShowStyleEditor = M.ShowStyleEditor  or function(i1)
@@ -3450,6 +3705,11 @@ M.TabItemButton = M.TabItemButton  or function(i1, i2)
     local out = C.igTabItemButton(i1, i2)
     return out
 end
+M.TableAngledHeadersRow = M.TableAngledHeadersRow  or function()
+    jit.off(true)
+    local out = C.igTableAngledHeadersRow()
+    return out
+end
 M.TableGetColumnCount = M.TableGetColumnCount  or function()
     jit.off(true)
     local out = C.igTableGetColumnCount()
@@ -3470,6 +3730,11 @@ M.TableGetColumnName = M.TableGetColumnName  or function(i1)
     jit.off(true)
     if i1 == nil then i1 = -1 end
     local out = C.igTableGetColumnName(i1)
+    return out
+end
+M.TableGetHoveredColumn = M.TableGetHoveredColumn  or function()
+    jit.off(true)
+    local out = C.igTableGetHoveredColumn()
     return out
 end
 M.TableGetRowIndex = M.TableGetRowIndex  or function()
@@ -3546,6 +3811,16 @@ end
 M.TextDisabled = M.TextDisabled  or function(i1, ...)
     jit.off(true)
     local out = C.igTextDisabled(i1, ...)
+    return out
+end
+M.TextLink = M.TextLink  or function(i1)
+    jit.off(true)
+    local out = C.igTextLink(i1)
+    return out
+end
+M.TextLinkOpenURL = M.TextLinkOpenURL  or function(i1, i2)
+    jit.off(true)
+    local out = C.igTextLinkOpenURL(i1, i2)
     return out
 end
 M.TextUnformatted = M.TextUnformatted  or function(i1, i2)

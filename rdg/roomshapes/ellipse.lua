@@ -54,6 +54,9 @@ function GenerateEdges(out, data, width, height)
         table.insert(verts, delaunay.Point(x, y))
     end
 
+    -- ensure edge always returns to start point to prevent gaps
+    table.insert(verts, verts[1])
+
     -- plot a line connecting each sample point 
     for i = 1, #verts - 1 do
         local x1 = verts[i].x
@@ -63,6 +66,8 @@ function GenerateEdges(out, data, width, height)
         
         bresenham.line(x1, y1, x2, y2, bresenham_plot, out)
     end
+
+    table.remove(out, #out)
 end
 
 return GenerateEdges
