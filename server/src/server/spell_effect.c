@@ -534,14 +534,14 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
     if (!is_refresh)
     {
         SET_FLAG(force, FLAG_APPLIED);
-        force = insert_ob_in_ob(force, tmp);
+        force = insert_ob_in_ob(force, tmp); // todo : this is a redundant FIX_PLAYER call
     }
     if (msg_flag)
     {
-        if(tmp->type == PLAYER)
-            change_abil(tmp, force); /* Mostly to display any messages */
+        if (tmp->type == PLAYER)
+            FIX_PLAYER(tmp, "cast change attr");
         else
-            FIX_PLAYER(tmp ,"cast change attr - bug? bogus call - fix monster?"); /* fix monster? */
+            fix_monster(tmp);
     }
 
     return 1;

@@ -121,9 +121,7 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             }
             else /* all positive (when not on default negative) */
             {
-                /* we don't must do the hard way like cursed/damned (no multiplication or
-                         * sign change).
-                         */
+                /* we don't must do the hard way like cursed/damned (no multiplication or sign change). */
                 memcpy(force->resist, tmp->resist, sizeof(tmp->resist));
                 memcpy(force->attack, tmp->attack, sizeof(tmp->attack));
                 sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
@@ -148,12 +146,25 @@ static void ApplyPotion(object_t *op, object_t *tmp)
 
             /* kick the force in, and apply it to player */
             force->speed_left = -1;
+
+            // when we insert the force, this would trigger a fix player
+            // decrease_ob_nr would trigger a fix_player_weight
+            // we also need the status changes from fix_player "change_abil" part
+
+            // so atm best is here, use FLAG_NO_FIX_PLAYER when inserting the force
+            // us this flag also to prevent the fix_player_weight call when decrease_ob_nr
+            // clear this flag and call FLAG_NO_FIX_PLAYER behind, so players get their change msg
+
+
+            SET_FLAG(op, FLAG_NO_FIX_PLAYER);
             force = insert_ob_in_ob(force, op);
-            CLEAR_FLAG(tmp, FLAG_APPLIED);
-            SET_FLAG(force, FLAG_APPLIED);
-            if (!change_abil(op, force)) /* implicit fix_player() here */
-                ndi(NDI_UNIQUE, 0, op, "Nothing happened.");
+            CLEAR_FLAG(tmp, FLAG_APPLIED); // why potion has a set FLAG_APPLIED here?
+            SET_FLAG(force, FLAG_APPLIED); // forces need to be applied to be activ?
+            // and why this wild order ? I keep this order atm
+
             decrease_ob_nr(tmp, 1);
+            CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
+            FIX_PLAYER(op, "ApplyPotion");
             return;
         }
 
@@ -903,203 +914,198 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
 
     switch (trap->type)
     {
-          /* these objects can trigger other objects connected to them.
-           * We need to check them at map loading time and other special
-           * events to be sure to have a 100% working map state.
-           */
+        /* these objects can trigger other objects connected to them.
+         * We need to check them at map loading time and other special
+         * events to be sure to have a 100% working map state. */
         case BUTTON:
         case PEDESTAL:
-          update_button(trap, victim, originator);
-          goto leave;
+            update_button(trap, victim, originator);
+            break;
 
         case TRIGGER_BUTTON:
         case TRIGGER_PEDESTAL:
         case TRIGGER_ALTAR:
-          check_trigger(trap, victim, originator);
-          goto leave;
+            check_trigger(trap, victim, originator);
+            break;
 
         case CHECK_INV:
-        if (MOVEAPPLYBYFLAGS(victim, trap, flags) &&
-            (victim->type == PLAYER ||
-             victim->type == MONSTER))
-        {
-            (void)check_inv(victim, trap);
-        }
+            if (MOVEAPPLYBYFLAGS(victim, trap, flags) &&
+                (victim->type == PLAYER ||
+                 victim->type == MONSTER))
+            {
+                (void)check_inv(victim, trap);
+            }
+        break;
 
-        goto leave;
-
-          /* these objects trigger to but they are "instant".
-           * We don't need to check them when loading.
-           */
+        /* these objects trigger to but they are "instant".
+         * We don't need to check them when loading. */
         case ALTAR:
-          /* sacrifice victim on trap */
-          ApplyAltar(trap, victim, originator);
-          goto leave;
+            /* sacrifice victim on trap */
+            ApplyAltar(trap, victim, originator);
+            break;
 
         case PLAYERMOVER:
-          /*
-           if (trap->attacktype && (trap->level || victim->type!=PLAYER)) {
-          if (!trap->stats.maxsp) trap->stats.maxsp=2;
-          victim->speed_left = -ABS(trap->stats.maxsp*victim->speed/trap->speed);
-          if (victim->speed_left<-50.0) victim->speed_left=-50.0;
-           }
-          */
-          goto leave;
+            /*
+             if (trap->attacktype && (trap->level || victim->type!=PLAYER)) {
+            if (!trap->stats.maxsp) trap->stats.maxsp=2;
+            victim->speed_left = -ABS(trap->stats.maxsp*victim->speed/trap->speed);
+            if (victim->speed_left<-50.0) victim->speed_left=-50.0;
+             }
+            */
+            break;
 
         case SPINNER:
-          /* should be walk_on/fly_on only */
-          if (victim->direction)
-          {
-              if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
-                  goto leave;
+            /* should be walk_on/fly_on only */
+            if (victim->direction)
+            {
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
+                    break;
 
               OBJECT_TURN(victim, RANDOM_ROLL(1, 8));
           }
-          goto leave;
+          break;
 
         case DIRECTOR:
-          if (victim->direction)
-          {
-              if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
-                  goto leave;
+            if (victim->direction)
+            {
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
+                    break;
 
-              if (QUERY_FLAG(victim, FLAG_IS_MISSILE))
-              {
-                  SET_FLAG(victim, FLAG_WAS_REFLECTED);
-                  if (!missile_reflection_adjust(victim, 0))
-                      goto leave;
-              }
+                if (QUERY_FLAG(victim, FLAG_IS_MISSILE))
+                {
+                    SET_FLAG(victim, FLAG_WAS_REFLECTED);
+                    if (!missile_reflection_adjust(victim, 0))
+                        break;
+               }
 
-              OBJECT_TURN(victim, trap->direction);
-          }
-          goto leave;
+                OBJECT_TURN(victim, trap->direction);
+            }
+            break;
 
         case THROWN_OBJ:
-          if (trap->inv == NULL || (flags & MOVE_FLAG_VANISHED))
-              goto leave;
-          /* fallthrough */
-        case ARROW:
-          /* bad bug: monster throw a object, make a step forwards, step on object ,
-           * trigger this here and get hit by own missile - and will be own enemy.
-           * Victim then is his own enemy and will start to kill herself (this is
-           * removed) but we have not synced victim and his missile. To avoid senseless
-           * action, we avoid hits here */
-            if (trap->owner != victim && (victim->type == PLAYER || victim->type == MONSTER))
+            if (trap->inv == NULL || (flags & MOVE_FLAG_VANISHED))
             {
-                hit_with_arrow(trap, victim);
+                break;
             }
-            goto leave;
+        /* fallthrough */
+        case ARROW:
+            /* bad bug: monster throw a object, make a step forwards, step on object ,
+             * trigger this here and get hit by own missile - and will be own enemy.
+             * Victim then is his own enemy and will start to kill herself (this is
+             * removed) but we have not synced victim and his missile. To avoid senseless
+             * action, we avoid hits here */
+              if (trap->owner != victim && (victim->type == PLAYER || victim->type == MONSTER))
+              {
+                  hit_with_arrow(trap, victim);
+              }
+              break;
 
         case CONE:
         case LIGHTNING: /* bolt */
         case BULLET:
-          if (!(flags & MOVE_FLAG_VANISHED) &&
-              (QUERY_FLAG(victim, FLAG_NO_PASS) ||
-               victim->type == PLAYER ||
-               victim->type == MONSTER))
-          {
-              check_fired_arch(trap);
-          }
+            if (!(flags & MOVE_FLAG_VANISHED) &&
+                (QUERY_FLAG(victim, FLAG_NO_PASS) ||
+                 victim->type == PLAYER ||
+                 victim->type == MONSTER))
+            {
+                check_fired_arch(trap);
+            }
+            break;
 
-          goto leave;
-
-          /* FIXME: this doesn't look correct.
-           * This function will be called once for every object on the square (I think),
-           * but the code below also goes through the first 100 objects on the square)
-           * Gecko 2006-11-14. */
+        /* FIXME: this doesn't look correct.
+         * This function will be called once for every object on the square (I think),
+         * but the code below also goes through the first 100 objects on the square)
+         * Gecko 2006-11-14. */
         case TRAPDOOR:
-          {
-              int       max, sound_was_played;
-              object_t   *ab;
+        {
+            int       max, sound_was_played;
+            object_t   *ab;
 
-              if ((flags & MOVE_FLAG_VANISHED))
-                  goto leave;
+            if ((flags & MOVE_FLAG_VANISHED))
+                break;
 
-              if (!trap->weight_limit)
-              {
-                  sint32    tot;
-                  for (ab = trap->above,tot = 0; ab != NULL; ab = ab->above)
-                      if (!IS_AIRBORNE(ab))
-                          tot += WEIGHT_OVERALL(ab);
-                  if (!(trap->weight_limit = (tot > trap->weight) ? 1 : 0))
-                      goto leave;
-                  SET_ANIMATION(trap, (NUM_ANIMATIONS(trap) / NUM_FACINGS(trap)) * trap->direction + trap->weight_limit);
-                  OBJECT_UPDATE_UPD(trap, UPD_ANIM);
-              }
-              for (ab = trap->above, max = 100, sound_was_played = 0;
-                   --max && ab && !IS_AIRBORNE(ab);
-                   ab = ab->above)
-              {
-                  if (!sound_was_played)
-                  {
-                      play_sound_map(MSP_KNOWN(trap), SOUND_FALL_HOLE, SOUND_NORMAL);
-                      sound_was_played = 1;
-                  }
-                  if (ab->type == PLAYER)
-                      ndi(NDI_UNIQUE, 0, ab, "You fall into a trapdoor!");
-                  (void)enter_map_by_exit(ab, trap);
-              }
-              goto leave;
-          }
+            if (!trap->weight_limit)
+            {
+                sint32    tot;
+                for (ab = trap->above,tot = 0; ab != NULL; ab = ab->above)
+                    if (!IS_AIRBORNE(ab))
+                        tot += WEIGHT_OVERALL(ab);
+                if (!(trap->weight_limit = (tot > trap->weight) ? 1 : 0))
+                    break;
+                SET_ANIMATION(trap, (NUM_ANIMATIONS(trap) / NUM_FACINGS(trap)) * trap->direction + trap->weight_limit);
+                OBJECT_UPDATE_UPD(trap, UPD_ANIM);
+            }
+            for (ab = trap->above, max = 100, sound_was_played = 0;
+                 --max && ab && !IS_AIRBORNE(ab);
+                 ab = ab->above)
+            {
+                if (!sound_was_played)
+                {
+                    play_sound_map(MSP_KNOWN(trap), SOUND_FALL_HOLE, SOUND_NORMAL);
+                    sound_was_played = 1;
+                }
+                if (ab->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, ab, "You fall into a trapdoor!");
+                (void)enter_map_by_exit(ab, trap);
+            }
+            break;
+        }
 
 
         case PIT:
-          /* Pit not open? */
-          if ((flags & MOVE_FLAG_VANISHED) || trap->stats.wc > 0)
-              goto leave;
-          play_sound_map(MSP_KNOWN(victim), SOUND_FALL_HOLE, SOUND_NORMAL);
+            /* Pit not open? */
+            if ((flags & MOVE_FLAG_VANISHED) || trap->stats.wc > 0)
+                break;
+            play_sound_map(MSP_KNOWN(victim), SOUND_FALL_HOLE, SOUND_NORMAL);
 
-          if(enter_map_by_exit(victim, trap))
-              if (pl)
-                  ndi(NDI_UNIQUE, 0, victim, "You fall through the hole!\n");
+            if (enter_map_by_exit(victim, trap))
+                if (pl)
+                    ndi(NDI_UNIQUE, 0, victim, "You fall through the hole!\n");
 
-          goto leave;
+            break;
 
         case EXIT:
-          if (!(flags & MOVE_FLAG_VANISHED) &&
-              pl)
-          {
-              (void)enter_map_by_exit(victim, trap);
-          }
+            if (pl && !(flags & MOVE_FLAG_VANISHED))
+            {
+                (void)enter_map_by_exit(victim, trap);
+            }
 
-          goto leave;
+          break;
 
         case SHOP_MAT:
-          if (!(flags & MOVE_FLAG_VANISHED))
-              ApplyShopMat(trap, victim);
-          goto leave;
+            if (!(flags & MOVE_FLAG_VANISHED))
+                ApplyShopMat(trap, victim);
+            break;
 
         case SIGN:
-          if (pl) /* only player should be able read signs */
-              ApplySign(victim, trap);
-          goto leave;
+            if (pl) /* only player should be able read signs */
+                ApplySign(victim, trap);
+            break;
 
           /* FIXME: Huh? can containers be WALK_ON??? Gecko 2006-11-14 */
         case CONTAINER:
-          if (pl)
-          {
-              if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0))
-                  ApplyContainer(victim, trap);
-          }
-          goto leave;
+            if (pl)
+            {
+                if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0))
+                    ApplyContainer(victim, trap);
+            }
+            break;
 
         case RUNE:
-          if (!(flags & MOVE_FLAG_VANISHED))
-          {
-              spring_trap(trap, victim);
-          }
-
-          goto leave;
+            if (!(flags & MOVE_FLAG_VANISHED))
+            {
+                spring_trap(trap, victim);
+            }
+            break;
 
         default:
-          LOG(llevMapbug, "MAPBUG:: %s[%s %d %d]: Type %d with fly/walk on/off not handled!\n",
-              STRING_OBJ_NAME(trap), STRING_MAP_PATH(trap->map), trap->x,
-              trap->y, trap->type);
-
-          goto leave;
+            LOG(llevMapbug, "MAPBUG:: %s[%s %d %d]: Type %d with fly/walk on/off not handled!\n",
+                STRING_OBJ_NAME(trap), STRING_MAP_PATH(trap->map), trap->x,
+                trap->y, trap->type);
+            break;
     }
 
-    leave : recursion_depth--;
+    recursion_depth--;
 }
 
 
@@ -1378,11 +1384,11 @@ static void ApplyTreasure(object_t *op, object_t *tmp)
 /* NOTE: For B4 we removed the old food system. Foods are now a regeneration
  * force over time, like you quaff a potion or cast a spell and the healing/reg
  * effects comes in ticks for x seconds. */
-static void ApplyFood(object_t *op, object_t *tmp)
+static void ApplyFood(object_t *who, object_t *what)
 {
     object_t *force;
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
     {
         return;
     }
@@ -1401,7 +1407,7 @@ static void ApplyFood(object_t *op, object_t *tmp)
      * for 5 min".
      */
 
-    force   = get_archetype("force");
+    force = get_archetype("force");
     if (!force)
     {
         LOG(llevBug, "ApplyFood: can't create force object!?\n");
@@ -1411,13 +1417,13 @@ static void ApplyFood(object_t *op, object_t *tmp)
     force->type = TYPE_FOOD_FORCE;
     SET_FLAG(force, FLAG_IS_USED_UP); /* or it will auto destroyed with first tick */
     SET_FLAG(force, FLAG_NO_SAVE);
-    force->stats.food += tmp->last_eat + 1; /* how long this force will stay */
-    force->last_eat = tmp->last_eat + 1;    /* we need that to know the base time */
+    force->stats.food += what->last_eat + 1; /* how long this force will stay */
+    force->last_eat = what->last_eat + 1;    /* we need that to know the base time */
     if (force->stats.food <= 0)
         force->stats.food = 1;
-    force->stats.hp = tmp->stats.hp;
-    force->stats.sp = tmp->stats.sp;
-    force->stats.grace = tmp->stats.grace;
+    force->stats.hp = what->stats.hp;
+    force->stats.sp = what->stats.sp;
+    force->stats.grace = what->stats.grace;
     force->speed = 0.125f;
 
     /* applying the food will put as in "rest mode" - but instead of rest regeneration we
@@ -1425,37 +1431,40 @@ static void ApplyFood(object_t *op, object_t *tmp)
      * So, no eating in combat... perhaps a single tick will come in but on the price of a wasted food
      */
 
-    CONTR(op)->food_status = -1000;
-    CONTR(op)->rest_mode = 1;
+    CONTR(who)->food_status = -1000;
+    CONTR(who)->rest_mode = 1;
 
     SET_FLAG(force, FLAG_APPLIED);
-    SET_FLAG(op, FLAG_EATING);
-    force = insert_ob_in_ob(force, op);
+    SET_FLAG(who, FLAG_EATING);
+    force = insert_ob_in_ob(force, who);
 
-    ndi(NDI_UNIQUE| NDI_NAVY, 0, op, "You start consuming %s",
-        QUERY_SHORT_NAME(tmp, op));
+    ndi(NDI_UNIQUE| NDI_NAVY, 0, who, "You start consuming %s",
+        QUERY_SHORT_NAME(what, who));
 
-    decrease_ob_nr(tmp, 1);
+    decrease_ob_nr(what, 1);
 }
 
-static void ApplyPoison(object_t *op, object_t *tmp)
+// who is player/npc, what is poisoned food(booze)
+static void ApplyPoison(object_t *who, object_t *what)
 {
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
         return;
 
-    if (op->type == PLAYER)
+    if (who->type == PLAYER)
     {
-        play_sound_player_only(CONTR(op), SOUND_DRINK_POISON, SOUND_NORMAL, 0, 0);
-        ndi(NDI_UNIQUE, 0, op, "Yech!  That tasted poisonous!");
+        play_sound_player_only(CONTR(who), SOUND_DRINK_POISON, SOUND_NORMAL, 0, 0);
+        ndi(NDI_UNIQUE, 0, who, "Yech!  That tasted poisonous!");
     }
-    if (tmp->stats.dam)
+
+    if (what->stats.dam > 0)
     {
-        LOG(llevDebug, "Trying to poison player/monster for %d hp\n", tmp->stats.hp);
-        /* internal damage part will take care about our poison */
-        damage_ob(op, tmp->stats.dam, tmp, ENV_ATTACK_CHECK);
+        LOG(llevDebug, "Trying to poison player/monster for %d hp\n", what->stats.hp);
+        // why we damage when dam > 0 but then use hp as damage?
+        damage_ob(who, what->stats.dam, what, ENV_ATTACK_CHECK);
     }
-    op->stats.food -= op->stats.food / 4;
-    decrease_ob_nr(tmp, 1);
+    who->stats.food -= who->stats.food / 4; // todo explain this
+    decrease_ob_nr(what, 1);
+    // I think damage_ob will call a fix_player and decrease_ob_nr will call a fix_player_weight behind
 }
 
 static void ApplySavebed(player_t *pl, object_t *bed)
@@ -1469,24 +1478,15 @@ static void ApplySavebed(player_t *pl, object_t *bed)
     ndi(NDI_UNIQUE, 0, pl->ob, "In future you will respawn here.");
 }
 
-/* Return value (or bits):
- *   0: player or monster can't apply objects of that type
- *   1: has been applied, or there was an error applying the object
- *   2: objects of that type can't be applied if not in inventory
- *   4: no fix_player() needed.
- *   8: apply action will NOT break sitting/resting (like eating food)
- *
- * who is the object that is causing object to be applied, what is the object
- * being applied.
- *
- * aflag is special (always apply/unapply) flags.  Nothing is done with
- * them in this function - they are passed to apply_equipment(). */
-int apply_object(object_t *who, object_t *what, int aflag)
+int apply_object_no_player(object_t *who, object_t *what, int aflag)
 {
-    player_t *pl = NULL;
-    int     r;
+    // if we want call this from unsave places, we need to validate parameters
+    // then also check if who is not a player
+    // type player need target apply_object
+    // atm it's only called from apply_object
+    // todo also catch/test non monsters situations
 
-    what = (what->head) ? what->head : what;
+    what = (what->head) ? what->head : what; // redirect what to what->head if we have one
 
     /* who is flying and applying what not in inventory. */
     if (!what->env &&
@@ -1494,216 +1494,59 @@ int apply_object(object_t *who, object_t *what, int aflag)
          (!IS_AIRBORNE(what) ||
           !QUERY_FLAG(what, FLAG_FLY_ON))))
     {
-        ndi(NDI_UNIQUE, 0, who, "But you are floating high above the ground!");
         return 0;
     }
 
-    if (who->type == PLAYER &&
-        !(pl = CONTR(who)))
+    if (QUERY_FLAG(what, FLAG_PLAYER_ONLY) ||
+        QUERY_FLAG(what, FLAG_UNPAID) ||
+        egoitem_check(who, what, -1) > 0 ||
+        what->item_level > who->level)
     {
         return 0;
     }
 
-    if (pl)
-    {
-        if (what->item_level)
-        {
-            int tmp_lev = (what->item_skill) ? pl->skillgroup_ptr[what->item_skill-1]->level : who->level;
-
-            if (what->item_level > tmp_lev)
-            {
-                ndi(NDI_UNIQUE, 0, who, "The item level is too high for you to apply!");
-                return 4;
-            }
-        }
-        else if (!QUERY_FLAG(what, FLAG_APPLIED))
-        {
-            if (QUERY_FLAG(what, FLAG_UNPAID))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You should pay for it first.");
-                return 4;
-            }
-            else if (egoitem_check(who, what, -1) != 0)
-            {
-                return 4;
-            }
-        }
-    }
-    else
-    {
-        // perhaps its better to build a white list instead of a blacklist for monsters
-        if (what->type == EXIT ||
-            what->type == SIGN ||
-            what->type == BOOK ||
-            what->type == SPELLBOOK ||
-            what->type == TYPE_SKILL ||
-            what->type == CONTAINER ||
-            what->type == TREASURE ||
-            what->type == SAVEBED ||
-            what->type == HOMESTONE ||
-            what->type == HOLY_ALTAR ||
-            what->type == TYPE_LIGHT_REFILL ||
-            what->type == ANVIL ||
-            QUERY_FLAG(what, FLAG_PLAYER_ONLY) ||
-            QUERY_FLAG(what, FLAG_UNPAID) ||
-            egoitem_check(who, what, -1) > 0 ||
-            what->item_level > who->level)
-        {
-            return 0;
-        }
-    }
-
-    /* Since we want to defer the event triggers until all tests have been
-     * passed, but not until after any side effects, we must handle each
-     * object type differently (yuck!) when it comes to apply events. */
+    // this is great, we have this nice split and then we jmp again in shared player/monster code
+    // also not sure, if scripters want monsters triggering their plugin events?
+    // atm we have no event check here
     switch (what->type)
     {
-        case HOLY_ALTAR:
-            ndi(NDI_UNIQUE, 0, who, "You touch the %s.",
-                QUERY_SHORT_NAME(what, who));
-
-            if (change_skill(who, SK_DIVINE_PRAYERS))
-            {
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-                {
-                     r = 1;
-                     break;
-                }
-
-                pray_at_altar(who, what);
-            }
-
-            r = 4;
-            break;
-
         case CF_HANDLE:
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            {
-                 r = 1;
-                 break;
-            }
-
-            ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
             play_sound_map(MSP_KNOWN(who), SOUND_TURN_HANDLE, SOUND_NORMAL);
             what->weight_limit = what->weight_limit ? 0 : 1;
             SET_ANIMATION(what, ((NUM_ANIMATIONS(what) / NUM_FACINGS(what)) * what->direction) + what->weight_limit);
             OBJECT_UPDATE_UPD(what, UPD_ANIM);
             signal_connection(what, who, who, what->map);
-            r = 4;
-            break;
+            return 1;
 
         case TRIGGER:
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            {
-                 r = 1;
-                 break;
-            }
-
             if (check_trigger(what, who, who))
             {
-                ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
+                // play sound for close players
                 play_sound_map(MSP_KNOWN(what), SOUND_TURN_HANDLE, SOUND_NORMAL);
+                return 1; // monster succeed
             }
-            else
-            {
-                ndi(NDI_UNIQUE, 0, who, "The handle doesn't move.");
-            }
-
-            r = 4;
-            break;
-
-        case EXIT:
-            if (QUERY_FLAG(who, FLAG_PARALYZED))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You try to use the %s, but are unable to move your legs.", what->name);
-                r = 1;
-                break;
-            }
-            else if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            {
-                r = 1;
-                break;
-            }
-
-            enter_map_by_exit(who, what);
-            r = 4;
-            break;
-
-        case SIGN:
-            ApplySign(who, what);
-            r = 4;
-            break;
-
-        case BOOK:
-            ApplyBook(who, what);
-            r = 12;
-            break;
-
-        case SPELLBOOK:
-            ApplySpellbook(who, what);
-            r = 1;
-            break;
+            return 0; // monster failed
 
         case SCROLL:
-            ApplyScroll(who, what);
-            r = 1;
-            break;
+            ApplyScroll(who, what);  // todo clean this more and test this for monsters
+            return 1;
 
         case POTION:
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            {
-                 r = 1; /* 1 = do not write an error message to the player */
-                 break;
-            }
-
-            ApplyPotion(who, what);
-            r = 9; // flag 1+8 // players don't stand up here, when using potions like firestorm
-            break;
+            ApplyPotion(who, what); // todo clean this more and test this for monsters
+            return 1;
 
         case TYPE_LIGHT_APPLY:
-            // player/monster handle object on map or monster handle their inventory objects (same like they are on map)
-            if (!what->env || what->env->type == MONSTER )
-            {
-                apply_light_on_map(who, what);
-            }
-            else
-            {
-                if (what->env->type != PLAYER)
-                {
-                    r = 2;
-                    break;
-                }
-                apply_light(who, what); // this is player only now, and also targeting player inventory object
-             }
-             r = 1;
-             break;
+            apply_light_no_player(who, what);
+            return 1;
 
-        case TYPE_ITEM:
-             apply_item(who, what);
-             r = 1;
-             break;
+        // thats great all this type checks to call apply_equipment where we need to do all this type checks again
+        // perhaps its better to fuse apply_object_no_player and apply_equipment_no player?
 
-        case TYPE_LIGHT_REFILL:
-            ApplyLightRefill(who, what);
-            r = 1;
-            break;
-
-        case CONTAINER:
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            {
-                r = 1;
-                break;
-            }
-
-            ApplyContainer(who, what);
-            r = 4;
-            break;
-
-        case TREASURE:
-            ApplyTreasure(who, what);
-            r = 1;
-            break;
-
+        // case TYPE_ITEM: for players this is normaly a shared slot with TYPE_LIGHT_APPLY
+        // monsters redirect their TYPE_LIGHT_APPLY to apply_light_on_map
+        // there was no extra handling for TYPE_LIGHT_APPLY in monster inv
+        // also we are still in monster logic, monster atm don't apply equipment in their inv
+        // if someone writes an ai applying and unapplying equipment, he must also think about how he wants handle this
         case WEAPON:
         case ARMOUR:
         case BOOTS:
@@ -1724,19 +1567,245 @@ int apply_object(object_t *who, object_t *what, int aflag)
         case ARROW:
             if (what->env != who)
             {
-                r = 2;
-                break;
+                return 0;
+            }
+            apply_equipment(who, what, aflag);
+            return 1;
+    }
+    return 0;
+}
+
+
+/* who is the object that is causing object to be applied, what is the object being applied.
+ *
+ * aflag is special (always apply/unapply) flags.  Nothing is done with
+ * them in this function - they are passed to apply_equipment(). */
+
+// we have 2 calls, both with aflag 0
+// we can directly call apply_equipment also with aflag 0 from here
+// todo remove this parameter here and from the 2 callers
+
+// this is called from cs_cmd_apply in commands.c
+// and we get a redirected examine sign here
+// both calls don't check return code
+// I reduced the return codes to: 0 = no success, 1 = success
+
+// calling and skiping plugin_trigger_object_event is "great" concept
+// so far the return code is 0 on errors and !0 on success
+// sadly this 0 didn't inform if event_object is not set or there was a bug in the chain, or plugin event decided to skip the handle
+// if the return is 0 we MUST continue our own logic, indepenent what happend before
+// and if the return is !0 we can't say on one place "oh let this pass" and say on other place "skip the handle".
+// also we have places in code where the return code of event_object is complety not handled
+// for apply_object I use this rule: 0 is continue, 1 is stop behind the call
+// if an event wants to take over, its also responsible for fix_player/stand_up/client updating, removing useables?
+// todo this need for sure a rethinking
+
+int apply_object(object_t *who, object_t *what, int aflag)
+{
+    if (who->type != PLAYER)
+        return apply_object_no_player(who, what, aflag);
+
+    player_t *pl = CONTR(who);
+    if (!pl)
+    {
+        // todo this is normally a fatal error, but we really should check this one and only at the places,
+        // where we manipulate pl->ob or ob->custom_attrset pointers
+        return 0;
+    }
+
+    what = (what->head) ? what->head : what; // redirect what to what->head if we have one
+
+    /* who is flying and applying what not in inventory. */
+    if (!what->env &&
+        (IS_AIRBORNE(who) &&
+         (!IS_AIRBORNE(what) ||
+          !QUERY_FLAG(what, FLAG_FLY_ON))))
+    {
+        ndi(NDI_UNIQUE, 0, who, "But you are floating high above the ground!");
+        return 0;
+    }
+
+    if (what->item_level)
+    {
+        int tmp_lev = (what->item_skill) ? pl->skillgroup_ptr[what->item_skill-1]->level : who->level;
+
+        if (what->item_level > tmp_lev)
+        {
+            ndi(NDI_UNIQUE, 0, who, "The item level is too high for you to apply!");
+            return 0;
+        }
+    }
+
+    // don't allow apply unpaid or wrong ego
+    // we have the ego check for equimepment redundant -> see apply_equipment
+    if (!QUERY_FLAG(what, FLAG_APPLIED))
+    {
+        if (QUERY_FLAG(what, FLAG_UNPAID))
+        {
+            ndi(NDI_UNIQUE, 0, who, "You should pay for it first.");
+            return 0;
+        }
+        else if (egoitem_check(who, what, -1) != 0)
+        {
+            ndi(NDI_UNIQUE, 0, who, "This item is not bound to your ego.");
+            return 0;
+        }
+    }
+
+    switch (what->type)
+    {
+        case HOLY_ALTAR:
+            // I put plugin before devine prayer skill check
+            // so plugins can build other altars
+            // also this devine prayer check, should be done deeper in pray_at_altar logic
+            // there we can react to different altar types (gods)
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                if (change_skill(who, SK_DIVINE_PRAYERS))
+                {
+                    ndi(NDI_UNIQUE, 0, who, "You touch the %s.", QUERY_SHORT_NAME(what, who));
+                    // pray_at_altar should call a fix_player itself if necessary
+                    pray_at_altar(who, what);
+                }
+                else
+                {
+                    ndi(NDI_UNIQUE, 0, who, "You touch the %s. Nothing happens.", QUERY_SHORT_NAME(what, who));
+                }
+            }
+            break;
+
+        case CF_HANDLE:
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
+                play_sound_map(MSP_KNOWN(who), SOUND_TURN_HANDLE, SOUND_NORMAL);
+                what->weight_limit = what->weight_limit ? 0 : 1;
+                SET_ANIMATION(what, ((NUM_ANIMATIONS(what) / NUM_FACINGS(what)) * what->direction) + what->weight_limit);
+                OBJECT_UPDATE_UPD(what, UPD_ANIM);
+                signal_connection(what, who, who, what->map);
+            }
+            break;
+
+        case TRIGGER:
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                if (check_trigger(what, who, who))
+                {
+                    ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
+                    play_sound_map(MSP_KNOWN(what), SOUND_TURN_HANDLE, SOUND_NORMAL);
+                }
+                else
+                {
+                    ndi(NDI_UNIQUE, 0, who, "The handle doesn't move.");
+                }
+            }
+            break;
+
+        case EXIT:
+            if (QUERY_FLAG(who, FLAG_PARALYZED))
+            {
+                ndi(NDI_UNIQUE, 0, who, "You try to use the %s, but are unable to move your legs.", what->name);
+                return 0;
             }
 
+            // apply an exit is for sure a kind of move, so stop restmode and standup
+            if (pl->rest_sitting)
+                pl->rest_sitting = pl->rest_mode = 0;
+
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                enter_map_by_exit(who, what);
+            }
+            break;
+
+        case SIGN:
+            ApplySign(who, what);
+            break;
+
+        case BOOK:
+            ApplyBook(who, what);
+            // allow players to read books when sitting
+            break;
+
+        case SPELLBOOK:
+            ApplySpellbook(who, what); // atm we don't have spell books
+            // read comments for potions and scrolls
+            break;
+
+        case SCROLL:
+            ApplyScroll(who, what);
+            // fixplayer needed ? and stand up on attack scrolls?
+            // this could be more improved. attack scrolls or id scrolls dont need a player fix.
+            // scrolls targeting players could need player fix, depends on spell
+            break;
+
+        case POTION:
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            {
+                ApplyPotion(who, what);
+                // players should only stand up here, when using potions like firestorm
+            }
+            break;
+
+        case TYPE_LIGHT_REFILL:
+            ApplyLightRefill(who, what);
+            // stand up, fix?
+            break;
+
+        case CONTAINER:
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                ApplyContainer(who, what);
+            break;
+
+
+        case TREASURE:
+            ApplyTreasure(who, what);
+            // default behavior should be not to trigger always a fixplayer,
+            // if a trap kicks in, the trap logic inserts the trap effect and that kicks the fixplayer in insert_ob_in_ob
+            break;
+
+        case TYPE_LIGHT_APPLY:
+            if (what->env == NULL)
+            {
+                apply_light_on_map(who, what);
+                break;
+            }
+            // let's use the light toogle code from fixplayer
+            // we also need to call for probably other status changes
+            // fall through
+        case TYPE_ITEM:
+        case WEAPON:
+        case ARMOUR:
+        case BOOTS:
+        case GLOVES:
+        case AMULET:
+        case GIRDLE:
+        case BRACERS:
+        case SHIELD:
+        case HELMET:
+        case SHOULDER:
+        case LEGS:
+        case RING:
+        case CLOAK:
+        case WAND:
+        case ROD:
+        case HORN:
+        case BOW:
+        case ARROW:
+            if (what->env != who)
+            {
+                ndi(NDI_UNIQUE, 0, who, "You must get it first!"); // msg?
+                return 0;
+            }
             apply_equipment(who, what, aflag);
-            r = 1;
             break;
 
         case TYPE_SKILL:
             if (what->env != who)
             {
-                r = 2;
-                break;
+                ndi(NDI_UNIQUE, 0, who, "This skill is not yours.", QUERY_SHORT_NAME(what, who));
+                LOG(llevInfo, "INFO:: %s:apply_object(): %s : skill %s not directly in who!\n", __FILE__, STRING_OBJ_NAME(who), STRING_OBJ_NAME(what));
+                return 0;
             }
 
             if (QUERY_FLAG(what, FLAG_APPLIED))
@@ -1750,89 +1819,346 @@ int apply_object(object_t *who, object_t *what, int aflag)
                 who->chosen_skill = what;
 
                 /* At least one of these lines is unnecessary: confirmation or
-                 * just spam? I vote to get rid of the ndi() -- srs() uses less
+                 * just spam? I vote to get rid of the ndi() -- send_ready_skill() uses less
                  * resources and allows the client more control. */
-                ndi(NDI_UNIQUE, 0, who, "You ready the skill ~%s~.",
-                    STRING_OBJ_NAME(what));
+                ndi(NDI_UNIQUE, 0, who, "You ready the skill ~%s~.", STRING_OBJ_NAME(what));
                 send_ready_skill(pl, what->name);
             }
 
             OBJECT_UPDATE_UPD(what, UPD_FLAGS);
-            r = 1;
+            // apply skills without standup ? why not, we don't use it, we only ready it
             break;
 
         case DRINK:
         case FOOD:
             ApplyFood(who, what);
-            r = 9; // flag 1+8
+            // stand up when eating ??? why not eat and rest same time?
             break;
 
         case POISON:
             ApplyPoison(who, what);
-            r = 9; // flag 1+8
+            // why stand up here?
             break;
 
         case HOMESTONE:
             ApplyHomestone(who, what);
-            r = 9; // flag 1+8
+            // no need to call a fixplayer on teleport, also why standup?
             break;
 
         case SAVEBED:
             ApplySavebed(pl, what);
-            r = 1;
+            // if a player wants, he can sit the whole day on his savebed an apply it without stand up and fix_player
             break;
 
         case POWER_CRYSTAL:
             /* TODO: plugin events */
-            ApplyPowerCrystal(who, what);
-            r = 1;
+            ApplyPowerCrystal(who, what); //fixplayer/standup needed?
             break;
 
         case ANVIL:
-            ApplyAnvil(who, what);
-            r = 16;
+            ApplyAnvil(who, what); // stand up here?
             break;
 
         default: /* Now we can put scripts even on NON-applyable items */
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
             {
-                r = 1;
-                break;
+                ndi(NDI_UNIQUE, 0, who, "You don't know how to apply %s.", QUERY_SHORT_NAME(what, who));
+                return 0;
             }
-
-            r = 0;
             break;
     }
 
-    if (pl)
+    // if these logics are missing in some switches, we have still the syntax here
+    // if (pl->rest_sitting) pl->rest_sitting = pl->rest_mode = 0;
+    // FIX_PLAYER(who ,"player apply ");
+
+    return 1; // ! all places want return 0, need to return 0 for their own
+}
+
+// search if there is a pl->equipment pointer targeting ob
+// return pl->equipment number or -1
+// no NULL check for pl and ob
+// call with ob == NULL you get the first pl->equipment number pointing on NULL
+int find_equipment_pointer_number_by_object(player_t *pl, object_t *ob)
+{
+    int i;
+    for (i = 0; i < PLAYER_EQUIP_MAX; i++)
     {
-        /* we have applied something which makes us standing up */
-        if (pl->rest_sitting &&
-           !(r & 8))
+        if (pl->equipment[i] == ob)
+            return i;
+    }
+    return -1;
+}
+
+// get the pl->equipment number in relation to ob->type
+// return pl->equipment number or -1
+// for type RING return is first ring num in list -> see player.h
+int find_equipment_pointer_number_by_type(object_t *ob)
+{
+    switch (ob->type)
+    {
+        case ARROW:
+            if (ob->subtype < SUBTYPE_MISSILE_THROW)
+                return PLAYER_EQUIP_AMUN; // amunition
+            // throwing weapons return PLAYER_EQUIP_BOW
+            // fall through
+        case BOW:
+        case WAND:
+        case ROD:
+        case HORN:
+            return PLAYER_EQUIP_BOW;
+         case WEAPON:
+            return PLAYER_EQUIP_WEAPON1;
+        case TYPE_ITEM:
+        case TYPE_LIGHT_APPLY:
+            return PLAYER_EQUIP_ITEM;
+        case RING:
+            // in this case the return slot, must not be the correct ring slot
+            // rings need always a special logic, see apply_equipment and fix_player
+            // but for a simple type check if this object needs a slot it's enough
+            return PLAYER_EQUIP_RRING;
+        case AMULET:
+            return PLAYER_EQUIP_AMULET;
+        case BRACERS:
+            return PLAYER_EQUIP_BRACER;
+        case ARMOUR:
+            return PLAYER_EQUIP_MAIL;
+        case SHIELD:
+            return PLAYER_EQUIP_SHIELD;
+        case GIRDLE:
+            return PLAYER_EQUIP_GIRDLE;
+        case HELMET:
+            return PLAYER_EQUIP_HELM;
+        case SHOULDER:
+            return PLAYER_EQUIP_SHOULDER;
+        case LEGS:
+            return PLAYER_EQUIP_LEGS;
+        case BOOTS:
+            return PLAYER_EQUIP_BOOTS;
+        case GLOVES:
+            return PLAYER_EQUIP_GAUNTLET;
+        case CLOAK:
+            return PLAYER_EQUIP_CLOAK;
+    }
+    return -1; // this type has no pl->equipment pointer
+}
+
+// split from apply_equipment for non players
+// I am not sure, if this code is still triggered and if it would work correctly
+// but at least we can focus on players in apply_equipment
+int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
+{
+    if (QUERY_FLAG(what, FLAG_APPLIED))
+    {
+
+// unapply
+
+        if (aflags & AP_BASIC_FLAGS == AP_APPLY) // outer call is a strict apply order
         {
-            pl->rest_sitting = pl->rest_mode = 0;
+            // someone wants us to AP_APPLY and applied item?
+            LOG(llevInfo, "Info:: %s:apply_equipment()_no_player: %s : call with AP_APPLY on applied item %s!\n",
+                __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+            return 0;
         }
 
-        if (r & 1)
+        if (!(aflags & AP_IGNORE_CURSE) && (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED)))
+            return 1; // can't unapply because cursed/damned
+
+        /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            return 1; // if event wants us to stop here, we do
+
+        switch (what->type)
         {
-            FIX_PLAYER(who ,"player apply ");
+            case WEAPON:
+                CLEAR_FLAG(who, FLAG_READY_WEAPON);
+                // fall through
+            case ARMOUR:
+            case HELMET:
+            case SHOULDER:
+            case LEGS:
+            case SHIELD:
+            case RING:
+            case BOOTS:
+            case GLOVES:
+            case AMULET:
+            case CLOAK:
+                break;
+
+            case ARROW:
+                if (what->subtype < SUBTYPE_MISSILE_THROW) // ammunition need no FLAG_READY_BOW
+                    break;
+                // fall through
+            case BOW:
+            case WAND:
+            case ROD:
+            case HORN:
+                CLEAR_FLAG(who, FLAG_READY_BOW);
+                break;
         }
 
-        if (!(aflag & AP_QUIET))
+        CLEAR_FLAG(what, FLAG_APPLIED);
+        merge_ob(what, NULL); // todo optimized this, no need to call in each situations the merge_ob, check at least a mergeable flag
+
+        // unapply item_condition == 0 or item_condition > 0 both need fix
+        // normally players drop their weapon to floor, if they go item_condition 0, I am not sure how this is handled for non players
+
+        fix_monster(who);
+        return 0; // unapply handling is finished
+    }
+
+// special case unapplied handling, when item is non applied but caller wants AP_UNAPPLY
+
+    if (aflags & AP_BASIC_FLAGS == AP_UNAPPLY) // outer call is a strict unapply order
+    {
+        // someone wants us to AP_UNAPPLY and unapplied item?
+        LOG(llevInfo, "INFO:: %s:apply_equipment_no_player(): call with AP_UNAPPLY on unapplied item %s for player!\n",
+            __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+        return 0;
+    }
+
+// apply
+
+    if (egoitem_check(who, what, -1) != 0)
+        return 1; // this is wrong ego, or need to egobind first
+
+    if (what->item_condition == 0) // don't allow to apply broken stuff
+        return 1;
+
+    switch (what->type)
+    {
+        /*case AMULET:
+        case RING:
+            // I added this check, but I am not sure, if our objects have this flag set
+            if (!QUERY_FLAG(who, FLAG_USE_RING))
+                return 1;
+            break;*/
+
+        case ROD:
+        case HORN:
+            if (who->chosen_skill->level < what->level)
+                return 1;
+            // fall through
+        case WAND:
+        case ARROW:
+        case BOW:
+            if (!check_skill_to_apply(who, what))
+                return 1;
+            break;
+
+        case WEAPON:
+            if (!QUERY_FLAG(who, FLAG_USE_WEAPON))
+                return 1;
+
+            if (!check_skill_to_apply(who, what))
+                return 1;
+
+            // I deactivate this named/levelflag based ego system -> see apply_equipment()
+            /* if (what->level && (strncmp(what->name, who->name, strlen(who->name))))
+                  return 1; */
+            break;
+
+        case SHIELD:
+        case ARMOUR:
+        case HELMET:
+        case SHOULDER:
+        case LEGS:
+        case BOOTS:
+        case GLOVES:
+        case GIRDLE:
+        case BRACERS:
+        case CLOAK:
+            if (!QUERY_FLAG(who, FLAG_USE_ARMOUR))
+                return 1;
+            break;
+    }
+
+    // I keep this "nice" code, but remember we are here in a monster split
+    // some types share the PLAYER_EQUIP_BOW slot, ammo is excluded because it goes on PLAYER_EQUIP_AMUN
+    // also monsters have not such slots, with this code they share the logics for this shared slot,
+    // and for only 2 rings and for only one type of equipable gear
+    int bow_slot_needed = (what->type == HORN ||
+        what->type == ROD ||
+        what->type == WAND ||
+        what->type == BOW ||
+        (what->type == ARROW &&
+         what->subtype >= SUBTYPE_MISSILE_THROW)) ? 1 : 0;
+
+    int rings = 0; // to count rings
+    object_t *tmp, *next;
+    FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
+    {
+        if (QUERY_FLAG(tmp, FLAG_APPLIED)) // && tmp != what) // unnecessary check, because what is for sure unapplied when coming here
         {
-            if (r == 0)
+            // logic for rings: allow one, remove all others, so new ring can be applied
+            if (bow_slot_needed == 1) // special slot cross check
             {
-                ndi(NDI_UNIQUE, 0, who, "You don't know how to apply %s.",
-                    QUERY_SHORT_NAME(what, who));
-            }
-            else if (r == 2)
+                if (tmp->type == HORN ||
+                    tmp->type == ROD ||
+                    tmp->type == WAND ||
+                    tmp->type == BOW ||
+                    (tmp->type == ARROW && tmp->subtype >= SUBTYPE_MISSILE_THROW))
+                {
+                    if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                        return 1;
+                }
+                continue;
+            } // bow_slot_needed == 0
+            if (tmp->type == what->type && // type check
+                (tmp->type != ARROW || tmp->subtype < SUBTYPE_MISSILE_THROW) && // special check for ammunition
+                (tmp->type != RING || rings++ > 1)) // skip one ring
             {
-                ndi(NDI_UNIQUE, 0, who, "You must get it first!");
+                if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                    return 1;
             }
         }
     }
 
-    return r;
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        return 1; // if event wants us to stop here, we do
+
+    // allow to apply only nrof 1 as equipment, except ammo, split the rest to tmp, we reinsert this rest later
+    // it's not the cleanest logic, because the split will move to first position in directory
+    // we also don't catch any split errors here, in this situation could be who applies nrof > 1 equipment
+    if (what->nrof > 1 && what->type != ARROW)
+        tmp = get_split_ob(what, what->nrof - 1);
+        if (tmp != NULL)
+            tmp = insert_ob_in_ob(tmp, who);
+
+    switch (what->type)
+    {
+        case WEAPON:
+            SET_FLAG(who, FLAG_READY_WEAPON);
+            // fall through
+        case SHIELD:
+        case ARMOUR:
+        case HELMET:
+        case SHOULDER:
+        case LEGS:
+        case BOOTS:
+        case GLOVES:
+        case GIRDLE:
+        case BRACERS:
+        case CLOAK:
+        case RING:
+        case AMULET:
+            break;
+        case ARROW:
+            if (what->subtype < SUBTYPE_MISSILE_THROW) // ammunition need no FLAG_READY_BOW
+                break;
+            // fall through
+        case BOW:
+        case WAND:
+        case ROD:
+        case HORN:
+            SET_FLAG(who, FLAG_READY_BOW);
+            break;
+    }
+
+    SET_FLAG(what, FLAG_APPLIED);
+
+    fix_monster(who);
+    return 0;
 }
 
 /* who is the object using the object.
@@ -1846,19 +2172,31 @@ int apply_object(object_t *who, object_t *what, int aflag)
  * Usage example:  apply_equipment (who, what, AP_UNAPPLY | AP_IGNORE_CURSE)
  *
  * apply_equipment() doesn't check for unpaid items. */
-/* TODO: Desperately needs a rewrite (make it player-only and use
- * pl->equipment[] shortcuts).
- *
- * -- Smacky 20200509 */
+
+// from define.h
+// Basic flags, always use one of these
+// AP_NULL          0 standart apply toogle mode
+// AP_APPLY         1 only apply
+// AP_UNAPPLY       2 only unapply
+// AP_BASIC_FLAGS  15 used internal as mask to extract the basic flag
+// Optional flags, for bitwise or with a basic flag
+// AP_IGNORE_CURSE 32 ignore curse/damned
+// AP_QUIET        64 silence player ndi message
+
+// this is still jump in, also for non players, but has split call to apply_equipment_no_player
+// ai_bow_attack_enemy in monster_behaviours.c is also calling us
+// ThingCanDiscard and ThingCanPickUp in item.c are also calling us to unapply items when moved
+// we also have recursiv calls to unapply previous items of same type/slot
+
+// it makes no sense to silence apply/unapply ndi here, when other places print their ndi without checking AP_QUIET
+// I remove the AP_QUIET checks
+// this function returns the non boolean logic, 0 is success, 1 is error
+// todo perhaps make it boolean logic return?
 int apply_equipment(object_t *who, object_t *what, int aflags)
 {
-    player_t *pl = NULL;
-    int     basic_flag  = (aflags & AP_BASIC_FLAGS);
-    int     sameslot;
-    int     rings;
-    object_t *tmp,
-           *next;
-    char    buf[HUGE_BUF];
+    player_t *pl;
+    object_t *tmp, *next;
+    int num;
 
     if (!who)
     {
@@ -1866,276 +2204,248 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         return 1;
     }
 
-    if (who->type == PLAYER &&
-        !(pl = CONTR(who)))
+    if (!what)
     {
+        LOG(llevBug, "BUG:: %s:apply_equipment(): %s : what is NULL!\n", __FILE__, STRING_OBJ_NAME(who));
         return 1;
     }
 
-    if (what->env != who)
+    if (what->env != who) // we can only apply equipment directly in who, we should catch this also before we call apply_equipment
     {
+        LOG(llevInfo, "INFO:: %s:apply_equipment(): %s : what %s not directly in who!\n", __FILE__, STRING_OBJ_NAME(who), STRING_OBJ_NAME(what));
         return 1;
     }
 
-    buf[0] = '\0';      /* Needs to be initialized */
-    if (QUERY_FLAG(what, FLAG_APPLIED))
+    if (who->type != PLAYER)
+        return apply_equipment_no_player(who, what, aflags);
+
+    // we can focus from here on players
+
+    // we should really catch this ONE AND ONLY in insert_ob_in_map
+    // a who->type player without who->ob is always invalid
+    if (!(pl = CONTR(who)))
     {
-        /* always apply, so no reason to unapply */
-        if (basic_flag == AP_APPLY)
-            return 0;
-        if (!(aflags & AP_IGNORE_CURSE) && (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED)))
+        LOG(llevError, "ERROR:: %s:apply_equipment(): %s :  who is player but has no player_t object!\n", __FILE__, STRING_OBJ_NAME(who));
+        return 1;
+    }
+
+    if (QUERY_FLAG(what, FLAG_APPLIED)) // applied item?
+    {
+
+// unapply handling
+
+        if (aflags & AP_BASIC_FLAGS == AP_APPLY)  // outer call is a strict apply order
         {
-            if (!(aflags & AP_QUIET))
+            // someone wants us to AP_APPLY and applied item?
+            // let's validate this messed up call
+            if (find_equipment_pointer_number_by_type(what) >= 0 && // item normally needs a slot?
+                find_equipment_pointer_number_by_object(pl, what) < 0) // but is not assigned to a slot?
             {
-                ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove it!");
-            }
-            return 1;
-        }
-
-        /* This is actually an (UN)APPLY event. Scripters should check
-         * the applied flag */
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            return 1;
-
-        CLEAR_FLAG(what, FLAG_APPLIED);
-        switch (what->type)
-        {
-            case WEAPON:
-                change_abil(who, what);
-                CLEAR_FLAG(who, FLAG_READY_WEAPON);
-                if(!what->item_condition)
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "%s is broken!", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                else
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "You no longer wield %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                break;
-
-            case ARMOUR:
-            case HELMET:
-            case SHOULDER:
-            case LEGS:
-            case SHIELD:
-            case RING:
-            case BOOTS:
-            case GLOVES:
-            case AMULET:
-            case CLOAK:
-                change_abil(who, what);
-
-                if(!what->item_condition)
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "%s is broken!", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                else
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "You take off %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                break;
-
-            case ARROW:
-            case BOW:
-            case WAND:
-            case ROD:
-            case HORN:
-                if(!what->item_condition)
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "%s is broken!", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                else
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        sprintf(buf, "You unready %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
-                    }
-                }
-                if(what->type != ARROW || what->subtype > 127)
-                {
-                    if (!pl)
-                    {
-                        CLEAR_FLAG(who, FLAG_READY_BOW);
-                        break;
-                    }
-                }
-                break;
-
-            default:
-                if (!(aflags & AP_QUIET))
-                {
-                    sprintf(buf, "You unapply %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
-                break;
-        }
-        if (buf[0] != '\0') /* urgh... what use of buf */
-        {
-            if (pl)
-            {
-                ndi(NDI_UNIQUE, 0, who, "%s", buf);
-                FIX_PLAYER(who ,"apply special ");
+                LOG(llevBug, "BUG:: %s:apply_equipment(): %s : call with AP_APPLY on applied item %s with no player equipment pointer!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+                fix_player_equipment_pointers(pl); // try to clean this
             }
             else
-                fix_monster(who);
+            {
+                LOG(llevInfo, "Info:: %s:apply_equipment(): %s : call with AP_APPLY on applied item %s!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+            }
+
+            // inform the outer caller his order "is done", we have logged this unclean situation,
+            return 0;
         }
 
-        merge_ob(what, NULL);
+        if (!(aflags & AP_IGNORE_CURSE) && (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED)))
+        {
+            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove it!");
+            return 1; // can't unapply because cursed/damned
+        }
+
+        /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            return 1; // if event wants us to stop here, we do
+        // but this is no good idea, event need to call a FIX_PLAYER or need to NULL the pl->equipment pointer
+        // also event skips clear FLAG_APPLIED, merge AND client update
+        // so if scripter wants to stop us he need to handle this all alone
+
+        // I changed the ndi logic, so all condition 0 equip is catched here
+        if (what->item_condition == 0)
+        {
+            ndi(NDI_UNIQUE, 0, who, "%s is broken!", query_name(what, who, ARTICLE_DEFINITE, 0));
+        }
+        else
+        {
+            switch (what->type)
+            {
+                case WEAPON:
+                    CLEAR_FLAG(who, FLAG_READY_WEAPON);
+                    ndi(NDI_UNIQUE, 0, who, "You no longer wield %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    break;
+
+                case ARMOUR:
+                case HELMET:
+                case SHOULDER:
+                case LEGS:
+                case SHIELD:
+                case RING:
+                case BOOTS:
+                case GLOVES:
+                case AMULET:
+                case CLOAK:
+                    ndi(NDI_UNIQUE, 0, who, "You take off %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    break;
+
+                case ARROW:
+                case BOW:
+                case WAND:
+                case ROD:
+                case HORN:
+                    ndi(NDI_UNIQUE, 0, who, "You unready %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    break;
+
+                case TYPE_LIGHT_APPLY:
+                    if (what->glow_radius)
+                    {
+                        turn_off_light(what); // turn of light is setting glow_radius
+                        ndi(NDI_UNIQUE, 0, who, "You extinguish %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                        break;
+                    }
+                    // for burned out lamps, still on slot we fall through to TYPE_ITEM text
+                    // fall through
+                case TYPE_ITEM:
+                    ndi(NDI_UNIQUE, 0, who, "You unapply %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    break;
+
+                default:
+                    ndi(NDI_UNIQUE, 0, who, "You unapply %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    break;
+            }
+        }
+
+        // we need a FIX_PLAYER here to show the player their status changes
+        // old change_abil code had an included fix_player call, now this change_abil code is included in fix_player
+        // but outside call can set FLAG_NO_FIX_PLAYER, if this makes sense
+        // for example when apply need a unapply call first, then we can ndi status changes in relation to both actions
+
+        CLEAR_FLAG(what, FLAG_APPLIED); // need to be before FIX_PLAYER call
+        FIX_PLAYER(who, "apply_equipment - unapply");
+
+        merge_ob(what, NULL); // calling merge_ob can also produce more unnecessary calls to FIXPLAYER or fix_player_weight todo
         OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+        return 0; // unapply handling is finished
+    }
+
+// special case unapplied handling, when item is non applied but caller wants AP_UNAPPLY
+
+    if (aflags & AP_BASIC_FLAGS == AP_UNAPPLY) // outer call is a strict unapply order
+    {
+        // someone wants us to AP_UNAPPLY and unapplied item?
+        // let's validate this messed up call
+        if (find_equipment_pointer_number_by_object(pl, what) >= 0) // non applied item is assigned to player equipment pointer?
+        {
+            LOG(llevBug, "BUG:: %s:apply_equipment(): call with AP_UNAPPLY on unapplied item with player equipment pointer for %s on item %s!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+            fix_player_equipment_pointers(pl); // try to clean this
+        }
+        else
+        {
+            LOG(llevInfo, "INFO:: %s:apply_equipment(): call with AP_UNAPPLY on unapplied item %s for player!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+        }
+
+        // inform the outer caller his order "is done", we have logged this unclean situation
         return 0;
     }
-    if (basic_flag == AP_UNAPPLY)
-        return 0;
+
+// apply
 
     if (egoitem_check(who, what, -1) != 0)
+        return 1; // this is wrong ego, or need to egobind first
+
+    // don't allow to apply broken stuff, I expended this rule to ALL equipment slots/types
+    if (what->item_condition == 0)
     {
+        ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
+            query_name(what, who, ARTICLE_DEFINITE, 0));
+
         return 1;
     }
 
-    /* Check that who does not already have the same type as what applied and
-     * if so, unapply first. */
-    /* All these types use the same equipment slot. */
-    /* TODO: ARROW > 127 is a thrown weapon. Would it not be simpler to  have
-     * type AMMO and type THROWING_WEAPON?
-     *
-     * -- Smacky 20200511 */
-    sameslot = (what->type == HORN ||
-        what->type == ROD ||
-        what->type == WAND ||
-        what->type == BOW ||
-        (what->type == ARROW &&
-         what->subtype > 127)) ? 1 : 0;
-
-    /* Allow multiple rings. Currently we allow 2 but perhaps more in future.
-     * But this is a game balance issue and technically there'd be more to do
-     * than just increasing the number here. */
-    rings = 0;
-
-    FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
-    {
-        if (tmp != what &&
-            QUERY_FLAG(tmp, FLAG_APPLIED))
-        {
-            if (tmp->type == RING &&
-                rings < 1) // allowed rings - 1
-            {
-                rings++;
-            }
-            else if (((sameslot == 1 &&
-                  (tmp->type == HORN ||
-                   tmp->type == ROD ||
-                   tmp->type == WAND ||
-                   tmp->type == BOW ||
-                   (tmp->type == ARROW &&
-                    (what->type != ARROW || what->subtype <= 127)))) ||
-                  tmp->type == what->type) &&
-                apply_equipment(who, tmp, AP_UNAPPLY) != 0)
-            {
-                return 1;
-            }
-        }
-    }
-
-    /* For clarity and ease of event handling I split this into
-     * two parts, first a check and then the modifications */
     switch (what->type)
     {
-        case RING:
-        case AMULET:
-        case BOW:
         case ARROW:
-            if(!what->item_condition)
+            if (what->subtype < SUBTYPE_MISSILE_THROW) // ammunition
             {
-                if (!(aflags & AP_QUIET))
+                // don't allow wrong ammo subtypes
+                if ((!pl->equipment[PLAYER_EQUIP_BOW] ||
+                     pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
+                     pl->equipment[PLAYER_EQUIP_BOW]->subtype != what->subtype))
                 {
-                    ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
+                    ndi(NDI_UNIQUE, 0, who, "You can't use %s with applied range weapon!",
+                        QUERY_SHORT_NAME(what, NULL));
+
+                    return 1;
                 }
+            } // else its a throwing weapon
+        // fall through
+        case WAND: // I put WAND here, wands don't need a skill level check *
+        case BOW:
+            if (!check_skill_to_apply(who, what))
+                return 1;
+            break;
+
+        case ROD:
+        case HORN:
+            // * and skill level check needs for sure a previous check if this skill can be applied
+            // also to set the chosen_skill
+            // this is a little unclean, players switch skills, also they don't can use an item because of to low level
+            if (!check_skill_to_apply(who, what))
+                return 1;
+
+            if (who->chosen_skill->level < what->level)
+            {
+                ndi(NDI_UNIQUE, 0, who, "Your ~%s~ skill level is to low!",
+                    STRING_OBJ_NAME(who->chosen_skill));
                 return 1;
             }
             break;
+
         case WEAPON:
-            if(!what->item_condition)
-            {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
-                return 1;
-            }
             if (!QUERY_FLAG(who, FLAG_USE_WEAPON))
             {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "You can't use %s.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
+                ndi(NDI_UNIQUE, 0, who, "You can't use %s.",
+                    query_name(what, who, ARTICLE_DEFINITE, 0));
                 return 1;
             }
+
+            if (!check_skill_to_apply(who, what))
+                return 1;
+
+            // don't allow 2hand weapons and polearms, if we wear a shield
+            if (what->subtype >= WEAP_2H_IMPACT &&
+            pl->equipment[PLAYER_EQUIP_SHIELD])
+            {
+                ndi(NDI_UNIQUE, 0, who, "You can't wield this weapon and a shield.");
+                return 1;
+            }
+
+            // we have ego items, we don't need a second "named based" ego system, when weapon level is != 0
+#if 0
             if (what->level && (strncmp(what->name, who->name, strlen(who->name))))
             {
                 /* if the weapon does not have the name as the character, can't use it. */
                 /*        (Ragnarok's sword attempted to be used by Foo: won't work) */
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "The weapon does not recognize you as its owner.");
-                }
+                // first time I see we use level for a weapon?
+                // also to waste weapon->level for that? we could use weapon->level for weapons can level with exp
+                // and ego such named item would lead to playername:playername:itemname
+                ndi(NDI_UNIQUE, 0, who, "The weapon does not recognize you as its owner.");
                 return 1;
             }
-
-            /* if we have applied a shield, don't allow apply of polearm or 2hand weapon */
-            if (pl &&
-                pl->equipment[PLAYER_EQUIP_SHIELD] &&
-                (what->subtype >= WEAP_POLE_IMPACT ||
-                 what->subtype >= WEAP_2H_IMPACT))
-            {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "You can't wield this weapon and a shield.");
-                }
-                return 1;
-            }
-
-            if (!check_skill_to_apply(who, what))
-            {
-                return 1;
-            }
+#endif
             break;
+
         case SHIELD:
-            /* don't allow of polearm or 2hand weapon with a shield */
-            if(!what->item_condition)
+            // don't allow a shield, if we wear a 2hand weapon or polearm
+            if (pl->equipment[PLAYER_EQUIP_WEAPON1] &&
+                pl->equipment[PLAYER_EQUIP_WEAPON1]->subtype >= WEAP_2H_IMPACT)
             {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
-                return 1;
-            }
-            if (pl &&
-                pl->equipment[PLAYER_EQUIP_WEAPON1] &&
-                (pl->equipment[PLAYER_EQUIP_WEAPON1]->subtype >= WEAP_POLE_IMPACT ||
-                 pl->equipment[PLAYER_EQUIP_WEAPON1]->subtype >= WEAP_2H_IMPACT))
-            {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "You can't wield this shield and a weapon.");
-                }
+                ndi(NDI_UNIQUE, 0, who, "You can't wield this shield and a weapon.");
                 return 1;
             }
         // fall through
@@ -2148,48 +2458,152 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         case GIRDLE:
         case BRACERS:
         case CLOAK:
-            if(!what->item_condition)
-            {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
-                return 1;
-            }
             if (!QUERY_FLAG(who, FLAG_USE_ARMOUR))
             {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "You can't use %s.",
-                        query_name(what, who, ARTICLE_DEFINITE, 0));
-                }
+                ndi(NDI_UNIQUE, 0, who, "You can't use %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
                 return 1;
             }
             break;
+
+        case TYPE_LIGHT_APPLY:
+            // this is this special 3rd apply step for TYPE_LIGHT_APPLY
+            // when "not" burned out and not glowing and (not permanent light or fuel exits) then we turn on instead of apply
+            if (what->last_sp && !what->glow_radius && (!what->last_eat || what->stats.food))
+            {
+                if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                {
+                    ndi(NDI_UNIQUE, 0, who, "You light %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+                    turn_on_light(what); // to update animations of what
+                    // there is no change in map light with this apply step
+                }
+                return 0; // item is still unapplied, but should burn now
+            }
+            // the real apply needs probably an unapply first, so handle this in next steps, like all the other items
+         break;
     }
 
-    /* Now we should be done with 99% of all tests. Generate the event
-     * and then go on with side effects */
+    // check first if our item, we want to apply is targeted by a player equipment pointer
+    num = find_equipment_pointer_number_by_object(pl, what);
+    if (num >= 0)
+    {
+        // log this and keep this slot
+        LOG(llevBug, "BUG:: %s:apply_equipment(): %s : found equipment pointer on unapplied %s!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+        fix_player_equipment_pointers(pl); // this validates all pointers and clears for sure pl->equipment[num], because what is unapplied
+    }
+
+    // ring is extra logic, we need to try to be "compatible" to old logic
+    // but also want no more search full inv here
+    // we checked the bugged situation when what is assigned to a slot
+    // now find a free slot, focus RRING (lower number) before LRING, like it was before
+    // if both slots are blocked, we need to choose one
+    // we could always take the first slot, like it was before
+    // but then players always need to unapply rings first to change second ring slot
+    // often players also unapply both rings first to be sure their new rings get be equipped
+    // I try a new logic
+    // we "shift" the rings. We remove LRING, we shift RRING to LRING and put our new ring on RRING
+    // this way, players can switch 2 rings with 2 apply actions.
+
+    // setting this flag here, we can supress one call to fixplayer when unapplying the blocking item
+    // this also gives a nice status change text in relation to a switch unapply/apply action
+    // players can see the total relativ changes in player log
+    SET_FLAG(who, FLAG_NO_FIX_PLAYER);
+    // make sure we clean this flag later also on error returns
+    if (what->type == RING)
+    {
+        if (pl->equipment[PLAYER_EQUIP_RRING] == NULL)
+            num = PLAYER_EQUIP_RRING;
+        else if (pl->equipment[PLAYER_EQUIP_LRING] == NULL)
+            num = PLAYER_EQUIP_LRING;
+        else
+        {
+            // try remove PLAYER_EQUIP_LRING
+            if (apply_equipment(who, pl->equipment[PLAYER_EQUIP_LRING], AP_UNAPPLY) == 1) // error
+            {
+                // try remove PLAYER_EQUIP_RRING
+                if (apply_equipment(who, pl->equipment[PLAYER_EQUIP_RRING], AP_UNAPPLY) == 1) // error
+                {
+                    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+                    return 1; // both rings can't be unapplied
+                }
+
+                num == PLAYER_EQUIP_RRING; // success on removing PLAYER_EQUIP_RRING
+            }
+            else
+            {
+                 // success on removing PLAYER_EQUIP_LRING
+                 // ignore curse on PLAYER_EQUIP_RRING, we don't want to remove it, we shift it to other slot
+                 pl->equipment[PLAYER_EQUIP_LRING] = pl->equipment[PLAYER_EQUIP_RRING];
+                 pl->equipment[PLAYER_EQUIP_RRING] = NULL;
+                 num == PLAYER_EQUIP_RRING;
+            }
+        }
+    }
+    else
+    {
+        // if type has a player eqipment pointer(except rings), look if there is something to unapply
+        num = find_equipment_pointer_number_by_type(what);
+        if (num >= 0)
+        {
+            tmp = pl->equipment[num];
+            if (tmp != NULL)
+                if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                {
+                    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+                    return 1; // item can't be unapplied
+                }
+        }
+    }
+
+    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+
+    // so now we have the player equipment pointer num or -1
+    if (num < 0) // has no slot
+    {
+        // to be compatible to old code, I allow to apply objects, we have no slots for
+        LOG(llevInfo, "Info:: %s:apply_equipment(): player %s applying %s without slot!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+        // search for applied objects of this type and try to unapply them
+        FOREACH_OBJECT_IN_OBJECT(tmp, who, next)
+        {
+            if (tmp->type == what->type)
+            {
+                if (QUERY_FLAG(tmp, FLAG_APPLIED)) // && tmp != what) no need for tmp!=what check, what is always unapplied here
+                {
+                    if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                        return 1; // other object can't be unapplied
+                    // we could break here or continue to unapply potencial double applied non slots
+                }
+            }
+        }
+    }
+
+    // triggering an object event here, could lead to unclean item handling, where we unapply an old item first
+    // only to hear from event, you can't use this weapon
+    // on the other side doing this before all our checks, the scripter would need to check also everything in his script
+    // perhaps a two phase event call could help here, one for a precheck if allowed and second for the action when applying it
+    // so a kind of mode order, we can send to plugin_event_system, like init, execute, finalize
+
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        return 1; /* 1 = do not write an error message to the player */
+        return 1; // if plugin wants we stop here
+
+    // allow to apply only nrof 1 as equipment, except ammo, split the rest to tmp, we reinsert this rest later
+    // the split will move to first position in directory
+    // we don't catch any split errors here, in this situations could be, who applies nrof > 1 equipment
+    // these "unclean" logics on splitting and merging,
+    // leading for sure to "some" redundancy calls to fix_player_weight
+    // todo find a way to entangle and improve these logics
 
     if (what->nrof > 1 && what->type != ARROW)
+    {
         tmp = get_split_ob(what, what->nrof - 1);
-    else
-        tmp = NULL;
+        if (tmp != NULL)
+            tmp = insert_ob_in_ob(tmp, who);
+    }
 
     switch (what->type)
     {
         case WEAPON:
-            SET_FLAG(what, FLAG_APPLIED);
             SET_FLAG(who, FLAG_READY_WEAPON);
-            change_abil(who, what);
-            if (!(aflags & AP_QUIET))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You wield %s.",
-                    query_name(what, who, ARTICLE_DEFINITE, 0));
-            }
+            ndi(NDI_UNIQUE, 0, who, "You wield %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
             break;
 
         case SHIELD:
@@ -2204,100 +2618,49 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         case CLOAK:
         case RING:
         case AMULET:
-            SET_FLAG(what, FLAG_APPLIED);
-            change_abil(who, what);
-            if (!(aflags & AP_QUIET))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You put on %s.",
-                    query_name(what, who, ARTICLE_DEFINITE, 0));
-            }
+            ndi(NDI_UNIQUE, 0, who, "You put on %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
             break;
 
-        case ARROW:
-            /* an arrow can be a.) a throw item (= distance weapon) or b.) ammunition for a distance weapon
-            * as throw item we handle it like a bow/wand/etc...
-            * as normal arrow special - we test first we have applied the right distance weapon for it
-            */
-            if(what->subtype < 127) /* its amunition */
-            {
-                /* we want apply amun. Lets only allow to apply amun fitting the applied bow! */
-                if (pl &&
-                    (!pl->equipment[PLAYER_EQUIP_BOW] ||
-                     pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
-                     pl->equipment[PLAYER_EQUIP_BOW]->subtype != what->subtype))
-                {
-                    if (!(aflags & AP_QUIET))
-                    {
-                        ndi(NDI_UNIQUE, 0, who, "You can't use %s with applied range weapon!",
-                            QUERY_SHORT_NAME(what, NULL));
-                    }
-                    return 1;
-                }
-            }
-        // fall through
         case WAND:
         case ROD:
         case HORN:
+            // this was also on ARROW, but makes no sense for me to use known_spell for ammo, looks also very unclean
+            // looks like this is simply an addionally flag, that players know the spell when applied or identified?
+            pl->known_spell = (QUERY_FLAG(what, FLAG_BEEN_APPLIED) || QUERY_FLAG(what, FLAG_IDENTIFIED));
+            // fall through
+        case ARROW:
         case BOW:
-            if (!check_skill_to_apply(who, what))
-                return 1;
+            ndi(NDI_UNIQUE, 0, who, "You ready %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+            break;
 
-            if((what->type == ROD || what->type == HORN) && who->chosen_skill->level < what->level)
+        case TYPE_LIGHT_APPLY:
+            if (what->glow_radius != 0) // todo whats with negative glow_radius items?
             {
-                if (!(aflags & AP_QUIET))
-                {
-                    ndi(NDI_UNIQUE, 0, who, "Your ~%s~ skill level is to low!",
-                        STRING_OBJ_NAME(who->chosen_skill));
-                }
-                return 1;
-            }
-
-            SET_FLAG(what, FLAG_APPLIED);
-
-            if (!(aflags & AP_QUIET))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You ready %s.",
+                ndi(NDI_UNIQUE, 0, who, "You apply %s as your light source.",
                     query_name(what, who, ARTICLE_DEFINITE, 0));
+                break;
             }
-
-            if (pl)
-            {
-                if (what->type != BOW)
-                {
-                    pl->known_spell = (QUERY_FLAG(what, FLAG_BEEN_APPLIED) || QUERY_FLAG(what, FLAG_IDENTIFIED));
-                }
-            }
-            else
-            {
-                SET_FLAG(who, FLAG_READY_BOW); break;
-            }
+            // fall through
+        case TYPE_ITEM:
+            ndi(NDI_UNIQUE, 0, who, "You apply %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
             break;
 
         default:
-            if (!(aflags & AP_QUIET))
-            {
-                ndi(NDI_UNIQUE, 0, who, "You apply %s.",
-                    query_name(what, who, ARTICLE_DEFINITE, 0));
-            }
+            ndi(NDI_UNIQUE, 0, who, "You apply %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
+            break;
     }
-    if (!QUERY_FLAG(what, FLAG_APPLIED))
-        SET_FLAG(what, FLAG_APPLIED);
-    if (tmp != NULL)
-        tmp = insert_ob_in_ob(tmp, who);
-    FIX_PLAYER(who ,"apply special - you apply ");
-    if (what->type != WAND && pl)
+    SET_FLAG(what, FLAG_APPLIED);
+    FIX_PLAYER(who , "apply_equipment - apply");
+
+    // why is WAND excluded? some hint why this is done here, would be nice
+    if (what->type != WAND)
         SET_FLAG(what, FLAG_BEEN_APPLIED);
 
+    // curse player info and reveal curse on item
     if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
     {
-        if (pl)
-        {
-            if (!(aflags & AP_QUIET))
-            {
-                ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
-            }
-            SET_FLAG(what, FLAG_KNOWN_CURSED);
-        }
+        ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
+        SET_FLAG(what, FLAG_KNOWN_CURSED);
     }
 
     OBJECT_UPDATE_UPD(what, UPD_FLAGS);
@@ -2321,8 +2684,7 @@ static void ApplyLightRefill(object_t *who, object_t *op)
 
 
     if (item->type != TYPE_LIGHT_APPLY ||
-        !item->race ||
-        item->race != op->race)
+        !item->race || item->race != op->race)
     {
         ndi(NDI_UNIQUE, 0, who, "You can't refill %s with %s.",
             query_name(item, who, ARTICLE_DEFINITE, 0), QUERY_SHORT_NAME(op, who));
@@ -2338,7 +2700,7 @@ static void ApplyLightRefill(object_t *who, object_t *op)
      */
 
     tmp = (int) item->stats.maxhp - item->stats.food;
-    if (!tmp)
+    if (tmp == 0)
     {
         ndi(NDI_UNIQUE, 0, who, "%s is full and can't be refilled.",
             query_name(item, who, ARTICLE_DEFINITE, 0));
@@ -2378,154 +2740,224 @@ static void ApplyLightRefill(object_t *who, object_t *op)
     {
         turn_on_light(item);
     }
-    FIX_PLAYER(who ,"apply light refill");
+    FIX_PLAYER(who ,"apply light refill"); // call a FULL fix_player?
+}
+
+// I temporary split out type LIGHT_SOURCE
+void turn_on_light_source(object_t *op)
+{
+    // todo redundance
+    op->glow_radius = (sint8)op->last_sp; // update before adjust_light_source call
+    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
+    if (msp && op->glow_radius)
+        adjust_light_source(msp, op->glow_radius);
+}
+// ...
+void turn_off_light_source(object_t *op)
+{
+    // todo redundance
+    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
+    if (msp && op->glow_radius)
+        adjust_light_source(msp, -op->glow_radius);
+    op->last_sp = op->glow_radius; // I am not sure if this is correct here? // <--- todo
+    // why adjust last_sp with op->glow_radius?
+    // makes only sense, if we would have light sources glimming out more and more
+    // also there is no way back to start/max glow_radius without extra code, if we do this
+    op->glow_radius = 0; // update/reset behind adjust_light_source call
 }
 
 void turn_on_light(object_t *op)
 {
-    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
-    object_t *op_old;
-    int     tricky_flag = 0; /* to delay insertion of object - or it simple remerge! */
-
-    /* simple case for map light sources */
-    if(op->type == LIGHT_SOURCE)
+    // redirect this type
+    if (op->type == LIGHT_SOURCE)
     {
-        op->glow_radius = (sint8)op->last_sp;
-
-        if (msp &&
-            op->glow_radius)
-        {
-            adjust_light_source(msp, op->glow_radius);
-        }
-
+        turn_on_light_source(op);
         return;
     }
 
+    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
+
     /* now we have a filled or permanent, extinguished light source
      * lets light it - BUT we still have light_radius not active
-     * when we not drop or apply the source.
-     */
+     * when we not drop or apply the source. */
 
-    /* the old split code has some side effects -
-     * i force now first a split of #1 per hand
-     */
-    op_old = op;
+    object_t *tmp;
     if (op->nrof > 1)
     {
-        object_t *one = get_object();
-        copy_object(op, one);
-        op->nrof -= 1;
-        one->nrof = 1;
-        OBJECT_UPDATE_UPD(op, UPD_NROF);
-        tricky_flag = 1;
-        op = one;
+        tmp = get_split_ob(op, 1);
+        if (tmp == NULL) return; // get_split_ob can return NULL on error. except on an op == NULL bug it will log errors
     }
-
-    /* light is applied in player inventory - so we
-     * start the 3 apply chain - because it can be taken
-     * in hand.
-     */
-    if (op_old->env && op_old->env->type == PLAYER)
+    else
     {
-        if (op->last_eat) /* we have a non permanent source */
-            SET_FLAG(op, FLAG_CHANGING);
-        if(op->speed)
+        tmp = op;
+    }
+    // tmp is now for sure the object, we need to manipulate
+    // op is for sure the original object still inserted in env or map
+    // we cannot insert tmp before our manipulations, if so we would merge it back
+    // after manipulations, we need to check if tmp != op and then we need to insert our split
+
+    if (op->env && op->env->type == PLAYER) // in player inv
+    {
+        if (tmp->last_eat) /* we have a non permanent source */
+            SET_FLAG(tmp, FLAG_CHANGING);
+        if (tmp->speed)
         {
-            SET_FLAG(op, FLAG_ANIMATE);
-            op->animation_id = op->arch->clone.animation_id; /* be sure to get the right anim */
-            SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
+            SET_FLAG(tmp, FLAG_ANIMATE);
+            tmp->animation_id = tmp->arch->clone.animation_id; /* be sure to get the right anim */
+            SET_ANIMATION(tmp, (NUM_ANIMATIONS(tmp) / NUM_FACINGS(tmp)) * tmp->direction);
         }
-        if (tricky_flag)
+        if (tmp != op)
         {
-            op = insert_ob_in_ob(op, op_old->env);
+            tmp = insert_ob_in_ob(tmp, op->env); // insert in player
         }
-        op->glow_radius = (sint8) op->last_sp;
+        tmp->glow_radius = (sint8) tmp->last_sp;
     }
     else /* we are not in a player inventory - so simple turn it on */
     {
-        if (op->last_eat) /* we have a non permanent source */
-            SET_FLAG(op, FLAG_CHANGING);
-        if(op->speed)
+        if (tmp->last_eat) /* we have a non permanent source */
+            SET_FLAG(tmp, FLAG_CHANGING);
+        if (tmp->speed)
         {
-            SET_FLAG(op, FLAG_ANIMATE);
-            op->animation_id = op->arch->clone.animation_id;
-            SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
+            SET_FLAG(tmp, FLAG_ANIMATE);
+            tmp->animation_id = tmp->arch->clone.animation_id;
+            SET_ANIMATION(tmp, (NUM_ANIMATIONS(tmp) / NUM_FACINGS(tmp)) * tmp->direction);
         }
 
-        if (tricky_flag)
+        if (tmp != op)
         {
-            if (!op_old->env)
-                /* the item WAS before this on this spot - we only turn it on but we don't moved it */
-                insert_ob_in_map(op, op_old->map, op_old, INS_NO_WALK_ON);
+            if (op->env == NULL)
+                // splitted light on map
+                insert_ob_in_map(tmp, op->map, op, INS_NO_WALK_ON);
             else
             {
-                op = insert_ob_in_ob(op, op_old->env);
+                // splitted light in env
+                tmp = insert_ob_in_ob(tmp, op->env); // insert in non player env
             }
         }
 
-        op->glow_radius = (sint8)op->last_sp;
-
-        if (msp &&
-            op->glow_radius)
+        // handle map light effect
+        tmp->glow_radius = (sint8)tmp->last_sp;
+        if (msp && tmp->glow_radius != 0)
         {
-            adjust_light_source(msp, op->glow_radius);
+            adjust_light_source(msp, tmp->glow_radius);
         }
     }
 
-    OBJECT_UPDATE_UPD(op, UPD_FACE | UPD_ANIM);
+    OBJECT_UPDATE_UPD(tmp, UPD_FACE | UPD_ANIM);
 }
 
 void turn_off_light(object_t *op)
 {
-    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
-
-    if (msp &&
-        op->glow_radius)
+    // redirect this type
+    if (op->type == LIGHT_SOURCE)
     {
-        adjust_light_source(msp, -(op->glow_radius));
-    }
-
-    /* Simple case for map light sources (non-appliable) */
-    /* TODO: ATM non-system object light sources, such as open flames, will
-     * continue to burn but emit no light. I'll fix this soon.
-     *
-     * -- Smacky 20160923 */
-    if(op->type == LIGHT_SOURCE)
-    {
-        op->last_sp = op->glow_radius;
-        op->glow_radius = 0;
+        turn_off_light_source(op);
         return;
     }
 
-    CLEAR_FLAG(op, FLAG_APPLIED);
+    // light effect map
+    msp_t *msp = (op->map) ? MSP_KNOWN(op) : NULL;
+    if (msp && op->glow_radius)
+    {
+        adjust_light_source(msp, -(op->glow_radius));
+    } // this msp checks only for items directly in player
+    // equipped items get their light map adjustment in fix_player
+
+    // this is turn of light code and not apply handling here
+
+    CLEAR_FLAG(op, FLAG_APPLIED); // redundant for map items and unclean for slot items (missing player->equipment pointer adjustment)
+    // so this need for sure a fix_player behind for items on slots to repair a non NULLED pointer !
+
     CLEAR_FLAG(op, FLAG_CHANGING);
     if (op->other_arch && op->other_arch->clone.subtype & 1)
     {
+        // this is for objects switching their animation
+        // attached lamp
         op->animation_id = op->other_arch->clone.animation_id;
         SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
     }
     else
     {
+        // this is for objects toogling from animation to no animation, falling back in their unanimated face
+        // grave fire, pole lamp, candles
+        // diamond Light Crystal, lamp, torch
         CLEAR_FLAG(op, FLAG_ANIMATE);
         op->face = op->arch->clone.face;
     }
     /* CLEAR_FLAG(op,FLAG_ANIMATE);
        op->face = op->arch->clone.face;
      */
-    op->glow_radius = 0;
+
+    op->glow_radius = 0; // this is adjustment of the glow_radius for the object themself
+    // with CLEAR_FLAG(op, FLAG_APPLIED);
+    // and later a call to fix_player the player's light is updated and behind this the map light if necessary
+
     OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM);
 }
 
-// this is called for players and monsters applying map objects, monster also handle applying things in their inventory same like this is on map
+// this is temporary to entangle overloaded code
+void apply_light_no_player(object_t *who, object_t *what)
+{
+    // burned out torches, other light sources/items with last_sp==0
+    if (!what->last_sp)
+        return;
+
+    if (what->glow_radius == 0) // toogle on logic
+    {
+        if (what->last_eat != 0) // non permanent source
+        {
+            if (what->stats.food == 0) // no "fuel" (for example empty lamps)
+            {
+                /* no food charges, we can't light it up-
+                * Note that light sources with other_arch set
+                * are non rechargable lights - like torches.
+                * they destroy */
+                return;
+            }
+        }
+
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        {
+            OBJECT_UPDATE_UPD(who, UPD_FLAGS); // todo define a clean rule who is responsible for client updating
+            // some places we do, other not ...
+            // and is this correct to call it on who ? and not on what?
+            return;
+        }
+
+        turn_on_light(what);
+    }
+    else  // toogle off logic
+    {
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        {
+            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
+            return;
+        }
+
+        turn_off_light(what);
+    }
+}
+
+// this is called for players and monsters applying map objects,
+// monster also handle applying things in their inventory here
 void apply_light_on_map(object_t *who, object_t *op)
 {
+    if (who->type != PLAYER)
+    {
+        apply_light_no_player(who, op);
+        return;
+    }
+
     /* Lights with no_fix_player 1 cannot be lit/extinguished by applying them
      * -- to prevent players buggering about with map design and puzzles. */
-    if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) // FLAG_NO_APPLY would be better but there is no arch attribute
+
+    // great everywhere we have the rule to set the FLAG_NO_FIX_PLAYER on player ...
+    // and here we use it on light objects not allowed to toogle?
+
+    if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) /* FLAG_NO_APPLY would be better but there is no arch attribute */
     {
         if (!(QUERY_FLAG(op, FLAG_NO_PICK)))
-            LOG(llevBug, "BUG:: %s:apply_light_on_map(): Pickable applyable light source flagged as no_apply!\n",
-                         __FILE__);
+            LOG(llevBug, "BUG:: %s:apply_light_on_map(): Pickable applyable light source flagged as no_apply!\n", __FILE__);
 
         if (op->msg)
             ndi(NDI_UNIQUE, 0, who, "%s", op->msg);
@@ -2542,25 +2974,22 @@ void apply_light_on_map(object_t *who, object_t *op)
      * and we don't want a player applying a illegal item.
      */
     // burned out torches, other light sources/items with last_sp==0
-    if (!op->last_sp)
+    if (op->last_sp == 0)
     {
-        ndi(NDI_UNIQUE, 0, who, "%s can't be lit.",
-            query_name(op, who, ARTICLE_DEFINITE, 0));
+        ndi(NDI_UNIQUE, 0, who, "%s can't be lit.", query_name(op, who, ARTICLE_DEFINITE, 0));
         return;
     }
 
-    if (!op->glow_radius)
+    if (op->glow_radius == 0)
     {
-        if (op->last_eat) /* we have a non permanent source */
+        if (op->last_eat != 0) // non permanent source
         {
-            if (!op->stats.food) /* if not permanent, this is "filled" counter */
+            if (op->stats.food == 0) // no "fuel" (for example empty lamps)
             {
                 /* no food charges, we can't light it up-
                 * Note that light sources with other_arch set
                 * are non rechargable lights - like torches.
-                * they destroy
-                */
-                // empty lamps
+                * they destroy */
                 ndi(NDI_UNIQUE, 0, who, "You must first refill or recharge %s.",
                   query_name(op, who, ARTICLE_DEFINITE, 0));
                 return;
@@ -2606,230 +3035,34 @@ void apply_light_on_map(object_t *who, object_t *op)
  * be done in the map file or via a script anyway) and the on/off status cannot
  * be mentioned in the (static) msg -- Smacky 20080905 */
 
- // old logic is split now in apply_light and apply_light_on_map
- // we allow also to apply burned out torches/empty lamps (so this logic can apply all TYPE_LIGHT_APPLY items)
-void apply_light(object_t *who, object_t *op)
+// old logic is split now in apply_light and apply_light_on_map
+// we need keep this for compatible jumping from lua code
+// we have no who/what null check
+// we catch player applying stuff in containers with "You must get it first" in apply_object
+// we redirect to monster, player map or player equipment code
+
+// we have 2 calls, one from apply_object and one from item.c when putting for example a burning torch in a container
+// todo fix this calls to target directly what they want
+void apply_light(object_t *who, object_t *what)
 {
-    player_t *pl = CONTR(who);
-    object_t *tmp;
+     if (who->type != PLAYER) // redirect to non player code (no ndi needed)
+     {
+         LOG(llevInfo, "Info:: %s: apply_light(): Redirect to apply_light_no_player.\n",__FILE__); // todo msg
+         apply_light_on_map(who,what);
+         return;
+     }
 
-    if (!op->env || op->env->type != PLAYER )
-    {
-        LOG(llevBug, "WARNING:: %s: apply_light(): Function is called with no player envelope. Redirect to apply_light_on_map.\n",__FILE__);
-        apply_light_on_map(who, op);
-        return;
-    }
+     if (what->env == NULL) // redirect to player map code
+     {
+         LOG(llevInfo, "Info:: %s: apply_light(): Redirect to apply_light_on_map.\n",__FILE__); // todo msg
+         apply_light_on_map(who, what);
+         return;
+     }
 
-    if (!pl)
-    {
-        // accessing a player inventory without a valid player object?
-        // this should be better checked outside this function, we refuse to work
-        LOG(llevBug, "BUG:: %s:apply_light(): CONTR(who) is NULL!\n", __FILE__);
-        return;
-    }
-
-    if (QUERY_FLAG(op, FLAG_APPLIED))
-    {
-        if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove %s!",
-                                 query_name(op, who, ARTICLE_DEFINITE, 0) );
-            return;
-        }
-
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-        {
-            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-            return;
-        }
-
-        if (op->glow_radius)
-        {
-            ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                query_name(op, who, ARTICLE_DEFINITE, 0));
-            turn_off_light(op);
-        }
-        else
-        {
-            ndi(NDI_UNIQUE, 0, who, "You unapply %s.",
-                query_name(op, who, ARTICLE_DEFINITE, 0));
-            CLEAR_FLAG(op, FLAG_APPLIED);
-            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-        }
-        FIX_PLAYER(who ,"apply light - unapply (extinguish)");
-    }
-    else
-    {
-        // when "not" burned out and not glowing and (not permanent light or fuel exits) then we turn on instead of apply
-        if (op->last_sp && !op->glow_radius && (!op->last_eat || op->stats.food))
-        {
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                return;
-
-            ndi(NDI_UNIQUE, 0, who, "You light %s.",
-                query_name(op, who, ARTICLE_DEFINITE, 0));
-            turn_on_light(op);
-            // we need fix player here?, we only turn on light source in player inventory?
-            // but I have seen that timer also calls a fix player for all my 20 test lamps when "fueled" out
-            // I let it in for the moment, I am now on 2 days to clean this, don't want to read deeper, if we really need fixplayer here
-            FIX_PLAYER(who ,"apply light - turn on light");
-        }
-        else // apply it
-        {
-            // we have something on PLAYER_EQUIP_ITEM slot?
-            if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
-            {
-                if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-                {
-                    ndi(NDI_UNIQUE, 0, who,
-                        "No matter how hard you try, you just can't remove %s!",
-                         query_name(tmp, who, ARTICLE_DEFINITE, 0) );
-                    return;
-                }
-
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                {
-                    OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-                    return;
-                }
-
-                // this message makes only sense if we remove a glowing light source from this slot
-                // also no reason to call turn_off_light when we have glow_radius==0
-                if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius)
-                {
-                    turn_off_light(tmp);
-                    if (tmp->msg)
-                        ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
-                    else
-                        ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                            query_name(tmp, who, ARTICLE_DEFINITE, 0));
-                }
-                else
-                {
-                    CLEAR_FLAG(tmp, FLAG_APPLIED);
-                    OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
-                }
-            }
-
-            if (op->glow_radius)
-            {
-                ndi(NDI_UNIQUE, 0, who, "You apply %s as your light source.",
-                    query_name(op, who, ARTICLE_DEFINITE, 0));
-            }
-            else
-            {
-                ndi(NDI_UNIQUE, 0, who, "You apply %s.",
-                    query_name(op, who, ARTICLE_DEFINITE, 0));
-            }
-
-            SET_FLAG(op, FLAG_APPLIED);
-            if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
-            {
-                ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
-                SET_FLAG(op, FLAG_KNOWN_CURSED);
-            }
-            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-            FIX_PLAYER(who ,"apply light - apply");
-        }
-    }
+     LOG(llevInfo, "Info:: %s: apply_light(): Redirect to apply_equipment().\n",__FILE__); // todo msg
+     (void)apply_equipment(who, what, 0); // redirect to player env code
 }
 
-// this is split of apply item logic for new TYPE_ITEM (75) on same slot
-// we produce redundancy here, but lets focus first on the split and later we can optimize code
-void apply_item(object_t *who, object_t *op)
-{
-    player_t *pl = CONTR(who);
-    object_t *tmp;
-
-    if (!op->env || op->env->type != PLAYER )
-    {
-        LOG(llevBug, "BUG:: %s: apply_item(): Function is called with no player envelope.\n",__FILE__);
-        return;
-    }
-
-    if (!pl)
-    {
-        // accessing a player inventory without a valid player object?
-        // this should be better checked outside this function, we refuse to work
-        LOG(llevBug, "BUG:: %s: apply_item(): CONTR(who) is NULL!\n", __FILE__);
-        return;
-    }
-
-    if (QUERY_FLAG(op, FLAG_APPLIED))
-    {
-        if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
-        {
-            ndi(NDI_UNIQUE, 0, who, "No matter how hard you try, you just can't remove %s!",
-               query_name(op, who, ARTICLE_DEFINITE, 0) );
-            return;
-        }
-
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-        {
-            OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-            return;
-        }
-
-        ndi(NDI_UNIQUE, 0, who, "You unapply %s.",
-            query_name(op, who, ARTICLE_DEFINITE, 0));
-        CLEAR_FLAG(op, FLAG_APPLIED);
-        OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-        FIX_PLAYER(who ,"apply item - unapply");
-    }
-    else
-    {
-        if (op->env->type == PLAYER)
-        {
-            // we have something on PLAYER_EQUIP_ITEM slot?
-            if (tmp=pl->equipment[PLAYER_EQUIP_ITEM])
-            {
-                if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
-                {
-                    ndi(NDI_UNIQUE, 0, who,
-                        "No matter how hard you try, you just can't remove %s!",
-                         query_name(tmp, who, ARTICLE_DEFINITE, 0) );
-                    return;
-                }
-
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
-                {
-                    OBJECT_UPDATE_UPD(who, UPD_FLAGS);
-                    return;
-                }
-
-                // we share the slot with light sources, if there is something from this other type to unapply first, we need to handle this
-                // this message makes only sense if we remove a glowing light source from this slot
-                // also no reason to call turn_off_light when we have glow_radius==0
-                if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius)
-                {
-                    turn_off_light(tmp);
-                    if (tmp->msg)
-                        ndi(NDI_UNIQUE, 0, who, "%s", tmp->msg);
-                    else
-                        ndi(NDI_UNIQUE, 0, who, "You extinguish %s.",
-                            query_name(tmp, who, ARTICLE_DEFINITE, 0));
-                }
-                else
-                {
-                    CLEAR_FLAG(tmp, FLAG_APPLIED);
-                    OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
-                }
-            }
-
-            ndi(NDI_UNIQUE, 0, who, "You apply %s.",
-                query_name(op, who, ARTICLE_DEFINITE, 0));
-
-            SET_FLAG(op, FLAG_APPLIED);
-            if (QUERY_FLAG(op, FLAG_CURSED) || QUERY_FLAG(op, FLAG_DAMNED))
-            {
-                ndi(NDI_UNIQUE, 0, who, "Oops, it feels deadly cold!");
-                SET_FLAG(op, FLAG_KNOWN_CURSED);
-            }
-            OBJECT_UPDATE_UPD(op, UPD_FLAGS);
-            FIX_PLAYER(who ,"apply light - apply");
-        }
-    }
-}
 
 /*  peterm:  do_power_crystal
 
@@ -2848,6 +3081,7 @@ static void ApplyPowerCrystal(object_t *op, object_t *crystal)
     available_power = op->stats.sp - op->stats.maxsp;
     power_space = crystal->stats.maxsp - crystal->stats.sp;
     power_grab = 0;
+    // todo add ndi's for players
     if (available_power >= 0 && power_space > 0)
         power_grab = (int) MIN((float) power_space, ((float) 0.5 * (float) op->stats.sp));
     if (available_power <0 && crystal->stats.sp>0)
@@ -2871,13 +3105,14 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     char *nug_name;
     uint8 repair_amt;
     uint8 orig_quality;
-    char *amount;
 
     if (op->type != PLAYER)
     {
         return;
     }
 
+    // query_name code can rotate max to 5 static buffers
+    // be carefully if you want hold a pointer to the generated text for longer
     anv_name = query_name(anv, op, ARTICLE_DEFINITE, 0);
 
     if (anv->env)
@@ -2943,16 +3178,11 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     }
 
     if (item->item_condition == 100)
-    {
-        amount = "fully";
-    }
+        ndi(NDI_UNIQUE, 0, op, "You fully repaired %s.", item_name);
     else
-    {
-        amount = "partially";
-    }
+        ndi(NDI_UNIQUE, 0, op, "You partially repaired %s.", item_name);
 
     decrease_ob_nr(nug, 1);
-    ndi(NDI_UNIQUE, 0, op, "You %s repaired %s.", amount, item_name);
 
     // material_repair_item has a chance to permanently damage an item if its condition falls too low.
     if (orig_quality != item->item_quality)

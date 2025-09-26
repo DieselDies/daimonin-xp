@@ -461,10 +461,15 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
         if (what->type == TYPE_LIGHT_APPLY &&
             what->glow_radius)
         {
-            SET_FLAG(what, FLAG_APPLIED);
-            apply_light(who, what);
-            // this is for sure a todo and is calling an extra FIX_PLAYER,
-            // or miss the call when FLAG_NO_FIX_PLAYER is set
+            // todo test/clean this more
+            if (!QUERY_FLAG(what, FLAG_APPLIED))
+               turn_off_light(what);
+
+            // normally unapply logic, should handle the light source, when item is on equipment slot
+            // this is only on the fly turn_off_light for example for burning torches in player inv
+
+            // SET_FLAG(what, FLAG_APPLIED);
+            // apply_light(who, what);
         }
 
         // if to is outside who, its a get item from map to a container on map
@@ -594,15 +599,7 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
  *
  * If who is a player an ndi is sent to the player when what can't be discarded. */
 
-// function name is irritating, because function can unapply what
-// function calls apply_equipment and this can trigger up to two addionally FIX_PLAYER calls
-// I stoped this extra calls with FLAG_NO_FIX_PLAYER
-// also the 3th intern call here to FIX_PLAYER was unclean, because a fixplayer should not done before item remove
-// I removed this intern call to FIX_PLAYER and set new flag UNAPPLIED_NEED_FIX
-// this way the RemoveFromEnv functions can call FIX_PLAYER once AFTER recalc the player->carrying
-// the best place to call fix_player_weight is also in insert_ob_in_ob and RemoveFromEnv
-// in situations where we don' want this behavior, we can use FLAG_NO_FIX_PLAYER
-
+// function name is irritating, because function call unapply what, beside the "canDiscard" check
 static object_t *ThingCanDiscard(object_t *who, object_t *what)
 {
     if (who->type == PLAYER)
@@ -631,16 +628,13 @@ static object_t *ThingCanDiscard(object_t *who, object_t *what)
 
     if (QUERY_FLAG(what, FLAG_APPLIED))
     {
-        // we want remove what, so it makes NO sense to call a FIX_PLAYER before we remove what and recalc env->carrying
-        SET_FLAG(who, FLAG_NO_FIX_PLAYER);
+        // we can't supress FIX_PLAYER here
+        // applying/unapplying items players want status messages of changes (resists, stats, special)
         if (apply_equipment(who, what, AP_UNAPPLY) == 1) // could not unapply (cursed)
         {
-            CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER); // don't forget to clear flag
             return NULL;
         }
-        CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
-
-        SET_FLAG(what, FLAG_UNAPPLIED_NEED_FIX); // flag this, so RemoveFromEnv knows we need a FIX_PLAYER
+        // so currently we produce a full fixplayer call for unapply what and later a fix_player_weight when removing what
     }
 
     return what;

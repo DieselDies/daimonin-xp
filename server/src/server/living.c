@@ -83,6 +83,7 @@ static const char *drain_msg[STAT_NROF] =
     "Your face gets distorted!",
 };
 
+// atm not used
 static const char *gain_msg[STAT_NROF] =
 {
     "You feel stronger.",
@@ -94,6 +95,7 @@ static const char *gain_msg[STAT_NROF] =
     "You seem to look better.",
 };
 
+// atm not used
 const char *lose_msg[STAT_NROF] =
 {
     "You feel weaker!",
@@ -350,354 +352,24 @@ object_t * check_obj_stat_buffs(object_t *ob, object_t *pl)
     return ob;
 }
 
-/* return 1 if we sucessfully changed a stat, 0 if nothing was changed. */
-/* applied is set to 1 if we are applying the object, -1 if we are removing
- * the object.
- * It is the calling functions responsibilty to check to see if the object
- * can be applied or not.
- */
-int change_abil(object_t *op, object_t *tmp)
-{
-    int    applied = (QUERY_FLAG(tmp, FLAG_APPLIED)) ? 1 : -1,
-           i,
-           j,
-           success = 0;
-    object_t refop;
-    int    potion_max  = 0;
-
-    /* remember what object was like before it was changed.  note that
-     * refop is a local copy of op only to be used for detecting changes
-     * found by fix_player.  refop is not a real object_t */
-    memcpy(&refop, op, sizeof(object_t));
-
-    if (op->type == PLAYER)
-    {
-        if (tmp->type == POTION)
-        {
-            for (j = 0; j < STAT_NROF; j++)
-            {
-                i = get_stat_value(&(CONTR(op)->orig_stats), j);
-
-                /* Check to see if stats are within limits such that this can be
-                 * applied.
-                 */
-                if (((i + applied * get_stat_value(&(tmp->stats), j))
-                  <= (20 + tmp->stats.sp + get_stat_value(&(op->arch->clone.stats), j)))
-                 && i
-                  > 0)
-                {
-                    set_stat_value(&(CONTR(op)->orig_stats), j,
-                                      (signed char) (applied * get_stat_value(&(tmp->stats), j)));
-                    tmp->stats.sp = 0;/* Fix it up for super potions */
-                }
-                else
-                {
-                    /* potion is useless - player has already hit the natural maximum */
-                    potion_max = 1;
-                }
-            }
-            /* This section of code ups the characters normal stats also.  I am not
-             * sure if this is strictly necessary, being that fix_player probably
-             * recalculates this anyway.
-             */
-            for (j = 0; j < STAT_NROF; j++)
-                set_stat_value(&(op->stats), j, (signed char) (applied * get_stat_value(&(tmp->stats), j)));
-            check_stat_bounds(&(op->stats));
-        } /* end of potion handling code */
-    }
-
-    /* reset attributes that fix_player doesn't reset since it doesn't search
-     * everything to set */
-    if (applied == -1)
-    {
-        op->path_attuned &= ~tmp->path_attuned,
-        op->path_repelled &= ~tmp->path_repelled,
-        op->path_denied &= ~tmp->path_denied;
-    }
-    /* call fix_player since op object could have whatever attribute due
-     * to multiple items.  if fix_player always has to be called after
-     * change_ability then might as well call it from here
-     */
-    FIX_PLAYER(op, "change_abil");
-
-    if (tmp->attack[ATNR_CONFUSION])
-    {
-        success = 1;
-        if (applied > 0)
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your hands begin to glow red.");
-        else
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your hands stop glowing red.");
-    }
-    if (QUERY_FLAG(op, FLAG_LIFESAVE) != QUERY_FLAG(&refop, FLAG_LIFESAVE))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel very protected.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You don't feel protected anymore.");
-        }
-    }
-    if (QUERY_FLAG(op, FLAG_REFL_MISSILE) != QUERY_FLAG(&refop, FLAG_REFL_MISSILE))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "A magic force shimmers around you.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "The magic force fades away.");
-        }
-    }
-    if (QUERY_FLAG(op, FLAG_REFL_CASTABLE) != QUERY_FLAG(&refop, FLAG_REFL_CASTABLE))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel more safe now, somehow.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Suddenly you feel less safe, somehow.");
-        }
-    }
-
-    /* FIXME: This whole change_abil()/fix_player() paradigm is a stupid way to
-     * handle this.
-     *
-     * -- Smacky 20151128 */
-    if (QUERY_FLAG(tmp, FLAG_FLYING) ||
-        QUERY_FLAG(tmp, FLAG_LEVITATE))
-    {
-        if (applied > 0)
-        {
-            success = 1;
-
-            if (IS_AIRBORNE(&refop))
-            {
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You are already airborne but you feel a little more stable.");
-            }
-            else
-            {
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You become airborne!");
-            }
-        }
-        else
-        {
-            success = 1;
-
-            if (IS_AIRBORNE(op))
-            {
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You are still airborne but you feel a little less stable.");
-            }
-            else
-            {
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You are no longer airborne!");
-            }
-        }
-    }
-
-    /* becoming UNDEAD... a special treatment for this flag. Only those not
-     * originally undead may change their status */
-    if (!QUERY_FLAG(&op->arch->clone, FLAG_UNDEAD))
-        if (QUERY_FLAG(op, FLAG_UNDEAD) != QUERY_FLAG(&refop, FLAG_UNDEAD))
-        {
-            success = 1;
-            if (applied > 0)
-            {
-                SHSTR_FREE_AND_ADD_STRING(op->race, "undead");
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your lifeforce drains away!");
-            }
-            else
-            {
-                if (op->arch->clone.race)
-                {
-                    SHSTR_FREE_AND_ADD_STRING(op->race, op->arch->clone.race);
-                }
-                else
-                {
-                    SHSTR_FREE(op->race);
-                }
-
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your lifeforce returns!");
-            }
-        }
-
-    if (QUERY_FLAG(op, FLAG_STEALTH) != QUERY_FLAG(&refop, FLAG_STEALTH))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You walk more quietly.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You walk more noisily.");
-        }
-    }
-    if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE) != QUERY_FLAG(&refop, FLAG_SEE_INVISIBLE))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You see invisible things.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your vision becomes less clear.");
-        }
-    }
-    if (QUERY_FLAG(op, FLAG_IS_INVISIBLE) != QUERY_FLAG(&refop, FLAG_IS_INVISIBLE))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You become transparent.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You can see yourself.");
-        }
-    }
-    /* blinded you can tell if more blinded since blinded player has minimal
-     * vision */
-    if (QUERY_FLAG(tmp, FLAG_BLIND))
-    {
-        success = 1;
-
-        if (applied)
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You are blinded.");
-            SET_FLAG(op, FLAG_BLIND);
-            if (op->type == PLAYER)
-                CONTR(op)->update_los = 1;
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your vision returns.");
-            CLEAR_FLAG(op, FLAG_BLIND);
-            if (op->type == PLAYER)
-                CONTR(op)->update_los = 1;
-        }
-    }
-
-    if (QUERY_FLAG(op, FLAG_SEE_IN_DARK) != QUERY_FLAG(&refop, FLAG_SEE_IN_DARK))
-    {
-        success = 1;
-        if (applied > 0)
-        {
-            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your vision is better in the dark.");
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You see less well in the dark.");
-        }
-    }
-
-    if (QUERY_FLAG(op, FLAG_XRAYS) != QUERY_FLAG(&refop, FLAG_XRAYS))
-    {
-        success = 1;
-
-        if (applied)
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Everything becomes transparent.");
-            if (op->type == PLAYER)
-                CONTR(op)->update_los = 1;
-        }
-        else
-        {
-            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Everything suddenly looks very solid.");
-            if (op->type == PLAYER)
-                CONTR(op)->update_los = 1;
-        }
-    }
-
-    if (op->type == PLAYER &&
-        tmp->type != TYPE_FOOD_FORCE &&
-        tmp->subtype != SUBTYPE_FORCE_DOT)
-    {
-        if ((tmp->stats.hp || tmp->stats.maxhp))
-        {
-            success = 1;
-            if (applied * tmp->stats.hp > 0 || applied * tmp->stats.maxhp > 0)
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel much more healthy!");
-            else
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You feel much less healthy!");
-        }
-
-        if ((tmp->stats.sp || tmp->stats.maxsp) && tmp->type != TYPE_SKILL)
-        {
-            success = 1;
-            if (applied * tmp->stats.sp > 0 || applied * tmp->stats.maxsp > 0)
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel one with the powers of magic!");
-            else
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel very mundane.");
-        }
-
-        if ((tmp->stats.grace || tmp->stats.maxgrace))
-        {
-            success = 1;
-            if (applied * tmp->stats.grace > 0 || applied * tmp->stats.maxgrace)
-                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel closer to your deity!");
-            else
-                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel less holy.");
-        }
-    }
-
-    /* Messages for changed resistance */
-    for (i = 0; i < NROFATTACKS; i++)
-    {
-        if (op->resist[i] != refop.resist[i])
-        {
-            success = 1;
-            if (op->resist[i] > refop.resist[i])
-            {
-                ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Your resistance to %s rises to %d%%.",
-                              attack_name[i].name, op->resist[i]);
-            }
-            else
-            {
-                ndi(NDI_UNIQUE | NDI_BLUE, 0, op, "Your resistance to %s drops to %d%%.",
-                              attack_name[i].name, op->resist[i]);
-            }
-        }
-    }
-
-    if (tmp->type != TYPE_SKILLGROUP && !potion_max)
-    {
-        for (j = 0; j < STAT_NROF; j++)
-        {
-            if ((i = get_stat_value(&(tmp->stats), j)) != 0)
-            {
-                success = 1;
-                if (i * applied > 0)
-                    ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "%s", gain_msg[j]);
-                else
-                    ndi(NDI_UNIQUE | NDI_GREY, 0, op, "%s", lose_msg[j]);
-            }
-        }
-    }
-    return success;
-}
-
 /*
  * Stat draining by Vick 930307
  * (Feeling evil, I made it work as well now.  -Frank 8)
  */
 
+// jumpin to drain a random stat
 void drain_stat(object_t *op)
 {
     drain_specific_stat(op, RANDOM() % STAT_NROF);
 }
 
+// jumpin to drain a specific stat
 void drain_specific_stat(object_t *op, int deplete_stats)
 {
-    object_t     *tmp;
-    static archetype_t  *at = NULL;
-
+    // such things could be done also in a global init
+    // this way, EACH call we check first for NULL, and if we fail on find_archetype("depletion"),
+    // we will call find_archetype again and again, luckly someone made it a llevBug, so when we flooding bugs server would stop
+    static archetype_t *at = NULL;
     if (!at)
     {
         at = find_archetype("depletion");
@@ -708,16 +380,18 @@ void drain_specific_stat(object_t *op, int deplete_stats)
         }
     }
 
-    tmp = present_arch_in_ob(at, op);
-    if (!tmp)
+    object_t *tmp = present_arch_in_ob(at, op); // we have an activ "depletion" object in op->inv
+    if (!tmp) // if not, create a new "depletion" object
     {
         tmp = arch_to_object(at);
         tmp = insert_ob_in_ob(tmp, op);
         SET_FLAG(tmp, FLAG_APPLIED);
 
-        if(op->type != PLAYER) /* create a temp., self destructing force for mobs */
+        // depleted players, can use potion, spells or priests to clean
+        // mobs can't, so they get this effect temporary
+        if (op->type != PLAYER)
         {
-            tmp->stats.food = 122+(RANDOM()%70);
+            tmp->stats.food = 122 + RANDOM() % 70;
             tmp->speed = 1.0;
             update_ob_speed(tmp);
             SET_FLAG(tmp, FLAG_IS_USED_UP);
@@ -725,8 +399,6 @@ void drain_specific_stat(object_t *op, int deplete_stats)
     }
 
     set_stat_value(&tmp->stats, deplete_stats, -1);
-    if(op->type == PLAYER)
-        ndi(NDI_UNIQUE, 0, op, "%s", drain_msg[deplete_stats]);
 
     FIX_PLAYER(op, "drain_specific_stat");
 }
@@ -745,17 +417,18 @@ void drain_level(object_t *op, int level, int mode, int ticks)
     if (op->level <= 1) /* level 1 mobs can't get drained any further */
         return;
 
-    if(mode==0)
+    if (mode == 0)
         force = present_arch_in_ob(archetype_global._drain, op);
     else
         force = present_arch_in_ob_temp(archetype_global._drain, op);
+
     if (!force)
     {
         force = arch_to_object(archetype_global._drain);
         force = insert_ob_in_ob(force, op);
         SET_FLAG(force, FLAG_APPLIED);
 
-        if(mode) /* create a temp., self destructing force */
+        if (mode != 0) /* create a temp., self destructing force */
         {
             force->stats.food = ticks;
             force->speed = 1.0;
@@ -770,15 +443,21 @@ void drain_level(object_t *op, int level, int mode, int ticks)
     if (force->level < 1 || force->level >= original_level)
         force->level = original_level - 1; /* cap force->level at one below the mob's original undrained level */
     FIX_PLAYER(op, "drain_level"); /* will redirect to fix_monster() automatically */
-    if(op->type == PLAYER)
+
+    if (op->type == PLAYER)
         ndi(NDI_UNIQUE, 0, op, "You lose a level!");
 }
 
 /* helper function to catch double applied items from same type (like 2 helms at once for example) */
+
+// setting the player equipment pointer
+// validates if pointer is NULL
+// if not it clears apply flag, inform clients and log this
+// return 0 also stops fix_player for this item
 static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
 {
     /* this should not happen ... */
-    if(pl->equipment[num])
+    if (pl->equipment[num])
     {
         CLEAR_FLAG(optr, FLAG_APPLIED);
         OBJECT_UPDATE_UPD(optr, UPD_FLAGS);
@@ -809,9 +488,9 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
         /* speed_factor should be now something between 0.15 and x.0 (when weight is normal) */
 
         /* we never "overtaxe" like in nethack. We want avoid a "side effect" rooting effect when
-        * we draw away strength. The decreased damage and base speed is worse enough.
-        * We *always* allow with 15% min moving
-        */
+         * we draw away strength. The decreased damage and base speed is worse enough.
+         * We *always* allow with 15% min moving
+         */
         if (speed_factor < 0.0f)
             speed_factor = 0.0f;
         else if (speed_factor > 0.85f) /* we never lose more as 85% of our speed by weight. unlogical, but key game element */
@@ -860,7 +539,7 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
 // weight fixing is done in RegrowBurdenTree or inital in sum_weight
 void fix_player_weight(object_t *op)
 {
-    player_t * pl;
+    player_t *pl;
     if (!op || !(pl = CONTR(op)))
         return;
 
@@ -876,6 +555,123 @@ int sum_in_range(int a, int b, int min, int max)
     if (a < min) return min;
     if (a > max) return max;
     return a;
+}
+
+// untested prototyp, atm not used
+// this can be used instead of fix_player, when only light need to be recalced
+// what is with negativ glow_radius items ? atm they don't work
+// would be funny to let players run around with the halloween jack helm in pitch black
+void fix_player_light(player_t *pl)
+{
+#if 0
+    object_t *who = pl->ob;
+
+    int old_glow = who->glow_radius; // remember old value
+    int light;
+    // let's try this, if sa or other objects want to walk around invisible, then don't reveal them with light effects
+    // there is also no need to browse inv for light items
+    if (QUERY_FLAG(pl->ob, FLAG_IS_INVISIBLE)) // not sure, if this is the correct flag, could be its only used for items players should not see
+    {
+        light = 0;
+    }
+    else
+    {
+        light = who->arch->clone.glow_radius; // init new value with arch definition
+
+        // browse applied items
+        object_t *tmp;
+        for (tmp = who->inv; tmp != NULL; tmp = tmp->below)
+            if (QUERY_FLAG(tmp, FLAG_APPLIED))
+                 if (tmp->glow_radius > light)
+                     light = tmp->glow_radius;
+    }
+
+    who->glow_radius = light;
+
+    if (old_glow != light)
+    {
+        msp_t *msp = MSP_KNOWN(who);
+        adjust_light_source(msp, light - old_glow); // adjust_light_source wants the relative change
+    }
+#endif
+}
+
+// small extraction of fix_player, when we only need to fix player_equipment_pointers
+void fix_player_equipment_pointers(player_t *pl)
+{
+    memset(&pl->equipment, 0, sizeof(pl->equipment)); // clean
+    // and reassign player_equipment_pointers
+    object_t *tmp;
+    for (tmp = pl->ob->inv; tmp != NULL; tmp = tmp->below)
+    {
+        if (QUERY_FLAG(tmp, FLAG_APPLIED))
+        {
+            switch (tmp->type)
+            {
+                case ARROW:
+                    if (tmp->subtype <= SUBTYPE_MISSILE_THROW) // amunition
+                    {
+                        set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN);
+                        break;
+                    }
+                    // throwing weapon
+                    // fall through
+                case BOW:
+                case WAND:
+                case ROD:
+                case HORN:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW);
+                    break;
+                case WEAPON:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_WEAPON1);
+                    break;
+                case TYPE_ITEM:
+                case TYPE_LIGHT_APPLY:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM);
+                    break;
+                case RING:
+                    // don't use this ring count anymore, instead we target always LRING when RRING is used
+                    if (pl->equipment[PLAYER_EQUIP_RRING] == NULL)
+                        pl->equipment[PLAYER_EQUIP_RRING] == tmp; // we set pointer ourself, no need to call set_player_equipment
+                    else
+                        set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING);
+                    break;
+                case AMULET:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_AMULET);
+                    break;
+                case BRACERS:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_BRACER);
+                    break;
+                case ARMOUR:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_MAIL);
+                    break;
+                case SHIELD:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_SHIELD);
+                    break;
+                case GIRDLE:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_GIRDLE);
+                    break;
+                case HELMET:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_HELM);
+                    break;
+                case SHOULDER:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_SHOULDER);
+                    break;
+                case LEGS:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_LEGS);
+                    break;
+                case BOOTS:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_BOOTS);
+                    break;
+                case GLOVES:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_GAUNTLET);
+                    break;
+                case CLOAK:
+                    set_player_equipment(pl, tmp, PLAYER_EQUIP_CLOAK);
+                    break;
+            }
+        }
+    }
 }
 
 /*
@@ -905,20 +701,20 @@ void fix_player(object_t *op, char *debug_msg)
 void fix_player(object_t *op)
 #endif
 {
-    int                 snare_penalty = 0, slow_penalty = 0, ring_count = 0, skill_level_drain = 0, skill_level_max = 1;
+    int                 snare_penalty = 0, slow_penalty = 0, skill_level_drain = 0, skill_level_max = 1;
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light;
     float               weapon_speed_mod = 0.0f;
     sint8               tmp_deflect_castable = 0;
     sint8               tmp_deflect_missile = 0;
-    int                 temp_fumble=0;
+    int                 temp_fumble = 0;
     int                 resists_boni[NROFATTACKS], resists_mali[NROFATTACKS];
     int                 potion_resist_boni[NROFATTACKS], potion_resist_mali[NROFATTACKS], potion_attack[NROFATTACKS];
     object_t           *tmp, *tmp_ptr, *skill_weapon = NULL, *applied_skill = NULL;
     player_t           *pl;
     float               f;
     msp_t               *msp;
-    uint32              opflags[NUM_FLAGS_32];
+    // uint32              opflags[NUM_FLAGS_32];
     sint32 maxhp, hp;
     sint16 maxsp, sp, maxgrace, grace;
 
@@ -965,7 +761,7 @@ void fix_player(object_t *op)
     {
 #ifdef DEBUG_FIX_PLAYER
         LOG(llevDebug, "fix_player(): called from non Player/Mob object: %s [%x] (type %d) (%s)\n",
-                STRING_OBJ_NAME(op), op->count, op->type, debug_msg);
+            STRING_OBJ_NAME(op), op->count, op->type, debug_msg);
 #else
         LOG(llevDebug, "fix_player(): called from non Player/Mob object: %s [%x] (type %d)\n",
             STRING_OBJ_NAME(op), op->count, op->type);
@@ -977,13 +773,21 @@ void fix_player(object_t *op)
     LOG(llevDebug, "FIX_PLAYER(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
 #endif
 
+    // old extern code called always change_abil function
+    // change_abil function themself needed a copy and a call to fix_player to react on changes
+    // I removed change_abil function and put its logic inside here
+
+    object_t old; // this is NO pointer
+    memcpy(&old, op, sizeof(object_t));
+
     /* Remember op->flags. They PROBABLY won't be changed here but various
      * illegalities can force an inv object to be unapplied, etc which
      * presumably can have knock-on effects. */
-    for (i = 0; i < NUM_FLAGS_32; i++)
+    // we can compare op and old now
+    /*for (i = 0; i < NUM_FLAGS_32; i++)
     {
         opflags[i] = op->flags[i];
-    }
+    }*/
 
     /* This avoids looping this function if, for example, we need to insert or
      * remove objects during the fix. Of course that should be avoided anyway,
@@ -1130,9 +934,9 @@ void fix_player(object_t *op)
     memset(&potion_resist_boni, 0, sizeof(potion_resist_boni));
     memset(&potion_resist_mali, 0, sizeof(potion_resist_mali));
     memset(&potion_attack, 0, sizeof(potion_attack));
+    memset(&pl->equipment, 0, sizeof(pl->equipment));
 
     /* initializing player arrays from the values in player archetype clone:  */
-    memset(&pl->equipment, 0, sizeof(pl->equipment));
     memcpy(&op->attack, &op->arch->clone.attack, sizeof(op->attack));
     memcpy(&op->resist, &op->arch->clone.resist, sizeof(op->resist));
     for (i = 0; i < NROFATTACKS; i++)
@@ -1153,7 +957,8 @@ void fix_player(object_t *op)
         pl->highest_skill[i] = NULL;
 
     // check if applied amunition is valid
-    if (pl->equipment[PLAYER_EQUIP_AMUN])
+    // with the memset reset above this is never triggering
+    /*if (pl->equipment[PLAYER_EQUIP_AMUN])
     {
         if (!pl->equipment[PLAYER_EQUIP_BOW] || pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
             pl->equipment[PLAYER_EQUIP_AMUN]->subtype != pl->equipment[PLAYER_EQUIP_BOW]->subtype)
@@ -1163,9 +968,10 @@ void fix_player(object_t *op)
             OBJECT_UPDATE_UPD(pl->equipment[PLAYER_EQUIP_AMUN], UPD_FLAGS);
             pl->equipment[PLAYER_EQUIP_AMUN] = NULL;
         }
-    }
+    }*/
 
-    if (pl->equipment[PLAYER_EQUIP_WEAPON1])
+    // with the memset reset above this is never triggering
+    /*if (pl->equipment[PLAYER_EQUIP_WEAPON1])
     {
         if (!pl->skill_ptr[pl->set_skill_weapon]) // weapon without the skill applied
         {
@@ -1175,7 +981,7 @@ void fix_player(object_t *op)
                 AP_UNAPPLY | AP_IGNORE_CURSE);
             pl->equipment[PLAYER_EQUIP_WEAPON1] = NULL;
         }
-    }
+    }*/
 
 // inventory loop
 
@@ -1300,17 +1106,6 @@ void fix_player(object_t *op)
             }
         }
 
-// glow radius
-
-        /* this is needed, because our applied light can be overruled by a light giving
-        * object like holy glowing aura force or something */
-        if (tmp->glow_radius > light)
-        {
-            /* don't use this item when it is a 'not applied TYPE_LIGHT_APPLY' */
-            if (tmp->type != TYPE_LIGHT_APPLY || QUERY_FLAG(tmp, FLAG_APPLIED))
-                light = tmp->glow_radius;
-        }
-
 // applied items
 
         if (QUERY_FLAG(tmp, FLAG_APPLIED))
@@ -1333,13 +1128,13 @@ void fix_player(object_t *op)
 
                 /* throw/arrow dam & wc are dynmically calculated in the do_throw() function */
                 case ARROW:
-                    if (tmp->subtype < 127) /* its amun, not a throw weapon */
+                    if (tmp->subtype <= SUBTYPE_MISSILE_THROW) // amunition
                     {
-                        if(!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN))
+                        if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN))
                             continue;
                         break;
                     }
-
+                    // throwing weapon
                     if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
                     break;
@@ -1438,8 +1233,6 @@ void fix_player(object_t *op)
                 case TYPE_LIGHT_APPLY:
                     if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM))
                         continue;
-                    if (tmp->glow_radius > light)
-                        light = tmp->glow_radius;
                     break;
 
                 case TYPE_ITEM:
@@ -1452,9 +1245,12 @@ void fix_player(object_t *op)
                     break;
 
                 case RING:
-                    if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_RRING + ring_count))
-                        continue;
-                    ring_count ++;
+                    // don't use this ring count anymore, instead we target always LRING when RRING is used
+                    if (pl->equipment[PLAYER_EQUIP_RRING] == NULL)
+                        pl->equipment[PLAYER_EQUIP_RRING] == tmp; // we set pointer ourself, no need to call set_player_equipment
+                    else
+                        if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING))
+                            continue;
                     goto fix_player_no_armour;
                 case AMULET:
                     if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMULET))
@@ -1795,6 +1591,18 @@ fix_player_jump_resi:
 
             if (QUERY_FLAG(tmp, FLAG_FLYING))
                 SET_MULTI_FLAG(op, FLAG_FLYING);
+
+ // glow radius
+
+            // here is the correct place to adjust the glow radius
+            // so only validated and applied items can adjust the glow_radius
+            // non equiped items like bard's ring or phoenix feather should not grant light
+            // forces need also to be applied to be activ
+            // so we can still build a force like a mage light spell or a holy aura
+            if (tmp->glow_radius > light)
+            {
+                light = tmp->glow_radius;
+            }
         } /* if applied */
 
         /* Update the client if anything has changed about tmp. */
@@ -2173,12 +1981,14 @@ no_skill_ptr_jmp:
     /* CALCULATE REAL PLAYER SPEED */
     set_speed_encumbrance(op, pl);
 
-    op->glow_radius = light;
+    // let's try this, if sa or other objects want to walk around invisible, then don't reveal them with light effects
+    // if (QUERY_FLAG(op, FLAG_IS_INVISIBLE))
+    //     light = 0;
 
-    /* we must do -old_gow + light */
+    op->glow_radius = light;
     if (old_glow != light)
     {
-        adjust_light_source(msp, light - old_glow);
+        adjust_light_source(msp, light - old_glow); // adjust_light_source wants the relative change
     }
 
     /* for player, max hp depend on general level, sp on magic exp, grace on wisdom exp level
@@ -2361,17 +2171,381 @@ no_skill_ptr_jmp:
         esrv_send_below(pl);
     }
 
+    // this flag was set above to "avoid looping" fix_player
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
 
-    /* Update the client if anything has changed about op. */
+    /* Update the client if anything has changed about op->flags. */
     for (i = 0; i < NUM_FLAGS_32; i++)
     {
-        if (op->flags[i] != opflags[i])
+        if (op->flags[i] != old.flags[i])
         {
             OBJECT_UPDATE_UPD(op, UPD_FLAGS);
             break;
         }
     }
+
+    // here is the logic from old change_abil function
+    // todo add a function parameter to toggle on/off this status part
+    // atm we spam player status text resist changes (could be massiv for resist all items with 32 stats)
+    // players can see this changes on their resist table.
+    // also apply an item with same time unapply other item is a double resist spamming
+    // with 2 resist all items, could be 64 lines in player status text
+    // I replaced the resist changes with a compacter output
+    // we also inform players about stat changes, but not about speed change, or ac change, ...
+    // it's also redundant to show the stat changes same way the client show the changes
+    // so stat changes in logs could focus to show the relativ changes, where client show the absolut changes
+    // I changed also stat changes to a compacter system
+    // both output could need some more cosmetics, atm its a basic proto output
+    // we can also extend this idea to other stats in player doll, like speed, ac, wc, dam, ...
+    // controlling the calls to fixplayer from outside, when we have an item switch, leads to a nice total status change here
+    // it also looks, like first FIX_PLAYER call after loading a player is jumpin here,
+    // but the ndi's are supressed, what would be a good site effect,
+    // but if so the logic would be really unclean, better would be a function parameter to not jumpin here
+
+    // I don't check for negativ values, this should not be on attack values
+    // check if op jumps on ATNR_CONFUSION > 0 or jumps back on ATNR_CONFUSION == 0
+    if (op->attack[ATNR_CONFUSION] > 0)
+    {
+        if (old.attack[ATNR_CONFUSION] == 0)
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your hands begin to glow red.");
+    }
+    else if (old.attack[ATNR_CONFUSION] > 0)
+        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your hands stop glowing red.");
+
+    // check if op FLAG_LIFESAVE has changed
+    if (QUERY_FLAG(op, FLAG_LIFESAVE) != QUERY_FLAG(&old, FLAG_LIFESAVE))
+    {
+        if (QUERY_FLAG(op, FLAG_LIFESAVE))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel very protected.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You don't feel protected anymore.");
+        }
+    }
+    // check if op FLAG_REFL_MISSILE has changed
+    // I don't think we use this for players anymore, we have deflect mechanics now
+    if (QUERY_FLAG(op, FLAG_REFL_MISSILE) != QUERY_FLAG(&old, FLAG_REFL_MISSILE))
+    {
+        if (QUERY_FLAG(op, FLAG_REFL_MISSILE))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "A magic force shimmers around you.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "The magic force fades away.");
+        }
+    }
+    // check if op FLAG_REFL_CASTABLE has changed
+    // I don't think we use this for players anymore, we have deflect mechanics now
+    if (QUERY_FLAG(op, FLAG_REFL_CASTABLE) != QUERY_FLAG(&old, FLAG_REFL_CASTABLE))
+    {
+        if (QUERY_FLAG(op, FLAG_REFL_CASTABLE))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel more safe now, somehow.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Suddenly you feel less safe, somehow.");
+        }
+    }
+
+    // currently players can't reach these states, it could also break a lot map logics
+    if (QUERY_FLAG(op, FLAG_FLYING) != QUERY_FLAG(&old, FLAG_FLYING))
+    {
+        if (QUERY_FLAG(op, FLAG_FLYING))
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You fly.");
+        else if (QUERY_FLAG(op, FLAG_LEVITATE))
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You no longer fly. But you still levitate.");
+        else
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You are back to ground!");
+    }
+    else if (QUERY_FLAG(op, FLAG_LEVITATE) != QUERY_FLAG(&old, FLAG_LEVITATE))
+    {
+        if (!QUERY_FLAG(op, FLAG_FLYING)) // ignore levitation changes, when player is flying
+        {
+            if (QUERY_FLAG(op, FLAG_LEVITATE))
+                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You levitate.");
+            else
+                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You are back to ground!");
+        }
+    }
+
+    /* becoming UNDEAD... a special treatment for this flag. Only those not
+     * originally undead may change their status */
+    if (!QUERY_FLAG(&op->arch->clone, FLAG_UNDEAD))
+        if (QUERY_FLAG(op, FLAG_UNDEAD) != QUERY_FLAG(&old, FLAG_UNDEAD))
+        {
+            if (QUERY_FLAG(op, FLAG_UNDEAD))
+            {
+                SHSTR_FREE_AND_ADD_STRING(op->race, "undead");
+                ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your lifeforce drains away!");
+            }
+            else
+            {
+                if (op->arch->clone.race)
+                {
+                    SHSTR_FREE_AND_ADD_STRING(op->race, op->arch->clone.race);
+                }
+                else
+                {
+                    SHSTR_FREE(op->race);
+                }
+
+                ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your lifeforce returns!");
+            }
+        }
+    // check if op FLAG_STEALTH has changed
+    if (QUERY_FLAG(op, FLAG_STEALTH) != QUERY_FLAG(&old, FLAG_STEALTH))
+    {
+        if (QUERY_FLAG(op, FLAG_STEALTH))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You walk more quietly.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You walk more noisily.");
+        }
+    }
+    // check if op FLAG_SEE_INVISIBLE has changed
+    if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE) != QUERY_FLAG(&old, FLAG_SEE_INVISIBLE))
+    {
+        if (QUERY_FLAG(op, FLAG_SEE_INVISIBLE))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You see invisible things.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your vision becomes less clear.");
+        }
+    }
+    // check if op FLAG_IS_INVISIBLE has changed
+    if (QUERY_FLAG(op, FLAG_IS_INVISIBLE) != QUERY_FLAG(&old, FLAG_IS_INVISIBLE))
+    {
+        if (QUERY_FLAG(op, FLAG_IS_INVISIBLE))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You become transparent.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You can see yourself.");
+        }
+    }
+    // check if op FLAG_BLIND has changed
+    if (QUERY_FLAG(op, FLAG_BLIND) != QUERY_FLAG(&old, FLAG_BLIND))
+    {
+        if (QUERY_FLAG(op, FLAG_BLIND))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You are blinded.");
+            CONTR(op)->update_los = 1;
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your vision returns.");
+            CONTR(op)->update_los = 1;
+        }
+    }
+    // check if op FLAG_SEE_IN_DARK has changed
+    if (QUERY_FLAG(op, FLAG_SEE_IN_DARK) != QUERY_FLAG(&old, FLAG_SEE_IN_DARK))
+    {
+        if (QUERY_FLAG(op, FLAG_SEE_IN_DARK))
+        {
+            ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "Your vision is better in the dark.");
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You see less well in the dark.");
+        }
+    }
+    // check if op FLAG_XRAYS has changed
+    if (QUERY_FLAG(op, FLAG_XRAYS) != QUERY_FLAG(&old, FLAG_XRAYS))
+    {
+        if (QUERY_FLAG(op, FLAG_XRAYS))
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Everything becomes transparent.");
+            CONTR(op)->update_los = 1;
+        }
+        else
+        {
+            ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Everything suddenly looks very solid.");
+            CONTR(op)->update_los = 1;
+        }
+    }
+
+    // doing this here, we can no more see, where the changes come from
+    // could be poi, level up, drain, rage skill, poison/potion con, pow, int, wis, cha change
+
+    // it put this also in a more compact output
+    /*if (op->stats.maxhp > old.stats.maxhp)
+        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel much more healthy!");
+    else if (op->stats.maxhp < old.stats.maxhp)
+        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You feel much less healthy!");
+
+    if (op->stats.maxsp > old.stats.maxsp)
+        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel one with the powers of magic!");
+    else if (op->stats.maxsp < old.stats.maxsp)
+        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel very mundane.");
+
+    if (op->stats.maxgrace > old.stats.maxgrace)
+        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel closer to your deity!");
+    else if (op->stats.maxgrace < old.stats.maxgrace)
+        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel less holy.");*/
+
+    // messages for resistance changes
+    /*for (i = 0; i < NROFATTACKS; i++)
+    {
+        if (op->resist[i] > old.resist[i])
+                ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Your resistance to %s rises to %d%%.",
+                    attack_name[i].name, op->resist[i]);
+        else if (op->resist[i] < old.resist[i])
+            ndi(NDI_UNIQUE | NDI_BLUE, 0, op, "Your resistance to %s drops to %d%%.",
+                attack_name[i].name, op->resist[i]);
+    }*/
+
+    // compact messages for resistance changes
+    char *buf_out = global_string_buf4096;
+    char *pos; // position to write next text in buffer
+    int   val; // how many chars sprintf has written (-1 error, we ignore here)
+    *buf_out = '\0';
+    pos = buf_out;
+    val = 0;
+
+    for (i = 0; i < NROFATTACKS; i++)
+    {
+        if (op->resist[i] > old.resist[i])
+        {
+            val = sprintf(pos, "~(%s +%d%%)~", attack_name[i].name, op->resist[i] - old.resist[i]);
+            if (val > 0) pos += val;
+        }
+        else if (op->resist[i] < old.resist[i])
+        {
+            val = sprintf(pos, "(%s -%d%%)", attack_name[i].name, old.resist[i] - op->resist[i]);
+            if (val > 0) pos += val;
+        }
+    }
+
+    // we could add here a val >=4096 check to catch a possible buffer overflow,
+    // but the max possible situation with 32 resist changes should be under 4096
+    if (val > 0)
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s", buf_out);
+
+    *buf_out = '\0';
+    pos = buf_out;
+    val = 0;
+
+    if (op->stats.Str > old.stats.Str)
+    {
+        val = sprintf(pos, "~(Str +%d%)~", op->stats.Str - old.stats.Str);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Str < old.stats.Str)
+    {
+        val = sprintf(pos, "(Str -%d%)", old.stats.Str - op->stats.Str);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Dex > old.stats.Dex)
+    {
+        val = sprintf(pos, "~(Dex +%d%)~", op->stats.Dex - old.stats.Dex);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Dex < old.stats.Dex)
+    {
+        val = sprintf(pos, "(Dex -%d%)", old.stats.Dex - op->stats.Dex);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Con > old.stats.Con)
+    {
+        val = sprintf(pos, "~(Con +%d%)~", op->stats.Con - old.stats.Con);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Con < old.stats.Con)
+    {
+        val = sprintf(pos, "(Con -%d%)", old.stats.Con - op->stats.Con);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Int > old.stats.Int)
+    {
+        val = sprintf(pos, "~(Int +%d%)~", op->stats.Int - old.stats.Int);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Int < old.stats.Int)
+    {
+        val = sprintf(pos, "(Int -%d%)", old.stats.Int - op->stats.Int);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Wis > old.stats.Wis)
+    {
+        val = sprintf(pos, "~(Wis +%d%)~", op->stats.Wis - old.stats.Wis);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Wis < old.stats.Wis)
+    {
+        val = sprintf(pos, "(Wis -%d%)", old.stats.Wis - op->stats.Wis);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Pow > old.stats.Pow)
+    {
+        val = sprintf(pos, "~(Pow +%d%)~", op->stats.Pow - old.stats.Pow);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Pow < old.stats.Pow)
+    {
+        val = sprintf(pos, "(Pow -%d%)", old.stats.Pow - op->stats.Pow);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.Cha > old.stats.Cha)
+    {
+        val = sprintf(pos, "~(Cha +%d%)~", op->stats.Cha - old.stats.Cha);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.Cha < old.stats.Cha)
+    {
+        val = sprintf(pos, "(Cha -%d%)", old.stats.Cha - op->stats.Cha);
+        if (val > 0) pos += val;
+    }
+
+        if (op->stats.maxhp > old.stats.maxhp)
+    {
+        val = sprintf(pos, "~(maxhp +%d%)~", op->stats.maxhp - old.stats.maxhp);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.maxhp < old.stats.maxhp)
+    {
+        val = sprintf(pos, "(maxhp -%d%)", old.stats.maxhp - op->stats.maxhp);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.maxsp > old.stats.maxsp)
+    {
+        val = sprintf(pos, "~(maxsp +%d%)~", op->stats.maxsp - old.stats.maxsp);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.maxsp < old.stats.maxsp)
+    {
+        val = sprintf(pos, "(maxsp -%d%)", old.stats.maxsp - op->stats.maxsp);
+        if (val > 0) pos += val;
+    }
+
+    if (op->stats.maxgrace > old.stats.maxgrace)
+    {
+        val = sprintf(pos, "~(maxgrace +%d%)~", op->stats.maxgrace - old.stats.maxgrace);
+        if (val > 0) pos += val;
+    }
+    else if (op->stats.maxgrace < old.stats.maxgrace)
+    {
+        val = sprintf(pos, "(maxgrace -%d%)", old.stats.maxgrace - op->stats.maxgrace);
+        if (val > 0) pos += val;
+    }
+
+    if (val > 0)
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s", buf_out);
 }
 
 /* Adjust the monster's datas for level, map settings and game settings when put in play. */
@@ -2386,6 +2560,13 @@ void fix_monster(object_t *op)
 #ifdef DEBUG_FIX_MONSTER
     LOG(llevDebug, "FIX_MONSTER(%s [%x]): called\n", STRING_OBJ_NAME(op), op->count);
 #endif
+
+    if (op->type != MONSTER)
+    {
+        LOG(llevDebug, "fix_monster(%s [%x]): >> non monster - SKIP\n",
+            STRING_OBJ_NAME(op), op->count);
+      return;
+    }
 
     base = insert_base_info_object(op); /* will insert or/and return base info */
     op->level = base->level;
@@ -2467,7 +2648,7 @@ void fix_monster(object_t *op)
         object_t *tmp2;
         for (tmp = op->inv; tmp; tmp = tmp2)
         {
-            if(tmp->type == ARROW && tmp->race == bow->race)
+            if (tmp->type == ARROW && tmp->race == bow->race)
             {
                 remove_ob(tmp);
                 insert_ob_in_ob(tmp, bow);

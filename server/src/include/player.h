@@ -41,12 +41,22 @@ enum
     PLAYER_EQUIP_SHIELD,
     PLAYER_EQUIP_RRING,
     /* this must 1 entry before LRING! */
+    // I removed some of this hardcoded indexing and used PLAYER_EQUIP_RRING and PLAYER_EQUIP_LRING directly
+    // but better keep rings in this order
     PLAYER_EQUIP_LRING,
     PLAYER_EQUIP_AMULET,
     PLAYER_EQUIP_WEAPON1,
-    PLAYER_EQUIP_BOW,
-    PLAYER_EQUIP_AMUN,
-    PLAYER_EQUIP_ITEM,
+    PLAYER_EQUIP_BOW, // shared slot wand, rod, horn, bow, throwing weapon
+    PLAYER_EQUIP_AMUN, // ammo slot
+    // there is some unclean code handling, when using ->subtype to differentiate ammo from throwing weapons
+    // here is the correct logic
+    // SUBTYPE_MISSILE_THROW is defined as BIT 128 and first impact throwing weapon is 0 (+128) = 128
+    // so checking for ammo is: if ->subtype < SUBTYPE_MISSILE_THROW
+    // checking for throwing weapons is : if ->subtype >= SUBTYPE_MISSILE_THROW
+    // normally the BIT 128 check would be cleanest, but other is faster comparison, without the need of an extra bit operation
+    // also could be better to define PLAYER_EQUIP_THROWING_WEAPON
+    // but that would need also fixing maps and player data or build a compatible loader logic with version control
+    PLAYER_EQUIP_ITEM, // shared slot light sources and items
     PLAYER_EQUIP_MAX
     /* last index */
 };

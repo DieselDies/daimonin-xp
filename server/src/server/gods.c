@@ -374,6 +374,12 @@ object_t * find_god(const char *name)
     return god;
 }
 
+// need for sure to be cleaned, I remember in past we prayed on altar to fill grace faster
+// but with all this food we have, this makes no more sense.
+// altars should focus on switching gods if allowed
+// being loyal to one god only should be rewared somehow
+// could be also altar grants a temporary blessing, when it's the altar of your chosen god
+// praying at altar only works with devine prayer skill -> see apply_object
 void pray_at_altar(object_t *pl, object_t *altar)
 {
     object_t *pl_god  = find_god(determine_god(pl));
@@ -470,9 +476,9 @@ void pray_at_altar(object_t *pl, object_t *altar)
  */
 void become_follower(object_t *op, object_t *new_god)
 {
-    object_t     *skillgroup;
-    object_t     *old_god = NULL;                      /* old god */
-    int         i;
+    object_t *skillgroup;
+    object_t *old_god;
+    int i;
 
     if (!op || !new_god)
         return;
@@ -490,9 +496,10 @@ void become_follower(object_t *op, object_t *new_god)
     }
 
     CONTR(op)->socket.ext_title_flag = 1;
-    /* get old god */
+    old_god = NULL;
     if (skillgroup->title)
     {
+        /* get old god */
         old_god = find_god(skillgroup->title);
     }
     if (op->race && new_god->slaying && strstr(op->race, new_god->slaying))
@@ -509,9 +516,9 @@ void become_follower(object_t *op, object_t *new_god)
     {
         /* get rid of old god */
         ndi(NDI_UNIQUE, 0, op, "%s's blessing is withdrawn from you.", skillgroup->title);
-        CLEAR_FLAG(skillgroup, FLAG_APPLIED);
-        change_abil(op, skillgroup);
         SHSTR_FREE(skillgroup->title);
+        CLEAR_FLAG(skillgroup, FLAG_APPLIED);
+        FIX_PLAYER(op, "become_follower - remove old god");
     }
 
     /* now change to the new gods attributes to skillgroup */
@@ -522,8 +529,7 @@ void become_follower(object_t *op, object_t *new_god)
     /* copy god's resistances */
     memcpy(skillgroup->resist, new_god->resist, sizeof(new_god->resist));
 
-    /* make sure that certain immunities do NOT get passed
-     * to the follower! */
+    /* make sure that certain immunities do NOT get passed to the follower! */
     for (i = 0; i < NROFATTACKS; i++)
     {
         if (skillgroup->resist[i] > 30 && (i == ATNR_FIRE || i == ATNR_COLD || i == ATNR_ELECTRICITY || i == ATNR_POISON))
@@ -534,5 +540,5 @@ void become_follower(object_t *op, object_t *new_god)
 
     ndi(NDI_UNIQUE, 0, op, "You are bathed in %s's aura.", new_god->name);
     SET_FLAG(skillgroup, FLAG_APPLIED);
-    change_abil(op, skillgroup);
+    FIX_PLAYER(op, "become_follower - add new god");
 }

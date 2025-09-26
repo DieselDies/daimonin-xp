@@ -293,7 +293,7 @@
 #define SUBTYPE_MISSILE_BOULDER (SUBTYPE_MISSILE_THROW | 4)  /* special case - impact damage too */
 /* boulders get picked by giants and thrown by them */
 
-/* some fancy macros to determintate the kidn of hand weapon */
+/* some fancy macros to determinate the kind of hand weapon */
 #define WEAPON_IS_1H 0
 #define WEAPON_IS_2H 1
 #define WEAPON_IS_POLE 2
@@ -901,6 +901,10 @@ enum apply_flag
     AP_BASIC_FLAGS                                              = 15,
     /* Optional flags, for bitwise or with a basic flag */
     AP_IGNORE_CURSE                                             = 32,
+    // I removed the AP_QUIET checks
+    // it was rar used and there was also no consistence in checking for this flag
+    // it also makes no sense to silence ndi status messages to players
+    // players want to be informed about fails
     AP_QUIET                                                    = 64
 };
 

@@ -95,12 +95,13 @@ struct living_t
 extern void         set_stat_value(living_t *stats, stat_nr_t stat, sint16 value);
 extern stat_t       get_stat_value(const living_t *const stats, const stat_nr_t stat);
 extern void         check_stat_bounds(living_t *stats);
-extern int          change_abil(object_t *op, object_t *tmp);
 extern object_t    *check_obj_stat_buffs(object_t *ob, object_t *pl);
 extern void         drain_stat(object_t *op);
 extern void         drain_specific_stat(object_t *op, int deplete_stats);
 extern void         drain_level(object_t *op, int level, int mode, int ticks);
+extern void         fix_player_equipment_pointers(player_t *pl);
 extern void         fix_player_weight(object_t *op);
+extern void         fix_player_light(player_t *pl);
 #ifdef DEBUG_FIX_PLAYER
 extern void         fix_player(object_t *op, char *msg);
 #else

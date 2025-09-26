@@ -688,10 +688,12 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
 object_t * is_player_inv(object_t *op)
 {
     for (; op != NULL && op->type != PLAYER; op = op->env);
+
         // we check here if op->env is pointing on itself. At several other places we don't do this validation
         // we can remove this, if op would be op->env, we can be sure we would loop endless at these other places
-        //if (op->env == op)
+        // if (op->env == op)
         //    op->env = NULL;
+
     return op;
 }
 
@@ -2739,12 +2741,9 @@ void replace_insert_ob_in_map(char *arch_string, object_t *op)
 
 object_t * get_split_ob(object_t *orig_ob, uint32 nr)
 {
-    object_t *newob,
-           *tmp,
-           *next,
-           *event;
+    object_t *newob, *tmp, *next, *event;
 
-    if(!orig_ob)
+    if (orig_ob == NULL)
         return NULL;
 
     if (orig_ob->nrof < nr)
@@ -2763,7 +2762,6 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
     copy_object(orig_ob, newob);
 
     /* Gecko: copy inventory (event objects)  */
-
     // if we split items with event objects in, we need to copy this event objects also to the new object
     FOREACH_OBJECT_IN_OBJECT(tmp, orig_ob, next)
     {
@@ -2773,9 +2771,11 @@ object_t * get_split_ob(object_t *orig_ob, uint32 nr)
             copy_object(tmp, event);
             insert_ob_in_ob(event, newob);
         }
+        // bebeniss buff system on stackables would fail on split
     }
 
     newob->nrof = nr;
+
     (void)decrease_ob_nr(orig_ob, nr);
 
     return newob;

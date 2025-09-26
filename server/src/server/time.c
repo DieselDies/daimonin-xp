@@ -102,6 +102,11 @@ static void ActiveProcessUsedUp(object_t *what)
  * the removals then calc/send any messages in one.
  *
  * -- Smacky 20140408 */
+
+// name is irritating, function is only called from ActiveProcessUsedUp
+// so it's more a ActiveProcessRemoveForce
+// we have also redundant sanity checks outside and inside
+// because we remove the force in outside code, RemoveFromEnv is triggering a fix_player for us
 static void ActiveProcessForce(object_t *force)
 {
     object_t *host;
@@ -236,11 +241,8 @@ static void ActiveProcessForce(object_t *force)
 
     CLEAR_FLAG(force, FLAG_APPLIED);
 
-    if (host->type == PLAYER)
-    {
-        change_abil(host, force);
-    }
-    else
+    // todo update RemoveFromEnv so it also calls fix_monster for us
+    if (!host->type == PLAYER)
     {
         fix_monster(host);
     }
