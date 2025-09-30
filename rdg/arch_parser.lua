@@ -40,6 +40,7 @@ function LoadImageData()
     for line in lines do
         local id = string.match(line, ".+/(.+)")
 
+        -- TODO: Make file path configurable
         if love.filesystem.getInfo("arch" .. line .. ".png") == nil then
             print("File not found: " .. "arch" .. line .. ".png")
         else

@@ -135,21 +135,6 @@ return
                 min = -1,
                 max = 30,
             },
-            layout =
-            {
-                type = "selection",
-                name = "layout",
-                default = "line",
-                tooltip = "Which algorithm to use to place rooms along the main path and its branches.",
-                options =
-                {
-                    "line",
-                    "spiral",
-                },
-                extras =
-                {
-                },
-            },
             corridor_width =
             {
                 type = "int range",
@@ -198,6 +183,18 @@ return
                 tooltip = "If unchecked, generation will fail if intersecting corridors are generated.",
                 default = false,
             },
+            layout =
+            {
+                type = "selection",
+                name = "layout",
+                default = "line",
+                tooltip = "Which algorithm to use to place rooms along the main path and its branches.",
+                options =
+                {
+                    "line",
+                    "spiral",
+                },
+            },
             shape = 
             {
                 type = "selection",
@@ -212,10 +209,6 @@ return
                 },
                 extras =
                 {
-                    rectangle = 
-                    {
-                        order = {},
-                    },
                     circle = 
                     {
                         order =

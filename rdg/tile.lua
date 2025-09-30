@@ -8,8 +8,7 @@ Tile = {}
 setmetatable(Tile,
 {
     __call = function(t, ...)
-        delaunay.Point.__init(t, ...)
-        return t:new(t, ...)
+        return t:new(...)
     end,
 
     __index = delaunay.Point,
@@ -19,16 +18,14 @@ setmetatable(Tile,
 -- Public functions
 --------------------------------------------------
 
-local once = false
-
-function Tile:new()
+function Tile:new(x, y)
     local tile = {}
     
     setmetatable(tile, self)
     self.__index = self
 
-    for k,v in pairs(delaunay.Point) do
-        if not rawget(self,k) and k:match("^__") then
+    for k, v in pairs(delaunay.Point) do
+        if not rawget(self, k) and k:match("^__") then
             self[k] = v
         end
     end
@@ -41,6 +38,8 @@ function Tile:new()
     tile.boss = false
     tile.prefab = nil
     tile.biome = nil
+    tile.x = x
+    tile.y = y
 
     return tile
 end

@@ -27,7 +27,7 @@ MainMenu =
             text = "Generation attempts",
             tooltip = "How many attempts will be made to generate the dungeon before giving up.",
             type = "int",
-            data = ffi.new("int[1]", 1),
+            data = ffi.new("int[1]", 10),
         }
     }
 }

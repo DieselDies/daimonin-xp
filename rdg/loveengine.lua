@@ -77,7 +77,7 @@ function love.draw()
 
     --imgui.ShowDemoWindow()
 
-    love.graphics.print(love.mouse.getX() .. ", " .. love.mouse.getY(), 3, 23)
+    love.graphics.print(love.mouse.getX() - 400 .. ", " .. love.mouse.getY() - 400, 3, 23)
     GameRenderer:Draw()
 
     for _, widget in pairs(Widgets) do

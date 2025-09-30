@@ -295,22 +295,22 @@ function Room:ConnectTo(other)
 
         local tile = self.grid:GetTile(x, y)
 
-        -- if tile.floor then
-        --     if tile.corridor then
-        --         if not self.biome.allow_corridor_intersection then
-        --             print("Attempted to generate corridor which intersected another corridor, which isn't allowed in this biome.")
-        --             fail = true
-        --             return
-        --         end
-        --     else
-        --         print("Attempted to generate corridor which intersected a room.")
-        --         fail = true
-        --         return
-        --     end
-        -- end
+        if tile.floor then
+            if tile.corridor then
+                if not tile.corridor[self.roomid] and not self.biome.allow_corridor_intersection then
+                    print("Attempted to generate corridor which intersected another corridor, which isn't allowed in this biome.")
+                    fail = true
+                    return
+                end
+            elseif not self:ContainsPoint(tile) and not other:ContainsPoint(tile) then
+                print("Attempted to generate corridor which intersected a room.")
+                fail = true
+                return
+            end
+        end
 
         tile.floor = true
-        tile.corridor = true
+        tile.corridor = {[self.roomid] = true, [other.roomid] = true}
 
         if tile.wall then
             tile.wall = false
@@ -462,6 +462,7 @@ function Room:FillBiome()
 end
 
 function Room:GetCenter()
+    --return self.grid:GetTile(self.pos.x + self.width / 2)
     return delaunay.Point(self.pos.x + self.width / 2, self.pos.y + self.height / 2):round()
 end
 

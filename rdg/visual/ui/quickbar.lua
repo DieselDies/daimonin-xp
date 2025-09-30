@@ -100,13 +100,13 @@ function Quickbar:Draw()
 
     if imgui.Button("Generate") then
         if MainMenu.Settings.SingleThreaded.data[0] then
-            attempt_generation(self.seed)
+            attempt_generation(tonumber(ffi.string(self.seed)))
         else
             if AsyncTasks["Quickbar_Generate"] == nil or 
                 coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
 
                 AsyncTasks["Quickbar_Generate"] = coroutine.create(
-                    function() attempt_generation(self.seed) end
+                    function() attempt_generation(tonumber(ffi.string(self.seed))) end
                 )
             end
         end

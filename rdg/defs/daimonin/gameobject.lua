@@ -83,7 +83,7 @@ local function process_monster_distribution(ref, name, data)
 
         for k, v in pairs(ref) do
             if k ~= "_temp" then
-                if imgui.Button("Remove###" .. tostring(k)) then
+                if imgui.Button("Remove##" .. tostring(k)) then
                     remove = k
                 else
                     imgui.SameLine()

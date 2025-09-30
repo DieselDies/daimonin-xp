@@ -240,10 +240,10 @@ local function process_set(ref, name, data)
 
             if ref[i] ~= nil then
                 if ref[i].name ~= nil and ref[i].name[0] ~= nil then
-                    set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "###" .. set_name
+                    set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "##" .. set_name
                 end
 
-                if imgui.Button("Remove###" .. tostring(i)) then
+                if imgui.Button("Remove##" .. tostring(i)) then
                     remove = i
                 end
                 imgui.SameLine()
@@ -315,7 +315,12 @@ local function process_selection(ref, name, data, parent)
     end
 
     tooltip(data)
-    process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
+
+    if data.extras and data.extras[ffi.string(ref[name])] then
+        imgui.Indent()
+        process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
+        imgui.Unindent()
+    end
 end
 
 local function load_selection(base, obj, def)
@@ -331,7 +336,7 @@ local function load_selection(base, obj, def)
     end
 
     for k, v in pairs(obj) do
-        if k ~= def.name then
+        if k ~= def.name and def.extras then
             for k2, v2 in pairs(def.extras[ffi.string(base[name])]) do
                 if v2.type ~= nil and k2 == k then
                     if Template.setups[v2.type] ~= nil then
@@ -480,7 +485,7 @@ local function process_feature_distribution(ref, name, data)
                 process_float(ref[k], ffi.string(k.file_path) .. " <" ..
                     tostring(num_features) .. ">", data)
                 imgui.SameLine()
-                if imgui.Button("Remove###" .. tostring(k)) then
+                if imgui.Button("Remove##" .. tostring(k)) then
                     remove = k
                 else
                     if imgui.TreeNodeEx_Str("<" .. tostring(num_features) .. ">") then                        

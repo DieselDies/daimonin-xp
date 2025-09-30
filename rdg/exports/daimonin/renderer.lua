@@ -30,8 +30,8 @@ function MapRenderer:UpdateMap(width, height)
     self.tiles = {}
     self.width = width
     self.height = height
-    self.canvas_width = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 24)
-    self.canvas_height = math.ceil(math.sqrt(self.width * self.width + self.height * self.height) * 24)
+    self.canvas_width = 24 * self.width / 2
+    self.canvas_height = 48 * self.height / 2
     self.framebuffer = nil
 
     for x = 1, width do
@@ -133,7 +133,7 @@ function MapRenderer:Draw()
                                 local yoff = Images[Archetypes[self.tiles[x][y][i]].face]:getHeight()
 
                                 love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
-                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2) + 500,
+                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2) + 5000,
                                     math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 2000 - yoff)
                             end
                         end
