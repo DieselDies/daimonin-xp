@@ -120,8 +120,8 @@
 /* #define DEBUG_CORE_MAP*/
 
 /* debug the fix_xxxxxx flow */
+#define DEBUG_FIX_OBJECT
 #define DEBUG_FIX_PLAYER
-#define DEBUG_FIX_PLAYER_SKIPPED
 #define DEBUG_FIX_MONSTER
 
 /* force traverse loading and process of all player files inside /server/data/players */
@@ -197,10 +197,22 @@
 #   endif
 #endif
 
+#ifdef DEBUG_FIX_OBJECT
+#define FIX_OBJECT(_o_, _w_, _m_) fix_object(_o_, _w_, _m_)
+#else
+#define FIX_OBJECT(_o_, _w_, _m_) fix_object(_o_, _m_)
+#endif
+
 #ifdef DEBUG_FIX_PLAYER
 #define FIX_PLAYER(_o_, _m_) fix_player(_o_, _m_)
 #else
 #define FIX_PLAYER(_o_, _m_) fix_player(_o_)
+#endif
+
+#ifdef DEBUG_FIX_MONSTER
+#define FIX_MONSTER(_o_, _m_) fix_monster(_o_, _m_)
+#else
+#define FIX_MONSTER(_o_, _m_) fix_monster(_o_)
 #endif
 
 /* Include this first, because it lets us know what we are missing */
@@ -406,9 +418,26 @@ error - Your ANSI C compiler should be defining __STDC__;
  *
  * Many times the older code does, eg, RANDOM() % x or RANDOM() % x + y. New
  * code should prefer RANDOM_ROLL(0, x-1) or RANDOM_ROLL(y, x-1) (or reverse
- * the inputs according to the rules abovei). */
+ * the inputs according to the rules above). */
+
 #define RANDOM_ROLL(__a, __b) \
     (((__b) <= (__a) + 1) ? (__a) : (RANDOM() % ((__b) - (__a) + 1) + (__a)))
+
+// instead of if (b <= a + 1) then a else rnd ...
+// we can say
+// if (a + 1 > b) then rnd .. else a
+// so this macro is returning always value of a for RANDOM_ROLL (0,0) (1,0), (2,0), ... but also for (-1, 0)
+// whats the reason to return 100 for a RANDOM_ROLL (100,0) or RANDOM_ROLL (100, -100) ?
+
+// here is an alternate RANDOM_ROLL_IN_RANGE can also handle twisted values
+// also think about this. for a RANDOM_ROLL_IN_RANGE (-100, 100),
+// did the caller wants a range from -100 to +99 or did he want a range from -100 to +100 by default
+// the answer is clear, if he wants allow -100 he also wants the +100 for his range
+
+// macro prioritizes the default order where 1. value is lower than 2. value, but handles also twisted or equal values
+#define RANDOM_ROLL_IN_RANGE(__a, __b) \
+     ((__b) > (__a) ? (RANDOM() % (1 + (__b) - (__a)) - (__a)) : \
+       ((__b) == (__a) ? (__a) : (RANDOM() % (1 + (__a) - (__b)) - (__b))))
 
 /* Here we typedef *all* the data types used in the non-3rd party server code.
  * TODO: There are a lot of unupdated typedefs yet.

@@ -90,10 +90,16 @@ static void CreateLogfiles(const char *tlogfilename, const char *clogfilename,
                            const char *mode, const uint8 llev);
 
 // Initialises global variables which can be changed by options.
-// Called by init_library().
+// Called by init_library() via init_globals().
 static void init_defaults()
 {
-    nroferrors = 0;
+    // is defined as EXTERN long nroferrors; in global.h
+    nroferrors = 0; // every llevBug will increase this counter - avoid LOG loops
+    // reaching ++nroferrors > MAX_ERRORS is a fatal server shutdown
+    // it resets at each main_loop iteration
+    // unnecessary to set it here to 0
+
+    // also having only this one var in here, we could rethink the usefulness of this function
 }
 
 // Initialises global shared strings
@@ -1260,6 +1266,7 @@ char *version_string(void)
     return buf;
 }
 /* init() is called only once, when starting the program. */
+// this is called from main and should be the head init call at game initialization
 void init(int argc, char **argv)
 {
     (void) umask(0);    /* We don't want to be affected by players' umask */
@@ -1294,26 +1301,26 @@ void init(int argc, char **argv)
                        llevInfo);
     }
 
-    init_library();     /* Must be called early */
-    init_tadclock();
-    load_settings();    /* Load the settings file */
-    SRANDOM((uint32)time(NULL));
-    global_map_tag = (uint32) RANDOM();
-    init_signals();     /* Sets up signal interceptions */
-    init_commands();    /* Sort command tables */
-    read_map_log();     /* Load up the old temp map files */
-    parse_args(argc, argv, 3);
-    init_beforeplay();
-    init_ericserver();
+    init_library();                     // init core logics (Must be called early)
+    init_tadclock();                    // read in data/clockdata file
+    load_settings();                    // read in server setting file
+    SRANDOM((uint32)time(NULL));        // init rnd generator with time stamp
+    global_map_tag = (uint32) RANDOM(); // no clue why this is randomized -> see also map.c GetLinkedMap
+    init_signals();                     // sets up signal interceptions
+    init_commands();                    // Sort command tables
+    read_map_log();                     // Load up the old temp map files *looks like a relict from past?
+    parse_args(argc, argv, 3);          // Third of 4 calls to parse_args
+    init_beforeplay();                  // inits spells, races, gods, bookarchiv, mon_info, alchemy, skills, dump settings
+    init_ericserver();                  // sets up the socket and reads all the image information into memory
 #ifdef SERVER_SEND_FACES
-    read_client_images();
+    read_client_images();               // loads all the image types into memory
 #endif
-    init_srv_files();   /* load all srv_xxx files or generate them */
-    metaserver_init();
+    init_srv_files();                   // loads all src_files we can send to client
+    metaserver_init();                  // sets up the connection to metaserver
     init_arch_default_behaviours();
     load_ban_file();
 #ifdef USE_CHANNELS
-    load_channels();    /* load the saved channels */
+    load_channels();
 #endif
     load_gmaster_file();
     init_instance_system();
@@ -1398,18 +1405,18 @@ void init_lists_and_tables()
     beacon_table = pointer_hashtable_new(32);
 }
 
+// init core logics
 void init_library()
 {
-    init_environ();
-    shstr_init();            /* inits the shstr_t system */
-    init_globals();
-    init_mempools();         /* Inits the mempool manager and the object system */
-    LOG(llevInfo, "%s.\nCopyright (C) 2002-2009 Michael Toennies.\n",
-        version_string());
+    init_environ();          // inits environment paths (folders)
+    shstr_init();            // inits shstr_t system
+    init_globals();          // inits game technical globals (e.g. list start pointers)
+    init_mempools();         // inits mempool manager and object system
+    LOG(llevInfo, "%s.\nCopyright (C) 2002-2009 Michael Toennies.\n", version_string());
     init_parse_cmd();        // init brain loader
-    ReadBmapNames();
-    init_anim();             /* Must be after we read in the bitmaps */
-    init_archetypes();       /* Reads all archetypes from file */
-    init_sounds();
-    init_lists_and_tables(); /* Initializes some global lists and tables */
+    ReadBmapNames();         // reads all bitmap names from bmaps.paths file
+    init_anim();             // init animations (must be after we read in the bitmaps)
+    init_archetypes();       // reads all archetypes from file
+    init_sounds();           // load sound definitions from sound file
+    init_lists_and_tables(); // init sentinel, object initializers and beacons
 }

@@ -41,7 +41,7 @@ enum
     PLAYER_EQUIP_SHIELD,
     PLAYER_EQUIP_RRING,
     /* this must 1 entry before LRING! */
-    // I removed some of this hardcoded indexing and used PLAYER_EQUIP_RRING and PLAYER_EQUIP_LRING directly
+    // I removed some of this hardcoded index+x adressing and used PLAYER_EQUIP_RRING and PLAYER_EQUIP_LRING directly
     // but better keep rings in this order
     PLAYER_EQUIP_LRING,
     PLAYER_EQUIP_AMULET,
@@ -52,7 +52,7 @@ enum
     // here is the correct logic
     // SUBTYPE_MISSILE_THROW is defined as BIT 128 and first impact throwing weapon is 0 (+128) = 128
     // so checking for ammo is: if ->subtype < SUBTYPE_MISSILE_THROW
-    // checking for throwing weapons is : if ->subtype >= SUBTYPE_MISSILE_THROW
+    // checking for throwing weapons is: if ->subtype >= SUBTYPE_MISSILE_THROW
     // normally the BIT 128 check would be cleanest, but other is faster comparison, without the need of an extra bit operation
     // also could be better to define PLAYER_EQUIP_THROWING_WEAPON
     // but that would need also fixing maps and player data or build a compatible loader logic with version control

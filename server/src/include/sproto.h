@@ -35,7 +35,7 @@ void                        turn_on_light(object_t *op);
 void                        turn_off_light(object_t *op);
 void                        apply_light(object_t *who, object_t *op);
 void                        apply_light_on_map(object_t *who, object_t *op);
-void                        apply_light_no_player(object_t *who, object_t *what);
+void                        apply_light_monster(object_t *who, object_t *what);
 /* attack.c */
 int                         attack_ob(object_t *op, object_t *hitter, object_t *hit_obj);
 int                         damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack);
@@ -382,8 +382,7 @@ void                        SP_stat_adjust(object_t *caster, int spell, float *v
 int                         look_up_spell_by_name(object_t *op, const char *spname);
 void                        remove_curse(object_t *who, object_t *inv_object, int level);
 object_t                   *setup_summon(archetype_t *arch, archetype_t *ai);
-object_t                   *insert_summon(object_t *mob, object_t *owner);
-/* stats.c */
+object_t                   *insert_summon(object_t *mob, object_t *owner);/* stats.c */
 void                        stats_event(stats_event_type type, ...);
 /* time.c */
 /* pathfinder.c */

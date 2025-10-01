@@ -194,10 +194,6 @@ void create_food_buf_force(object_t *who, object_t *food, object_t *force)
 
     force = check_obj_stat_buffs(force, who);
     SET_FLAG(force, FLAG_APPLIED);
-    force = insert_ob_in_ob(force, who); // this calls a fixplayer, because force is system object
-    // fix_player handles change_abil code at end of function now
-    // monsters get a redirection to fix_monster, but not if insert_ob_in_ob has a check for monsters before calling fixplayer
-    // todo clean this more
-    if (who->type == MONSTER)
-        fix_monster(who);
+    force = insert_ob_in_ob(force, who);
+    FIX_OBJECT(force, who, "create_food_buf_force");
 }

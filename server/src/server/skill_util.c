@@ -501,7 +501,9 @@ int learn_skill(object_t *op, int skillnr)
     }
 
     // add skill
-    insert_ob_in_ob(skill, op);
+    SET_FLAG(skill, FLAG_NO_FIX_OBJECT);
+    insert_ob_in_ob(skill, op); // no FIX_PLAYER
+    CLEAR_FLAG(skill, FLAG_NO_FIX_OBJECT);
     pl->skill_ptr[skillnr] = skill;
 
     if (pl->state & ST_PLAYING)
@@ -511,7 +513,7 @@ int learn_skill(object_t *op, int skillnr)
         send_skilllist_cmd(pl, skillnr, SPLIST_MODE_ADD);
     }
 
-    FIX_PLAYER(op, "learn skill");
+    FIX_PLAYER(op, "learn skill"); // why need learning a skill a fix player?
 
     return 1;
 }
@@ -543,7 +545,10 @@ int unlearn_skill(object_t *op, int skillnr)
 
     exp_adjust(pl, skillnr, -skill->stats.exp, EXP_FLAG_NOSCRIPT);
     pl->skill_ptr[skill->stats.sp] = NULL;
-    remove_ob(skill);
+
+    SET_FLAG(skill, FLAG_NO_FIX_OBJECT);
+    remove_ob(skill); // no FIX_PLAYER
+    CLEAR_FLAG(skill, FLAG_NO_FIX_OBJECT);
 
     if (pl->state & ST_PLAYING)
     {
@@ -552,7 +557,7 @@ int unlearn_skill(object_t *op, int skillnr)
         send_skilllist_cmd(pl, skillnr, SPLIST_MODE_REMOVE);
     }
 
-    FIX_PLAYER(op, "unlearn skill");
+    FIX_PLAYER(op, "unlearn skill"); // why need unlearning a skill a fix player?
 
     return 1;
 }

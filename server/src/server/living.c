@@ -357,13 +357,13 @@ object_t * check_obj_stat_buffs(object_t *ob, object_t *pl)
  * (Feeling evil, I made it work as well now.  -Frank 8)
  */
 
-// jumpin to drain a random stat
+// drain a random stat
 void drain_stat(object_t *op)
 {
     drain_specific_stat(op, RANDOM() % STAT_NROF);
 }
 
-// jumpin to drain a specific stat
+// drain a specific stat
 void drain_specific_stat(object_t *op, int deplete_stats)
 {
     // such things could be done also in a global init
@@ -425,8 +425,8 @@ void drain_level(object_t *op, int level, int mode, int ticks)
     if (!force)
     {
         force = arch_to_object(archetype_global._drain);
-        force = insert_ob_in_ob(force, op);
-        SET_FLAG(force, FLAG_APPLIED);
+
+        // todo clean this manipulation chain
 
         if (mode != 0) /* create a temp., self destructing force */
         {
@@ -435,14 +435,22 @@ void drain_level(object_t *op, int level, int mode, int ticks)
             update_ob_speed(force);
             SET_FLAG(force, FLAG_IS_USED_UP);
         }
-    }
+
+        SET_FLAG(force, FLAG_APPLIED);
+
+        SET_FLAG(op, FLAG_NO_FIX_PLAYER);
+        force = insert_ob_in_ob(force, op); // we can't use insert_ob_in_ob to call intern FIX_PLAYER for us
+        // because there are more adjustments on the force behind
+        CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
+     }
 
     /* we don't want drain to make the mob's level be at a value that shouldn't exist */
     original_level = force->level + op->level;
     force->level += level;
     if (force->level < 1 || force->level >= original_level)
         force->level = original_level - 1; /* cap force->level at one below the mob's original undrained level */
-    FIX_PLAYER(op, "drain_level"); /* will redirect to fix_monster() automatically */
+
+    FIX_OBJECT(force, op, "drain_level");
 
     if (op->type == PLAYER)
         ndi(NDI_UNIQUE, 0, op, "You lose a level!");
@@ -457,11 +465,11 @@ void drain_level(object_t *op, int level, int mode, int ticks)
 static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
 {
     /* this should not happen ... */
-    if (pl->equipment[num])
+    if (pl->equipment[num] != NULL)
     {
         CLEAR_FLAG(optr, FLAG_APPLIED);
         OBJECT_UPDATE_UPD(optr, UPD_FLAGS);
-        LOG(llevDebug,"FIX_PLAYER BUG: Item %s for player %s on place %d is already set!\n", STRING_OBJ_NAME(optr), STRING_OBJ_NAME(pl->ob), num);
+        LOG(llevDebug, "FIX_PLAYER BUG: Item %s for player %s on place %d is already set!\n", STRING_OBJ_NAME(optr), STRING_OBJ_NAME(pl->ob), num);
         return 0;
     }
 
@@ -524,6 +532,7 @@ static inline void set_speed_encumbrance(object_t *op, player_t *pl)
     {
         pl->speed_enc += (int)((1.0f - speed_factor) * op->speed / op->arch->clone.speed * 100);
     }
+
     update_ob_speed(op);
 }
 
@@ -543,7 +552,19 @@ void fix_player_weight(object_t *op)
     if (!op || !(pl = CONTR(op)))
         return;
 
+    int old_speed_enc = pl->speed_enc;
     set_speed_encumbrance(op, pl);
+
+    char *format_str;
+    int diff = pl->speed_enc - old_speed_enc;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(speed %+1.1f%%)~";
+        else
+            format_str = "(speed %+1.1f%%)";
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, format_str, 0.1f * diff);
+    }
 }
 
 // this function calculates a + b, but don't overflow/underflow min/max
@@ -557,29 +578,36 @@ int sum_in_range(int a, int b, int min, int max)
     return a;
 }
 
-// untested prototyp, atm not used
 // this can be used instead of fix_player, when only light need to be recalced
 // what is with negativ glow_radius items ? atm they don't work
 // would be funny to let players run around with the halloween jack helm in pitch black
 void fix_player_light(player_t *pl)
 {
-#if 0
     object_t *who = pl->ob;
+    object_t *tmp;
 
     int old_glow = who->glow_radius; // remember old value
     int light;
-    // let's try this, if sa or other objects want to walk around invisible, then don't reveal them with light effects
+
+    // let's try this, if sa wants to walk around invisible, then don't reveal him with light effects
     // there is also no need to browse inv for light items
-    if (QUERY_FLAG(pl->ob, FLAG_IS_INVISIBLE)) // not sure, if this is the correct flag, could be its only used for items players should not see
+    if (pl->gmaster_invis)
     {
         light = 0;
+        // except they have applied a TYPE_LIGHT_APPLY with glow_radius then use this (only for fun)
+        // todo toogle to gmaster_invis mode need a call to fix_player or at least fix_player_light
+        if (pl->equipment[PLAYER_EQUIP_ITEM])
+        {
+            tmp = pl->equipment[PLAYER_EQUIP_ITEM];
+            if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius > 0)
+                light = tmp->glow_radius;
+        }
     }
     else
     {
         light = who->arch->clone.glow_radius; // init new value with arch definition
 
         // browse applied items
-        object_t *tmp;
         for (tmp = who->inv; tmp != NULL; tmp = tmp->below)
             if (QUERY_FLAG(tmp, FLAG_APPLIED))
                  if (tmp->glow_radius > light)
@@ -593,7 +621,74 @@ void fix_player_light(player_t *pl)
         msp_t *msp = MSP_KNOWN(who);
         adjust_light_source(msp, light - old_glow); // adjust_light_source wants the relative change
     }
-#endif
+}
+
+// get the pl->equipment number in relation to ob->type
+// return pl->equipment number or -1
+// for type RING return is first ring num in list -> see player.h
+int find_equipment_pointer_number_by_type(object_t *ob)
+{
+    switch (ob->type)
+    {
+        case ARROW:
+            if (ob->subtype < SUBTYPE_MISSILE_THROW)
+                return PLAYER_EQUIP_AMUN; // amunition
+            // throwing weapons return PLAYER_EQUIP_BOW
+            // fall through
+        case BOW:
+        case WAND:
+        case ROD:
+        case HORN:
+            return PLAYER_EQUIP_BOW;
+         case WEAPON:
+            return PLAYER_EQUIP_WEAPON1;
+        case TYPE_ITEM:
+        case TYPE_LIGHT_APPLY:
+            return PLAYER_EQUIP_ITEM;
+        case RING:
+            // in this case the return slot, must not be the correct ring slot
+            // rings need always a special logic, see apply_equipment and fix_player
+            // but for a simple type check if this object needs a slot it's enough
+            return PLAYER_EQUIP_RRING;
+        case AMULET:
+            return PLAYER_EQUIP_AMULET;
+        case BRACERS:
+            return PLAYER_EQUIP_BRACER;
+        case ARMOUR:
+            return PLAYER_EQUIP_MAIL;
+        case SHIELD:
+            return PLAYER_EQUIP_SHIELD;
+        case GIRDLE:
+            return PLAYER_EQUIP_GIRDLE;
+        case HELMET:
+            return PLAYER_EQUIP_HELM;
+        case SHOULDER:
+            return PLAYER_EQUIP_SHOULDER;
+        case LEGS:
+            return PLAYER_EQUIP_LEGS;
+        case BOOTS:
+            return PLAYER_EQUIP_BOOTS;
+        case GLOVES:
+            return PLAYER_EQUIP_GAUNTLET;
+        case CLOAK:
+            return PLAYER_EQUIP_CLOAK;
+    }
+    return -1; // this type has no pl->equipment pointer
+}
+
+// search if there is a pl->equipment pointer targeting ob
+// return pl->equipment number or -1
+// no NULL check for pl and ob
+// call with ob == NULL you get the first pl->equipment number pointing on NULL
+int find_equipment_pointer_number_by_object(player_t *pl, object_t *ob)
+{
+    int i;
+    for (i = 0; i < PLAYER_EQUIP_MAX; i++)
+    {
+        if (pl->equipment[i] == ob)
+            return i;
+    }
+    return -1;
 }
 
 // small extraction of fix_player, when we only need to fix player_equipment_pointers
@@ -609,7 +704,7 @@ void fix_player_equipment_pointers(player_t *pl)
             switch (tmp->type)
             {
                 case ARROW:
-                    if (tmp->subtype <= SUBTYPE_MISSILE_THROW) // amunition
+                    if (tmp->subtype < SUBTYPE_MISSILE_THROW) // amunition
                     {
                         set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN);
                         break;
@@ -630,11 +725,11 @@ void fix_player_equipment_pointers(player_t *pl)
                     set_player_equipment(pl, tmp, PLAYER_EQUIP_ITEM);
                     break;
                 case RING:
-                    // don't use this ring count anymore, instead we target always LRING when RRING is used
+                    // first applied ring we find goes right
                     if (pl->equipment[PLAYER_EQUIP_RRING] == NULL)
-                        pl->equipment[PLAYER_EQUIP_RRING] == tmp; // we set pointer ourself, no need to call set_player_equipment
-                    else
-                        set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING);
+                        pl->equipment[PLAYER_EQUIP_RRING] = tmp; // we set pointer ourself, no need to call set_player_equipment
+                    else // second goes left
+                        set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING); // third should be catched and unapplied here
                     break;
                 case AMULET:
                     set_player_equipment(pl, tmp, PLAYER_EQUIP_AMULET);
@@ -674,6 +769,115 @@ void fix_player_equipment_pointers(player_t *pl)
     }
 }
 
+// centralized jump in with redirection switches
+// we can still jumpin manuelly in FIX_PLAYER, fix_player_weight, fix_monster, ...
+#ifdef DEBUG_FIX_OBJECT
+void fix_object(object_t *what, object_t *where, char *debug_msg)
+#else
+void fix_object(object_t *what, object_t *where)
+#endif
+{
+    if (QUERY_FLAG(where, FLAG_NO_FIX_PLAYER)) // skip order for all situations (player, monster, ...)
+    {
+#ifdef DEBUG_FIX_OBJECT
+        LOG(llevDebug, "FIX_OBJECT *SKIP*(what: %s [%x])(where: %s[%x]): >> %s\n",
+            STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+        return;
+    }
+
+    if (where->type == PLAYER) // directly in player
+    {
+        // redirect non system to fix_player_weight saves a lot cpu ticks
+        if (QUERY_FLAG(what, FLAG_SYS_OBJECT))
+        {
+            // we save more cpu ticks when we only call fixplayer, when what is in our white list
+            if (what->type == FORCE || // this needs for sure a fixplayer
+                what->type == TYPE_SKILL || // needs a fixplayer (e.g. attack skill toogle, results in different stats)
+                what->type == TYPE_QUEST_CONTAINER || // not sure if this really need to kick a full fix_player
+                (what->type == TYPE_GUILD_FORCE && what->subtype == SUBTYPE_GUILD_IN)) // this needs for sure a fixplayer
+                {
+#ifdef DEBUG_FIX_OBJECT
+                    LOG(llevDebug, "FIX_OBJECT -> FIX_PLAYER(what: %s [%x])(where: %s[%x]): >> %s)\n",
+                        STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+                    FIX_PLAYER(where, "fix_object()");
+                    return;
+                }
+#ifdef DEBUG_FIX_OBJECT
+                else
+                {
+                    LOG(llevDebug, "FIX_OBJECT -> FIX_PLAYER *SKIP*(what: %s [%x])(where: %s[%x]): >> %s)\n",
+                        STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+                    return;
+                }
+#endif
+        }
+        else // no system
+        {
+#ifdef DEBUG_FIX_OBJECT
+            LOG(llevDebug, "FIX_OBJECT -> fix_player_weight(what: %s [%x])(where: %s[%x]): >> %s)\n",
+                STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+            fix_player_weight(where);
+            return;
+        }
+    }
+    else if (where->type == MONSTER)
+    {
+
+        if (what->type == FORCE) // lets try to call fix_monster only for forces
+        {
+#ifdef DEBUG_FIX_OBJECT
+            LOG(llevDebug, "FIX_OBJECT -> FIX_MONSTER(what: %s [%x])(where: %s[%x]): >> %s)\n",
+            STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+            FIX_MONSTER(where, "fix_object"); // atm fix monster handles strict only type == MONSTER
+            return;
+        }
+#ifdef DEBUG_FIX_OBJECT
+        else
+        {
+            LOG(llevDebug, "FIX_OBJECT -> FIX_MONSTER *SKIP*(what: %s [%x])(where: %s[%x]): >> %s)\n",
+            STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+            return;
+       }
+#endif
+    }
+    else // no player and no monster, but could be we are in an env of a player/monster
+    {
+        // now the case where we insert in an env inside player, where we only need to call a fix_player_weight(env)
+        while (where->env != NULL)
+        {
+            where = where->env;
+            if (where->type == PLAYER)
+            {
+                if (!QUERY_FLAG(where, FLAG_NO_FIX_PLAYER))
+                {
+#ifdef DEBUG_FIX_OBJECT
+                    LOG(llevDebug, "FIX_OBJECT -> fix_player_weight(what: %s [%x])(where: %s[%x]): >> %s)\n",
+                        STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+                    fix_player_weight(where);
+                    return;
+                }
+                break;
+            }
+            // we can't check here for a monster in same iteration, because a monster can be picked up by sa
+        }
+    }
+    // we could check here for an env in a monster
+    // but this would mainly only needed, if we want to build a carry system for monsters
+    // atm I don't see, we want do this
+    // also monsters load their ammo directly in their bows (see -> fix_monster)
+    // so another reason to ignore the case env in monster
+
+#ifdef DEBUG_FIX_OBJECT
+        LOG(llevDebug, "FIX_OBJECT *NOTHING*(what: %s [%x])(where: %s[%x]): >> %s)\n",
+            STRING_OBJ_NAME(what), what->count, STRING_OBJ_NAME(where), where->count, debug_msg);
+#endif
+}
+
 /*
  * Updates all abilities given by applied objects in the inventory
  * of the given object.  Note: This function works for both monsters
@@ -701,6 +905,32 @@ void fix_player(object_t *op, char *debug_msg)
 void fix_player(object_t *op)
 #endif
 {
+    if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) // skip order for all situations (player, monster, ...)
+    {
+#ifdef DEBUG_FIX_PLAYER
+        LOG(llevDebug, "FIX_PLAYER *SKIP*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        return;
+    }
+    if (op->type == MONSTER)
+    {
+#ifdef DEBUG_FIX_PLAYER
+        LOG(llevDebug, "FIX_PLAYER *MONSTER*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        FIX_MONSTER(op, "fix_player");
+        return;
+    }
+    if (op->type != PLAYER)
+    {
+#ifdef DEBUG_FIX_PLAYER
+        LOG(llevDebug, "FIX_PLAYER *INVALID*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        return;
+    }
+#ifdef DEBUG_FIX_PLAYER
+    LOG(llevDebug, "FIX_PLAYER(%s [%x]): >> %s)\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+
     int                 snare_penalty = 0, slow_penalty = 0, skill_level_drain = 0, skill_level_max = 1;
     int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light;
@@ -714,7 +944,6 @@ void fix_player(object_t *op)
     player_t           *pl;
     float               f;
     msp_t               *msp;
-    // uint32              opflags[NUM_FLAGS_32];
     sint32 maxhp, hp;
     sint16 maxsp, sp, maxgrace, grace;
 
@@ -729,73 +958,27 @@ void fix_player(object_t *op)
     // todo we should change/replace stat_t to/by sint16
     sint16 sum_str, sum_dex, sum_con, sum_wis, sum_cha, sum_int, sum_pow;
 
-    /*LOG(llevDebug,"FIX_PLAYER called (%s} %s\n", STRING_OBJ_NAME(op), QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)?"IGNORED":"");*/
-    if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER))
-    {
-        /* we are calling fix_player with this flag for example when manually applying an item */
-#ifdef DEBUG_FIX_PLAYER_SKIPPED
-        LOG(llevDebug, "FIX_PLAYER(%s [%x]): >> *SKIP*\n", STRING_OBJ_NAME(op), op->count);
-#endif
-        return;
-    }
-
     msp = MSP_KNOWN(op);
 
-    /* in crossfire, fix_player is called for objects not for players
-     * we redirect mobs to fix_monster() and let only player pass */
-    if (op->type == MONSTER)
-    {
-#ifdef DEBUG_FIX_PLAYER
-        LOG(llevDebug, "fix_player(%s [%x]): >> non player - redirect to fix_monster (%s)\n",
-            STRING_OBJ_NAME(op),op->count, debug_msg);
-#else
-        LOG(llevDebug, "fix_player(%s [%x]): >> non player - redirect to fix_monster\n",
-            STRING_OBJ_NAME(op),op->count);
-#endif
-        fix_monster(op);
-        return;
-    }
-
-    /* for secure */
-    if (op->type != PLAYER)
-    {
-#ifdef DEBUG_FIX_PLAYER
-        LOG(llevDebug, "fix_player(): called from non Player/Mob object: %s [%x] (type %d) (%s)\n",
-            STRING_OBJ_NAME(op), op->count, op->type, debug_msg);
-#else
-        LOG(llevDebug, "fix_player(): called from non Player/Mob object: %s [%x] (type %d)\n",
-            STRING_OBJ_NAME(op), op->count, op->type);
-#endif
-        return;
-    }
-
-#ifdef DEBUG_FIX_PLAYER
-    LOG(llevDebug, "FIX_PLAYER(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
-#endif
-
-    // old extern code called always change_abil function
-    // change_abil function themself needed a copy and a call to fix_player to react on changes
-    // I removed change_abil function and put its logic inside here
-
+    // to have a reference object to "old" player stats before the fix
+    // this way we can show players their relative changes
     object_t old; // this is NO pointer
     memcpy(&old, op, sizeof(object_t));
 
-    /* Remember op->flags. They PROBABLY won't be changed here but various
-     * illegalities can force an inv object to be unapplied, etc which
-     * presumably can have knock-on effects. */
-    // we can compare op and old now
-    /*for (i = 0; i < NUM_FLAGS_32; i++)
-    {
-        opflags[i] = op->flags[i];
-    }*/
-
-    /* This avoids looping this function if, for example, we need to insert or
-     * remove objects during the fix. Of course that should be avoided anyway,
-     * but sometimes may be necessary for a real fix (eg, validate_skills()).
-     * This flag is cleared again at the end of the function. */
+    // avoids looping this function, when we jump in possible recursions (inserting, removing items)
     SET_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     pl = CONTR(op);
+    int old_spell_fumble = pl->spell_fumble;
+    int old_gen_hp = pl->gen_hp;
+    int old_gen_sp = pl->gen_sp;
+    int old_gen_grace = pl->gen_grace;
+    int old_dps = pl->dps;
+    int old_dist_wc = pl->dist_wc;
+    int old_dist_dps = pl->dist_dps;
+    int old_dist_action_time = pl->dist_action_time;
+    int old_speed_enc = pl->speed_enc;
+
     inv_flag = inv_see_flag = 0;
 
     pl->speed_enc_base = pl->speed_reduce_from_disease = 0;
@@ -988,8 +1171,8 @@ void fix_player(object_t *op)
 // adjust guildforces boni/mali
 // adjust some values in relation to quest containers
 // get the best skill in relation to exp and the best skill in relation to damage
-// adjust glowing
 // adjust applied objects
+// adjust glowing after validating all applied objects
 
     // browse player inventory, check first for unapplied non system objects, then check for apply flag, then check applied objects
     for (tmp = op->inv; tmp != NULL; tmp = tmp_ptr)
@@ -1128,7 +1311,7 @@ void fix_player(object_t *op)
 
                 /* throw/arrow dam & wc are dynmically calculated in the do_throw() function */
                 case ARROW:
-                    if (tmp->subtype <= SUBTYPE_MISSILE_THROW) // amunition
+                    if (tmp->subtype < SUBTYPE_MISSILE_THROW) // amunition
                     {
                         if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_AMUN))
                             continue;
@@ -1245,11 +1428,11 @@ void fix_player(object_t *op)
                     break;
 
                 case RING:
-                    // don't use this ring count anymore, instead we target always LRING when RRING is used
+                    // first applied ring we find goes right
                     if (pl->equipment[PLAYER_EQUIP_RRING] == NULL)
-                        pl->equipment[PLAYER_EQUIP_RRING] == tmp; // we set pointer ourself, no need to call set_player_equipment
-                    else
-                        if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING))
+                        pl->equipment[PLAYER_EQUIP_RRING] = tmp;
+                    else // second goes left
+                        if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_LRING)) // third should be catched here
                             continue;
                     goto fix_player_no_armour;
                 case AMULET:
@@ -1821,22 +2004,22 @@ fix_player_jump_resi:
             f = RANGED_DELAY_TIME * tmp_time; /* the action time */
 
             /* because we transfer dps as INT to the client, we store it right shifted >>1 */
-            pl->dist_dps = (int) (( ((float)pl->dist_dps * ((float)tmp_item / 100.0f)) / f) * 10.0f);
+            pl->dist_dps = (int) ( 0.1f * pl->dist_dps * tmp_item / f); // 0.01f * 10.0f = 0.1f
 
             /* last work - cast the swing time to INT for transfering */
             pl->dist_action_time = (int)(f * 1000.0f);
         }
-        else /* show '**' in the range weapon area of the client */
+        else
         {
-
 no_skill_ptr_jmp:
-
+            /* show '**' in the range weapon area of the client */
             pl->dist_dps = -2;
             pl->dist_wc = -1;
         }
     }
-    else /* show '--' in the range weapon area of the client */
+    else
     {
+       /* show '--' in the range weapon area of the client */
         pl->dist_dps = -1;
         pl->dist_wc = -1;
     }
@@ -1847,6 +2030,10 @@ no_skill_ptr_jmp:
     if (op->weapon_speed < 0.5f) op->weapon_speed = 0.5f;
 
     op->stats.dam = op->stats.dam / 10; // downscale to real damage (server uses *10 format)
+    // so this is the rule breaker, everywhere we use raw dam format on ob->stats.dam (like rings, weapons ...)
+    // and here we say, ey lets scale it down to real damage
+    // e.g. RoA raw 60 is real 6.0
+
     if (op->stats.dam < 1) op->stats.dam = 1; // give at least one damage when we hit something
 
     /* now collect all our real armour stuff - this will now add *after* all force
@@ -1965,7 +2152,7 @@ no_skill_ptr_jmp:
      */
 
     // op->weight_limit base value is 105 kg (human male)
-    // above str 10 +5 kg each point
+    // above str 10 + 5 kg each point
     // on str 1 we have 60 kg weight limit
     pl->weight_limit = op->weight_limit + 5000 * (op->stats.Str - 10);
 
@@ -1974,16 +2161,25 @@ no_skill_ptr_jmp:
 
     /* we calculate this: we get weight_limit - ENCUMBRANCE_LIMIT %. Thats around 35% of the
     * value ATM. Thats our base. Then we check how much of this last 35% we really carry. Thats
-    * our encumbrance value in % that we assign to speed_enc
-    */
+    * our encumbrance value in % that we assign to speed_enc */
     pl->speed_enc_limit = (int) ((float) pl->weight_limit * ENCUMBRANCE_LIMIT); /* = 35% of our max value */
 
     /* CALCULATE REAL PLAYER SPEED */
     set_speed_encumbrance(op, pl);
 
-    // let's try this, if sa or other objects want to walk around invisible, then don't reveal them with light effects
-    // if (QUERY_FLAG(op, FLAG_IS_INVISIBLE))
-    //     light = 0;
+    // let's try this, if sa wants to walk around invisible, then don't reveal him with light effects
+    if (pl->gmaster_invis)
+    {
+        light = 0;
+        // except they have applied a TYPE_LIGHT_APPLY with glow_radius then use this (only for fun)
+        // todo toogle to gmaster_invis mode need a call to fix_player or at least fix_player_light
+        if (pl->equipment[PLAYER_EQUIP_ITEM])
+        {
+            tmp = pl->equipment[PLAYER_EQUIP_ITEM];
+            if (tmp->type == TYPE_LIGHT_APPLY && tmp->glow_radius > 0)
+                light = tmp->glow_radius;
+        }
+    }
 
     op->glow_radius = light;
     if (old_glow != light)
@@ -2082,7 +2278,7 @@ no_skill_ptr_jmp:
     if (slow_penalty)
     {
         snare_penalty += slow_penalty;
-        op->weapon_speed *= ((float)(100 + slow_penalty)/100.0f);
+        op->weapon_speed *= 0.01f * (100 + slow_penalty);
     }
 
     /* we don't cap snare effects - if >=100% we set root flag */
@@ -2090,12 +2286,12 @@ no_skill_ptr_jmp:
     {
         if (snare_penalty >= 100)
         {
-            SET_FLAG(op,FLAG_ROOTED);
+            SET_FLAG(op, FLAG_ROOTED);
             op->speed = 0.0075f;
         }
         else
         {
-            op->speed *= ((float)(100 - snare_penalty) / 100.0f);
+            op->speed *= 0.01f * (100 - snare_penalty);
         }
     }
 
@@ -2139,7 +2335,7 @@ no_skill_ptr_jmp:
             tmp_item += op->attack[i];
 
     /* because we transfer dps as INT to the client, we store it right shifted >>1 */
-    pl->dps = (int) (( ((float)op->stats.dam * ((float)tmp_item / 100.0f)) / op->weapon_speed) * 10.0f);
+    pl->dps = (int) (0.1f * op->stats.dam * tmp_item / op->weapon_speed); // 0.01f * 10.0f = 0.1f
 
     /* If op wasn't invisible and now is, or was and now isn't, update the layer. */
     if (!inv_flag &&
@@ -2184,23 +2380,23 @@ no_skill_ptr_jmp:
         }
     }
 
-    // here is the logic from old change_abil function
-    // todo add a function parameter to toggle on/off this status part
-    // atm we spam player status text resist changes (could be massiv for resist all items with 32 stats)
-    // players can see this changes on their resist table.
-    // also apply an item with same time unapply other item is a double resist spamming
-    // with 2 resist all items, could be 64 lines in player status text
-    // I replaced the resist changes with a compacter output
-    // we also inform players about stat changes, but not about speed change, or ac change, ...
-    // it's also redundant to show the stat changes same way the client show the changes
-    // so stat changes in logs could focus to show the relativ changes, where client show the absolut changes
-    // I changed also stat changes to a compacter system
-    // both output could need some more cosmetics, atm its a basic proto output
-    // we can also extend this idea to other stats in player doll, like speed, ac, wc, dam, ...
-    // controlling the calls to fixplayer from outside, when we have an item switch, leads to a nice total status change here
-    // it also looks, like first FIX_PLAYER call after loading a player is jumpin here,
-    // but the ndi's are supressed, what would be a good site effect,
-    // but if so the logic would be really unclean, better would be a function parameter to not jumpin here
+    // this is the fix_player part to inform player about value changes
+
+    // I changed output to be more compact
+    // no need to spam player status text resist changes (could be massiv for resist all items with 32 stats)
+
+    // I changed output to show relativ changes
+    // players can see their absolut changes in client window
+
+    // I added also more output for all the player doll values
+
+    // todo perhaps add a kind of FLAG_FIXPLAYER_NO_NDI to toggle on/off this status part?
+    // FIX_PLAYER call after loading a player is jumpin here
+    // this reveals status changes not saved to player datas
+    // or bugs in fixing logics
+    // or simple balance changes
+
+    // todo cosmetics
 
     // I don't check for negativ values, this should not be on attack values
     // check if op jumps on ATNR_CONFUSION > 0 or jumps back on ATNR_CONFUSION == 0
@@ -2373,37 +2569,6 @@ no_skill_ptr_jmp:
         }
     }
 
-    // doing this here, we can no more see, where the changes come from
-    // could be poi, level up, drain, rage skill, poison/potion con, pow, int, wis, cha change
-
-    // it put this also in a more compact output
-    /*if (op->stats.maxhp > old.stats.maxhp)
-        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel much more healthy!");
-    else if (op->stats.maxhp < old.stats.maxhp)
-        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You feel much less healthy!");
-
-    if (op->stats.maxsp > old.stats.maxsp)
-        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel one with the powers of magic!");
-    else if (op->stats.maxsp < old.stats.maxsp)
-        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel very mundane.");
-
-    if (op->stats.maxgrace > old.stats.maxgrace)
-        ndi(NDI_UNIQUE | NDI_WHITE, 0, op, "You feel closer to your deity!");
-    else if (op->stats.maxgrace < old.stats.maxgrace)
-        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You suddenly feel less holy.");*/
-
-    // messages for resistance changes
-    /*for (i = 0; i < NROFATTACKS; i++)
-    {
-        if (op->resist[i] > old.resist[i])
-                ndi(NDI_UNIQUE | NDI_GREEN, 0, op, "Your resistance to %s rises to %d%%.",
-                    attack_name[i].name, op->resist[i]);
-        else if (op->resist[i] < old.resist[i])
-            ndi(NDI_UNIQUE | NDI_BLUE, 0, op, "Your resistance to %s drops to %d%%.",
-                attack_name[i].name, op->resist[i]);
-    }*/
-
-    // compact messages for resistance changes
     char *buf_out = global_string_buf4096;
     char *pos; // position to write next text in buffer
     int   val; // how many chars sprintf has written (-1 error, we ignore here)
@@ -2411,16 +2576,367 @@ no_skill_ptr_jmp:
     pos = buf_out;
     val = 0;
 
+    // thx to Gemini 2.5 Flash for helping me on the diff logic, so it works for all 6 cases
+    // new 20 old 10   diff = 10
+    // new 10 old 20   diff = -10
+    // new +10 old -10 diff = +10 -(-10) = 20
+    // new -10 old +10 diff = -10 -(+10) = -20
+    // new -20 old -10 diff = -20 -(-10) = -10
+    // new -10 old -20 diff = -10 -(-20) = +10
+
+    // also i found out that we can't compare floats with == or !=
+    // this is reason I multiplicate with *10 for each place behind the comma we want to include in the compare
+    // for sure the ndi output must shift this later back to the format we want to print
+
+    char *format_str; // %+d forces the + in output
+    int diff = op->stats.ac - old.stats.ac;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(ac %+d)~"; // green is toogled on and off by ~
+        else // diff < 0
+            format_str = "(ac %+d)"; // red is default color picked by ndi command
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.wc - old.stats.wc;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(wc %+d)~";
+        else
+            format_str = "(wc %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    // this is normally a value, players can't see directly, they only can watch their damage hitting targets
+    // stats.dam is here shifted down to real damage, but inside a sint16, so we lost the decimal place
+    diff = op->stats.dam - old.stats.dam;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dam %+d)~";
+        else
+            format_str = "(dam %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    // this uses twisted colors (lower weapon_speed is better)
+    diff = (int)(100.f * op->weapon_speed) - (int)(100.0f * old.weapon_speed);
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "(ws %+1.2f sec)";
+        else
+            format_str = "~(ws %+1.2f sec)~";
+
+        val = sprintf(pos, format_str, 0.01f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->dps - old_dps;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dps %+1.1f)~";
+        else
+            format_str = "(dps %+1.1f)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    // client has this extra mode when wc -1 dps -1 to show --
+    // client has this extra mode when wc -1 dps -2 to show **
+    // we need to catch this and adjust to 0
+    int tmp_pl_dist_wc;
+    int tmp_old_dist_wc;
+    int tmp_pl_dist_dps;
+    int tmp_old_dist_dps;
+    if (old_dist_wc == -1 && (old_dist_dps == -1 || old_dist_dps == -2))
+    {
+        tmp_old_dist_wc = 0;
+        tmp_old_dist_dps = 0;
+    }
+    else
+    {
+        tmp_old_dist_wc = old_dist_wc;
+        tmp_old_dist_dps = old_dist_dps;
+    }
+
+    if (pl->dist_wc == -1 && (pl->dist_dps == -1 || pl->dist_dps == -2))
+    {
+        tmp_pl_dist_wc = 0;
+        tmp_pl_dist_dps = 0;
+    }
+    else
+    {
+        tmp_pl_dist_wc = pl->dist_wc;
+        tmp_pl_dist_dps = pl->dist_dps;
+    }
+
+    diff = tmp_pl_dist_wc - tmp_old_dist_wc;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dist_wc %+d)~";
+        else
+            format_str = "(dist_wc %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = tmp_pl_dist_dps - tmp_old_dist_dps;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dist_dps %+1.1f)~";
+        else
+            format_str = "(dist_dps %+1.1f)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->dist_action_time - old_dist_action_time;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dist_ws %+1.2f)~";
+        else
+            format_str = "(dist_ws %+1.2f)";
+
+        val = sprintf(pos, format_str, 0.001f * diff);
+        if (val > 0) pos += val;
+    }
+
+    // logic uses twisted colors, because negativ spell fumble is better
+    diff = pl->spell_fumble - old_spell_fumble;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "(sf %+1.1f)";
+        else
+            format_str = "~(sf %+1.1f)~";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->speed_enc - old_speed_enc;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(speed %+1.1f%%)~";
+        else
+            format_str = "(speed %+1.1f%%)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Str - old.stats.Str;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(str %+d)~";
+        else
+            format_str = "(str %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Dex - old.stats.Dex;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(dex %+d)~";
+        else
+            format_str = "(dex %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Con - old.stats.Con;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(con %+d)~";
+        else
+            format_str = "(con %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Int - old.stats.Int;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(int %+d)~";
+        else
+            format_str = "(int %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Wis - old.stats.Wis;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(wis %+d)~";
+        else
+            format_str = "(wis %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Pow - old.stats.Pow;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(pow %+d)~";
+        else
+            format_str = "(pow %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.Cha - old.stats.Cha;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(cha %+d)~";
+        else
+            format_str = "(cha %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.maxhp - old.stats.maxhp;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(hp %+d)~";
+        else
+            format_str = "(hp %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.maxsp - old.stats.maxsp;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(mana %+d)~";
+        else
+            format_str = "(mana %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->stats.maxgrace - old.stats.maxgrace;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(grace %+d)~";
+        else
+            format_str = "(grace %+d)";
+
+        val = sprintf(pos, format_str, diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->gen_hp - old_gen_hp;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(reg hp %+1.1f)~";
+        else
+            format_str = "(reg _hp %+1.1f)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->gen_sp - old_gen_sp;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(gen_sp %+1.1f)~";
+        else
+            format_str = "(gen_sp %+1.1f)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    diff = pl->gen_grace - old_gen_grace;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(reg grace %+1.1f)~";
+        else
+            format_str = "(reg grace %+1.1f)";
+
+        val = sprintf(pos, format_str, 0.1f * diff);
+        if (val > 0) pos += val;
+    }
+
+    if (val > 0)
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s", buf_out);
+
+    *buf_out = '\0';
+    pos = buf_out;
+    val = 0;
     for (i = 0; i < NROFATTACKS; i++)
     {
-        if (op->resist[i] > old.resist[i])
+        diff = op->attack[i] - old.attack[i];
+        if (diff != 0)
         {
-            val = sprintf(pos, "~(%s +%d%%)~", attack_name[i].name, op->resist[i] - old.resist[i]);
+            if (diff > 0)
+                format_str = "~(%s %+d%%)~";
+            else
+                format_str = "(%s %+d%%)";
+
+            val = sprintf(pos, format_str, attack_name[i].name, diff);
             if (val > 0) pos += val;
         }
-        else if (op->resist[i] < old.resist[i])
+    }
+
+    if (val > 0)
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, "|attack:| %s", buf_out);
+
+    *buf_out = '\0';
+    pos = buf_out;
+    val = 0;
+    for (i = 0; i < NROFATTACKS; i++)
+    {
+
+        diff = op->resist[i] - old.resist[i];
+        if (diff != 0)
         {
-            val = sprintf(pos, "(%s -%d%%)", attack_name[i].name, old.resist[i] - op->resist[i]);
+            if (diff > 0)
+                format_str = "~(%s %+d%%)~";
+            else
+                format_str = "(%s %+d%%)";
+
+            val = sprintf(pos, format_str, attack_name[i].name, diff);
             if (val > 0) pos += val;
         }
     }
@@ -2428,145 +2944,43 @@ no_skill_ptr_jmp:
     // we could add here a val >=4096 check to catch a possible buffer overflow,
     // but the max possible situation with 32 resist changes should be under 4096
     if (val > 0)
-        ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s", buf_out);
+        ndi(NDI_UNIQUE | NDI_RED, 0, op, "|resist:| %s", buf_out);
 
-    *buf_out = '\0';
-    pos = buf_out;
-    val = 0;
-
-    if (op->stats.Str > old.stats.Str)
-    {
-        val = sprintf(pos, "~(Str +%d%)~", op->stats.Str - old.stats.Str);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Str < old.stats.Str)
-    {
-        val = sprintf(pos, "(Str -%d%)", old.stats.Str - op->stats.Str);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Dex > old.stats.Dex)
-    {
-        val = sprintf(pos, "~(Dex +%d%)~", op->stats.Dex - old.stats.Dex);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Dex < old.stats.Dex)
-    {
-        val = sprintf(pos, "(Dex -%d%)", old.stats.Dex - op->stats.Dex);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Con > old.stats.Con)
-    {
-        val = sprintf(pos, "~(Con +%d%)~", op->stats.Con - old.stats.Con);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Con < old.stats.Con)
-    {
-        val = sprintf(pos, "(Con -%d%)", old.stats.Con - op->stats.Con);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Int > old.stats.Int)
-    {
-        val = sprintf(pos, "~(Int +%d%)~", op->stats.Int - old.stats.Int);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Int < old.stats.Int)
-    {
-        val = sprintf(pos, "(Int -%d%)", old.stats.Int - op->stats.Int);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Wis > old.stats.Wis)
-    {
-        val = sprintf(pos, "~(Wis +%d%)~", op->stats.Wis - old.stats.Wis);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Wis < old.stats.Wis)
-    {
-        val = sprintf(pos, "(Wis -%d%)", old.stats.Wis - op->stats.Wis);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Pow > old.stats.Pow)
-    {
-        val = sprintf(pos, "~(Pow +%d%)~", op->stats.Pow - old.stats.Pow);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Pow < old.stats.Pow)
-    {
-        val = sprintf(pos, "(Pow -%d%)", old.stats.Pow - op->stats.Pow);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.Cha > old.stats.Cha)
-    {
-        val = sprintf(pos, "~(Cha +%d%)~", op->stats.Cha - old.stats.Cha);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.Cha < old.stats.Cha)
-    {
-        val = sprintf(pos, "(Cha -%d%)", old.stats.Cha - op->stats.Cha);
-        if (val > 0) pos += val;
-    }
-
-        if (op->stats.maxhp > old.stats.maxhp)
-    {
-        val = sprintf(pos, "~(maxhp +%d%)~", op->stats.maxhp - old.stats.maxhp);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.maxhp < old.stats.maxhp)
-    {
-        val = sprintf(pos, "(maxhp -%d%)", old.stats.maxhp - op->stats.maxhp);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.maxsp > old.stats.maxsp)
-    {
-        val = sprintf(pos, "~(maxsp +%d%)~", op->stats.maxsp - old.stats.maxsp);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.maxsp < old.stats.maxsp)
-    {
-        val = sprintf(pos, "(maxsp -%d%)", old.stats.maxsp - op->stats.maxsp);
-        if (val > 0) pos += val;
-    }
-
-    if (op->stats.maxgrace > old.stats.maxgrace)
-    {
-        val = sprintf(pos, "~(maxgrace +%d%)~", op->stats.maxgrace - old.stats.maxgrace);
-        if (val > 0) pos += val;
-    }
-    else if (op->stats.maxgrace < old.stats.maxgrace)
-    {
-        val = sprintf(pos, "(maxgrace -%d%)", old.stats.maxgrace - op->stats.maxgrace);
-        if (val > 0) pos += val;
-    }
-
-    if (val > 0)
-        ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s", buf_out);
 }
-
 /* Adjust the monster's datas for level, map settings and game settings when put in play. */
-void fix_monster(object_t *op)
-{
-    int wc_mali = 0, ac_mali = 0, snare_penalty = 0, slow_penalty = 0;
-    object_t *base, *tmp, *next, *spawn_info = NULL, *bow = NULL, *arch_clone;
-
-    if (op->head) /* don't adjust tails or player - only single objects or heads */
-        return;
-
 #ifdef DEBUG_FIX_MONSTER
-    LOG(llevDebug, "FIX_MONSTER(%s [%x]): called\n", STRING_OBJ_NAME(op), op->count);
+void fix_monster(object_t *op, char *debug_msg)
+#else
+void fix_monster(object_t *op)
 #endif
-
+{
+    if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER))
+    {
+#ifdef DEBUG_FIX_MONSTER
+        LOG(llevDebug, "FIX_MONSTER *SKIP*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        return;
+    }
     if (op->type != MONSTER)
     {
-        LOG(llevDebug, "fix_monster(%s [%x]): >> non monster - SKIP\n",
-            STRING_OBJ_NAME(op), op->count);
-      return;
+#ifdef DEBUG_FIX_MONSTER
+        LOG(llevDebug, "FIX_MONSTER *NO MONSTER*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        return;
     }
+    if (op->head)
+    {
+#ifdef DEBUG_FIX_MONSTER
+        LOG(llevDebug, "FIX_MONSTER *SKIP TAIL*(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+        return;
+    }
+#ifdef DEBUG_FIX_MONSTER
+    LOG(llevDebug, "FIX_MONSTER(%s [%x]): >> %s\n", STRING_OBJ_NAME(op), op->count, debug_msg);
+#endif
+
+    int wc_mali = 0, ac_mali = 0, snare_penalty = 0, slow_penalty = 0;
+    object_t *base, *tmp, *next, *spawn_info = NULL, *bow = NULL, *arch_clone;
 
     base = insert_base_info_object(op); /* will insert or/and return base info */
     op->level = base->level;
@@ -2590,10 +3004,10 @@ void fix_monster(object_t *op)
 
     FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
     {
-        /* handle forces */
+        // applied forces
         if (tmp->type == FORCE && QUERY_FLAG(tmp, FLAG_APPLIED))
         {
-            if(tmp->subtype == SUBTYPE_FORCE_FEAR)
+            if (tmp->subtype == SUBTYPE_FORCE_FEAR)
             {
                 SET_FLAG(op, FLAG_FEARED);
             }
@@ -2629,20 +3043,25 @@ void fix_monster(object_t *op)
                 // str should reduce damage, con should drop hp, where int/pow is for spells and wis/cha for prayers
             }
         }
-        else if (tmp->type == BOW && !bow && tmp->subtype == 128)
+        // grap the first bow and ready and apply it
+        else if (tmp->type == BOW && !bow && tmp->subtype == 128) // <-- is this correct? also 128 is hardcoded here
         {
             bow = tmp;
             SET_FLAG(op, FLAG_READY_BOW);
             SET_FLAG(tmp, FLAG_APPLIED);
         }
+        // find one ability will set FLAG_READY_SPELL
+        // this limits monster activ use only one ability
         else if (tmp->type == ABILITY)
             SET_FLAG(op, FLAG_READY_SPELL);
+        // grap the last SPAWN_POINT_INFO
         else if (tmp->type == SPAWN_POINT_INFO)
             spawn_info = tmp;
     }
 
     /* assign amun to our ability bow - and put them inside the inventory of it
      * one time a bit more work here but then fast access to amun for range firing mobs. */
+
     if (bow)
     {
         object_t *tmp2;
@@ -2650,22 +3069,84 @@ void fix_monster(object_t *op)
         {
             if (tmp->type == ARROW && tmp->race == bow->race)
             {
+                // monsters insert their ammo directly in bow->inv
+
+                // !!! to prevent endless looping !!!
+                SET_FLAG(op, FLAG_NO_FIX_PLAYER);
                 remove_ob(tmp);
                 insert_ob_in_ob(tmp, bow);
+                CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
             }
             tmp2 = tmp->below;
         }
     }
 
+    // level 0 monster?
+    // temporary logic to find out, whats going on here
+    int level_we_want_calc_for;
+    if (op->level < 1)
+    {
+        // I want see, if and how often this triggers
+        LOG(llevInfo, "fix_monster(%s [%x]): >> level is %d\n", STRING_OBJ_NAME(op), op->count, op->level);
+        level_we_want_calc_for = 1;
+    }
+    else
+    {
+        level_we_want_calc_for = op->level;
+    }
+    // better and easier would be
+    // if (op->level < 1) op->level = 1;
+
     /* pre adjust */
-    op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10 - 7;
-    if (op->stats.maxhp <= 0)
+    // op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)((float)(op->level) / 1.25f) * base->stats.maxhp) / 10 - 7;
+    // devide with 1.25f is 80%, this could be done faster with multiplication 0.8f, also no need to manuelly typecast to float
+    // op->stats.maxhp = (base->stats.maxhp * (op->level + 2) + (sint32)(0.8f * op->level) * base->stats.maxhp) / 10 - 7;
+    // this is same as
+    // op->stats.maxhp = (base->stats.maxhp * ( (op->level + 2) + (sint32)(0.8f * op->level) ) / 10 - 7;
+    // now skip this unnessary math and try to rebalance it cleaner, also atm monsters have to less hp
+    // a level 1 player starts around 20+ hp
+    // early level 1 monsters have their base->stats.maxhp, so this is "normally" a good value for level 1 mobs
+    // the adjustment -7 is mainly a balance for level 1 mobs. Higher mobs come in ranges where this -7 is more and more irrelevant
+    // (lvl + 2 + 0.8f * lvl) is very close to 1.8f * lvl
+    // so finally this formula is mainly a "better" base->stats.maxhp / 10 * lvl * 2
+    // this is leading to less hp in endgame like the formulas for maxsp and maxgrace
+    // so restart this with the maxsp and maxgrace formula
+    // op->stats.maxhp = base->stats.maxhp * (op->level + 1);
+
+    // now focus this + 1, this is a fast but unclean solution to save against level 0
+    // I am not sure if we have level 0 monsters?
+    // but simpler would be adjust level to 1 before the math
+    // this is shifting down also early game, because lvl 1 get calced as lvl 1 and not as lvl 2
+
+    // problem now are our arches, an ant scout is definied with 40 hp, 20 sp
+    // level 1 player starting half this around 20+ hp
+    // jumping to level 2, joining merc guild, fanrir ring make player very fast ant killers
+    // but 40 hp when players hit around 3 damage is to much grind for newbies
+    // we should rework the arches. level 1 ants with double hp than level 1 players?
+    // but we can also add a global balance factor to scale this
+
+
+    // it makes more sense atm to scale the base->stats.maxhp with 0.25f, means a lvl 1 start ant is around 10hp
+    // remember early players starting with 20+ hp and more hp for mobs would only lead to early "boss" fighting lvl 1 ants
+#define MONSTER_MAXHP_FAKTOR 0.25
+    // op->stats.maxhp = MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for;
+    // for lvl 127 with 40 hp base this would be 5080 or 3810 with the 0.75 factor or 2540 with 0.5 factor or 1270 with 0.25
+    // original formula would be around 915,4 hp for lvl 127 with 40 hp base
+    op->stats.maxhp = MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for;
+
+    // we catch possible base->stats.maxsp < 10 definition with this min cap
+    if (op->stats.maxhp < 1)
         op->stats.maxhp = 1;
-    op->stats.maxsp = base->stats.maxsp * (op->level + 1);
-    if (op->stats.maxsp <= 0)
+
+    // do same logic now for maxsp and maxgrace, could be also adjusted more by monster stats
+    // but atm we use monsterstats more wild, like wisdom value is agro range and hear/see range
+    // int is now spelldamage for mages AND priests
+    op->stats.maxsp = base->stats.maxsp * level_we_want_calc_for;
+    if (op->stats.maxsp < 1)
         op->stats.maxsp = 1;
-    op->stats.maxgrace = base->stats.maxgrace * (op->level + 1);
-    if (op->stats.maxgrace <= 0)
+
+    op->stats.maxgrace = base->stats.maxgrace * level_we_want_calc_for;
+    if (op->stats.maxgrace < 1)
         op->stats.maxgrace = 1;
 
     /* remember: -1 is a place holder - if == -1, we fill in max value.
@@ -2691,19 +3172,40 @@ void fix_monster(object_t *op)
     // if mapmaker made changes compared to the arch definitions use this
     // if not use the arches and scale it by the mob level
     // I removed the +26 ac/wc coming from the arches
-    // and use a 0.75 for level scaling
+    // and use a 0.75f for level scaling
+
+    // too high ac on monster feels bad for players, always missing and fumble
+    // but everywhere monsters missing players is also not fun
+    // so ac factor and wc factor could be different
+    // we can also adjust monster dex in here, if dex is not used for other monster logic
+    // I keep the 0.75f ac factor for monsters, but boost the hit chance to clean 100% level scaling
+    // means level 110 mobs have wc 110
+
+    // we should define globals for this, so we can balance
+    // could be also interesting to build in dynamically factors, we change at running time
+    // for example a global world curse gives monsters "stone skin spell" and more ac
+    // players need to find this world boss responsible for this an kill him
+    // some heroes do, all other cheers
+
     arch_clone = &op->arch->clone;
+
+    // can be used to find maps with unique mapmaker setting for ac, wc, dam
+    /*if (base->stats.ac != arch_clone->stats.ac)
+        printf("ac : %s base %d clone %d\n", op->name, base->stats.ac, arch_clone->stats.ac);
+    if (base->stats.wc != arch_clone->stats.wc)
+        printf("wc : %s base %d clone %d\n", op->name, base->stats.wc, arch_clone->stats.wc);
+    if (base->stats.dam != arch_clone->stats.dam)
+        printf("dmg : %s base %d clone %d\n", op->name, base->stats.dam, arch_clone->stats.dam);*/
+
     if (base->stats.ac == arch_clone->stats.ac)
         op->stats.ac = (sint16)(0.75f * op->level - ac_mali); // +arch_clone->stats.ac
     else
         op->stats.ac = base->stats.ac - ac_mali;
 
     if (base->stats.wc == arch_clone->stats.wc)
-        op->stats.wc = (sint16)(0.75f * op->level - wc_mali); // +arch_clone->stats.wc
+        op->stats.wc = (sint16)(op->level - wc_mali); // +arch_clone->stats.wc
     else
         op->stats.wc = base->stats.wc - wc_mali;
-
-    op->stats.dam = base->stats.dam;
 
     /* adjust swing speed and move speed by slow penalty */
     if (QUERY_FLAG(op, FLAG_FEARED))
@@ -2712,12 +3214,12 @@ void fix_monster(object_t *op)
 
         malus = op->stats.wc / 8; /* 15% mali wc */
         if (!malus)
-            malus=1;
+            malus = 1;
         op->stats.wc -= malus;
 
         malus = op->stats.ac / 8; /* 15% mali ac */
         if (!malus)
-            malus=1;
+            malus = 1;
         op->stats.ac -= malus;
 
         slow_penalty += 15; /* add a 15% slowness factor to swing & movement */
@@ -2732,10 +3234,10 @@ void fix_monster(object_t *op)
     if (slow_penalty)
     {
         snare_penalty += slow_penalty;
-        op->weapon_speed *= ((float)(100 + slow_penalty) / 100.0f);
+        op->weapon_speed *= 0.01f * (100 + slow_penalty);
     }
 
-    /* we don't cap snare effects - if >=100% we set root flag */
+    /* we don't cap snare effects - if >= 100% we set root flag */
     if (snare_penalty)
     {
         if (snare_penalty >= 100)
@@ -2745,13 +3247,60 @@ void fix_monster(object_t *op)
         }
         else
         {
-            op->speed *= ((float)(100 - snare_penalty) / 100.0f);
+            op->speed *= 0.01f * (100 - snare_penalty);
         }
     }
 
     /* post adjust */
-    op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
+    // op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
+    // I first include op->stats.dam = base->stats.dam; in here, no need to calc op->stats.dam in 2 steps
+    // op->stats.dam = (sint16)(base->stats.dam / 1800.0f * op->level * op->level) + 3;
+    // devide by 1800 is bad factor to revert in a multiplication, would be 0.00055..
+    // op->stats.dam = (sint16)(0.00055f * base->stats.dam * op->level * op->level) + 3;
+    // around level 43 we would overtake the / 1800 devider with lvl 43 * level 43 = 1849
+    // all monsters from 1 to 42 stay under their base->stats.dam value
+    // the lvl 43 would be around their base->stats.dam
+    // lvl 127 could reach a factor 8,96 * base->stats.dam
 
+    // I examined some mobs
+    // lvl 35 guard has 40 dam
+    // lvl 106 mausoleum wraith has damage 333
+    // lvl 109 vice lord guardian has damae 517
+    // gt early raas 499
+    // lom 665
+
+    // this formula is responsible for weak early ph mobs. in relation to this, early mages still hit the hard way
+    // we should syncronize early damage, so everything is smoother
+
+    // also it looks like mapmaker is showing the raw damage value, where the real is a always / 10 shifted stat
+    // means a raw damage 10 ring is a real 0.1 damage ring
+    // but here we use 7 from antleader as real damage?
+    // I shift down raw to real before go in the math down,
+    // so the default dynamic scenario without extra map definition (99,9% of our definitions) will work correctly
+    // maps tuned in their absolut values wrong, will shift down in damage by / 10, we need to fix such maps
+    // also would be nice if mapmaker shows the damage also in %1.1f flow format
+
+    // looks like we need to do the same rule breaking on stats.dam like in fix_player
+    // we are coming from arches and mapdefinitions means stats.dam is raw value and here we shift /10 to real value
+    // we are also capped to max 32767 raw (3276.7 real)
+    // this is really a problem, we better change stats.dam to sint32
+
+    if (base->stats.dam != arch_clone->stats.dam)  // mapmaker is in control
+    {
+        op->stats.dam = base->stats.dam / 10;
+    }
+    else // we need to calc dynamically using arch definitions and level scaling
+    {
+#define MONSTER_DMG_FAKTOR 1
+        op->stats.dam = base->stats.dam * op->level / 10; // early level 1 ant is 50 raw means 5.0 real damage
+        // and this is more than ok, if newbies run without mind in level 3 cats or higher ogres its their problem
+
+        // a level 127 ant would have 635 damage
+        // old logarithm formula would give 448 damage
+
+        // for sure level 127 will get also the +17 main level damage bonus against lvl 110 players
+        // we can also think about str value to tune more monsters
+    }
     /* Set up AI in op->custom_attrset */
     if (!MOB_DATA(op))
     {
@@ -2760,8 +3309,7 @@ void fix_monster(object_t *op)
 
     /* insert a quick jump in the MOB_DATA(() to its spawn info
      * Wonderful, i can skip the spawn point info loop now.
-     * Thats a nice speed increase! MT
-     */
+     * Thats a nice speed increase! MT */
     MOB_DATA(op)->spawn_info = spawn_info;
 }
 

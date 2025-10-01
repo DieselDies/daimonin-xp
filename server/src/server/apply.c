@@ -26,7 +26,7 @@
 #include <global.h>
 
 static void ApplySavebed(player_t *pl, object_t *bed);
-static void ApplyPotion(object_t *op, object_t *tmp);
+static void ApplyPotion(object_t *who, object_t *what);
 static void ApplyContainer(object_t *op, object_t *sack);
 static void ApplyAltar(object_t *altar, object_t *sacrifice, object_t *originator);
 static void ApplyShopMat(object_t *shop_mat, object_t *op);
@@ -42,58 +42,58 @@ static void ApplyPowerCrystal(object_t *op, object_t *crystal);
 static void ApplyAnvil(object_t *op, object_t *anv);
 static void ApplyHomestone(object_t *op, object_t *homestone);
 
-static void ApplyPotion(object_t *op, object_t *tmp)
+// the whole code is focused on players, so why let monsters jmp in here? I have removed the call for monsters
+static void ApplyPotion(object_t *who, object_t *what)
 {
-    int i, bonus = 1;
+    int i;
 
     /* some sanity checks */
-    if (!op || !tmp)
+    if (!who || !what)
     {
-        LOG(llevBug, "ApplyPotion() called with invalid objects! obj: %s -- tmp: %s\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(tmp));
+        LOG(llevBug, "ApplyPotion() called with invalid objects! who: %s -- what: %s\n", STRING_OBJ_NAME(who), STRING_OBJ_NAME(what));
         return;
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
         return;
 
-    if (op->type == PLAYER)
+    if (who->type == PLAYER)
     {
         object_t *sparkly;
 
         /* set chosen_skill to "magic device" - thats used when we "use" a potion */
-        if (!change_skill(op, SK_MAGIC_DEVICES))
+        if (!change_skill(who, SK_MAGIC_DEVICES))
             return; /* no skill, no potion use (dust & balm too!) */
 
-        THING_IDENTIFY(tmp);
+        THING_IDENTIFY(what);
 
         /* special potions. Only players get this */
-        if (tmp->last_eat == -1) /* create a force and copy the effects in */
+        if (what->last_eat == -1) /* create a force and copy the effects in */
         {
             object_t *force = arch_to_object(archetype_global._potion_effect);
 
             SET_FLAG(force, FLAG_IS_USED_UP); /* or it will auto destroyed with first tick */
-            force->stats.food += tmp->stats.food; /* how long this force will stay */
+            force->stats.food += what->stats.food; /* how long this force will stay */
             if (force->stats.food <= 0)
                 force->stats.food = 1;
 
             /* negative effects because cursed or damned */
-            if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
+            if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
             {
                 /* now we have a bit work because we change (multiply,...) the
-                         * base values of the potion - that can invoke out of bounce
-                         * values we must catch here.
-                         */
+                 * base values of the potion - that can invoke out of bounce
+                 * values we must catch here. */
 
                 force->stats.food *= 3; /* effects stays 3 times longer */
                 for (i = 0; i < NROFATTACKS; i++)
                 {
                     int tmp_r, tmp_a;
 
-                    tmp_r = tmp->resist[i] > 0 ? -tmp->resist[i] : tmp->resist[i];
-                    tmp_a = tmp->attack[i] > 0 ? -tmp->attack[i] : tmp->attack[i];
+                    tmp_r = what->resist[i] > 0 ? -what->resist[i] : what->resist[i];
+                    tmp_a = what->attack[i] > 0 ? -what->attack[i] : what->attack[i];
 
                     /* double bad effect when damned */
-                    if (QUERY_FLAG(tmp, FLAG_DAMNED))
+                    if (QUERY_FLAG(what, FLAG_DAMNED))
                     {
                         tmp_r *= 2;
                         tmp_a *= 2;
@@ -115,118 +115,122 @@ static void ApplyPotion(object_t *op, object_t *tmp)
                         force->attack[i] += tmp_a;
                 }
 
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
                 i = find_animation("meffect_purple");
                 sparkly->animation_id = i;
             }
             else /* all positive (when not on default negative) */
             {
                 /* we don't must do the hard way like cursed/damned (no multiplication or sign change). */
-                memcpy(force->resist, tmp->resist, sizeof(tmp->resist));
-                memcpy(force->attack, tmp->attack, sizeof(tmp->attack));
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+                memcpy(force->resist, what->resist, sizeof(what->resist));
+                memcpy(force->attack, what->attack, sizeof(what->attack));
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
                 i = find_animation("meffect_purple");
                 sparkly->animation_id = i;
             }
 
             /* now copy stats values */
-            if (QUERY_FLAG(tmp, FLAG_DAMNED))
+            int bonus;
+            if (QUERY_FLAG(what, FLAG_DAMNED))
                 bonus = -2;
-            else if(QUERY_FLAG(tmp, FLAG_CURSED))
+            else if (QUERY_FLAG(what, FLAG_CURSED))
                 bonus = -1;
-            force->stats.Str = MIN(tmp->stats.Str, tmp->stats.Str * bonus);
-            force->stats.Con = MIN(tmp->stats.Con, tmp->stats.Con * bonus);
-            force->stats.Dex = MIN(tmp->stats.Dex, tmp->stats.Dex * bonus);
-            force->stats.Int = MIN(tmp->stats.Int, tmp->stats.Int * bonus);
-            force->stats.Wis = MIN(tmp->stats.Wis, tmp->stats.Wis * bonus);
-            force->stats.Pow = MIN(tmp->stats.Pow, tmp->stats.Pow * bonus);
-            force->stats.Cha = MIN(tmp->stats.Cha, tmp->stats.Cha * bonus);
+            else bonus = 1;
+            force->stats.Str = MIN(what->stats.Str, what->stats.Str * bonus);
+            force->stats.Con = MIN(what->stats.Con, what->stats.Con * bonus);
+            force->stats.Dex = MIN(what->stats.Dex, what->stats.Dex * bonus);
+            force->stats.Int = MIN(what->stats.Int, what->stats.Int * bonus);
+            force->stats.Wis = MIN(what->stats.Wis, what->stats.Wis * bonus);
+            force->stats.Pow = MIN(what->stats.Pow, what->stats.Pow * bonus);
+            force->stats.Cha = MIN(what->stats.Cha, what->stats.Cha * bonus);
 
-            force = check_obj_stat_buffs(force, op);
+            force = check_obj_stat_buffs(force, who);
 
             /* kick the force in, and apply it to player */
             force->speed_left = -1;
 
-            // when we insert the force, this would trigger a fix player
-            // decrease_ob_nr would trigger a fix_player_weight
-            // we also need the status changes from fix_player "change_abil" part
+            SET_FLAG(who, FLAG_NO_FIX_PLAYER);  // supress insert_ob_in_ob FIX_PLAYER and decrease_ob_nr fix_player_weight
 
-            // so atm best is here, use FLAG_NO_FIX_PLAYER when inserting the force
-            // us this flag also to prevent the fix_player_weight call when decrease_ob_nr
-            // clear this flag and call FLAG_NO_FIX_PLAYER behind, so players get their change msg
+            SET_FLAG(force, FLAG_APPLIED);
+            force = insert_ob_in_ob(force, who); // no FIX_PLAYER
 
+            CLEAR_FLAG(what, FLAG_APPLIED); // why potion has a set FLAG_APPLIED here?
+            decrease_ob_nr(what, 1); // no fix_player_weight
 
-            SET_FLAG(op, FLAG_NO_FIX_PLAYER);
-            force = insert_ob_in_ob(force, op);
-            CLEAR_FLAG(tmp, FLAG_APPLIED); // why potion has a set FLAG_APPLIED here?
-            SET_FLAG(force, FLAG_APPLIED); // forces need to be applied to be activ?
-            // and why this wild order ? I keep this order atm
-
-            decrease_ob_nr(tmp, 1);
-            CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
-            FIX_PLAYER(op, "ApplyPotion");
+            CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+            FIX_PLAYER(who, "ApplyPotion");
             return;
         }
 
-        if (tmp->last_eat == 1) /* Potion of minor restoration */
+        if (what->last_eat == 1) /* Potion of minor restoration */
         {
             object_t     *depl;
             archetype_t  *at;
-            if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
+            if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
             {
-                if (QUERY_FLAG(tmp, FLAG_DAMNED))
+// minor restoration damned/cursed
+                SET_FLAG(who, FLAG_NO_FIX_PLAYER); // supress drain FIX_PLAYER and decrease_ob_nr fix_player_weight
+                if (QUERY_FLAG(what, FLAG_DAMNED))
                 {
-                    drain_stat(op);
-                    drain_stat(op);
-                    drain_stat(op);
-                    drain_stat(op);
+                    drain_stat(who);
+                    drain_stat(who);
+                    drain_stat(who);
+                    drain_stat(who);
                 }
                 else
                 {
-                    drain_stat(op);
-                    drain_stat(op);
+                    drain_stat(who);
+                    drain_stat(who);
                 }
-                FIX_PLAYER(op ,"ApplyPotion - minor restoration - damned");
-                decrease_ob_nr(tmp, 1);
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+
+                decrease_ob_nr(what, 1);
+                CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+                FIX_PLAYER(who, "ApplyPotion - minor restoration - damned");
+
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
                 i = find_animation("meffect_purple");
                 sparkly->animation_id = i;
                 return;
             }
+// minor restoration non cursed
             if ((at = find_archetype("drain")) == NULL)
             {
                 LOG(llevBug, "BUG: Could not find archetype drain");
                 return;
             }
-            depl = present_arch_in_ob(at, op);
+            depl = present_arch_in_ob(at, who);
             if (depl != NULL)
             {
+                // remove this and use only the ndi from FIX_PLAYER?
                 stat_nr_t nr;
-
                 for (nr = 0; nr < STAT_NROF; nr++)
                 {
                     if (get_stat_value(&depl->stats, nr))
-                        ndi(NDI_UNIQUE, 0, op, "%s", restore_msg[nr]);
+                        ndi(NDI_UNIQUE, 0, who, "%s", restore_msg[nr]);
                 }
-                remove_ob(depl); /* in inventory of ... */
-                FIX_PLAYER(op ,"ApplyPotion - minor restoration");
+                SET_FLAG(who, FLAG_NO_FIX_PLAYER); // supress remove_ob FIX_PLAYER and decrease_ob_nr fix_player_weight
+                decrease_ob_nr(what, 1); // no trigger fix_player_weight
+                remove_ob(depl); // no trigger FIX_PLAYER
+                CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
+                FIX_PLAYER(who ,"ApplyPotion - minor restoration");
             }
-            else
+            else // no depletion force in player
             {
-                ndi(NDI_UNIQUE, 0, op, "You feel a great loss...");
+                decrease_ob_nr(what, 1); // trigger fix_player_weight
+                ndi(NDI_UNIQUE, 0, who, "You feel a great loss...");
             }
 
-            decrease_ob_nr(tmp, 1);
-            sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+            sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
             i = find_animation("meffect_yellow");
             sparkly->animation_id = i;
             return;
         }
-        else if (tmp->last_eat == 2)    /* improvement potion */
+        else if (what->last_eat == 2)    /* improvement potion */
         {
+// improvement potions
             int success_flag = 0, hp_flag = 0, sp_flag = 0, grace_flag = 0;
 
-            if (QUERY_FLAG(tmp, FLAG_CURSED) || QUERY_FLAG(tmp, FLAG_DAMNED))
+            if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
             {
                 /* jump in by random - goto power */
                 if (RANDOM() % 2)
@@ -240,36 +244,36 @@ static void ApplyPotion(object_t *op, object_t *tmp)
                 {
                     hp_jump:
                     hp_flag = 1; /* mark we have checked hp chain */
-                    for (i = 2; i <= op->level; i++)
+                    for (i = 2; i <= who->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levhp[i] != 1)
+                        if (CONTR(who)->levhp[i] != 1)
                         {
-                            CONTR(op)->levhp[i] = 1;
+                            CONTR(who)->levhp[i] = 1;
                             success_flag = 2;
                             goto improve_done;
                         }
                     }
                     sp_jump:
                     sp_flag = 1; /* mark we have checked sp chain */
-                    for (i = 2; i <= CONTR(op)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
+                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levsp[i] != 1)
+                        if (CONTR(who)->levsp[i] != 1)
                         {
-                            CONTR(op)->levsp[i] = 1;
+                            CONTR(who)->levsp[i] = 1;
                             success_flag = 2;
                             goto improve_done;
                         }
                     }
                     grace_jump:
                     grace_flag = 1; /* mark we have checked grace chain */
-                    for (i = 2; i <= CONTR(op)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
+                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levgrace[i] != 1)
+                        if (CONTR(who)->levgrace[i] != 1)
                         {
-                            CONTR(op)->levgrace[i] = 1;
+                            CONTR(who)->levgrace[i] = 1;
                             success_flag = 2;
                             goto improve_done;
                         }
@@ -291,36 +295,36 @@ static void ApplyPotion(object_t *op, object_t *tmp)
                 {
                     hp_jump2:
                     hp_flag = 1; /* mark we have checked hp chain */
-                    for (i = 2; i <= op->level; i++)
+                    for (i = 2; i <= who->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levhp[i] != (char) op->arch->clone.stats.maxhp)
+                        if (CONTR(who)->levhp[i] != (char) who->arch->clone.stats.maxhp)
                         {
-                            CONTR(op)->levhp[i] = (char) op->arch->clone.stats.maxhp;
+                            CONTR(who)->levhp[i] = (char) who->arch->clone.stats.maxhp;
                             success_flag = 1;
                             goto improve_done;
                         }
                     }
                     sp_jump2:
                     sp_flag = 1; /* mark we have checked sp chain */
-                    for (i = 2; i <= CONTR(op)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
+                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levsp[i] != (char) op->arch->clone.stats.maxsp)
+                        if (CONTR(who)->levsp[i] != (char) who->arch->clone.stats.maxsp)
                         {
-                            CONTR(op)->levsp[i] = (char) op->arch->clone.stats.maxsp;
+                            CONTR(who)->levsp[i] = (char) who->arch->clone.stats.maxsp;
                             success_flag = 1;
                             goto improve_done;
                         }
                     }
                     grace_jump2:
                     grace_flag = 1; /* mark we have checked grace chain */
-                    for (i = 2; i <= CONTR(op)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
+                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
                     {
                         /* move one value to max */
-                        if (CONTR(op)->levgrace[i] != (char) op->arch->clone.stats.maxgrace)
+                        if (CONTR(who)->levgrace[i] != (char) who->arch->clone.stats.maxgrace)
                         {
-                            CONTR(op)->levgrace[i] = (char) op->arch->clone.stats.maxgrace;
+                            CONTR(who)->levgrace[i] = (char) who->arch->clone.stats.maxgrace;
                             success_flag = 1;
                             goto improve_done;
                         }
@@ -329,44 +333,51 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             }
 
             improve_done:
-            CLEAR_FLAG(tmp, FLAG_APPLIED);
-            if (!success_flag)
+            CLEAR_FLAG(what, FLAG_APPLIED);
+            if (success_flag == 0)
             {
-                ndi(NDI_UNIQUE, 0, op, "The potion had no effect - you are already perfect.");
-                play_sound_map(MSP_KNOWN(op), SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+                decrease_ob_nr(what, 1); // trigger fix_player_weight
+                ndi(NDI_UNIQUE, 0, who, "The potion had no effect - you are already perfect.");
+                play_sound_map(MSP_KNOWN(who), SOUND_MAGIC_DEFAULT, SOUND_SPELL);
             }
             else if (success_flag == 1)
             {
-                FIX_PLAYER(op ,"ApplyPotion - improvement");
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+                SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+                decrease_ob_nr(what, 1); // no trigger fix_player_weight
+                CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+                FIX_PLAYER(who ,"ApplyPotion - improvement");
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
                 i = find_animation("meffect_green");
                 sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, op, "You feel a little more perfect!");
+                ndi(NDI_UNIQUE, 0, who, "You feel a little more perfect!");
             }
             else if (success_flag == 2)
             {
-                FIX_PLAYER(op ,"ApplyPotion - improvement - cursed");
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+                SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+                decrease_ob_nr(what, 1); // no trigger fix_player_weight
+                CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+                FIX_PLAYER(who ,"ApplyPotion - improvement - cursed"); // full fix here
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
                 i = find_animation("meffect_purple");
                 sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, op, "The foul potion burns like fire in you!");
+                ndi(NDI_UNIQUE, 0, who, "The foul potion burns like fire in you!");
             }
             else /* bad potion but all values of this player are 1! poor poor guy.... */
             {
-                sparkly = sparkly_create(archetype_global._meffect, op, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+                decrease_ob_nr(what, 1); // trigger fix_player_weight
+                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
                 i = find_animation("meffect_pink");
                 sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, op, "The potion was foul but had no effect on your tortured body.");
+                ndi(NDI_UNIQUE, 0, who, "The potion was foul but had no effect on your tortured body.");
             }
-            decrease_ob_nr(tmp, 1);
             return;
         }
     }
-
-    if (tmp->stats.sp == SP_NO_SPELL)
+// spell potions
+    if (what->stats.sp == SP_NO_SPELL)
     {
-        ndi(NDI_UNIQUE, 0, op, "Nothing happens as you apply it.");
-        decrease_ob_nr(tmp, 1);
+        ndi(NDI_UNIQUE, 0, who, "Nothing happens as you apply it.");
+        decrease_ob_nr(what, 1);
         return;
     }
     else // potion that casts a spell
@@ -376,11 +387,15 @@ static void ApplyPotion(object_t *op, object_t *tmp)
         // I exclude also non combat spells, like cure poison from this delay.
 
         int delay = 0; // flag (add delay only for valid and non combat spells)
-        if (find_spell(tmp->stats.sp))
+        if (find_spell(what->stats.sp))
         {
-            if ((spells[tmp->stats.sp].flags & SPELL_DESC_TOWN) == 0)
+            if ((spells[what->stats.sp].flags & SPELL_DESC_TOWN) == 0)
             {
-                if (!check_skill_action_time(op, op->chosen_skill))
+                // stand up here (also when still on timer)
+                player_t *pl = CONTR(who);
+                if (pl && pl->rest_sitting) pl->rest_sitting = pl->rest_mode = 0;
+
+                if (!check_skill_action_time(who, who->chosen_skill))
                 {
                     return;
                 }
@@ -388,34 +403,24 @@ static void ApplyPotion(object_t *op, object_t *tmp)
             }
         }
 
-        cast_spell(op, tmp, 0, tmp->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
+        cast_spell(who, what, 0, what->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
 
-        if (delay)
+        if (delay == 1)
         {
             // add the delay
-            float ticks = (float)(spells[tmp->stats.sp].time) * RANGED_DELAY_TIME;
-            set_action_time(op, ticks);
+            float ticks = (float)(spells[what->stats.sp].time) * RANGED_DELAY_TIME;
+            set_action_time(who, ticks);
         }
 
-        decrease_ob_nr(tmp, 1);
+        SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+        decrease_ob_nr(what, 1);
+        CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
 
         /* if youre dead, no point in doing this... */
-        if (!QUERY_FLAG(op, FLAG_REMOVED))
-            FIX_PLAYER(op ,"ApplyPotion - cast something");
+        if (!QUERY_FLAG(who, FLAG_REMOVED))
+            FIX_PLAYER(who ,"ApplyPotion - cast something");
         return;
     }
-
-    /* CLEAR_FLAG is so that if the character has other potions
-     * that were grouped with the one consumed, his
-     * stat will not be raised by them.  fix_player just clears
-     * up all the stats.
-     */
-
-    // ? code never reaches this place
-
-    //CLEAR_FLAG(tmp, FLAG_APPLIED);
-    //FIX_PLAYER(op ,"ApplyPotion - end");
-    //decrease_ob_nr(tmp, 1);
 }
 
 /* Eneq(@csd.uu.se): Handle apply on containers.
@@ -1426,6 +1431,10 @@ static void ApplyFood(object_t *who, object_t *what)
     force->stats.grace = what->stats.grace;
     force->speed = 0.125f;
 
+    // could be interesting to allow buff food here
+    // but this would need a rework of the force to keep the buff infos in
+    // and when rest is fully done, the buff need to be added
+
     /* applying the food will put as in "rest mode" - but instead of rest regeneration we
      * will just eat... But eat will get interrupted when hit and such like normal rest too!
      * So, no eating in combat... perhaps a single tick will come in but on the price of a wasted food
@@ -1436,12 +1445,14 @@ static void ApplyFood(object_t *who, object_t *what)
 
     SET_FLAG(force, FLAG_APPLIED);
     SET_FLAG(who, FLAG_EATING);
+    SET_FLAG(force, FLAG_NO_FIX_OBJECT); // no need to call a FIX_PLAYER when inserting force
     force = insert_ob_in_ob(force, who);
+    CLEAR_FLAG(force, FLAG_NO_FIX_OBJECT);
 
     ndi(NDI_UNIQUE| NDI_NAVY, 0, who, "You start consuming %s",
         QUERY_SHORT_NAME(what, who));
 
-    decrease_ob_nr(what, 1);
+    decrease_ob_nr(what, 1); // fix_player_weight
 }
 
 // who is player/npc, what is poisoned food(booze)
@@ -1478,7 +1489,7 @@ static void ApplySavebed(player_t *pl, object_t *bed)
     ndi(NDI_UNIQUE, 0, pl->ob, "In future you will respawn here.");
 }
 
-int apply_object_no_player(object_t *who, object_t *what, int aflag)
+int apply_object_monster(object_t *who, object_t *what, int aflag)
 {
     // if we want call this from unsave places, we need to validate parameters
     // then also check if who is not a player
@@ -1531,16 +1542,17 @@ int apply_object_no_player(object_t *who, object_t *what, int aflag)
             ApplyScroll(who, what);  // todo clean this more and test this for monsters
             return 1;
 
-        case POTION:
-            ApplyPotion(who, what); // todo clean this more and test this for monsters
-            return 1;
+        // makes no sense atm, ApplyPotion is player code
+        /*case POTION:
+            ApplyPotion(who, what);
+            return 1;*/
 
         case TYPE_LIGHT_APPLY:
-            apply_light_no_player(who, what);
+            apply_light_monster(who, what);
             return 1;
 
         // thats great all this type checks to call apply_equipment where we need to do all this type checks again
-        // perhaps its better to fuse apply_object_no_player and apply_equipment_no player?
+        // perhaps its better to fuse apply_object_monster and apply_equipment_monster?
 
         // case TYPE_ITEM: for players this is normaly a shared slot with TYPE_LIGHT_APPLY
         // monsters redirect their TYPE_LIGHT_APPLY to apply_light_on_map
@@ -1603,7 +1615,7 @@ int apply_object_no_player(object_t *who, object_t *what, int aflag)
 int apply_object(object_t *who, object_t *what, int aflag)
 {
     if (who->type != PLAYER)
-        return apply_object_no_player(who, what, aflag);
+        return apply_object_monster(who, what, aflag);
 
     player_t *pl = CONTR(who);
     if (!pl)
@@ -1743,7 +1755,6 @@ int apply_object(object_t *who, object_t *what, int aflag)
             if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
             {
                 ApplyPotion(who, what);
-                // players should only stand up here, when using potions like firestorm
             }
             break;
 
@@ -1761,7 +1772,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
         case TREASURE:
             ApplyTreasure(who, what);
             // default behavior should be not to trigger always a fixplayer,
-            // if a trap kicks in, the trap logic inserts the trap effect and that kicks the fixplayer in insert_ob_in_ob
+            // if a trap kicks in, the trap logic inserts the trap effect for example poison force and that kicks the fixplayer in insert_ob_in_ob
             break;
 
         case TYPE_LIGHT_APPLY:
@@ -1771,7 +1782,6 @@ int apply_object(object_t *who, object_t *what, int aflag)
                 break;
             }
             // let's use the light toogle code from fixplayer
-            // we also need to call for probably other status changes
             // fall through
         case TYPE_ITEM:
         case WEAPON:
@@ -1832,11 +1842,14 @@ int apply_object(object_t *who, object_t *what, int aflag)
         case DRINK:
         case FOOD:
             ApplyFood(who, what);
-            // stand up when eating ??? why not eat and rest same time?
+            // eating and resting same time works
+            // so far it has a small sideeffect, that unprocessed rest timer freezed till food timer is finished
+            // we could add a logic to the food timer process to also silently process rest mode timer
+            // and inform the player non silently that they are now reached full restmode also when eating
             break;
 
         case POISON:
-            ApplyPoison(who, what);
+            ApplyPoison(who, what); // <-- todo
             // why stand up here?
             break;
 
@@ -1852,11 +1865,14 @@ int apply_object(object_t *who, object_t *what, int aflag)
 
         case POWER_CRYSTAL:
             /* TODO: plugin events */
-            ApplyPowerCrystal(who, what); //fixplayer/standup needed?
+            ApplyPowerCrystal(who, what);
+            // allow players playing the whole day with their power crystal in restmode and without FIX_PLAYER
+            // we only transfer mana between crystal and player
             break;
 
         case ANVIL:
-            ApplyAnvil(who, what); // stand up here?
+            ApplyAnvil(who, what);
+            // atm applying anvil in rest mode is allowed, no fix needed except the weight decrease of the nugget
             break;
 
         default: /* Now we can put scripts even on NON-applyable items */
@@ -1868,85 +1884,16 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
     }
 
-    // if these logics are missing in some switches, we have still the syntax here
-    // if (pl->rest_sitting) pl->rest_sitting = pl->rest_mode = 0;
-    // FIX_PLAYER(who ,"player apply ");
-
     return 1; // ! all places want return 0, need to return 0 for their own
-}
 
-// search if there is a pl->equipment pointer targeting ob
-// return pl->equipment number or -1
-// no NULL check for pl and ob
-// call with ob == NULL you get the first pl->equipment number pointing on NULL
-int find_equipment_pointer_number_by_object(player_t *pl, object_t *ob)
-{
-    int i;
-    for (i = 0; i < PLAYER_EQUIP_MAX; i++)
-    {
-        if (pl->equipment[i] == ob)
-            return i;
-    }
-    return -1;
-}
-
-// get the pl->equipment number in relation to ob->type
-// return pl->equipment number or -1
-// for type RING return is first ring num in list -> see player.h
-int find_equipment_pointer_number_by_type(object_t *ob)
-{
-    switch (ob->type)
-    {
-        case ARROW:
-            if (ob->subtype < SUBTYPE_MISSILE_THROW)
-                return PLAYER_EQUIP_AMUN; // amunition
-            // throwing weapons return PLAYER_EQUIP_BOW
-            // fall through
-        case BOW:
-        case WAND:
-        case ROD:
-        case HORN:
-            return PLAYER_EQUIP_BOW;
-         case WEAPON:
-            return PLAYER_EQUIP_WEAPON1;
-        case TYPE_ITEM:
-        case TYPE_LIGHT_APPLY:
-            return PLAYER_EQUIP_ITEM;
-        case RING:
-            // in this case the return slot, must not be the correct ring slot
-            // rings need always a special logic, see apply_equipment and fix_player
-            // but for a simple type check if this object needs a slot it's enough
-            return PLAYER_EQUIP_RRING;
-        case AMULET:
-            return PLAYER_EQUIP_AMULET;
-        case BRACERS:
-            return PLAYER_EQUIP_BRACER;
-        case ARMOUR:
-            return PLAYER_EQUIP_MAIL;
-        case SHIELD:
-            return PLAYER_EQUIP_SHIELD;
-        case GIRDLE:
-            return PLAYER_EQUIP_GIRDLE;
-        case HELMET:
-            return PLAYER_EQUIP_HELM;
-        case SHOULDER:
-            return PLAYER_EQUIP_SHOULDER;
-        case LEGS:
-            return PLAYER_EQUIP_LEGS;
-        case BOOTS:
-            return PLAYER_EQUIP_BOOTS;
-        case GLOVES:
-            return PLAYER_EQUIP_GAUNTLET;
-        case CLOAK:
-            return PLAYER_EQUIP_CLOAK;
-    }
-    return -1; // this type has no pl->equipment pointer
+    // copy paste syntax if needed
+    // if (pl->rest_sitting) pl->rest_sitting = pl->rest_mode = 0;
 }
 
 // split from apply_equipment for non players
 // I am not sure, if this code is still triggered and if it would work correctly
 // but at least we can focus on players in apply_equipment
-int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
+int apply_equipment_monster(object_t *who, object_t *what, int aflags)
 {
     if (QUERY_FLAG(what, FLAG_APPLIED))
     {
@@ -1997,13 +1944,19 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
                 break;
         }
 
-        CLEAR_FLAG(what, FLAG_APPLIED);
-        merge_ob(what, NULL); // todo optimized this, no need to call in each situations the merge_ob, check at least a mergeable flag
-
-        // unapply item_condition == 0 or item_condition > 0 both need fix
+        // unapply item_condition == 0 or item_condition > 0 both are handled same way here
         // normally players drop their weapon to floor, if they go item_condition 0, I am not sure how this is handled for non players
 
-        fix_monster(who);
+        CLEAR_FLAG(what, FLAG_APPLIED);
+
+        if (QUERY_FLAG(who, FLAG_CAN_STACK))
+        {
+            SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+            merge_ob(what, NULL);
+            CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+        }
+
+        FIX_MONSTER(who, "apply_equipment_player unapply");
         return 0; // unapply handling is finished
     }
 
@@ -2012,7 +1965,7 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
     if (aflags & AP_BASIC_FLAGS == AP_UNAPPLY) // outer call is a strict unapply order
     {
         // someone wants us to AP_UNAPPLY and unapplied item?
-        LOG(llevInfo, "INFO:: %s:apply_equipment_no_player(): call with AP_UNAPPLY on unapplied item %s for player!\n",
+        LOG(llevInfo, "INFO:: %s:apply_equipment_player(): call with AP_UNAPPLY on unapplied item %s for player!\n",
             __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
         return 0;
     }
@@ -2099,7 +2052,7 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
                     tmp->type == BOW ||
                     (tmp->type == ARROW && tmp->subtype >= SUBTYPE_MISSILE_THROW))
                 {
-                    if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                    if (apply_equipment_monster(who, tmp, AP_UNAPPLY) == 1)
                         return 1;
                 }
                 continue;
@@ -2108,7 +2061,7 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
                 (tmp->type != ARROW || tmp->subtype < SUBTYPE_MISSILE_THROW) && // special check for ammunition
                 (tmp->type != RING || rings++ > 1)) // skip one ring
             {
-                if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                if (apply_equipment_monster(who, tmp, AP_UNAPPLY) == 1)
                     return 1;
             }
         }
@@ -2123,7 +2076,9 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
     if (what->nrof > 1 && what->type != ARROW)
         tmp = get_split_ob(what, what->nrof - 1);
         if (tmp != NULL)
-            tmp = insert_ob_in_ob(tmp, who);
+        {
+             tmp = insert_ob_in_ob(tmp, who);
+        }
 
     switch (what->type)
     {
@@ -2157,7 +2112,7 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
 
     SET_FLAG(what, FLAG_APPLIED);
 
-    fix_monster(who);
+    FIX_MONSTER(who, "apply_equipment_player");
     return 0;
 }
 
@@ -2183,7 +2138,7 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
 // AP_IGNORE_CURSE 32 ignore curse/damned
 // AP_QUIET        64 silence player ndi message
 
-// this is still jump in, also for non players, but has split call to apply_equipment_no_player
+// this is still jump in, also for non players, but has split call to apply_equipment_player
 // ai_bow_attack_enemy in monster_behaviours.c is also calling us
 // ThingCanDiscard and ThingCanPickUp in item.c are also calling us to unapply items when moved
 // we also have recursiv calls to unapply previous items of same type/slot
@@ -2192,6 +2147,13 @@ int apply_equipment_no_player(object_t *who, object_t *what, int aflags)
 // I remove the AP_QUIET checks
 // this function returns the non boolean logic, 0 is success, 1 is error
 // todo perhaps make it boolean logic return?
+
+// new logic using player equipment pointers is also problematic,
+// unclean code unapplying/applying items without care about these pointers could lead to illegal pointers
+// so we need to make sure, to call a FIXPLAYER or call a fix_player_equipment_pointers or set/null the pointer manuelly
+// but it was commented here as a todo to use shortcuts.
+// so we need to catch all the on the fly apply/unapply handling in relation to types using player slots, missing pointer fixes
+
 int apply_equipment(object_t *who, object_t *what, int aflags)
 {
     player_t *pl;
@@ -2217,11 +2179,10 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     }
 
     if (who->type != PLAYER)
-        return apply_equipment_no_player(who, what, aflags);
+        return apply_equipment_monster(who, what, aflags);
 
     // we can focus from here on players
-
-    // we should really catch this ONE AND ONLY in insert_ob_in_map
+    // we should really catch this ONE AND ONLY at the places manipulating pl->ob and ob->custom_attrset
     // a who->type player without who->ob is always invalid
     if (!(pl = CONTR(who)))
     {
@@ -2259,12 +2220,24 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             return 1; // can't unapply because cursed/damned
         }
 
+        int num = find_equipment_pointer_number_by_object(pl, what);
+
         /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-            return 1; // if event wants us to stop here, we do
-        // but this is no good idea, event need to call a FIX_PLAYER or need to NULL the pl->equipment pointer
-        // also event skips clear FLAG_APPLIED, merge AND client update
-        // so if scripter wants to stop us he need to handle this all alone
+        {
+             // if event wants us to stop here, we do
+             // but we better check, ...
+             if (!QUERY_FLAG(what, FLAG_APPLIED))
+             {
+                 if (num >= 0 && pl->equipment[num] != NULL)
+                 {
+                     LOG(llevInfo, "Info:: %s:apply_equipment(): %s : event unapplied %s without cleanup pl->equipment pointer!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+                     pl->equipment[num] = NULL;
+                 }
+             OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+             }
+             return 1;
+        }
 
         // I changed the ndi logic, so all condition 0 equip is catched here
         if (what->item_condition == 0)
@@ -2320,16 +2293,22 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             }
         }
 
+        if (num >= 0)
+            pl->equipment[num] = NULL;
+        CLEAR_FLAG(what, FLAG_APPLIED); // need to be before FIX_PLAYER call and also before merge_ob
+        // merge is remerging an unapplied stackable to a possible matching stack
+        // so player carry should not change and this means no need to call a fix_player_weight
+        // also we are calling a FIX_PLAYER behind
+        SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+        merge_ob(what, NULL);
+        CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+
         // we need a FIX_PLAYER here to show the player their status changes
         // old change_abil code had an included fix_player call, now this change_abil code is included in fix_player
         // but outside call can set FLAG_NO_FIX_PLAYER, if this makes sense
         // for example when apply need a unapply call first, then we can ndi status changes in relation to both actions
-
-        CLEAR_FLAG(what, FLAG_APPLIED); // need to be before FIX_PLAYER call
         FIX_PLAYER(who, "apply_equipment - unapply");
-
-        merge_ob(what, NULL); // calling merge_ob can also produce more unnecessary calls to FIXPLAYER or fix_player_weight todo
-        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
         return 0; // unapply handling is finished
     }
 
@@ -2363,7 +2342,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     {
         ndi(NDI_UNIQUE, 0, who, "%s is broken and can't be applied.",
             query_name(what, who, ARTICLE_DEFINITE, 0));
-
         return 1;
     }
 
@@ -2377,7 +2355,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                      pl->equipment[PLAYER_EQUIP_BOW]->type != BOW ||
                      pl->equipment[PLAYER_EQUIP_BOW]->subtype != what->subtype))
                 {
-                    ndi(NDI_UNIQUE, 0, who, "You can't use %s with applied range weapon!",
+                    ndi(NDI_UNIQUE, 0, who, "You can't use %s without applied range weapon!",
                         QUERY_SHORT_NAME(what, NULL));
 
                     return 1;
@@ -2502,6 +2480,10 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     // I try a new logic
     // we "shift" the rings. We remove LRING, we shift RRING to LRING and put our new ring on RRING
     // this way, players can switch 2 rings with 2 apply actions.
+    // ...
+    // this shift atm don't work, because fixplayer or fix_player_equipment_pointers are reseting pointers
+    // and assign applied rings new by order in inventory
+    // I don't want to mess up players inventory to make this logic working
 
     // setting this flag here, we can supress one call to fixplayer when unapplying the blocking item
     // this also gives a nice status change text in relation to a switch unapply/apply action
@@ -2525,8 +2507,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                     CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
                     return 1; // both rings can't be unapplied
                 }
-
-                num == PLAYER_EQUIP_RRING; // success on removing PLAYER_EQUIP_RRING
+                num = PLAYER_EQUIP_RRING; // success on removing PLAYER_EQUIP_RRING
             }
             else
             {
@@ -2534,7 +2515,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                  // ignore curse on PLAYER_EQUIP_RRING, we don't want to remove it, we shift it to other slot
                  pl->equipment[PLAYER_EQUIP_LRING] = pl->equipment[PLAYER_EQUIP_RRING];
                  pl->equipment[PLAYER_EQUIP_RRING] = NULL;
-                 num == PLAYER_EQUIP_RRING;
+                 num = PLAYER_EQUIP_RRING;
             }
         }
     }
@@ -2554,8 +2535,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         }
     }
 
-    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
-
     // so now we have the player equipment pointer num or -1
     if (num < 0) // has no slot
     {
@@ -2569,12 +2548,17 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 if (QUERY_FLAG(tmp, FLAG_APPLIED)) // && tmp != what) no need for tmp!=what check, what is always unapplied here
                 {
                     if (apply_equipment(who, tmp, AP_UNAPPLY) == 1)
+                    {
+                        CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
                         return 1; // other object can't be unapplied
+                    }
                     // we could break here or continue to unapply potencial double applied non slots
                 }
             }
         }
     }
+
+    CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
 
     // triggering an object event here, could lead to unclean item handling, where we unapply an old item first
     // only to hear from event, you can't use this weapon
@@ -2588,9 +2572,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     // allow to apply only nrof 1 as equipment, except ammo, split the rest to tmp, we reinsert this rest later
     // the split will move to first position in directory
     // we don't catch any split errors here, in this situations could be, who applies nrof > 1 equipment
-    // these "unclean" logics on splitting and merging,
-    // leading for sure to "some" redundancy calls to fix_player_weight
-    // todo find a way to entangle and improve these logics
 
     if (what->nrof > 1 && what->type != ARROW)
     {
@@ -2673,10 +2654,10 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
 static void ApplyLightRefill(object_t *who, object_t *op)
 {
     object_t *item;
-    int     tmp;
+    int tmp;
 
     item = find_marked_object(who);
-    if (!item)
+    if (item == NULL)
     {
         ndi(NDI_UNIQUE, 0, who, "Mark a light source first you want refill.");
         return;
@@ -2712,7 +2693,9 @@ static void ApplyLightRefill(object_t *who, object_t *op)
         item->stats.food += op->stats.food;
         ndi(NDI_UNIQUE, 0, who, "You refill %s with %d units from %s.",
             query_name(item, who, ARTICLE_DEFINITE, 0), op->stats.food, QUERY_SHORT_NAME(op, who));
+        SET_FLAG(op, FLAG_NO_FIX_OBJECT);
         decrease_ob_nr(op, 1);
+        CLEAR_FLAG(op, FLAG_NO_FIX_OBJECT);
     }
     else
     {
@@ -2896,7 +2879,7 @@ void turn_off_light(object_t *op)
 }
 
 // this is temporary to entangle overloaded code
-void apply_light_no_player(object_t *who, object_t *what)
+void apply_light_monster(object_t *who, object_t *what)
 {
     // burned out torches, other light sources/items with last_sp==0
     if (!what->last_sp)
@@ -2944,7 +2927,7 @@ void apply_light_on_map(object_t *who, object_t *op)
 {
     if (who->type != PLAYER)
     {
-        apply_light_no_player(who, op);
+        apply_light_monster(who, op);
         return;
     }
 
@@ -2952,7 +2935,7 @@ void apply_light_on_map(object_t *who, object_t *op)
      * -- to prevent players buggering about with map design and puzzles. */
 
     // great everywhere we have the rule to set the FLAG_NO_FIX_PLAYER on player ...
-    // and here we use it on light objects not allowed to toogle?
+    // and here we use it on light objects to control different ndi
 
     if (QUERY_FLAG(op, FLAG_NO_FIX_PLAYER)) /* FLAG_NO_APPLY would be better but there is no arch attribute */
     {
@@ -3047,7 +3030,7 @@ void apply_light(object_t *who, object_t *what)
 {
      if (who->type != PLAYER) // redirect to non player code (no ndi needed)
      {
-         LOG(llevInfo, "Info:: %s: apply_light(): Redirect to apply_light_no_player.\n",__FILE__); // todo msg
+         LOG(llevInfo, "Info:: %s: apply_light(): Redirect to apply_light_monster.\n",__FILE__); // todo msg
          apply_light_on_map(who,what);
          return;
      }
@@ -3105,11 +3088,10 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     char *nug_name;
     uint8 repair_amt;
     uint8 orig_quality;
+    char *amount;
 
     if (op->type != PLAYER)
-    {
         return;
-    }
 
     // query_name code can rotate max to 5 static buffers
     // be carefully if you want hold a pointer to the generated text for longer
@@ -3178,17 +3160,16 @@ static void ApplyAnvil(object_t *op, object_t *anv)
     }
 
     if (item->item_condition == 100)
-        ndi(NDI_UNIQUE, 0, op, "You fully repaired %s.", item_name);
+        amount = "fully";
     else
-        ndi(NDI_UNIQUE, 0, op, "You partially repaired %s.", item_name);
+        amount = "partially";
+    ndi(NDI_UNIQUE, 0, op, "You %s repaired %s.", amount, item_name);
 
-    decrease_ob_nr(nug, 1);
+    decrease_ob_nr(nug, 1); // fix_player_weight
 
     // material_repair_item has a chance to permanently damage an item if its condition falls too low.
     if (orig_quality != item->item_quality)
-    {
         ndi(NDI_UNIQUE, 0, op, "But no matter how hard you try, %s doesn't feel quite like it used to.", item_name);
-    }
 }
 
 static void ApplyHomestone(object_t *op, object_t *homestone)
@@ -3213,7 +3194,7 @@ static void ApplyHomestone(object_t *op, object_t *homestone)
                 ndi(NDI_UNIQUE, 0, op, "Powerful forces prevent using your homestone here!");
                 return;
             }
-            if (!pl->rest_sitting)
+            if (pl->rest_sitting == 0)
             {
                 ndi(NDI_UNIQUE, 0, op, "You need to rest to use your homestone.");
                 return;
@@ -3226,13 +3207,13 @@ static void ApplyHomestone(object_t *op, object_t *homestone)
             }
 
             ndi(NDI_UNIQUE, 0, op, "You use your homestone.");
-            decrease_ob_nr(homestone, 1);
+            decrease_ob_nr(homestone, 1); // fix_player_weight
             (void)enter_map_by_name(pl->ob, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
             play_sound_player_only(pl, SOUND_TELEPORT, SOUND_NORMAL, 0, 0);
 
             // standup after teleport
-            pl->rest_mode = pl->rest_sitting = 0;
-            pl->resting_reg_timer = 0;
+            // pl->rest_mode = pl->rest_sitting = 0;
+            // pl->resting_reg_timer = 0;
 
             // remove objects used by map logics, which should not stay in player inventory when homestoning
             clean_on_jump(op);

@@ -2535,7 +2535,7 @@ static void LoadObjects(map_t *m, FILE *fp, int mapflags)
         }
 
         if (op->type == MONSTER)
-            fix_monster(op);
+            FIX_MONSTER(op, "LoadObjects");
 
 next:
         /* We always need a fresh object for the next iteration */

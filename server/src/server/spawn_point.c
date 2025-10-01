@@ -101,7 +101,7 @@ static void Autogen(object_t *monster, sint16 diff)
 
     // The code in adjust_monster was directly included in this function
     // but some of it is useful for command_spawn(), so has been separated out
-    adjust_monster(monster);
+    adjust_monster(monster); // randomize attack/resists in relation to monster->item_condition
 
     if (monster->randomitems && monster->masks)
     {
@@ -118,6 +118,19 @@ static void Autogen(object_t *monster, sint16 diff)
     SETUP_MOB_DATA(monster);
 }
 
+// randomize attack/resists in relation to monster->item_condition
+// sets monster attacks and resists dynamically, if not definied different from arch definitions (by mapmakers)
+// but only if arches are not zeroed (no resist/attack definitions by makmakers) or for resists also not maxed (100) = immun
+// if a mapmaker has set attacks/resists manuelly nothing will be changed here
+// the dynamically adjustment is in relation to monster->item_condition
+// the additionally added random rolled value is between - monster->item_condition and + monster->item_condition
+// this means a monster->item_condition = 50 would "tune" the original arcresists by rnd -50 to +50
+// capped on resists to -100 to +100
+// attack is equivalent logic for the roll, but the total result is capped to 0 to 200
+// monster->item_condition is a mapmaker adjustment to make definitions of resists and attacks a little more random
+
+// this means when arches say this is x% and mapmakers want this x% with the a dynamic item_condition %, this is not possible
+// if mapmakers want use the dynamic, they must know the original arch value and explizit can't use this value
 void adjust_monster(object_t *monster)
 {
     int i;
@@ -125,9 +138,8 @@ void adjust_monster(object_t *monster)
     if (monster->type != MONSTER)
         return;
 
-    /* monster->item_condition modifies the mob's attack_ and resist_
-     * attributes *that are non-zero in the arch and unchanged in the
-     * obj*. */
+    /* monster->item_condition modifies the mob's attack_ and resist_ attributes
+     * that are non-zero in the arch and unchanged in the obj*. */
     if (monster->item_condition > 0)
     {
         for (i = 0; i < NROFATTACKS; i++)
@@ -139,16 +151,14 @@ void adjust_monster(object_t *monster)
 
             if (arcattack != 0 && objattack == arcattack)
             {
-                objattack += RANDOM_ROLL(0 - monster->item_condition,
-                                         monster->item_condition);
+                objattack += RANDOM_ROLL(0 - monster->item_condition, monster->item_condition);
                 monster->attack[i] = MAX(0, MIN(objattack, 200));
             }
 
             /* resistances of 100 mean immunity. Don't mess with that. */
             if (arcresist != 0 && arcresist != 100 && objresist == arcresist)
             {
-                objresist += RANDOM_ROLL(0 - monster->item_condition,
-                                         monster->item_condition);
+                objresist += RANDOM_ROLL(0 - monster->item_condition, monster->item_condition);
                 monster->resist[i] = MAX(-100, MIN(objresist, 100));
             }
         }
@@ -159,6 +169,21 @@ void adjust_monster(object_t *monster)
 /* central spawn point function.
  * Control, generate or remove the generated object.
  */
+
+// -> enemy        pointer to spawned monster or NULL
+// -> last_eat     map brightness monsters can spawn
+// -> inv          spawn inventory (empty spawnpoints without spawnmobs will be discarded here)
+
+// ->stats.sp        spawn chance or stats.last_grace ???
+// -1 is special override
+// 0 = 1:1 chance
+// 1 = 1:2 chance
+
+// ->stats.last_grace
+// < 0 never spawn (-1)
+// 0 no spawn
+// I am not sure, what is the different between no and never spawn
+
 void spawn_point(object_t *op)
 {
     msp_t        *msp;
@@ -179,10 +204,11 @@ void spawn_point(object_t *op)
 
     msp = MSP_KNOWN(op);
 
-    if (op->enemy)
+    if (op->enemy) // activ monster
     {
         if (OBJECT_VALID(op->enemy, op->enemy_count)) /* all ok, our spawn have fun */
         {
+            // some mobs spawn only at special day time in relation to map brightness
             if (op->last_eat) /* check darkness if needed */
             {
                 b = brightness[ABS(op->last_eat)] * ((op->last_eat < 0) ? -1 : 1);
@@ -206,6 +232,9 @@ void spawn_point(object_t *op)
      * with that "trick" we force for map loading the
      * default spawns of the map because sp is 0 as default.
      */
+
+    // sp == -1 forces spawn during map loading (default sp)
+
     /*LOG(llevNoLog,"SPAWN...(%d,%d)",op->x, op->y);*/
     if (op->stats.sp == -1)
     {
@@ -218,6 +247,10 @@ void spawn_point(object_t *op)
         }
         if (op->last_grace && (gg = (RANDOM() % (op->last_grace + 1)))) /* if >0 and random%x is NOT null ... */
         {
+            // for op->last_grace = 1 its %2, so gg could be 0 or 1, this means 50% chance (only gg == 0 is success)
+            // for op->last_grace = 2 its %3, so gg could be 0,1,2 this means 33% chance (only gg == 0 is success)
+
+
             /*LOG(llevNoLog," chance: %d (%d)\n",gg,op->last_grace);*/
             return;
         }
@@ -295,6 +328,11 @@ void spawn_point(object_t *op)
     /* TODO: The old code logged a mapbug if DIRECTLY nested rds are found.
      * Right call, wrong place. This should be logged (and possibly fixed)
      * during map load. */
+
+    // we have now lots of insert/remove action for this mob
+    // prevent unnecessary fix_player procesing, we we trigger it manuelly once at the end
+    SET_FLAG(mob, FLAG_NO_FIX_PLAYER);
+
     FOREACH_OBJECT_IN_OBJECT(this, mob, next)
     {
         if (this->type == TYPE_RANDOM_DROP)
@@ -305,17 +343,19 @@ void spawn_point(object_t *op)
             {
                 FOREACH_OBJECT_IN_OBJECT(this, rd, next)
                 {
+                    // remove random drop from random drop container and insert it in mob
                     remove_ob(this);
                     insert_ob_in_ob(this, mob);
                 }
 
                 next = rd->below;
             }
-
-            remove_ob(rd);
+            // remove random drop container
+            remove_ob(rd); // another fixmonster
         }
     }
 
+    // calc x, y of multiparts
     FOREACH_PART_OF_OBJECT(this, mob, next)
     {
         this->map = op->map;
@@ -323,16 +363,21 @@ void spawn_point(object_t *op)
         this->y = msp->y + this->arch->clone.y + OVERLAY_Y(i);
     }
 
+    // plugin PRESPAWN event, frequently high used for dungeons
     plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_PRESPAWN, op, mob, NULL, NULL, 0, 0, 0);
+    // last NULL is for a pointer to a shstr_t *msg, can we use this to silence plugin output?
+    // atm dungeon prespawn events are spamming the logs
 
+    // mob masks to give mob multiply abilities
+    // mainly used by dungeons to build up dynamically mask in relation to dungeon tier level
     mask = mob->masks = op->masks;
-
     while (mask)
     {
         give_artifact_abilities(mob, mask->objlink.art);
         mask = mask->next;
     }
 
+    // some dynamically pre adjustments (monster level, items and abilities, randomize attack/resists)
     Autogen(mob, op->map->difficulty);
 
     /* normal spawning may be interrupted by a script, allowing you to do
@@ -342,8 +387,10 @@ void spawn_point(object_t *op)
      * script-interrupted spawns, and are in fact removed (because such spawns
      * can be infinite). */
     tag = mob->count;
+    CLEAR_FLAG(mob, FLAG_NO_FIX_PLAYER);
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, mob, NULL, NULL, 0, 0, 0))
     {
+
         if (OBJECT_VALID(mob, tag))
         {
             mob->last_eat = 0;
@@ -366,18 +413,19 @@ void spawn_point(object_t *op)
     op->enemy = mob; /* chain the mob to our spawn point */
     op->enemy_count = mob->count;
 
-    /* perhaps we have later more unique mob setting - then we can store it here too.
-     */
+    /* perhaps we have later more unique mob setting - then we can store it here too. */
+
     this = arch_to_object(op->other_arch); /* create spawn info */
     this->owner = op; /* chain spawn point to our mob */
     this->owner_count = op->count;
+    SET_FLAG(this, FLAG_NO_FIX_OBJECT);
     insert_ob_in_ob(this, mob);      /* and put it in the mob */
-
+    CLEAR_FLAG(this, FLAG_NO_FIX_OBJECT);
     SET_MULTI_FLAG(mob, FLAG_SPAWN_MOB); /* FINISH: now mark our mob as a spawn */
     // protection against unfair spawns, give player some reaction time
     mob->speed_left = -1;
     SET_FLAG(mob, FLAG_SPAWN_IMMUNE);
-    fix_monster(mob); /* fix all the values and add in possible abilities or forces ... */
+    FIX_MONSTER(mob, "spawn_point"); /* fix all the values and add in possible abilities or forces ... */
 
     /* *now* all is done - *now* put it on map */
     /* I am not 100% sure this change is best, but it seems that sometimes a
@@ -459,8 +507,7 @@ void make_mob_homeless(object_t *mob)
          * ones. */
         mob->stats.food = 300;
     }
-
-    fix_monster(mob);
+    FIX_MONSTER(mob, "make_mob_homeless");
 }
 
 /* RemoveStuff() is a recursive function to remove all 'dangerous' objects from

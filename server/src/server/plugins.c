@@ -1007,8 +1007,8 @@ CFParm * CFWCreateObject(CFParm *PParm)
     newobj->x = *(int *) (PParm->Value[2]);
     newobj->y = *(int *) (PParm->Value[3]);
 
-    if(newobj->type == MONSTER)
-        fix_monster(newobj);
+    if (newobj->type == MONSTER)
+        FIX_MONSTER(newobj, "CFWCreateObject");
 
     newobj = insert_ob_in_map(newobj, (map_t *) (PParm->Value[1]), NULL, 0);
 

@@ -697,7 +697,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
         (void)command_time(op, "verbose");
     }
 
-    FIX_PLAYER(op ,"check login - first fix");
+    FIX_PLAYER(op, "check login - first fix");
     shutdown_agent(-1, SERVER_EXIT_NORMAL, pl, NULL);
     (void)get_online_players_info(NULL, pl, 1);
 

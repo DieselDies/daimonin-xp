@@ -286,6 +286,9 @@ void object_gc()
 /* Function examines the 2 objects given to it, and returns true if they can be merged together. */
 static inline int can_merge(object_t *ob1, object_t *ob2)
 {
+    if (ob1 == ob2)
+        return 0;
+
     /* Non-stackable objects of course cannot merge. */
     if (!QUERY_FLAG(ob1, FLAG_CAN_STACK) ||
         !QUERY_FLAG(ob2, FLAG_CAN_STACK))
@@ -316,7 +319,6 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      * this is true under all circumstances for all objects.
      */
     if (ob1->type != ob2->type
-     || ob1 == ob2
      || ob1->arch != ob2->arch
      || ob1->subtype != ob2->subtype
      || ob1->material != ob2->material
@@ -417,35 +419,29 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
      || (memcmp(&ob1->attack, &ob2->attack, sizeof(ob1->attack)) != 0))
         return 0;
 
+    /* compare the flags */
+    if (ob1->flags[0] != ob2->flags[0]
+     || ob1->flags[1] != ob2->flags[1]
 
-    /* very special check... we have to ignore the applied flag
-     * for stacked items like arrows. This will be enhanced perhaps
-     * in the future for more stacked and applyable items.
-     */
-    if(ob1->flags[2] != ob2->flags[2])
-    {
-        if(ob1->type == ARROW)
-        {
-            if ((ob1->flags[2] | FLAG_APPLIED_LSHIFT) != (ob2->flags[2] | FLAG_APPLIED_LSHIFT))
-            {
-                return 0;
-            }
-        }
-        else
-        {
-            return 0;
-        }
-    }
+     // flags[2]
+     || (ob1->type == ARROW
+         // for arrows : mask out FLAG_NO_FIX_OBJECT and FLAG_APPLIED
+         ? ((ob1->flags[2] | FLAG_APPLIED_LSHIFT | FLAG_NO_FIX_OBJECT_LSHIFT)
+             != (ob2->flags[2] | FLAG_APPLIED_LSHIFT | FLAG_NO_FIX_OBJECT_LSHIFT))
+         // for other: mask out FLAG_NO_FIX_OBJECT
+         : ((ob1->flags[2] | FLAG_NO_FIX_OBJECT_LSHIFT)
+             != (ob2->flags[2] | FLAG_NO_FIX_OBJECT_LSHIFT))
+        )
 
+     || ob1->flags[3] != ob2->flags[3]
+     // mask out out REMOVED, BEEN_APPLIED, and INSERTED
+     || (ob1->flags[4] | FLAG_REMOVED_LSHIFT) != (ob2->flags[4] | FLAG_REMOVED_LSHIFT)
+    )
+        return 0;
 
     if (ob1->randomitems != ob2->randomitems
      || ob1->abilities != ob2->abilities
      || ob1->other_arch != ob2->other_arch
-     || ob1->flags[0] != ob2->flags[0]
-     || ob1->flags[1] != ob2->flags[1]
-     || ob1->flags[3] != ob2->flags[3]
-        // Filter out REMOVED, BEEN_APPLIED, and INSERTED as these inherently won't match during merging.
-     || (ob1->flags[4] | FLAG_REMOVED_LSHIFT) != (ob2->flags[4] | FLAG_REMOVED_LSHIFT)
      || ob1->path_attuned != ob2->path_attuned
      || ob1->path_repelled != ob2->path_repelled
      || ob1->path_denied != ob2->path_denied
@@ -518,7 +514,6 @@ static inline int can_merge(object_t *ob1, object_t *ob2)
  * Returns pointer to op if it succeeded in the merge, otherwise NULL
  */
 
-// todo, we have still unnecessary and also redundant calls to merge_ob (see decrease_ob_nr)
 object_t * merge_ob(object_t *op, object_t *tmp)
 {
     /* Nothing to merge with or op is non-stackable or has nrof 0, */
@@ -536,7 +531,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
         }
         else if (op->env)
         {
-            tmp = op->env->inv;
+            tmp = op->env->inv; // from op to env to first item
         }
         else
         {
@@ -551,7 +546,7 @@ object_t * merge_ob(object_t *op, object_t *tmp)
     for (; tmp; tmp = tmp->below)
     {
         /* Don't merge with yourself! */
-        if (tmp == op)
+        if (tmp == op) // redundant: can_merge checks this too
             continue;
 
         // merge with first match we find
@@ -564,22 +559,14 @@ object_t * merge_ob(object_t *op, object_t *tmp)
                 STRING_OBJ_NAME(op), TAG(op), op->nrof);
 #endif
             // current logic : instead of merging op in tmp, we merge tmp in op
-            // we update nrof of op and remove tmp and outer functions can insert op
-            // normally a simple increase of tmp->nrof would be much faster
-            // but every call to insert_ob_in_ob or insert_ob_in_map would needed to be informed about this merge
-            // and would need to discard their own object ob and process with the existing object tmp
-            // atm I have better things to do, so I keep it this way
-            // but because each merge is a remove_ob and a insert_ob_in_ob/insert_ob_in_map
-            // we can at least avoid double calls to fix_player_weight in insert_ob_in_ob, see there
+            // we update nrof of op and remove tmp and outer function can insert op
 
             op->nrof = op->nrof + tmp->nrof;
-            remove_ob(tmp);
 
-            // we call merge_ob from so different places, I keep RegrowBurdenTree and OBJECT_UPDATE_UPD(op, UPD_NROF) in here
-            // don't want to check and rewrite all the calling places
-            // but its stupid to call a OBJECT_UPDATE_UPD(op, UPD_NROF), when we also call a OBJECT_UPDATE_INS(op)
-            // also currently OBJECT_UPDATE_UPD is redirected to a OBJECT_UPDATE_INS, so we call this twice
-            // so makes no sense to optimize this, so long client update is this dirty
+            // avoid FIX on this remove
+            SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
+            remove_ob(tmp);
+            CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
 
             if (op->env && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
                 RegrowBurdenTree(op, op->nrof, 1); // update carry of env
@@ -588,7 +575,6 @@ object_t * merge_ob(object_t *op, object_t *tmp)
             return op;
         }
     }
-
     return NULL;
 }
 
@@ -1505,49 +1491,22 @@ static void RemoveFromEnv(object_t *op)
         RecalculateEventFlags(env);
     }
 
-    // most important rule is, that we call any FIX_PLAYER or fix_player_weight BEHIND the remove and RegrowBurdenTree call
-    // this is reason, best place do to this is normaly inside here
-    // for system object, we don't need to recalc op->carrying
-    // but we need situationally call a FIXPLAYER when removed directly from player
-    // this could be improved, because not all system objects removed from players need a FIXPLAYER
-    // we can also force a FIXPLAYER on non system items, for example if player has removed an applied item
-    // this flag should only be used, in this special situation, when player env is directly above us.
-    if (env->type == PLAYER) // directly in a player
+    if (!QUERY_FLAG(op, FLAG_NO_FIX_OBJECT))
     {
-        if (!QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
-        {
-            if (QUERY_FLAG(op, FLAG_SYS_OBJECT)) // this makes only sense when directly removed from player
-            {
-                FIX_PLAYER(env, "RemoveFromEnv SYSTEM");
-            }
-            else if (QUERY_FLAG(op, FLAG_UNAPPLIED_NEED_FIX)) // ThingCanDiscard in item.c wants us to force a fixplayer
-            {
-                FIX_PLAYER(env, "RemoveFromEnv APPLIED");
-                CLEAR_FLAG(op, FLAG_UNAPPLIED_NEED_FIX);
-                // situations where this flag is set on system items or also a FLAG_NO_FIX_PLAYER is set should not happen
-                // if so, we would also need a clean of this flag there
-            }
-            else
-            {
-                fix_player_weight(env);
-            }
-        }
+        FIX_OBJECT(op, env, "RemoveFromEnv");
     }
-    else // not directly in a player
+
+    // sanity check, if someone was to lazy to clear FLAG_APPLIED
+    // we better check the player equipment pointer for op
+    if QUERY_FLAG(op, FLAG_APPLIED)
     {
-        // check if we are in an env inside a player
-        object_t *tmp = env;
-        while (tmp->env != NULL)
+        if (env->type == PLAYER)
         {
-            tmp = tmp->env;
-            if (tmp->type == PLAYER)
+            int num = find_equipment_pointer_number_by_object(CONTR(env), op);
+            if (num >= 0)
             {
-                if (!QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
-                {
-                    fix_player_weight(tmp);
-                }
-                // no need to check FLAG_UNAPPLIED_NEED_FIX. we can only unapply equipped items when directly in player env
-                break;
+                CONTR(env)->equipment[num] = NULL;
+                LOG(llevDebug, "RemoveFromEnv: Remove of an applied item %s for player %s on place %d!\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(env), num);
             }
         }
     }
@@ -2298,10 +2257,9 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
 //#define INSERT_OB_IN_MAP_DEBUG
 object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const originator, const int flag)
 {
-    sint16          x,
-                    y;
-    msp_t       *msp;
-    map_t      *old_map = op->map;
+    sint16 x, y;
+    msp_t *msp;
+    map_t *old_map = op->map;
 
     /* some tests to check all is ok... some cpu ticks which tracks we have problems or not */
     if (OBJECT_FREE(op))
@@ -2586,7 +2544,7 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
     LOG(llevInfo, "DONE INSERT %s\n",STRING_OBJ_NAME(op));
     if (msp->first) LOG(llevInfo, "msp->first = %s layer %d | ", STRING_OBJ_NAME(msp->first), msp->first->layer);
     if (msp->last) LOG(llevInfo, "msp->last = object %s layer %d\n", STRING_OBJ_NAME(msp->last), msp->last->layer);
-    counter=0;
+    counter = 0;
     for (temp = msp->first; temp; temp = temp->below)
     {
         LOG(llevInfo, "->%d. %s layer %d\n", ++counter, STRING_OBJ_NAME(temp), temp->layer);
@@ -2710,11 +2668,10 @@ object_t *insert_ob_in_map(object_t *const op, map_t *m, object_t *const origina
 void replace_insert_ob_in_map(char *arch_string, object_t *op)
 {
     map_t *m = op->map;
-    sint16     x = op->x,
-               y = op->y;
+    sint16 x = op->x,
+           y = op->y;
     msp_t  *msp = MSP_KNOWN(op);
-    object_t    *this,
-              *next;
+    object_t *this, *next;
 
     /* Search for itself and remove any old instances */
     FOREACH_OBJECT_IN_MSP(this, msp, next)
@@ -2814,21 +2771,10 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
                 if (!QUERY_FLAG(op, FLAG_SYS_OBJECT))
                 {
                     RegrowBurdenTree(op, i, -1);
+                    fix_player_weight(is_player_inv(op->env));
                     flags |= UPD_WEIGHT;
-
-                    object_t *tmp = op->env;
-                    do // check if we are in a player
-                    {
-                        if (tmp->type == PLAYER)
-                        {
-                            if (!QUERY_FLAG(tmp, FLAG_NO_FIX_PLAYER))
-                            {
-                                fix_player_weight(tmp);
-                            }
-                            break;
-                        }
-                        tmp = tmp->env;
-                    } while (tmp != NULL);
+                    // todo we need a fix_player_weight here?
+                    // todo also there is some asyncronity in weight status changes when using sa mode between
                 }
 
                 OBJECT_UPDATE_UPD(op, flags);
@@ -2841,11 +2787,8 @@ object_t * decrease_ob_nr(object_t *op, uint32 i)
         }
         else // if (op->map)
         {
-            // instead of remove nrof, we remove and reinsert op
-            // this triggers a second call to merge_ob including the expensive call to can_merge
-            // at least we are not in a player or an env in a player and produce redundant fix_player_weight calls
-            // I must ignore this for the moment, I made to much other changes around insert/remove logics need to be tested first
-
+            // instead of remove nrof, we remove and reinsert op?
+            // this triggers a second call to merge_ob including a call to can_merge
             op->nrof -= i;
             remove_ob(op);
             move_check_off(op, NULL, MOVE_FLAG_VANISHED);
@@ -2991,6 +2934,16 @@ object_t *loader_insert_ob_in_ob(object_t *op, object_t *where)
     return op;
 }
 
+// macro to call insert_ob_in_ob with a fix_object behind, compatible to FIX_OBJECT macro in global.h
+// object, where, message
+#ifdef DEBUG_FIX_OBJECT
+    #define INSERT_OB_IN_OB_FIX(_o_, _w_, _m_) insert_ob_in_ob(_o_, _w_); \
+    fix_object(_o_, _w_, _m_);
+#else
+    #define INSERT_OB_IN_OB_FIX(_o_, _w_, _f_) insert_ob_in_ob(_o_, _w_); \
+    fix_object(_o_, _w_);
+#endif
+
 // insert op in where
 // return op or NULL (op can have different nrof after merged)
 object_t *insert_ob_in_ob(object_t *op, object_t *where)
@@ -2998,41 +2951,35 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
     map_t    *map;
     object_t *merged;
 
-    if (!op)
+    if (op == NULL)
     {
-        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert nothing!\n",
-            __FILE__);
-
+        LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert nothing!\n", __FILE__);
         return NULL;
     }
-    else if (!where)
+    else if (where == NULL)
     {
         LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert %s[%d] in nowhere!\n",
             __FILE__, STRING_OBJ_NAME(op), TAG(op));
-
         return op;
     }
     if (!QUERY_FLAG(op, FLAG_REMOVED))
     {
         LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert non-removed %s[%d]!\n",
             __FILE__, STRING_OBJ_NAME(op), TAG(op));
-
-        // we call this bug and return "everything is fine" ?
-        return op; // todo rethink this
+        return NULL; // I changed the return to error code, lets check if this makes compatible problems
     }
     else if (op->more)
     {
         LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert multipart %s[%d]!\n",
             __FILE__, STRING_OBJ_NAME(op), TAG(op));
 
-        return op; // todo rethink this return
+        return NULL; // I changed the return to error code, lets check if this makes compatible problems
     }
     else if (where->head)
     {
         where = where->head;
         LOG(llevBug, "BUG:: %s:insert_ob_in_ob(): Attempt to insert %s[%d] in multipart's body, redirecting to head %s[%d]!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(where),
-            TAG(where));
+            __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(where), TAG(where));
     }
 
     /* A stackable object with nrof 0 is junk.
@@ -3040,9 +2987,17 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
      * can be un-removed here. */
     if (op->nrof == 0 && QUERY_FLAG(op, FLAG_CAN_STACK))
     {
-        LOG(llevInfo, "Info:: %s:insert_ob_in_ob(): Called with FLAG_CAN_STACK on nrof 0 for %s[%d]!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
-        // I want to log this, if this is common practice or a rar situation, if so we should log it as llevBug.
+        LOG(llevInfo, "Info:: %s:insert_ob_in_ob(): %s[%d] with FLAG_CAN_STACK and nrof 0! Skip insert in %s[%d]!\n",
+            __FILE__, STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(where), TAG(where));
+        // I want to log this, if this is common practice or a rar situation.
+        // looks like this is more a situation a map maker is working unclean, so not good to log this as a llevBug.
+        // to find map name, find highest env and check if it is in a map
+        object_t *tmp;
+        for (tmp = where; tmp->env != NULL; tmp = tmp->env);
+        if (tmp->map)
+        {
+            LOG(llevInfo, "Info:: %s:insert_ob_in_ob(): map: %s, path %s!\n", tmp->map->name, tmp->map->path);
+        }
         return NULL;
     }
 
@@ -3070,34 +3025,16 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
 
     // merge uses twisted logic
     // when found a match it's adding his nrof to our op and deleting his match
-    // so because of the remove_ob call in merge_ob when "merging", we produce a second call to fix_player_weight
-    // if we want not double call fix_player_weight we need flag FLAG_NO_FIX_PLAYER
-    // but where could be also a non player env in a player and we NEED to set FLAG_NO_FIX_PLAYER on player
-    // that's reason we need get the player object here, what means more processing time
-    // but we save extra math of emcumbrance and speed
-
-    object_t *env = where;
-    if (env->type != PLAYER) // if env is directly a player, we can skip the env search
-    {
-        while (env->env != NULL)
-        {
-            env = env->env;
-            if (env->type == PLAYER)
-            {
-                break;
-            }
-        }
-    }
-
-    if (env->type == PLAYER && !QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
-    {
-        SET_FLAG(env, FLAG_NO_FIX_PLAYER);
-        merged = merge_ob(op, NULL); // returns op or NULL
-        CLEAR_FLAG(env, FLAG_NO_FIX_PLAYER);
-    }
-    else
+    // so because of the remove_ob call in merge_ob when "merging", we would produce unnecessary FIX calls
+    if (QUERY_FLAG(op, FLAG_NO_FIX_OBJECT)) // an outer function is in control of this flag
     {
         merged = merge_ob(op, NULL); // returns op or NULL
+    }
+    else // prevent a FIX
+    {
+        SET_FLAG(op, FLAG_NO_FIX_OBJECT);
+        merged = merge_ob(op, NULL); // returns op or NULL
+        CLEAR_FLAG(op, FLAG_NO_FIX_OBJECT);
     }
 
     // we use merged only as flag, when merged, the call to RegrowBurdenTree() was done in merge_ob
@@ -3152,32 +3089,10 @@ object_t *insert_ob_in_ob(object_t *op, object_t *where)
 
     update_ob_speed(op); // this is update_ob_speed on op, FIX_PLAYER or fix_player_weight do this on player
     OBJECT_UPDATE_INS(op); // for system objects probably not needed for players, but could be sa is linked to
-    // todo could be optimized
 
-    if (where->type == PLAYER) // directly in player
+    if (!QUERY_FLAG(op, FLAG_NO_FIX_OBJECT)) // an outer function is in control of this flag
     {
-        if (!QUERY_FLAG(where, FLAG_NO_FIX_PLAYER))
-        {
-            // redirect non system to fix_player_weight saves a lot cpu ticks
-            if (QUERY_FLAG(op, FLAG_SYS_OBJECT))
-            {
-                // it's still an overload doing a fixplayer for all system objects.
-                // todo : we could add some type checks here, where we don't need a fixplayer
-                // but wait first, when and how often this triggers now, after we redirected the majority to fix_player_weight
-                FIX_PLAYER(where, "insert_ob_in_ob()");
-            }
-            else
-            {
-                fix_player_weight(where);
-            }
-        }
-    }
-    else if (env->type == PLAYER) // not directly in player (instead we are in an env in a player)
-    {
-        if (!QUERY_FLAG(env, FLAG_NO_FIX_PLAYER))
-        {
-            fix_player_weight(env);
-        }
+        FIX_OBJECT(op, where, "insert_ob_in_ob");
     }
 
     return op;
@@ -3429,8 +3344,8 @@ static void monster_initializer(object_t *op)
 {
     /* We only want to initialize monsters inside objects here. Monsters on maps
      * are handled by map.c:map.c/LoadObjects() after they have been inserted onto the map */
-    if(op->env)
-        fix_monster(op);
+    if (op->env)
+        FIX_MONSTER(op, "monster_initializer");
 }
 
 /** Initialize the table of object initializers. */

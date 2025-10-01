@@ -918,58 +918,58 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
     player_t *pl;
     int r, i, flag_fix = 0;
 
-    if(op->type != PLAYER || !(pl = CONTR(op)))
+    if (op->type != PLAYER || !(pl = CONTR(op)))
         return;
 
     /*ndi(NDI_UNIQUE, 0, op, "num: %d chance:%d base:%d", num,chance,base);*/
     flag_fix = 0;
-    while(num--)
+    while (num--)
     {
 
-        if(chance < (RANDOM()%100))
+        if (chance < (RANDOM()%100))
             continue;
 
         r = RANDOM() % PLAYER_EQUIP_MAX; /* get a random slot */
 
         /* get the first slot with something in using random start slot */
-        for(i=0;i<PLAYER_EQUIP_MAX;i++)
+        for (i=0; i < PLAYER_EQUIP_MAX; i++)
         {
-            if((item = pl->equipment[(r+i)%PLAYER_EQUIP_MAX]))
+            if ((item = pl->equipment[(r+i)%PLAYER_EQUIP_MAX]))
             {
                 /* only damage weapons? */
-                if((base & HIT_FLAG_WEAPON) && item->type != WEAPON)
+                if ((base & HIT_FLAG_WEAPON) && item->type != WEAPON)
                     continue;
                 break;
             }
         }
 
-        if(i==PLAYER_EQUIP_MAX) /* nothing there we can damage */
+        if (i==PLAYER_EQUIP_MAX) /* nothing there we can damage */
         {
-            if(flag_fix)
-                FIX_PLAYER(op ,"material_attack_damage - leave");
+            if (flag_fix)
+                FIX_PLAYER(op, "material_attack_damage - leave");
             return;
         }
 
-        if(base & MATERIAL_BASE_SPECIAL)
+        if (base & MATERIAL_BASE_SPECIAL)
         {
             /* if we miss a single immunity, special will do damage.
              * all 4 immunites = item can't be damaged
              */
-            if( QUERY_FLAG(op, FLAG_PROOF_PHYSICAL) &&
-                    QUERY_FLAG(op, FLAG_PROOF_MAGICAL) &&
-                    QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL) &&
-                    QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
+            if (QUERY_FLAG(op, FLAG_PROOF_PHYSICAL) &&
+                QUERY_FLAG(op, FLAG_PROOF_MAGICAL) &&
+                QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL) &&
+                QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
                 continue;
         }
         else
         {
-            if(base & MATERIAL_BASE_PHYSICAL && !QUERY_FLAG(op, FLAG_PROOF_PHYSICAL))
+            if (base & MATERIAL_BASE_PHYSICAL && !QUERY_FLAG(op, FLAG_PROOF_PHYSICAL))
                 goto mnaterial_dmg_jmp;
-            if(base & MATERIAL_BASE_ELEMENTAL && !QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL))
+            if (base & MATERIAL_BASE_ELEMENTAL && !QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL))
                 goto mnaterial_dmg_jmp;
-            if(base & MATERIAL_BASE_MAGICAL && !QUERY_FLAG(op, FLAG_PROOF_MAGICAL))
+            if (base & MATERIAL_BASE_MAGICAL && !QUERY_FLAG(op, FLAG_PROOF_MAGICAL))
                 goto mnaterial_dmg_jmp;
-            if(base & MATERIAL_BASE_SPHERICAL && !QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
+            if (base & MATERIAL_BASE_SPHERICAL && !QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
                 goto mnaterial_dmg_jmp;
 
             continue; /* no missing immunity found - item has resisted */
@@ -1035,8 +1035,8 @@ void material_attack_damage(object_t *op, int num, int chance, int base)
         flag_fix = 1;
     }
 
-    if(flag_fix)
-        FIX_PLAYER(op ,"material_attack_damage - end");
+    if (flag_fix)
+        FIX_PLAYER(op, "material_attack_damage - end");
 }
 
 /* repair costs for item - owner is owner of that item */

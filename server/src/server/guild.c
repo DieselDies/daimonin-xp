@@ -59,14 +59,14 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
 {
     object_t *guild;
 
-    if(!pl->ob)
+    if (!pl->ob)
     {
         return NULL;
     }
 
-    if(pl->guild_force && pl->guild_force->slaying) /* some sanity checks */
+    if (pl->guild_force && pl->guild_force->slaying) /* some sanity checks */
     {
-        if(!strcmp(pl->guild_force->slaying, name)) /* double join?? */
+        if (!strcmp(pl->guild_force->slaying, name)) /* double join?? */
         {
             return pl->guild_force;
         }
@@ -74,9 +74,9 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
         guild_leave(pl); /* force a guild leave of previous guild */
     }
 
-    if((guild = guild_get(pl, name))) /* we have an old guild, was in a guild or want/must we rejoin ? */
+    if ((guild = guild_get(pl, name))) /* we have an old guild, was in a guild or want/must we rejoin ? */
     {
-        if(guild->subtype == SUBTYPE_GUILD_OLD) /* rejoin */
+        if (guild->subtype == SUBTYPE_GUILD_OLD) /* rejoin */
         {
             copy_object(guild, pl->guild_force);
             guild = pl->guild_force;
@@ -84,7 +84,7 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
     }
     else /* our first guild or new guild - we are ALWAYS guildless on this point */
     {
-        if(!pl->guild_force)
+        if (!pl->guild_force)
         {
             pl->guild_force = insert_ob_in_ob(arch_to_object(archetype_global._guild_force),
                                               pl->ob);
@@ -93,9 +93,9 @@ object_t *guild_join(player_t *pl, char *name, int s1_group, int s1_value, int s
         guild = pl->guild_force;
     }
 
-    if(guild->subtype != SUBTYPE_GUILD_OLD)
+    if (guild->subtype != SUBTYPE_GUILD_OLD)
     {
-        if(name)
+        if (name)
         {
             SHSTR_FREE_AND_ADD_STRING(guild->slaying, name);
         }
@@ -129,12 +129,12 @@ void guild_leave(player_t *pl)
            *walk = pl->guild_force,
            *next;
 
-    if(!pl->ob)
+    if (!pl->ob)
     {
         return;
     }
 
-    if(!walk || !walk->slaying) /* we can't leave where we are not in */
+    if (!walk || !walk->slaying) /* we can't leave where we are not in */
     {
         return;
     }
@@ -147,7 +147,7 @@ void guild_leave(player_t *pl)
         }
     }
 
-    if(!old)
+    if (!old)
     {
         old = insert_ob_in_ob(arch_to_object(archetype_global._guild_force),
                               walk);

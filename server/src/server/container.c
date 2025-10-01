@@ -60,7 +60,12 @@ static void free_container_monster(object_t *monster, object_t *op)
         monster->y += OVERLAY_Y(i);
     }
 
-    fix_monster(monster);
+    FIX_MONSTER(monster, "free_container_monster"); // todo atm code is not targeted
+    // we need also better monster summoning for this,
+    // building first a clean spawn point and when monster is dying or map unloaded
+    // also decay the spawn-point
+    // this can also be extendend to wiz /create /spawn command
+    // working logic spawning trolls or other mobs with spawn points is in scripts of unholy hole map    
 
     if (insert_ob_in_map(monster, op->map, monster, 0))
     {

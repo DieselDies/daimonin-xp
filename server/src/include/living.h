@@ -70,25 +70,45 @@ extern const char  *short_stat_name[STAT_NROF];
  * aligned.
  *
  * -- Smacky 20140822 */
+// we have light sabre and priest killrin gear, its easy to jump in negative range and easy to reach >255
+// so better keep ac/wc as sint16
+
+// Unaligned: 35
+// Internal padding: 0
+// Trailing padding: 1
+
+// Str - Pow 7x stat_t (7 Bytes) is creating one trailing padding
+
+// there is a lot of double usage here. descriptions down is only a small part of how these stats are used
+
 struct living_t
 {
     sint32 exp;      // experience
+    // exp on items is used for speed
+
     sint32 hp;       // current hit points
     sint32 maxhp;    // max hit points
     sint16 sp;       // current mana
     sint16 maxsp;    // max mana
     sint16 grace;    // current grace
     sint16 maxgrace; // max grace
-    sint16 food;     // how much food in stomach NOT USED IN THIS WAY
-    sint16 dam;      // how much damage this object does when hitting
-    sint16 wc;       // we can safe here 2 bytes by setting wc/ac to uint8
-    sint16 ac;       // i had tested it for all uses until now.
+    sint16 food;     // used as fuel for example on torches
+    sint16 dam;      // we overflow here. this value must also include one decimal place behind comma, MAX is 3276.7 atm
+    sint16 wc;
+    sint16 ac;
+
+    // atm capped to min 1, max 125
+    // but items/effects can also define negative changes
+    // so interpret hybrid uint8/sint8 would save 1 byte each stat, but would make the code more spaghetti
+    // cleaner would be to go to sint16
     stat_t Str;
     stat_t Dex;
     stat_t Con;
     stat_t Wis;
+    // used also for monster agro range and listen range
     stat_t Cha;
     stat_t Int;
+    // used as buff stats for monster spells and prayers
     stat_t Pow;
 };
 
@@ -99,15 +119,26 @@ extern object_t    *check_obj_stat_buffs(object_t *ob, object_t *pl);
 extern void         drain_stat(object_t *op);
 extern void         drain_specific_stat(object_t *op, int deplete_stats);
 extern void         drain_level(object_t *op, int level, int mode, int ticks);
+extern int          find_equipment_pointer_number_by_type(object_t *ob);
+extern int          find_equipment_pointer_number_by_object(player_t *pl, object_t *ob);
 extern void         fix_player_equipment_pointers(player_t *pl);
 extern void         fix_player_weight(object_t *op);
 extern void         fix_player_light(player_t *pl);
+#ifdef DEBUG_FIX_OBJECT
+extern void         fix_object(object_t *what, object_t *where, char *msg);
+#else
+extern void         fix_object(object_t *what, object_t *where);
+#endif
 #ifdef DEBUG_FIX_PLAYER
 extern void         fix_player(object_t *op, char *msg);
 #else
 extern void         fix_player(object_t *op);
 #endif
+#ifdef DEBUG_FIX_MONSTER
+extern void         fix_monster(object_t *op, char *msg);
+#else
 extern void         fix_monster(object_t *op);
+#endif
 extern object_t    *insert_base_info_object(object_t *op);
 extern object_t    *find_base_info_object(object_t *op);
 extern void         set_mobile_speed(object_t *op, int factor);

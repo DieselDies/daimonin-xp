@@ -713,7 +713,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     /* we insert the aggro data in the mob, and report to the AI system */
     SET_FLAG(op, FLAG_NO_FIX_PLAYER);
     SET_FLAG(hitter, FLAG_NO_FIX_PLAYER);
-    aggro_obj = aggro_update_info(op, hitter, hit_obj, maxdam<op->stats.hp?maxdam:op->stats.hp);
+    aggro_obj = aggro_update_info(op, hitter, hit_obj, maxdam < op->stats.hp ? maxdam : op->stats.hp);
     CLEAR_FLAG(hitter, FLAG_NO_FIX_PLAYER);
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
 
@@ -1800,7 +1800,9 @@ void poison_player(object_t *op, object_t *hitter, float dam)
                         QUERY_SHORT_NAME(hitter, NULL));
                 }
                 tmp = check_obj_stat_buffs(tmp, op);
+                SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
                 insert_ob_in_ob(tmp, op);
+                CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
                 FIX_PLAYER(op , "attack - poison");
             }
             else /* its a mob! */
@@ -1811,9 +1813,11 @@ void poison_player(object_t *op, object_t *hitter, float dam)
                 }
                 else /* is hit from poison force! */
                 {
+                    SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
                     insert_ob_in_ob(tmp, op);
+                    CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
                     SET_FLAG(tmp, FLAG_APPLIED);
-                    fix_monster(op);
+                    FIX_MONSTER(op, "poison_player");
                     if (hitter->type == PLAYER)
                         ndi(NDI_UNIQUE, 0, hitter, "You poisoned %s!",
                             QUERY_SHORT_NAME(op, NULL));
@@ -1850,12 +1854,14 @@ void slow_player(object_t *op, object_t *hitter, int dam)
     {
 
         tmp = arch_to_object(at);
+        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
         tmp = insert_ob_in_ob(tmp, op);
+        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     }
     else
     {
         tmp->last_heal += dam; /* increase the "slowness" factor by dam% */
-        if(tmp->last_heal>70)
+        if (tmp->last_heal>70)
         {
             max_slow = 1;
             tmp->last_heal = 70;
@@ -1863,11 +1869,11 @@ void slow_player(object_t *op, object_t *hitter, int dam)
     }
 
     tmp->stats.food += 8; /* slow effect last longer */
-    if(tmp->stats.food >= 25)
+    if (tmp->stats.food >= 25)
         tmp->stats.food = 25;
 
 
-    if(!max_slow)
+    if (!max_slow)
     {
         ndi(NDI_UNIQUE, 0, op, "The world suddenly moves faster!");
 
@@ -1905,15 +1911,17 @@ void fear_player(object_t *op, object_t *hitter, int dam)
     {
 
         tmp = arch_to_object(at);
+        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
         tmp = insert_ob_in_ob(tmp, op);
+        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     }
 
     tmp->stats.food += 8; /* slow effect last longer */
-    if(tmp->stats.food >= 25)
+    if (tmp->stats.food >= 25)
         tmp->stats.food = 25;
 
 
-    if(!max_slow)
+    if (!max_slow)
     {
         ndi(NDI_UNIQUE, 0, op, "You are scared to death!");
 
@@ -1951,13 +1959,15 @@ void snare_player(object_t *op, object_t *hitter, int dam)
     {
 
         tmp = arch_to_object(at);
+        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
         tmp = insert_ob_in_ob(tmp, op);
+        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     }
     else
     {
-        if(tmp->last_heal+dam>100)
+        if (tmp->last_heal+dam>100)
         {
-            if(tmp->last_heal<100)
+            if (tmp->last_heal<100)
                 max_slow = 1;
             tmp->last_heal = 100;
         }
@@ -1966,11 +1976,11 @@ void snare_player(object_t *op, object_t *hitter, int dam)
     }
 
     tmp->stats.food += 8; /* slow effect last longer */
-    if(tmp->stats.food >= 25)
+    if (tmp->stats.food >= 25)
         tmp->stats.food = 25;
 
 
-    if(!max_slow)
+    if (!max_slow)
     {
        ndi(NDI_UNIQUE, 0, op, "You are %s!",
            (tmp->last_heal < 100) ? "snared" : "rooted");
@@ -2090,7 +2100,9 @@ void paralyze_player(object_t *op, object_t *hitter, int dam)
     {
 
         tmp = arch_to_object(at);
+        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
         tmp = insert_ob_in_ob(tmp, op);
+        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     }
     else
     {
@@ -2136,7 +2148,9 @@ void remove_paralyze(object_t *op)
     if ((tmp = present_arch_in_ob(at, op)) == NULL)
         return;
 
+    SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     remove_ob(tmp);
+    CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
     ndi(NDI_UNIQUE, 0, op, "You can move again.");
 
     if (op->map)
@@ -2145,7 +2159,7 @@ void remove_paralyze(object_t *op)
             QUERY_SHORT_NAME(op, NULL));
     }
 
-    FIX_PLAYER(op ,"attack - remove paralyze");
+    FIX_PLAYER(op, "attack - remove paralyze");
 }
 
 /* determine if the object is an 'aimed' missile */

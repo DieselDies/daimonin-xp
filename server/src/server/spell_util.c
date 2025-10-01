@@ -1527,7 +1527,6 @@ void move_bolt(object_t *op)
 /*        else if (!CheckSpellInstance(msp, op) ) */
         else
         {
-            
 
             /* Create a copy of this object and put it ahead */
             tmp = get_object();
@@ -1954,39 +1953,43 @@ int SP_lvl_dam_adjust(int level, int spell_type, int base_dam)
 void remove_curse(object_t *who, object_t *inv_object, int level)
 {
     object_t *obj;
-    int client_need_update;
-    if (!who) return;
-    if (!inv_object)
-        obj=who->inv;
+
+    if (who == NULL)
+        return;
+
+    if (inv_object == NULL)
+        obj = who->inv;
     else
-        obj=inv_object->inv;
-    while (obj)
+        obj = inv_object->inv;
+
+    int player_need_fix = 0;
+    while (obj != NULL)
     {
         if (!QUERY_FLAG(obj, FLAG_SYS_OBJECT))
         {
-            client_need_update=0;
+            int client_need_update = 0;
             if (QUERY_FLAG(obj, FLAG_CURSED))
             {
-                if (level>=obj->level)
+                if (level >= obj->level)
                 {
                     if (!QUERY_FLAG(obj, FLAG_PERM_CURSED))
                     {
                         ndi(NDI_UNIQUE, 0, who, "The magic removes the curse from %s!", STRING_OBJ_NAME(obj));
                         CLEAR_FLAG(obj, FLAG_CURSED);
-                        client_need_update=1;
+                        client_need_update = 1;
                     }
                 }
             }
 
             if (QUERY_FLAG(obj, FLAG_DAMNED))
             {
-                if (level>=obj->level)
+                if (level >= obj->level)
                 {
                     if (!QUERY_FLAG(obj, FLAG_PERM_DAMNED))
                     {
                         ndi(NDI_UNIQUE, 0, who, "The magic removes the damnation from %s!", STRING_OBJ_NAME(obj));
                         CLEAR_FLAG(obj, FLAG_DAMNED);
-                        client_need_update=1;
+                        client_need_update = 1;
                     }
                 }
             }
@@ -1996,22 +1999,21 @@ void remove_curse(object_t *who, object_t *inv_object, int level)
             {
                 ndi(NDI_UNIQUE, 0, who, "The magic unapplies %s!", STRING_OBJ_NAME(obj));
                 CLEAR_FLAG(obj, FLAG_APPLIED);
-                FIX_PLAYER(who ,"remove curse - unapply cursed obj");
-                client_need_update=1;
+                client_need_update = 1;
+                player_need_fix = 1;
             }
 
-            if (client_need_update)
-            {
+            if (client_need_update == 1)
                 OBJECT_UPDATE_UPD(obj, UPD_FLAGS);
-            }
 
             if (obj->inv) // lets browse everything what is not system, but have inv pointer
-            {
                 remove_curse(who, obj, level);
-            }
         }
         obj = obj->below;
     }
+
+    if (player_need_fix == 1)
+        FIX_PLAYER(who , "remove curse - unapply cursed obj");
 }
 
 object_t *setup_summon(archetype_t *arch, archetype_t *ai)

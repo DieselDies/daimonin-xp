@@ -220,7 +220,7 @@ int remove_symptoms(object_t *disease)
          * -- Smacky 20150204 */
         (void)kill_object(symptom, NULL, NULL, NULL);
         if (victim)
-            FIX_PLAYER(victim ,"remove symptoms ");
+            FIX_PLAYER(victim, "remove symptoms ");
     }
     return 0;
 }
@@ -499,7 +499,7 @@ int do_symptoms(object_t *disease)
         symptom->other_arch = disease->other_arch;
     }
     SET_FLAG(symptom, FLAG_APPLIED);
-    FIX_PLAYER(victim ,"do symptoms");
+    FIX_PLAYER(victim, "do symptoms");
     return 1;
 }
 

@@ -51,6 +51,14 @@ float do_throw(object_t *op, int dir)
         return 0;
     }
 
+    // this is unclean now, with the pl->equipment changes
+    // last nrof is not a clean unapply and clean NULL this pointer
+    // atm I also catch this on RemoveFromEnv to be save
+    // using these pl->equipment without the old "everywhere" calling fix_player,
+    // brings us now to a situation, where we need to watch the unapply equipment situations
+    // I add a nrof == 1 check here
+    int is_last_arrow = throw_arrow->nrof == 1;
+
     if (!(throw_arrow = get_split_ob(throw_arrow, 1)))
     {
         ndi(NDI_UNIQUE, 0, op, "You have nothing to throw.");
@@ -68,6 +76,17 @@ float do_throw(object_t *op, int dir)
     }
 
     create_missile(op, NULL, throw_arrow, dir);
+
+    if (is_last_arrow)
+    {
+        // pl->equipment[PLAYER_EQUIP_BOW] == NULL; // would be normaly enough
+        // but we also miss the client player doll update for range stats
+        // and fixplayer misses the reset of the range stats it want to compare
+        // but to call a full fixplayer is much unnessary processing
+        // a small function like fix_reset_range could help here
+        // for the moment I call a fixplayer to update the unapplied range gear
+        FIX_PLAYER(op, "do_throw"); // but this is for sure high costly call also with carry fixing, ...
+    }
 
     return ticks;
 }

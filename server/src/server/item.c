@@ -634,7 +634,8 @@ static object_t *ThingCanDiscard(object_t *who, object_t *what)
         {
             return NULL;
         }
-        // so currently we produce a full fixplayer call for unapply what and later a fix_player_weight when removing what
+        // currently we produce a full fixplayer call for unapply what and later a fix_player_weight when removing what
+        // todo this could be optimized more
     }
 
     return what;

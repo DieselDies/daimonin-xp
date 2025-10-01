@@ -293,7 +293,7 @@
 #define SUBTYPE_MISSILE_BOULDER (SUBTYPE_MISSILE_THROW | 4)  /* special case - impact damage too */
 /* boulders get picked by giants and thrown by them */
 
-/* some fancy macros to determinate the kind of hand weapon */
+/* some fancy macros to determine the kind of hand weapon */
 #define WEAPON_IS_1H 0
 #define WEAPON_IS_2H 1
 #define WEAPON_IS_POLE 2
@@ -603,7 +603,13 @@
 
 #define FLAG_REFL_CASTABLE      40 /* object will give spell reflection */
 #define FLAG_NO_SPELLS          41 /* Spells (some) can't pass this object_t */
-#define FLAG_NO_FIX_PLAYER      42 /* fix_player() won't be called */
+#define FLAG_NO_FIX_PLAYER      42 /* fix_player() won't be called or would be skipped if called */
+// I use this flag now also for monsters to skip fix_monster(orignally a split of fix_player).
+// flag is also used in damage_ob on op and hitter independent if it is a player, mob or ...
+
+// flag is also used on items TYPE_LIGHT_APPLY to supress "The object has a story:" in examine
+// and to build some alternate examine output, this is a good example of bad design, when double use same flags
+
 #define FLAG_IS_EVIL            43 /* alignment flags */
 #define FLAG_TEAR_DOWN          44 /* at->faces[hp*animations/maxhp] at hit */
 #define FLAG_RUN_AWAY           45 /* Object runs away from nearest player
@@ -655,7 +661,12 @@
 
 #define FLAG_IS_THROWN          80 /* Object is designed to be thrown. */
 #define FLAG_EGOLOCK            81 // not (un/re)bindable unless ->egomode < 0 // inactive, was also only used in lua object:MakeEgo
-#define FLAG_UNAPPLIED_NEED_FIX 82 // to force a FIX_PLAYER (in RemoveFromEnv)
+
+// Keep these 2 together for can_merge()
+#define FLAG_NO_FIX_OBJECT      82 // is set on objects directly, ignore player, monster fixes its in
+// its not checked by fix_player or fix_monster, it controls the fix_object, insert_ob_in_ob, RemoveFromEnv fixing
+#define FLAG_NO_FIX_OBJECT_LSHIFT (0b1 << (FLAG_NO_FIX_OBJECT  - (FLAG_NO_FIX_OBJECT  / 32 * 32)))
+
 #define FLAG_IS_MALE            83 /* gender flags. it effects only player & mobs */
 #define FLAG_IS_FEMALE          84 /* is not female nor male, it is a neuter */
 

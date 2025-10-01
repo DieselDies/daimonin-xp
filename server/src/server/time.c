@@ -42,7 +42,7 @@ static void ActiveProcessUsedUp(object_t *what)
     {
         if (what->attacked_by) // someone access the corpse
         {
-            what->stats.food += 3; // stop decaying, by overwriting the timer value again and again
+            what->stats.food += 3; // stop decaying, by overwriting the timer value
             return;
         }
 
@@ -103,10 +103,7 @@ static void ActiveProcessUsedUp(object_t *what)
  *
  * -- Smacky 20140408 */
 
-// name is irritating, function is only called from ActiveProcessUsedUp
-// so it's more a ActiveProcessRemoveForce
-// we have also redundant sanity checks outside and inside
-// because we remove the force in outside code, RemoveFromEnv is triggering a fix_player for us
+// subfunction called from ActiveProcessUsedUp, mainly to handle the ndi
 static void ActiveProcessForce(object_t *force)
 {
     object_t *host;
@@ -240,12 +237,8 @@ static void ActiveProcessForce(object_t *force)
     }
 
     CLEAR_FLAG(force, FLAG_APPLIED);
-
-    // todo update RemoveFromEnv so it also calls fix_monster for us
-    if (!host->type == PLAYER)
-    {
-        fix_monster(host);
-    }
+    // FIX_OBJECT(force, host, "ActiveProcessForce"); // I skip fix here
+    // fix is triggered when force is removed, todo could be solved better
 }
 
 static void ActiveProcessDOTEffect(object_t *force)
@@ -292,7 +285,7 @@ static void ActiveProcessPoison(object_t *force)
         {
             SET_FLAG(force, FLAG_APPLIED);
             (void)check_obj_stat_buffs(force, host);
-            FIX_PLAYER(host ,"poison more");
+            FIX_PLAYER(host, "poison more");
             return;
         }
 
@@ -711,17 +704,15 @@ void change_object(object_t *op)
 
                     if (op->env) /* not on map? */
                     {
+                        op->glow_radius = 0;
                         if (op->env->type == PLAYER) /* inside player char? */
                         {
                             ndi(NDI_UNIQUE, 0, op->env, "%s burnt out.",
                                 query_name(op, op->env, ARTICLE_DEFINITE, 0));
-                            op->glow_radius = 0;
-                            FIX_PLAYER(op->env ,"change object");
-                        }
-                        else /* atm, lights inside other inv as players don't set light masks */
-                        {
-                            /* but we need to update container which are possible watched by players */
-                            op->glow_radius = 0;
+
+                            // no need to call a full fix_player only to recalc the glow_radius
+                            fix_player_light(CONTR(op->env));
+                            // FIX_PLAYER(op->env, "change object");
                         }
 
                         OBJECT_UPDATE_UPD(op, flags);
@@ -732,8 +723,9 @@ void change_object(object_t *op)
 
                         /* remove light mask from map */
                         adjust_light_source(msp, -(op->glow_radius));
-                        OBJECT_UPDATE_UPD(op, UPD_FACE);
                         op->glow_radius = 0;
+                        OBJECT_UPDATE_UPD(op, UPD_FACE);
+
                     }
                     return;
                 }
