@@ -288,7 +288,7 @@ function Room:ConnectTo(other)
     local walls_removed = {}
     local fail = false
 
-    local function fill_tile(x, y)
+    local function fill_tile(x, y, clear_wall)
         if fail then
             return
         end
@@ -312,7 +312,7 @@ function Room:ConnectTo(other)
         tile.floor = true
         tile.corridor = {[self.roomid] = true, [other.roomid] = true}
 
-        if tile.wall then
+        if clear_wall and tile.wall then
             tile.wall = false
             table.insert(walls_removed, tile)
         end
@@ -333,18 +333,23 @@ function Room:ConnectTo(other)
 
     local function fill_corridor(x, y)
         local radius = math.floor((width - 0.5) / 2)
+        local clear_wall = true
 
-        fill_tile(x, y)
+        fill_tile(x, y, clear_wall)
 
         for i = 1, radius do
-            fill_tile(x + i, y)
-            fill_tile(x, y + i)
-            fill_tile(x - i, y)
-            fill_tile(x, y - i)
-            fill_tile(x + i, y - i)
-            fill_tile(x - i, y + i)
-            fill_tile(x - i, y - i)
-            fill_tile(x + i, y + i)
+            if i == radius then
+                clear_wall = false
+            end
+
+            fill_tile(x + i, y, clear_wall)
+            fill_tile(x, y + i, clear_wall)
+            fill_tile(x - i, y, clear_wall)
+            fill_tile(x, y - i, clear_wall)
+            fill_tile(x + i, y - i, clear_wall)
+            fill_tile(x - i, y + i, clear_wall)
+            fill_tile(x - i, y - i, clear_wall)
+            fill_tile(x + i, y + i, clear_wall)
         end
 
         return true

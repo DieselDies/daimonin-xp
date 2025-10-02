@@ -45,6 +45,8 @@ function Layout:NextRoom(grid, rooms, parent, biome)
     if rooms[parent] then
         local collision = true
         local attempts = 0
+        local sep_x = table.getrange(biome.separation_magnitude_x)
+        local sep_y = table.getrange(biome.separation_magnitude_y)
 
         while collision and attempts <= 200 do
             collision = false
@@ -61,9 +63,7 @@ function Layout:NextRoom(grid, rooms, parent, biome)
             end
 
             for i = 1, #rooms do
-                if new_room:Intersects(rooms[i],
-                        table.getrange(biome.separation_magnitude_x),
-                        table.getrange(biome.separation_magnitude_y)) then
+                if new_room:Intersects(rooms[i], sep_x, sep_y) then
                     collision = true
                     break
                 end

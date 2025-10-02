@@ -228,7 +228,7 @@ end
 
 local function process_set(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if imgui.Button("Add") then
+        if imgui.Button("Add") and ref._temp[0] ~= 0 then
             table.insert(ref, {})
         end
 
@@ -382,7 +382,7 @@ local function process_distribution(ref, name, data)
         imgui.InputText(name, ref._temp, 128)
         imgui.SameLine()
 
-        if imgui.Button("Add") then
+        if imgui.Button("Add") and ref._temp[0] ~= 0 then
             ref[ffi.string(ref._temp)] = ffi.new("float[1]")
             ref[ffi.string(ref._temp)][0] = 0.0
             ref._temp[0] = 0
