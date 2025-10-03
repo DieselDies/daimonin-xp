@@ -248,7 +248,6 @@ local function topic_show_waypoints(page)
   if gmaster_mode == game.GMASTER_MODE_SA then
     ib:AddLink("show global waypoints", prep_for_apply_talk("global waypoint"))
   end
-
 end
 
 local function topic_sort_waypoints(page)
@@ -296,7 +295,7 @@ local function topic_sort_waypoint(waypoint_to_sort)
   page = 1
   for index, data in waypoints_player do
     if string.lower(data.waypoint) == waypoint_to_sort then
-      page = math.floor(index / MAX_PER_PAGE) + 1
+      page = math.floor((index - 1) / MAX_PER_PAGE) + 1
       ib:AddMsg("\nThis waypoint is on position |" .. index .. "| on page |" .. page .. "|.")
       found = 1
       break
@@ -312,7 +311,6 @@ local function topic_sort_waypoint(waypoint_to_sort)
   ib:AddLink("move to last", prep_for_apply_talk("move to last " .. waypoint_to_sort))
   ib:AddLink("move one up", prep_for_apply_talk("move one up " .. waypoint_to_sort))
   ib:AddLink("move one down", prep_for_apply_talk("move one down " .. waypoint_to_sort))
-  ib:AddLink("move to pos", prep_for_apply_talk("move to pos " .. waypoint_to_sort))
   ib:SetLHSButton("back", prep_for_apply_talk("sort waypoints page " .. page))
 end
 
