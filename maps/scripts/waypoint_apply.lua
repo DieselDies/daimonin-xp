@@ -2,6 +2,9 @@
 -- using "/talk @count:message" protocol
 -- todo this is currently visible for players
 -- would be better to keep scripts clean and do all the protocol handling outside script layer
+-- another solution would be to also allow to add the waypoints in the side menu
+-- atm this don't work, because we can't connect topics with the apply talk mechanic
+-- if so, we could add 17 waypoints in side menu
 
 -- this is self learning logic. a mapper only need to add an object with an apply event targeting this script
 -- at the moment the first player applies a new waypoint, it's stored in global waypoint list
@@ -9,7 +12,8 @@
 -- if a map maker wants to remove a waypoint, someone need to delete this waypoint from global list
 -- can be done in text file directly or by using the sa delete waypoint option from this script
 
--- todo at some point we need a logic, when it comes to too much waypoints, gui communication interface is limited in max lines
+-- oct. 2025 added waypoint pagination and sorting logic (move_first/last/up/down) with technical assistance from Gemini, kamor
+
 -- could be also interesting to add waypoint grouping, so a waypoint can only be targeted from waypoints of same group
 
 local pl = event.activator
@@ -180,20 +184,225 @@ if message ~= nil and string.sub(event.message, 1, 9) == "waypoint " then
 	return
 end
 
+-- here starts the "normal" topic list wraping
+-- #waypoints_player_count - don't work because of old lua version, so we count manuelly
+local function count_waypoints(waypoints_table)
+    local count = 0
+    local i = 1
+    while waypoints_table[i] do
+        count = count + 1
+        i = i + 1
+    end
+    return count
+end
+
+local waypoints_player_count = count_waypoints(waypoints_player)
+local MAX_PER_PAGE = 10
+local total_pages = 1
+if waypoints_player_count > 0 then
+  total_pages = math.floor((waypoints_player_count - 1) / MAX_PER_PAGE) + 1 -- e.g (23-1)/10 + 1 = 3.2 -> 3
+end
+
 ib:SetLHSButton("exit", "")
 ib:SetRHSButton("exit", "")
 
-local function topic_default()
-  ib:SetTitle("Waypoint")
+local function topic_show_waypoints(page)
+
+  if page == nil then
+    page = 1
+  else
+    page = tonumber(page) or 1
+    if page < 1 then
+      page = 1
+    elseif page > total_pages then
+      page = total_pages
+    else
+      page = math.floor(page)
+    end
+  end
+
+  ib:SetTitle("Waypoint page " .. page .. " of " .. total_pages)
   ib:SetMsg("\nThis is waypoint ".. waypoint_name ..".\n")
+
+  -- for what, data in waypoints_player do
+  local start_index = (page - 1) * MAX_PER_PAGE + 1
+  -- local loop_end = math.min(start_index + MAX_PER_PAGE - 1, waypoints_count)
+  for i = start_index, start_index + MAX_PER_PAGE - 1 do
+    local data = waypoints_player[i]
+    if data == nil then break end
+    ib:AddLink(data.waypoint, prep_for_apply_talk("waypoint " .. data.waypoint));
+  end
+
+  if page < total_pages then
+    local to_page = page + 1
+    ib:AddLink(">>> to page " .. to_page, prep_for_apply_talk("show waypoints page " .. to_page))
+  end
+
+  if page > 1 then
+    local to_page = page - 1
+     ib:AddLink("<<< to page " .. to_page, prep_for_apply_talk("show waypoints page " .. to_page))
+  end
+
+  ib:AddLink("sort waypoints", prep_for_apply_talk("sort waypoints page " .. page))
 
   if gmaster_mode == game.GMASTER_MODE_SA then
     ib:AddLink("show global waypoints", prep_for_apply_talk("global waypoint"))
   end
-  -- todo we need to watch this, if we get to much waypoints, we need to group them
-  for what, data in waypoints_player do
-    ib:AddLink(data.waypoint, prep_for_apply_talk("waypoint " .. data.waypoint));
+
+end
+
+local function topic_sort_waypoints(page)
+
+  if page == nil then
+    page = 1
+  else
+    page = tonumber(page) or 1
+    if page < 1 then
+      page = 1
+    elseif page > total_pages then
+      page = total_pages
+    else
+      page = math.floor(page)
+    end
   end
+
+  ib:SetTitle("Sort waypoints page " .. page .. " of " .. total_pages)
+  ib:SetLHSButton("back", prep_for_apply_talk("show waypoints page " .. page))
+
+  -- for what, data in waypoints_player do
+  local start_index = (page - 1) * MAX_PER_PAGE + 1
+  -- local loop_end = math.min(start_index + MAX_PER_PAGE - 1, waypoints_count)
+  for i = start_index, start_index + MAX_PER_PAGE - 1 do
+    local data = waypoints_player[i]
+    if data == nil then break end
+    ib:AddLink(data.waypoint, prep_for_apply_talk("sort waypoint " .. data.waypoint));
+  end
+
+  if page < total_pages then
+    local to_page = page + 1
+    ib:AddLink(">>> to page " .. to_page, prep_for_apply_talk("sort waypoints page " .. to_page))
+  end
+
+  if page > 1 then
+    local to_page = page - 1
+     ib:AddLink("<<< to page " .. to_page, prep_for_apply_talk("sort waypoints page " .. to_page))
+  end
+end
+
+local function topic_sort_waypoint(waypoint_to_sort)
+  ib:SetTitle("Sort waypoint " .. waypoint_to_sort)
+
+  found = 0
+  page = 1
+  for index, data in waypoints_player do
+    if string.lower(data.waypoint) == waypoint_to_sort then
+      page = math.floor(index / MAX_PER_PAGE) + 1
+      ib:AddMsg("\nThis waypoint is on position |" .. index .. "| on page |" .. page .. "|.")
+      found = 1
+      break
+    end
+  end
+
+  if found == 0 then
+    ib:AddMsg("\nYou have no waypoint |" .. waypoint_to_sort .. "| !")
+    return
+  end
+
+  ib:AddLink("move to first", prep_for_apply_talk("move to first " .. waypoint_to_sort))
+  ib:AddLink("move to last", prep_for_apply_talk("move to last " .. waypoint_to_sort))
+  ib:AddLink("move one up", prep_for_apply_talk("move one up " .. waypoint_to_sort))
+  ib:AddLink("move one down", prep_for_apply_talk("move one down " .. waypoint_to_sort))
+  ib:AddLink("move to pos", prep_for_apply_talk("move to pos " .. waypoint_to_sort))
+  ib:SetLHSButton("back", prep_for_apply_talk("sort waypoints page " .. page))
+end
+
+local function topic_error(waypoint_name)
+  ib:SetTitle("unknown waypoint")
+  ib:SetMsg("\nYou have no waypoint |" .. waypoint_to_sort .. "| !")
+  ib:SetLHSButton("back", prep_for_apply_talk("sort waypoints page 1"))
+end
+
+-- remember sentience is always sending lower case text, but if we find our waypoint we can use the higher case name from database
+local function topic_move_to_first(waypoint_name)
+  local found_data = nil
+  local found_index = 0
+  for player_index, player_data in waypoints_player do
+    if string.lower(player_data.waypoint) == waypoint_name then
+      found_data = player_data
+      found_index = player_index
+      break
+    end
+  end
+
+  if found_data == nil then
+    topic_error(waypoint_name)
+    return
+  end
+
+  table.remove(waypoints_player, found_index) -- this will move all following elements one index up
+  table.insert(waypoints_player, 1, found_data)
+  ds_player:Set("waypoints_player", waypoints_player)
+  topic_sort_waypoint(waypoint_name)
+end
+
+local function topic_move_to_last(waypoint_name)
+  local found_data = nil
+  local found_index = 0
+  for player_index, player_data in waypoints_player do
+    if string.lower(player_data.waypoint) == waypoint_name then
+      found_data = player_data
+      found_index = player_index
+      break
+    end
+  end
+
+  if found_data == nil then
+    topic_error(waypoint_name)
+    return
+  end
+
+  table.remove(waypoints_player, found_index)
+  table.insert(waypoints_player, found_data) -- insert last
+  ds_player:Set("waypoints_player", waypoints_player)
+  topic_sort_waypoint(waypoint_name)
+end
+
+local function topic_move_one_up(waypoint_name)
+  local found_index = 0
+  for player_index, player_data in waypoints_player do
+    if string.lower(player_data.waypoint) == waypoint_name then
+      found_index = player_index
+      break
+    end
+  end
+
+  if found_index > 1 then -- can't move up when on first pos
+    -- lua swap: change this element with the previous (index - 1)
+    waypoints_player[found_index], waypoints_player[found_index - 1] =
+      waypoints_player[found_index - 1], waypoints_player[found_index]
+
+    ds_player:Set("waypoints_player", waypoints_player)
+  end
+  topic_sort_waypoint(waypoint_name)
+end
+
+local function topic_move_one_down(waypoint_name)
+  local found_index = 0
+  for player_index, player_data in waypoints_player do
+    if string.lower(player_data.waypoint) == waypoint_name then
+      found_index = player_index
+      break
+    end
+  end
+
+  if found_index ~= 0 and found_index < waypoints_player_count then
+    -- lua swap: change this element with the next (index + 1)
+    waypoints_player[found_index], waypoints_player[found_index + 1] =
+      waypoints_player[found_index + 1], waypoints_player[found_index]
+
+    ds_player:Set("waypoints_player", waypoints_player)
+  end
+  topic_sort_waypoint(waypoint_name)
 end
 
 local function topic_global_waypoint()
@@ -237,11 +446,22 @@ end
 require("topic_list")
 
 local tl = TopicList()
-tl:SetDefault(topic_default)
+tl:SetDefault(topic_show_waypoints)
+
+tl:AddTopics("show waypoints", topic_show_waypoints)
+tl:AddTopics("show waypoints page (.*)", topic_show_waypoints)
+tl:AddTopics("sort waypoints page (.*)", topic_sort_waypoints)
+tl:AddTopics("sort waypoint (.*)", topic_sort_waypoint)
+
+tl:AddTopics("move to first (.*)", topic_move_to_first)
+tl:AddTopics("move to last (.*)", topic_move_to_last)
+tl:AddTopics("move one up (.*)", topic_move_one_up)
+tl:AddTopics("move one down (.*)", topic_move_one_down)
 
 if gmaster_mode == game.GMASTER_MODE_SA then
   tl:AddTopics("global waypoint", topic_global_waypoint)
   tl:AddTopics("delete (.*)", topic_remove_global_waypoint)
   tl:AddTopics("commit delete (.*)", topic_commit_remove_global_waypoint)
 end
+
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
