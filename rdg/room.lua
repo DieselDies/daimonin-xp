@@ -101,6 +101,42 @@ local function place_doors_on_axis(axis, perp_axis, sum, walls_removed, grid, ce
     end
 end
 
+local function get_connection_bias(max, bias)
+    local mix = math.random()
+
+    bias = bias * max
+    return math.min(math.random() * max * (1 - mix) + bias * mix, 1)
+end
+
+local function get_connection_points(src, dest)
+    local src_center = src:GetCenter()
+    local dest_center = dest:GetCenter()
+    local dir = math.random() < 0.5 and 1 or -1
+    local room_angle = src_center:angleTo(dest_center) + dir * math.pi / 2
+    local max_dist = math.floor(math.sqrt(src.width ^ 2 + src.height ^ 2) / 2)
+    local max = src_center:pointAtAngle(room_angle, max_dist)
+    local src_new, dest_new
+    local dist, angle
+
+    while not src:ContainsPoint(max) do
+        if max_dist <= 1 then
+            print("Room too small to find suitable corridor.")
+            return nil, nil
+        end
+
+        max_dist = max_dist - 1
+        max = src_center:pointAtAngle(room_angle, max_dist)
+    end
+
+    angle = src_center:angleTo(max)
+    dist = src_center:dist(max)
+    dist = dist * get_connection_bias(src.biome.corridor_style.max_offset, src.biome.corridor_style.offset_bias)
+    src_new = src_center:pointAtAngle(angle, dist)
+    dest_new = dest_center:pointAtAngle(angle, dist)
+
+    return src_new, dest_new
+end
+
 --------------------------------------------------
 -- Public functions
 --------------------------------------------------
@@ -114,8 +150,8 @@ function Room:Create(grid, x, y, width, height)
     room.start_node = false
     room.end_node = false
     room.connector = nil
-    room.corridors = {}
     room.connections = {}
+    room.corridors = {}
     room.biome = nil
     room.pos = delaunay.Point(x, y)
 
@@ -135,10 +171,6 @@ function Room:CreatePrefab(filename)
 
     setmetatable(room, self)
     return room
-end
-
-function Room:AddCorridor(corr)
-    table.insert(self.corridors, corr)
 end
 
 function Room:Outline()
@@ -280,15 +312,25 @@ function Room:AddDoors(walls_removed, other)
 end
 
 function Room:ConnectTo(other)
-    local src = self:GetCenter()
-    local dest = other:GetCenter()
     local width = table.getrange(self.biome.corridor_width)
     local even = (width % 2 == 0) and true or false
     local tiles = {}
     local walls_removed = {}
     local fail = false
+    local src, dest = get_connection_points(self, other)
+
+    if not src or not dest then
+        return
+    end
+
+    table.insert(self.corridors, delaunay.Edge(src, dest))
 
     local function fill_tile(x, y, clear_wall)
+        if x < 1 or y < 1 or x >= self.grid.width or y >= self.grid.height then
+            fail = true
+            return
+        end
+
         if fail then
             return
         end

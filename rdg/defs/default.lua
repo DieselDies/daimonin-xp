@@ -158,21 +158,50 @@ return
                 {
                     direct =
                     {
-                        order = {},
+                        order =
+                        {
+                            "max_offset",
+                            "offset_bias",
+                        },
+                        max_offset =
+                        {
+                            type = "float",
+                            tooltip = "Maximum distance percentage between a room's center and its edges at which a corridor can be generated. A value of 0 will always have centered corridors. Normally this should be between 0 and 1, but if you REALLY want corridors at room edges may be higher.",
+                            default = 0.0,
+                            min = 0.0,
+                            max = 5.0,
+                        },
+                        offset_bias =
+                        {
+                            type = "float",
+                            tooltip = "A higher offset bias will tend to generate corridors closer to the maximum offset. An offset bias of 0 will tend to generate corridors closer to the centers of rooms. An offset of 0.5 will evenly distribute corridors between the center and the maximum offset.",
+                            default = 0.0,
+                            min = 0.0,
+                            max = 1.0,
+                        },
                     },
                     monoaxial =
                     {
                         order =
                         {
-                            "bias_factor",
+                            "max_offset",
+                            "offset_bias",
                         },
-                        bias_factor =
+                        max_offset =
                         {
                             type = "float",
-                            tooltip = "A higher bias factor will tend to generate corridors closer to the edges of rooms.",
+                            tooltip = "Maximum distance percentage between a room's center and its edges at which a corridor can be generated. A value of 0 will always have centered corridors. Normally this should be between 0 and 1, but if you REALLY want corridors at room edges may be higher.",
                             default = 0.0,
                             min = 0.0,
-                            max = 0.5,
+                            max = 5.0,
+                        },
+                        offset_bias =
+                        {
+                            type = "float",
+                            tooltip = "A higher offset bias will tend to generate corridors closer to the maximum offset. An offset bias of 0 will tend to generate corridors closer to the centers of rooms. An offset of 0.5 will evenly distribute corridors between the center and the maximum offset.",
+                            default = 0.0,
+                            min = 0.0,
+                            max = 1.0,
                         },
                     },
                 },

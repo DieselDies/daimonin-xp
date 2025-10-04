@@ -165,6 +165,12 @@ function Point:angleTo(other)
   return theta
 end
 
+function Point:pointAtAngle(angle, dist)
+  dist = dist and dist or 1
+
+  return Point(self.x + dist * math.cos(angle), self.y + dist * math.sin(angle)):round()
+end
+
 --- `Edge` class
 -- @type Edge
 local Edge = class()

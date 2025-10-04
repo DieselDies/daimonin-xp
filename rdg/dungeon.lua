@@ -23,22 +23,6 @@ setmetatable(Dungeon,
 -- Internal functions
 --------------------------------------------------
 
-local function angle_from_points(p1, p2, x, y)
-    local theta1 = math.atan2(p1.y - y, p1.x - x)
-    local theta2 = math.atan2(p2.y - y, p2.x - x)
-    local dtheta = theta2 - theta1
-
-    while dtheta > math.pi do
-        dtheta = dtheta - 2 * math.pi
-    end
-
-    while dtheta < -math.pi do
-        dtheta = dtheta + 2 * math.pi
-    end
-
-    return dtheta;
-end
-
 local function place_feature_in_biome(features, rooms, exclude)
     local room = nil
     local feature = features
@@ -82,7 +66,7 @@ end
 function Dungeon.Create(input_seed, template, template_name)
     local generated_seed = math.random(1, 1000000000)
     local seed = input_seed and input_seed or generated_seed
-    local dungeon = Dungeon(template, seed, difficulty)
+    local dungeon = Dungeon(template, seed)
     dungeon.template_name = template_name
     dungeon:LoadFeatures()
 
@@ -120,8 +104,7 @@ function Dungeon.Create(input_seed, template, template_name)
         return dungeon
     end
 
-    dungeon:TransitionBiomes()
-    dungeon:Decorate()
+    --dungeon:Decorate()
 
     if not dungeon:AddFeatures() then
         print("Dungeon generation failed: Feature addition failed.")
@@ -146,15 +129,10 @@ function Dungeon.new(template, seed)
 
     local self = setmetatable(template, Dungeon)
     self.rooms = {}
-    self.corridors = {}
     self.grid = Grid:Create(self.width, self.height)
     self.seed = seed
-    self.fakerooms = {}
     self.prefab_rooms = {}
-    self.triangles = {}
-    self.mst = {}
-    self.bfs_graph = nil
-    self.nodes = {}
+    self.graph = require("luagraphs.data.graph").create(1)
     self.start_room = nil
     self.end_room = nil
     self.features = {}
@@ -201,29 +179,6 @@ function Dungeon:LoadFeatures()
     end
 end
 
-local function monoaxial(parent, dist)
-    local center = parent:GetCenter()
-    local dir = math.random(1, 4)
-    
-    if dir == 1 then
-        if math.random() < 0.5 then
-            dir = math.random(7 * math.pi / 4, 2 * math.pi)
-        else
-            dir = math.random(0, math.pi / 4)
-        end
-    elseif dir == 2 then
-        dir = math.random(math.pi / 4, 3 * math.pi / 4)
-    elseif dir == 3 then
-        dir = math.random(3 * math.pi / 4, 5 * math.pi / 4)
-    else
-        dir = math.random(5 * math.pi / 4, 7 * math.pi / 4)
-    end
-
-    dist = table.getrange(dist)
-
-    return math.floor(parent.pos.x + dist * math.cos(dir)), math.floor(parent.pos.y + dist * math.sin(dir))
-end
-
 function Dungeon:GenerateRooms()
     local length = table.getrange(self.length)
     local bid = 1
@@ -237,7 +192,6 @@ function Dungeon:GenerateRooms()
     end
 
     local current_node = 0
-    self.mst_graph = require("luagraphs.data.graph").create(1)
     local travel_direction = math.random() * 2 * math.pi
 
     while true do
@@ -265,7 +219,7 @@ function Dungeon:GenerateRooms()
         table.insert(self.rooms, room)
 
         if room.roomid > 1 then
-            self.mst_graph:addEdge(current_node - 1, room.roomid)
+            self.graph:addEdge(current_node - 1, room.roomid)
         end
 
         if current_node == length then
@@ -324,7 +278,7 @@ end
 -- This calculates the 2 nodes furthest from each other (connection-wise, not tile-wise).
 -- These 2 nodes are the start and end nodes for this dungeon.
 function Dungeon:SelectEndpoints()
-    local edges = self.mst_graph:edges()
+    local edges = self.graph:edges()
     self.bfs_graph = require("luagraphs.data.graph").create(#self.rooms)
     for i = 0, edges:size() - 1 do
         self.bfs_graph:addEdge(edges:get(i):from(), edges:get(i):to())
@@ -340,7 +294,6 @@ function Dungeon:SelectEndpoints()
         local path = bfs:getPathTo(i)
 
         if path:size() > longest_size then
-            longest_path = path
             longest_size = path:size()
             furthest_node = i
         end
@@ -355,7 +308,6 @@ function Dungeon:SelectEndpoints()
         local path = bfs:getPathTo(i)
 
         if path:size() > longest_size then
-            longest_path = path
             longest_size = path:size()
             furthest_node = i
         end
@@ -428,7 +380,7 @@ function Dungeon:SubstitutePrefabRooms(rooms)
                 -- if i ~= self.end_room.roomid and self.rooms[i].biome == biome then
                 --     for _, prefab in pairs(candidates) do
                 --         local compatible = prefab:CheckCompatibleNeighbors(i,
-                --             self.mst_graph:adj(i), self.rooms[i].pos, self.rooms)
+                --             self.graph:adj(i), self.rooms[i].pos, self.rooms)
 
                 --         if compatible and not prefab.substituted then
                 --             prefab.substituted = true
@@ -446,46 +398,8 @@ function Dungeon:SubstitutePrefabRooms(rooms)
     return true
 end
 
-function Dungeon:TransitionBiomes()
-    for _, corr in pairs(self.corridors) do
-        local room1 = corr.room1
-        local room2 = corr.room2
-        local line1 = corr.connections[1]
-        local line2 = corr.connections[2]
-
-        local min_x = math.min(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
-        local min_y = math.min(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
-        local max_x = math.max(line1.p1.x, line1.p2.x, line2.p1.x, line2.p2.x)
-        local max_y = math.max(line1.p1.y, line1.p2.y, line2.p1.y, line2.p2.y)
-
-        for x = min_x, max_x do
-            for y = min_y, max_y do
-                local sum = angle_from_points(line1.p1, line1.p2, x, y)
-                sum = sum + angle_from_points(line1.p2, line2.p2, x, y)
-                sum = sum + angle_from_points(line2.p2, line2.p1, x, y)
-                sum = sum + angle_from_points(line2.p1, line1.p1, x, y)
-
-                if math.abs(sum) >= math.pi then
-                    local tile = self.grid:GetTile(x, y)
-                    local pt = delaunay.Point(x, y)
-                    local dist1 = delaunay.Edge(line1.p1, pt)
-                    local dist2 = delaunay.Edge(line2.p1, pt)
-                    local dist_avg = (dist1:length() + dist2:length()) / 2
-                    local corr_len = (line1:length() + line2:length()) / 2
-
-                    if dist_avg >= 0.5 * corr_len then
-                        tile:SetBiome(room2.biome)
-                    else
-                        tile:SetBiome(room1.biome)
-                    end
-                end
-            end
-        end
-    end
-end
-
 function Dungeon:ConnectRooms()
-    for _, branch in pairs(self.mst_graph:edges():enumerate()) do
+    for _, branch in pairs(self.graph:edges():enumerate()) do
         local room1 = self.rooms[branch:from()]
         local room2 = self.rooms[branch:to()]
         local walls_removed = room1:ConnectTo(room2)
@@ -611,7 +525,7 @@ function Dungeon:VerifyPaths()
     end
 
     for _, node in pairs(path) do
-        if as_cost(node)(node) >= 777777 then
+        if as_cost()(node) >= 777777 then
             return false
         end
 

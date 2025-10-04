@@ -11,8 +11,6 @@ local imgui = require "cimgui" -- cimgui is the folder containing the Lua module
 
 Widgets = {}
 
-local dungeon
-
 function table.pack(...)
     return { n = select("#", ...), ... }
 end
@@ -89,7 +87,7 @@ function love.draw()
 end
 
 function love.update(dt)
-    for name, task in pairs(AsyncTasks) do
+    for _, task in pairs(AsyncTasks) do
         if coroutine.status(task) ~= "dead" then
             coroutine.resume(task)
         end

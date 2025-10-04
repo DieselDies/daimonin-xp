@@ -28,7 +28,7 @@ local function attempt_generation(seed)
     for i = 1, max_attempts do
         attempts = attempts + 1
         dungeon = Dungeon.Create(seed, OpenProject:Convert())
-
+        YieldIfVisual()
         if dungeon and dungeon.completed then
             OpenProject.dungeon = dungeon
             success = true
@@ -41,7 +41,7 @@ local function attempt_generation(seed)
                     break
                 end
             end
-        end   
+        end
     end
 
     if success then
@@ -64,9 +64,7 @@ function Quickbar.new(width, height)
     {
         grid = ffi.new("bool[1]"),
         rooms = ffi.new("bool[1]"),
-        triangles = ffi.new("bool[1]"),
-        mst = ffi.new("bool[1]"),
-        mstgraph = ffi.new("bool[1]"),
+        graph = ffi.new("bool[1]"),
         corridors = ffi.new("bool[1]"),
         path = ffi.new("bool[1]"),
     }
@@ -129,9 +127,7 @@ function Quickbar:Draw()
     if imgui.TreeNodeEx_Str("Visuals", nil) then
         imgui.Checkbox("Tiles", self.drawmodes.grid)
         imgui.Checkbox("Rooms", self.drawmodes.rooms)
-        imgui.Checkbox("Triangles", self.drawmodes.triangles)
-        imgui.Checkbox("MST", self.drawmodes.mst)
-        imgui.Checkbox("MST graph", self.drawmodes.mstgraph)
+        imgui.Checkbox("Graph", self.drawmodes.graph)
         imgui.Checkbox("Corridors", self.drawmodes.corridors)
         imgui.Checkbox("Path", self.drawmodes.path)
         imgui.TreePop()

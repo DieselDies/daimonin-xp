@@ -59,7 +59,7 @@ function DaemonLoop(dspath, mappath, project)
         for name, v in pairs(needed) do
             needed_count = needed_count + 1
             local def = require("saves." .. name)
-            local dungeon = CreateDungeon(nil, def, name)
+            local dungeon = Dungeon.Create(nil, def, name)
 
             if dungeon ~= nil and dungeon.completed then
                 require("exports." .. project .. ".dungeon")
