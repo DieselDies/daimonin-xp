@@ -1153,10 +1153,17 @@ static int GameObject_Repair(lua_State *L)
     hooks->material_repair_item(WHO, skill);
     OBJECT_UPDATE_UPD(WHO, UPD_QUALITY | UPD_NAME);
 
-    if((tmp = hooks->is_player_inv(WHO)))
+    // we need only fixplayer when item is applied on a player
+    // but smith has also mass repair, would be overheat to call for all slots a fixplayer
+    // we can simple say let the smith script call a fixplayer at the end
+    // or do it here, but then the smith script needs to flag a kind of FLAG_NO_FIX_PLAYER ...
+    // so I think its better to force the scripter to call a fix player
+    // for what we have a lua command to call a fix player when not for this situation?
+
+    /*if ((tmp = hooks->is_player_inv(WHO)))
     {
-        SET_FLAG(tmp, FLAG_FIX_PLAYER);
-    }
+        // SET_FLAG(tmp, FLAG_FIX_PLAYER);
+    }*/
 
     return 0;
 }
@@ -1541,10 +1548,11 @@ static int GameObject_MaterialAdjustReal(lua_State *L)
   int result = hooks->material_adjust_real(WHO, checkonly);
   OBJECT_UPDATE_UPD(WHO, UPD_QUALITY | UPD_NAME);
 
-  if((tmp = hooks->is_player_inv(WHO)))
+  // see also GameObject_Repair
+  /*if ((tmp = hooks->is_player_inv(WHO)))
   {
-      SET_FLAG(tmp, FLAG_FIX_PLAYER);
-  }
+      // SET_FLAG(tmp, FLAG_FIX_PLAYER);
+  }*/
 
   lua_pushnumber(L, result);
   return 1;
@@ -1624,7 +1632,9 @@ static int GameObject_SetGod(lua_State *L)
 
     get_lua_args(L, "Os", &self, &txt);
 
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // atm we have only one god and we get no stat changes
+    // looks also like the old wrapper here
     SHSTR_FREE_AND_ADD_STRING(prayname, "praying");
 
     CFP1.Value[0] = (void *) (WHO);
@@ -2321,7 +2331,10 @@ static int GameObject_SetGender(lua_State *L)
     /* set object to neuter */
     CLEAR_FLAG(WHO, FLAG_IS_MALE);
     CLEAR_FLAG(WHO, FLAG_IS_FEMALE);
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // this is changing the flag and the title
+    // we don't change stats coming from base class
+    // could be we need an addionally object name update, but atm we don't have on lua site
 
     /* reset to male or female */
     if (gender & 1)
@@ -2354,7 +2367,11 @@ static int GameObject_SetRank(lua_State *L)
     if (WHO->type != PLAYER)
         return 0;
 
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // no need to call a fix_player for a rank
+    // also flaging the player here before waiting for the search result is not the best idea
+    // could be we need an addionally object name update, but atm we don't have on lua site
+
     FOREACH_OBJECT_IN_OBJECT(walk, WHO, next)
     {
         if (walk->name &&
@@ -2395,7 +2412,11 @@ static int GameObject_SetAlignment(lua_State *L)
     if (WHO->type != PLAYER)
         return 0;
 
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // do we have alignment forces manipulating player stats?
+    // then we should trigger a manuell call to fix_player
+    // but this looks more like it is only manipulating the title
+    // could be we need an addionally object name update, but atm we don't have on lua site
     FOREACH_OBJECT_IN_OBJECT(walk, WHO, next)
     {
         if (walk->name &&
@@ -2511,7 +2532,8 @@ static int GameObject_JoinGuild(lua_State *L)
         return luaL_error(L, "object:JoinGuild() can only be called on a player!");
     }
 
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // fix is handled by guilds.lua
     force = hooks->guild_join(pl, name, s[0], v[0], s[1], v[1], s[2], v[2]);
 
     return push_object(L, &GameObject, force);
@@ -2536,7 +2558,8 @@ static int GameObject_LeaveGuild(lua_State *L)
         return luaL_error(L, "object:LeaveGuild() can only be called on a player!");
     }
 
-    SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
+    // fix is handled by guilds.lua
     hooks->guild_leave(pl);
 
     return 0;
