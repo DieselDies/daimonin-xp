@@ -301,12 +301,12 @@ function topicSmithFix(what)
         if player:PayAmount(cost) == 1 then
             for i = 1, table.getn(items) do
                 items[i]:Repair()
-                ib:SetMsg("\n\n~** ".. npc.name .." takes your money and your items **~\n")
-                ib:AddMsg("~** after some time he returns **~\n\n")
-
-                ib:AddMsg("Here is your repaired equipment! It took quite the beating; perhaps you should take better care of it!")
-                ib:AddMsg("\n\nIs there anything else I can help you with?")
             end
+            ib:SetMsg("\n\n~** ".. npc.name .." takes your money and your items **~\n")
+            ib:AddMsg("~** after some time he returns **~\n\n")
+            ib:AddMsg("Here is your repaired equipment! It took quite the beating; perhaps you should take better care of it!")
+            ib:AddMsg("\n\nIs there anything else I can help you with?")
+            player:Fix()
         else
             ib:SetMsg("\n\nYou don't have enough money! Maybe I could ^repair^ only a few of your items for a little less?")
         end
@@ -328,6 +328,9 @@ function topicSmithFix(what)
                     ib:AddMsg("Here is your repaired equipment!\nSadly it has lost a bit in quality!\nAnything else I can do for you?\n")
                 else
                     ib:AddMsg("Here is your repaired equipment!\nThank you. Anything else I can do for you?\n")
+                end
+                if o.f_applied then
+                    player:Fix()
                 end
             else
                 ib:SetMsg("You don't have enough money!")
@@ -453,11 +456,8 @@ function topicSmithReforge (quality)
                             ib:SetMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
                             item.item_quality = quality
 
-                            -- we don't need 2 player:Fix here (MaterialAdjustReal has intern player:fix)
-                            if item:MaterialAdjustReal(0) < 0 then -- if necessary item is adjusted to higher material
-                                if item.f_applied then
-                                    player:Fix()
-                                end
+                            if item.f_applied then
+                                player:Fix()
                             end
 
                             ib:AddMsg("\n\nHere you are! It's now at ~" .. item.item_quality .. "%~ quality.")
