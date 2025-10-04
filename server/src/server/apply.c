@@ -2234,9 +2234,9 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                      LOG(llevInfo, "Info:: %s:apply_equipment(): %s : event unapplied %s without cleanup pl->equipment pointer!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
                      pl->equipment[num] = NULL;
                  }
-             OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+                 OBJECT_UPDATE_UPD(what, UPD_FLAGS);
              }
-             return 1;
+             return 0;
         }
 
         // I changed the ndi logic, so all condition 0 equip is catched here
@@ -2448,13 +2448,31 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             // when "not" burned out and not glowing and (not permanent light or fuel exits) then we turn on instead of apply
             if (what->last_sp && !what->glow_radius && (!what->last_eat || what->stats.food))
             {
-                if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                {
+                    // if event wants us to stop here, we do
+                    // but we better check, ...
+                    // normally this is the "apply torch" phase only toogle on the torch in inv, without applying
+                    // but who knows what scripters decide to do?
+                    if (QUERY_FLAG(what, FLAG_APPLIED))
+                    {
+                        if (pl->equipment[PLAYER_EQUIP_ITEM] != what)
+                        {
+                            LOG(llevInfo, "Info:: %s:apply_equipment(): %s : event applied %s without setting pl->equipment pointer!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+                            pl->equipment[PLAYER_EQUIP_ITEM] = what;
+
+                        }
+                        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+                    }
+                }
+                else
                 {
                     ndi(NDI_UNIQUE, 0, who, "You light %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
                     turn_on_light(what); // to update animations of what
                     // there is no change in map light with this apply step
+                    // item is still unapplied, but should burn now(animation)
                 }
-                return 0; // item is still unapplied, but should burn now
+                return 0;
             }
             // the real apply needs probably an unapply first, so handle this in next steps, like all the other items
          break;
@@ -2567,7 +2585,20 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     // so a kind of mode order, we can send to plugin_event_system, like init, execute, finalize
 
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
-        return 1; // if plugin wants we stop here
+    {
+        // if event wants us to stop here, we do
+        // but we better check, ...
+        if (QUERY_FLAG(what, FLAG_APPLIED))
+        {
+            if (num >= 0 && pl->equipment[num] != what)
+            {
+                LOG(llevInfo, "Info:: %s:apply_equipment(): %s : event applied %s without setting pl->equipment pointer!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
+                pl->equipment[num] = what;
+            }
+            OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+        }
+        return 0;
+    }
 
     // allow to apply only nrof 1 as equipment, except ammo, split the rest to tmp, we reinsert this rest later
     // the split will move to first position in directory
@@ -2631,6 +2662,9 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             break;
     }
     SET_FLAG(what, FLAG_APPLIED);
+    if (num >= 0)
+        pl->equipment[num] = what;
+
     FIX_PLAYER(who , "apply_equipment - apply");
 
     // why is WAND excluded? some hint why this is done here, would be nice
@@ -2662,7 +2696,6 @@ static void ApplyLightRefill(object_t *who, object_t *op)
         ndi(NDI_UNIQUE, 0, who, "Mark a light source first you want refill.");
         return;
     }
-
 
     if (item->type != TYPE_LIGHT_APPLY ||
         !item->race || item->race != op->race)
