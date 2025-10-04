@@ -2390,11 +2390,12 @@ no_skill_ptr_jmp:
 
     // I added also more output for all the player doll values
 
-    // todo perhaps add a kind of FLAG_FIXPLAYER_NO_NDI to toggle on/off this status part?
+    // todo add a kind of FLAG_FIXPLAYER_NO_NDI to toggle on/off this status part?
     // FIX_PLAYER call after loading a player is jumpin here
     // this reveals status changes not saved to player datas
-    // or bugs in fixing logics
-    // or simple balance changes
+    // like some pl->values only coming from calculation logic
+    // at login there are no reference values to compare
+    // login could also reveal differences coming from bugs or balance changes
 
     // todo cosmetics
 
@@ -3291,12 +3292,14 @@ void fix_monster(object_t *op)
     }
     else // we need to calc dynamically using arch definitions and level scaling
     {
-#define MONSTER_DMG_FAKTOR 1
-        op->stats.dam = base->stats.dam * op->level / 10; // early level 1 ant is 50 raw means 5.0 real damage
-        // and this is more than ok, if newbies run without mind in level 3 cats or higher ogres its their problem
-
+#define MONSTER_DMG_FAKTOR 0.75
+        op->stats.dam = MONSTER_DMG_FAKTOR * base->stats.dam * op->level / 10;
+        // with factor 1 early level 1 ant is 50 raw means 5.0 real damage
         // a level 127 ant would have 635 damage
         // old logarithm formula would give 448 damage
+        // this is a little to tough in early game for low hp newbies, I try 0.75
+        // starting area works with this factor
+        // I think its between to easy and to hard, so could work
 
         // for sure level 127 will get also the +17 main level damage bonus against lvl 110 players
         // we can also think about str value to tune more monsters
