@@ -403,13 +403,25 @@ function Dungeon:ConnectRooms()
         local room1 = self.rooms[branch:from()]
         local room2 = self.rooms[branch:to()]
         local walls_removed = room1:ConnectTo(room2)
-
-        if not walls_removed or #walls_removed < 1 then
+        
+        if not walls_removed then
             return false
         end
 
-        room1:AddDoors(walls_removed.self, room2)
-        room2:AddDoors(walls_removed.other, room1)
+        if #walls_removed.self > 0 and #walls_removed.self < 3 then
+            for _, tile in ipairs(walls_removed.self) do
+                tile.door = true
+            end
+        end
+
+        if #walls_removed.other > 0 and #walls_removed.other < 3 then
+            for _, tile in ipairs(walls_removed.other) do
+                tile.door = true
+            end
+        end
+
+        -- room1:AddDoors(walls_removed.self, room2)
+        -- room2:AddDoors(walls_removed.other, room1)
     end
 
     return true

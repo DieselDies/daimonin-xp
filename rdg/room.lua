@@ -108,20 +108,27 @@ local function get_connection_bias(max, bias)
     return math.min(math.random() * max * (1 - mix) + bias * mix, 1)
 end
 
-local function get_connection_points(src, dest)
+-- Calculates a line segment starting at the center of the source room and running at a 90° angle to the line
+-- segment between the source room's center and the destination room's center. Then use the biasing function
+-- to pick a point on that line, and calculate the corresponding point for the other room.
+-- TODO: This does not support connections which cross over the centerline of the two rooms. That should
+-- be simple enough to implement - just repeat the src calcs on the dest room rather than reusing the results
+-- of the src calcs. But that should be configurable with generation parameters.
+-- TODO: This also does not add in a buffer for corridor width, meaning a corridor generated at the edge of
+-- a room may extend past the room boundaries. This might be fine? I haven't decided.
+local function get_connection_points(src, dest, style)
     local src_center = src:GetCenter()
     local dest_center = dest:GetCenter()
     local dir = math.random() < 0.5 and 1 or -1
     local room_angle = src_center:angleTo(dest_center) + dir * math.pi / 2
     local max_dist = math.floor(math.sqrt(src.width ^ 2 + src.height ^ 2) / 2)
     local max = src_center:pointAtAngle(room_angle, max_dist)
-    local src_new, dest_new
     local dist, angle
 
     while not src:ContainsPoint(max) do
         if max_dist <= 1 then
             print("Room too small to find suitable corridor.")
-            return nil, nil
+            return nil
         end
 
         max_dist = max_dist - 1
@@ -130,11 +137,108 @@ local function get_connection_points(src, dest)
 
     angle = src_center:angleTo(max)
     dist = src_center:dist(max)
-    dist = dist * get_connection_bias(src.biome.corridor_style.max_offset, src.biome.corridor_style.offset_bias)
-    src_new = src_center:pointAtAngle(angle, dist)
-    dest_new = dest_center:pointAtAngle(angle, dist)
+    dist = dist * get_connection_bias(style.max_offset, style.offset_bias)
 
-    return src_new, dest_new
+    return {src_center:pointAtAngle(angle, dist), dest_center:pointAtAngle(angle, dist)}
+end
+
+local function get_axis_overlap(src, dest, axis, width)
+    local src_start = src.pos[axis]
+    local src_end = src.pos[axis] + (axis == "x" and src.width or src.height)
+    local dest_start = dest.pos[axis]
+    local dest_end = dest.pos[axis] + (axis == "x" and dest.width or dest.height)
+    local min_overlap = math.max(src_start, dest_start)
+    local max_overlap = math.min(src_end, dest_end)
+
+    if min_overlap + math.ceil(width / 2) > max_overlap then
+        return nil, nil
+    end
+
+    return min_overlap, max_overlap
+end
+
+local function get_connection_points_monoaxial(src, dest, style, width)
+    local axis = "x"
+    local overlap_min, overlap_max = get_axis_overlap(src, dest, axis, width)
+    local room_angle = src.pos[axis] > dest.pos[axis] and 0 or math.pi
+    local dir = math.random() < 0.5 and math.pi / 2 or -math.pi / 2
+    local dist
+    local overlap_center
+    local conn_pts = {}
+
+    if not overlap_min then
+        axis = "y"
+        overlap_min, overlap_max = get_axis_overlap(src, dest, axis, width)
+        room_angle = src.pos[axis] > dest.pos[axis] and 0 or math.pi
+    end
+
+    -- Insufficient overlap on both axes to connect rooms
+    if not overlap_min then
+        return nil
+    end
+
+    dist = (overlap_max - overlap_min) / 2
+    overlap_center = overlap_min + dist
+
+    if axis == "x" then
+        room_angle = room_angle + math.pi / 2
+        overlap_center = delaunay.Point(overlap_min + dist, src:GetCenter().y)
+    else
+        overlap_center = delaunay.Point(src:GetCenter().x, overlap_min + dist)
+    end
+
+    dist = dist * get_connection_bias(style.max_offset, style.offset_bias)
+    table.insert(conn_pts, overlap_center:pointAtAngle(room_angle + dir, dist):round())
+
+    if axis == "x" then
+        table.insert(conn_pts, delaunay.Point(conn_pts[1].x, dest:GetCenter().y))
+    else
+        table.insert(conn_pts, delaunay.Point(dest:GetCenter().x, conn_pts[1].y))
+    end
+
+    return conn_pts
+end
+
+local function get_region(room1, room2, f1, f2, buffer)
+    local ret = {}
+    local fx = math.max
+    local fy = math.min
+    local angle = room1:GetCenter():angleTo(room2:GetCenter())
+
+    if angle >= math.pi / 2 and angle < 3 * math.pi / 2 then
+        fx = math.min
+    end
+
+    if angle >= math.pi then
+        fy = math.max
+    end
+
+    ret.top = fy(room1.pos.y + buffer, room2.pos.y + buffer)
+    ret.bottom = fy(room1.pos.y + buffer + room1.height, room2.pos.y + room2.height - buffer)
+    ret.height = ret.bottom - ret.top
+    ret.left = fx(room1.pos.x + buffer, room2.pos.x + buffer)
+    ret.right = fx(room1.pos.x + buffer + room1.width, room2.pos.x + room2.width - buffer)
+    ret.width = ret.right - ret.left
+
+    return ret
+end
+
+local function get_connection_points_monoaxial_angled(src, dest, style, width)
+    local buffer = math.ceil(width / 2)
+    local regions = {get_region(src, dest, math.max, math.min, buffer), get_region(src, dest, math.min, math.max, buffer)}
+    local region = regions[math.random(1, 2)]
+    local conn = {x = region.left + region.width / 2, y = region.top + region.height / 2}
+    local v_bias = get_connection_bias(style.max_offset, style.offset_bias)
+    local h_bias = get_connection_bias(style.max_offset, style.offset_bias)
+    local dir = math.random() < 0.5 and 1 or -1
+    local pt = delaunay.Point(conn.x + h_bias * dir * region.height / 2, conn.y + v_bias * dir * region.width / 2):round()
+    local conn_pts = {}
+
+    table.insert(conn_pts, delaunay.Point(pt.x, src:GetCenter().y))
+    table.insert(conn_pts, pt)
+    table.insert(conn_pts, delaunay.Point(dest:GetCenter().x, pt.y))
+
+    return conn_pts
 end
 
 --------------------------------------------------
@@ -279,10 +383,7 @@ function Room:AddDoors(walls_removed, other)
         return
     end
 
-    local sum = {}
-
-    sum.x = axis_sum(walls_removed, "x")
-    sum.y = axis_sum(walls_removed, "y")
+    local sum = {x = axis_sum(walls_removed, "x"), y = axis_sum(walls_removed, "y")}
 
     if sum.x < 1 or sum.x > 2 or sum.y < 1 or sum.y > 2 then
         return
@@ -315,17 +416,25 @@ function Room:ConnectTo(other)
     local width = table.getrange(self.biome.corridor_width)
     local even = (width % 2 == 0) and true or false
     local tiles = {}
-    local walls_removed = {}
     local fail = false
-    local src, dest = get_connection_points(self, other)
+    local conn_pts = nil
+    local walls_removed = {self = {}, other = {}}
 
-    if not src or not dest then
-        return
+    if self.biome.corridor_style.corridor_style == "monoaxial" then
+        conn_pts = get_connection_points_monoaxial(self, other, self.biome.corridor_style, width)
+
+        if not conn_pts then
+            conn_pts = get_connection_points_monoaxial_angled(self, other, self.biome.corridor_style, width)
+        end
+    else
+        conn_pts = get_connection_points(self, other, self.biome.corridor_style)
     end
 
-    table.insert(self.corridors, delaunay.Edge(src, dest))
+    if not conn_pts or #conn_pts < 2 then
+        return nil
+    end
 
-    local function fill_tile(x, y, clear_wall)
+    local function fill_tile(src, dest, x, y, clear_wall)
         if x < 1 or y < 1 or x >= self.grid.width or y >= self.grid.height then
             fail = true
             return
@@ -356,9 +465,17 @@ function Room:ConnectTo(other)
 
         if clear_wall and tile.wall then
             tile.wall = false
-            table.insert(walls_removed, tile)
+
+            if self:ContainsPoint(tile) then
+                print(tile)
+                table.insert(walls_removed.self, tile)
+            elseif other:ContainsPoint(tile) then
+                print(tile)
+                table.insert(walls_removed.other, tile)
+            end
         end
 
+        -- TODO: Come up with a better way of transitioning biomes
         if tile:dist2(src) < tile:dist2(dest) then
             tile.biome = self.biome
         else
@@ -373,39 +490,45 @@ function Room:ConnectTo(other)
         end
     end
 
-    local function fill_corridor(x, y)
+    local function fill_corridor(x, y, _, src, dest)
         local radius = math.floor((width - 0.5) / 2)
         local clear_wall = true
 
-        fill_tile(x, y, clear_wall)
+        fill_tile(src, dest, x, y, clear_wall)
 
         for i = 1, radius do
             if i == radius then
                 clear_wall = false
             end
 
-            fill_tile(x + i, y, clear_wall)
-            fill_tile(x, y + i, clear_wall)
-            fill_tile(x - i, y, clear_wall)
-            fill_tile(x, y - i, clear_wall)
-            fill_tile(x + i, y - i, clear_wall)
-            fill_tile(x - i, y + i, clear_wall)
-            fill_tile(x - i, y - i, clear_wall)
-            fill_tile(x + i, y + i, clear_wall)
+            fill_tile(src, dest, x + i, y, clear_wall)
+            fill_tile(src, dest, x, y + i, clear_wall)
+            fill_tile(src, dest, x - i, y, clear_wall)
+            fill_tile(src, dest, x, y - i, clear_wall)
+            fill_tile(src, dest, x + i, y - i, clear_wall)
+            fill_tile(src, dest, x - i, y + i, clear_wall)
+            fill_tile(src, dest, x - i, y - i, clear_wall)
+            fill_tile(src, dest, x + i, y + i, clear_wall)
         end
 
         return true
     end
 
-    bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor)
+    for i = 1, #conn_pts - 1 do
+        local src = conn_pts[i]
+        local dest = conn_pts[i + 1]
 
-    if even then
-        local dir = (math.random() < 0.5) and -1 or 1
+        table.insert(self.corridors, delaunay.Edge(src, dest))
+        bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor, src, dest)
 
-        if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
-            bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor)
-        elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
-            bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor)
+        if even then
+            local dir = (math.random() < 0.5) and -1 or 1
+
+            if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
+                bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor, src, dest)
+            elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
+                bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor, src, dest)
+            end
         end
     end
 
@@ -509,7 +632,6 @@ function Room:FillBiome()
 end
 
 function Room:GetCenter()
-    --return self.grid:GetTile(self.pos.x + self.width / 2)
     return delaunay.Point(self.pos.x + self.width / 2, self.pos.y + self.height / 2):round()
 end
 
