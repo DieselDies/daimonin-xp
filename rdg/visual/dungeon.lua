@@ -3,6 +3,11 @@ require("visual.room")
 require("visual.grid")
 
 function Dungeon:Draw(what)
+    love.graphics.setColor(1,1,1,1)
+    love.graphics.line(0, 0, self.width, 0)
+    love.graphics.line(0,0,0,self.height)
+    love.graphics.line(0,self.height,self.height, self.width)
+    love.graphics.line(self.width,0,self.width,self.height)
 
     for i = 1, #what do
         if what[i] == "grid" then
@@ -10,36 +15,35 @@ function Dungeon:Draw(what)
         elseif what[i] == "rooms" then
             for roomid, room in ipairs(self.rooms) do
                 room:Draw()
-                love.graphics.print(tostring(roomid), room.pos.x + 2 + 400, room.pos.y + 2 + 400)
+                love.graphics.print(tostring(roomid), room.pos.x + 2, room.pos.y + 2)
 
                 if room.start_node then
-                    love.graphics.print("S", room.pos.x + 2 + 400, room.pos.y + 14 + 400)
+                    love.graphics.print("S", room.pos.x + 2, room.pos.y + 14)
                 end
 
                 if room.end_node then
-                    love.graphics.print("F", room.pos.x + 2 + 400, room.pos.y + 14 + 400)
+                    love.graphics.print("F", room.pos.x + 2, room.pos.y + 14)
                 end
             end
         elseif what[i] == "graph" then
             love.graphics.setColor(table.unpack(RDG.Colors.GRAPH))
             if self.graph then
                 for _, edge in pairs(self.graph:edges():enumerate()) do
-                    love.graphics.line(self.rooms[edge:from()]:GetCenter().x + 400, self.rooms[edge:from()]:GetCenter().y + 400,
-                        self.rooms[edge:to()]:GetCenter().x + 400, self.rooms[edge:to()]:GetCenter().y + 400)
+                    love.graphics.line(self.rooms[edge:from()]:GetCenter().x, self.rooms[edge:from()]:GetCenter().y,
+                        self.rooms[edge:to()]:GetCenter().x, self.rooms[edge:to()]:GetCenter().y)
                 end
             end
         elseif what[i] == "corridors" then
             love.graphics.setColor(table.unpack(RDG.Colors.CORRIDOR))
             for _, room in pairs(self.rooms) do
                 for _, corr in pairs(room.corridors) do
-                love.graphics.line(corr.p1.x + 400, corr.p1.y + 400,
-                                    corr.p2.x + 400, corr.p2.y + 400)
+                love.graphics.line(corr.p1.x, corr.p1.y, corr.p2.x, corr.p2.y)
                 end
             end
         elseif what[i] == "path" then
             love.graphics.setColor(table.unpack(RDG.Colors.PATH))
             for _, node in pairs(self.path) do
-                love.graphics.points(node.x - 0.5 + 400, node.y - 0.5 + 400)
+                love.graphics.points(node.x - 0.5, node.y - 0.5)
             end
         end
     end

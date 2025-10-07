@@ -67,7 +67,7 @@ local function check_neighbors(dungeon, x, y)
     if y < dungeon.height then
         local tile = dungeon.grid:GetTile(x, y + 1)
 
-        if tile and tile.wall then
+        if tile and (tile.wall or tile.door) then
             neighbors = neighbors + SOUTH
         end
     end
@@ -75,7 +75,7 @@ local function check_neighbors(dungeon, x, y)
     if x < dungeon.width then
         local tile = dungeon.grid:GetTile(x + 1, y)
 
-        if tile and tile.wall then
+        if tile and (tile.wall or tile.door) then
             neighbors = neighbors + EAST
         end
     end
@@ -83,7 +83,7 @@ local function check_neighbors(dungeon, x, y)
     if y > 1 then
         local tile = dungeon.grid:GetTile(x, y - 1)
 
-        if tile and tile.wall then
+        if tile and (tile.wall or tile.door) then
             neighbors = neighbors + NORTH
         end
     end
@@ -91,7 +91,7 @@ local function check_neighbors(dungeon, x, y)
     if x > 1 then
         local tile = dungeon.grid:GetTile(x - 1, y)
 
-        if tile and tile.wall then
+        if tile and (tile.wall or tile.door) then
             neighbors = neighbors + WEST
         end
     end

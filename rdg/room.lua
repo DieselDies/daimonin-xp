@@ -265,11 +265,9 @@ end
 
 function Room:CreatePrefab(filename)
     local room = {}
-    room.pos = delaunay.Point(x, y)
-    room.border = {}
     room.file = filename
     room.prefab = true
-    room.grid, room.connector = Room.LoadRoomData(filename)
+    room.grid, room.boundaries = Room.LoadRoomData(filename)
     room.width = room.grid.width
     room.height = room.grid.height
 
@@ -296,12 +294,9 @@ function Room:Outline()
     for _, point in ipairs(self.border) do
         local tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
 
-        if not tile then
-            print(point, self.pos)
-            print(self.grid.width, self.grid.height)
+        if not tile.prefab then
+            tile.wall = true
         end
-
-        tile.wall = true
     end
 end
 
@@ -431,32 +426,55 @@ function Room:ConnectTo(other)
     end
 
     if not conn_pts or #conn_pts < 2 then
-        return nil
+        return 0
     end
 
     local function fill_tile(src, dest, x, y, clear_wall)
         if x < 1 or y < 1 or x >= self.grid.width or y >= self.grid.height then
             fail = true
-            return
+            return 0
         end
 
         if fail then
-            return
+            return 0
         end
 
         local tile = self.grid:GetTile(x, y)
+
+        if tile.prefab then
+            if tile.connector == "noconnect" then
+                print("Attempted to connect to prefab room at incompatible location.")
+                fail = true
+                return 0
+            else
+                if tiles[x] == nil then
+                    tiles[x] = {}
+                    tiles[x][y] = true
+                else
+                    tiles[x][y] = true
+                end
+
+                if tile.connector == "connectable_wall" then
+                    tile.prefab = nil
+                end
+
+                if other:ContainsPoint(tile) then
+                    return 1
+                end
+            end
+        end
 
         if tile.floor then
             if tile.corridor then
                 if not tile.corridor[self.roomid] and not self.biome.allow_corridor_intersection then
                     print("Attempted to generate corridor which intersected another corridor, which isn't allowed in this biome.")
                     fail = true
-                    return
+                    return 0
                 end
             elseif not self:ContainsPoint(tile) and not other:ContainsPoint(tile) then
                 print("Attempted to generate corridor which intersected a room.")
                 fail = true
-                return
+                return 0
             end
         end
 
@@ -467,10 +485,8 @@ function Room:ConnectTo(other)
             tile.wall = false
 
             if self:ContainsPoint(tile) then
-                print(tile)
                 table.insert(walls_removed.self, tile)
             elseif other:ContainsPoint(tile) then
-                print(tile)
                 table.insert(walls_removed.other, tile)
             end
         end
@@ -488,27 +504,73 @@ function Room:ConnectTo(other)
         else
             tiles[x][y] = true
         end
+
+        return 0
     end
 
-    local function fill_corridor(x, y, _, src, dest)
+    local function fill_corridor(x, y, _, src, dest, dir)
         local radius = math.floor((width - 0.5) / 2)
         local clear_wall = true
+        local prefab_hits = 0
+        local x2, y2
+        local double = false
 
-        fill_tile(src, dest, x, y, clear_wall)
+        if even then
+            if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
+                x2 = x
+                y2 = y + dir
+                double = true
+            elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
+                x2 = x + dir
+                y2 = y
+                double = true
+            end
+        end
+
+        prefab_hits = prefab_hits + fill_tile(src, dest, x, y, clear_wall)
+
+        if double then
+            prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2, clear_wall)
+        end
 
         for i = 1, radius do
             if i == radius then
                 clear_wall = false
             end
 
-            fill_tile(src, dest, x + i, y, clear_wall)
-            fill_tile(src, dest, x, y + i, clear_wall)
-            fill_tile(src, dest, x - i, y, clear_wall)
-            fill_tile(src, dest, x, y - i, clear_wall)
-            fill_tile(src, dest, x + i, y - i, clear_wall)
-            fill_tile(src, dest, x - i, y + i, clear_wall)
-            fill_tile(src, dest, x - i, y - i, clear_wall)
-            fill_tile(src, dest, x + i, y + i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x, y + i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x, y - i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y - i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y + i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y - i, clear_wall)
+            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y + i, clear_wall)
+
+            if double then
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2 + i, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2 - i, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2 - i, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2 + i, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2 - i, clear_wall)
+                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2 + i, clear_wall)
+            end
+        end
+
+        -- EVERY tile we've tried placing has been on top of a prefab tile. At this point we can be
+        -- confident that the corridor is fully connected to the prefab room.
+        -- This might give issues when connecting really wide corridors if the edge of the circle
+        -- extends so far into the prefab room that it passes the filled-in area of the prefab.
+        if double then
+            if prefab_hits == 2 + 16 * radius then
+                return false
+            end
+        else
+            if prefab_hits == 1 + 8 * radius then
+                return false
+            end
         end
 
         return true
@@ -517,19 +579,20 @@ function Room:ConnectTo(other)
     for i = 1, #conn_pts - 1 do
         local src = conn_pts[i]
         local dest = conn_pts[i + 1]
+        local dir = (math.random() < 0.5) and -1 or 1
 
         table.insert(self.corridors, delaunay.Edge(src, dest))
-        bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor, src, dest)
+        bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor, src, dest, dir)
 
-        if even then
-            local dir = (math.random() < 0.5) and -1 or 1
+        -- if even then
+            
 
-            if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
-                bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor, src, dest)
-            elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
-                bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor, src, dest)
-            end
-        end
+        --     if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
+        --         bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor, src, dest, dir)
+        --     elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
+        --         bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor, src, dest, )
+        --     end
+        -- end
     end
 
     for x, v in pairs(tiles) do
@@ -594,6 +657,7 @@ end
 
 function Room:ReplaceWith(other)
     if other.width > self.width or other.height > self.height then
+        print(self.width, other.width, self.height, other.height)
         return false
     end
 
@@ -606,19 +670,6 @@ function Room:ReplaceWith(other)
     end
 
     other.grid:CopyTo(self.grid, self.pos.x, self.pos.y)
-
-    if self.prefab then
-        for cid in pairs(self.connector.nodes) do
-            local angle = self.connector.nodes[cid].angle
-            local width = self.connector.nodes[cid].width
-
-            self.connector.nodes[cid] = self.connector.nodes[cid]:offset(self.pos.x, self.pos.y)
-            self.connector.nodes[cid].angle = angle
-            self.connector.nodes[cid].width = width
-            self.connector.walls[cid][1] = self.connector.walls[cid][1]:offset(self.pos.x, self.pos.y)
-            self.connector.walls[cid][2] = self.connector.walls[cid][2]:offset(self.pos.x, self.pos.y)
-        end
-    end
 
     return true
 end

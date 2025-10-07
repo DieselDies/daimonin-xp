@@ -15,10 +15,6 @@ function table.pack(...)
     return { n = select("#", ...), ... }
 end
 
-local function create_framebuffer()
-    framebuffer = love.graphics.newCanvas(RDG.RESOLUTION_W, RDG.RESOLUTION_H)
-end
-
 local print_old = print
 
 -- Redirect print() to the imgui console
@@ -61,22 +57,13 @@ function love.load()
     imgui.love.Init()
     love.window.setMode(1920, 1080)
     love.window.setTitle("Dungeon Generator")
-    create_framebuffer()
 end
 
 function love.draw()
     love.graphics.setCanvas()
     love.graphics.setColor(255, 255, 255)
 
-    if OpenProject.dungeon then
-        OpenProject.dungeon:Draw(Widgets["quickbar"]:GetMapModes())
-        love.graphics.setColor(255, 255, 255)
-    end
-
     --imgui.ShowDemoWindow()
-
-    love.graphics.print(love.mouse.getX() - 400 .. ", " .. love.mouse.getY() - 400, 3, 23)
-    GameRenderer:Draw()
 
     for _, widget in pairs(Widgets) do
         widget:Draw()
@@ -121,8 +108,6 @@ love.mousemoved = function(x, y, ...)
     imgui.love.MouseMoved(x, y)
     if not imgui.love.GetWantCaptureMouse() then
         if love.mouse_start then
-            GameRenderer.offset_x = GameRenderer.offset_x + (x - love.mouse_start.x)
-            GameRenderer.offset_y = GameRenderer.offset_y + (y - love.mouse_start.y)
             love.mouse_start = {x = x, y = y}
         end
     end
@@ -145,11 +130,7 @@ end
 love.wheelmoved = function(x, y)
     imgui.love.WheelMoved(x, y)
     if not imgui.love.GetWantCaptureMouse() then
-        if y > 0 then
-            GameRenderer.zoom = GameRenderer.zoom + 0.1
-        elseif y < 0 then
-            GameRenderer.zoom = GameRenderer.zoom - 0.1
-        end
+        
     end
 end
 

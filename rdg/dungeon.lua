@@ -82,7 +82,6 @@ function Dungeon.Create(input_seed, template, template_name)
     end
 
     dungeon:SelectEndpoints()
-    dungeon:OutlineRooms()
 
     local rooms = dungeon:SelectPrefabRooms(format)
 
@@ -91,11 +90,12 @@ function Dungeon.Create(input_seed, template, template_name)
         return dungeon
     end
 
-    -- if not dungeon:SubstitutePrefabRooms(rooms) then
-    --     print("Dungeon generation failed: Incompatible prefab room size")
-    --     return dungeon
-    -- end
+    if not dungeon:SubstitutePrefabRooms(rooms) then
+        print("Dungeon generation failed: Unable to place required prefab rooms.")
+        return dungeon
+    end
 
+    dungeon:OutlineRooms()
     dungeon:FillBiomes()
     dungeon:FillFloors()
 
@@ -104,7 +104,7 @@ function Dungeon.Create(input_seed, template, template_name)
         return dungeon
     end
 
-    --dungeon:Decorate()
+    dungeon:Decorate()
 
     if not dungeon:AddFeatures() then
         print("Dungeon generation failed: Feature addition failed.")
@@ -147,7 +147,7 @@ function Dungeon.new(template, seed)
 end
 
 function Dungeon:LoadFeatures()
-    for bnum, biome in pairs(self.biomes) do
+    for _, biome in pairs(self.biomes) do
         if biome.features then
             for definition, odds in pairs(biome.features) do
                 local feature = Feature(definition, odds)
@@ -161,19 +161,19 @@ function Dungeon:LoadFeatures()
                 end
 
                 if feature then
-                    if not self.features[bnum] then
-                        self.features[bnum] = {}
+                    if not self.features[biome] then
+                        self.features[biome] = {}
                     end
 
-                    table.insert(self.features[bnum], feature)
+                    table.insert(self.features[biome], feature)
                 end
             end
         end
 
         -- Enforce a deterministic order for feature placement. This is required
         -- because they do not have a defined order in the template.
-        if self.features[bnum] then
-            table.sort(self.features[bnum], function(a, b)
+        if self.features[biome] then
+            table.sort(self.features[biome], function(a, b)
                 return a.file_path < b.file_path end)
         end
     end
@@ -321,31 +321,31 @@ end
 function Dungeon:SelectPrefabRooms(import)
     local rooms = {}
 
-    for id, biome in pairs(self.biomes) do
-        if biome.prefabs and #biome.prefabs > 0 then
-            if type(biome.prefabs) ~= "table" then
-                print("Invalid prefab list for biome: " .. id)
-            else
-                local selected = table.getset(biome.prefabs)
-                for _, room in pairs(selected) do
-                    table.insert(rooms, {room, id})
-                end
-            end
-        end
-    end
+    -- for id, biome in pairs(self.biomes) do
+    --     if biome.prefabs and #biome.prefabs > 0 then
+    --         if type(biome.prefabs) ~= "table" then
+    --             print("Invalid prefab list for biome: " .. id)
+    --         else
+    --             local selected = table.getset(biome.prefabs)
+    --             for _, room in pairs(selected) do
+    --                 table.insert(rooms, {room, id})
+    --             end
+    --         end
+    --     end
+    -- end
 
     require("imports." .. import .. ".room")
 
     local loaded = {}
     loaded.nrof = 0
-    for i = 1, #rooms do
-        if loaded[rooms[i][2]] == nil then
-            loaded[rooms[i][2]] = {}
-        end
+    -- for i = 1, #rooms do
+    --     if loaded[rooms[i][2]] == nil then
+    --         loaded[rooms[i][2]] = {}
+    --     end
 
-        table.insert(loaded[rooms[i][2]], Room:CreatePrefab("prefab/" .. rooms[i][1]))
-        loaded.nrof = loaded.nrof + 1
-    end
+    --     table.insert(loaded[rooms[i][2]], Room:CreatePrefab("prefab/" .. rooms[i][1]))
+    --     loaded.nrof = loaded.nrof + 1
+    -- end
 
     if self.end_room.biome.boss_room_templates == nil then
         print("Dungeon without boss room.")
@@ -365,8 +365,6 @@ function Dungeon:SelectPrefabRooms(import)
 end
 
 function Dungeon:SubstitutePrefabRooms(rooms)
-    self.final_graph = require("luagraphs.data.graph").create(0)
-
     for biome, candidates in pairs(rooms) do
         if biome == "boss" then
             local success = self.rooms[self.end_room.roomid]:ReplaceWith(candidates)
@@ -419,9 +417,6 @@ function Dungeon:ConnectRooms()
                 tile.door = true
             end
         end
-
-        -- room1:AddDoors(walls_removed.self, room2)
-        -- room2:AddDoors(walls_removed.other, room1)
     end
 
     return true
@@ -585,7 +580,7 @@ function Dungeon:AddFeatures()
         local rooms = {}
 
         for _, room in pairs(self.rooms) do
-            if room.biome.id == biome and self.start_room ~= room.roomid and
+            if room.biome == biome and self.start_room ~= room.roomid and
                 self.end_room ~= room.roomid then
 
                 table.insert(rooms, room)

@@ -89,6 +89,8 @@ if love ~= nil then
     require("visual.ui.quickbar")
     require("visual.ui.menu")
     require("visual.ui.save")
+    require("visual.ui.debugview")
+    require("visual.ui.mapview")
     require("serializer.project")
     require("exports." .. format .. ".renderer")
 
@@ -101,7 +103,8 @@ if love ~= nil then
     Widgets["quickbar"] = Quickbar(600, 20)
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
-    GameRenderer = MapRenderer()
+    Widgets["debug view"] = DebugView()
+    Widgets["map view"] = MapView(MapRenderer())
 end
 
 require("arch_parser")

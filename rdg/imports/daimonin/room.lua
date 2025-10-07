@@ -2,34 +2,14 @@ require("grid")
 require("prefab_connector")
 local delaunay = require("tools.delaunay")
 
-local function parse_connection(width, height, file, connector)
+local function parse_connection(file)
     local x = 1
     local y = 1
-    local name = nil
-    local angle = nil
-    local tmp_x, tmp_y, tmp_w, tmp_angle, tmp_name
-    local corridor_width = nil
+    local tmp_x, tmp_y
 
     for line in file:lines() do
-        -- Name should be a string which is unique to each connection on a prefab.
-        -- Weight should share a name with the "connection" meta-object, and is later used
-        --   to cast rays in the <weight> direction to determine if this room is capable of
-        --   colliding with its neighbor
-        -- X and Y are the midpoint of this entrance/exit on the room
-        -- W is the width of the corridor.
-        _, _, tmp_name = string.find(line, "^name (.+)$")
-        _, _, tmp_angle = string.find(line, "^weight (%d+)$")
         _, _, tmp_x = string.find(line, "^x (%d+)$")
         _, _, tmp_y = string.find(line, "^y (%d+)$")
-        _, _, tmp_w = string.find(line, "^nrof (%d+)$")
-
-        if tmp_name ~= nil then
-            name = tmp_name
-        end
-
-        if tmp_angle ~= nil then
-            angle = math.rad(tonumber(tmp_angle))
-        end
 
         if tmp_x ~= nil then
             x = tonumber(tmp_x) + 1
@@ -39,26 +19,12 @@ local function parse_connection(width, height, file, connector)
             y = tonumber(tmp_y) + 1
         end
 
-        if tmp_w ~= nil then
-            corridor_width = tmp_w
-        end
-
         if line == "end" then
             break
         end
     end
 
-    if name ~= nil then
-        local point = delaunay.Point(x, y)
-
-        if corridor_width == nil then
-            connector:AddWallConnection(name, point)
-        else
-            point.width = corridor_width
-            point.angle = angle
-            connector:AddNode(name, point)
-        end
-    end
+    return x, y
 end
 
 local function parse_map_data(file)
@@ -98,7 +64,7 @@ local function parse_object(file, arch)
     for line in file:lines() do
         if line == "msg" then
             object.def = object.def .. line .. "\n"
-            
+
             for msg_text in file:lines() do
                 object.def = object.def .. msg_text .. "\n"
 
@@ -157,7 +123,7 @@ end
 function Room.LoadRoomData(filename)
     local file = io.open(filename, "r")
     local grid
-    local connector = PrefabConnector:Create()
+    local boundaries = {connectable = {}, connectable_wall = {}, noconnect = {}}
 
     if not file then
         print("Error opening file: " .. filename)
@@ -168,8 +134,17 @@ function Room.LoadRoomData(filename)
         if line == "arch map" then
             local width, height = parse_map_data(file)
             grid = Grid:Create(width, height)
-        elseif line == "arch arch_misc" then
-            parse_connection(grid.width, grid.height, file, connector)
+        -- Connectable objects represent a tile which can have a corridor connected to it.
+        -- Corridor generation will end once all points on a corridor intersect a connectable tile.
+        elseif line == "arch procedural_connectable" then
+            grid:GetTile(parse_connection(file)).connector = "connectable"
+        -- A connectable wall is the same as above, except all of this tile's prefab data will be overwritten
+        -- by the corridor's tile data.
+        elseif line == "arch procedural_connectable_wall" then
+            grid:GetTile(parse_connection(file)).connector = "connectable_wall"
+        -- If any point on the corridor collides with a noconnect tile, the connection will fail.
+        elseif line == "arch procedural_noconnect" then
+            grid:GetTile(parse_connection(file)).connector = "noconnect"
         elseif string.sub(line, 1, 5) == "arch " then
             local object = parse_object(file, line)
 

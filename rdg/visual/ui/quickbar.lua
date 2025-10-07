@@ -28,20 +28,24 @@ local function attempt_generation(seed)
     for i = 1, max_attempts do
         attempts = attempts + 1
         dungeon = Dungeon.Create(seed, OpenProject:Convert())
-        YieldIfVisual()
+
         if dungeon and dungeon.completed then
             OpenProject.dungeon = dungeon
+            Widgets["debug view"]:Update(OpenProject.dungeon)
             success = true
             break
         else
             if MainMenu.Settings.RenderFailures.data[0] then
                 OpenProject.dungeon = dungeon
+                Widgets["debug view"]:Update(OpenProject.dungeon)
 
                 if OpenProject.dungeon.completed then
                     break
                 end
             end
         end
+
+        YieldIfVisual()
     end
 
     if success then
@@ -60,33 +64,10 @@ function Quickbar.new(width, height)
     self.width = width or love.graphics.getWidth()
     self.height = height or love.graphics.getHeight()
     self.coroutines = {}
-    self.drawmodes =
-    {
-        grid = ffi.new("bool[1]"),
-        rooms = ffi.new("bool[1]"),
-        graph = ffi.new("bool[1]"),
-        corridors = ffi.new("bool[1]"),
-        path = ffi.new("bool[1]"),
-    }
     self.template = OpenProject.generation
     self.seed = ffi.new("char[16]")
 
     return self
-end
-
-function Quickbar:GetMapModes()
-    local modes = {}
-    local order = 
-        {"grid", "rooms", "triangles", "mst",
-        "mstgraph", "corridors", "path"}
-
-    for _, mode in pairs(order) do
-        if self.drawmodes[mode] and self.drawmodes[mode][0] then
-            table.insert(modes, mode)
-        end
-    end
-    
-    return modes
 end
 
 function Quickbar:Draw()
@@ -115,23 +96,11 @@ function Quickbar:Draw()
 
     if imgui.Button("Map View") then
         if OpenProject.dungeon then
-            OpenProject.dungeon:RenderGameView(GameRenderer)
+            Widgets["map view"]:Update(OpenProject.dungeon)
         end
     end
 
-    if imgui.TreeNodeEx_Str("Generation settings", nil) then
-        self.template:Draw()
-        imgui.TreePop()
-    end
-
-    if imgui.TreeNodeEx_Str("Visuals", nil) then
-        imgui.Checkbox("Tiles", self.drawmodes.grid)
-        imgui.Checkbox("Rooms", self.drawmodes.rooms)
-        imgui.Checkbox("Graph", self.drawmodes.graph)
-        imgui.Checkbox("Corridors", self.drawmodes.corridors)
-        imgui.Checkbox("Path", self.drawmodes.path)
-        imgui.TreePop()
-    end
+    self.template:Draw()
 
     imgui.PopItemWidth()
     imgui.End()

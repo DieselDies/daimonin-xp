@@ -30,21 +30,39 @@ function MapRenderer:UpdateMap(width, height)
     self.tiles = {}
     self.width = width
     self.height = height
-    self.canvas_width = 24 * self.width / 2
-    self.canvas_height = 48 * self.height / 2
-    self.framebuffer = nil
-
-    for x = 1, width do
-        self.tiles[x] = {}
-        for y = 1, height do
-            self.tiles[x][y] = {}
-        end
-    end
+    self.max_x = 0
+    self.max_y = 0
+    self.min_x = 99999999
+    self.min_y = 99999999
 end
 
 function MapRenderer:AddArch(x, y, arch)
-    if not self.tiles[x] or not self.tiles[x][y] or not arch then
+    if not arch then
         return
+    end
+
+    if not self.tiles[x] then
+        self.tiles[x] = {}
+    end
+
+    if not self.tiles[x][y] then
+        self.tiles[x][y] = {}
+    end
+
+    if x > self.max_x then
+        self.max_x = x
+    end
+
+    if y > self.max_y then
+        self.max_y = y
+    end
+
+    if x < self.min_x then
+        self.min_x = x
+    end
+
+    if y < self.min_y then
+        self.min_y = y
     end
 
     if Archetypes[arch] ~= nil then
@@ -62,38 +80,48 @@ local WEST = 8
 local function check_neighbors(renderer, x, y)
     local neighbors = 0
 
-    if y < renderer.height and renderer.tiles[x][y + 1] then
-        for _, arch in ipairs(renderer.tiles[x][y + 1]) do
-            if Archetypes[arch] and Archetypes[arch].type == 77 then
-                neighbors = neighbors + SOUTH
-                break
+    if renderer.tiles[x] then
+        if y < renderer.height and renderer.tiles[x][y + 1] then
+            for _, arch in ipairs(renderer.tiles[x][y + 1]) do
+                if Archetypes[arch] then
+                    if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+                        neighbors = neighbors + SOUTH
+                        break
+                    end
+                end
+            end
+        end
+
+        if y > 1 and renderer.tiles[x][y - 1] then
+            for _, arch in ipairs(renderer.tiles[x][y - 1]) do
+                if Archetypes[arch] then
+                    if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+                        neighbors = neighbors + NORTH
+                        break
+                    end
+                end
             end
         end
     end
 
-    if x < renderer.width and renderer.tiles[x + 1][y] then
+    if x < renderer.width and renderer.tiles[x + 1] and renderer.tiles[x + 1][y] then
         for _, arch in ipairs(renderer.tiles[x + 1][y]) do
-            if Archetypes[arch] and Archetypes[arch].type == 77 then
-                neighbors = neighbors + EAST
-                break
+            if Archetypes[arch] then
+                if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+                    neighbors = neighbors + EAST
+                    break
+                end
             end
         end
     end
 
-    if y > 1 and renderer.tiles[x][y - 1] then
-        for _, arch in ipairs(renderer.tiles[x][y - 1]) do
-            if Archetypes[arch] and Archetypes[arch].type == 77 then
-                neighbors = neighbors + NORTH
-                break
-            end
-        end
-    end
-
-    if x > 1 and renderer.tiles[x - 1][y] then
+    if x > 1 and renderer.tiles[x - 1] and renderer.tiles[x - 1][y] then
         for _, arch in ipairs(renderer.tiles[x - 1][y]) do
-            if Archetypes[arch] and Archetypes[arch].type == 77 then
-                neighbors = neighbors + WEST
-                break
+            if Archetypes[arch] then
+                if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+                    neighbors = neighbors + WEST
+                    break
+                end
             end
         end
     end
@@ -102,9 +130,9 @@ local function check_neighbors(renderer, x, y)
 end
 
 function MapRenderer:Autojoin()
-    for x = 1, #self.tiles do
-        for y = 1, #self.tiles[x] do
-            for index, arch in ipairs(self.tiles[x][y]) do
+    for x, v in pairs(self.tiles) do
+        for y, tiles in pairs(v) do
+            for index, arch in pairs(tiles) do
                 if AutojoinArches[arch] then
                     self.tiles[x][y][index] = Autojoin[AutojoinArches[arch]][check_neighbors(self, x, y) + 1]
                 end
@@ -113,42 +141,30 @@ function MapRenderer:Autojoin()
     end
 end
 
-function MapRenderer:Draw()
+function MapRenderer:Draw(canvas_width)
     if not self.tiles then
         return
     end
 
-    if self.framebuffer == nil then
-        self.framebuffer = love.graphics.newCanvas(self.canvas_width, self.canvas_height)
-        love.graphics.setCanvas(self.framebuffer)
+    for layer = 1, 7 do
+        for x, v in pairs(self.tiles) do
+            for y, tiles in pairs(v) do
+                for _, tile in pairs(tiles) do
+                    if Archetypes[tile] ~= nil and
+                        Images[Archetypes[tile].face] ~= nil then
 
-        for layer = 1, 7 do
-            for x = 1, self.width do
-                for y = 1, self.height do
-                    for i = 1, #self.tiles[x][y] do
-                        if Archetypes[self.tiles[x][y][i]] ~= nil and 
-                            Images[Archetypes[self.tiles[x][y][i]].face] ~= nil then
+                        if tonumber(Archetypes[tile].layer) == layer then
+                            local yoff = Images[Archetypes[tile].face]:getHeight()
 
-                            if tonumber(Archetypes[self.tiles[x][y][i]].layer) == layer then
-                                local yoff = Images[Archetypes[self.tiles[x][y][i]].face]:getHeight()
-
-                                love.graphics.draw(Images[Archetypes[self.tiles[x][y][i]].face], 
-                                    math.floor(x * 24 - y * 24 + self.canvas_width / 2) + 5000,
-                                    math.floor(x * 12 + y * 12 + self.canvas_height / 2) - 2000 - yoff)
-                            end
+                            love.graphics.draw(Images[Archetypes[tile].face],
+                                math.floor(x * 24 - y * 24 + canvas_width / 2),
+                                math.floor(x * 12 + y * 12) - yoff)
                         end
                     end
                 end
             end
         end
-
-        love.graphics.setCanvas()
     end
-
-    local scale = math.min(love.graphics.getWidth() / self.canvas_width,
-        love.graphics.getHeight() / self.canvas_height) * self.zoom
-    love.graphics.draw(self.framebuffer, 0 + self.offset_x,
-        10 + self.offset_y, 0, scale, scale)
 end
 
 function Tile:RenderGameView(renderer, x, y)
@@ -202,7 +218,6 @@ function Dungeon:RenderGameView(renderer)
         return
     end
 
-    self.framebuffer = nil
     renderer:UpdateMap(self.width, self.height)
 
     for x = 1, self.width do
