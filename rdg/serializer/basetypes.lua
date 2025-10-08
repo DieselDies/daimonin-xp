@@ -223,13 +223,19 @@ end
 local function setup_set(base, name, data)
     if base[name] == nil then
         base[name] = {}
+        base[name]._temp = ffi.new("char[128]")
     end
 end
 
 local function process_set(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        if imgui.Button("Add") and ref._temp[0] ~= 0 then
+        imgui.InputText(name, ref._temp, 128)
+        imgui.SameLine()
+
+        if imgui.Button("Add") and ref._temp and ref._temp[0] ~= 0 then
             table.insert(ref, {})
+            ref[#ref][data.key] = ffi.new("char[128]")
+            ffi.copy(ref[#ref][data.key], ref._temp, 128)
         end
 
         tooltip(data)
@@ -239,8 +245,8 @@ local function process_set(ref, name, data)
             local set_name = tostring(i)
 
             if ref[i] ~= nil then
-                if ref[i].name ~= nil and ref[i].name[0] ~= nil then
-                    set_name = "<" .. set_name .. "> " .. ffi.string(ref[i].name) .. "##" .. set_name
+                if ref[i][data.key] ~= nil and ref[i][data.key][0] ~= nil then
+                    set_name = "<" .. set_name .. "> " .. ffi.string(ref[i][data.key]) .. "##" .. set_name
                 end
 
                 if imgui.Button("Remove##" .. tostring(i)) then
@@ -295,6 +301,14 @@ local function setup_selection(base, name, data)
         base[name][name] = ffi.new("char[128]")
         ffi.copy(base[name][name], data.default)
     end
+
+    if data.extras then
+        for k, v in pairs(data.extras) do
+            if Template.setups[v.type] ~= nil then
+                Template.setups[v.type](base[name], k, data.extras[k])
+            end
+        end
+    end
 end
 
 local function process_selection(ref, name, data, parent)
@@ -316,10 +330,17 @@ local function process_selection(ref, name, data, parent)
 
     tooltip(data)
 
-    if data.extras and data.extras[ffi.string(ref[name])] then
-        imgui.Indent()
-        process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
-        imgui.Unindent()
+    if data.extras then
+        if data.extras.order and #data.extras.order > 0 then
+            imgui.Indent()
+            process_object(ref, data.extras, ref[name])
+            imgui.Unindent()
+        end
+        if data.extras[ffi.string(ref[name])] then
+            imgui.Indent()
+            process_object(ref, data.extras[ffi.string(ref[name])], ref[name])
+            imgui.Unindent()
+        end
     end
 end
 
@@ -337,6 +358,18 @@ local function load_selection(base, obj, def)
 
     for k, v in pairs(obj) do
         if k ~= def.name and def.extras then
+            if def.extras.order then
+                for _, v2 in ipairs(def.extras.order) do
+                    if def.extras[v2] ~= nil then
+                        if Template.setups[def.extras[v2].type] ~= nil then
+                            Template.setups[def.extras[v2].type](base, k, v2)
+                        end
+
+                        Template.loaders[def.extras[v2].type](base[k], v, v2)
+                    end
+                end
+            end
+
             for k2, v2 in pairs(def.extras[ffi.string(base[name])]) do
                 if v2.type ~= nil and k2 == k then
                     if Template.setups[v2.type] ~= nil then
@@ -356,10 +389,19 @@ local function save_selection(str, obj, key, def)
     tabcount = tabcount + 1
     str = tab(str) .. "[\"" .. def.name .. "\"] = \"" .. ffi.string(obj[key]) .. "\",\n"
 
-    if def.extras and def.extras[ffi.string(obj[key])] then
-        for k, v in pairs(def.extras[ffi.string(obj[key])]) do
-            if obj[k] ~= nil then
-                str = Template.savers[v.type](str, obj[k], k, def[k])
+    if def.extras then
+        if def.extras[ffi.string(obj[key])] then
+            for k, v in pairs(def.extras[ffi.string(obj[key])]) do
+                if obj[k] ~= nil then
+                    str = Template.savers[v.type](str, obj[k], k, def[k])
+                end
+            end
+        end
+        if def.extras.order then
+            for _, v in ipairs(def.extras.order) do
+                if obj[v] ~= nil then
+                    str = Template.savers[def.extras[v].type](str, obj[v], v, def.extras[v])
+                end
             end
         end
     end
