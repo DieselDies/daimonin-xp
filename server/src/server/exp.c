@@ -438,7 +438,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
 
             sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
             // we need to reduce shown bexp when we capped somehow, whole logic could be improved
-            if (sexp < exp + bexp) bexp = sexp - exp;
+            if (sexp < exp + bexp) bexp = MAX(0, sexp - exp); 
         }
         else
         {
