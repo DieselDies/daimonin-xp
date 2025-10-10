@@ -1330,7 +1330,7 @@ void cs_cmd_talk(char *data, int len, NewSocket *ns)
             break;
 
         case GUI_NPC_MODE_QUEST:
-            quest_list_command(pl->ob, data);
+            quest_list_command(pl, data);
 
             break;
 

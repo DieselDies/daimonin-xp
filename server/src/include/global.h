@@ -337,9 +337,10 @@ error - Your ANSI C compiler should be defining __STDC__;
         ((__a) > (__b) ? (__a) : (__b))
 #endif
 
-/* CLAMP() outputs __c if __a is more than, __b if __a is less than, or __a
- * otherwise. */
-#define CLAMP(__a, __b, __c) \
+ 
+// checks __a value to stay inside a range (__b, __c), __b must be < __c, if not macro fails
+// returns a or min_cap __b or max_cap c
+ #define CLAMP(__a, __b, __c) \
     ((__a) > (__c) ? (__c) : ((__a) < (__b) ? (__b) : (__a)))
 
 /* MALLOC() mallocs __a to size __b, logging a fatal OOM or initializing to

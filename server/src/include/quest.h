@@ -37,17 +37,21 @@
 #define QSTAT_DONE     4
 #define QSTAT_DISALLOW 5
 
-extern void insert_quest_item(object_t *quest_trigger, object_t *target);
-extern void add_quest_containers(object_t *op);
-extern void add_quest_trigger(object_t *who, object_t *trigger);
-extern void set_quest_status(object_t *trigger, int q_status, int q_type);
-extern int quest_get_active_status(player_t *pl, object_t *trigger);
-extern int update_quest(object_t *trigger, uint8 subtype, object_t *info, char *text, char *vim);
-extern void check_kill_quest_event(object_t *pl, object_t *op);
-extern uint32 get_nrof_quest_item(const object_t *target, const char *aname, const char *name, const char *title);
-extern int quest_count_pending(const object_t *pl);
-extern object_t *quest_find_name(const object_t *pl, const char *name);
-extern void send_quest_list(object_t *pl);
-extern void quest_list_command(object_t *pl, char *cmd);
+extern void insert_quest_item(object_t *quest_item, object_t *player);
+extern void validate_add_container_quest_one_drop(player_t *pl);
+extern void validate_add_container_quests_done(player_t *pl);
+extern void validate_add_container_quests_type_kill(player_t *pl);
+extern void validate_add_container_quests_type_normal(player_t *pl);
+extern void add_quest_containers(object_t *player);
+extern void add_quest_trigger(object_t *player, object_t *quest_trigger);
+extern void set_quest_status(object_t *quest_trigger, int quest_status, int quest_type);
+extern int quest_get_active_status(player_t *pl, object_t *quest_trigger);
+extern int update_quest(object_t *quest_trigger, uint8 subtype, object_t *info, char *text, char *vim);
+extern void check_kill_quest_event(object_t *player, object_t *victim);
+extern uint32 get_nrof_quest_item(const object_t *where, const char *arch_name, const char *name, const char *title);
+extern object_t *quest_find_name(const object_t *player, const char *name);
+extern int quest_count_pending(const object_t *player);
+extern void send_quest_list(player_t *pl);
+extern void quest_list_command(player_t *pl, char *cmd);
 
 #endif /* ifndef __QUEST_H */

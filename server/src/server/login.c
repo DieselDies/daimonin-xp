@@ -114,7 +114,7 @@ int player_save(object_t *op)
 
     if(pl->instance_name)
     {
-        fprintf(fp, "iname %s\ninum %d\niid %ld\niflags %d\nidiff %d\n", 
+        fprintf(fp, "iname %s\ninum %d\niid %ld\niflags %d\nidiff %d\n",
             pl->instance_name, pl->instance_num, pl->instance_id, pl->instance_flags, pl->instance_difficulty);
     }
 
@@ -904,7 +904,7 @@ static void FixInventory(player_t * pl)
 addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int race, int gender, int skill_nr)
 {
     player_t          *pl = NULL;
-    object_t          *op = NULL;
+    object_t          *player = NULL;
     archetype_t       *p_arch;
     int             skillnr[]       = {SK_MELEE_SLASH, SK_MELEE_IMPACT, SK_MELEE_CLEAVE, SK_MELEE_PIERCE};
 /*    char            *skillitem[]     = {"shortsword", "mstar_small", "axe_small", "dagger_large"}; */ /* unused */
@@ -912,60 +912,73 @@ addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int 
     /* do some sanity checks. *ns, *pl and the name are checked by caller */
 
     /* race & gender values in range? This values MUST fit or client is hacked or damaged */
-    if(race < 0 || race >= settings.player_races || gender < 0 || gender >= MAX_RACE_GENDER)
+    if (race < 0 || race >= settings.player_races || gender < 0 || gender >= MAX_RACE_GENDER)
         return ADDME_MSG_DISCONNECT;
 
     /* check we have a valid player race object arch. MUST fit too */
-    if(!(p_arch = player_template[race].p_arch[gender]))
+    if (!(p_arch = player_template[race].p_arch[gender]))
         return ADDME_MSG_DISCONNECT;
 
     /* now check the skill ID */
-    if(skill_nr < 0 || skill_nr >= MAX_START_SKILLS)
+    if (skill_nr < 0 || skill_nr >= MAX_START_SKILLS)
         return ADDME_MSG_DISCONNECT;
 
-    /* santiy checks done - all values are fine and initilized, start character generation */
+    /* sanity checks done - all values are fine and initialized, start character generation */
     /* setup the base structure */
     pl = get_player_struct();
-    op = get_object();
-    copy_object_data(&p_arch->clone, op); /* copy without active list stuff and such */
-    SET_FLAG(op, FLAG_NO_FIX_PLAYER);
-    op->custom_attrset = pl;
-    pl->ob = op;
-    op->type = PLAYER;
+    player = get_object();
+    copy_object_data(&p_arch->clone, player); /* copy without active list stuff and such */
+    SET_FLAG(player, FLAG_NO_FIX_PLAYER);
+    player->custom_attrset = pl;
+    pl->ob = player;
+    player->type = PLAYER;
     pl->state |= ST_BORN;
     *pl_ret = pl;
     pl->last_save_tick = ROUND_TAG;
 
     /* now we add our custom settings for this new character */
     SHSTR_FREE_AND_ADD_REF(pl->account_name, ns->pl_account.name);
-    SHSTR_FREE_AND_ADD_STRING(op->name, name);
-    pl->orig_stats.Str = op->stats.Str = player_template[race].str;
-    pl->orig_stats.Dex = op->stats.Dex = player_template[race].dex;
-    pl->orig_stats.Con = op->stats.Con = player_template[race].con;
-    pl->orig_stats.Int = op->stats.Int = player_template[race].intel;
-    pl->orig_stats.Wis = op->stats.Wis = player_template[race].wis;
-    pl->orig_stats.Pow = op->stats.Pow = player_template[race].pow;
-    pl->orig_stats.Cha = op->stats.Cha = player_template[race].cha;
+    SHSTR_FREE_AND_ADD_STRING(player->name, name);
+    pl->orig_stats.Str = player->stats.Str = player_template[race].str;
+    pl->orig_stats.Dex = player->stats.Dex = player_template[race].dex;
+    pl->orig_stats.Con = player->stats.Con = player_template[race].con;
+    pl->orig_stats.Int = player->stats.Int = player_template[race].intel;
+    pl->orig_stats.Wis = player->stats.Wis = player_template[race].wis;
+    pl->orig_stats.Pow = player->stats.Pow = player_template[race].pow;
+    pl->orig_stats.Cha = player->stats.Cha = player_template[race].cha;
 
     /* setup start point and default maps */
     MAP_SET_PLAYER_MAP_INFO_DEFAULT(pl);
     MAP_SET_PLAYER_BED_INFO_DEFAULT(pl);
-    op->x = pl->map_x;
-    op->y = pl->map_y;
+    player->x = pl->map_x;
+    player->y = pl->map_y;
+
+    add_quest_containers(player);
+
+    object_t *royal_experience = arch_to_object(archetype_global._royal_experience);
+    if (royal_experience)
+    {
+        insert_ob_in_ob(royal_experience, player);
+    }
+    else
+    {
+        LOG(llevBug, "BUG:: %s/addme_login_msg player_create: archetype_global._royal_experience is missing!\n", __FILE__);
+    }
 
     /* setup the base object structure, which are usually invisible objects in the inventory */
-    learn_skill(op, skillnr[skill_nr]);
     validate_skills(pl);
+    // insert behind this the client chosen melee weapon skill
+    learn_skill(player, skillnr[skill_nr]);
 
     /* and here the initial stuff depending the treasure list of the player arch */
-    give_initial_items(op, op->randomitems);
+    give_initial_items(player, player->randomitems);
 
     /* some more sanity settings */
-    SET_ANIMATION(op, 4 * (NUM_ANIMATIONS(op) / NUM_FACINGS(op))); /* So player faces south */
-    SHSTR_FREE(op->msg);
-    CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
+    SET_ANIMATION(player, 4 * (NUM_ANIMATIONS(player) / NUM_FACINGS(player))); /* So player faces south */
+    SHSTR_FREE(player->msg);
+    CLEAR_FLAG(player, FLAG_NO_FIX_PLAYER);
     /* this is more or less a fake flagging - ensure you delete it before object release */
-    SET_FLAG(pl->ob, FLAG_FRIENDLY);
+    SET_FLAG(player, FLAG_FRIENDLY);
 
     pl->guild_updated = 1;
 
