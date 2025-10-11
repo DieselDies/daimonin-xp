@@ -1047,7 +1047,6 @@ int process_block(CommandEntry *cmds, char last_char, int block_start, int block
             table[current_entry_offset].next_type = TYPE_TERMINATOR;
             table[current_entry_offset].data.fast_cmp_data.command_label = cmds[block_start].label;
             table[current_entry_offset].data.fast_cmp_data.rest_string = NULL;
-            table[current_entry_offset].next_entry_offset = 0; // init this with 0
         }
         else // TYPE_FAST_CMP
         {
@@ -1058,7 +1057,6 @@ int process_block(CommandEntry *cmds, char last_char, int block_start, int block
             table[current_entry_offset].next_type = TYPE_FAST_CMP;
             table[current_entry_offset].data.fast_cmp_data.command_label = cmds[block_start].label;
             table[current_entry_offset].data.fast_cmp_data.rest_string = &cmds[block_start].name[current_char_pos + 1];
-            table[current_entry_offset].next_entry_offset = 0;  // init this with 0
         }
     }
     else // TYPE_JUMP_TABLE
@@ -1806,7 +1804,7 @@ static CommandEntry commands[] =
             }
 
             // Allocate the exact amount of memory needed
-            brain_table = (BrainTableEntry *)malloc(total_entries * sizeof(BrainTableEntry));
+            brain_table = (BrainTableEntry *)calloc(total_entries, sizeof(BrainTableEntry));
             if (brain_table == NULL)
             {
                 LOG(llevError, "ERROR: Failed to allocate memory for brain table.\n");
