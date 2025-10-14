@@ -120,7 +120,7 @@
 /* #define DEBUG_CORE_MAP*/
 
 /* debug the fix_xxxxxx flow */
-#define DEBUG_FIX_OBJECT
+//#define DEBUG_FIX_OBJECT
 #define DEBUG_FIX_PLAYER
 #define DEBUG_FIX_MONSTER
 
@@ -200,7 +200,7 @@
 #ifdef DEBUG_FIX_OBJECT
 #define FIX_OBJECT(_o_, _w_, _m_) fix_object(_o_, _w_, _m_)
 #else
-#define FIX_OBJECT(_o_, _w_, _m_) fix_object(_o_, _m_)
+#define FIX_OBJECT(_o_, _w_, _m_) fix_object(_o_, _w_)
 #endif
 
 #ifdef DEBUG_FIX_PLAYER
