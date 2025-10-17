@@ -1646,20 +1646,18 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
 {
     msp_t    *msp;
     uint32    tag;
-    object_t *this,
-             *next,
-             *victim_owner,
+    object_t *victim_owner,
              *killer_owner;
     char      buf[MEDIUM_BUF],
               gbuf[MEDIUM_BUF] = "";
-    player_t *pl = NULL;
+    player_t *pl; // pl is used here for victim and killer
+    // I use scope intern pl_victim for life saving check, I currently don't want to clean the whole function.
 
     /* Get the msp of victim (or that of his topmost env). */
-    for (this = victim; this->env; this = this->env)
-    {
-    }
+    object_t *env;
+    for (env = victim; env->env; env = env->env);
 
-    msp = MSP_KNOWN(this);
+    msp = MSP_KNOWN(env);
 
     /* If victim has lifesaving ability, use it. */
     if (QUERY_FLAG(victim, FLAG_LIFESAVE))
@@ -1667,23 +1665,50 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
         /* Players may have lifesaving through some applied inventory item. */
         if (victim->type == PLAYER)
         {
-            // todo loop over item slots and not over full inventory
-            // but looping over slots, players can't control anymore what livesave item is triggered first
-            FOREACH_OBJECT_IN_OBJECT(this, victim, next)
+            player_t *pl_victim = CONTR(victim); // todo redundant
+            object_t *best = NULL;
+            int best_index = 0;
+            object_t *equip;
+            int i;
+            for (i = 0; i < PLAYER_EQUIP_MAX; i++)
             {
-                if (QUERY_FLAG(this, FLAG_APPLIED) &&
-                    QUERY_FLAG(this, FLAG_LIFESAVE))
+                if (pl_victim->equipment[i] != NULL)
                 {
-                    play_sound_map(msp, SOUND_OB_EVAPORATE, SOUND_NORMAL);
-                    ndi(NDI_UNIQUE, 0, victim, "%s vibrates violently, then evaporates.",
-                        QUERY_SHORT_NAME(this, victim)); // is evaporate really a sensible verb here?
-                    victim->stats.hp = -1; // maxed by fix_player()
-                    remove_ob(this);
-                    break;
+                    equip = pl_victim->equipment[i];
+                    // I skip apply check here, we are on a player slot, normally we should be applied
+                    if (QUERY_FLAG(equip, FLAG_LIFESAVE))
+                    {
+                        if (best == NULL)
+                        {
+                            best = equip;
+                            best_index = i;
+                        }
+                        else
+                        {
+                            // compare by value, choose cheapest, atm a feather is under 1g, divinity and monks are over 10g
+                            if (equip->value < best->value)
+                            {
+                                best = equip;
+                                best_index = i;
+                            }
+                        }
+                    }
                 }
             }
 
-            FIX_PLAYER(victim, "life saved in kill_object()");
+            if (best != NULL)
+            {
+                play_sound_map(msp, SOUND_OB_EVAPORATE, SOUND_NORMAL);
+                ndi(NDI_UNIQUE, 0, victim, "%s vibrates violently, then turns to dust.",
+                    QUERY_SHORT_NAME(best, victim)); // we could also use "..., then disintegrates."
+
+                victim->stats.hp = -1; // maxed by fix_player()
+
+                CLEAR_FLAG(best, FLAG_APPLIED);
+                pl_victim->equipment[best_index] = NULL;
+                remove_ob(best);
+                FIX_PLAYER(victim, "life saved in kill_object()");
+            }
         }
         else
         {
