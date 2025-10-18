@@ -710,9 +710,7 @@ void change_object(object_t *op)
                             ndi(NDI_UNIQUE, 0, op->env, "%s burnt out.",
                                 query_name(op, op->env, ARTICLE_DEFINITE, 0));
 
-                            // no need to call a full fix_player only to recalc the glow_radius
                             fix_player_light(CONTR(op->env));
-                            // FIX_PLAYER(op->env, "change object");
                         }
 
                         OBJECT_UPDATE_UPD(op, flags);
@@ -747,7 +745,7 @@ void change_object(object_t *op)
     }
 
     env = op->env;
-    remove_ob(op);
+    remove_ob(op); // todo : this is triggering an apply remove without nulling the player equipment pointer, atm RemoveFromEnv catches this
     move_check_off(op, NULL, MOVE_FLAG_VANISHED);
 
     for (i = 0; i < 1; i++) /* atm we only generate per change tick *ONE* object_t */

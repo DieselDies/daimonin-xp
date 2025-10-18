@@ -461,15 +461,11 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
         if (what->type == TYPE_LIGHT_APPLY &&
             what->glow_radius)
         {
-            // todo test/clean this more
+            // unapply logic handles the light source, when item is applied
+            // this is an on the fly turn_off_light for example for burning torches in player inv
+            // todo rethink this place
             if (!QUERY_FLAG(what, FLAG_APPLIED))
                turn_off_light(what);
-
-            // normally unapply logic, should handle the light source, when item is on equipment slot
-            // this is only on the fly turn_off_light for example for burning torches in player inv
-
-            // SET_FLAG(what, FLAG_APPLIED);
-            // apply_light(who, what);
         }
 
         // if to is outside who, its a get item from map to a container on map

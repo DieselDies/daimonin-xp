@@ -2879,11 +2879,6 @@ void turn_off_light(object_t *op)
     } // this msp checks only for items directly in player
     // equipped items get their light map adjustment in fix_player
 
-    // this is turn of light code and not apply handling here
-
-    CLEAR_FLAG(op, FLAG_APPLIED); // redundant for map items and unclean for slot items (missing player->equipment pointer adjustment)
-    // so this need for sure a fix_player behind for items on slots to repair a non NULLED pointer !
-
     CLEAR_FLAG(op, FLAG_CHANGING);
     if (op->other_arch && op->other_arch->clone.subtype & 1)
     {
@@ -2905,8 +2900,7 @@ void turn_off_light(object_t *op)
      */
 
     op->glow_radius = 0; // this is adjustment of the glow_radius for the object themself
-    // with CLEAR_FLAG(op, FLAG_APPLIED);
-    // and later a call to fix_player the player's light is updated and behind this the map light if necessary
+    // later a call to fix_player the player's light is updated and behind this the map light if necessary
 
     OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM);
 }
