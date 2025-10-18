@@ -337,7 +337,7 @@ error - Your ANSI C compiler should be defining __STDC__;
         ((__a) > (__b) ? (__a) : (__b))
 #endif
 
- 
+
 // checks __a value to stay inside a range (__b, __c), __b must be < __c, if not macro fails
 // returns a or min_cap __b or max_cap c
  #define CLAMP(__a, __b, __c) \
@@ -1421,6 +1421,18 @@ EXTERN uint32                   pticks_ums;             /* how many micro second
 EXTERN uint32                   pticks_second;          /* how many pticks in one second */
 // pticks_ums and pticks_second are adjusted in init.c set_pticks_time()
 // pticks_second derives from pticks_ums -> see set_pticks_time()
+// set_pticks_time() in init.c prevents a pticks_second < 1
+
+// this is replacement of macro with static inline function
+// we use static here to be compatible to C89/Legacy and to avoid "multiple definition" errors from linker
+// putting this in global.h all functions can target it, also it's declared as static inline
+// at the end it's the decision of the compiler, if it goes inline or not
+
+// calcs the amount of finished seconds since server start
+static inline uint32 get_current_seconds(void)
+{
+        return pticks / pticks_second;
+}
 
 /*
  * Misc global variables:

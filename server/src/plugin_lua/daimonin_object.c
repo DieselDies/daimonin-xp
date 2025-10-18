@@ -853,8 +853,7 @@ static int GameObject_ReadyUniqueMap(lua_State *L)
         m)
     {
         m->status |= MAP_STATUS_MANUAL_RESET | MAP_STATUS_RELOAD;
-        MAP_SET_WHEN_RESET(m, -1);
-        hooks->map_check_in_memory(m);
+        hooks->map_manuell_reset(m);
     }
     else if (mode != PLUGIN_MAP_CHECK &&
              (!m ||

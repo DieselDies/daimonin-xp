@@ -1407,14 +1407,13 @@ int command_resetmap(object_t *op, char *params)
 
     m->status |= MAP_STATUS_MANUAL_RESET | MAP_STATUS_RELOAD;
 
-    if (!secs)
+    if (secs < 1) // if 0 or < 0 force an instant reload(reset)
     {
-        MAP_SET_WHEN_RESET(m, -1);
-        map_check_in_memory(m);
+        map_manuell_reset(m);
     }
-    else
+    else // sec > 0 adjust the reset time
     {
-        MAP_SET_WHEN_RESET(m, secs);
+        map_set_reset_time_extern(m, (uint32)secs);
     }
 
     return COMMANDS_RTN_VAL_OK;

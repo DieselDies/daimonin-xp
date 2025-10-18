@@ -704,7 +704,7 @@ static void rec_sighup(int i)
 
     if (init_done)
     {
-        cleanup_without_exit();
+        cleanup_before_exit();
     }
 
     exit(SERVER_EXIT_SIGHUP);

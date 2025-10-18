@@ -285,10 +285,6 @@ enum map_memory_t
 #define MAP_FIXED_RESETTIME(_M_) ((_M_)->flags & MAP_FLAG_FIXED_RTIME)
 #define MAP_NOSAVE(_M_)          ((_M_)->flags & MAP_FLAG_NO_SAVE)
 #define MAP_FIXEDLOGIN(_M_)      ((_M_)->flags & MAP_FLAG_FIXED_LOGIN)
-#define MAP_WHEN_SWAP(_M_)       (_M_)->swap_time
-#define MAP_SWAP_TIMEOUT(_M_)    (_M_)->swap_timeout
-#define MAP_WHEN_RESET(_M_)      (_M_)->reset_time
-#define MAP_RESET_TIMEOUT(_M_)   (_M_)->reset_timeout
 #define MAP_DIFFICULTY(_M_)      (_M_)->difficulty
 #define MAP_DARKNESS(_M_)        (_M_)->ambient_darkness
 #define MAP_LIGHT_VALUE(_M_)     (_M_)->ambient_brightness
@@ -298,46 +294,6 @@ enum map_memory_t
 #define MAP_ENTER_X(_M_)         (_M_)->enter_x
 #define MAP_ENTER_Y(_M_)         (_M_)->enter_y
 #define MAP_DIFF_OVERRIDE(_M_)   (_M_)->difficulty_override
-
-/* MAP_SET_WHEN_SWAP() sets the swap time for M to the absolute value of T
- * seconds when T is non-zero, or never when T is zero. */
-#define MAP_SET_WHEN_SWAP(_M_, _T_) \
-    if ((_T_) > 0) \
-    { \
-        MAP_WHEN_SWAP((_M_)) = (ROUND_TAG - ROUND_TAG % \
-                                (long unsigned int)MAX(1, pticks_second)) / \
-                               pticks_second + (_T_); \
-    } \
-    else if ((_T_) == 0) \
-    { \
-        MAP_WHEN_SWAP((_M_)) = 0; \
-    } \
-    else \
-    { \
-        MAP_WHEN_SWAP((_M_)) = (ROUND_TAG - ROUND_TAG % \
-                                (long unsigned int)MAX(1, pticks_second)) / \
-                               pticks_second - (_T_); \
-    }
-
-/* MAP_SET_WHEN_RESET() sets the reset time for M to T seconds when T is
- * positive, or immediate when T is negative, or never when T is zero. */
-#define MAP_SET_WHEN_RESET(_M_, _T_) \
-    if ((_T_) > 0) \
-    { \
-        MAP_WHEN_RESET((_M_)) = (ROUND_TAG - ROUND_TAG % \
-                                 (long unsigned int)MAX(1, pticks_second)) / \
-                                pticks_second + (_T_); \
-    } \
-    else if ((_T_) == 0) \
-    { \
-        MAP_WHEN_RESET((_M_)) = 0; \
-    } \
-    else \
-    { \
-        MAP_WHEN_RESET((_M_)) = (ROUND_TAG - ROUND_TAG % \
-                                 (long unsigned int)MAX(1, pticks_second)) / \
-                                pticks_second; \
-    }
 
 /* MAP_SET_PLAYER_MAP_INFO_DEFAULT() sets the map info fields in _PL_'s player
  * structure to default values. */
@@ -419,10 +375,23 @@ struct map_t
 
     uint32         status;             /* flags for the internal status and use of the map */
     uint32         flags;              /* mag flags for various map settings (set from outside) */
-    uint32         swap_time;              /* when this map should be swapped */
-    uint32         swap_timeout;           /* How many seconds must elapse before this map should be swapped */
-    uint32         reset_time;             /* when this map should reset */
-    uint32         reset_timeout;          /* How many seconds must elapse before this map should be reset */
+
+    // --- SWAP TIMER FIELDS ---
+    // swap logic (caching)
+    uint32 swap_time;       /* ABSOLUTE TIMESTAMP (seconds since server start) when the map is next due to be swapped/unloaded. */
+    uint32 swap_timeout;    /* CONFIGURED DURATION (seconds) the map must wait before swapping.
+                             * This value is loaded from config (e.g., MAP_DEFSWAP) and remains constant.
+                             * '0' means the swap timer is inactive/deactivated. ('Never Swap')*/
+
+    // --- RESET TIMER FIELDS ---
+    // unload/reload reset;
+    // normaly its the timer when maps are unloaded, but on forced reset by /resetmap it can be also the timer when maps are reloaded
+    uint32 reset_time;      /* ABSOLUTE TIMESTAMP (seconds since server start) when the map is next due to be reset/reloaded. */
+    uint32 reset_timeout;   /* CONFIGURED DURATION (seconds) the map must wait before resetting.
+                             * This value is loaded from config (e.g., MAP_DEFRESET) and remains constant.
+                             * '0' means the reset timer is inactive/deactivated ('Never Reset').                             */
+                             // the manuell forced reset ignores this mode, also when it's reset time is ordered with a delay
+
     uint32         pathfinding_id;         /* For which traversal bitmap is valid */
     uint32         traversed;               /* Used by relative_tile_position() to mark visited maps */
     uint16         perm_load;               /* This is a counter - used for example from NPC's which have
@@ -437,6 +406,11 @@ struct map_t
     sint16         ambient_darkness;       // the darkness when this map is not marked as outdoors
     uint16         difficulty_override;    // Difficulty value set for this map by a script
 };
+
+extern void map_set_reset_time_extern(map_t *map, uint32 timeout_secs);
+extern void map_manuell_reset(map_t *map);
+extern void map_check_swap_reset(map_t *map);
+extern void map_check_in_memory();
 
 extern map_t  *map_is_in_memory(shstr_t *name);
 extern map_t  *map_is_ready(shstr_t *path_sh);
@@ -457,7 +431,6 @@ extern uint16  map_player_unlink(map_t *m, shstr_t *path_sh);
 extern void    map_player_link(map_t *m, sint16 x, sint16 y, uint8 flag);
 extern void    read_map_log(void);
 extern void    swap_map(map_t *map, int force_flag);
-extern void    map_check_in_memory(map_t *m);
 extern int     players_on_map(map_t *m);
 extern void    map_transfer_apartment_items(map_t *map_old, map_t *map_new, sint16 x, sint16 y);
 

@@ -30,6 +30,26 @@
 
 #include "global.h"
 
+/* Sets the map's next swap time to 'timeout_secs' from now. */
+static inline void map_set_swap_time(map_t *map, uint32 timeout_secs)
+{
+    map->swap_time = get_current_seconds() + timeout_secs;
+}
+
+/* Sets the map's next reset time to 'timeout_secs' from now. */
+// intern (static inline) function to call from map.c
+static inline void map_set_reset_time(map_t *map, uint32 timeout_secs)
+{
+    map->reset_time = get_current_seconds() + timeout_secs;
+}
+
+// to call the above static inline also from extern, without the need to add it in global.h header (a little slower)
+// used from command_resetmap c_wiz.c
+void map_set_reset_time_extern(map_t *map, uint32 timeout_secs)
+{
+    map_set_reset_time(map, timeout_secs);
+}
+
 /* A list of starter locations sorted by race. If a race is not
  * mentioned on this list, the server will fall back to a default.
  * NOTE: locations for each race MUST be grouped together
@@ -411,8 +431,8 @@ static map_t *GetLinkedMap(void)
      * map archetype. Mimic that behaviour. */
     MAP_WIDTH(map) = MAP_DEFAULT_WIDTH;
     MAP_HEIGHT(map) = MAP_DEFAULT_HEIGHT;
-    MAP_RESET_TIMEOUT(map) = MAP_DEFRESET;
-    MAP_SWAP_TIMEOUT(map) = MAP_DEFSWAP;
+    map->reset_timeout = MAP_DEFRESET;
+    map->swap_timeout = MAP_DEFSWAP;
     MAP_DIFFICULTY(map) = MAP_DEFAULT_DIFFICULTY;
 
     /* We insert a dummy sentinel first in the activelist. This simplifies
@@ -625,14 +645,14 @@ map_t *map_save(map_t *m)
         fprintf(fp, "background_music %s\n", m->music);
     }
 
-    if (MAP_SWAP_TIMEOUT(m))
+    if (m->swap_timeout)
     {
-        fprintf(fp, "swap_time %d\n", MAP_SWAP_TIMEOUT(m));
+        fprintf(fp, "swap_time %d\n", m->swap_timeout);
     }
 
-    if (MAP_RESET_TIMEOUT(m))
+    if (m->reset_timeout)
     {
-        fprintf(fp, "reset_timeout %d\n", MAP_RESET_TIMEOUT(m));
+        fprintf(fp, "reset_timeout %d\n", m->reset_timeout);
     }
 
     if (MAP_FIXED_RESETTIME(m))
@@ -1541,12 +1561,20 @@ static map_t *LoadTemporaryMap(map_t *m)
     FILE  *fp = NULL;
     uint8  fallback = 0;
 
+    if ((m->status & MAP_STATUS_MANUAL_RESET) && m->reset_time <= get_current_seconds())
+    {
+        // Fallback = 4: reload reset timer expired. We don't want the cached map anymore
+        // The goal of /resetmap with countdown is reached: The map MUST be loaded from original
+        LOG(llevDebug, "DEBUG:: %s/LoadTemporaryMap(): Manual reset timer expired for map >%s<.\n",
+            __FILE__, STRING_MAP_PATH(m));
+        fallback = 4;
+        m->status &= ~MAP_STATUS_MANUAL_RESET;
+    }
     /* Check m->tmpname within this function as it makes the fallback logic and
      * if...else if...else chain in ready_map_name() simpler. */
-    if (!m->tmpname)
+    else if (!m->tmpname)
     {
-        LOG(llevBug, "BUG:: %s/LoadTemporaryMap(): No temporary map!\n",
-            __FILE__);
+        LOG(llevBug, "BUG:: %s/LoadTemporaryMap(): No temporary map!\n", __FILE__);
         fallback = 1;
     }
     else if (!(fp = fopen(m->tmpname, "r")))
@@ -1822,9 +1850,9 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_ove
 
                 v = MAP_DEFRESET;
             }
-            MAP_RESET_TIMEOUT(m) = v;
+            m->reset_timeout = v;
 #else
-            MAP_RESET_TIMEOUT(m) = 0;
+            m->reset_timeout = 0;
 #endif
         }
         else if (!strcmp(key, "swap_time"))
@@ -1846,9 +1874,9 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_ove
                 v = MAP_DEFSWAP;
             }
 
-            MAP_SWAP_TIMEOUT(m) = v;
+            m->swap_timeout = v;
 #else
-            MAP_SWAP_TIMEOUT(m) = 0;
+            m->swap_timeout = 0;
 #endif
         }
         /* difficulty is a 'recommended player level' for that map *for a
@@ -2166,8 +2194,8 @@ static int LoadMapHeader(FILE *fp, map_t *m, uint32 flags, uint16 difficulty_ove
     }
 
     /* Set times to swap/reset. */
-    MAP_SET_WHEN_SWAP(m, MAP_SWAP_TIMEOUT(m));
-    MAP_SET_WHEN_RESET(m, MAP_RESET_TIMEOUT(m));
+    map_set_swap_time(m, m->swap_timeout);
+    map_set_reset_time(m, m->reset_timeout);
 
 #ifdef DAI_DEVELOPMENT_CONTENT
     /* Verify tileset_id after linking. */
@@ -3089,7 +3117,7 @@ static void WriteMapLog(void)
                * to work.
                */
             fprintf(fp, "%s:%s:%ld:0:0:%d:0:%d\n",
-                    map->path, map->tmpname, MAP_RESET_TIMEOUT(map),
+                    map->path, map->tmpname, map->reset_timeout,
                     map->difficulty, map->ambient_darkness);
         }
     }
@@ -3135,7 +3163,7 @@ void read_map_log(void)
          * We use it twice - second one is from encounter, but as we
          * don't care about the value, this works fine. */
         (void)sscanf(cp1, "%d:%d:%d:%d:%d:%d\n",
-               &MAP_RESET_TIMEOUT(m), &lock, &lock, &difficulty, &do_los, &darkness);
+               &m->reset_timeout, &lock, &lock, &difficulty, &do_los, &darkness);
 
         m->in_memory = MAP_MEMORY_SWAPPED;
         m->difficulty = difficulty;
@@ -3146,53 +3174,51 @@ void read_map_log(void)
     fclose(fp);
 }
 
-/* if on the map and the direct attached maps no player and no perm_load
- * flag set, we can safely swap them out! */
+// checks for players or perma loading mobs in own map and neighbours
+// return true (1) = can swap, false (0) = can't swap
+static inline int can_map_swap(map_t *map)
+{
+    // check own map for players or perma loading mobs
+    if (map->player_first || map->perm_load)
+    {
+        return 0; // we can't swap
+    }
+
+    // check neighbours for players or perma loading mobs
+    uint8 i;
+    for (i = 0; i < TILING_DIRECTION_NROF; i++)
+    {
+        if (map->tiling.tile_map[i] &&
+            map->tiling.tile_map[i]->in_memory == MAP_MEMORY_ACTIVE &&
+            (map->tiling.tile_map[i]->player_first || map->tiling.tile_map[i]->perm_load))
+        {
+            return 0; // we can't swap, we are blocked
+        }
+    }
+    return 1; // we can swap
+}
+
+// force flag (!0) can be used to skip the player/perma loading mobs check
 void swap_map(map_t *map, int force_flag)
 {
-    /* lets check some legal things... */
+    // these are for sure redundant checks, if we need check this again, when we get an order to do our job
+    // todo check the callers
     if (map->in_memory != MAP_MEMORY_ACTIVE &&
         map->in_memory != MAP_MEMORY_SAVING)
     {
-        LOG(llevBug, "BUG:: %s/swap_map(): Tried to swap out map which was not in memory: %s!\n",
+        LOG(llevBug, "BUG:: %s/swap_map(): Called with map->in_memory != MAP_MEMORY_ACTIVE/SAVING: %s!\n",
             __FILE__, STRING_MAP_PATH(map));
-
         return;
     }
 
-    if (!force_flag) /* test for players! */
+    // a force_flag not 0 will skip this test
+    if (force_flag == 0)
     {
-        if (map->player_first ||
-            map->perm_load) /* player nor perm_loaded marked */
-        {
-            force_flag = 1;
-        }
-        else
-        {
-            uint8 i;
-
-            for (i = 0; i < TILING_DIRECTION_NROF; i++)
-            {
-                /* if there is a map, is load AND in memory and players on OR perm_load flag set, then... */
-                if (map->tiling.tile_map[i] &&
-                    map->tiling.tile_map[i]->in_memory == MAP_MEMORY_ACTIVE &&
-                    (map->tiling.tile_map[i]->player_first ||
-                     map->tiling.tile_map[i]->perm_load))
-                {
-                    force_flag = 1;
-
-                    break;
-                }
-            }
-        }
-
-        /* If force_flag has been set, do not swap the map. */
-        if (force_flag)
+        if (!can_map_swap(map))
         {
 #ifdef DEBUG_MAP
             LOG(llevDebug, "DEBUG:: %s/swap_map(): Map >%s< is still busy so will not be swapped!\n",
                 __FILE__, STRING_MAP_PATH(map));
-
 #endif
             return;
         }
@@ -3201,19 +3227,12 @@ void swap_map(map_t *map, int force_flag)
     /* when we are here, map is save to swap! */
     remove_all_pets(map); /* Give them a chance to follow */
 
-    /* Update the reset time.  Only do this is STAND_STILL is not set */
-    if (!MAP_FIXED_RESETTIME(map))
-    {
-        MAP_SET_WHEN_RESET(map, MAP_RESET_TIMEOUT(map));
-    }
-
     /* Only save the map if we do reset maps and it is immediate reset time, or
      * if we don't reset maps at all (so saved maps are very important to
      * persistency). */
     if (
 #ifdef MAP_RESET
-        !MAP_WHEN_RESET(map) ||
-         MAP_WHEN_RESET(map) > (pticks - pticks % pticks_second) / pticks_second
+        map->reset_timeout > 0 || map->reset_time > get_current_seconds()
 #else
         1
 #endif
@@ -3251,267 +3270,336 @@ int players_on_map(map_t *m)
     return count;
 }
 
-/* Go through the list of maps, swapping or resetting those that need it. */
-/*TODO: This will be the one and only function to handle map swaps/resets, but
- * ATM this functionality is still scattered through the code a bit.
- *
- * -- Smacky 20120810 */
-void map_check_in_memory(map_t *m)
+// Instantly unloads and reloads the map, bypassing the caching/swap eligibility checks.
+// Used for immediate map state resets (e.g., via /resetmap wiz command and lua plugin/scripts).
+void map_manuell_reset(map_t *map)
 {
-    map_t *this,
-          *next;
-#ifdef MAP_SWAP_OBJECT
-    static uint32 threshold = MAP_MAXOBJECTS;
-#endif
-
-    for (this = (m) ? m : first_map; this; this = (!m) ? next : NULL)
+    /* On a manual reset we may want to immediately reload the
+     * source map which also means we need to juggle any players on it. */
+    if ((map->status & MAP_STATUS_MANUAL_RESET))
     {
-        next = this->next;
-
-        /* When doing a manual reset no need to look at player activity or swap
-         * the maps. */
-        if (!(this->status & MAP_STATUS_MANUAL_RESET))
+#ifdef DEBUG_MAP
+        LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Manually resetting%s map >%s<!\n",
+            __FILE__, ((map->status & MAP_STATUS_RELOAD)) ? " and reloading" : "",
+            STRING_MAP_PATH(map));
+#endif
+        /* We need to 'save' the objects on map so spawns from
+         * other maps disappear and the spawn point on the other
+         * map knows to respawn, etc. On uniques/instances we in
+         * fact do save the map to disk to prevent item loss. But
+         * on multis there is no need for slow disk access (we're
+         * resetting to source remember) so in fact we're just
+         * pruning such dynamic objects. */
+        if ((map->status & MAP_STATUS_UNIQUE) ||
+            (map->status & MAP_STATUS_INSTANCE))
         {
-            /* When there are players or (TODO) permanently loading mobs on the
-             * map, do not swap/reset but reset the times. */
-            if (this->player_first ||
-                this->perm_load)
+            if (!map_save(map))
             {
-                MAP_SET_WHEN_SWAP(this, MAP_SWAP_TIMEOUT(this));
-
-                if (!MAP_FIXED_RESETTIME(this))
-                {
-                    MAP_SET_WHEN_RESET(this, MAP_RESET_TIMEOUT(this));
-                }
-
-                continue;
-            }
-
-            /* Map may need swapping. */
-            if (this->in_memory == MAP_MEMORY_ACTIVE ||
-                this->in_memory == MAP_MEMORY_SAVING)
-            {
-#ifdef MAP_SWAP_OBJECT
-                sint32 objs = (sint32)(pool_object->nrof_allocated[0] - pool_object->nrof_free[0]);
-
-                if (objs <= (sint32)threshold)
-                {
-                    threshold = MAP_MAXOBJECTS;
-                }
-                else
-                {
-                    uint8 i,
-                          noswap = 0;
-
-                    threshold = MAP_MINOBJECTS;
-
-                    /* TODO: The old code used to loop through the map list again
-                     * to try to find the map nearest it's actual swap time and
-                     * swap that one out. Perhaps more sensibly, given the intent
-                     * here, we should swap out the map with the most objects on it
-                     * first (though ATM map_t does not keep a tally). For now
-                     * anyway we just swap out this.
-                     *
-                     * -- Smacky 20120811 */
-#else
-                /* So it's swap time. */
-                if (MAP_WHEN_SWAP(this) <= (pticks - pticks % pticks_second) / pticks_second)
-                {
-                    uint8 i,
-                          noswap = 0;
-
-#endif
-                    /* Check adjacent maps for players or (TODO) permanently
-                     * loading mobs. */
-                    for (i = 0; i < TILING_DIRECTION_NROF; i++)
-                    {
-                        if (this->tiling.tile_map[i] &&
-                            this->tiling.tile_map[i]->in_memory == MAP_MEMORY_ACTIVE &&
-                            (this->tiling.tile_map[i]->player_first ||
-                             this->tiling.tile_map[i]->perm_load))
-                        {
-                            noswap = 1;
-
-                            break;
-                        }
-                    }
-
-                    /* Now swap the map. */
-                    if (!noswap)
-                    {
-#ifdef MAP_SWAP_OBJECT
-# ifdef DEBUG_MAP
-                        LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Swapping map >%s< (%u) before its time (%u of %u).\n",
-                            __FILE__, STRING_MAP_PATH(this), this->in_memory, objs,
-                            threshold);
-# endif
-                        swap_map(this, 1);
-                        object_gc(); // keep mempool uptodate
-#else
-# ifdef DEBUG_MAP
-                        LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Swapping map >%s< (%u)!\n",
-                            __FILE__, STRING_MAP_PATH(this), this->in_memory);
-# endif
-                        swap_map(this, 1);
-#endif
-                    }
-                }
+                return;
             }
         }
-
-        /* When doing a delayed manual reset, give a countdown to everyone on
-         * the map. */
-        if ((this->status & MAP_STATUS_MANUAL_RESET) &&
-            MAP_WHEN_RESET(this))
+        else
         {
-            sint32 countdown = MAP_WHEN_RESET(this) - (pticks - pticks % pticks_second) / pticks_second;
+            SaveObjects(map, NULL);
+        }
 
-             if (countdown > 0 &&      // not for 0
-                 (!(countdown % 30) || // every 30s
-                  countdown <= 10))    // every s for the last 10
+        if ((map->status & MAP_STATUS_RELOAD))
+        {
+            uint8  anyplayers;
+            shstr_t *path_sh = NULL,
+                  *orig_path_sh = NULL,
+                  *reference_sh = NULL;
+            uint32 status;
+
+            /* If there are any players on the map, temp remove them. */
+            if ((anyplayers = (map->player_first) ? 1 : 0))
             {
-                ndi_map(NDI_UNIQUE | NDI_NAVY, MSP_RAW(this, 0, 0), MAP_INFO_ALL, NULL, NULL, "Only ~%d~ second%s to map reset!",
+                (void)map_player_unlink(map, NULL);
+            }
+
+            /* Remember a few details so we can reload the map. */
+            SHSTR_FREE_AND_ADD_REF(path_sh, map->path);
+            SHSTR_FREE_AND_ADD_REF(orig_path_sh, map->orig_path);
+
+            if (map->reference)
+            {
+                SHSTR_FREE_AND_ADD_REF(reference_sh, map->reference);
+            }
+
+            status = MAP_STATUS_TYPE(map->status);
+
+            /* Delete the map from memory and reload it. */
+            clean_tmp_map(map);
+            delete_map(map);
+            map = ready_map_name(path_sh, orig_path_sh, status,
+                                 reference_sh, 0);
+
+            /* Put any removed players back on the map (or emergency if
+             * for some reason it has failed to be ready).*/
+            if (anyplayers)
+            {
+                map_player_link(map, -1, -1, 1);
+            }
+
+            /* Tidy up. */
+            SHSTR_FREE(path_sh);
+            SHSTR_FREE(orig_path_sh);
+            SHSTR_FREE(reference_sh);
+        }
+        else
+        {
+            uint8 anyplayers;
+
+            /* If there are any players on the map, temp remove them. */
+            if ((anyplayers = (map->player_first) ? 1 : 0))
+            {
+                (void)map_player_unlink(map, shstr_cons.emergency_mappath);
+            }
+
+            /* Delete the map from memory. */
+            clean_tmp_map(map);
+            delete_map(map);
+
+            /* Put any removed players back on the emergency map - why
+             * emergency? Because our bind point CAN be the same map we
+             * just reset!
+             *
+             * By explicitly readying emergency here we ensure that
+             * only THESE players are relinked. */
+            if (anyplayers)
+            {
+                map_t *m = ready_map_name(shstr_cons.emergency_mappath,
+                                          shstr_cons.emergency_mappath,
+                                          MAP_STATUS_MULTI, NULL, 0);
+
+                map_player_link(m, -1, -1, 1);
+            }
+        }
+    }
+}
+
+// map_check_swap_reset(map_t *map)
+// Checks one map in memory for swap(cache) or reset(unload/reload) eligibility.
+// Highest priority has the manuell reset order, when map->reset_time is reached
+// immediate manuelly resets are calling map_manuell_reset directly, in this situations there is no need to adjust a timer
+// non immediate manuelly resets are checking the timer first
+// there is a split, if it is necessary to call a full unload/reload or only a fast unload, when map is swapped before we reach reset time
+
+// permanently loading mobs (TODO) are not fully implemented, I removed all the multiply TODOS and add one note here
+// I am not sure, if this is a good idea, to add mobs keep maps permanent loaded? also when players are not online for hours/days?
+
+// orginally the /resetmap command destroyed the map->reset_time == 0 mode, where there is no map reseting via unloading
+// we searched a lot in code, to restore the initial idea of this mode
+// this mode was designed this way: we don't want resetting via unloading, means all tmp cached maps should be hold permanently the data on disk
+// also there was a misintepretation, we should not use the timers directly to define 0 as no reset
+// we have the timeout for that, if timeout is 0, then this means no reset
+// map->reset_timeout == 0 is atm only set via precompiler definitions.
+// the option is there to set this also from other places to 0, but atm not supported by any wiz commands
+
+// so a redefinition of what swap means and what reset means would be helpfully for future devs trying to understand this logics
+// It looks like the syntax swap is coming from os logics swaping/mapping memory temporary to disk
+// no one questioned this syntax, but it's irritating, we don't swap
+// we are caching and holding data shortly on disk when reset logic is on
+// we perma save maps to disks when unload reset is off
+// we also cleaned code around no swap logic, but this is atm untested
+
+// hiding these "map->reset_time == 0 mode" in a chain of macros is also not helping to understand core logics
+// and when macros use different names from the attributes they get/set, this is another way to make code more unreadable
+// we removed some macros, so we had a better chance to understand, repair and clean this code
+
+// TIMER DEFINITIONS:
+// "map swap" timer (map->swap_time): The cache timer. Determines when an inactive map is saved to disk (SWAPPED).
+// "map reset" timer (map->reset_time): The unload timer. Determines when a SWAPPED map is deleted from memory (UNLOADED).
+// or a loaded activ map get a reload reset (manuelly reset order)
+
+
+// we changed the logic, that maps on reload timer also use map caching for server performance,
+
+// resetmap is a wiz tool to reset the map instantly or with countdown, not more
+// if we want a wiz cmd toogling swap or reset timers, we should add new commands for this
+// having a command (de)activating map swap/reseting during runtime, needs probably a lot of extra testing
+
+// maps can have a NULL name here, when they are cached, then the name of the tmp map is in map->tmpname
+void map_check_swap_reset(map_t *map)
+{
+    // handle first the manuel "reset"(reload) logic
+    if (map->status & MAP_STATUS_MANUAL_RESET)
+    {
+        if (map->reset_time <= get_current_seconds())
+        {
+            if (map->in_memory == MAP_MEMORY_SWAPPED)
+            {
+                // special case: map is cached, no players in map, no need to call a full map_manuell_reset(map);
+                // We reached the goal of this manuell reset. map must be loaded new (next time when players walk in)
+                LOG(llevDebug, "DEBUG:: %s/map_check_swap_reset(): Manual reset for SWAPPED map >%s<: performing final cleanup.\n", __FILE__, STRING_MAP_PATH(map));
+
+                // clean status
+                map->status &= ~MAP_STATUS_MANUAL_RESET;
+
+                // clean/delete cached map
+                clean_tmp_map(map);
+                delete_map(map);
+            }
+            else
+            {
+                // normal case: map is activ, we need full map_manuell_reset
+                LOG(llevDebug, "DEBUG:: %s/map_check_swap_reset(): Manual reset for ACTIVE map >%s<: performing full reset.\n", __FILE__, STRING_MAP_PATH(map));
+                map_manuell_reset(map);
+            }
+            return;
+            // jump out here
+            // what want we more in this server ptick, than a fully costly unload/reload with player unlinking/relinking.
+            // or to fully unload this map (special case)
+        }
+
+        // check if we have players in map could be interested to see a countdown
+        if (map->player_first)
+        {
+            /* When doing a delayed manual reset, give a countdown to everyone on the map. */
+            // we jumped out above when we reached map->reset_time <= get_current_seconds()
+            // so countdown must be always > 0 here
+            sint32 countdown = map->reset_time - get_current_seconds();
+
+            // every s for the last 10s or every 30s
+            if (countdown <= 10 || (countdown % 30 == 0))
+            {
+                ndi_map(NDI_UNIQUE | NDI_NAVY, MSP_RAW(map, 0, 0), MAP_INFO_ALL, NULL, NULL, "Only ~%d~ second%s to map reset!",
                     countdown, (countdown != 1) ? "s" : "");
             }
         }
+    }
 
-        /* Map may need resetting. */
-        if ((this->status & MAP_STATUS_MANUAL_RESET) ||
-            this->in_memory == MAP_MEMORY_SWAPPED)
+    // this is new logic here, compared to old code
+    // when we are in a manuelly triggered reload-reset, we ALLOW the map caching for server performance,
+    // but not the timer based map unload-reset
+
+    // no player and no permanently blocking mobs in map
+    if (map->player_first || map->perm_load)
+    {
+        // refresh map->swaptime to "max" (get_current_seconds+map->swap_timeout) if swap modus is on
+        if (map->swap_timeout > 0)
+            map_set_swap_time(map, map->swap_timeout);
+
+        // there is NO NEED to refresh this timer, when we are in map->reset_timeout == 0 mode (no map unloading)
+        // if MAP_FIXED_RESETTIME is set, don't readjust the unload-reset timer by player activity
+        // could be usefully for special time triggered events
+        // we also don't need refresh, if we are in a manuelly controlled reload timer
+        if (map->reset_timeout > 0 &&
+            !MAP_FIXED_RESETTIME(map) &&
+            !(map->status & MAP_STATUS_MANUAL_RESET))
         {
-            /* per player unique maps are never really reset.  However, we do want
-             * to perdiocially remove the entries in the list of active maps - this
-             * generates a cleaner listing if a player issues the map commands, and
-             * keeping all those swapped out per player unique maps also has some
-             * memory and cpu consumption.
-             * We do the cleanup here because there are lots of places that call
-             * swap map, and doing it within swap map may cause problems as
-             * the functions calling it may not expect the map list to change
-             * underneath them. */
-            if (((this->status & MAP_STATUS_UNIQUE) ||
-                 (this->status & MAP_STATUS_INSTANCE)) ||
-                ((this->status & MAP_STATUS_MANUAL_RESET) ||
-                 this->tmpname) &&
-                MAP_WHEN_RESET(this) &&
-                MAP_WHEN_RESET(this) <= (pticks - pticks % pticks_second) / pticks_second)
+            // refresh this also to "max" ...
+            map_set_reset_time(map, map->reset_timeout);
+        }
+        return;
+        // jump out here, players are in map preventing a map caching, so they for sure also should prevent a map unload
+    }
+
+    // no player, no mobs blocking
+
+    // check if we want to trigger a map caching
+    if (map->in_memory == MAP_MEMORY_ACTIVE ||
+        map->in_memory == MAP_MEMORY_SAVING)
+    {
+#ifdef MAP_SWAP_OBJECT
+        sint32 objs = (sint32)(pool_object->nrof_allocated[0] - pool_object->nrof_free[0]);
+        static uint32 threshold = MAP_MAXOBJECTS;
+        if (objs <= (sint32)threshold)
+        {
+            threshold = MAP_MAXOBJECTS;
+        }
+        else
+        {
+            threshold = MAP_MINOBJECTS;
+            /* TODO: The old code used to loop through the map list again
+             * to try to find the map nearest it's actual swap time and
+             * swap that one out. Perhaps more sensibly, given the intent
+             * here, we should swap out the map with the most objects on it
+             * first (though ATM map_t does not keep a tally). For now
+             * anyway we just swap out this.
+             *
+             * -- Smacky 20120811 */
+
+             // why we need an alternate system unloading or in this case caching maps with to much objects in
+             // when the other version, is simply cache maps after x(120) seconds?
+             // also this is a if else logic, sacrificing the timer based caching
+             // against a perma holding maps loaded, except ob count says cache me?
+             // if it would be an addionally logic, to protect against overloaded maps perhaps
+             // but I don't see the benefit of such logic, instead it makes code only more torn
+#else
+        // check if swap modus is on and check the timer
+        if (map->swap_timeout > 0 && map->swap_time <= get_current_seconds())
+        {
+#endif
+            if (can_map_swap(map))
             {
-                /* On a manual reset we may want to immediately reload the
-                 * source map which also means we need to juggle any players on
-                 * it. */
-                if ((this->status & MAP_STATUS_MANUAL_RESET))
-                {
-#ifdef DEBUG_MAP
-                    LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Manually resetting%s map >%s<!\n",
-                        __FILE__, ((this->status & MAP_STATUS_RELOAD)) ? " and reloading" : "",
-                        STRING_MAP_PATH(this));
-
+#ifdef MAP_SWAP_OBJECT
+# ifdef DEBUG_MAP
+                LOG(llevDebug, "DEBUG:: %s/map_check_swap_reset(): Swapping map >%s< (%u) before its time (%u of %u).\n",
+                    __FILE__, STRING_MAP_PATH(map), map->in_memory, objs,
+                    threshold);
+# endif
+                swap_map(map, 1);
+                object_gc(); // keep mempool uptodate
+#else
+# ifdef DEBUG_MAP
+                LOG(llevDebug, "DEBUG:: %s/map_check_swap_reset(): Swapping map >%s< (%u)!\n",
+                    __FILE__, STRING_MAP_PATH(map), map->in_memory);
+# endif
+                swap_map(map, 1);
 #endif
-                    /* We need to 'save' the objects on map so spawns from
-                     * other maps disappear and the spawn point on the other
-                     * map knows to respawn, etc. On uniques/instances we in
-                     * fact do save the map to disk to prevent item loss. But
-                     * on multis there is no need for slow disk access (we're
-                     * resetting to source remember) so in fact we're just
-                     * pruning such dynamic objects. */
-                    if ((this->status & MAP_STATUS_UNIQUE) ||
-                        (this->status & MAP_STATUS_INSTANCE))
-                    {
-                        if (!map_save(this))
-                        {
-                            continue;
-                        }
-                    }
-                    else
-                    {
-                        SaveObjects(this, NULL);
-                    }
-
-                    if ((this->status & MAP_STATUS_RELOAD))
-                    {
-                        uint8  anyplayers;
-                        shstr_t *path_sh = NULL,
-                              *orig_path_sh = NULL,
-                              *reference_sh = NULL;
-                        uint32 status;
-
-                        /* If there are any players on the map, temp remove them. */
-                        if ((anyplayers = (this->player_first) ? 1 : 0))
-                        {
-                            (void)map_player_unlink(this, NULL);
-                        }
-
-                        /* Remember a few details so we can reload the map. */
-                        SHSTR_FREE_AND_ADD_REF(path_sh, this->path);
-                        SHSTR_FREE_AND_ADD_REF(orig_path_sh, this->orig_path);
-
-                        if (this->reference)
-                        {
-                            SHSTR_FREE_AND_ADD_REF(reference_sh, this->reference);
-                        }
-
-                        status = MAP_STATUS_TYPE(this->status);
-
-                        /* Delete the map from memory and reload it. */
-                        clean_tmp_map(this);
-                        delete_map(this);
-                        this = ready_map_name(path_sh, orig_path_sh, status,
-                                              reference_sh, 0);
-
-                        /* Put any removed players back on the map (or emergency if
-                         * for some reason it has failed to be ready).*/
-                        if (anyplayers)
-                        {
-                            map_player_link(this, -1, -1, 1);
-                        }
-
-                        /* Tidy up. */
-                        SHSTR_FREE(path_sh);
-                        SHSTR_FREE(orig_path_sh);
-                        SHSTR_FREE(reference_sh);
-                    }
-                    else
-                    {
-                        uint8 anyplayers;
-
-                        /* If there are any players on the map, temp remove them. */
-                        if ((anyplayers = (this->player_first) ? 1 : 0))
-                        {
-                            (void)map_player_unlink(this,
-                                                    shstr_cons.emergency_mappath);
-                        }
-
-                        /* Delete the map from memory. */
-                        clean_tmp_map(this);
-                        delete_map(this);
-
-                        /* Put any removed players back on the emergency map - why
-                         * emergency? Because our bind point CAN be the same map we
-                         * just reset!
-                         *
-                         * By explicitly readying emergency here we ensure that
-                         * only THESE players are relinked. */
-                        if (anyplayers)
-                        {
-                            map_t *m = ready_map_name(shstr_cons.emergency_mappath,
-                                                          shstr_cons.emergency_mappath,
-                                                          MAP_STATUS_MULTI, NULL, 0);
-
-                            map_player_link(m, -1, -1, 1);
-                        }
-                    }
-                }
-                /* Otherwise we know there's no-one here, so just delete it. */
-                else
-                {
-#ifdef DEBUG_MAP
-                    LOG(llevDebug, "DEBUG:: %s/map_check_in_memory(): Resetting map >%s<!\n",
-                        __FILE__, STRING_MAP_PATH(this));
-#endif
-                    clean_tmp_map(this);
-                    delete_map(this);
-                }
+                return;
             }
         }
+    }
+
+    // todo : could be with the reworked logic this line is no more necessary
+    // we don't want trigger unload reset here, if there is a manuell reload reset order
+    if (map->status & MAP_STATUS_MANUAL_RESET)
+          return;
+
+    /* Map may need resetting. */
+    if (map->in_memory == MAP_MEMORY_SWAPPED)
+    {
+        /* per player unique maps are never really reset.  However, we do want
+         * to perdiocially remove the entries in the list of active maps - this
+         * generates a cleaner listing if a player issues the map commands, and
+         * keeping all those swapped out per player unique maps also has some
+         * memory and cpu consumption.
+         * We do the cleanup here because there are lots of places that call
+         * swap map, and doing it within swap map may cause problems as
+         * the functions calling it may not expect the map list to change
+         * underneath them. */
+
+        // when we got a "swap" order and MAP_STATUS_UNIQUE or MAP_STATUS_INSTANCE we jump always in
+        // when we have a "swap" order for a temporary map we check if reseting is on (> 0) and if time is reached
+
+        if ( ( (map->status & MAP_STATUS_UNIQUE) || (map->status & MAP_STATUS_INSTANCE) ) ||
+             ( map->tmpname && map->reset_timeout > 0 && map->reset_time <= get_current_seconds() ) )
+        {
+
+#ifdef DEBUG_MAP
+            LOG(llevDebug, "DEBUG:: %s/map_check_swap_reset(): Resetting map >%s<!\n",
+                __FILE__, STRING_MAP_PATH(map));
+#endif
+            clean_tmp_map(map);
+            delete_map(map);
+        }
+    }
+}
+
+// Main entry point to manage map states.
+// Checks all maps in memory for swap(cache) or reset(unload/reload) eligibility.
+// Only called by main.c
+void map_check_in_memory()
+{
+    map_t *map_to_process, *next_map;
+    for (map_to_process = first_map; map_to_process; map_to_process = next_map)
+    {
+        // CRITICAL: Retrieve the next pointer before calling map_check_swap_reset()
+        // because that function may delete map_to_process from the linked list.
+        next_map = map_to_process->next;
+        map_check_swap_reset(map_to_process);
     }
 }
 

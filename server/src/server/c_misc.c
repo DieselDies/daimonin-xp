@@ -315,7 +315,7 @@ int command_mapinfo(object_t *op, char *params)
  * TODO: Finish listing layout. */
 static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
 {
-    uint32 seconds = (pticks - pticks % pticks_second) / pticks_second;
+    uint32 seconds = get_current_seconds();
 
     if (list <= 0)
     {
@@ -343,15 +343,23 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
                   (((m->status & MAP_STATUS_INSTANCE)) ? "Instance" : "UNKNOWN"))),
                 (m->reference) ? "/" : "", (m->reference) ? m->reference : "",
                 m->in_memory);
-            ndi(NDI_UNIQUE, 0, who, "~Swap~: %d (%u)", (sint32)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
 
-            if (MAP_WHEN_RESET(m) == 0)
+            if (m->swap_timeout == 0)
+            {
+                ndi(NDI_UNIQUE, 0, who, "~Swap~: Never");
+            }
+            else
+            {
+                ndi(NDI_UNIQUE, 0, who, "~Swap~: %d (%u)", (sint32)(m->swap_time - seconds), m->swap_timeout);
+            }
+
+            if (m->reset_timeout == 0)
             {
                 ndi(NDI_UNIQUE, 0, who, "~Reset~: Never");
             }
             else
             {
-                ndi(NDI_UNIQUE, 0, who, "~Reset~: %d (%u)", (sint32)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
+                ndi(NDI_UNIQUE, 0, who, "~Reset~: %d (%u)", (sint32)(m->reset_time - seconds), m->reset_timeout);
             }
 
             ndi(NDI_UNIQUE, 0, who, "~Size~: %dx%d (%d, %d)", MAP_WIDTH(m), MAP_HEIGHT(m), MAP_ENTER_X(m), MAP_ENTER_Y(m));
@@ -397,15 +405,23 @@ static void ShowMapInfo(map_t *m, object_t *who, int list, char *ref)
               (((m->status & MAP_STATUS_INSTANCE)) ? "I" : "X"))),
             (m->reference) ? "/" : "", (m->reference) ? m->reference : "",
             m->in_memory);
-        sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(MAP_WHEN_SWAP(m) - seconds), MAP_SWAP_TIMEOUT(m));
 
-        if (MAP_WHEN_RESET(m) == 0)
+        if (m->swap_timeout == 0)
         {
             sprintf(strchr(buf, '\0'), ", x (x)");
         }
         else
         {
-            sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(MAP_WHEN_RESET(m) - seconds), MAP_RESET_TIMEOUT(m));
+            sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(m->swap_time - seconds), m->swap_timeout);
+        }
+
+        if (m->reset_timeout == 0)
+        {
+            sprintf(strchr(buf, '\0'), ", x (x)");
+        }
+        else
+        {
+            sprintf(strchr(buf, '\0'), ", %d (%u)", (sint32)(m->reset_time - seconds), m->reset_timeout);
         }
 
         sprintf(strchr(buf, '\0'), ", %d", MAP_DIFFICULTY(m));

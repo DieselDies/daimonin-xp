@@ -291,6 +291,7 @@ struct plugin_hooklist
     object_t *(*generate_treasure)(struct objectlink_t *, int, object_t *);
     object_t *(*get_archetype)(const char *);
     sint64 (*get_button_value)(object_t *);
+    uint32 (*get_current_seconds)(void);
     int (*get_friendship)(object_t *, object_t *);
     int (*get_money_from_string)(char *, struct moneyblock_t *);
     uint32 (*get_nrof_quest_item)(const object_t *, const char *,
@@ -340,8 +341,8 @@ struct plugin_hooklist
     int (*lua_channel_message)(char *, const char *, char *, int);
 #endif
     /* M */
-    void (*map_check_in_memory)(map_t *);
     map_t *(*map_is_in_memory)(shstr_t *);
+    void (*map_manuell_reset)(map_t *);
     void (*map_player_link)(map_t *, sint16, sint16, uint8);
     uint16 (*map_player_unlink)(map_t *, shstr_t *);
     map_t *(*map_save)(map_t *);

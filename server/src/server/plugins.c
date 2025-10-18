@@ -81,6 +81,7 @@ struct plugin_hooklist  hooklist    =
     generate_treasure,
     get_archetype,
     get_button_value,
+    get_current_seconds,
     get_friendship,
     get_money_from_string,
     get_nrof_quest_item,
@@ -121,8 +122,8 @@ struct plugin_hooklist  hooklist    =
     lua_channel_message,
 #endif
     /* M */
-    map_check_in_memory,
     map_is_in_memory,
+    map_manuell_reset,
     map_player_link,
     map_player_unlink,
     map_save,

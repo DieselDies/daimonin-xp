@@ -281,8 +281,7 @@ static int Map_ReadyInheritedMap(lua_State *L)
         m)
     {
         m->status |= MAP_STATUS_MANUAL_RESET | MAP_STATUS_RELOAD;
-        MAP_SET_WHEN_RESET(m, -1);
-        hooks->map_check_in_memory(m);
+        hooks->map_manuell_reset(m);
     }
     else if (mode != PLUGIN_MAP_CHECK &&
              (!m ||
@@ -310,8 +309,7 @@ static int Map_ReadyInheritedMap(lua_State *L)
 /*                                                                           */
 /*          seconds is an optional number. A positive value causes the map to*/
 /*          reset in that many seconds (players on the map will get a        */
-/*          countdown every 30s or every s for the last 10). A negative value*/
-/*          causes the map to reset according to it's normal timeout). Zero  */
+/*          countdown every 30s or every s for the last 10). A value <= 0    */
 /*          (default) causes an immediate reset.                             */
 /*                                                                           */
 /*          reload is an optional boolean. True causes the map to instantly  */
@@ -336,18 +334,13 @@ static int Map_Delete(lua_State *L)
         WHERE->status &= ~MAP_STATUS_RELOAD;
     }
 
-    if (secs > 0) // delay X secs
+    if (secs > 0) // delay x secs
     {
-        MAP_SET_WHEN_RESET(WHERE, secs);
-    }
-    else if (secs < 0) // default for that map
-    {
-        MAP_SET_WHEN_RESET(WHERE, MAP_RESET_TIMEOUT(WHERE));
+        WHERE->reset_time = hooks->get_current_seconds() + (uint32)secs;
     }
     else // immediate
     {
-        MAP_SET_WHEN_RESET(WHERE, -1);
-        hooks->map_check_in_memory(WHERE);
+        hooks->map_manuell_reset(WHERE);
     }
 
     return 0;

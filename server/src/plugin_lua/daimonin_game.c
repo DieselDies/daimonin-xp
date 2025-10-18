@@ -912,8 +912,7 @@ static int Game_ReadyMap(lua_State *L)
         m)
     {
         m->status |= MAP_STATUS_MANUAL_RESET | MAP_STATUS_RELOAD;
-        MAP_SET_WHEN_RESET(m, -1);
-        hooks->map_check_in_memory(m);
+        hooks->map_manuell_reset(m);
     }
     else if (mode != PLUGIN_MAP_CHECK &&
              (!m ||
@@ -1069,7 +1068,7 @@ static int Game_ServerTickDiff(lua_State * L)
     sint32      sdiff;
 
     get_lua_args(L, "Gi", &self, &mytick);
-    tdiff = (sint32)ROUND_TAG - MAX(0, mytick);
+    tdiff = (sint32)*hooks->pticks - MAX(0, mytick);
     sdiff = ABS(tdiff) / *hooks->pticks_second;
 
     if (ABS(tdiff) % *hooks->pticks_second > 0)

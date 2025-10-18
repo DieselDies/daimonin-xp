@@ -491,6 +491,8 @@ void process_events()
 #endif /* TIME PROCESS EVENTS */
 }
 
+// clean_tmp_files(1) normal shutdown (main.c) : do a swap/save
+// clean_tmp_files(0) fatal_signal shutdown/cleanup (init.c)	: no swap/save
 void clean_tmp_files(int flag)
 {
     map_t  *m, *next;
@@ -506,29 +508,28 @@ void clean_tmp_files(int flag)
         if (m->in_memory == MAP_MEMORY_ACTIVE)
         /* If we want to reuse the temp maps, swap it out (note that will also
          * update the log file.  Otherwise, save the map (mostly for unique item
-         * stuff).  Note that the clean_tmp_map is called after the end of
-         * the for loop but is in the #else bracket.  IF we are recycling the maps,
-         * we certainly don't want the temp maps removed. */
-        if (flag)
+         * stuff). */
+
 #ifdef RECYCLE_TMP_MAPS
+        if (flag)
         {
-            swap_map(m, 0);
+            swap_map(m, 1); // force the "swap"
+            /* IF we are recycling maps, we certainly don't want the temp maps removed. */
+            // ! don't clean/delete tmp data here, because this is our "recycling" data
         }
 #else
+        if (flag)
         {
             map_save(m);
         }
         clean_tmp_map(m);
+        // also if we have a "no save order", do the clean/delete tmp data here, to cleanout probably tmp trash
 #endif
     }
 }
 
-// this is irritating name, its called from 2 places (from shutdown_agent or when a SIGHUP is received)
-// both calls immediately call an exit() behind
-// so this cleanup is only usable, wenn we call exit behind
-// without this exit, server would no more functionally, because EVERYTHING is freed
-
-void cleanup_without_exit(void)
+// free allocated memory
+void cleanup_before_exit(void)
 {
     LOG(llevDebug, "Cleanup called.  freeing data.\n");
     clean_tmp_files(1);
@@ -617,26 +618,26 @@ void dequeue_path_requests()
 void do_specials()
 {
 #ifdef DEBUG_CALENDAR
-    if (!(pticks % (PTICKS_PER_ARKHE_HOUR/* / ARKHE_MES_PER_HR*/)) &&
+    if ((pticks % (PTICKS_PER_ARKHE_HOUR/* / ARKHE_MES_PER_HR*/)) == 0 &&
         first_player)
     {
         (void)command_time(first_player->ob, "verbose");
     }
 #endif
 
-    if (!(pticks % PTICKS_PER_ARKHE_HOUR))
+    if ((pticks % PTICKS_PER_ARKHE_HOUR) == 0)
         tick_tadclock();
 
-    if (!(pticks % 2))
+    if ((pticks % 2) == 0)
         dequeue_path_requests();
 
     /* We only check for maps needing swap/reset every second. */
-    if (!(pticks % pticks_second))
+    if ((pticks % pticks_second) == 0)
     {
-        map_check_in_memory(NULL);
+        map_check_in_memory();
     }
 
-    if (!(pticks % 2521))
+    if ((pticks % 2521) == 0)
         metaserver_update();    /* 2500 ticks is about 5 minutes */
 }
 
@@ -752,7 +753,7 @@ void shutdown_agent(int timer, int ret, player_t *pl, char *reason)
                 tmp->socket.status = Ns_Dead;
             }
 
-            cleanup_without_exit();
+            cleanup_before_exit();
             exit(status);
 
             return; // actually never reached

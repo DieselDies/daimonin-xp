@@ -273,7 +273,7 @@ int                         get_new_instance_num(void);
 void                        process_players1();
 void                        process_players2();
 void                        clean_tmp_files(int flag);
-void                        cleanup_without_exit(void);
+void                        cleanup_before_exit(void);
 void                        dequeue_path_requests(void);
 void                        do_specials(void);
 void                        shutdown_agent(int timer, int ret, player_t *pl, char *reason);
@@ -382,7 +382,8 @@ void                        SP_stat_adjust(object_t *caster, int spell, float *v
 int                         look_up_spell_by_name(object_t *op, const char *spname);
 void                        remove_curse(object_t *who, object_t *inv_object, int level);
 object_t                   *setup_summon(archetype_t *arch, archetype_t *ai);
-object_t                   *insert_summon(object_t *mob, object_t *owner);/* stats.c */
+object_t                   *insert_summon(object_t *mob, object_t *owner);
+/* stats.c */
 void                        stats_event(stats_event_type type, ...);
 /* time.c */
 /* pathfinder.c */
