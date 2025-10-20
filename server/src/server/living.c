@@ -2380,6 +2380,15 @@ no_skill_ptr_jmp:
         }
     }
 
+    // on first player load, some pl->... values are not set
+    // they will always trigger as a change here
+    // we could catch this by an addionally flag or parameter
+    // or we use one of these 0 values as flag
+    // we can use player "speed" as flag. it's 0 before first fix_player call and later can't reach 0% because of it's min cap.
+
+    if (old_speed_enc == 0)
+        return;
+
     // this is the fix_player part to inform player about value changes
 
     // I changed output to be more compact
@@ -2389,13 +2398,6 @@ no_skill_ptr_jmp:
     // players can see their absolut changes in client window
 
     // I added also more output for all the player doll values
-
-    // todo add a kind of FLAG_FIXPLAYER_NO_NDI to toggle on/off this status part?
-    // FIX_PLAYER call after loading a player is jumpin here
-    // this reveals status changes not saved to player datas
-    // like some pl->values only coming from calculation logic
-    // at login there are no reference values to compare
-    // login could also reveal differences coming from bugs or balance changes
 
     // todo cosmetics
 
