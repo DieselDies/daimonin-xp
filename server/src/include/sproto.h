@@ -377,8 +377,7 @@ int                         find_target_for_spell(object_t *op, object_t *item, 
 int                         can_see_monsterP(map_t *m, int x, int y, int dir);
 int                         SP_level_strength_adjust(object_t *op, object_t *caster, int spell_type);
 int                         SP_level_spellpoint_cost(object_t *op, object_t *caster, int spell_type);
-int                         SP_lvl_dam_adjust(int level, int spell_type, int base_dam);
-void                        SP_stat_adjust(object_t *caster, int spell, float *value);
+int                         spell_damage_adjust(object_t *caster, int level, int spell_number);
 int                         look_up_spell_by_name(object_t *op, const char *spname);
 void                        remove_curse(object_t *who, object_t *inv_object, int level);
 object_t                   *setup_summon(archetype_t *arch, archetype_t *ai);

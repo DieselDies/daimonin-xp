@@ -45,24 +45,35 @@ extern int      sys_nerr;
  * all we need is dam and a attack form */
 void rune_attack(object_t *op, object_t *victim)
 {
-    int dam = op->stats.dam; /* save damage */
+    // arches defined around 8 for the default traps, what is also meaned as real damage if we follow editor description
+    // arches for some traps in pagoda are set 100 to 5000 damage, for sure this only works when these values are set on level 1 traps
+    // but level 1 traps are easy to find and disarm, on the other side this big damage gives easy exp
+    // todo pagoda traps need to be defined with lower base damage but higher trap levels ...
+    // same for some maps in halloween maps adjusted directly with map editor
 
-    /* lets first calc the damage - we use base dmg * level
-     * For rune, the damage will *not* get additional
-     * level range boni
-     * we do here a more simple system like the normal monster damage.
-     * with the hard set float we can control the damage a bit better. */
-    op->stats.dam = (sint16) ((float) dam * (LEVEL_DAMAGE(op->level) * 0.925f));
+    // we interpret base damage as real damage, as it's said in map editor
+    // so there is no need to scale down from raw to real with *0.1f
+    int base_dam = op->stats.dam; // save original damage, to restore this later
+
+    // this is partially redundant with monster damage, see fix_monster living.c
+    // we should try to build a consistent logic in ALL damage scaling processes
+    // traps don't use a normalisation factor like mobs in fix_monster,
+    // also traps don't get the level difference bonus from damage_ob attack.c
+    float linear_damage = DAMAGE_LEVEL_LINEAR_FACTOR * op->level * base_dam;
+    float square_damage = DAMAGE_LEVEL_SQUARE_FACTOR * op->level * op->level * (base_dam / TRAP_BASE_NORMALIZER)  ;
+    float final_damage = linear_damage + square_damage;
+
+    op->stats.dam = (sint32)final_damage;
 
     if (victim)
     {
-        tag_t   tag = victim->count;
+        tag_t tag = victim->count;
         if (!op->inv || op->inv->type != DISEASE)
         {
             damage_ob(victim, op->stats.dam, op, ENV_ATTACK_CHECK);
             if (!OBJECT_VALID(victim, tag))
             {
-                op->stats.dam = dam;
+                op->stats.dam = base_dam; // restore orginal value
                 return;
             }
         }
@@ -85,12 +96,12 @@ void rune_attack(object_t *op, object_t *victim)
 
         if (!OBJECT_VALID(op, tag))
         {
-            // I think this is ugly here, we miss to redo the damage manipulating? But I don't touch this atm todo
+            // NO restore of op->stats.dam here, extern caller is doing this validation check again and also skips own logic
             return;
         }
     }
 
-    op->stats.dam = dam;
+    op->stats.dam = base_dam; // restore orginal value
 }
 
 // set/unset FLAG_IS_TRAPED in relation to if object has traps in inventory, do a client update if necessary

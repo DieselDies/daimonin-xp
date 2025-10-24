@@ -688,7 +688,7 @@ struct msp_t
     sint32    light_source;                   // light source counter - as higher as brighter light source here
     sint32    flooding_brightness;            // how much brightness from neaby light-emitting objects
     uint32    round_tag;                      // tag for last_damage
-    uint16    last_damage;                    // last_damage tmp backbuffer
+    sint32    last_damage;                    // last_damage tmp backbuffer
     uint16    move_flags;                     // terrain type flags (water, underwater,...)
     uint16    floor_flags;                    // floor data: flags
     uint16    floor_terrain;

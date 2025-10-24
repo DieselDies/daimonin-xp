@@ -151,8 +151,7 @@ int perceive_self(object_t *op)
 
 int cast_heal(object_t *op, int level, object_t *target, int spell_type)
 {
-    float     heal_tmp = 0;
-    sint16    heal = 0;
+    sint32    heal = 0;
     uint8     success = 0;
     object_t *sparkly;
     object_t *sparkly_at;
@@ -172,11 +171,7 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
         case SP_MINOR_HEAL:
           success = 1;
 
-          heal_tmp = (float)(RANDOM_ROLL(level / 2, (level + 3) / 4 * 3) + 5);
-          SP_stat_adjust(op, spell_type, &heal_tmp);
-
-          /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-          heal = (sint16)(heal_tmp * (double)(PATH_DMG_MULT(op, find_spell(spell_type))));
+          heal = spell_damage_adjust(op, level, spell_type);
 
           if (op->type == PLAYER)
           {
@@ -281,13 +276,18 @@ int cast_heal(object_t *op, int level, object_t *target, int spell_type)
             if (target->stats.hp > target->stats.maxhp)
                 target->stats.hp = target->stats.maxhp;
         }
-    /* although last_damage is unsigned, wo put an negative value in it, in draw_client_map2 we convert back to signed int */
-        if (target->damage_round_tag != ROUND_TAG)
+
+        // update target->last_damage
+        // this is for the visuel effect, showing the damage on objects or tiles(if objects died)
+        // it adds all damage to last damage coming in this ptick
+        if (target->damage_round_tag != pticks)
         {
+            // update timestamp and reset last_damage
             target->last_damage = 0;
-            target->damage_round_tag = ROUND_TAG;
+            target->damage_round_tag = pticks;
         }
-        target->last_damage -= heal;
+        target->last_damage -= heal; // and add our "damage", in this situation the heal.
+        // This could look strange, when we get a heal and a real damage in same ptick on same target.
     }
 
     if (success)
@@ -390,9 +390,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
             trap->chosen_skill = CONTR(op)->skill_ptr[SK_DIVINE_PRAYERS];
         }
 
-        tmp_dam = (float)SP_lvl_dam_adjust(level, SP_HALLOWED_GROUND, spells[SP_HALLOWED_GROUND].bdam);
-        SP_stat_adjust(op, SP_HALLOWED_GROUND, &tmp_dam);
-        trap->stats.dam = (sint16)(tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
+        trap->stats.dam = spell_damage_adjust(op, level, SP_HALLOWED_GROUND);
 
         // Ensure this tile is valid prior to trying to place an object there
         tmp_map = op->map;
@@ -458,7 +456,7 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
     if (target == NULL || caster == NULL)
         return 0;
 
-    int casting_level = casting_level(caster, spell_type);
+    int casting_level = SK_level(caster);
 
     object_t *tmp = target,
              *this,

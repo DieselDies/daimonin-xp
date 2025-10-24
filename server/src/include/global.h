@@ -43,11 +43,52 @@
  * main.
  *
  * So while trunk is 0.10.6, main may be 0.10.5 or 0.10.5/a to 0.10.5/z. When
- * server-only changes from trunk are merger to main this interim version is
+ * server-only changes from trunk are merged to main this interim version is
  * bumped on main. Trunk remains at 0.10.6. When a new x.y.z is released (so
  * client too), main is bumped to 0.10.6 (the interim is reset to "") and trunk
  * is bumped to 0.10.7 and the process repeats. */
 #define DAI_VERSION_INTERIM ""
+
+/* *** (Game Balancing) *** */
+
+// we should centralize all game balancing at one place, atm I put this here
+
+/* *** Level Difference Scaling *** */
+// see damage_ob() attack.c
+// this is currently only activ for mobs hitting lower level targets
+// The base factor applied to the Level difference (N_mob - N_player).
+// Result is a float damage multiplier (e.g., 0.01f means 1% damage bonus per level difference).
+#define LEVEL_DIFFERENCE_FACTOR 0.01f 
+
+// The maximum ceiling for the LEVEL_DIFFERENCE_FACTOR multiplier.
+// Example: A value of 5.0f means the total damage can be multiplied by a max of 5.0f (resulting in 6x damage).
+// This is primarily an anti-overflow safeguard for huge level gaps (e.g., L125 vs L1 mob).
+#define MAX_LEVEL_DIFFERENCE_FACTOR 5.0f
+
+/* LEVEL_DAMAGE() outputs a float based on the level. */
+// this is the old level damage scaling, atm still used by players and mobs using the stats->Int scaling
+#define LEVEL_DAMAGE(_N_) \
+    (((_N_) > 0) ? ((((float)(_N_)) * 0.25f) + 1.0f) : 1.25f)
+
+// we have two interpretations of damage, it could be the raw or the real value, real is a shift by /10 to get one place behing the comma
+// code is unclean, for example mob/player/spell base damage coming from the arches is raw damage
+// during fix or real time damage scaling objects get their shift to real damage
+// but traps are starting with real damage
+#define DAMAGE_NORMALIZATION_FACTOR 0.1f // this is the normalize from raw to real ( / 10 )
+#define DAMAGE_LEVEL_LINEAR_FACTOR 0.50f // global tuning early game for linear level damage bonus for int 0 mobs
+#define DAMAGE_LEVEL_SQUARE_FACTOR 0.035f // global tuning late game for the square level damage bonus for int 0 mobs
+// we use this normalizer only in the square level damage logic
+#define BASE_DMG_NORMALIZER 50.0f // mob type base value scaling (reference for 1.0f) "mobs over 50 will hit harder, mobs under 50 weaker"
+#define SPELL_BASE_DMG_NORMALIZER 50.0f // same for spells, atm most spells, except the minor healing are over 50, see spell.util
+#define TRAP_BASE_NORMALIZER 5.0f // normalizer for traps, but as said above traps start with real damage, so 5.0 real is 50 raw
+#define MAX_FINAL_DAMAGE 30000 // max cap for final damage, surviving 30k need high resists and good hp, see damage_ob() attack.c
+
+/* QUALITY_FACTOR adjust factor in relation to quality */
+/* used for damage calculation for melee and ranged items */
+/* and for describing items */
+/* balance early game (iron gear) with first float */
+/* and late game (high quali gear) with last float */
+#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030f)
 
 /* Nicked from glib.h */
 #ifdef __GNUC__
@@ -688,18 +729,6 @@ typedef struct view_msp_t        view_msp_t;
 #define ARTIFACT_TRIES 2
 #define CHANCE_FIX (-1)
 
-/* LEVEL_DAMAGE() outputs a float based on the input (which is intended to be
- * a level, so ideally an integer 1-110). */
-#define LEVEL_DAMAGE(_N_) \
-    (((_N_) > 0) ? ((((float)(_N_)) * 0.25f) + 1.0f) : 1.25f)
-
-/* QUALITY_FACTOR adjust factor in relation to quality */
-/* used for damage calculation for melee and ranged items */
-/* and for describing items */
-/* balance early game (iron gear) with first float */
-/* and late game (high quali gear) with last float */
-#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030f)
-
 /* to access strings from objects, maps, arches or other system objects,
  * for printf() or others use only this macros to avoid NULL pointer exceptions.
  * Some standard c libaries don't check for NULL in that functions - most times
@@ -747,8 +776,6 @@ typedef struct view_msp_t        view_msp_t;
  */
 #define NUM_ANIMATIONS(ob) (animations[ob->animation_id].num_animations)
 #define NUM_FACINGS(ob) (animations[ob->animation_id].facings)
-
-#define casting_level(__caster_, __spell_type_) SK_level(__caster_)
 
 #define LINK_SPAWN_ENEMY        0x01
 

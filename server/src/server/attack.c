@@ -270,27 +270,22 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         }
     }
 
-    // lets try a 50/50 roll when wc and ac is same
-    // if wc is that high, that our chance is 100% hitchance, we use the overlap for the critchance
+    // players don't like missing or fumbling to often
+    // so a clean 50:50 chance when wc and ac are same don't work atm
+    // I keep the old shift, so a wc == ac is a 100% as base idea
+    // but this leads fast to a late game, where high mobs in late game areas mainly miss the whole time against player ac builds
+    // we can't ac/wc scale monsters in fix_monster to hard, because we also have a lot of map maker hard set values
+    // for example ghostly soldiers in mv have around 70+ ac wc
+    // and players can fast reach 150-200+ ac
+    // so this hard 100% range need a "weakening" factor
+    // let's try gemini's idea and add a division by 3 to bring back late game mobs in game
+    // high player ac is still a great help, but no more lead to "immunity" builds
+    // with this new "weakening" there is also no more need for this "dynamic" always hit/miss system
+    // I tuned it to fix 5% always hit/miss
 
-    // on a dice 100 (0-99) when wc and ac are equal we have 50% chance to hit
-    // a high roll result is better than a low roll result
-    // int result = roll - 50 + target->stats.ac - hit_obj->stats.wc;
-    // result 0 is a miss with 0% crit chance and 0% fumble chance
-
-    // wc - ac = 0 (wc == ac) is 50% chance to hit
-    // wc - ac < 0 (wc < ac) is < 50%
-    // wc - ac > 0 (wc > ac) is > 50%
-    // chance = 50% + factor * (wc - ac)
-    // I try factor 0.5f, so when wc is 100 above ac we have normal hit chance 100%, when wc is 100 below ac, we have normal hit chance 0%
-    // players don't like that, they don't like missing or fumbling to often, I shift this back
-
-    int hit = 0;
-    int wc_ac = wc - ac;
-    // int chance = 50 + 0.5f * (wc_ac); // wc compared to ac ; -100 = 0% chance, 0 = 50% chance, +100 = 100 chance
-    int chance = 100 + wc_ac; // here is old ac/wc check
-
+    int chance = 100 + (wc - ac) / 3;
     int roll = RANDOM_ROLL(0, 100); // dice 100 (0-99), lower the roll, better it is
+
 // #define ATTACK_DEBUG
 #ifdef ATTACK_DEBUG
     if (hitter->type == PLAYER)
@@ -299,57 +294,10 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         ndi(NDI_RED, 0, target, "Hitter roll %d chance %d wc %d ac%d", roll, chance, wc, ac);
 #endif
 
-    if (roll < chance) // we hit, but ...
+    // 5% always hit, 5% always miss
+    if (roll < 5 || roll < 95 && roll < chance)
     {
-        if (roll < 99) // roll 99 is the always 1% miss chance
-        {
-            int always_miss = 95 - (int)(0.02f * wc_ac);
-            // wc_ac -250 is 10% always miss
-            // wc_ac -200 is 9% always miss
-            // wc_ac -150 is 8% always miss
-            // wc_ac -100 is 7% always miss
-            // wc_ac  -50 is 6% always miss
-            // wc_ac    0 is 5% always miss
-            // wc_ac   50 is 4% always miss
-            // wc_ac  100 is 3% always miss
-            // wc_ac  150 is 2% always miss
-            // wc_ac  200 is 1% always miss
-
-            if (always_miss < 99) // no need to check for 99 again
-            {
-                // cap to max 90% always miss, so really worse fighter can always fail by 10%
-                if (always_miss < 90) always_miss = 90;
-                if (roll < always_miss) hit = 1; // now we are sure we hit
-            }
-        }
-    }
-    else // we miss, but ...
-    {
-        if (roll < 1) hit = 1; // roll 0 is the always 1% hit chance
-        else
-        {
-            int always_hit = 5 + (int)(0.02f * wc_ac);
-            // wc_ac  250 is 10% always hit
-            // wc_ac  200 is 9% always hit
-            // wc_ac  150 is 8% always hit
-            // wc_ac  100 is 7% always hit
-            // wc_ac   50 is 6% always hit
-            // wc_ac    0 is 5% always hit
-            // wc_ac   -50 is 4% always hit
-            // wc_ac  -100 is 3% always hit
-            // wc_ac  -150 is 2% always hit
-            // wc_ac  -200 is 1% always hit
-            if (always_hit <= 0) // no need to check for 0 again
-            {
-                // cap to max 10% always hit, so really good fighter can always hit by 10%
-                if (always_hit > 10) always_hit = 10;
-                if (roll < always_hit) hit = 1; // we hit
-            }
-        }
-    }
-
-    if (hit)
-    {
+// hit
         if (hit_obj->type == ARROW)
             play_sound_map(MSP_KNOWN(hitter), SOUND_ARROW_HIT, SOUND_NORMAL);
         else
@@ -387,15 +335,16 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         {
             // we crit, now the crit damage, also scaling randomly
             // try 20% (old direct hit value) and additionally a roll between dex / 2 and dex * 2
-            int df = 20 + RANDOM_ROLL(hitter->stats.Dex / 2, hitter->stats.Dex * 2);
-            dam += (int)(0.01f * df);
+            int crit_bonus = 20 + RANDOM_ROLL(hitter->stats.Dex / 2, hitter->stats.Dex * 2);
             if (target->type == PLAYER)
-                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, df);
+                ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, crit_bonus);
             if (hitter->type == PLAYER)
-                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", df);
+                ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", crit_bonus);
+            dam *= 1.0f + 0.01f * crit_bonus;
         }
     }
-    else // we miss
+    else
+// miss
     {
         int fumble = 0;
         if (hit_obj->type != ARROW) // arrows don't need a fumble logic
@@ -457,9 +406,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     }
 
     if (dam < 1) dam = 1; // do at least 1 damage
-
-    /* the damage is between 70 and 100% of the (adjusted) base damage */
-    dam = damage_ob(target, RANDOM_ROLL((int)(0.7f * dam) + 1, dam), hit_obj, env_attack);
+    dam = damage_ob(target, dam, hit_obj, env_attack);
 
     if (!OBJECT_VALID(target, op_tag) ||
         !OBJECT_VALID(hitter, hitter_tag) ||
@@ -544,12 +491,6 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     if (op->head)
         op = op->head;
 
-    /* now we are nasty: we add some "level boni" - in small words: If a high level
-     * object hits a lower level object it becomes a level boni depending on the
-     * level difference!
-     * This will make out of level range fight ALOT harder.
-     */
-
     /* TODO:i must fix here a bit for scrolls, rods, wands and other fix level stuff! */
     /* the trick: we get for the TARGET the real level - even for player.
      * but for hitter, we always use the TYPE_SKILL LEVEL if player!
@@ -588,12 +529,24 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
         return 0;
     }
 
-    if (hit_level > target_obj->level && hit_obj->type == MONSTER) /* i turned it now off for players! */
+    // higher level mobs get bonus on lower level targets
+    if (hit_obj->type == MONSTER && hit_level > target_obj->level)
     {
-        dam += (int) ((float) (dam / 2) * ((float) (hit_level - target_obj->level)
-                           / (target_obj->level > 25 ? 25.0f : (float) target_obj->level)));
-        /*LOG(llevDebug,"DMG-ADD: hl:%d tl_%d -> d:%d \n", hit_level,target_obj->level, dam);*/
+        float level_diff_factor = LEVEL_DIFFERENCE_FACTOR * (hit_level - target_obj->level); // we can't reach <= 0, because of previous if check
+
+        // cap this factor
+        if (level_diff_factor > MAX_LEVEL_DIFFERENCE_FACTOR) level_diff_factor = MAX_LEVEL_DIFFERENCE_FACTOR;
+
+        dam += (int) (level_diff_factor * dam);
     }
+    
+    // so long we have this extra bonus for level against level, best place to catch to high final damage is also here
+    if (dam > MAX_FINAL_DAMAGE)
+    {
+        LOG(llevInfo, "DAMAGE SPIKE: Damage %d exceeds MAX_FINAL_DAMAGE(%d) for hitter %s!", dam, MAX_FINAL_DAMAGE, STRING_OBJ_NAME(hitter));
+        dam = MAX_FINAL_DAMAGE;
+    }
+
     /* something hit player - can be disease or poison too - breaks resting or eating force! */
     if (op->type == PLAYER && CONTR(op)->rest_mode)
         CONTR(op)->rest_mode = 0;
@@ -718,6 +671,9 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
     CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
 
     /* this is needed to send the hit number animations to the clients */
+    // update target->last_damage
+    // this is for the visuel effect, showing the damage on objects or tiles(if objects died)
+    // it adds all damage to last damage coming in this ptick
     if (op->damage_round_tag != pticks && !(flags & HIT_FLAG_NO_DISPLAY))
     {
         op->last_damage = 0;
@@ -884,7 +840,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
              *this,
              *next;
     sint32    r = 0;
-    sint16    tmp_dam = 0;
+    sint32    tmp_dam = 0;
     sint8     deflection = 0;
 
     if (!msp->first)
@@ -930,7 +886,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
                 if (hitter->type == LIGHTNING && this->deflect_castable)
                 {
                     deflection = MAX(deflection, this->deflect_castable);
-                    tmp_dam = (int)((float)hitter->stats.dam * (1.0f - ((float)this->deflect_castable / 100.0f)));
+                    tmp_dam = (sint32)((float)hitter->stats.dam * (1.0f - ((float)this->deflect_castable / 100.0f)));
                     damage_ob(this, tmp_dam, hitter, ENV_ATTACK_CHECK);
                 }
                 else
@@ -951,7 +907,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
 
     if (deflection)
     {
-        hitter->stats.dam = (int)((float)hitter->stats.dam * ((float)deflection / 100.0f));
+        hitter->stats.dam = (sint32)((float)hitter->stats.dam * ((float)deflection / 100.0f));
 
         if (RANDOM() % 2)
         {
@@ -1620,7 +1576,7 @@ object_t * hit_with_arrow(object_t *op, object_t *victim)
 
     if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, owner, op, NULL, 0, 0, 0))
     {
-        sint16 tmp_dam = op->stats.dam;
+        sint32 tmp_dam = op->stats.dam;
 
         // todo fix deflect on multitiles that they can't hit themselves again
         if (victim->deflect_missile)

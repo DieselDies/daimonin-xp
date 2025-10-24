@@ -327,7 +327,15 @@ void draw_client_map2(player_t *pl)
                           probe_over = 0;
             uint32        flag_under = 0,
                           flag_over = 0;
-            sint16        dmg_self = 0,
+                          
+            // ! I changed to sint32, the client still wants sint16, I catch this at the transfer points
+            // so before the transfer, we can work with sint32 without overflowing anymore
+            // later the data send to client get a simple sint16 typecast
+            // atm final damage is capped to 30k, if we want to go higher, we can change protocol or cap the client transfers
+            // the most reason to clean all the server sided damage values and adjust to sint32 is to have a clean flow inside server logics
+            // we still work with int for damage at several places or float when we do more complex math
+            // but eliminating sint16 on stats.dam and uint16 on map/object->last_damage is a start to clean this
+            sint32        dmg_self = 0,
                           dmg_under = 0,
                           dmg_over = 0;
 #ifdef USE_TILESTRETCHER
@@ -678,7 +686,7 @@ void draw_client_map2(player_t *pl)
                         ((IS_GMASTER_INVIS(clayer_under)) ? FFLAG_INVISIBLE : 0);
 
                     if (clayer_under->last_damage != 0 &&
-                        clayer_under->damage_round_tag == ROUND_TAG)
+                        clayer_under->damage_round_tag == pticks)
                     {
                         if (clayer_under == who)
                         {
@@ -909,25 +917,25 @@ void draw_client_map2(player_t *pl)
             {
                 SockBuf_AddChar(sbptr, dmg_flag);
 
-                /*thats the special one - the red kill spot the client shows */
+                /* thats the special one - the red kill spot the client shows */
                 /* remember we put the damage value in the map because at the time
                  * we are here at run time, the object is dead since some ticks and
                  * perhaps some else is moved on this spot and/or the old object deleted */
                 if ((dmg_flag & DMG_FLAG_KILL))
                 {
-                    SockBuf_AddShort(sbptr, (sint16)(msp->last_damage));
+                    SockBuf_AddShort(sbptr, (sint16)(msp->last_damage));                      
                 }
                 if ((dmg_flag & DMG_FLAG_SELF))
                 {
-                    SockBuf_AddShort(sbptr, dmg_self);
+                    SockBuf_AddShort(sbptr, (sint16)dmg_self);
                 }
                 if ((dmg_flag & DMG_FLAG_UNDER))
                 {
-                    SockBuf_AddShort(sbptr, dmg_under);
+                    SockBuf_AddShort(sbptr, (sint16)dmg_under);
                 }
                 if ((dmg_flag & DMG_FLAG_OVER))
                 {
-                    SockBuf_AddShort(sbptr, dmg_over);
+                    SockBuf_AddShort(sbptr, (sint16)dmg_over);
                 }
             }
 

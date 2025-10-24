@@ -93,7 +93,15 @@ struct living_t
     sint16 grace;    // current grace
     sint16 maxgrace; // max grace
     sint16 food;     // used as fuel for example on torches
-    sint16 dam;      // we overflow here. this value must also include one decimal place behind comma, MAX is 3276.7 atm
+    sint32 dam;      // we overflow here. this value must also include one decimal place behind comma, MAX is 3276.7 atm
+    // I changed dam to sint32, we are overflowing to hard now with sint16
+    // this value must also hold the raw damage value, where we have a /10 shift to get one decimal place behind comma
+    // so sint16 overflows on 32767 raw and 3276.7 real
+    // 3k+ real damage is in range of players
+    // some traps out of control triggered also 30k+ real damage
+    // eleminating this raw/real double interpreting would be one way, but atm its to deep integrated everywhere
+    // so "easiest" way is to change dam from sint16 to sint32
+
     sint16 wc;
     sint16 ac;
 
@@ -105,7 +113,7 @@ struct living_t
     stat_t Dex;
     stat_t Con;
     stat_t Wis;
-    // used also for monster agro range and listen range
+    // used for monster agro range and listen range
     stat_t Cha;
     stat_t Int;
     // used as buff stats for monster spells and prayers

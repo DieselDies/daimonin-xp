@@ -1389,12 +1389,12 @@ void fix_player(object_t *op)
                       }
                       if (tmp->stats.dam)
                       {
-                          sint16 d = tmp->stats.dam;
+                          sint32 d = tmp->stats.dam;
                           if (tmp->magic) d += tmp->magic;
                           // condition/and quality changes
                           float df = 0.01f * tmp->item_condition;
                           df *= QUALITY_FACTOR(tmp->item_quality);
-                          op->stats.dam = (sint16)(df * d);
+                          op->stats.dam = (sint32)(df * d);
                           // todo would be better to adjust the damage bonus from skill level only on the weapon_sp
                           // but this is minor problem atm, could be a player char has some base damage
                           // then quality/condition of weapon would "adjust" this too
@@ -1500,12 +1500,12 @@ fix_player_no_armour:
                     if (tmp->stats.dam)
                     {
                         // if damage on weapons scales to condition/quali, we should use same scaling for damage on armour/rings
-                        sint16 d = tmp->stats.dam;
+                        sint32 d = tmp->stats.dam;
                         if (tmp->magic) d += tmp->magic;
                         // condition/and quality changes
                         float df = 0.01f * tmp->item_condition;
                         df *= QUALITY_FACTOR(tmp->item_quality);
-                        pl->dam_bonus += (sint16)(df * d);
+                        pl->dam_bonus += (sint32)(df * d);
                     }
 
 // jumpin for weapon (range/melee), devices
@@ -1858,7 +1858,7 @@ fix_player_jump_resi:
             // here we add
             op->stats.ac += skill_weapon->stats.ac + skill_weapon->level / 2;
             op->stats.wc += skill_weapon->stats.wc + skill_weapon->level / 2;
-            op->stats.dam += (sint16) ((float) (op->stats.dam + skill_weapon->stats.dam) * LEVEL_DAMAGE(skill_weapon->level));
+            op->stats.dam += (sint32) ((float) (op->stats.dam + skill_weapon->stats.dam) * LEVEL_DAMAGE(skill_weapon->level));
         }
         else
         {
@@ -1875,7 +1875,7 @@ fix_player_jump_resi:
         // this means also you can better defend
         op->stats.ac += sk->stats.ac + slevel / 2;
         op->stats.wc += sk->stats.wc + slevel / 2;
-        op->stats.dam = (sint16) ((float) (op->stats.dam + sk->stats.dam) * LEVEL_DAMAGE(slevel));
+        op->stats.dam = (sint32) ((float) (op->stats.dam + sk->stats.dam) * LEVEL_DAMAGE(slevel));
 
         op->weapon_speed -= 0.01f * slevel; // weapon speed adjustment by level should be relative to the skill/weapon
     }
@@ -2950,6 +2950,7 @@ no_skill_ptr_jmp:
         ndi(NDI_UNIQUE | NDI_RED, 0, op, "|resist:| %s", buf_out);
 
 }
+
 /* Adjust the monster's datas for level, map settings and game settings when put in play. */
 #ifdef DEBUG_FIX_MONSTER
 void fix_monster(object_t *op, char *debug_msg)
@@ -3044,6 +3045,8 @@ void fix_monster(object_t *op)
                 wc_mali = tmp->stats.Dex;
                 ac_mali = tmp->stats.Dex;
                 // str should reduce damage, con should drop hp, where int/pow is for spells and wis/cha for prayers
+                // but that don't work this clean, wis is used for agro and hear range and int buffs all spellcasters, also priests
+                // most mobs have low dex and 0 str
             }
         }
         // grap the first bow and ready and apply it
@@ -3137,7 +3140,7 @@ void fix_monster(object_t *op)
     // original formula would be around 915,4 hp for lvl 127 with 40 hp base
     op->stats.maxhp = MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for;
 
-    // we catch possible base->stats.maxsp < 10 definition with this min cap
+    // we catch possible base->stats.maxsp < 1 definition with this min cap
     if (op->stats.maxhp < 1)
         op->stats.maxhp = 1;
 
@@ -3172,24 +3175,6 @@ void fix_monster(object_t *op)
     if (op->stats.grace > op->stats.maxgrace)
         op->stats.grace = op->stats.maxgrace;
 
-    // if mapmaker made changes compared to the arch definitions use this
-    // if not use the arches and scale it by the mob level
-    // I removed the +26 ac/wc coming from the arches
-    // and use a 0.75f for level scaling
-
-    // too high ac on monster feels bad for players, always missing and fumble
-    // but everywhere monsters missing players is also not fun
-    // so ac factor and wc factor could be different
-    // we can also adjust monster dex in here, if dex is not used for other monster logic
-    // I keep the 0.75f ac factor for monsters, but boost the hit chance to clean 100% level scaling
-    // means level 110 mobs have wc 110
-
-    // we should define globals for this, so we can balance
-    // could be also interesting to build in dynamically factors, we change at running time
-    // for example a global world curse gives monsters "stone skin spell" and more ac
-    // players need to find this world boss responsible for this an kill him
-    // some heroes do, all other cheers
-
     arch_clone = &op->arch->clone;
 
     // can be used to find maps with unique mapmaker setting for ac, wc, dam
@@ -3200,13 +3185,28 @@ void fix_monster(object_t *op)
     if (base->stats.dam != arch_clone->stats.dam)
         printf("dmg : %s base %d clone %d\n", op->name, base->stats.dam, arch_clone->stats.dam);*/
 
+    // if mapmaker made changes compared to the arch definitions use this
+    // if not use the arches and scale it by the mob level
+    // I removed the +26 ac/wc coming from the arches
+    // and use a 0.75f for level scaling
+    
+    // we need also to watch our balance here, to be in range of current direct map maker settings.
+    // for example mv ghastly soldiers around lvl 110 have 70+ ac/wc
+
+    // players don't like to miss, so keep monster ac low
+    // but monsters missing again and again in late game is also boring
+    // so keep monster wc higher?
+    // sadly we have to much direct map maker ac/wc adjustment
+    // for example a ghostly warrior in mv has 70+ ac/wc and that should be somehow good
+    // so I keep the scaling here with 0.75f if mobs have no mapmaker settings
+    // attack_ob in attack.c tries a new weakening factor, to make mobs hitting a little better also if they have 75 wc against players 200 ac builds
     if (base->stats.ac == arch_clone->stats.ac)
         op->stats.ac = (sint16)(0.75f * op->level - ac_mali); // +arch_clone->stats.ac
     else
         op->stats.ac = base->stats.ac - ac_mali;
 
     if (base->stats.wc == arch_clone->stats.wc)
-        op->stats.wc = (sint16)(op->level - wc_mali); // +arch_clone->stats.wc
+        op->stats.wc = (sint16)(0.75f * op->level - wc_mali); // +arch_clone->stats.wc
     else
         op->stats.wc = base->stats.wc - wc_mali;
 
@@ -3255,57 +3255,30 @@ void fix_monster(object_t *op)
     }
 
     /* post adjust */
-    // op->stats.dam = (sint16)(op->stats.dam / 1800.0f * op->level * op->level) + 3;
-    // I first include op->stats.dam = base->stats.dam; in here, no need to calc op->stats.dam in 2 steps
-    // op->stats.dam = (sint16)(base->stats.dam / 1800.0f * op->level * op->level) + 3;
-    // devide by 1800 is bad factor to revert in a multiplication, would be 0.00055..
-    // op->stats.dam = (sint16)(0.00055f * base->stats.dam * op->level * op->level) + 3;
-    // around level 43 we would overtake the / 1800 devider with lvl 43 * level 43 = 1849
-    // all monsters from 1 to 42 stay under their base->stats.dam value
-    // the lvl 43 would be around their base->stats.dam
-    // lvl 127 could reach a factor 8,96 * base->stats.dam
 
-    // I examined some mobs
-    // lvl 35 guard has 40 dam
-    // lvl 106 mausoleum wraith has damage 333
-    // lvl 109 vice lord guardian has damae 517
-    // gt early raas 499
-    // lom 665
-
-    // this formula is responsible for weak early ph mobs. in relation to this, early mages still hit the hard way
-    // we should syncronize early damage, so everything is smoother
-
-    // also it looks like mapmaker is showing the raw damage value, where the real is a always / 10 shifted stat
-    // means a raw damage 10 ring is a real 0.1 damage ring
-    // but here we use 7 from antleader as real damage?
-    // I shift down raw to real before go in the math down,
-    // so the default dynamic scenario without extra map definition (99,9% of our definitions) will work correctly
-    // maps tuned in their absolut values wrong, will shift down in damage by / 10, we need to fix such maps
-    // also would be nice if mapmaker shows the damage also in %1.1f flow format
+    // monsters base damage is the raw damage, the real damage needs always a shift to 1 point behind commata
+    // means a raw damage 10 is a real 1.0 damage
 
     // looks like we need to do the same rule breaking on stats.dam like in fix_player
-    // we are coming from arches and mapdefinitions means stats.dam is raw value and here we shift /10 to real value
-    // we are also capped to max 32767 raw (3276.7 real)
-    // this is really a problem, we better change stats.dam to sint32
+    // we are coming from arches and mapdefinitions means stats.dam is raw value and here we shift / 10 to real value
+    // so the living monster has now the real damage in op->stats.dam, where spawn mobs have it in raw
 
-    if (base->stats.dam != arch_clone->stats.dam)  // mapmaker is in control
-    {
-        op->stats.dam = base->stats.dam / 10;
-    }
-    else // we need to calc dynamically using arch definitions and level scaling
-    {
-#define MONSTER_DMG_FAKTOR 0.75
-        op->stats.dam = MONSTER_DMG_FAKTOR * base->stats.dam * op->level / 10;
-        // with factor 1 early level 1 ant is 50 raw means 5.0 real damage
-        // a level 127 ant would have 635 damage
-        // old logarithm formula would give 448 damage
-        // this is a little to tough in early game for low hp newbies, I try 0.75
-        // starting area works with this factor
-        // I think its between to easy and to hard, so could work
+    // ! values coming from mapmaker needs also the scaling
+    // so dam coming from mapmaker need to be handled in relation to level 1, where ac/wc for example is absolut
+    float raw_base_dam = (float)base->stats.dam;
 
-        // for sure level 127 will get also the +17 main level damage bonus against lvl 110 players
-        // we can also think about str value to tune more monsters
-    }
+    // add the linear level based damage (early game, mid game)
+    float linear_damage = raw_base_dam * DAMAGE_NORMALIZATION_FACTOR * DAMAGE_LEVEL_LINEAR_FACTOR * op->level;
+
+    // add the square level based damage bonus (late game, scales also by mob typ)
+    // scales also by base damage, 50 is factor 1.0f
+    float base_multiplier = raw_base_dam / BASE_DMG_NORMALIZER;
+    float square_damage = base_multiplier * DAMAGE_LEVEL_SQUARE_FACTOR * op->level * op->level;
+
+    float final_damage = linear_damage + square_damage;
+
+    op->stats.dam = (sint32)final_damage;
+
     /* Set up AI in op->custom_attrset */
     if (!MOB_DATA(op))
     {

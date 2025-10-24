@@ -308,13 +308,9 @@ struct attribute_decl GameObject_attributes[] =
     {"max_grace",             FIELDTYPE_SINT16,    offsetof(object_t, stats.maxgrace),            FIELDFLAG_PLAYER_READONLY, 0},
     /* TODO: Limit to max 999 (at least for players) ? */
     {"food",                  FIELDTYPE_SINT16,    offsetof(object_t, stats.food),                0,                  0},
-    /* TODO: Limit to 0 <= dam <= 120 ? */
-    {"damage",                FIELDTYPE_SINT16,    offsetof(object_t, stats.dam),                 FIELDFLAG_PLAYER_READONLY, 0},
-    /* TODO: Limit to +-120 */
+    {"damage",                FIELDTYPE_SINT32,    offsetof(object_t, stats.dam),                 FIELDFLAG_PLAYER_READONLY, 0},
     {"weapon_class",          FIELDTYPE_SINT16,    offsetof(object_t, stats.wc),                  FIELDFLAG_PLAYER_READONLY, 0},
-    /* TODO: Limit to +-120 */
     {"armour_class",          FIELDTYPE_SINT16,    offsetof(object_t, stats.ac),                  FIELDFLAG_PLAYER_READONLY, 0},
-    /* TODO: Limit to +-30 (all  */
     {"strength",              FIELDTYPE_SINT8,     offsetof(object_t, stats.Str),                 FIELDFLAG_PLAYER_FIX, 0},
     {"dexterity",             FIELDTYPE_SINT8,     offsetof(object_t, stats.Dex),                 FIELDFLAG_PLAYER_FIX, 0},
     {"constitution",          FIELDTYPE_SINT8,     offsetof(object_t, stats.Con),                 FIELDFLAG_PLAYER_FIX, 0},
@@ -3163,22 +3159,22 @@ static int GameObject_AddQuestItem(lua_State *L)
 /*****************************************************************************/
 static int GameObject_NrofQuestItem(lua_State *L)
 {
-    int           nrof=0;
-    const object_t *myob, *pl;
+    int           nrof = 0;
+    const object_t *myob, *player;
     lua_object   *self;
 
     get_lua_args(L, "O", &self);
 
     /* object is inside our target object - see function GameObject_AddQuestItem */
-    pl = hooks->is_player_inv(self->data.object);
+    player = hooks->is_player_inv(self->data.object);
 
     /* kill items are inside target, normal items inside the quest object itself */
     myob = self->data.object->inv;
-    if(!myob)
+    if (!myob)
         myob = self->data.object;
 
-    if(myob && pl)
-        nrof = hooks->get_nrof_quest_item(pl, myob->arch->name, myob->name, myob->title);
+    if (myob && player)
+        nrof = hooks->get_nrof_quest_item(player, myob->arch->name, myob->name, myob->title);
 
     lua_pushnumber(L, nrof);
     return 1;
@@ -3193,10 +3189,10 @@ static int remove_quest_items(const object_t *inv, const object_t *myob, int nro
     {
         walk_below = walk->below;
 
-        if(QUERY_FLAG(walk, FLAG_SYS_OBJECT)) /* only real inventory items */
+        if (QUERY_FLAG(walk, FLAG_SYS_OBJECT)) /* only real inventory items */
             continue;
 
-        if(walk->type == CONTAINER)
+        if (walk->type == CONTAINER)
         {
             if(!(nrof = remove_quest_items(walk->inv, myob, nrof)))
                 return nrof;
@@ -3237,23 +3233,23 @@ static int remove_quest_items(const object_t *inv, const object_t *myob, int nro
 static int GameObject_RemoveQuestItem(lua_State *L)
 {
     int         nrof = -1;
-    object_t     *myob, *pl;
+    object_t   *myob, *player;
     lua_object *self;
 
     get_lua_args(L, "O|i", &self, &nrof);
 
-    pl = hooks->is_player_inv(self->data.object);
+    player = hooks->is_player_inv(self->data.object);
     myob = self->data.object->inv;
 
     /* some sanity checks */
-    if(myob && pl && pl->type == PLAYER)
+    if (myob && player && player->type == PLAYER)
     {
-        if(nrof == -1) /* if we don't have an explicit number, use number from kill target */
+        if (nrof == -1) /* if we don't have an explicit number, use number from kill target */
             nrof = myob->nrof;
 
-        hooks->ndi(NDI_UNIQUE | NDI_NAVY, 0, pl, "%s %s removed from your inventory.",
+        hooks->ndi(NDI_UNIQUE | NDI_NAVY, 0, player, "%s %s removed from your inventory.",
             QUERY_SHORT_NAME(myob, NULL), (nrof > 1) ? "are" : "is");
-        remove_quest_items(pl->inv, myob, nrof);
+        remove_quest_items(player->inv, myob, nrof);
     }
 
     return 0;
@@ -3261,11 +3257,15 @@ static int GameObject_RemoveQuestItem(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_SetQuestStatus                                        */
-/* Lua    : object:SetQuestStatus(status, step_id)                           */
+/* Lua    : object:SetQuestStatus(q_status, q_type)                          */
 /* Info   : We need this function because quest_trigger must be moved        */
 /*          q_status: -1 = done, q_type: can change type (kill, normal..)    */
 /*          Common call is SetQuestStatus(-1) to "finish"/neutralize a quest */
 /*****************************************************************************/
+// q_status is not the quest status, it's the repeatable count checked against ->last_eat
+// ->last_eat is the max repeat, where 0 means, quest can only be done once
+// reaching q_status -1 is returning QSTAT_DONE
+// q_type not -1 will force a overwrite of ->subtype
 static int GameObject_SetQuestStatus(lua_State *L)
 {
     int         q_status, q_type = -1;
@@ -3276,7 +3276,7 @@ static int GameObject_SetQuestStatus(lua_State *L)
 
     myob = self->data.object;
 
-    if(q_type == -1)
+    if (q_type == -1)
         q_type = myob->subtype;
 
     hooks->set_quest_status(myob, q_status, q_type);
@@ -3311,7 +3311,7 @@ static int GameObject_CheckOneDropQuest(lua_State *L)
     }
 
     name_hash = hooks->shstr_find(name);
-    if(title)
+    if (title)
         title_hash = hooks->shstr_find(title);
     else
         title_hash = arch->clone.title;
@@ -3345,12 +3345,12 @@ static int GameObject_AddOneDropQuest(lua_State *L)
     SHSTR_FREE_AND_ADD_STRING(WHAT->name, name);
     SHSTR_FREE_AND_ADD_STRING(WHAT->race, WHAT->arch->name);
 
-    if(title)
+    if (title)
     {
         SHSTR_FREE_AND_ADD_STRING(WHAT->title, title);
     }
 
-    if(!CONTR(WHO)->quest_one_drop)
+    if (!CONTR(WHO)->quest_one_drop)
         hooks->add_quest_containers(WHO);
     hooks->insert_ob_in_ob(WHAT, CONTR(WHO)->quest_one_drop);
 

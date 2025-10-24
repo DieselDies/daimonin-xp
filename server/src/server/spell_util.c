@@ -39,7 +39,7 @@ extern int  errno;
 // defined by spell_struct in spells.h - for more details look there
 // name, type, level
 // sp (spellpoint costs), time (ticks to cast), scrolls(loot), charges(loot), range, value_mul
-// base damage, base duration, +damage per level, +duration per level
+// base damage (raw), base duration, +damage per level, +duration per level
 // spl, spl_level, spl_max, fumble factor, sound
 // spell_use
 // flags
@@ -67,9 +67,10 @@ spell spells[NROFREALSPELLS]          =
     PATH_ELEMENTAL, "icestorm",SPELL_ACTIVE
     },
 
+    // damage is used here for the healing value
     {"minor healing",               SPELL_TYPE_PRIEST, 1,
     6, 8, 3, 6,3,1.0,
-    0,       0,     0,      0,
+    20,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_BALM | SPELL_USE_SCROLL | SPELL_USE_ROD | SPELL_USE_POTION | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS | SPELL_DESC_TOWN,
@@ -469,32 +470,6 @@ void do_forget_spell(object_t *op, int spell)
     LOG(llevBug, "BUG: do_forget_spell(): couldn't find spell %d\n", spell);
 }
 
-void SP_stat_adjust(object_t *caster, int spell, float *value)
-{
-    stat_t dmg_mult_stat = SPELL_STAT_BASE;
-    stat_t dmg_add_stat = SPELL_STAT_BASE;
-
-    if (caster->type != PLAYER)
-    {
-        *value *= 1 + 0.05f * caster->stats.Int;
-        return;
-    }
-
-    if (spells[spell].type == SPELL_TYPE_WIZARD)
-    {
-        dmg_mult_stat = caster->stats.Pow;
-        dmg_add_stat = caster->stats.Int;
-    }
-    else if (spells[spell].type == SPELL_TYPE_PRIEST)
-    {
-        dmg_mult_stat = caster->stats.Wis;
-        dmg_add_stat = caster->stats.Cha;
-    }
-
-    *value += dmg_add_stat - SPELL_STAT_BASE;
-    *value *= 1.0f + (float)MAX(0, dmg_mult_stat - SPELL_STAT_BASE) / (float)SPELL_MULT_DIV;
-}
-
 /*
  * cast_spell():
  * Fires spell "type" in direction "dir".
@@ -790,7 +765,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         case SP_REMOVE_CONFUSED:
         case SP_REMOVE_BLIND:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = cast_heal(op, casting_level(caster, type), target, type);
+        success = cast_heal(op, SK_level(caster), target, type);
         break;
 
         case SP_STRENGTH:
@@ -840,7 +815,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
             // this is for both now, SP_REMOVE_CURSE and SP_REMOVE_DAMNATION
             (void)sparkly_create(spellarch[type], target, -1, 0, 0);
             play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-            remove_curse(target, NULL, casting_level(caster, type));
+            remove_curse(target, NULL, SK_level(caster));
             success=1;
             break;
             /*mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
@@ -849,7 +824,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 
         (void)sparkly_create(spellarch[type], target, -1, 0, 0);
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = thing_declare(op, target, NULL, casting_level(caster, type), mask, &list);
+        success = thing_declare(op, target, NULL, SK_level(caster), mask, &list);
 
         if (target != op &&
             op->type == PLAYER)
@@ -877,14 +852,14 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         case SP_FIRESTORM:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
         duration = spells[type].bdur;  /*  get the base duration */
-        success = cast_cone(op, caster, dir, duration, type, spellarch[type], casting_level(caster, type), !ability);
+        success = cast_cone(op, caster, dir, duration, type, spellarch[type], SK_level(caster), !ability);
         break;
 
         case SP_BULLET:
         case SP_CAUSE_LIGHT:
         case SP_PROBE:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = fire_arch(op, caster,op->x, op->y, dir, spellarch[type], type, casting_level(caster, type), 1);
+        success = fire_arch(op, caster, op->x, op->y, dir, spellarch[type], type, SK_level(caster), 1);
         break;
 
         case SP_FROSTBOLT:
@@ -895,12 +870,12 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         break;
 
         case SP_SUMMON_SKELETON_WARRIOR:
-            success = cast_summon_skeleton_warrior(op, casting_level(caster, type), type);
+            success = cast_summon_skeleton_warrior(op, SK_level(caster), type);
             break;
 
         case SP_HALLOWED_GROUND:
             play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-            success = cast_hallowed_ground(op, casting_level(caster, type), type);
+            success = cast_hallowed_ground(op, SK_level(caster), type);
             break;
 
         default:
@@ -983,7 +958,6 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
                y = op->y + OVERLAY_Y(dir);
     msp_t  *msp = MSP_GET2(m, x, y);
     object_t *tmp;
-    float    tmp_dam;
 
     if (!msp ||
         !spellarch[type] ||
@@ -993,14 +967,11 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
     }
 
     set_owner(tmp, op);
-    tmp->level = casting_level(caster, type);
+    tmp->level = SK_level(caster);
 
-    tmp_dam = (float)SP_lvl_dam_adjust(tmp->level, type, spells[type].bdam);
-    // use stats of the player (also for devices)
-    SP_stat_adjust(op, type, &tmp_dam);
+    // use the level of the caster, but use the player (op) for the int/pow/wis/cha buffing, this is for devices
+    tmp->stats.dam = spell_damage_adjust(op, tmp->level, type);
 
-    /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-    tmp->stats.dam = (int)(tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
     tmp->stats.hp = spells[type].bdur;
     tmp->x = x;
     tmp->y = y;
@@ -1052,7 +1023,6 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic)
 {
     object_t *tmp, *env;
-    float     tmp_dam;
 
     if (at == NULL)
         return 0;
@@ -1065,12 +1035,9 @@ int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, arche
         return 0;
     tmp->stats.sp = type;
 
-    tmp_dam = (float) SP_lvl_dam_adjust(level, type, spells[type].bdam);
-    // use stats of the player (also for devices)
-    SP_stat_adjust(op, type, &tmp_dam);
+    // use the level of the caster, but use the player (op) for the int/pow/wis/cha buffing, this is for devices
+    tmp->stats.dam = spell_damage_adjust(op, level, type);
 
-    /* give bonus or malus to damage depending on if the player/mob is attuned/repelled to that spell path */
-    tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(type)));
     tmp->stats.hp = spells[type].bdur + SP_level_strength_adjust(op, caster, type);
     tmp->x = x, tmp->y = y;
     tmp->direction = dir;
@@ -1098,7 +1065,6 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
     object_t *tmp;
     int     i, success = 0, range_min = -1, range_max = 1;
     uint32  count_ref;
-    float    tmp_dam;
 
     if (!dir)
         range_min = -3,range_max = 4,strength /= 2;
@@ -1141,12 +1107,8 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
         /* for b4, most cone effects have a fixed strength, means ldur = 0 */
         tmp->stats.hp = strength + (SP_level_strength_adjust(op, caster, spell_type) / 5);
 
-        tmp_dam = (float) SP_lvl_dam_adjust(level, spell_type, spells[spell_type].bdam);
-        // use stats of the player (also for devices)
-        SP_stat_adjust(op, spell_type, &tmp_dam);
-
-        /* lets check the originator of the spell (player, mob) has bonus/malus from spell path */
-        tmp->stats.dam = (int) (tmp_dam * PATH_DMG_MULT(op, find_spell(spell_type)));
+        // use the level of the caster, but use the player (op) for the int/pow/wis/cha buffing, this is for devices
+        tmp->stats.dam = spell_damage_adjust(op, level, spell_type);
 
         tmp->stats.maxhp = tmp->count;
         if (!QUERY_FLAG(tmp, FLAG_FLYING))
@@ -1845,7 +1807,7 @@ int can_see_monsterP(map_t *m, int x, int y, int dir)
  * path modifiers.  --DAMN                      */
 int SP_level_strength_adjust(object_t *op, object_t *caster, int spell_type)
 {
-    int level   = casting_level(caster, spell_type);
+    int level   = SK_level(caster);
     int adj     = (level - spells[spell_type].level);
     if (adj < 0)
         adj = 0;
@@ -1865,7 +1827,7 @@ int SP_level_strength_adjust(object_t *op, object_t *caster, int spell_type)
 int SP_level_spellpoint_cost(object_t *op, object_t *caster, int spell_type)
 {
     spell  *s       = find_spell(spell_type);
-    int     level   = casting_level(caster, spell_type);
+    int     level   = SK_level(caster);
     int     sp        = s->sp;
 
 #ifdef SPELLPOINT_LEVEL_DEPEND
@@ -1931,20 +1893,104 @@ int look_up_spell_by_name(object_t *op, const char *spname)
     return -1;
 }
 
-/* we use our damage/level tables to adjust the base_dam. Normally, the damage increase
- * with the level of the caster - or if the caster is a living object, with the level
- * of the used skill. */
-int SP_lvl_dam_adjust(int level, int spell_type, int base_dam)
+// level is coming from outside, it's the skill level for players and the main level for non players
+// could be drained monsters are sending lower levels
+// changed irritating spell_type to spell_number
+// extern callers still use spell_type or type, when they mean the spell_number/spell_index
+int spell_damage_adjust(object_t *caster, int level, int spell_number)
 {
-    /* get a base damage when we don't have one from caller */
-    if (base_dam == -1)
-        base_dam = spells[spell_type].bdam;
+    spell *spell = &spells[spell_number];
+
+    float base_dam = (float)spell->bdam;
+    float damage;
 
     /* ensure a legal level value */
+    // this is redundant, because all outside callers use SK_level(caster), which has < 1 check
     if (level < 0)
         level = 1;
 
-    return (int)((float)base_dam * LEVEL_DAMAGE(level) * 0.1f);
+    if (caster->type == PLAYER)
+    {
+        // damage = DAMAGE_NORMALIZATION_FACTOR * base_dam * DAMAGE_LEVEL_LINEAR_FACTOR * level;
+        // the 0.50f would be to much, with int/pow/wis/cha scaling behind
+        // so I keep the old 0.25f here
+        damage = 0.1f * base_dam * LEVEL_DAMAGE(level);
+
+        stat_t mult_stat;
+        stat_t crit_stat;
+
+        if (spell->type == SPELL_TYPE_WIZARD)
+        {
+            mult_stat = caster->stats.Pow;
+            crit_stat = caster->stats.Int;
+        }
+        else if (spell->type == SPELL_TYPE_PRIEST)
+        {
+            mult_stat = caster->stats.Wis;
+            crit_stat = caster->stats.Cha;
+        }
+        else
+        {
+            // better catch this
+            LOG(llevBug, "spell_damage_adjust() invalid spell->type for spell %s!\n", STRING_OBJ_NAME(spell));
+            // no spell type, then there is no crit and mult
+            // also skip the path logics, this is for sure an error here
+            return (int)damage;
+        }
+
+        // defined in spells.h
+        // SPELL_STAT_BASE 15
+        // SPELL_MULT_DIV 60
+
+        // this is a clone of the dex crit logic from attack_ob attack.c
+        // int/cha 1 is chance 1%, int/cha 125 is chance 100%
+        int crit_chance = (int)(0.5f + 0.8f * crit_stat);
+        if (RANDOM_ROLL(0, 100) < crit_chance)
+        {
+            // we crit, now the crit damage, also scaling randomly
+            // try 20% (old direct hit value) and additionally a roll between crit_stat / 2 and crit_stat * 2
+            int crit_bonus = 20 + RANDOM_ROLL(crit_stat / 2, crit_stat * 2);
+            ndi(NDI_ORANGE, 0, caster, "Critical Cast! (+%d%%)", crit_bonus);
+
+            damage *= 1.0f + 0.01f * crit_bonus;
+        }
+
+        if (mult_stat > SPELL_STAT_BASE)
+        {
+            float stat_bonus = (float)(mult_stat - SPELL_STAT_BASE) / (float)SPELL_MULT_DIV;
+            damage *= 1.0f + stat_bonus;
+        }
+    }
+    // dungeon mobs or other mobs using int buffing
+    else if (caster->stats.Int > 0)
+    {
+        // keep old 0.25f LEVEL_DAMAGE to keep current balance
+        // if we want change it to the new 0.50f DAMAGE_LEVEL_LINEAR_FACTOR, we probably need to nerf the int scaling
+        damage = 0.1f * base_dam * LEVEL_DAMAGE(level);
+        damage *= 1 + 0.05f * caster->stats.Int;
+    }
+    else
+    {
+        // give the rest(99% of all the mobs) a good late game scaling, matching with new trap, melee logics
+        float linear_damage = DAMAGE_NORMALIZATION_FACTOR * base_dam * DAMAGE_LEVEL_LINEAR_FACTOR * level;
+
+        float base_multiplier = base_dam / SPELL_BASE_DMG_NORMALIZER;
+        float square_damage = base_multiplier * DAMAGE_LEVEL_SQUARE_FACTOR * (float)level * (float)level;
+
+        damage = linear_damage + square_damage;
+    }
+
+    // attunement is now here, centralized and with a clean if check BEFORE the calc.
+    // it makes NO sense to do always a *1 *1 math for mobs/players having no attunement/repelled
+    // I deleted old macro
+
+    if (caster->path_attuned & spell->path)
+        damage *= 1.15f; // Attuned: +15% Damage
+
+    if (caster->path_repelled & spell->path)
+        damage *= 0.7f; // Repelled: 30% Damage Reduction
+
+    return (int)damage;
 }
 
 // who is player (for root inventory, fixplayer and ndi messages), level is spellcaster(device) level

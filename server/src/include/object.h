@@ -265,7 +265,7 @@ struct object_t
     uint16          path_repelled;      /* Paths the object is repelled from */
     uint16          path_denied;        /* Paths the object is denied access to */
 
-    uint16          last_damage;        /* thats the damage send with map2 */
+    sint32          last_damage;        /* thats the damage send with map2 */
 
     uint16          terrain_type;       /* type flags for different enviroment (tile is under water, firewalk,...)
                                          * A object which can be applied GIVES this terrain flags to his owner
