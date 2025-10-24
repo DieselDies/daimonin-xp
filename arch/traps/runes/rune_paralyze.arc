@@ -14,6 +14,6 @@ is_invisible 1
 no_pick 1
 walk_on 1
 attack_paralyze 100
-dam 16
+dam 8
 cha 20
 end
