@@ -2408,7 +2408,7 @@ editor 2:items/talisman/amulets
 Object
 title of divinity
 face amulet_lif.101
-ac_add 1
++ac 1
 item_level 70
 item_skill 6
 lifesave 1
@@ -2435,7 +2435,7 @@ Object
 title of inaccuracy
 type 13
 is_magical 1
-wc_add -7
++wc -7
 cursed_perm 1
 cursed 1
 end
@@ -2451,8 +2451,8 @@ title of accuracy
 type 13
 is_magical 1
 value 50
-wc_add 7
-dam_add 10
++wc 7
++dam 10
 end
 #
 Allowed all
@@ -2525,7 +2525,7 @@ value 450
 type 13
 is_magical 1
 slaying none
-dam_add 10
++dam 10
 end
 #
 Allowed all
@@ -2544,10 +2544,10 @@ their victims.
 endmsg
 value 850
 type 13
-wc_add 4
++wc 4
 is_assassin 1
 is_magical 1
-dam_add 10
++dam 10
 end
 #
 #
@@ -2564,7 +2564,7 @@ type 14
 value 5500
 is_magical 1
 weight 80
-wc_add 4
++wc 4
 end
 # Scrolls
 #
@@ -4159,7 +4159,7 @@ artifact boots_defense_1
 editor 2:items/armour/boots
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 99
@@ -4174,7 +4174,7 @@ artifact boots_defense_2
 editor 2:items/armour/boots
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 99
@@ -4189,7 +4189,7 @@ artifact boots_defense_3
 editor 2:items/armour/boots
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 99
@@ -4204,7 +4204,7 @@ artifact boots_defense_4
 editor 2:items/armour/boots
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 99
@@ -4219,7 +4219,7 @@ artifact boots_defense_5
 editor 2:items/armour/boots
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 99
@@ -4234,7 +4234,7 @@ artifact boots_defense_6
 editor 2:items/armour/boots
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 99
@@ -4249,7 +4249,7 @@ artifact boots_defense_7
 editor 2:items/armour/boots
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 99
@@ -4264,7 +4264,7 @@ artifact boots_precision_1
 editor 2:items/armour/boots
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 99
@@ -4279,7 +4279,7 @@ artifact boots_precision_2
 editor 2:items/armour/boots
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 99
@@ -4294,7 +4294,7 @@ artifact boots_precision_3
 editor 2:items/armour/boots
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 99
@@ -4309,7 +4309,7 @@ artifact boots_precision_4
 editor 2:items/armour/boots
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 99
@@ -4324,7 +4324,7 @@ artifact boots_precision_5
 editor 2:items/armour/boots
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 99
@@ -4339,7 +4339,7 @@ artifact boots_precision_6
 editor 2:items/armour/boots
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 99
@@ -4354,7 +4354,7 @@ artifact boots_precision_7
 editor 2:items/armour/boots
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 99
@@ -4369,7 +4369,7 @@ artifact boots_damage_1
 editor 2:items/armour/boots
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -4385,7 +4385,7 @@ artifact boots_damage_2
 editor 2:items/armour/boots
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -4401,7 +4401,7 @@ artifact boots_damage_3
 editor 2:items/armour/boots
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -4417,7 +4417,7 @@ artifact boots_damage_4
 editor 2:items/armour/boots
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -4433,7 +4433,7 @@ artifact boots_damage_5
 editor 2:items/armour/boots
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -4449,7 +4449,7 @@ artifact boots_damage_6
 editor 2:items/armour/boots
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -4465,7 +4465,7 @@ artifact boots_damage_7
 editor 2:items/armour/boots
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -5365,7 +5365,7 @@ artifact bracers_defense_1
 editor 2:items/armour/bracers
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 104
@@ -5380,7 +5380,7 @@ artifact bracers_defense_2
 editor 2:items/armour/bracers
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 104
@@ -5395,7 +5395,7 @@ artifact bracers_defense_3
 editor 2:items/armour/bracers
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 104
@@ -5410,7 +5410,7 @@ artifact bracers_defense_4
 editor 2:items/armour/bracers
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 104
@@ -5425,7 +5425,7 @@ artifact bracers_defense_5
 editor 2:items/armour/bracers
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 104
@@ -5440,7 +5440,7 @@ artifact bracers_defense_6
 editor 2:items/armour/bracers
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 104
@@ -5455,7 +5455,7 @@ artifact bracers_defense_7
 editor 2:items/armour/bracers
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 104
@@ -5470,7 +5470,7 @@ artifact bracers_precision_1
 editor 2:items/armour/bracers
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 104
@@ -5485,7 +5485,7 @@ artifact bracers_precision_2
 editor 2:items/armour/bracers
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 104
@@ -5500,7 +5500,7 @@ artifact bracers_precision_3
 editor 2:items/armour/bracers
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 104
@@ -5515,7 +5515,7 @@ artifact bracers_precision_4
 editor 2:items/armour/bracers
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 104
@@ -5530,7 +5530,7 @@ artifact bracers_precision_5
 editor 2:items/armour/bracers
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 104
@@ -5545,7 +5545,7 @@ artifact bracers_precision_6
 editor 2:items/armour/bracers
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 104
@@ -5560,7 +5560,7 @@ artifact bracers_precision_7
 editor 2:items/armour/bracers
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 104
@@ -5575,7 +5575,7 @@ artifact bracers_damage_1
 editor 2:items/armour/bracers
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -5591,7 +5591,7 @@ artifact bracers_damage_2
 editor 2:items/armour/bracers
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -5607,7 +5607,7 @@ artifact bracers_damage_3
 editor 2:items/armour/bracers
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -5623,7 +5623,7 @@ artifact bracers_damage_4
 editor 2:items/armour/bracers
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -5639,7 +5639,7 @@ artifact bracers_damage_5
 editor 2:items/armour/bracers
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -5655,7 +5655,7 @@ artifact bracers_damage_6
 editor 2:items/armour/bracers
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -5671,7 +5671,7 @@ artifact bracers_damage_7
 editor 2:items/armour/bracers
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -6571,7 +6571,7 @@ artifact cloak_defense_1
 editor 2:items/armour/cloak
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 87
@@ -6586,7 +6586,7 @@ artifact cloak_defense_2
 editor 2:items/armour/cloak
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 87
@@ -6601,7 +6601,7 @@ artifact cloak_defense_3
 editor 2:items/armour/cloak
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 87
@@ -6616,7 +6616,7 @@ artifact cloak_defense_4
 editor 2:items/armour/cloak
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 87
@@ -6631,7 +6631,7 @@ artifact cloak_defense_5
 editor 2:items/armour/cloak
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 87
@@ -6646,7 +6646,7 @@ artifact cloak_defense_6
 editor 2:items/armour/cloak
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 87
@@ -6661,7 +6661,7 @@ artifact cloak_defense_7
 editor 2:items/armour/cloak
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 87
@@ -6676,7 +6676,7 @@ artifact cloak_precision_1
 editor 2:items/armour/cloak
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 87
@@ -6691,7 +6691,7 @@ artifact cloak_precision_2
 editor 2:items/armour/cloak
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 87
@@ -6706,7 +6706,7 @@ artifact cloak_precision_3
 editor 2:items/armour/cloak
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 87
@@ -6721,7 +6721,7 @@ artifact cloak_precision_4
 editor 2:items/armour/cloak
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 87
@@ -6736,7 +6736,7 @@ artifact cloak_precision_5
 editor 2:items/armour/cloak
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 87
@@ -6751,7 +6751,7 @@ artifact cloak_precision_6
 editor 2:items/armour/cloak
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 87
@@ -6766,7 +6766,7 @@ artifact cloak_precision_7
 editor 2:items/armour/cloak
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 87
@@ -6781,7 +6781,7 @@ artifact cloak_damage_1
 editor 2:items/armour/cloak
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -6797,7 +6797,7 @@ artifact cloak_damage_2
 editor 2:items/armour/cloak
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -6813,7 +6813,7 @@ artifact cloak_damage_3
 editor 2:items/armour/cloak
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -6829,7 +6829,7 @@ artifact cloak_damage_4
 editor 2:items/armour/cloak
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -6845,7 +6845,7 @@ artifact cloak_damage_5
 editor 2:items/armour/cloak
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -6861,7 +6861,7 @@ artifact cloak_damage_6
 editor 2:items/armour/cloak
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -6877,7 +6877,7 @@ artifact cloak_damage_7
 editor 2:items/armour/cloak
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -7777,7 +7777,7 @@ artifact girdle_defense_1
 editor 2:items/armour/girdle
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 113
@@ -7792,7 +7792,7 @@ artifact girdle_defense_2
 editor 2:items/armour/girdle
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 113
@@ -7807,7 +7807,7 @@ artifact girdle_defense_3
 editor 2:items/armour/girdle
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 113
@@ -7822,7 +7822,7 @@ artifact girdle_defense_4
 editor 2:items/armour/girdle
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 113
@@ -7837,7 +7837,7 @@ artifact girdle_defense_5
 editor 2:items/armour/girdle
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 113
@@ -7852,7 +7852,7 @@ artifact girdle_defense_6
 editor 2:items/armour/girdle
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 113
@@ -7867,7 +7867,7 @@ artifact girdle_defense_7
 editor 2:items/armour/girdle
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 113
@@ -7882,7 +7882,7 @@ artifact girdle_precision_1
 editor 2:items/armour/girdle
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 113
@@ -7897,7 +7897,7 @@ artifact girdle_precision_2
 editor 2:items/armour/girdle
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 113
@@ -7912,7 +7912,7 @@ artifact girdle_precision_3
 editor 2:items/armour/girdle
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 113
@@ -7927,7 +7927,7 @@ artifact girdle_precision_4
 editor 2:items/armour/girdle
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 113
@@ -7942,7 +7942,7 @@ artifact girdle_precision_5
 editor 2:items/armour/girdle
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 113
@@ -7957,7 +7957,7 @@ artifact girdle_precision_6
 editor 2:items/armour/girdle
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 113
@@ -7972,7 +7972,7 @@ artifact girdle_precision_7
 editor 2:items/armour/girdle
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 113
@@ -7987,7 +7987,7 @@ artifact girdle_damage_1
 editor 2:items/armour/girdle
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -8003,7 +8003,7 @@ artifact girdle_damage_2
 editor 2:items/armour/girdle
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -8019,7 +8019,7 @@ artifact girdle_damage_3
 editor 2:items/armour/girdle
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -8035,7 +8035,7 @@ artifact girdle_damage_4
 editor 2:items/armour/girdle
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -8051,7 +8051,7 @@ artifact girdle_damage_5
 editor 2:items/armour/girdle
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -8067,7 +8067,7 @@ artifact girdle_damage_6
 editor 2:items/armour/girdle
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -8083,7 +8083,7 @@ artifact girdle_damage_7
 editor 2:items/armour/girdle
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -8983,7 +8983,7 @@ artifact gauntlets_defense_1
 editor 2:items/armour/gauntlet
 Object
 title of inferior defense
-ac_add 2
++ac 2
 item_skill 1
 is_magical 1
 item_level_art 4
@@ -8999,7 +8999,7 @@ artifact gauntlets_defense_2
 editor 2:items/armour/gauntlet
 Object
 title of lesser defense
-ac_add 4
++ac 4
 item_skill 1
 is_magical 1
 item_level_art 8
@@ -9015,7 +9015,7 @@ artifact gauntlets_defense_3
 editor 2:items/armour/gauntlet
 Object
 title of small defense
-ac_add 6
++ac 6
 item_skill 1
 is_magical 1
 item_level_art 16
@@ -9031,7 +9031,7 @@ artifact gauntlets_defense_4
 editor 2:items/armour/gauntlet
 Object
 title of medium defense
-ac_add 8
++ac 8
 item_skill 1
 is_magical 1
 item_level_art 28
@@ -9047,7 +9047,7 @@ artifact gauntlets_defense_5
 editor 2:items/armour/gauntlet
 Object
 title of large defense
-ac_add 10
++ac 10
 item_skill 1
 is_magical 1
 item_level_art 44
@@ -9063,7 +9063,7 @@ artifact gauntlets_defense_6
 editor 2:items/armour/gauntlet
 Object
 title of greater defense
-ac_add 12
++ac 12
 item_skill 1
 is_magical 1
 item_level_art 56
@@ -9079,7 +9079,7 @@ artifact gauntlets_defense_7
 editor 2:items/armour/gauntlet
 Object
 title of superior defense
-ac_add 14
++ac 14
 item_skill 1
 is_magical 1
 item_level_art 80
@@ -9095,7 +9095,7 @@ artifact gauntlets_precision_1
 editor 2:items/armour/gauntlet
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 100
@@ -9110,7 +9110,7 @@ artifact gauntlets_precision_2
 editor 2:items/armour/gauntlet
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 100
@@ -9125,7 +9125,7 @@ artifact gauntlets_precision_3
 editor 2:items/armour/gauntlet
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 100
@@ -9140,7 +9140,7 @@ artifact gauntlets_precision_4
 editor 2:items/armour/gauntlet
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 100
@@ -9155,7 +9155,7 @@ artifact gauntlets_precision_5
 editor 2:items/armour/gauntlet
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 100
@@ -9170,7 +9170,7 @@ artifact gauntlets_precision_6
 editor 2:items/armour/gauntlet
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 100
@@ -9185,7 +9185,7 @@ artifact gauntlets_precision_7
 editor 2:items/armour/gauntlet
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 100
@@ -9200,7 +9200,7 @@ artifact gauntlets_damage_1
 editor 2:items/armour/gauntlet
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -9216,7 +9216,7 @@ artifact gauntlets_damage_2
 editor 2:items/armour/gauntlet
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -9232,7 +9232,7 @@ artifact gauntlets_damage_3
 editor 2:items/armour/gauntlet
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -9248,7 +9248,7 @@ artifact gauntlets_damage_4
 editor 2:items/armour/gauntlet
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -9264,7 +9264,7 @@ artifact gauntlets_damage_5
 editor 2:items/armour/gauntlet
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -9280,7 +9280,7 @@ artifact gauntlets_damage_6
 editor 2:items/armour/gauntlet
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -9296,7 +9296,7 @@ artifact gauntlets_damage_7
 editor 2:items/armour/gauntlet
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -10196,7 +10196,7 @@ artifact helm_defense_1
 editor 2:items/armour/helmet
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 34
@@ -10211,7 +10211,7 @@ artifact helm_defense_2
 editor 2:items/armour/helmet
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 34
@@ -10226,7 +10226,7 @@ artifact helm_defense_3
 editor 2:items/armour/helmet
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 34
@@ -10241,7 +10241,7 @@ artifact helm_defense_4
 editor 2:items/armour/helmet
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 34
@@ -10256,7 +10256,7 @@ artifact helm_defense_5
 editor 2:items/armour/helmet
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 34
@@ -10271,7 +10271,7 @@ artifact helm_defense_6
 editor 2:items/armour/helmet
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 34
@@ -10286,7 +10286,7 @@ artifact helm_defense_7
 editor 2:items/armour/helmet
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 34
@@ -10301,7 +10301,7 @@ artifact helm_precision_1
 editor 2:items/armour/helmet
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 34
@@ -10316,7 +10316,7 @@ artifact helm_precision_2
 editor 2:items/armour/helmet
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 34
@@ -10331,7 +10331,7 @@ artifact helm_precision_3
 editor 2:items/armour/helmet
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 34
@@ -10346,7 +10346,7 @@ artifact helm_precision_4
 editor 2:items/armour/helmet
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 34
@@ -10361,7 +10361,7 @@ artifact helm_precision_5
 editor 2:items/armour/helmet
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 34
@@ -10376,7 +10376,7 @@ artifact helm_precision_6
 editor 2:items/armour/helmet
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 34
@@ -10391,7 +10391,7 @@ artifact helm_precision_7
 editor 2:items/armour/helmet
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 34
@@ -10406,7 +10406,7 @@ artifact helm_damage_1
 editor 2:items/armour/helmet
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -10422,7 +10422,7 @@ artifact helm_damage_2
 editor 2:items/armour/helmet
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -10438,7 +10438,7 @@ artifact helm_damage_3
 editor 2:items/armour/helmet
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -10454,7 +10454,7 @@ artifact helm_damage_4
 editor 2:items/armour/helmet
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -10470,7 +10470,7 @@ artifact helm_damage_5
 editor 2:items/armour/helmet
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -10486,7 +10486,7 @@ artifact helm_damage_6
 editor 2:items/armour/helmet
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -10502,7 +10502,7 @@ artifact helm_damage_7
 editor 2:items/armour/helmet
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -11297,7 +11297,7 @@ artifact legs_defense_1
 editor 2:items/armour/legs
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 143
@@ -11312,7 +11312,7 @@ artifact legs_defense_2
 editor 2:items/armour/legs
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 143
@@ -11327,7 +11327,7 @@ artifact legs_defense_3
 editor 2:items/armour/legs
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 143
@@ -11342,7 +11342,7 @@ artifact legs_defense_4
 editor 2:items/armour/legs
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 143
@@ -11357,7 +11357,7 @@ artifact legs_defense_5
 editor 2:items/armour/legs
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 143
@@ -11372,7 +11372,7 @@ artifact legs_defense_6
 editor 2:items/armour/legs
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 143
@@ -11387,7 +11387,7 @@ artifact legs_defense_7
 editor 2:items/armour/legs
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 143
@@ -11402,7 +11402,7 @@ artifact legs_precision_1
 editor 2:items/armour/legs
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 143
@@ -11417,7 +11417,7 @@ artifact legs_precision_2
 editor 2:items/armour/legs
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 143
@@ -11432,7 +11432,7 @@ artifact legs_precision_3
 editor 2:items/armour/legs
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 143
@@ -11447,7 +11447,7 @@ artifact legs_precision_4
 editor 2:items/armour/legs
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 143
@@ -11462,7 +11462,7 @@ artifact legs_precision_5
 editor 2:items/armour/legs
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 143
@@ -11477,7 +11477,7 @@ artifact legs_precision_6
 editor 2:items/armour/legs
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 143
@@ -11492,7 +11492,7 @@ artifact legs_precision_7
 editor 2:items/armour/legs
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 143
@@ -11507,7 +11507,7 @@ artifact legs_damage_1
 editor 2:items/armour/legs
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -11523,7 +11523,7 @@ artifact legs_damage_2
 editor 2:items/armour/legs
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -11539,7 +11539,7 @@ artifact legs_damage_3
 editor 2:items/armour/legs
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -11555,7 +11555,7 @@ artifact legs_damage_4
 editor 2:items/armour/legs
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -11571,7 +11571,7 @@ artifact legs_damage_5
 editor 2:items/armour/legs
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -11587,7 +11587,7 @@ artifact legs_damage_6
 editor 2:items/armour/legs
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -11603,7 +11603,7 @@ artifact legs_damage_7
 editor 2:items/armour/legs
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -12503,7 +12503,7 @@ artifact shield_defense_1
 editor 2:items/armour/shield
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 33
@@ -12518,7 +12518,7 @@ artifact shield_defense_2
 editor 2:items/armour/shield
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 33
@@ -12533,7 +12533,7 @@ artifact shield_defense_3
 editor 2:items/armour/shield
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 33
@@ -12548,7 +12548,7 @@ artifact shield_defense_4
 editor 2:items/armour/shield
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 33
@@ -12563,7 +12563,7 @@ artifact shield_defense_5
 editor 2:items/armour/shield
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 33
@@ -12578,7 +12578,7 @@ artifact shield_defense_6
 editor 2:items/armour/shield
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 33
@@ -12593,7 +12593,7 @@ artifact shield_defense_7
 editor 2:items/armour/shield
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 33
@@ -12608,7 +12608,7 @@ artifact shield_precision_1
 editor 2:items/armour/shield
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 33
@@ -12623,7 +12623,7 @@ artifact shield_precision_2
 editor 2:items/armour/shield
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 33
@@ -12638,7 +12638,7 @@ artifact shield_precision_3
 editor 2:items/armour/shield
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 33
@@ -12653,7 +12653,7 @@ artifact shield_precision_4
 editor 2:items/armour/shield
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 33
@@ -12668,7 +12668,7 @@ artifact shield_precision_5
 editor 2:items/armour/shield
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 33
@@ -12683,7 +12683,7 @@ artifact shield_precision_6
 editor 2:items/armour/shield
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 33
@@ -12698,7 +12698,7 @@ artifact shield_precision_7
 editor 2:items/armour/shield
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 33
@@ -12713,7 +12713,7 @@ artifact shield_damage_1
 editor 2:items/armour/shield
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -12729,7 +12729,7 @@ artifact shield_damage_2
 editor 2:items/armour/shield
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -12745,7 +12745,7 @@ artifact shield_damage_3
 editor 2:items/armour/shield
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -12761,7 +12761,7 @@ artifact shield_damage_4
 editor 2:items/armour/shield
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -12777,7 +12777,7 @@ artifact shield_damage_5
 editor 2:items/armour/shield
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -12793,7 +12793,7 @@ artifact shield_damage_6
 editor 2:items/armour/shield
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -12809,7 +12809,7 @@ artifact shield_damage_7
 editor 2:items/armour/shield
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -13708,7 +13708,7 @@ artifact shoulders_defense_1
 editor 2:items/armour/shoulders
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 142
@@ -13723,7 +13723,7 @@ artifact shoulders_defense_2
 editor 2:items/armour/shoulders
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 142
@@ -13738,7 +13738,7 @@ artifact shoulders_defense_3
 editor 2:items/armour/shoulders
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 142
@@ -13753,7 +13753,7 @@ artifact shoulders_defense_4
 editor 2:items/armour/shoulders
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 142
@@ -13768,7 +13768,7 @@ artifact shoulders_defense_5
 editor 2:items/armour/shoulders
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 142
@@ -13783,7 +13783,7 @@ artifact shoulders_defense_6
 editor 2:items/armour/shoulders
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 142
@@ -13798,7 +13798,7 @@ artifact shoulders_defense_7
 editor 2:items/armour/shoulders
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 142
@@ -13813,7 +13813,7 @@ artifact shoulders_precision_1
 editor 2:items/armour/shoulders
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 142
@@ -13828,7 +13828,7 @@ artifact shoulders_precision_2
 editor 2:items/armour/shoulders
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 142
@@ -13843,7 +13843,7 @@ artifact shoulders_precision_3
 editor 2:items/armour/shoulders
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 142
@@ -13858,7 +13858,7 @@ artifact shoulders_precision_4
 editor 2:items/armour/shoulders
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 142
@@ -13873,7 +13873,7 @@ artifact shoulders_precision_5
 editor 2:items/armour/shoulders
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 142
@@ -13888,7 +13888,7 @@ artifact shoulders_precision_6
 editor 2:items/armour/shoulders
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 142
@@ -13903,7 +13903,7 @@ artifact shoulders_precision_7
 editor 2:items/armour/shoulders
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 142
@@ -13918,7 +13918,7 @@ artifact shoulders_damage_1
 editor 2:items/armour/shoulders
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -13934,7 +13934,7 @@ artifact shoulders_damage_2
 editor 2:items/armour/shoulders
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -13950,7 +13950,7 @@ artifact shoulders_damage_3
 editor 2:items/armour/shoulders
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -13966,7 +13966,7 @@ artifact shoulders_damage_4
 editor 2:items/armour/shoulders
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -13982,7 +13982,7 @@ artifact shoulders_damage_5
 editor 2:items/armour/shoulders
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -13998,7 +13998,7 @@ artifact shoulders_damage_6
 editor 2:items/armour/shoulders
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -14014,7 +14014,7 @@ artifact shoulders_damage_7
 editor 2:items/armour/shoulders
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -14914,7 +14914,7 @@ artifact mail_defense_1
 editor 2:items/armour/mail
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 16
@@ -14929,7 +14929,7 @@ artifact mail_defense_2
 editor 2:items/armour/mail
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 16
@@ -14944,7 +14944,7 @@ artifact mail_defense_3
 editor 2:items/armour/mail
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 16
@@ -14959,7 +14959,7 @@ artifact mail_defense_4
 editor 2:items/armour/mail
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 16
@@ -14974,7 +14974,7 @@ artifact mail_defense_5
 editor 2:items/armour/mail
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 16
@@ -14989,7 +14989,7 @@ artifact mail_defense_6
 editor 2:items/armour/mail
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 16
@@ -15004,7 +15004,7 @@ artifact mail_defense_7
 editor 2:items/armour/mail
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 16
@@ -15019,7 +15019,7 @@ artifact mail_precision_1
 editor 2:items/armour/mail
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 16
@@ -15034,7 +15034,7 @@ artifact mail_precision_2
 editor 2:items/armour/mail
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 16
@@ -15049,7 +15049,7 @@ artifact mail_precision_3
 editor 2:items/armour/mail
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 16
@@ -15064,7 +15064,7 @@ artifact mail_precision_4
 editor 2:items/armour/mail
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 16
@@ -15079,7 +15079,7 @@ artifact mail_precision_5
 editor 2:items/armour/mail
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 16
@@ -15094,7 +15094,7 @@ artifact mail_precision_6
 editor 2:items/armour/mail
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 16
@@ -15109,7 +15109,7 @@ artifact mail_precision_7
 editor 2:items/armour/mail
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 16
@@ -15124,7 +15124,7 @@ artifact mail_damage_1
 editor 2:items/armour/mail
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -15140,7 +15140,7 @@ artifact mail_damage_2
 editor 2:items/armour/mail
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -15156,7 +15156,7 @@ artifact mail_damage_3
 editor 2:items/armour/mail
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -15172,7 +15172,7 @@ artifact mail_damage_4
 editor 2:items/armour/mail
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -15188,7 +15188,7 @@ artifact mail_damage_5
 editor 2:items/armour/mail
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -15204,7 +15204,7 @@ artifact mail_damage_6
 editor 2:items/armour/mail
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -15220,7 +15220,7 @@ artifact mail_damage_7
 editor 2:items/armour/mail
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -16015,7 +16015,7 @@ artifact 470_weapon_0_damage-item
 editor 2:items/weapon
 Object
 title of inferior damage
-dam_add 5
++dam 5
 item_skill 4
 is_magical 1
 item_level_art 4
@@ -16031,7 +16031,7 @@ artifact 471_weapon_1_damage-item
 editor 2:items/weapon
 Object
 title of lesser damage
-dam_add 10
++dam 10
 item_skill 4
 is_magical 1
 item_level_art 8
@@ -16047,7 +16047,7 @@ artifact 472_weapon_2_damage-item
 editor 2:items/weapon
 Object
 title of small damage
-dam_add 15
++dam 15
 item_skill 4
 is_magical 1
 item_level_art 16
@@ -16063,7 +16063,7 @@ artifact 473_weapon_3_damage-item
 editor 2:items/weapon
 Object
 title of medium damage
-dam_add 20
++dam 20
 item_skill 4
 is_magical 1
 item_level_art 28
@@ -16079,7 +16079,7 @@ artifact 474_weapon_4_damage-item
 editor 2:items/weapon
 Object
 title of large damage
-dam_add 25
++dam 25
 item_skill 4
 is_magical 1
 item_level_art 44
@@ -16095,7 +16095,7 @@ artifact 475_weapon_5_damage-item
 editor 2:items/weapon
 Object
 title of greater damage
-dam_add 30
++dam 30
 item_skill 4
 is_magical 1
 item_level_art 56
@@ -16111,7 +16111,7 @@ artifact 476_weapon_6_damage-item
 editor 2:items/weapon
 Object
 title of superior damage
-dam_add 35
++dam 35
 item_skill 4
 is_magical 1
 item_level_art 80
@@ -16127,7 +16127,7 @@ artifact 477_weapon_0_defense-item
 editor 2:items/weapon
 Object
 title of inferior defense
-ac_add 2
++ac 2
 is_magical 1
 item_level_art 4
 type 15
@@ -16142,7 +16142,7 @@ artifact 478_weapon_1_defense-item
 editor 2:items/weapon
 Object
 title of lesser defense
-ac_add 4
++ac 4
 is_magical 1
 item_level_art 8
 type 15
@@ -16157,7 +16157,7 @@ artifact 479_weapon_2_defense-item
 editor 2:items/weapon
 Object
 title of small defense
-ac_add 6
++ac 6
 is_magical 1
 item_level_art 16
 type 15
@@ -16172,7 +16172,7 @@ artifact 480_weapon_3_defense-item
 editor 2:items/weapon
 Object
 title of medium defense
-ac_add 8
++ac 8
 is_magical 1
 item_level_art 28
 type 15
@@ -16187,7 +16187,7 @@ artifact 481_weapon_4_defense-item
 editor 2:items/weapon
 Object
 title of large defense
-ac_add 10
++ac 10
 is_magical 1
 item_level_art 44
 type 15
@@ -16202,7 +16202,7 @@ artifact 482_weapon_5_defense-item
 editor 2:items/weapon
 Object
 title of greater defense
-ac_add 12
++ac 12
 is_magical 1
 item_level_art 56
 type 15
@@ -16217,7 +16217,7 @@ artifact 483_weapon_6_defense-item
 editor 2:items/weapon
 Object
 title of superior defense
-ac_add 14
++ac 14
 is_magical 1
 item_level_art 80
 type 15
@@ -16232,7 +16232,7 @@ artifact 484_weapon_0_precision-item
 editor 2:items/weapon
 Object
 title of inferior precision
-wc_add 2
++wc 2
 is_magical 1
 item_level_art 4
 type 15
@@ -16247,7 +16247,7 @@ artifact 485_weapon_1_precision-item
 editor 2:items/weapon
 Object
 title of lesser precision
-wc_add 4
++wc 4
 is_magical 1
 item_level_art 8
 type 15
@@ -16262,7 +16262,7 @@ artifact 486_weapon_2_precision-item
 editor 2:items/weapon
 Object
 title of small precision
-wc_add 6
++wc 6
 is_magical 1
 item_level_art 16
 type 15
@@ -16277,7 +16277,7 @@ artifact 487_weapon_3_precision-item
 editor 2:items/weapon
 Object
 title of medium precision
-wc_add 8
++wc 8
 is_magical 1
 item_level_art 28
 type 15
@@ -16292,7 +16292,7 @@ artifact 488_weapon_4_precision-item
 editor 2:items/weapon
 Object
 title of large precision
-wc_add 10
++wc 10
 is_magical 1
 item_level_art 44
 type 15
@@ -16307,7 +16307,7 @@ artifact 489_weapon_5_precision-item
 editor 2:items/weapon
 Object
 title of greater precision
-wc_add 12
++wc 12
 is_magical 1
 item_level_art 56
 type 15
@@ -16322,7 +16322,7 @@ artifact 490_weapon_6_precision-item
 editor 2:items/weapon
 Object
 title of superior precision
-wc_add 14
++wc 14
 is_magical 1
 item_level_art 80
 type 15
