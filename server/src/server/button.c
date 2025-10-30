@@ -776,9 +776,9 @@ int check_trigger(object_t *op, object_t *cause, object_t *originator)
 }
 
 /* Parse a comma-separated list of connections and add the button to each of them */
-void add_button_links(object_t *button, map_t *map, char *connected)
+void add_button_links(object_t *button, map_t *map, const char *connected)
 {
-    char *pos = connected;
+    char *pos = (char *)connected;
 
     do {
         int connection = atoi(pos);

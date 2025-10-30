@@ -651,7 +651,7 @@ static inline void parse_tlist_parm(tlist_tweak *tweak, char *parm)
  * argument.
  * Return: objectlink_t * to list of treasurelist
  */
-objectlink_t * link_treasurelists(objectlink_t *link, char *liststring, uint32 flags)
+objectlink_t * link_treasurelists(objectlink_t *link, const char *liststring, uint32 flags)
 {
     char            *tmp, *parm;
     const char      *name;

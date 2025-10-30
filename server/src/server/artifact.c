@@ -834,7 +834,7 @@ void dump_artifacts()
     LOG(llevInfo, "\n");
 }
 
-objectlink_t *load_mask_list(char *masks)
+objectlink_t *load_mask_list(const char *masks)
 {
     char *tmp;
     const char *name;

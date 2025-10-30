@@ -138,7 +138,7 @@ struct treasurelist_t
 
 extern void            load_treasures(void);
 extern treasurelist_t *find_treasurelist(const char *name);
-extern objectlink_t   *link_treasurelists(objectlink_t *link, char *liststring, uint32 flags);
+extern objectlink_t   *link_treasurelists(objectlink_t *link, const char *liststring, uint32 flags);
 extern objectlink_t   *branch_treasurelist(objectlink_t *link);
 extern void            append_treasure_string(const objectlink_t *link, char *buf);
 extern void            unlink_treasurelists(objectlink_t *link, int flag);

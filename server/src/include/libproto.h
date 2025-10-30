@@ -29,7 +29,7 @@
 /* anim.c */
 extern void             free_all_anim(void);
 extern void             init_anim(void);
-extern int              find_animation(char *name);
+extern int              find_animation(const char *name);
 extern void             animate_object(object_t *op, int count);
 /* arch.c */
 /* artifact.c */
@@ -41,7 +41,7 @@ extern int              check_altar_sacrifice(object_t *altar, object_t *sacrifi
 extern int              operate_altar(object_t *altar, object_t **sacrifice);
 extern void             trigger_move(object_t *op, int state, object_t *trigger);
 extern int              check_trigger(object_t *op, object_t *cause, object_t *originator);
-extern void             add_button_links(object_t *button, map_t *map, char *connected);
+extern void             add_button_links(object_t *button, map_t *map, const char *connected);
 extern void             add_button_link(object_t *button, map_t *map, int connected);
 extern void             remove_button_link(object_t *op);
 extern sint64           get_button_value(object_t *button);
