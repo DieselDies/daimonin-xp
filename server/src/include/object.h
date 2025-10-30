@@ -486,7 +486,6 @@ extern object_t *is_player_inv(object_t *op);
 extern void      dump_object2(const object_t *op);
 extern void      dump_object(const object_t *op);
 extern void      dump_me(object_t *op, char *outstr, size_t bufsize);
-extern void      dump_all_objects(void);
 extern void      free_all_object_data(void);
 extern object_t *get_owner(object_t *op);
 extern void      clear_owner(object_t *op);

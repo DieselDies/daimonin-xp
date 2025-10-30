@@ -1900,7 +1900,7 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
 
 // unapply
 
-        if (aflags & AP_BASIC_FLAGS == AP_APPLY) // outer call is a strict apply order
+        if ((aflags & AP_BASIC_FLAGS) == AP_APPLY) // outer call is a strict apply order
         {
             // someone wants us to AP_APPLY and applied item?
             LOG(llevInfo, "Info:: %s:apply_equipment()_no_player: %s : call with AP_APPLY on applied item %s!\n",
@@ -1962,7 +1962,7 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
 
 // special case unapplied handling, when item is non applied but caller wants AP_UNAPPLY
 
-    if (aflags & AP_BASIC_FLAGS == AP_UNAPPLY) // outer call is a strict unapply order
+    if ((aflags & AP_BASIC_FLAGS) == AP_UNAPPLY) // outer call is a strict unapply order
     {
         // someone wants us to AP_UNAPPLY and unapplied item?
         LOG(llevInfo, "INFO:: %s:apply_equipment_player(): call with AP_UNAPPLY on unapplied item %s for player!\n",
@@ -2195,7 +2195,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
 
 // unapply handling
 
-        if (aflags & AP_BASIC_FLAGS == AP_APPLY)  // outer call is a strict apply order
+        if ((aflags & AP_BASIC_FLAGS) == AP_APPLY)  // outer call is a strict apply order
         {
             // someone wants us to AP_APPLY and applied item?
             // let's validate this messed up call
@@ -2314,7 +2314,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
 
 // special case unapplied handling, when item is non applied but caller wants AP_UNAPPLY
 
-    if (aflags & AP_BASIC_FLAGS == AP_UNAPPLY) // outer call is a strict unapply order
+    if ((aflags & AP_BASIC_FLAGS) == AP_UNAPPLY) // outer call is a strict unapply order
     {
         // someone wants us to AP_UNAPPLY and unapplied item?
         // let's validate this messed up call

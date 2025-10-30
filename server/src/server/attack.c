@@ -340,7 +340,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
                 ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, crit_bonus);
             if (hitter->type == PLAYER)
                 ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", crit_bonus);
-            dam *= 1.0f + 0.01f * crit_bonus;
+            dam = (int)(dam * (1.0f + 0.01f * crit_bonus));
         }
     }
     else

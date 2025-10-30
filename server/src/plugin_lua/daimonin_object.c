@@ -1142,7 +1142,6 @@ static int GameObject_Repair(lua_State *L)
 {
     int skill = 100;
     lua_object *self;
-    object_t *tmp;
 
     get_lua_args(L, "O|i", &self, &skill);
     hooks->material_repair_item(WHO, skill);
@@ -1536,7 +1535,6 @@ static int GameObject_MaterialAdjustReal(lua_State *L)
 {
   lua_object *self;
   int         checkonly;
-  object_t *tmp;
 
   get_lua_args(L, "Oi", &self, &checkonly);
 

@@ -3138,7 +3138,7 @@ void fix_monster(object_t *op)
     // op->stats.maxhp = MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for;
     // for lvl 127 with 40 hp base this would be 5080 or 3810 with the 0.75 factor or 2540 with 0.5 factor or 1270 with 0.25
     // original formula would be around 915,4 hp for lvl 127 with 40 hp base
-    op->stats.maxhp = MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for;
+    op->stats.maxhp = (sint32)(MONSTER_MAXHP_FAKTOR * base->stats.maxhp * level_we_want_calc_for);
 
     // we catch possible base->stats.maxsp < 1 definition with this min cap
     if (op->stats.maxhp < 1)
