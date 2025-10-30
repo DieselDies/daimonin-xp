@@ -1386,6 +1386,16 @@ static CommandEntry commands[] =
     LOADER_COMMAND_STRING(slaying),
     LOADER_COMMAND_STRING(title),
     
+    // objlinks
+    LOADER_COMMAND_TREASURELIST(randomitems),
+    LOADER_COMMAND_TREASURELIST(abilities),
+
+    // dead attributes
+    LOADER_COMMAND_DONOTHING(editor_folder),
+    LOADER_COMMAND_DONOTHING(object_int2),
+    LOADER_COMMAND_DONOTHING(thac0),
+    LOADER_COMMAND_DONOTHING(thacm),
+
     // custom loader functions
     LOADER_COMMAND_CUSTOM(connected),
     LOADER_COMMAND_CUSTOM(direction),
