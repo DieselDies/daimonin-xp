@@ -276,7 +276,7 @@ struct plugin_hooklist
     void (*esrv_update_item)(uint16, object_t *);
     sint32 (*exp_adjust)(player_t *, sint16, sint32, uint8);
     /* F */
-    int (*find_animation)(char *);
+    int (*find_animation)(const char *);
     archetype_t *(*find_archetype)(const char *);
     artifact_t *(*find_artifact)(const char *);
     object_t *(*find_next_object)(object_t *, uint8, uint8, object_t *);
@@ -330,8 +330,8 @@ struct plugin_hooklist
     object_t *(*kill_object)(object_t *, object_t *, const char *, const char *);
     /* L */
     int (*learn_skill)(object_t *, int);
-    objectlink_t *(*link_treasurelists)(objectlink_t *, char *, uint32);
-    objectlink_t *(*load_mask_list)(char *masks);
+    objectlink_t *(*link_treasurelists)(objectlink_t *, const char *, uint32);
+    objectlink_t *(*load_mask_list)(const char *masks);
     object_t *(*load_object_str)(char *);
     object_t *(*locate_beacon)(shstr_t *);
     sint8 (*LOG)(log_t, char *, ...) DAI_GNUC_PRINTF(2, 3);
