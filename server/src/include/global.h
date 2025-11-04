@@ -478,8 +478,8 @@ error - Your ANSI C compiler should be defining __STDC__;
 
 // macro prioritizes the default order where 1. value is lower than 2. value, but handles also twisted or equal values
 #define RANDOM_ROLL_IN_RANGE(__a, __b) \
-     ((__b) > (__a) ? (RANDOM() % (1 + (__b) - (__a)) - (__a)) : \
-       ((__b) == (__a) ? (__a) : (RANDOM() % (1 + (__a) - (__b)) - (__b))))
+     ((__b) > (__a) ? (RANDOM() % (1 + (__b) - (__a)) + (__a)) : \
+       ((__b) == (__a) ? (__a) : (RANDOM() % (1 + (__a) - (__b)) + (__b))))
 
 /* Here we typedef *all* the data types used in the non-3rd party server code.
  * TODO: There are a lot of unupdated typedefs yet.
