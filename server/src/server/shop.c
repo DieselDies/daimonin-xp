@@ -706,10 +706,14 @@ object_t *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode)
 
     loot = arch_to_object(archetype_global._loot_container);
     SET_FLAG(loot, FLAG_IS_NAMED); // suppress article in query_name()
-    InsertCoin(0, money->mithril, loot);
-    InsertCoin(1, money->gold, loot);
-    InsertCoin(2, money->silver, loot);
-    InsertCoin(3, money->copper, loot);
+    if (money->mithril > 0)
+        InsertCoin(0, money->mithril, loot);
+    if (money->gold > 0)
+        InsertCoin(1, money->gold, loot);
+    if (money->silver > 0)
+        InsertCoin(2, money->silver, loot);
+    if (money->copper > 0)
+        InsertCoin(3, money->copper, loot);
 
     if (who)
     {
