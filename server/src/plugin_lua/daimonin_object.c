@@ -1510,7 +1510,7 @@ static int GameObject_SetSkill(lua_State *L)
              exp += absolut_exp - skill->stats.exp;  // build relative exp and add it to exp
            }
            // we send what we have, exp_adjust adjust to min level 1 max level MAXLEVEL
-           exp = hooks->exp_adjust(pl, nr, exp, 0 ); // no cap, no bonus here, command is named SetSkill
+           exp = hooks->exp_adjust(pl, nr, exp, 1 ); // force the exp, no cap, no bonus
         }
     }
 

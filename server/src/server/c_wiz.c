@@ -1211,7 +1211,7 @@ static int AddExp(object_t *op, char *params, const char *command)
         exp = exp_threshold[level] - skill->stats.exp;
     }
 
-    (void)exp_adjust(pl, snr, exp, EXP_FLAG_NOSCRIPT);
+    (void)exp_adjust(pl, snr, exp, 1);
 
     return COMMANDS_RTN_VAL_OK;
 }

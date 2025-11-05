@@ -93,8 +93,7 @@ static float LevExp[MAXMOBLEVEL + 1] =
     625.00f, 630.00f,                            // 126-127
 };
 
-
-
+// this is old table, same this comment
 /* new_levels[n] is the exp threshold for a player to be level n. */
 /* around level 11 you need 38+(2*(your_level-11)) yellow
  * mobs with a base exp of 125 to level up.
@@ -105,6 +104,7 @@ static float LevExp[MAXMOBLEVEL + 1] =
  * even here we have around 500.000.000 max exp - thats a pretty big
  * number.
  */
+/*
 sint32 exp_threshold[MAXLEVEL + 2] =
 {
              0,
@@ -131,6 +131,50 @@ sint32 exp_threshold[MAXLEVEL + 2] =
      513600000,  523800000,  534100000,  544500000,  555000000, // 101-105
      565600000,  576300000,  587100000,  598000000,  610000000, // 106-110
 #if 0
+     700000000,  800000000,  900000000, 1000000000, 1100000000, // 111-115
+    1200000000, 1300000000, 1400000000, 1500000000, 1600000000, // 116-120
+    1700000000, 1800000000, 1900000000, 2000000000, 2100000000, // 121-125
+    2123442323, 2147483647                                      // 126-127
+#else
+     700000000,                                                 // 111 (dummy)
+#endif
+};*/
+
+// above exp table jumped to hard in early game
+// this is same lvl 110 exp, but a more linear increasing leading to less grind in early and midgame
+// Gauß sum S(N) = N*(N+1)/2 as base logic
+// N is lvl-1, level shifted Gauß is
+// result = (lvl-1)*lvl/2
+// lvl_faktor = lvl - 9
+// if lvl_faktor > 1 then result *= lvl_faktor
+// result *= 1000
+sint32 exp_threshold[MAXLEVEL + 2] =
+{
+             0,
+             0,      1000,      3000,      6000,     10000, // 1-5
+         15000,     21000,     28000,     36000,     45000, // 6-10
+// now comes the addionally lvl_factor
+        110000,    198000,    312000,    455000,    630000, // 11-15 // 15 ~ old 11
+        840000,   1088000,   1377000,   1710000,   2090000, // 16-20 // 20 ~ 13
+       2520000,   3003000,   3542000,   4140000,   4800000, // 21-25 // 25 ~ 14-15
+       5525000,   6318000,   7182000,   8120000,   9135000, // 26-30 // 30 ~ 17
+      10230000,  11408000,  12672000,  14025000,  15470000, // 31-35 // 35 ~ 20
+      17010000,  18648000,  20387000,  22230000,  24180000, // 36-40 // 40 ~ 24
+      26240000,  28413000,  30702000,  33110000,  35640000, // 41-45 // 45 ~ 28
+      38295000,  41078000,  43992000,  47040000,  50225000, // 46-50 // 50 ~ 32-33
+      53550000,  57018000,  60632000,  64395000,  68310000, // 51-55 // 55 ~ 37-38
+      72380000,  76608000,  80997000,  85550000,  90270000, // 56-60 // 60 ~ 41
+      95160000, 100223000, 105462000, 110880000, 116480000, // 61-65 // 65 ~ 48
+     122265000, 128238000, 134402000, 140760000, 147315000, // 66-70 // 70 ~ 54
+     154070000, 161028000, 168192000, 175565000, 183150000, // 71-75 // 75 ~ 60-61
+     190950000, 198968000, 207207000, 215670000, 224360000, // 76-80 // 80 ~ 67
+     233280000, 242433000, 251822000, 261450000, 271320000, // 81-85 // 85 ~ 72-74
+     281435000, 291798000, 302412000, 313280000, 324405000, // 86-90 // 90 ~ 80
+     335790000, 347438000, 359352000, 371535000, 383990000, // 91-95 // 95 ~ 87
+     396720000, 409728000, 423017000, 436590000, 450450000, // 96-100 // 100 ~ 94-95
+     464600000, 479043000, 493782000, 508820000, 524160000, // 101-105 // 105 ~ 102
+     539805000, 555758000, 572002000, 588600000, 610000000, // 106-110 // last is normally 605495000, but this stays fix 610000000
+#if 0
 /* Only players gain exp and levels so we don't care about the values below.
  * As the sint32 max is 2147,483,647, we  have a ceiling if we go too high
  * anyway, hence the precise values foor 126-127. */
@@ -143,9 +187,10 @@ sint32 exp_threshold[MAXLEVEL + 2] =
 #endif
 };
 
-/* level_color[n].foo if the level threshold at which a target is colour foo to
- * a player of level n (where foo is green, blue, yellow, orange, red, or
- * purple). */
+// level_color[level].index
+// level : which level we want to compare from
+// index : relative difference to classify the color
+// color : green, blue, yellow, orange, red, purple
 _level_color level_color[MAXMOBLEVEL + 1] =
 {
     {  -2,  -1,   0,   1,   2,   3}, // 0
@@ -355,41 +400,36 @@ _level_color level_color[MAXMOBLEVEL + 1] =
 
 /* exp_adjust() adjusts pl->skill_ptr[nr], if non-NULL, by exp. It also works
  * out if this causes level change. Adjustments are propagated through
- * skillgroup and main, as necessary. Such level increase may increase hinds.
- * Player notification is handled by script.
- *
- * mask may include:
- *   EXP_FLAG_CAP       cap exp gain on indirect skills
- *   -> this is more a kind of EXP_FLAG_BONUS, so using EXP_FLAG_CAP calculates first bonus exp and then caps this
- *   EXP_FLAG_NOSCRIPT  do not run player script
- *
- * The cap, which should be used except for gmaster commands, limits a
- * skill to gaining no more than 25% of the current level's worth of
- * exp or losing the same amount or enough to reduce to the level's threshold,
- * whichever is lesser.
+ * skillgroup and main, as necessary. Player notification is handled by script.
  */
-sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
+
+// adjust exp to pl->skill_ptr[nr], calcs bonus exp and caps
+// force = 1 means, its the direct exp, with no bonus, no caps and no exp.lua call
+// force = 0 means, exp gets bonus, cap and calls exp-lua
+// you can gain/loose max 1/4 exp each level, addionally you can't level down when not forced
+// bonus works only on plus exp and only on "indirect" skills
+// cap goes only in "indirect" skills, also on minus exp
+
+sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 force)
 {
-    object_t *skill;
-    sint32    bexp;
-    object_t *drain;
-    sint32    sexp;
-    sint8     slev;
-    object_t *hi;
-    object_t *skillgroup;
-    sint32    gexp;
-    sint8     glev;
-    sint32    mexp;
-    sint8     dlev;
-    sint8     mlev;
-    uint8     hind;
+    // the synonym lvl is used here with focus on the amount of levels(relative changes) and not as the absolute value for a level
+    object_t *skill, *drain, *skillgroup; // tmp pointers
+    int i;
+    sint32    exp_bonus;   // extra exp in relation to player, skill and server bonus
+    sint32    exp_skill;   // exp gained/lost in skill target by nr
+    sint8     lvl_skill;   // level gained/lost in skill
+    sint32    exp_group;   // exp gained/lost in skillgroup
+    sint8     lvl_group;   // level gained/lost in skillgroup
+    sint32    exp_main;    // exp gained/lost in main
+    sint8     lvl_drained; // drained levels
+    sint8     lvl_main;    // level gained/lost in main
+    // we have real main level, this is level + drained level
+    // we have main level, this is "current" level, including a drain situation
+    // we have gained/lost main levels
 
     if (exp == 0)
-    {
         return 0;
-    }
 
-    /* Sanity. */
     if (!pl ||
         nr < 0 ||
         nr >= NROFSKILLS)
@@ -398,8 +438,7 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         return 0;
     }
 
-    /* Find the object for the numbered skill of player. If this is NULL,
-     * player has no such skill, so nothing to do. */
+    /* Find the skill object. If this is NULL, player has not such skill*/
     if (!(skill = pl->skill_ptr[nr]))
     {
 #ifdef DEBUG_EXP
@@ -409,12 +448,10 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         return 0;
     }
 
-    /* Skill must be able to gain/lose exp (as appropriate). */
+    /* Skill must be levelable and has not reached the caps. */
     if (skill->last_eat == NONLEVELING ||
-        (exp > 0 &&
-            skill->stats.exp >= EXP_MAXEXP) ||
-        (exp < 0 &&
-            skill->stats.exp <= 0))
+        (exp > 0 && skill->stats.exp >= EXP_MAXEXP) ||
+        (exp < 0 && skill->stats.exp <= 0))
     {
 #ifdef DEBUG_EXP
         LOG(llevDebug, "DEBUG:: exp_adjust(): %s is trying to %s exp in %s but cannot (last_eat %d, stats.exp %d)!\n",
@@ -424,217 +461,239 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 mask)
         return 0;
     }
 
-    /* Calculate bonus exp, bexp, and skill exp, sexp. */
-    if (exp > 0)
+    // todo change exp_adjust, that it can also handle direct level adjustments
+    // atm its in the responsible of outside callers, to pre calc needed exp, when they want us to adjust a specified level
+    // and thats inefficient, when we can simple set the levels here
+    // it's like A: I want you to adjust to lvl x. B: Can you translate this to exp, so I can find the lvl you want to adjust to ...
+    if (force || skill->last_eat == DIRECT)
     {
-        // only for capped exp on INDIRECT skills we allow bonus calculation. so this flag is more a EXP_FLAG_BONUS
-        if ((skill->last_eat == INDIRECT) && (mask & EXP_FLAG_CAP))
-        {
-            bexp = pl->exp_bonus ? (sint32)(0.01f * pl->exp_bonus * exp) : 0;
-            if (global_exp_bonus) bexp += (sint32)(global_exp_bonus * exp);
-            bexp += exp_from_base_skill(pl, exp, skill->stats.sp) - exp;
-            // todo change exp_from_base_skill to send back only bonus exp and not total exp
-            // but atm its also used by old guild exp logic
-
-            sexp = MIN(exp + bexp, EXP_ADJUST_CAP(skill));
-            // we need to reduce shown bexp when we capped somehow, whole logic could be improved
-            if (sexp < exp + bexp) bexp = MAX(0, sexp - exp); 
-        }
-        else
-        {
-            bexp = 0;
-            sexp = exp;
-        }
-        // sexp = ((mask & EXP_FLAG_CAP)) ? MIN(exp + bexp, EXP_ADJUST_CAP(skill)) : exp + bexp;
+        exp_bonus = 0;
+        exp_skill = exp;
     }
-    else // if (exp < 0)
+    else if (skill->last_eat != INDIRECT)
     {
-        bexp = 0;
-        sexp = ((mask & EXP_FLAG_CAP)) ? MAX(-(skill->stats.exp - exp_threshold[skill->level]), MAX(exp, -EXP_ADJUST_CAP(skill))) : exp;
+        LOG(llevDebug, "DEBUG:: exp_adjust(): %s no NONLEVELING, DIRECT, INDIRECT!\n", pl->quick_name, nr);
+        return 0;
+    }
+    else
+    {
+        if (exp > 0)
+        {
+            // bonus
+
+            // pl->exp_bonus is in percent, mainly rarely used for probably old donation exp amulets
+            exp_bonus = pl->exp_bonus ? (sint32)(0.01f * pl->exp_bonus * exp) : 0;
+
+            // global_exp_bonus is in factor percent
+            if (global_exp_bonus) exp_bonus += (sint32)(global_exp_bonus * exp);
+
+            // guild exp bonus is in percent
+            for (i = 0; i <= 2; i++)
+                if (pl->base_skill_group[i] == skills[skill->stats.sp]->clone.magic)
+                    exp_bonus += (sint32) (0.01f * pl->base_skill_group_exp[i] * exp);
+
+            // cap
+
+            int exp_cap = (exp_threshold[skill->level + 1] - exp_threshold[skill->level]) / 4;
+            exp_skill = exp + exp_bonus;
+            if (exp_skill > exp_cap)
+            {
+                // reduce shown exp_bonus when we capped, we show only the bonus, players really get.
+                exp_bonus -= MAX(0, exp_skill - exp_cap); // subtract exp overlapping the cap, but don't allow negative exp_bonus
+                exp_skill = exp_cap; // and cap the exp gain for this skill
+            }
+        }
+        else // if (exp < 0)
+        {
+            exp_bonus = 0; // no bonus for negative exp
+
+            // cap
+
+            int exp_cap = -(exp_threshold[skill->level + 1] - exp_threshold[skill->level]) / 4;
+            exp_skill = exp;
+            if (exp_skill < exp_cap)
+            {
+                exp_skill = exp_cap; // and cap the exp loose for this skill
+            }
+            // this prevents to level down on INDIRECT levels when not forced
+            // and its ugly ...
+            if (skill->stats.exp + exp_skill < exp_threshold[skill->level])
+                exp_skill = -(skill->stats.exp - exp_threshold[skill->level]);
+        }
     }
 
-    /* Adjust the skill's actual exp by sexp and tweak both values if too
-     * much has been gained/lost. */
-    skill->stats.exp += sexp;
+    if (exp_skill == 0)
+        return 0;
 
-    if (skill->stats.exp < 0)
+    skill->stats.exp += exp_skill; // adjust exp
+    if (skill->stats.exp < 0) // min cap
     {
-        sexp -= skill->stats.exp;
+        exp_skill -= skill->stats.exp;
         skill->stats.exp = 0;
     }
-    else if (skill->stats.exp > EXP_MAXEXP)
+    else if (skill->stats.exp > EXP_MAXEXP) // max cap
     {
-        sexp -= (skill->stats.exp - EXP_MAXEXP);
+        exp_skill -= (skill->stats.exp - EXP_MAXEXP);
+        if (exp_bonus)
+            exp_bonus -= MAX(0, skill->stats.exp - EXP_MAXEXP);
         skill->stats.exp = EXP_MAXEXP;
     }
 
-    slev = 0;
-
-    if (sexp > 0)
+    // adjust skill level and calc relativ skill level gain/loose
+    lvl_skill = 0;
+    if (exp_skill > 0)
     {
         while (skill->level < MAXLEVEL &&
             skill->stats.exp >= exp_threshold[skill->level + 1])
         {
             skill->level++;
-            slev++;
+            lvl_skill++;
         }
     }
-    else // if (sexp < 0)
+    else // if (exp_skill < 0)
     {
         while (skill->level > 1 &&
             skill->stats.exp < exp_threshold[skill->level])
         {
             skill->level--;
-            slev--;
-        }
-
-        /* If level loss has occurred, give the player a break and reset
-         * ->item_level, meaning he can gain script experience again. */
-        if (slev < 0)
-        {
-            skill->item_level = 0;
+            lvl_skill--;
         }
     }
 
-    /* set the exp of the exp. object to our best skill of this group */
-    for (hi = NULL, nr = 0; nr < NROFSKILLS; nr++)
+    // find the best skill in skillgroup, skill->magic holds the skillgroup number(index)
+    object_t *best_skill = skill;
+    for (i = 0; i < NROFSKILLS; i++)
     {
-        object_t *this = pl->skill_ptr[nr];
+        object_t *this = pl->skill_ptr[i];
+        if (!this || this == skill)
+            continue;
 
-        if (this &&
-            this->magic == skill->magic &&
-            (!hi ||
-                this->stats.exp > hi->stats.exp))
+        if (this->magic == skill->magic &&
+            (this->stats.exp > best_skill->stats.exp))
         {
-            hi = this;
+            best_skill = this;
         }
     }
 
-    skillgroup = pl->skillgroup_ptr[skill->magic];
-    gexp = hi->stats.exp - skillgroup->stats.exp;
-    glev = hi->level - skillgroup->level;
-    skillgroup->stats.exp = hi->stats.exp;
-    skillgroup->level = hi->level;
-    pl->highest_skill[skill->magic] = hi;
+    // calc the exp gain/loose in relation to the best skill in group to get the relativ group exp/level change
+    skillgroup = pl->skillgroup_ptr[skill->magic]; // shortcut to skillgroup
+    exp_group = best_skill->stats.exp - skillgroup->stats.exp;
+    lvl_group = best_skill->level - skillgroup->level;
 
-    /* last action: set our player exp to highest group */
-    for (hi = NULL, nr = 0; nr < NROFSKILLGROUPS_ACTIVE; nr++)
+    // (always*) update skillgroup exp/level
+    skillgroup->stats.exp = best_skill->stats.exp;
+    skillgroup->level = best_skill->level;
+    pl->highest_skill[skill->magic] = best_skill; // (always*) update pl shortcut
+    // *this is a blind logic, always updating these values, also its not needed
+
+    // find the best skill group in this skills group
+    object_t *best_skill_group = NULL;
+    for (i = 0; i < NROFSKILLGROUPS_ACTIVE; i++)
     {
-        object_t *this = pl->skillgroup_ptr[nr];
+        object_t *this = pl->skillgroup_ptr[i];
 
-        if (!hi ||
-            this->stats.exp > hi->stats.exp)
+        if (best_skill_group == NULL ||
+            this->stats.exp > best_skill_group->stats.exp)
         {
-            hi = this;
+            best_skill_group = this;
         }
     }
 
-    mexp = hi->stats.exp - pl->ob->stats.exp;
-    dlev = ((drain = present_arch_in_ob(archetype_global._drain, pl->ob))) ? drain->level : 0;
-    mlev = hi->level - pl->ob->level - dlev;
-    pl->ob->stats.exp = hi->stats.exp;
-    pl->ob->level = hi->level - dlev;
+    // calc relativ main exp/level change
+    object_t *player = pl->ob;
+    exp_main = best_skill_group->stats.exp - player->stats.exp;
+    lvl_drained = ((drain = present_arch_in_ob(archetype_global._drain, player))) ? drain->level : 0;
+    lvl_main = best_skill_group->level - player->level - lvl_drained; // relative main levels gained/lost excluding any drained levels
 
-    hind = 0;
+    player->stats.exp = best_skill_group->stats.exp;
+    player->level = best_skill_group->level - lvl_drained;
 
-    if (glev > 0)
+    // I changed the typcast here from sint8 to char, because atm this is used in ALL other code places
+    // also the sint8 would be technically cleaner
+
+    if (lvl_group > 0)
     {
+        // maxsp, maxgrace is 3, makes no sense to use the hp switch logic for sp and grace, simply roll a 1-3 for each lvl bonus
         if (skillgroup->subtype == SKILLGROUP_MAGIC)
         {
-            sint16 maxsp = pl->ob->arch->clone.stats.maxsp;
+            sint16 maxsp = player->arch->clone.stats.maxsp;
 
-            if (skillgroup->level <= EXP_NOOBLEV)
+            for (i = 0; i < lvl_group; i++)
             {
-                pl->levsp[skillgroup->level] = (sint8)maxsp;
+                pl->levsp[skillgroup->level - i] = (char)RANDOM_ROLL_IN_RANGE(1, maxsp);
             }
-            else if (skillgroup->level <= EXP_VLLEV)
-            {
-                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxsp);
-            }
-            else
-            {
-                pl->levsp[skillgroup->level] = (sint8)RANDOM_ROLL(maxsp / 2, maxsp);
-            }
-
-            hind = 1;
+            pl->levsp[0] = 0; // flag this 0, so fixplayer is triggered to recalc this array
+            // could be for sure improved more, but atm its a quick fix, to speed up fixplayer
         }
         else if (skillgroup->subtype == SKILLGROUP_WISDOM)
         {
-            sint16 maxgrace = pl->ob->arch->clone.stats.maxgrace;
+            sint16 maxgrace = player->arch->clone.stats.maxgrace;
 
-            if (skillgroup->level <= EXP_NOOBLEV)
+            for (i = 0; i < lvl_group; i++)
             {
-                pl->levgrace[skillgroup->level] = (sint8)maxgrace;
-            }
-            else if (skillgroup->level <= EXP_VLLEV)
-            {
-                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(1, maxgrace);
-            }
-            else
-            {
-                pl->levgrace[skillgroup->level] = (sint8)RANDOM_ROLL(maxgrace / 2, maxgrace);
+                pl->levgrace[skillgroup->level - i] = (char)RANDOM_ROLL_IN_RANGE(1, maxgrace);
             }
 
-            hind = 1;
+            pl->levgrace[0] = 0; // flag this 0, so fixplayer is triggered to recalc this array
+            // could be for sure improved more, but atm its a quick fix, to speed up fixplayer
         }
     }
 
-    if (mlev > dlev)
+    if (lvl_main > 0)
     {
-        sint8  rlev = pl->ob->level + dlev;
-        sint32 maxhp = pl->ob->arch->clone.stats.maxhp;
+        sint32 maxhp = player->arch->clone.stats.maxhp;
 
-        if (rlev <= EXP_NOOBLEV)
+        for (i = 0; i < lvl_main; i++)
         {
-            pl->levhp[rlev] = (sint8)maxhp;
+            int level = player->level + lvl_drained - i;
+            if (level > 9) // all levels above 9 get the normal random
+                pl->levhp[level] = (char)RANDOM_ROLL_IN_RANGE(1, maxhp);
+            else if (level > 4) // lvl 5-9 get a boosted random
+                pl->levhp[level] = (char)RANDOM_ROLL_IN_RANGE(maxhp / 2, maxhp);
+            else // lvl 2-4 get the fixed maxed bonus
+                pl->levhp[level] = (char)maxhp;
         }
-        else if (rlev <= EXP_VLLEV)
-        {
-            pl->levhp[rlev] = (sint8)RANDOM_ROLL(1, maxhp);
-        }
-        else
-        {
-            pl->levhp[rlev] = (sint8)RANDOM_ROLL(maxhp / 2, maxhp);
-        }
-
-        hind = 1;
+        pl->levhp[0] = 0; // flag this 0, so fixplayer is triggered to recalc this array
+        // could be for sure improved more, but atm its a quick fix, to speed up fixplayer
     }
 
-    /* Run the player script. */
-    if (!(mask & EXP_FLAG_NOSCRIPT))
+    // run exp.lua, but only for non forced calls
+    if (!force)
     {
         char buf[MEDIUM_BUF];
 
-        sprintf(buf, "%d %d %d %d %d %d %d %d", bexp, dlev, sexp, slev, gexp, glev, mexp, mlev);
+        sprintf(buf, "%d %d %d %d %d %d %d %d", exp_bonus, lvl_drained, exp_skill, lvl_skill, exp_group, lvl_group, exp_main, lvl_main);
         (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_exp,
-            buf, pl->ob, skill, skillgroup, NULL, 0, 0);
+            buf, player, skill, skillgroup, NULL, 0, 0);
     }
 
-    if (slev)
+    // feature to grant players a full hp, sp, grace refill on each lvl up, also low skill leveling
+    if (lvl_skill > 0)
     {
-        pl->ob->stats.hp = pl->ob->stats.maxhp + pl->levhp[pl->ob->level + dlev];
-        pl->ob->stats.sp = pl->ob->stats.maxsp + pl->levsp[pl->ob->level + dlev];
-        pl->ob->stats.grace = pl->ob->stats.maxgrace + pl->levgrace[pl->ob->level + dlev];
+        // fix_player is adjusting out of range values to max
+        // so we can use -1, like fix_monster is using directly to order a refill hp, sp and grace
+        // for sure this needs a fix_player call after!
+        player->stats.hp = -1;
+        player->stats.sp = -1;
+        player->stats.grace = -1;
     }
 
     /* TODO: Old code. Remove soon. */
     /* reset the player skillgroup to NULL */
     /* I let this in but because we use single skill exp and skill nr now,
      * this broken skillgroup concept can be removed */
-    if (pl->ob->skillgroup)
-        pl->ob->skillgroup = NULL;
+    //
+    // if (player->skillgroup)
+    //     player->skillgroup = NULL;
 
-    /* Only need to go through this when we increase level such that we get a
-     * hind bonus). */
-    if (hind == 1)
-    {
-        FIX_PLAYER(pl->ob, "exp_adjust");
-    }
+    // always trigger a fixplayer on skill level changes, also when we loose skills
+    if (lvl_skill != 0)
+        FIX_PLAYER(player, "exp_adjust");
 
     pl->update_skills = 1; /* we will sure change skill exp, mark for update */
 
     /* Return the actual exp added to our skill. */
-    return sexp;
+    return exp_skill;
 }
 
 /* exp_death_penalty() causes players to lose a percentage of accumulated
@@ -679,7 +738,7 @@ sint32 exp_death_penalty(player_t *pl)
         skill = pl->skill_ptr[best_nr];
         perc = 0.927f - ((float)skill->level / 5.0f) * 0.00337f;
         exp = MAX(1, best_exp - (sint32)((float)best_exp * perc));
-        lost -= exp_adjust(pl, best_nr, -exp, EXP_FLAG_CAP | EXP_FLAG_NOSCRIPT);
+        lost -= exp_adjust(pl, best_nr, -exp, 1);
         if (lost > 0 )
         {
             ndi(NDI_UNIQUE, 0, pl->ob, "You lose %d exp in %s!", lost, skill->name); // not save
@@ -767,17 +826,6 @@ int calc_skill_exp(object_t *who, object_t *op, float mod, int level)
     op_exp = MIN(op_exp, (exp_threshold[who_lvl + 1] - exp_threshold[who_lvl]) / 4); // and cap the exp, when necessary
 
     return op_exp;
-}
-
-// guild exp
-int exp_from_base_skill(player_t *pl, int base_exp, int sk)
-{
-    int i;
-    for (i = 0; i <= 2; i++)
-        if (pl->base_skill_group[i] == skills[sk]->clone.magic)
-            base_exp += (int) (0.01f * pl->base_skill_group_exp[i] * base_exp);
-
-    return base_exp;
 }
 
 // calc royal experience, also update royal_experience system object

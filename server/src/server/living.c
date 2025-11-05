@@ -1038,10 +1038,6 @@ void fix_player(object_t *op)
     /* for players, we adjust with the values */
     op->weight_limit = op->arch->clone.weight_limit;
 
-    pl->levhp[1] = (char) op->stats.maxhp;
-    pl->levsp[1] = (char) op->stats.maxsp + 15;
-    pl->levgrace[1] = (char) op->stats.maxgrace + 15;
-
     old_glow = op->glow_radius;
     light = op->arch->clone.glow_radius;
 
@@ -1594,7 +1590,23 @@ fix_player_weapon:
                     }
                     else if (tmp->subtype == SUBTYPE_FORCE_DRAIN) /* level drain */
                     {
-                            skill_level_drain += tmp->level;
+                        // normaly we do something like drain = present_arch_in_ob(archetype_global._drain, player);
+                        // to grap the drain object and get the drain level from
+                        // present_arch_in_ob logic takes the first match and stops the search
+                        // so, we should do here same and not add all matches to a sum
+                        // we take only the first, but we are fixplayer here, if we find more we fix this
+                        if (skill_level_drain)
+                        {
+                            // more than 2 drain objects in one char
+                            // normally this should not happen, but sa mechanic can pickup drain objects from other players
+                            LOG(llevDebug, "DEBUG:: %s:fix_player(): multiply drain object in %s!\n",
+                                __FILE__, STRING_OBJ_NAME(op));
+                            remove_ob(tmp);
+                        }
+                        else
+                        {
+                            skill_level_drain = tmp->level;
+                        }
                     }
                     else if (tmp->subtype == SUBTYPE_FORCE_POISON) /* applied poison  */
                     {
@@ -2187,24 +2199,93 @@ no_skill_ptr_jmp:
         adjust_light_source(msp, light - old_glow); // adjust_light_source wants the relative change
     }
 
-    /* for player, max hp depend on general level, sp on magic exp, grace on wisdom exp level
-     * NOTE: all values are adjusted from clone at function start. */
-    skill_level_max = skill_level_max - skill_level_drain;
-    if (skill_level_max < 1)
-        skill_level_max = 1;
+    // atm fixplayer derives max level from best skill
     op->level = skill_level_max;
+    if (op->level < 1)
+    {
+        LOG(llevBug, "FIX_PLAYER(%s): player has no skill or no skill with level > 0\n", STRING_OBJ_NAME(op));
+        op->level = 1;
+    }
+    int real_player_level = op->level; // this is player level without drain
 
-    /* These are base values for level 1s. */
-    maxhp = op->arch->clone.stats.maxhp * 3;
-    maxsp = op->arch->clone.stats.maxsp * 2 + 15;
-    maxgrace = op->arch->clone.stats.maxgrace * 2 + 15;
+    // initial values are now set once on player init in addme_login_msg player_load and stored in index 1
+    // also we can use the cache, if cache is still valid (pl->levhp[0] == 1)
+    if (pl->levhp[0] == 0) // need to iterate and build the sum
+    {
+        maxhp = pl->levhp[1];
+        for (i = 2; i <= real_player_level; i++) // we loop also the drained level, we want the sum for our cache
+          maxhp += pl->levhp[i];
 
-    /* For each level up to our (drained) main we gain hp.
-     * For each level up to our magic skillgroup we gain mana.
-     * For each level up to our wisdom skillgroup we gain grace.
-     * Why start at 2? Simplicity. levhp[n], etc is only written by
-     * exp_adjust() on levelup and as levels start at 1, [1] is
-     * never written. Instead this is the base value above. */
+        pl->levhp_sum = maxhp; // cache this value
+        pl->levhp[0] = 1; // and flag as actuell
+    }
+    else // use the cached value
+    {
+        maxhp = pl->levhp_sum;
+    }
+
+    // for sp we check against SKILLGROUP_MAGIC level
+    int level_magic = pl->skillgroup_ptr[SKILLGROUP_MAGIC]->level;
+    if (pl->levsp[0] == 0)
+    {
+        maxsp = pl->levsp[1];
+        for (i = 2; i <= level_magic; i++)
+          maxsp += pl->levsp[i];
+
+        pl->levsp_sum = maxsp; // cache this value
+        pl->levsp[0] = 1; // and flag as actuell
+    }
+    else
+    {
+        maxsp = pl->levsp_sum; // use the cached value
+    }
+
+    // for grace we check against SKILLGROUP_WISDOM level
+    int level_wisdom = pl->skillgroup_ptr[SKILLGROUP_WISDOM]->level;
+    if (pl->levgrace[0] == 0)
+    {
+        maxgrace = pl->levgrace[1];
+        for (i = 2; i <= level_wisdom; i++)
+          maxgrace += pl->levgrace[i];
+
+        pl->levgrace_sum = maxgrace; // cache this value
+        pl->levgrace[0] = 1; // and flag as actuell
+    }
+    else
+    {
+        maxgrace = pl->levgrace_sum; // use the cached value
+    }
+
+    // we need to sub the drained levels
+    if (skill_level_drain > 0)
+    {
+        op->level -= skill_level_drain;
+        if (op->level < 1)
+        {
+            LOG(llevBug, "FIX_PLAYER(%s): player has invalid drain leading to lvl < 1.\n", STRING_OBJ_NAME(op));
+            op->level = 1;
+        }
+
+        for (i = op->level + 1; i <= real_player_level; i++)
+            maxhp -= pl->levhp[i];
+
+        // only sub drained levels, when they matching/overlapping the magic level
+        int skill_level_drain_relativ = (level_magic - op->level) > 0 ? level_magic - op->level : 0;
+        if (skill_level_drain_relativ > 0)
+            for (i = op->level + 1; i <= op->level + skill_level_drain_relativ; i++)
+                maxsp -= pl->levsp[i];
+
+        // only sub drained levels, when they matching/overlapping the wisdom level
+        skill_level_drain_relativ = (level_wisdom - op->level) > 0 ? level_wisdom - op->level : 0;
+        if (skill_level_drain_relativ > 0)
+            for (i = op->level + 1; i <= op->level + skill_level_drain_relativ; i++)
+                maxgrace -= pl->levgrace[i];
+    }
+
+    // old logic. doing always on each fixplayer call the full iteration till drained level
+    // with addionally 2 if checks (including 2 pointer cascading and one index) against skill groups
+
+    /*
     for (i = 2; i <= pl->ob->level; i++)
     {
         maxhp += pl->levhp[i];
@@ -2218,7 +2299,7 @@ no_skill_ptr_jmp:
         {
             maxgrace += pl->levgrace[i];
         }
-    }
+    }*/
 
     /* now adjust with the % of the stats mali/boni. */
     maxhp = (sint32)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
@@ -3189,7 +3270,7 @@ void fix_monster(object_t *op)
     // if not use the arches and scale it by the mob level
     // I removed the +26 ac/wc coming from the arches
     // and use a 0.75f for level scaling
-    
+
     // we need also to watch our balance here, to be in range of current direct map maker settings.
     // for example mv ghastly soldiers around lvl 110 have 70+ ac/wc
 

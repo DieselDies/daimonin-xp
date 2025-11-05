@@ -697,6 +697,18 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
         (void)command_time(op, "verbose");
     }
 
+    // base values for levhp/sp/grace for level 1 chars
+    // this is done now only once, during the player init and not on EVERY fixplayer call again and again
+    // we store this values in index 1(level 1)
+    // we overwrite any index 1 values coming from the loader
+    // we can't trust these saved index values, because of previous bugged code
+    // also there is no need to save/load this index, because this should be done at the player init stage
+    // but it's still in save/load to keep all the indexes valid
+    // !this is char array and can only hold up to one byte
+    pl->levhp[1] = (char)(op->arch->clone.stats.maxhp * 3);
+    pl->levsp[1] = (char)(op->arch->clone.stats.maxsp * 2 + 15);
+    pl->levgrace[1] = (char)(op->arch->clone.stats.maxgrace * 2 + 15);
+
     FIX_PLAYER(op, "check login - first fix");
     shutdown_agent(-1, SERVER_EXIT_NORMAL, pl, NULL);
     (void)get_online_players_info(NULL, pl, 1);

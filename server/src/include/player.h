@@ -334,9 +334,58 @@ struct player_t
     /* for smaller map sizes, only the the first elements are used (ie, upper left) */
     uint32              los_array[MAP_CLIENT_X][MAP_CLIENT_Y]; /* in fact we only need char size, but use int for faster access */
 
-    char                levhp[MAXLEVEL + 1];      /* What the player gained on that level */
+    /* we should really rethink this concept
+
+    level bonus hp, sp and grace
+    each bonus has an array from index 0 to index MAXLEVEL
+    each index stores the bonus rolled for this level
+    I don't like this concept, but I reworked the code, I removed several bugs and lots of inefficiency around this logic.
+    index 0 is now used as kind of flag, to order fixplayer to recalc the sums of this array.
+    in combination with levelsum index means: 0 recalc the sum, not 0 use the cached value
+    index 1 is used to store the start values for level 1, old logic stored there invalid not used values
+    it's mainly to fill something valid in there, its not used. but the index 1 need to be saved to be compatible to old player saves
+    the initial level 1 calculation is now done once in player init and no more on each fix_player call
+    from index 2 to max level(main, skillgroup) are stored the level bonuses
+    0 is no bonus (mostly for the indexes players have not reached the levels)
+    not 0 means its a bonus for this level, also pois adjust this index,
+    where a cursed poi sets it to 1 (lowest bonus) and a real poi sets it to max (see apply_potion)
+    each levelup players get a bonus roll or a fixed bonus, depends on their level (see exp_adjust)
+    these bonuses coming from the arches (races arch/intern/player/...) and are currently max hp = 8, maxsp = 3, maxgrace = 3
+    at runtime these bonus are stored in
+    ->arch->clone.stats.maxhp
+    ->arch->clone.stats.maxsp
+    ->arch->clone.stats.maxgrace
+
+    // these arrays are saved/loaded in player files, where perfect veteran players with 110 in magic, prayer and main
+    // have 3*109=327 lines with only one diggit +x line + three lines for the lev_hp/sp/grace, that's total 330 lines
+    // each player load/save need to handle
+    lev_hp 110
+    24
+    8
+    8
+    ...
+    lev_sp 110
+    21
+    3
+    3
+    ...
+    lev_grace 110
+    21
+    3
+    3
+    ...
+    would be technically cleaner to define this as sint8 instead of char */
+    char                levhp[MAXLEVEL + 1];
     char                levsp[MAXLEVEL + 1];
     char                levgrace[MAXLEVEL + 1];
+
+    // caches the sum of the above arrays for fixplayer
+    // if fix_player finds a levhp[0], levsp[0], levgrace[0] == 0 it recalcs the sum and set these flags to 1
+    // initial player load, level up or apply potion (of improvment) code toogle this flag to 0
+    sint32              levhp_sum;
+    sint16              levsp_sum;
+    sint16              levgrace_sum;
+
     sint8               last_resist[NROFATTACKS]; /* shadow register for client update resist table */
 
     char                quick_name[SMALL_BUF];    /* thats rank + name +" the xxxx" */

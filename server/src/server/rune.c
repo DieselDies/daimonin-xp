@@ -350,7 +350,7 @@ int trap_find(object_t *op, object_t *trap, int level)
 
             if (exp_trap > 0)
             {
-                exp_adjust(CONTR(op), SK_FIND_TRAPS, exp_trap, EXP_FLAG_CAP );
+                exp_adjust(CONTR(op), SK_FIND_TRAPS, exp_trap, 0);
             }
         }
         return 1;
@@ -394,7 +394,7 @@ int trap_disarm(object_t *op, object_t *trap, int level)
         remove_ob(trap);
         move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
         set_traped_flag(env); // clear env flag and update client if necessary
-        exp_adjust(CONTR(op), SK_DISARM_TRAPS, trap_exp, EXP_FLAG_CAP );
+        exp_adjust(CONTR(op), SK_DISARM_TRAPS, trap_exp, 0);
         return 1;
     }
 

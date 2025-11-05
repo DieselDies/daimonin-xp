@@ -322,7 +322,7 @@ static inline void aggro_exp_single(object_t *victim, object_t *aggro, int total
             factor = 1.00f / total_damage * index->stats.hp;
             exp = calc_skill_exp(pl->ob, victim, factor, pl->skill_ptr[index->last_heal]->level);
 
-            given_exp += exp_adjust(pl, index->last_heal, exp, EXP_FLAG_CAP);
+            given_exp += exp_adjust(pl, index->last_heal, exp, 0);
         }
     }
 

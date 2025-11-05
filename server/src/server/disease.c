@@ -662,7 +662,7 @@ int cure_disease(object_t *sufferer, object_t *caster)
                 remove_ob(disease);
                 /* we assume the caster has the right casting skill applied */
                 if (caster && caster->type == PLAYER)
-                    exp_adjust(CONTR(caster), caster->chosen_skill->stats.sp, disease->stats.exp, EXP_FLAG_CAP);
+                    exp_adjust(CONTR(caster), caster->chosen_skill->stats.sp, disease->stats.exp, 0);
             }
             else
             {

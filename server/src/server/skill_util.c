@@ -543,7 +543,7 @@ int unlearn_skill(object_t *op, int skillnr)
         return 0;
     }
 
-    exp_adjust(pl, skillnr, -skill->stats.exp, EXP_FLAG_NOSCRIPT);
+    exp_adjust(pl, skillnr, -skill->stats.exp, 1);
     pl->skill_ptr[skill->stats.sp] = NULL;
 
     SET_FLAG(skill, FLAG_NO_FIX_OBJECT);

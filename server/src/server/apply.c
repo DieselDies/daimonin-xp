@@ -42,6 +42,94 @@ static void ApplyPowerCrystal(object_t *op, object_t *crystal);
 static void ApplyAnvil(object_t *op, object_t *anv);
 static void ApplyHomestone(object_t *op, object_t *homestone);
 
+
+// target_value 0 normal poi, where value is coming from arch->clone
+// all other use this values. used for cursed pois sending value 1
+static int improve_hp(object_t *who, char target_value)
+{
+    player_t * pl = CONTR(who);
+
+    char check_set_value;
+    if (target_value == 0)
+        check_set_value = (char) who->arch->clone.stats.maxhp;
+    else
+        check_set_value = target_value;
+
+    int i;
+    for (i = 2; i <= who->level; i++)
+    {
+        if (pl->levhp[i] != check_set_value)
+        {
+            // update cache incrementell here. this is speed gain for fixplayer
+            pl->levhp_sum += check_set_value - pl->levhp[i]; // new - old
+            pl->levhp[i] = check_set_value;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int improve_sp(object_t *who, char target_value)
+{
+    player_t * pl = CONTR(who);
+
+    char check_set_value;
+    if (target_value == 0)
+        check_set_value = (char) who->arch->clone.stats.maxsp;
+    else
+        check_set_value = target_value;
+
+    int i;
+    for (i = 2; i <= pl->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
+    {
+        if (pl->levsp[i] != check_set_value)
+        {
+            // update cache incrementell here. this is speed gain for fixplayer
+            pl->levsp_sum += check_set_value - pl->levsp[i]; // new - old
+            pl->levsp[i] = check_set_value;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int improve_grace(object_t *who, char target_value)
+{
+    player_t * pl = CONTR(who);
+
+    char check_set_value;
+    if (target_value == 0)
+        check_set_value = (char) who->arch->clone.stats.maxgrace;
+    else
+        check_set_value = target_value;
+
+    int i;
+    for (i = 2; i <= pl->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
+    {
+        if (pl->levgrace[i] != check_set_value)
+        {
+            // update cache incrementell here. this is speed gain for fixplayer
+            pl->levgrace_sum += check_set_value - pl->levgrace[i]; // new - old
+            pl->levgrace[i] = check_set_value;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int improve_random(object_t *who, char target_value)
+{
+  switch(RANDOM() % 4) // 0 sp, 1 grace, 2-3 hp
+  {
+      case 0: // 25% chance
+          return improve_sp(who, target_value) ||improve_hp(who, target_value) || improve_grace(who, target_value);
+      case 1: // 25 chance
+          return improve_grace(who, target_value) ||improve_hp(who, target_value) || improve_sp(who, target_value);
+      default: // 50% chance
+          return improve_hp(who, target_value) || improve_sp(who, target_value) || improve_grace(who, target_value);
+  }
+}
+
 // the whole code is focused on players, so why let monsters jmp in here? I have removed the call for monsters
 static void ApplyPotion(object_t *who, object_t *what)
 {
@@ -116,8 +204,7 @@ static void ApplyPotion(object_t *who, object_t *what)
                 }
 
                 sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
-                i = find_animation("meffect_purple");
-                sparkly->animation_id = i;
+                sparkly->animation_id = find_animation("meffect_purple");
             }
             else /* all positive (when not on default negative) */
             {
@@ -125,8 +212,7 @@ static void ApplyPotion(object_t *who, object_t *what)
                 memcpy(force->resist, what->resist, sizeof(what->resist));
                 memcpy(force->attack, what->attack, sizeof(what->attack));
                 sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
-                i = find_animation("meffect_purple");
-                sparkly->animation_id = i;
+                sparkly->animation_id = find_animation("meffect_purple");
             }
 
             /* now copy stats values */
@@ -188,8 +274,7 @@ static void ApplyPotion(object_t *who, object_t *what)
                 FIX_PLAYER(who, "ApplyPotion - minor restoration - damned");
 
                 sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
-                i = find_animation("meffect_purple");
-                sparkly->animation_id = i;
+                sparkly->animation_id = find_animation("meffect_purple");
                 return;
             }
 // minor restoration non cursed
@@ -221,154 +306,51 @@ static void ApplyPotion(object_t *who, object_t *what)
             }
 
             sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
-            i = find_animation("meffect_yellow");
-            sparkly->animation_id = i;
+            sparkly->animation_id = find_animation("meffect_yellow");
             return;
         }
         else if (what->last_eat == 2)    /* improvement potion */
         {
 // improvement potions
-            int success_flag = 0, hp_flag = 0, sp_flag = 0, grace_flag = 0;
-
+            CLEAR_FLAG(what, FLAG_APPLIED);
             if (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED))
             {
-                /* jump in by random - goto power */
-                if (RANDOM() % 2)
-                    goto hp_jump;
-                else if (RANDOM() % 2)
-                    goto sp_jump;
-                else
-                    goto grace_jump;
-
-                while (!hp_flag || !sp_flag || !grace_flag)
+                if (improve_random(who, 1))
                 {
-                    hp_jump:
-                    hp_flag = 1; /* mark we have checked hp chain */
-                    for (i = 2; i <= who->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levhp[i] != 1)
-                        {
-                            CONTR(who)->levhp[i] = 1;
-                            success_flag = 2;
-                            goto improve_done;
-                        }
-                    }
-                    sp_jump:
-                    sp_flag = 1; /* mark we have checked sp chain */
-                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levsp[i] != 1)
-                        {
-                            CONTR(who)->levsp[i] = 1;
-                            success_flag = 2;
-                            goto improve_done;
-                        }
-                    }
-                    grace_jump:
-                    grace_flag = 1; /* mark we have checked grace chain */
-                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levgrace[i] != 1)
-                        {
-                            CONTR(who)->levgrace[i] = 1;
-                            success_flag = 2;
-                            goto improve_done;
-                        }
-                    }
-                };
-                success_flag = 3;
+                    SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+                    decrease_ob_nr(what, 1); // no trigger fix_player_weight
+                    CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+                    FIX_PLAYER(who ,"ApplyPotion - improvement - cursed"); // full fix here
+                    sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+                    sparkly->animation_id = find_animation("meffect_purple");
+                    ndi(NDI_UNIQUE, 0, who, "The foul potion burns like fire in you!");
+                }
+                else
+                {
+                    decrease_ob_nr(what, 1); // trigger fix_player_weight
+                    sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
+                    sparkly->animation_id = find_animation("meffect_pink");
+                    ndi(NDI_UNIQUE, 0, who, "The potion was foul but had no effect on your tortured body.");
+                }
             }
             else
             {
-                /* jump in by random - goto power */
-                if (RANDOM() % 2)
-                    goto hp_jump2;
-                else if (RANDOM() % 2)
-                    goto sp_jump2;
-                else
-                    goto grace_jump2;
-
-                while (!hp_flag || !sp_flag || !grace_flag)
+                if (improve_random(who, 0))
                 {
-                    hp_jump2:
-                    hp_flag = 1; /* mark we have checked hp chain */
-                    for (i = 2; i <= who->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levhp[i] != (char) who->arch->clone.stats.maxhp)
-                        {
-                            CONTR(who)->levhp[i] = (char) who->arch->clone.stats.maxhp;
-                            success_flag = 1;
-                            goto improve_done;
-                        }
-                    }
-                    sp_jump2:
-                    sp_flag = 1; /* mark we have checked sp chain */
-                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_MAGIC]->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levsp[i] != (char) who->arch->clone.stats.maxsp)
-                        {
-                            CONTR(who)->levsp[i] = (char) who->arch->clone.stats.maxsp;
-                            success_flag = 1;
-                            goto improve_done;
-                        }
-                    }
-                    grace_jump2:
-                    grace_flag = 1; /* mark we have checked grace chain */
-                    for (i = 2; i <= CONTR(who)->skillgroup_ptr[SKILLGROUP_WISDOM]->level; i++)
-                    {
-                        /* move one value to max */
-                        if (CONTR(who)->levgrace[i] != (char) who->arch->clone.stats.maxgrace)
-                        {
-                            CONTR(who)->levgrace[i] = (char) who->arch->clone.stats.maxgrace;
-                            success_flag = 1;
-                            goto improve_done;
-                        }
-                    }
-                };
-            }
-
-            improve_done:
-            CLEAR_FLAG(what, FLAG_APPLIED);
-            if (success_flag == 0)
-            {
-                decrease_ob_nr(what, 1); // trigger fix_player_weight
-                ndi(NDI_UNIQUE, 0, who, "The potion had no effect - you are already perfect.");
-                play_sound_map(MSP_KNOWN(who), SOUND_MAGIC_DEFAULT, SOUND_SPELL);
-            }
-            else if (success_flag == 1)
-            {
-                SET_FLAG(what, FLAG_NO_FIX_OBJECT);
-                decrease_ob_nr(what, 1); // no trigger fix_player_weight
-                CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
-                FIX_PLAYER(who ,"ApplyPotion - improvement");
-                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
-                i = find_animation("meffect_green");
-                sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, who, "You feel a little more perfect!");
-            }
-            else if (success_flag == 2)
-            {
-                SET_FLAG(what, FLAG_NO_FIX_OBJECT);
-                decrease_ob_nr(what, 1); // no trigger fix_player_weight
-                CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
-                FIX_PLAYER(who ,"ApplyPotion - improvement - cursed"); // full fix here
-                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
-                i = find_animation("meffect_purple");
-                sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, who, "The foul potion burns like fire in you!");
-            }
-            else /* bad potion but all values of this player are 1! poor poor guy.... */
-            {
-                decrease_ob_nr(what, 1); // trigger fix_player_weight
-                sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_DRINK_POISON, SOUND_NORMAL);
-                i = find_animation("meffect_pink");
-                sparkly->animation_id = i;
-                ndi(NDI_UNIQUE, 0, who, "The potion was foul but had no effect on your tortured body.");
+                    SET_FLAG(what, FLAG_NO_FIX_OBJECT);
+                    decrease_ob_nr(what, 1); // no trigger fix_player_weight
+                    CLEAR_FLAG(what, FLAG_NO_FIX_OBJECT);
+                    FIX_PLAYER(who ,"ApplyPotion - improvement");
+                    sparkly = sparkly_create(archetype_global._meffect, who, -1, SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+                    sparkly->animation_id = find_animation("meffect_green");
+                    ndi(NDI_UNIQUE, 0, who, "You feel a little more perfect!");
+                }
+                else
+                {
+                    decrease_ob_nr(what, 1); // trigger fix_player_weight
+                    ndi(NDI_UNIQUE, 0, who, "The potion had no effect - you are already perfect.");
+                    play_sound_map(MSP_KNOWN(who), SOUND_MAGIC_DEFAULT, SOUND_SPELL);
+                }
             }
             return;
         }
