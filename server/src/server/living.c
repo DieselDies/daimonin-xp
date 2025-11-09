@@ -63,14 +63,24 @@ _races          item_race_table[RACE_NAME_INIT] =
 /* TODO: Currently this is just a steady and predictable progression from 1-200
  * subdivided into 4 broad categories (1-9 malus, 10-19 creation, 20-99 normal,
  * 100+ exceptional). This will be refined over time. */
-const float stat_bonus[MAX_STAT + 1] =
+/*const float stat_bonus[MAX_STAT + 1] =
 {
     0.00f, // 0 is impossible
     0.10f, 0.20f, 0.30f, 0.40f, 0.50f, 0.60f, 0.70f, 0.80f, 0.90f, // 1-9 gives a malus
     1.00f, 1.01f, 1.02f, 1.03f, 1.04f, 1.05f, 1.06f, 1.07f, 1.08f, 1.09f, // 10-19 is the racial start range
     1.11f, 1.13f, 1.15f, 1.17f, 1.19f, 1.21f, 1.23f, 1.25f, 1.27f, 1.29f, 1.31f, 1.33f, 1.35f, 1.37f, 1.39f, 1.41f, 1.43f, 1.45f, 1.47f, 1.49f, 1.51f, 1.53f, 1.57f, 1.59f, 1.61f, 1.63f, 1.65f, 1.67f, 1.69f, 1.71f, 1.73f, 1.75f, 1.77f, 1.79f, 1.81f, 1.83f, 1.85f, 1.87f, 1.89f, 1.91f, 1.93f, 1.95f, 1.97f, 1.99f, 2.01f, 2.03f, 2.05f, 2.07f, 2.09f, 2.11f, 2.13f, 2.15f, 2.17f, 2.19f, 2.21f, 2.23f, 2.25f, 2.27f, 2.29f, 2.31f, 2.33f, 2.35f, 2.37f, 2.39f, 2.41f, 2.43f, 2.45f, 2.47f, 2.49f, 2.51f, 2.53f, 2.57f, 2.59f, 2.61f, 2.63f, 2.65f, 2.67f, 2.69f, 2.71f, 2.73f, // 20-99 is the 'normal' in play range
     2.78f, 2.83f, 2.88f, 2.93f, 2.98f, 3.03f, 3.08f, 3.13f, 3.18f, 3.23f, 3.28f, 3.33f, 3.38f, 3.43f, 3.48f, 3.53f, 3.58f, 3.63f, 3.68f, 3.73f, 3.78f, 3.83f, 3.88f, 3.93f, 3.98f, 4.03f,  // 100+ are exceptional values
-};
+};*/
+
+// that's +/- 2% each point from 10 up/down
+// compared to the old table it removes the hard penality on low stats.
+// on 1 its no more a -90% drop, the stats around 11-19 are boosted now by 2% each point instead 1%
+// so there is a slightly +shift in the range 20-99, above 100 it's 2% instead of 5%
+// most player don't reach this area, or only temporary for some special builds finding their limits
+// this is atm only used for maxhp/maxsp/maxgrace
+#define STAT_BONUS_SLOPE 0.02f
+#define GET_STAT_MULTIPLIER(STAT_VALUE) \
+    1.0f + STAT_BONUS_SLOPE * ((STAT_VALUE) - 10.0f)
 
 static const char *drain_msg[STAT_NROF] =
 {
@@ -2302,15 +2312,15 @@ no_skill_ptr_jmp:
     }*/
 
     /* now adjust with the % of the stats mali/boni. */
-    maxhp = (sint32)((float)maxhp * stat_bonus[op->stats.Con]) + max_boni_hp;
+    maxhp = (sint32)((float)maxhp * GET_STAT_MULTIPLIER(op->stats.Con)) + max_boni_hp;
     maxhp -= pl->reserved_hp;
     if (maxhp < 1)
         maxhp = 1;
-    maxsp = (sint16)((float)maxsp * stat_bonus[op->stats.Pow]) + max_boni_sp;
+    maxsp = (sint16)((float)maxsp * GET_STAT_MULTIPLIER(op->stats.Pow)) + max_boni_sp;
     maxsp -= pl->reserved_sp;
     if (maxsp < 1)
         maxsp = 1;
-    maxgrace = (sint16)((float)maxgrace * stat_bonus[op->stats.Wis]) + max_boni_grace;
+    maxgrace = (sint16)((float)maxgrace * GET_STAT_MULTIPLIER(op->stats.Wis)) + max_boni_grace;
     maxgrace -= pl->reserved_grace;
     if (maxgrace < 1)
         maxgrace = 1;
@@ -2909,6 +2919,9 @@ no_skill_ptr_jmp:
         val = sprintf(pos, format_str, diff);
         if (val > 0) pos += val;
     }
+
+    // NOTE: Due to the con stat_bonus multiplier (< 1.0f for stats 1-9),
+    // small bonus changes on maxhp, maxsp, maxgrace from levelup/pois may not result in a visible change.
 
     diff = op->stats.maxhp - old.stats.maxhp;
     if (diff != 0)
