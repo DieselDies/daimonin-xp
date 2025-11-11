@@ -2920,7 +2920,7 @@ no_skill_ptr_jmp:
         if (val > 0) pos += val;
     }
 
-    // NOTE: Due to the con stat_bonus multiplier (< 1.0f for stats 1-9),
+    // NOTE: Due to the stat_bonus multiplier (< 1.0f for stats 1-9),
     // small bonus changes on maxhp, maxsp, maxgrace from levelup/pois may not result in a visible change.
 
     diff = op->stats.maxhp - old.stats.maxhp;

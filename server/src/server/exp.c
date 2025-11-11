@@ -405,7 +405,7 @@ _level_color level_color[MAXMOBLEVEL + 1] =
 
 // adjust exp to pl->skill_ptr[nr], calcs bonus exp and caps
 // force = 1 means, its the direct exp, with no bonus, no caps and no exp.lua call
-// force = 0 means, exp gets bonus, cap and calls exp-lua
+// force = 0 means, exp gets bonus, cap and calls exp.lua
 // you can gain/loose max 1/4 exp each level, addionally you can't level down when not forced
 // bonus works only on plus exp and only on "indirect" skills
 // cap goes only in "indirect" skills, also on minus exp

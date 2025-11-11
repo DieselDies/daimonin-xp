@@ -343,9 +343,9 @@ struct player_t
     index 0 is now used as kind of flag, to order fixplayer to recalc the sums of this array.
     in combination with levelsum index means: 0 recalc the sum, not 0 use the cached value
     index 1 is used to store the start values for level 1, old logic stored there invalid not used values
-    it's mainly to fill something valid in there, its not used. but the index 1 need to be saved to be compatible to old player saves
+    index 1 need to be saved to be compatible to old player saves
     the initial level 1 calculation is now done once in player init and no more on each fix_player call
-    from index 2 to max level(main, skillgroup) are stored the level bonuses
+    level bonuses are stored from index 2 to max level(main, skillgroup)
     0 is no bonus (mostly for the indexes players have not reached the levels)
     not 0 means its a bonus for this level, also pois adjust this index,
     where a cursed poi sets it to 1 (lowest bonus) and a real poi sets it to max (see apply_potion)
@@ -357,7 +357,7 @@ struct player_t
     ->arch->clone.stats.maxgrace
 
     // these arrays are saved/loaded in player files, where perfect veteran players with 110 in magic, prayer and main
-    // have 3*109=327 lines with only one diggit +x line + three lines for the lev_hp/sp/grace, that's total 330 lines
+    // have 3*109=327 lines with only one diggit +x line + three lines for the lev_hp/sp/grace, that's total 330 lines,
     // each player load/save need to handle
     lev_hp 110
     24
@@ -381,7 +381,7 @@ struct player_t
 
     // caches the sum of the above arrays for fixplayer
     // if fix_player finds a levhp[0], levsp[0], levgrace[0] == 0 it recalcs the sum and set these flags to 1
-    // initial player load, level up or apply potion (of improvment) code toogle this flag to 0
+    // initial player load and exp_adjust toogle this flag to 0
     sint32              levhp_sum;
     sint16              levsp_sum;
     sint16              levgrace_sum;

@@ -123,7 +123,7 @@ static int improve_random(object_t *who, char target_value)
   {
       case 0: // 25% chance
           return improve_sp(who, target_value) ||improve_hp(who, target_value) || improve_grace(who, target_value);
-      case 1: // 25 chance
+      case 1: // 25% chance
           return improve_grace(who, target_value) ||improve_hp(who, target_value) || improve_sp(who, target_value);
       default: // 50% chance
           return improve_hp(who, target_value) || improve_sp(who, target_value) || improve_grace(who, target_value);
