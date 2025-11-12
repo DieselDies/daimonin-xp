@@ -80,7 +80,7 @@ _races          item_race_table[RACE_NAME_INIT] =
 // this is atm only used for maxhp/maxsp/maxgrace
 #define STAT_BONUS_SLOPE 0.02f
 #define GET_STAT_MULTIPLIER(STAT_VALUE) \
-    1.0f + STAT_BONUS_SLOPE * ((STAT_VALUE) - 10.0f)
+    (1.0f + STAT_BONUS_SLOPE * ((STAT_VALUE) - 10.0f))
 
 static const char *drain_msg[STAT_NROF] =
 {
