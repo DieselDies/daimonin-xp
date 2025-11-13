@@ -295,7 +295,7 @@ static player_t *get_player_struct(void)
 addme_login_msg player_load(NewSocket *ns, const char *name)
 {
     player_t   *pl;
-    object_t   *op;
+    object_t   *player;
     FILE       *fp;
     char        filename[MEDIUM_BUF];
     char        buf[MEDIUM_BUF], bufall[MEDIUM_BUF];
@@ -575,40 +575,53 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     }
 
     LOG(llevDebug, "load obj for player: %s\n", name);
-    op = get_object(); /* Create a new object for the real player data */
-    SET_FLAG(op, FLAG_NO_FIX_PLAYER);
+    player = get_object(); /* Create a new object for the real player data */
+    SET_FLAG(player, FLAG_NO_FIX_PLAYER);
 
     /* this loads the standard objects values. */
-    load_object(op, PARSE_PLAYER, NULL, fp, PARSE_SPECIAL_FIX , 0);
+    load_object(player, PARSE_PLAYER, NULL, fp, PARSE_SPECIAL_FIX , 0);
     fclose(fp);
 
-    op->custom_attrset = pl;
-    pl->ob = op;
+    player->custom_attrset = pl;
+    pl->ob = player;
     pl->name_changed = 1;
-    op->type = PLAYER;
+    player->type = PLAYER;
 
-    if (!QUERY_FLAG(op, FLAG_FRIENDLY)) /* ensure we are on friendly list */
+    if (!QUERY_FLAG(player, FLAG_FRIENDLY)) /* ensure we are on friendly list */
     {
-        LOG(llevBug, "BUG: Player %s was loaded without friendly flag!", STRING_OBJ_NAME(op));
-        SET_FLAG(op, FLAG_FRIENDLY);
+        LOG(llevBug, "BUG: Player %s was loaded without friendly flag!", STRING_OBJ_NAME(player));
+        SET_FLAG(player, FLAG_FRIENDLY);
     }
 
     /* File Version Change */
-    if(pl->p_ver != PLAYER_FILE_VERSION_DEFAULT)
+    if (pl->p_ver != PLAYER_FILE_VERSION_DEFAULT)
     {
         pl->p_ver = PLAYER_FILE_VERSION_DEFAULT; /* new version */
         /* do some stuff here is needed */
     }
 
     FixInventory(pl);
-    op->carrying = sum_weight(op); /* sanity calc for inventory weight of loaded players */
+    /* EXP-SHIFT FIX: Reconcile level and experience by granting missing levels automatically. */
+    for (i = 0; i < NROFSKILLS; i++)
+    {
+        object_t *skill = pl->skill_ptr[i];
+        if (skill == NULL || skill->level < 1 || skill->level >= MAXLEVEL)
+            continue;
 
-    CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
-    pl->last_save_tick = ROUND_TAG;
+        if (skill->stats.exp >= exp_threshold[skill->level + 1]) // check for asyncronisity
+        {
+            exp_adjust(pl, i, 1, 1); // we give 1 exp to have something to trigger exp_adjust
+            LOG(llevInfo, "INFO:: Player %s skill %s auto-leveled via Exp-Shift. New Level: %d (Exp: %d).\n",
+                 STRING_OBJ_NAME(player), STRING_OBJ_NAME(skill), skill->level, skill->stats.exp);
+        }
+    }
 
-    /* This seems to compile without warnings now.  Don't know if it works
-     * on SGI's or not, however.
-     */
+    player->carrying = sum_weight(player); // calc inventory weight
+
+    CLEAR_FLAG(player, FLAG_NO_FIX_PLAYER);
+    pl->last_save_tick = pticks;
+
+    /* This seems to compile without warnings now.  Don't know if it works on SGI's or not, however. */
     qsort((void *) pl->known_spells, pl->nrofknownspells, sizeof(pl->known_spells[0]), (void *) (int (*) ()) spell_sort);
 
     /* put the player in "playing" mode and add it to the player list... */
@@ -642,17 +655,16 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     }
 
     /* This command will tell the client to go in playing mode and wait for server game data */
-    esrv_new_player(pl, op->weight + op->carrying);
+    esrv_new_player(pl, player->weight + player->carrying);
     write_socket_buffer(&pl->socket); // ensure we send this cmd immediately
     LOG(llevDebug, "Send new_player(): socket %d\n", ns->fd);
-    send_spelllist_cmd(op, NULL, SPLIST_MODE_ADD); /* send the known spells as list to client */
+    send_spelllist_cmd(player, NULL, SPLIST_MODE_ADD); /* send the known spells as list to client */
     send_skilllist_cmd(pl, -1, SPLIST_MODE_ADD);
-    LOS_SET_TARGET(pl, op, LOS_TARGET_SELF, 0);
+    LOS_SET_TARGET(pl, player, LOS_TARGET_SELF, 0);
 
     /* lets check we had saved last time in a gmaster mode.
      * if so, check the setting is still allowed and if so,
-     * set the player to it.
-     */
+     * set the player to it. */
     if (mode_id != GMASTER_MODE_NO)
     {
         set_gmaster_mode(pl, mode_id);
@@ -664,7 +676,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
 
     if (!(pl->gmaster_mode & GMASTER_MODE_SA))
     {
-        esrv_send_inventory(pl, op);
+        esrv_send_inventory(pl, player);
         esrv_send_below(pl);
     }
 
@@ -688,13 +700,13 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
 #endif
 
     (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_login,
-        NULL, op, NULL, NULL, NULL, ((pl->state & ST_BORN)) ? 1 : 0, 0);
+        NULL, player, NULL, NULL, NULL, ((pl->state & ST_BORN)) ? 1 : 0, 0);
     pl->state &= ~ST_BORN;
-    (void)enter_map_by_name(op, NULL, pl->orig_map, pl->map_x, pl->map_y, pl->status);
+    (void)enter_map_by_name(player, NULL, pl->orig_map, pl->map_x, pl->map_y, pl->status);
 
     if (pl->tadoffset == 0)
     {
-        (void)command_time(op, "verbose");
+        (void)command_time(player, "verbose");
     }
 
     // base values for levhp/sp/grace for level 1 chars
@@ -705,11 +717,11 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     // also there is no need to save/load this index, because this should be done at the player init stage
     // but it's still in save/load to keep all the indexes valid
     // !this is char array and can only hold up to one byte
-    pl->levhp[1] = (char)(op->arch->clone.stats.maxhp * 3);
-    pl->levsp[1] = (char)(op->arch->clone.stats.maxsp * 2 + 15);
-    pl->levgrace[1] = (char)(op->arch->clone.stats.maxgrace * 2 + 15);
+    pl->levhp[1] = (char)(player->arch->clone.stats.maxhp * 3);
+    pl->levsp[1] = (char)(player->arch->clone.stats.maxsp * 2 + 15);
+    pl->levgrace[1] = (char)(player->arch->clone.stats.maxgrace * 2 + 15);
 
-    FIX_PLAYER(op, "check login - first fix");
+    FIX_PLAYER(player, "check login - first fix");
     shutdown_agent(-1, SERVER_EXIT_NORMAL, pl, NULL);
     (void)get_online_players_info(NULL, pl, 1);
 
