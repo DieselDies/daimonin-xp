@@ -996,12 +996,14 @@ object_t *clone_object(object_t *original, uint8 type, uint8 mode)
 
     if (mode == MODE_INVENTORY)
     {
+        SET_FLAG(clone, FLAG_NO_FIX_PLAYER);
         FOREACH_OBJECT_IN_OBJECT(this, original, next)
         {
             object_t *that = clone_object(this, 0, MODE_INVENTORY);
 
             (void)insert_ob_in_ob(that, clone);
         }
+        CLEAR_FLAG(clone, FLAG_NO_FIX_PLAYER);
     }
 
     /* TODO: It's not quite this simple.

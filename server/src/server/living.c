@@ -3391,7 +3391,7 @@ object_t * insert_base_info_object(object_t *op)
 {
     object_t     *tmp, *head;
     objectlink_t *ol;
-    object_t     *outermost;
+    object_t     *env;
 
     if (op->type == PLAYER)
     {
@@ -3435,16 +3435,19 @@ object_t * insert_base_info_object(object_t *op)
 
     /* Store position (for returning home after aggro is lost...) */
     /* Has to be done after insert_ob_in_ob() */
-    outermost = head;
-    while (outermost != NULL && outermost->map == NULL)
-        outermost = outermost->env;
-    if (outermost && outermost->map)
+    env = head;
+    while (env != NULL)
     {
-        tmp->x = outermost->x;
-        tmp->y = outermost->y;
-        SHSTR_FREE_AND_ADD_REF(tmp->slaying, outermost->map->path);
+        if (env->map)
+        {
+            tmp->x = env->x;
+            tmp->y = env->y;
+            SHSTR_FREE_AND_ADD_REF(tmp->slaying, env->map->path);
+            break;
+        }
+        env = env->env;
     }
-    else
+    if (env == NULL)
     {
         SHSTR_FREE(tmp->slaying);
         LOG(llevDebug, "insert_base_info_object(): Can't set up home location for '%s' - not even close to a map.\n", STRING_OBJ_NAME(head));
