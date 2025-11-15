@@ -149,11 +149,11 @@ _guilds = {
             hp = -5,
             grace = -5,
             resists = {
-                cold = 10,
-                fire = 10,
-                electricity = 10,
-                poison = 10,
-                acid = 10,
+                cold = 50,
+                fire = 50,
+                electricity = 50,
+                poison = 50,
+                acid = 50,
             },
             attacks = {
             },
