@@ -68,6 +68,7 @@ struct plugin_hooklist  hooklist    =
     enumerate_coins,
     esrv_send_or_del_item,
     esrv_update_item,
+    examine,
     exp_adjust,
     /* F */
     find_animation,

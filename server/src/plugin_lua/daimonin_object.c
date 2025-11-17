@@ -70,6 +70,7 @@ static struct method_decl GameObject_methods[] =
     {"Destruct",               (lua_CFunction) GameObject_Destruct},
     {"DoKnowSpell",            (lua_CFunction) GameObject_DoKnowSpell},
     {"Drop",                   (lua_CFunction) GameObject_Drop},
+    {"Examine",                (lua_CFunction) GameObject_Examine},
     {"FindMarkedObject",       (lua_CFunction) GameObject_FindMarkedObject},
     {"FindNextObject",         (lua_CFunction) GameObject_FindNextObject},
     {"FindSkill",              (lua_CFunction) GameObject_FindSkill},
@@ -1507,7 +1508,7 @@ static int GameObject_SetSkill(lua_State *L)
              }
 
              int absolut_exp = hooks->exp_threshold[level]; // get absolute exp
-             exp += absolut_exp - skill->stats.exp;  // build relative exp and add it to exp
+             exp += absolut_exp - skill->stats.exp; // build relative exp and add it to exp
            }
            // we send what we have, exp_adjust adjust to min level 1 max level MAXLEVEL
            exp = hooks->exp_adjust(pl, nr, exp, 1 ); // force the exp, no cap, no bonus
@@ -5439,6 +5440,31 @@ static int GameObject_AddMobMasks(lua_State *L)
     WHO->masks = hooks->load_mask_list(masks);
 
     return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_Examine                                               */
+/* Lua    : object:Examine(what)                                             */
+/* Info   : object is object(probably player) examine what                   */
+/* Returns: Char pointer to text buffer.                                     */
+/*****************************************************************************/
+static int  GameObject_Examine(lua_State *L)
+{
+    lua_object *self,
+               *whatptr;
+    static char *result;
+
+    get_lua_args(L, "OO", &self, &whatptr);
+
+    if (WHAT == NULL)
+    {
+        return luaL_error(L, "object:Examine() called with NULL object!");
+    }
+
+    result = hooks->examine(WHO, WHAT, 1);
+    lua_pushstring(L, result);
+    return 1;
+
 }
 
 /* FUNCTIONEND -- End of the GameObject methods. */

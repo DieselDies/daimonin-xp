@@ -72,6 +72,7 @@ static int  GameObject_Deposit(lua_State *L);
 static int  GameObject_Destruct(lua_State *L);
 static int  GameObject_DoKnowSpell(lua_State *L);
 static int  GameObject_Drop(lua_State *L);
+static int  GameObject_Examine(lua_State *L);
 static int  GameObject_FindMarkedObject(lua_State *L);
 static int  GameObject_FindNextObject(lua_State *L);
 static int  GameObject_FindSkill(lua_State *L);

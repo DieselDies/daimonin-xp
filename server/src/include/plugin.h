@@ -274,6 +274,7 @@ struct plugin_hooklist
     int (*enumerate_coins)(sint64, struct moneyblock_t *);
     void (*esrv_send_or_del_item)(object_t *);
     void (*esrv_update_item)(uint16, object_t *);
+    char* (*examine)(object_t *, object_t *, int);
     sint32 (*exp_adjust)(player_t *, sint16, sint32, uint8);
     /* F */
     int (*find_animation)(const char *);
