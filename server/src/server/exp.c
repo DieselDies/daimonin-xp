@@ -492,15 +492,21 @@ sint32 exp_adjust(player_t *pl, sint16 nr, sint32 exp, uint8 force)
                 if (pl->base_skill_group[i] == skills[skill->stats.sp]->clone.magic)
                     exp_bonus += (sint32) (0.01f * pl->base_skill_group_exp[i] * exp);
 
+
+            if (exp_bonus < 0)
+            {
+                exp_bonus = 0;
+                LOG(llevDebug, "DEBUG:: exp_adjust(): catched negativ exp_bonus!\n");
+            }
+
             // cap
 
             int exp_cap = (exp_threshold[skill->level + 1] - exp_threshold[skill->level]) / 4;
             exp_skill = exp + exp_bonus;
             if (exp_skill > exp_cap)
             {
-                // reduce shown exp_bonus when we capped, we show only the bonus, players really get.
-                exp_bonus -= MAX(0, exp_skill - exp_cap); // subtract exp overlapping the cap, but don't allow negative exp_bonus
-                exp_skill = exp_cap; // and cap the exp gain for this skill
+                exp_skill = exp_cap; // cap the exp for this skill
+                exp_bonus = MAX(0, exp_skill - exp); // and recalc exp_bonus
             }
         }
         else // if (exp < 0)
