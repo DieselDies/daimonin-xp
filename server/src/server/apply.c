@@ -622,7 +622,22 @@ static void ApplyContainer(object_t *op, object_t *sack)
                 query_name(sack, op, ARTICLE_DEFINITE, 0));
             SET_FLAG(sack, FLAG_APPLIED);
             OBJECT_UPDATE_UPD(sack, UPD_FLAGS);
-            container_trap(op, sack);   /* search & explode a rune in the container */
+
+            /* Performance Optimization:
+             * Deactivated container_trap() for player inventory items.
+             * Current Issue: This logic iterates through the entire container
+             * content every time a player applies it.
+             *
+             * In its current state, it lacks proper skill checks (Trap Find/Disarm)
+             * and triggers blindly even for master-level players.
+             *
+             * Note: In container_link(), this is still active for map containers,
+             * but it also suffers from performance hits in large player-storage
+             * containers (as the check triggers for every 'first' opener).
+             *
+             * TODO: Implement FLAG_HAS_TRAP on containers to skip the scan.
+             * See also: container_link() in container.c for map-based traps.
+             // container_trap(op, sack); /* search & explode a rune in the container */
         }
     }
 }

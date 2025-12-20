@@ -65,7 +65,7 @@ static void free_container_monster(object_t *monster, object_t *op)
     // building first a clean spawn point and when monster is dying or map unloaded
     // also decay the spawn-point
     // this can also be extendend to wiz /create /spawn command
-    // working logic spawning trolls or other mobs with spawn points is in scripts of unholy hole map    
+    // working logic spawning trolls or other mobs with spawn points is in scripts of unholy hole map
 
     if (insert_ob_in_map(monster, op->map, monster, 0))
     {
@@ -76,7 +76,13 @@ static void free_container_monster(object_t *monster, object_t *op)
 }
 
 /* a player has opened a container - link him to the
- * list of player which have (perhaps) it opened too. */
+ * list of players which have (perhaps) it opened too.
+ * Returns: 1 if the player is the first one to open the container,
+ * 0 if others already have it open OR if the link failed (e.g. death by trap).
+ */
+// first player opening means every time a player is the only one opening a trap we trigger this
+// this is a lot of overload for players opening their containers in apartments
+// see also apply.c ApplyContainer
 int container_link(player_t *const pl, object_t *const sack)
 {
     int ret = 0;
@@ -121,19 +127,51 @@ int container_link(player_t *const pl, object_t *const sack)
         }
     }
 
-    pl->container = sack;
-    pl->container_count = sack->count;
+    // if we get problems, moving this three lines behind the trap checking, we need to rethink this step
+    // we will see this on longer test runs
 
-    pl->container_above = sack->attacked_by;
+    // pl->container = sack;
+    // pl->container_count = sack->count;
+    // pl->container_above = sack->attacked_by;
+
+    // note:
+    // sack->attacked_by is the first player linked to this container
+    // pl->container_above is the pointer to a player in the link list BEHIND
+    // pl->container_below is the pointer to a player in the link list BEFORE
+    // todo : clean this twist
 
     if (sack->attacked_by)
-        CONTR(sack->attacked_by)->container_below = pl->ob;
+        CONTR(sack->attacked_by)->container_below = pl->ob; // link us before this other player (we can do this here, we can't die here)
     else /* we are the first one opening this container */
     {
+
+        // TRAP CHECK: Search & explode runes. This might kill the player!
+        tag_t op_tag = pl->ob->count; // save tag to catch a killing trap
+        container_trap(pl->ob, sack); /* search & explode a rune in the container */
+
+        // If a trap is deadly don't continue with the container link
+        // sanity (not sure if this will ever trigger on a player dead by a trap)
+        if (!OBJECT_VALID(pl->ob, op_tag))
+        {
+            LOG(llevDebug, "DEBUG: container_link() - Objekt killed(removed) by trap. Aborting.\n");
+            return 0;
+        }
+        // player is dead check
+        if (pl->last_death_tick == pticks)
+        {
+            LOG(llevDebug, "DEBUG: container_link() - Player killed by trap. Aborting.\n");
+            return 0;
+        }
+
+        /* NOTE: If someone ever implements non-lethal teleport traps,
+         * we should also check if (pl->ob->map != sack->map || pl->ob->x != sack->x ...)
+         * here to prevent the container from opening while the player is away. */
+
         uint16 flags = 0;
 
         SET_FLAG(sack, FLAG_APPLIED);
 
+        // Handle face/animation changes for open containers
         if (sack->other_arch) /* faking open container face */
         {
             sack->face = sack->other_arch->clone.face;
@@ -146,11 +184,17 @@ int container_link(player_t *const pl, object_t *const sack)
         }
 
         OBJECT_UPDATE_UPD(sack, flags | UPD_FLAGS);
-        container_trap(pl->ob, sack); /* search & explode a rune in the container */
-        ret = 1;
+
+        ret = 1; /* First applier success */
     }
 
-    // auto loot in marked container on corpse on maps
+    // Set the reach-authorization before Autoloot, so ThingCanReach() succeeds.
+    // We do this only AFTER we know the player survived any potential traps.
+    pl->container = sack;
+    pl->container_count = sack->count;
+
+    // --- Autoloot Section ---
+    // triggers only with a marked container and only on corpse on maps
     if (sack->subtype & SUBTYPE_CONTAINER_CORPSE && sack->map)
     {
         object_t *mark = find_marked_object(pl->ob);
@@ -178,6 +222,14 @@ int container_link(player_t *const pl, object_t *const sack)
             }
         }
     }
+
+    // FINAL LINKING & CLIENT NOTIFICATION
+    // Now that players survived possible traps and auto looting is done, we officially link into the list and tell
+    // the client to open the container.
+    // note: the link to the other player pl->container_below is done above in code
+
+    // todo : not sure if this need to be done before esrv_open_container, would be cleaner code to do it behind
+    pl->container_above = sack->attacked_by;
 
     esrv_open_container(pl, sack);
     pl->container_below = NULL; /* we are first element */
@@ -312,21 +364,39 @@ int container_unlink(player_t *const pl, object_t *sack)
 */
 int container_trap(object_t *const op, object_t *const container)
 {
-    int     ret = 0;
-    object_t *tmp,
-           *next;
-
+    int ret = 0;
+    object_t *tmp, *next;
+    tag_t tag = op->count; // Store the object tag to detect if object is no more valid
     FOREACH_OBJECT_IN_OBJECT(tmp, container, next)
     {
         if (tmp->type == RUNE) /* search for traps & runes */
         {
             ret++;
             spring_trap(tmp, op);
+
+            // If object is no longer valid, it is likely killed by the trap (mainly theoretically happen for monsters)
+            // We must abort to avoid using a stale pointer.
+            if (!OBJECT_VALID(op, tag))
+            {
+                return ret;
+            }
+
+            // If a player is killed by the trap and teleported away, we break here.
+            // I skip the pl != NULL validation, we need to trust. that a type player has a a valid custom attribut set
+            // we cannot check on 1000 places, if this object is valid, when only some few places manipulate the ob = pl->ob and pl = CONTR(op) pointers
+            // the few core manipulators need to work clean and not the rest of server code need to validate these connections
+            if (op->type == PLAYER && CONTR(op)->last_death_tick == pticks)
+            {
+                return ret;
+            }
         }
         else if (tmp->type == MONSTER) /* search for monsters living in containers */
         {
             ret++;
             free_container_monster(tmp, op);
+            // Currently, monsters only deal damage during their own server tick.
+            // However, if free_container_monster is ever updated to trigger
+            // instant damage on-spawn, a safety check should be added here too.
         }
     }
 
