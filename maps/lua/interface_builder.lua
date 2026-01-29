@@ -40,6 +40,16 @@ setmetatable(InterfaceBuilder, {
     __metatable = function() return "addon", "utility", "ib" end
 })
 
+-- Helper to ensure we always have a valid number for the client string.
+-- Supports negative values for red-colored display in the client.
+local function get_clean_val(val)
+    if not val then return 0 end
+    if type(val) ~= "number" then
+        return tonumber(val) or 0
+    end
+    return val
+end
+
 -------------------
 -- ib:Build() generates a string based on the ib table which is built up with
 -- the methods below.
@@ -81,20 +91,20 @@ function InterfaceBuilder:Build(quest)
             if v.body ~= nil then
                 interface = interface..'b="'..tostring(v.body)..'"'
             end
-            if type(v.copper) == "number" and
-                v.copper ~= 0 then
+            v.copper = get_clean_val(v.copper)
+            if v.copper ~= 0 then
                 interface = interface..'1="'..tostring(v.copper)..'"'
             end
-            if type(v.silver) == "number" and
-                v.silver ~= 0 then
+            v.silver = get_clean_val(v.silver)
+            if v.silver ~= 0 then
                 interface = interface..'2="'..tostring(v.silver)..'"'
             end
-            if type(v.gold) == "number" and
-                v.gold ~= 0 then
+            v.gold = get_clean_val(v.gold)
+            if v.gold ~= 0 then
                 interface = interface..'3="'..tostring(v.gold)..'"'
             end
-            if type(v.mithril) == "number" and
-                v.mithril ~= 0 then
+            v.mithril = get_clean_val(v.mithril)
+            if v.mithril ~= 0 then
                 interface = interface..'4="'..tostring(v.mithril)..'"'
             end
             interface = interface..'>'
@@ -120,10 +130,8 @@ function InterfaceBuilder:Build(quest)
                    v.body ~= "" then
                     interface = interface..'b="'..tostring(v.body)..'"'
                 end
-                if type(v.quantity) ~= "number" or
-                    v.quantity < 1 then
-                    interface = interface..'q="1"'
-                else
+                v.quantity = get_clean_val(v.quantity)
+                if v.quantity ~= 0 then
                     interface = interface..'q="'..tostring(v.quantity)..'"'
                 end
                 interface = interface..'>'
@@ -185,22 +193,6 @@ function InterfaceBuilder:Build(quest)
     if type(self.description) == 'table' then
         local v = self.description
 
-        if tonumber(v.copper) == nil then
-            v.copper = 0
-        end
-
-        if tonumber(v.silver) == nil then
-            v.silver = 0
-        end
-
-        if tonumber(v.gold) == nil then
-            v.gold = 0
-        end
-
-        if tonumber(v.mithril) == nil then
-            v.mithril = 0
-        end
-
         interface = interface .. '<r'
 
         if v.title ~= nil then
@@ -211,20 +203,21 @@ function InterfaceBuilder:Build(quest)
             interface = interface .. 'b="' .. tostring(v.body).. '"'
         end
 
+        v.copper = get_clean_val(v.copper)
         if v.copper ~= 0 then
-            interface = interface .. '1="' .. tostring(v.copper) .. '"'
+            interface = interface..'1="'..tostring(v.copper)..'"'
         end
-
+        v.silver = get_clean_val(v.silver)
         if v.silver ~= 0 then
-            interface = interface .. '2="' .. tostring(v.silver) .. '"'
+            interface = interface..'2="'..tostring(v.silver)..'"'
         end
-
+        v.gold = get_clean_val(v.gold)
         if v.gold ~= 0 then
-            interface = interface .. '3="' .. tostring(v.gold) .. '"'
+            interface = interface..'3="'..tostring(v.gold)..'"'
         end
-
+        v.mithril = get_clean_val(v.mithril)
         if v.mithril ~= 0 then
-            interface = interface .. '4="' .. tostring(v.mithril) .. '"'
+            interface = interface..'4="'..tostring(v.mithril)..'"'
         end
 
         interface = interface .. '>'
@@ -237,25 +230,19 @@ function InterfaceBuilder:Build(quest)
         for i, v in self.icons do
             local mode
 
-            if tonumber(v.quantity) == nil then
-                v.quantity = 1
-            end
-
             interface = interface .. '<i'
 
             if v.type == 'normal' then
-                if self.activeicons == nil and
-                   v.mode ~= nil then
-                    mode = v.mode
+                if self.activeicons == nil then
+                   if v.mode == nil then mode = 'G' else mode = v.mode end
                 elseif self.activeicons == false then
                     mode = 'g'
                 else
                     mode = 'G'
                 end
             elseif v.type == 'selectable' then
-                if self.activeicons == nil and
-                   v.mode ~= nil then
-                    mode = v.mode
+                if self.activeicons == nil then
+                   if v.mode == nil then mode = 'S' else mode = v.mode end
                 elseif self.activeicons == false then
                     mode = 's'
                 else
@@ -281,8 +268,9 @@ function InterfaceBuilder:Build(quest)
                 interface = interface .. 'b="' .. tostring(v.body) .. '"'
             end
 
-            if v.quantity ~= nil then
-                interface = interface .. 'q="' .. tostring(v.quantity) .. '"'
+            v.quantity = get_clean_val(v.quantity)
+            if v.quantity ~= 0 then
+                interface = interface..'q="'..tostring(v.quantity)..'"'
             end
 
             interface = interface .. '>'
@@ -547,7 +535,7 @@ function InterfaceBuilder:Unbuild(interface)
             command = command
         }
     end
-        
+
     ---------
     -- Unbuild the textfield (t) tag.
     ---------
@@ -758,7 +746,7 @@ function InterfaceBuilder:SetHeader(face, title, prefix)
     if type(self.head) ~= "table" then
         self.head = {
             face = face,
-            title = title 
+            title = title
         }
     else
         self.head.face = face
@@ -1155,8 +1143,8 @@ function InterfaceBuilder:SetButton(title, command)
 
     self:_SetButton(title, command, "lhsbutton")
     self.rhsbutton = nil
-end                        
-                           
+end
+
 -------------------
 -- ib:SetAccept() sets the LHS button as an accept button and, if not already
 -- set, the RHS button as a decline button (this may not be appropriate in all
