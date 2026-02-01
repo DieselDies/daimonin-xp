@@ -930,7 +930,7 @@
     spells: One for short range- and one for long range use.
     <br><br>
     You should know that spellcasting monsters receive abilities via
-    &lt;treasurelist&gt;.  ]]>
+    &lt;abilities&gt;.  ]]>
   </description>
   <use><![CDATA[
     If you want to create "customized" spellcasting monsters, you
@@ -2889,7 +2889,7 @@
     key will generate a message.
 
     Doors may be trapped, in which case the trap(s) will spring on the opener.
-    
+
     While a door itself should be singlepart only, it is common practice to have
     two side-by-side to create a double door (three or more looks a little
     strange because of the hinges but for gameplay purposes these are ignored
@@ -3174,6 +3174,9 @@
     Note that you can always put items into the monster's
     inventory. Those will drop-at-kill just like the stuff
     from the &lt;treasurelist&gt;.
+  </attribute>
+  <attribute arch="abilities" editor="abilities" type="string">
+    When monsters spawn, they get these abilities.
   </attribute>
   <attribute arch="level" editor="level" type="int">
     A monster's &lt;level&gt; is the most important attribute.
@@ -3667,6 +3670,9 @@
     Note that you can always put items into the monster's
     inventory. Those will drop-at-kill just like the stuff
     from the &lt;treasurelist&gt;.
+  </attribute>
+  <attribute arch="abilities" editor="abilities" type="string">
+    When monsters spawn, they get these abilities.
   </attribute>
   <attribute arch="level" editor="level" type="int">
     A monster's &lt;level&gt; is the most important attribute.
@@ -4496,6 +4502,9 @@
     This value is supposed to be the base &lt;throw or shooting range&gt;,
     For ammunition like arrows or bolts, the value is a base value which
     is added to the shooting weapon base value (bow, xbow, sling).
+  </attribute>
+  <attribute arch="last_eat" editor="piercing strength" type="int">
+    Piercing ammo can hit several mobs in a line. How many depends on this value.
   </attribute>
   <attribute arch="wc" editor="weaponclass" type="int">
     This value is supposed to be the base &lt;weaponclass&gt;,
