@@ -656,9 +656,9 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
         }
         else
         {
-            if (at->clone.abilities)
+            if (at->clone.randomitems)
             {
-                create_treasure_list(at->clone.abilities, tmp2, GT_APPLY, get_enviroment_level(tmp2), ART_CHANCE_UNSET, 0);
+                create_treasure_list(at->clone.randomitems, tmp2, GT_APPLY, get_enviroment_level(tmp2), ART_CHANCE_UNSET, 0);
             }
 
             if (at->clone.abilities)
@@ -690,9 +690,9 @@ static int CreateObject(object_t *op, char *params, CreateMode_t mode)
     }
     else
     {
-        if (at->clone.abilities)
+        if (at->clone.randomitems)
         {
-            create_treasure_list(at->clone.abilities, tmp, GT_APPLY, get_enviroment_level(tmp), ART_CHANCE_UNSET, 0);
+            create_treasure_list(at->clone.randomitems, tmp, GT_APPLY, get_enviroment_level(tmp), ART_CHANCE_UNSET, 0);
         }
 
         if (at->clone.abilities)
