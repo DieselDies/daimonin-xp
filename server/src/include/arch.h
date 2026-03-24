@@ -99,6 +99,7 @@ typedef struct _archetype_global
     archetype_t *_skel_fighter1;
     archetype_t *_trap_hallowed_ground;
     archetype_t *_ai_minion_melee;
+    archetype_t *_ai_generic;
 }
 _archetype_global;
 
