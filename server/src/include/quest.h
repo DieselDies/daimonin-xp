@@ -37,16 +37,22 @@
 #define QSTAT_DONE     4
 #define QSTAT_DISALLOW 5
 
-extern void insert_quest_item(object_t *quest_item, object_t *player);
+extern object_t *find_quests_type_normal(object_t *player, const char *quest_name);
+extern int trigger_quest_item_all(object_t *player, object_t *quest, const char *msg);
+extern int trigger_quest_item_specific(object_t *player, object_t *quest, object_t *list_to_match, const char *msg);
+extern int trigger_quest_step(object_t *player, object_t *quest, int next_step, const char *msg);
+extern void process_quest_trigger(object_t *player, object_t *quest_item);
 extern void validate_add_container_quest_one_drop(player_t *pl);
 extern void validate_add_container_quests_done(player_t *pl);
 extern void validate_add_container_quests_type_kill(player_t *pl);
 extern void validate_add_container_quests_type_normal(player_t *pl);
 extern void add_quest_containers(object_t *player);
 extern void add_quest_trigger(object_t *player, object_t *quest_trigger);
+extern void cancel_quest(player_t *pl, object_t *quest_trigger);
+extern int finish_quest(player_t *pl, object_t *quest_trigger);
 extern void set_quest_status(object_t *quest_trigger, int quest_status, int quest_type);
 extern int quest_get_active_status(player_t *pl, object_t *quest_trigger);
-extern int update_quest(object_t *quest_trigger, uint8 subtype, object_t *info, char *text, char *vim);
+extern int update_quest(object_t *quest_trigger, uint8 subtype, object_t *info, char *msg);
 extern void check_kill_quest_event(object_t *player, object_t *victim);
 extern uint32 get_nrof_quest_item(const object_t *where, const char *arch_name, const char *name, const char *title);
 extern object_t *quest_find_name(const object_t *player, const char *name);

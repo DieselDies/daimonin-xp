@@ -2104,7 +2104,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                 {
                     if (pl->group_id <= 0)  // single player
                     {
-                        insert_quest_item(this, pl->ob);
+                        process_quest_trigger(pl->ob, this);
                     }
                     else // group
                     {
@@ -2115,7 +2115,7 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
                             // inactive or out of range (see aggro.c aggro_exp_group)
                             if (!(CONTR(member)->group_mask & GROUP_BIT_NOQUEST))
                             {
-                                insert_quest_item(this, member);
+                                process_quest_trigger(member, this);
                             }
                         }
                     }

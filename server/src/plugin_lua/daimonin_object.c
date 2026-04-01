@@ -57,6 +57,7 @@ static struct method_decl GameObject_methods[] =
     {"CheckTrigger",           (lua_CFunction) GameObject_CheckTrigger},
     {"Clone",                  (lua_CFunction) GameObject_Clone},
     {"Communicate",            (lua_CFunction) GameObject_Communicate},
+    {"CancelQuest",            (lua_CFunction) GameObject_CancelQuest},
     {"CreateArtifact",         (lua_CFunction) GameObject_CreateArtifact},
     {"CreateInvisibleInside",  (lua_CFunction) GameObject_CreateInvisibleInside},
     {"CreateObjectInside",     (lua_CFunction) GameObject_CreateObjectInside},
@@ -74,6 +75,7 @@ static struct method_decl GameObject_methods[] =
     {"FindMarkedObject",       (lua_CFunction) GameObject_FindMarkedObject},
     {"FindNextObject",         (lua_CFunction) GameObject_FindNextObject},
     {"FindSkill",              (lua_CFunction) GameObject_FindSkill},
+    {"FinishQuest",            (lua_CFunction) GameObject_FinishQuest},
     {"Fix",                    (lua_CFunction) GameObject_Fix},
     {"GetAccountName",         (lua_CFunction) GameObject_GetAccountName},
     {"GetAI",                  (lua_CFunction) GameObject_GetAI},
@@ -127,6 +129,7 @@ static struct method_decl GameObject_methods[] =
     {"RemoveBuff",             (lua_CFunction) GameObject_RemoveBuff},
     {"RemoveQuestItem",        (lua_CFunction) GameObject_RemoveQuestItem},
     {"Repair",                 (lua_CFunction) GameObject_Repair},
+    {"RepeatQuest",            (lua_CFunction) GameObject_RepeatQuest},
     {"Save",                   (lua_CFunction) GameObject_Save},
     {"Say",                    (lua_CFunction) GameObject_Say},
     {"SayTo",                  (lua_CFunction) GameObject_SayTo},
@@ -149,6 +152,8 @@ static struct method_decl GameObject_methods[] =
     {"ShowCost",               (lua_CFunction) GameObject_ShowCost},
     {"Sound",                  (lua_CFunction) GameObject_Sound},
     {"StartNewInstance",       (lua_CFunction) GameObject_StartNewInstance},
+    {"TriggerQuestItem",       (lua_CFunction) GameObject_TriggerQuestItem},
+    {"TriggerQuestStep",       (lua_CFunction) GameObject_TriggerQuestStep},
     {"UpdateQuest",            (lua_CFunction) GameObject_UpdateQuest},
     {"Withdraw",               (lua_CFunction) GameObject_Withdraw},
     {"Write",                  (lua_CFunction) GameObject_Write},
@@ -2839,23 +2844,23 @@ static int GameObject_CreatePlayerForce(lua_State *L)
 
 /*****************************************************************************/
 /* Name   : GameObject_AddQuest                                              */
-/* Lua    : object:AddQuest(name, mode, start, stop, level, skill, msg, reps)*/
-/* Info   : Only works for player objects. Other types generate an error.    */
-/*          Add a quest_trigger to a quest_container = give player a quest.  */
+/* Lua    : object:AddQuest(name, mode, start, stop, level, skill_group, msg,*/
+/*                          repeats)                                         */
+/* Info   : Only works for player objects. Adds a quest_trigger to player.   */
 /*****************************************************************************/
 static int GameObject_AddQuest(lua_State *L)
 {
     char       *name, *msg;
-    int         mode, lev, skill_lev, step_start, step_end, repeats = 0;
-    object_t     *myob;
+    int         mode, lev, skill_group, step_start, step_end, repeats = 1;
+    object_t   *myob;
     lua_object *self;
 
-    get_lua_args(L, "Osiiiii|si", &self, &name, &mode, &step_start, &step_end, &lev, &skill_lev, &msg, &repeats);
+    get_lua_args(L, "Osiiiii|si", &self, &name, &mode, &step_start, &step_end, &lev, &skill_group, &msg, &repeats);
 
     if (WHO->type != PLAYER || CONTR(WHO) == NULL)
         return luaL_error(L, "object:AddQuest() can only be called on a player!");
 
-    /* Player already has quest? Abort but log this fact. */
+    /* Player already has quest? */
     if (hooks->quest_find_name(WHO, name))
     {
         LOG(llevInfo, "LUA INFO:: object:AddQuest(): %s[%d] already has quest '%s'!\n",
@@ -2864,8 +2869,8 @@ static int GameObject_AddQuest(lua_State *L)
         return 0;
     }
 
-    /* Player has too many quests? Message player and abort. */
-    if(hooks->quest_count_pending(WHO) >= QUESTS_PENDING_MAX)
+    /* Quest limit check */
+    if (hooks->quest_count_pending(WHO) >= QUESTS_PENDING_MAX)
     {
         hooks->ndi(NDI_UNIQUE | NDI_NAVY, 0, WHO, "You can't have more than %d open quests.\nRemove one first!",
                                     QUESTS_PENDING_MAX);
@@ -2881,7 +2886,7 @@ static int GameObject_AddQuest(lua_State *L)
     /* store name & arch name of the quest obj. so we can id it later */
     SHSTR_FREE_AND_ADD_STRING(myob->name, name);
 
-    if(msg)
+    if (msg)
     {
         SHSTR_FREE_AND_ADD_STRING(myob->msg, msg);
     }
@@ -2889,9 +2894,23 @@ static int GameObject_AddQuest(lua_State *L)
     myob->subtype = (uint8)mode;
     myob->last_heal = (sint16)step_start;
     myob->state = step_end;
-    myob->item_skill = skill_lev;
+    myob->item_skill = skill_group;
     myob->item_level = lev;
     myob->last_eat = myob->stats.food = MAX(0, repeats - 1);
+
+    if (repeats == 1)
+    {
+        myob->stats.food = myob->last_eat = 0;
+    }
+    else if (repeats < 0)
+    {
+        LOG(llevDebug, "object:AddQuest() - Warning: negative repeats (%d) for quest '%s'. Set to 1.\n", repeats, name);
+        myob->stats.food = myob->last_eat = 0;
+    }
+    else // repeatable
+    {
+        myob->stats.food = myob->last_eat = (sint16)(repeats - 1);
+    }
 
     hooks->add_quest_trigger(WHO, myob);
 
@@ -2942,8 +2961,8 @@ static int GameObject_GetQuest(lua_State *L)
 {
     lua_object *self;
     char       *name;
-    player_t     *pl;
-    object_t     *quest;
+    player_t   *pl;
+    object_t   *quest;
     int         qstat;
 
     get_lua_args(L, "Os", &self, &name);
@@ -3003,13 +3022,13 @@ static int GameObject_CheckQuestLevel(lua_State *L)
     return 1;
 }
 
-/*****************************************************************************/
-/* Name   : GameObject_AddQuestTarget                                        */
-/* Lua    : object:AddQuestTarget(chance, nrof, arch, name, race, title, lev)*/
-/* Info   : define a kill mob. Careful: if all are nil then ALL mobs are part*/
-/*          of this quest. If only arch set, all mobs using that base arch   */
-/* TODO   : Improve docs.                                                    */
-/*****************************************************************************/
+/*******************************************************************************/
+/* Name   : GameObject_AddQuestTarget                                          */
+/* Lua    : object:AddQuestTarget(chance, nrof, arch, name, race, title, level)*/
+/* Info   : define a kill mob. Careful: if all are nil then ALL mobs are part  */
+/*          of this quest. If only arch set, all mobs using that base arch     */
+/* TODO   : Improve docs.                                                      */
+/*******************************************************************************/
 static int GameObject_AddQuestTarget(lua_State *L)
 {
     lua_object *self;
@@ -3020,7 +3039,7 @@ static int GameObject_AddQuestTarget(lua_State *L)
                *race = NULL,
                *title = NULL;
     int         level = 0;
-    object_t     *myob;
+    object_t   *myob;
 
     get_lua_args(L, "Oii|ssssi", &self, &chance, &nrof, &arch, &name, &race, &title, &level);
 
@@ -3032,30 +3051,30 @@ static int GameObject_AddQuestTarget(lua_State *L)
     myob->last_grace = chance;
     myob->last_sp = nrof; /* can be overruled by ->inv objects */
 
-    if(arch && *arch!='\0')
+    if (arch && *arch != '\0')
     {
-        SHSTR_FREE_AND_ADD_STRING(myob->race, arch);
-    }
-    else
-    {
-        SHSTR_FREE(myob->race);
-    }
-
-    if(name && *name!='\0')
-    {
-        SHSTR_FREE_AND_ADD_STRING(myob->name, name);
-    }
-
-    if(race && *race!='\0')
-    {
-        SHSTR_FREE_AND_ADD_STRING(myob->slaying, race);
+        SHSTR_FREE_AND_ADD_STRING(myob->slaying, arch);
     }
     else
     {
         SHSTR_FREE(myob->slaying);
     }
 
-    if(title && *title!='\0')
+    if (name && *name != '\0')
+    {
+        SHSTR_FREE_AND_ADD_STRING(myob->name, name);
+    }
+
+    if (race && *race != '\0')
+    {
+        SHSTR_FREE_AND_ADD_STRING(myob->race, race);
+    }
+    else
+    {
+        SHSTR_FREE(myob->race);
+    }
+
+    if (title && *title != '\0')
     {
         SHSTR_FREE_AND_ADD_STRING(myob->title, title);
     }
@@ -3066,9 +3085,8 @@ static int GameObject_AddQuestTarget(lua_State *L)
 
     /* Only mobs >= level count as targets. This is a useful final check to
      * prevent players from going to a source of low level mobs to easily
-     * complete a quest. We use weight_limit as level is already used for quest
-     * objects. */
-    myob->weight_limit = level;
+     * complete a quest. */
+    myob->level = level;
 
     /* finally add it to the quest_trigger object_t */
     hooks->insert_ob_in_ob(myob, self->data.object);
@@ -3087,7 +3105,7 @@ static int GameObject_AddQuestItem(lua_State *L)
 {
     int         id, nrof;
     char       *i_arch, *i_face, *i_name = NULL, *i_title = NULL;
-    object_t     *myob;
+    object_t   *myob;
     lua_object *self;
 
     get_lua_args(L, "Oiss|s|s", &self, &nrof, &i_arch, &i_face, &i_name, &i_title);
@@ -3103,10 +3121,10 @@ static int GameObject_AddQuestItem(lua_State *L)
         return luaL_error(L, buf);
     }
 
-    if(i_face && *i_face !='\0') /* "" will skip the face setting */
+    if (i_face && *i_face != '\0') /* "" will skip the face setting */
     {
         id = hooks->FindFace(i_face, -1);
-        if(id == -1)
+        if (id == -1)
             luaL_error(L, "no such face exists: %s", STRING_SAFE(i_face));
         else
             myob->face = &(*hooks->new_faces)[id];
@@ -3116,21 +3134,18 @@ static int GameObject_AddQuestItem(lua_State *L)
      * Thats just to speed things up, we can of course call the
      * set/get functions explicit in the scripts.
      */
-    if(i_name)
+    if (i_name)
     {
-        if(*i_name!='\0')
+        if (*i_name != '\0')
         {
             SHSTR_FREE_AND_ADD_STRING(myob->name, i_name);
         }
-//        else
-//        {
-//            SHSTR_FREE(myob->name);
-//        }
+        // else // keep the name of the arch
     }
 
-    if(i_title)
+    if (i_title)
     {
-        if(*i_title!='\0')
+        if (*i_title != '\0')
         {
             SHSTR_FREE_AND_ADD_STRING(myob->title, i_title);
         }
@@ -3156,11 +3171,16 @@ static int GameObject_AddQuestItem(lua_State *L)
 /* Info   : counts quest items inside the inventory of the player            */
 /*          where target_obj is inside                                       */
 /*****************************************************************************/
+// bad function design , not an extern loop and questtrigger
+// has no initial trigger type check
+// can count only one item, what is first in inv or self->data.object
+// targets must not be the first entry in a trigger, so needs the questinfo object to count the first kill item in first target
+// questtrigger can also have a questupdate as first object on inv pointer, so to count 1 quest item it need the item themself
 static int GameObject_NrofQuestItem(lua_State *L)
 {
-    int           nrof = 0;
+    int             nrof = 0;
     const object_t *myob, *player;
-    lua_object   *self;
+    lua_object     *self;
 
     get_lua_args(L, "O", &self);
 
@@ -5147,8 +5167,7 @@ static int GameObject_UpdateQuest(lua_State *L)
     /* Update quest, returning true or false to indicate success. */
     else
     {
-        int b = hooks->update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL,
-                                    text, NULL);
+        int b = hooks->update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL, text);
 
         lua_pushboolean(L, b);
     }
@@ -5446,25 +5465,200 @@ static int GameObject_AddMobMasks(lua_State *L)
 /* Name   : GameObject_Examine                                               */
 /* Lua    : object:Examine(what)                                             */
 /* Info   : object is object(probably player) examine what                   */
-/* Returns: Char pointer to text buffer.                                     */
+/* Returns: NULL or char pointer to text buffer.                             */
 /*****************************************************************************/
 static int  GameObject_Examine(lua_State *L)
 {
-    lua_object *self,
-               *whatptr;
+    lua_object *self, *whatptr;
     static char *result;
 
     get_lua_args(L, "OO", &self, &whatptr);
 
-    if (WHAT == NULL)
-    {
-        return luaL_error(L, "object:Examine() called with NULL object!");
-    }
+    if (!WHAT) return 0;
 
     result = hooks->examine(WHO, WHAT, 1);
     lua_pushstring(L, result);
     return 1;
+}
 
+/*****************************************************************************/
+/* Name   : GameObject_CancelQuest                                           */
+/* Lua    : object:CancelQuest(quest_trigger)                                */
+/* Info   : object is the player object, quest_trigger is the quest object   */
+/* Returns: true on success.                                                 */
+/*****************************************************************************/
+static int GameObject_CancelQuest(lua_State *L)
+{
+    lua_object *self, *whatptr;
+    player_t *pl;
+
+    get_lua_args(L, "OO", &self, &whatptr);
+
+    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
+    {
+        return luaL_error(L, "object:CancelQuest() can only be called on a player!");
+    }
+
+    if (WHAT->type != TYPE_QUEST_TRIGGER)
+    {
+        return luaL_error(L, "object:CancelQuest() argument must be a quest trigger!");
+    }
+
+    // cancel
+    hooks->cancel_quest(pl, WHAT);
+
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_FinishQuest                                           */
+/* Lua    : object:FinishQuest(quest_trigger)                                */
+/* Info   : object is the player object, quest_trigger is the quest object   */
+/* Returns: true on success.                                                 */
+/*****************************************************************************/
+static int GameObject_FinishQuest(lua_State *L)
+{
+    lua_object *self, *whatptr;
+    player_t *pl;
+
+    get_lua_args(L, "OO", &self, &whatptr);
+
+    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
+    {
+        return luaL_error(L, "object:FinishQuest() can only be called on a player!");
+    }
+
+    if (WHAT->type != TYPE_QUEST_TRIGGER)
+    {
+        return luaL_error(L, "object:FinishQuest() argument must be a quest trigger!");
+    }
+
+    // finish
+    int result = hooks->finish_quest(pl, WHAT);
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_RepeatQuest                                           */
+/* Lua    : object:RepeatQuest(quest_trigger)                                */
+/* Info   : Moves a quest trigger from 'quests_done' back to active folders. */
+/* Returns: true on success.                                                 */
+/*****************************************************************************/
+static int GameObject_RepeatQuest(lua_State *L)
+{
+    lua_object *self, *whatptr;
+    player_t *pl;
+
+    get_lua_args(L, "OO", &self, &whatptr);
+
+    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
+        return luaL_error(L, "object:RepeatQuest() can only be called on a player!");
+
+    if (WHAT->type != TYPE_QUEST_TRIGGER)
+        return luaL_error(L, "object:RepeatQuest() argument must be a quest trigger!");
+
+    if (hooks->quest_count_pending(WHO) >= QUESTS_PENDING_MAX)
+    {
+        hooks->ndi(NDI_UNIQUE | NDI_NAVY, 0, WHO,
+                   "You can't have more than %d open quests.", QUESTS_PENDING_MAX);
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    if (!WHAT->env || WHAT->env != pl->quests_done)
+    {
+        LOG(llevInfo, "LUA RepeatQuest(): Quest '%s' is not in archive.\n", STRING_OBJ_NAME(WHAT));
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    // reactivate
+    hooks->remove_ob(WHAT);
+    hooks->add_quest_trigger(WHO, WHAT);
+
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name    : GameObject_TriggerQuestStep                                     */
+/* Lua     : player:TriggerQuestStep(quest_name, step, [message])            */
+/* Info    : Tries to advance an active normal quest to the specified step.  */
+/* Returns : True if the quest was updated, false otherwise.                 */
+/*****************************************************************************/
+static int GameObject_TriggerQuestStep(lua_State *L)
+{
+    lua_object *self;
+    char *qname;
+    int step;
+    char *msg = NULL;
+    object_t *quest;
+
+    get_lua_args(L, "Osi|s", &self, &qname, &step, &msg);
+
+    if (WHO->type != PLAYER || !CONTR(WHO))
+    {
+        luaL_error(L, "TriggerQuestStep(): Can only be called on a player!");
+        return 0;
+    }
+
+    quest = hooks->find_quests_type_normal(WHO, qname);
+
+    if (!quest)
+    {
+        // Player does not have this quest active
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    // Try to trigger the step, result is 1 when quest was updated
+    int result = hooks->trigger_quest_step(WHO, quest, step, msg);
+
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+/*****************************************************************************/
+/* Name    : GameObject_TriggerQuestItem                                     */
+/* Lua     : player:TriggerQuestItem(qname, [item], [message])               */
+/* Info    : Triggers an item quest. If item is nil, it gives all.           */
+/* Returns : True if the quest was updated, false otherwise.                 */
+/*****************************************************************************/
+static int GameObject_TriggerQuestItem(lua_State *L)
+{
+    lua_object *self, *lua_item = NULL;
+    char *qname, *msg = NULL;
+    object_t *quest;
+
+    get_lua_args(L, "Os|O|s", &self, &qname, &lua_item, &msg);
+
+    if (WHO->type != PLAYER || !CONTR(WHO))
+    {
+        luaL_error(L, "TriggerQuestItem(): Can only be called on a player!");
+        return 0;
+    }
+
+    quest = hooks->find_quests_type_normal(WHO, qname);
+
+    if (!quest)
+    {
+        // Player does not have this quest active
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    // no specific item, try to deliver all
+    if (!lua_item)
+    {
+        lua_pushboolean(L, hooks->trigger_quest_item_all(WHO, quest, msg));
+        return 1;
+    }
+
+    // specific item, try to deliver these
+    lua_pushboolean(L, hooks->trigger_quest_item_specific(WHO, quest, lua_item->data.object, msg));
+    return 1;
 }
 
 /* FUNCTIONEND -- End of the GameObject methods. */

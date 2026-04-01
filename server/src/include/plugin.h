@@ -251,6 +251,7 @@ struct plugin_hooklist
     int (*buff_add)(object_t *, object_t *, short);
     int  (*buff_remove)(object_t *, char *, uint32);
     /* C */
+    void (*cancel_quest)(player_t *, object_t *);
     int (*cast_spell)(object_t *, object_t *, int, int, int, SpellTypeFrom, char *);
     int (*change_egomode)(object_t *, object_t *, int, player_t *);
     sint8 (*check_path)(const char *, uint8);
@@ -281,7 +282,9 @@ struct plugin_hooklist
     archetype_t *(*find_archetype)(const char *);
     artifact_t *(*find_artifact)(const char *);
     object_t *(*find_next_object)(object_t *, uint8, uint8, object_t *);
+    object_t *(*find_quests_type_normal)(object_t *, const char *);
     int (*FindFace)(const char *, int);
+    int (*finish_quest)(player_t *, object_t *);
 #ifdef DEBUG_FIX_PLAYER
     void (*fix_player)(object_t *, char *);
 #else
@@ -400,12 +403,15 @@ struct plugin_hooklist
     sint32 (*thing_declare)(object_t *, object_t *, object_t *, sint32, uint32, objectlink_t **);
     object_t *(*thing_drop_to_floor)(object_t *, object_t *, uint32);
     object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32);
+    int (*trigger_quest_item_all)(object_t *, object_t *, const char *);
+    int (*trigger_quest_item_specific)(object_t *, object_t *, object_t *, const char *);
+    int (*trigger_quest_step)(object_t *, object_t *, int, const char *);
     void (*turn_off_light)(object_t *);
     void (*turn_on_light)(object_t *);
     /* U */
     struct mob_known_obj *(*update_npc_knowledge)(object_t *, object_t *, rv_t *, int, int);
     void (*update_ob_speed)(object_t *);
-    int (*update_quest)(object_t *, uint8, object_t *, char *, char *);
+    int (*update_quest)(object_t *, uint8, object_t *, char *);
     int (*unlearn_skill)(object_t *, int);
     /* V */
     /* W */

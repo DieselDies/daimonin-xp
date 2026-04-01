@@ -121,7 +121,7 @@ function QuestManager:GetStatus()
             -- For normal quests check generic quest status.
             ---------
             if qm.trigger.subtype == game.QUEST_NORMAL then
-                if qm.trigger.magic < qm.trigger.state then
+                if qm.trigger.last_heal < qm.trigger.state then
                     return game.QSTAT_ACTIVE
                 end
             ---------

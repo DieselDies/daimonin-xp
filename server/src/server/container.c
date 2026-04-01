@@ -122,7 +122,7 @@ int container_link(player_t *const pl, object_t *const sack)
                 (this->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL ||
                  this->subtype == SUBTYPE_QUEST_TRIGGER_ITEM))
             {
-                insert_quest_item(this, pl->ob);
+                process_quest_trigger(pl->ob, this);
             }
         }
     }

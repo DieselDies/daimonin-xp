@@ -47,6 +47,7 @@ struct plugin_hooklist  hooklist    =
     buff_add,
     buff_remove,
     /* C */
+    cancel_quest,
     cast_spell,
     change_egomode,
     check_path,
@@ -75,7 +76,9 @@ struct plugin_hooklist  hooklist    =
     find_archetype,
     find_artifact,
     find_next_object,
+    find_quests_type_normal,
     FindFace,
+    finish_quest,
     fix_player,
     free_mempool,
     /* G */
@@ -181,6 +184,9 @@ struct plugin_hooklist  hooklist    =
     thing_declare,
     thing_drop_to_floor,
     thing_pick_up,
+    trigger_quest_item_all,
+    trigger_quest_item_specific,
+    trigger_quest_step,
     turn_off_light,
     turn_on_light,
     /* U */

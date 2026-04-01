@@ -75,6 +75,7 @@ typedef struct _archetype_global
     archetype_t *_quest_info;
     archetype_t *_quest_trigger;
     archetype_t *_quest_update;
+    archetype_t *_quest_object;
     archetype_t *_player_info;
     archetype_t *_force;
     archetype_t *_guild_force;

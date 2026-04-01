@@ -72,6 +72,7 @@ void init_archetypes()
     SET_GLOBAL_ARCHETYPE(quest_info);
     SET_GLOBAL_ARCHETYPE(quest_trigger);
     SET_GLOBAL_ARCHETYPE(quest_update);
+    SET_GLOBAL_ARCHETYPE(quest_object);
     SET_GLOBAL_ARCHETYPE(player_info);
     SET_GLOBAL_ARCHETYPE(force);
     SET_GLOBAL_ARCHETYPE(guild_force);

@@ -30,6 +30,7 @@
 static struct method_decl Game_methods[] =
 {
     {"CreateObject",     Game_CreateObject},
+    {"CreateQuestItem",  Game_CreateQuestItem},
     {"EnumerateCoins",   Game_EnumerateCoins},
     {"FindPlayer",       Game_FindPlayer},
     {"GetExpThreshold",  Game_GetExpThreshold},
@@ -132,6 +133,7 @@ static struct constant_decl preset_game_constants[] =
     {"CLONE_WITHOUT_INVENTORY", MODE_NO_INVENTORY},
 
     /* colours (newclient.h) -- deprecated, use NDI_COLR_* */
+    // why deprecate these names? and if so, why not use "NDI_WHITE" for NDI_WHITE? 
     {"COLOR_WHITE",   NDI_WHITE},
     {"COLOR_ORANGE",  NDI_ORANGE},
     {"COLOR_NAVY",    NDI_NAVY},
@@ -149,7 +151,7 @@ static struct constant_decl preset_game_constants[] =
     {"VIM_MSG",      NDI_VIM},
     {"UNIQUE_MSG",   NDI_UNIQUE}, // deprecated, scripts needn't worry about this
 
-    /* ndi colours and flags (newclient.h) -- TODO: Coming soon */
+    /* ndi colours and flags (newclient.h) -- TODO: ... */
     {"NDI_COLR_WHITE",   NDI_WHITE},
     {"NDI_COLR_ORANGE",  NDI_ORANGE},
     {"NDI_COLR_NAVY",    NDI_NAVY},
@@ -1390,6 +1392,55 @@ static int Game_PrintTimeAndDate(lua_State *L)
 
     lua_pushstring(L, hooks->print_tad(&tad, flags));
     return 1;
+}
+
+/********************************************************************************/
+/* Name    : Game_CreateQuestItem                                               */
+/* Lua     : game:CreateQuestItem([name], [nrof], [arch], [title], [slaying])   */
+/* Info    : Creates a temporary quest object used for specific triggers.       */
+/* Defaults to 'quest_object' archetype if arch is nil/empty.                   */
+/********************************************************************************/
+static int Game_CreateQuestItem(lua_State *L)
+{
+    char *name = NULL, *archname = NULL, *title = NULL, *slaying = NULL;
+    int nrof = 1;
+    object_t *myob;
+    lua_object *self;
+    archetype_t *at;
+
+    get_lua_args(L, "G|sisss", &self, &name, &nrof, &archname, &title, &slaying);
+
+    at = (archname && *archname) ? hooks->find_archetype(archname) : hooks->archetype_global->_quest_object;
+
+    if (!at)
+    {
+        return luaL_error(L, "game:CreateQuestItem(): Archetype not found!");
+    }
+
+    myob = hooks->arch_to_object(at);
+    if (!myob)
+    {
+        return luaL_error(L, "game:CreateQuestItem(): Failed to create object from archetype!");
+    }
+
+    if (name && *name)
+    {
+        SHSTR_FREE_AND_ADD_STRING(myob->name, name);
+    }
+
+    myob->nrof = (nrof > 0) ? nrof : 1;
+
+    if (title && *title)
+    {
+        SHSTR_FREE_AND_ADD_STRING(myob->title, title);
+    }
+
+    if (slaying && *slaying)
+    {
+        SHSTR_FREE_AND_ADD_STRING(myob->slaying, slaying);
+    }
+
+    return push_object(L, &GameObject, myob);
 }
 
 /* FUNCTIONEND -- End of the Lua plugin functions. */
