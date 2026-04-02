@@ -9763,7 +9763,7 @@ editor 2:items/armour/helmet
 Object
 title of inferior dexterity
 dex 1
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 4
 type 34
@@ -9779,7 +9779,7 @@ editor 2:items/armour/helmet
 Object
 title of lesser dexterity
 dex 2
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 8
 type 34
@@ -9795,7 +9795,7 @@ editor 2:items/armour/helmet
 Object
 title of small dexterity
 dex 3
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 16
 type 34
@@ -9811,7 +9811,7 @@ editor 2:items/armour/helmet
 Object
 title of medium dexterity
 dex 4
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 28
 type 34
@@ -9827,7 +9827,7 @@ editor 2:items/armour/helmet
 Object
 title of large dexterity
 dex 5
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 44
 type 34
@@ -9843,7 +9843,7 @@ editor 2:items/armour/helmet
 Object
 title of greater dexterity
 dex 6
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 56
 type 34
@@ -9859,7 +9859,7 @@ editor 2:items/armour/helmet
 Object
 title of superior dexterity
 dex 7
-item_skill 4
+item_skill 1
 is_magical 1
 item_level_art 80
 type 34
