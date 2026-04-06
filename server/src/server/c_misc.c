@@ -1324,3 +1324,41 @@ int command_exp(object_t *op, char *params) // we don't need params here
     }
     return COMMANDS_RTN_VAL_OK;
 }
+
+int command_roll(object_t *op, char *params)
+{
+    if (op == NULL || op->type != PLAYER)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    int p1 = 1, p2 = 100; // default
+    int count = 0;
+
+    if (params && *params)
+    {
+        int a, b;
+        count = sscanf(params, "%d%d", &a, &b);
+
+        if (count == 1)
+        {
+            p2 = a;
+        }
+        else if (count = 2)
+        {
+            p1 = a;
+            p2 = b;
+        }
+    }
+
+    // cap the player input
+    if (p1 < -1000000) p1 = -1000000;
+    if (p1 > 1000000)  p1 = 1000000;
+    if (p2 < -1000000) p2 = -1000000;
+    if (p2 > 1000000)  p2 = 1000000;
+
+    // I send the output to right status window, we could also send it to left chat window by adding NDI_PLAYER flag
+    // RANDOM_ROLL_IN_RANGE can handle twisted min max values
+    ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, NULL, "|%s| rolls %d - %d -> |%d|",
+        op->name, p1, p2, RANDOM_ROLL_IN_RANGE(p1, p2));
+
+    return COMMANDS_RTN_VAL_OK;
+}

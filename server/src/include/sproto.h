@@ -146,6 +146,7 @@ char                       *get_subdir(const char *name);
 int                         command_stuck(object_t *op, char *params);
 int                         command_level(object_t *op, char *params);
 int                         command_exp(object_t *op, char *params);
+int                         command_roll(object_t *op, char *params);
 /* c_move.c */
 int                         command_push_object (object_t *op, char *params);
 int                         command_turn_right (object_t *op, char *params);

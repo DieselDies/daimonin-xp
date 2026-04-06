@@ -92,6 +92,7 @@ CommArray_s Commands[] =
     {"pvp",           command_pvp_stats,      0.0f, 0, NULL}, /* lists pvp stats of specified player */
     {"level",         command_level,          0.0f, 0, NULL}, /* states specified player's level*/
     {"exp",           command_exp,            0.0f, 0, NULL}, /* lists royal exp and bonus exp stats*/
+    {"roll",          command_roll,           0.0f, 0, NULL}, /* roll a dice and show it in player log*/
 #ifdef USE_CHANNELS
     {"channel",       command_channel,        1.0f, 0, NULL}, /* channel system */
 #endif
