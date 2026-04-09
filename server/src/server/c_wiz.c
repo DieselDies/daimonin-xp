@@ -2828,3 +2828,53 @@ int command_waypoint(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_OK;
 }
+
+// sa command, can set a player rank. if player name is missing the player targeted is the sa themself
+int command_set_rank(object_t *op, char *params)
+{
+    if (op == NULL || op->type != PLAYER)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    object_t *target = op;
+    char rank[MEDIUM_BUF] = "";
+    char player[MEDIUM_BUF] = "";
+
+    if (params && *params)
+    {
+        if (sscanf(params, "%s%s", &rank, &player) == 2)
+        {
+            player_t *pl;
+            if (!(pl = find_player(player)))
+            {
+                ndi(NDI_UNIQUE, 0, op, "No such player.");
+                return COMMANDS_RTN_VAL_ERROR;
+            }
+            target = pl->ob;
+        }
+    }
+
+    object_t *ob;
+    for (ob = target->inv; ob; ob = ob->below)
+    {
+        if (ob->name && ob->name == shstr_cons.RANK_FORCE &&
+            ob->arch == archetype_global._rank_force)
+        {
+            if (*rank)
+            {
+                SHSTR_FREE_AND_ADD_STRING(ob->title, rank);
+            }
+            else
+            {
+                SHSTR_FREE(ob->title);
+            }
+
+            CONTR(target)->socket.ext_title_flag = 1; /* demand update to client */
+            return COMMANDS_RTN_VAL_OK;
+        }
+    }
+
+    ndi(NDI_UNIQUE, 0, op, "Error : Missing rank_force.");
+    // todo log this, perhaps try to add a new rank force, so this command can also repair chars with removed rank force
+
+    return COMMANDS_RTN_VAL_ERROR;
+}

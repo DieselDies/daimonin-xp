@@ -1362,3 +1362,25 @@ int command_roll(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_OK;
 }
+
+// show ranks
+int command_ranks(object_t *op, char *params)
+{
+    if (op == NULL || op->type != PLAYER)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_rank, NULL, op, op, NULL, NULL, 1, 0);
+
+    return COMMANDS_RTN_VAL_OK;
+}
+
+// set/unset rank
+int command_rank(object_t *op, char *params)
+{
+    if (op == NULL || op->type != PLAYER)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_rank, NULL, op, op, NULL, params, 0, 0);
+
+    return COMMANDS_RTN_VAL_OK;
+}

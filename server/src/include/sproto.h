@@ -147,6 +147,8 @@ int                         command_stuck(object_t *op, char *params);
 int                         command_level(object_t *op, char *params);
 int                         command_exp(object_t *op, char *params);
 int                         command_roll(object_t *op, char *params);
+int                         command_rank(object_t *op, char *params);
+int                         command_ranks(object_t *op, char *params);
 /* c_move.c */
 int                         command_push_object (object_t *op, char *params);
 int                         command_turn_right (object_t *op, char *params);
@@ -211,6 +213,7 @@ int                         command_password(object_t *op, char *params);
 int                         command_bonus(object_t *op, char *params);
 int                         command_change_attribute(object_t *op, char *params);
 int                         command_waypoint(object_t *op, char *params);
+int                         command_set_rank(object_t *op, char *params);
 /* commands.c */
 void                        init_commands(void);
 /* container.c */

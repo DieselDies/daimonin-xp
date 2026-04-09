@@ -1533,6 +1533,7 @@ EXTERN struct shstr_constants
     shstr_t *plugin_script_player_exp;
     shstr_t *plugin_script_player_death;
     shstr_t *plugin_script_player_logout;
+    shstr_t *plugin_script_player_rank;
     shstr_t *plugin_script_help;
     shstr_t *interface_waypoint;
 } shstr_cons;

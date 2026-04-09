@@ -2352,12 +2352,11 @@ static int GameObject_SetGender(lua_State *L)
 /* Name   : GameObject_SetRank                                               */
 /* Lua    : object:SetRank(rank_string)                                      */
 /* Info   : Set the rank of an object to rank_string                         */
-/*          Rank string 'Mr' is special for no rank                          */
+/*          Rank string "" is no rank                                        */
 /*****************************************************************************/
 static int GameObject_SetRank(lua_State *L)
 {
-    object_t     *walk,
-               *next;
+    object_t   *walk, *next;
     char       *rank;
     lua_object *self;
 
@@ -2377,7 +2376,7 @@ static int GameObject_SetRank(lua_State *L)
             walk->name == hooks->shstr_cons->RANK_FORCE &&
             walk->arch == hooks->archetype_global->_rank_force)
         {
-            if (strcmp(rank, "Mr") == 0) /* Mr = keyword to clear title and not add it as rank */
+            if (!rank || *rank == '\0')
             {
                 SHSTR_FREE(walk->title);
             }

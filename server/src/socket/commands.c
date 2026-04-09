@@ -93,6 +93,8 @@ CommArray_s Commands[] =
     {"level",         command_level,          0.0f, 0, NULL}, /* states specified player's level*/
     {"exp",           command_exp,            0.0f, 0, NULL}, /* lists royal exp and bonus exp stats*/
     {"roll",          command_roll,           0.0f, 0, NULL}, /* roll a dice and show it in player log*/
+    {"rank",          command_rank,           0.0f, 0, NULL}, /* set/unset rank*/
+    {"ranks",         command_ranks,          0.0f, 0, NULL}, /* show avaiable ranks*/
 #ifdef USE_CHANNELS
     {"channel",       command_channel,        1.0f, 0, NULL}, /* channel system */
 #endif
@@ -268,6 +270,8 @@ CommArray_s CommandsSA[] =
     {"check_fd",     command_check_fd,          0.0f, 1, CHANNEL_NAME_SA},
     {"malloc",       command_malloc,            0.0f, 1, CHANNEL_NAME_SA},
     {"change",       command_change_attribute,  0.0f, 1, CHANNEL_NAME_SA},
+    {"setrank",      command_set_rank,          0.0f, 1, CHANNEL_NAME_SA},
+
 };
 
 /* sort the commands for faster access */
