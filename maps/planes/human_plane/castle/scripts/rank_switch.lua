@@ -1,6 +1,5 @@
--- this is only a fast solution to have a way for players who finished knight quest to add/remove their "Sir" title.
--- i want extend this to more titles stored in a datastore system
--- also a command to switch titles would be better than this npc.
+-- this was only a fast solution to have a way for players who finished knight quest to add/remove their "Sir" title using an npc
+-- with the implementation of the /rank command there is no need anymore for this npc and script
 
 npc = event.me
 player = event.activator
@@ -20,7 +19,7 @@ function topicGreetings()
       ib:SetMsg("Nice to see you, |" .. rank_force.title .. "| " .. player:GetName() .. ".")
 
       if rank_force.title ~= nil and rank_force.title ~= "" then
-        ib:AddLink("Set my rank title to titleless.", "Mr")
+        ib:AddLink("Set my rank title to titleless.", "titleless")
       end
 
       if player.f_is_female == true then
@@ -40,10 +39,10 @@ function topicGreetings()
   end
 end
 
-function topicMr()
+function topicTitleless()
   if knight_qstat == game.QSTAT_DONE then
     if rank_force ~= nil and rank_force.title ~= nil and rank_force.title ~= "" then
-      player:SetRank("Mr") -- Mr is keyword to clear rank title
+      player:SetRank("")
     end
   end
   topicGreetings()
@@ -78,7 +77,7 @@ end
 require("topic_list")
 tl = TopicList()
 tl:SetDefault(topicGreetings)
-tl:AddTopics("mr", topicMr)
+tl:AddTopics("titleless", topicTitleless)
 tl:AddTopics("sir", topicSir)
 tl:AddTopics("dame", topicDame)
 ib:ShowSENTInce(game.GUI_NPC_MODE_NPC, tl:CheckMessage(event, true))
