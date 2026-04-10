@@ -80,8 +80,9 @@ static void free_container_monster(object_t *monster, object_t *op)
  * Returns: 1 if the player is the first one to open the container,
  * 0 if others already have it open OR if the link failed (e.g. death by trap).
  */
-// first player opening means every time a player is the only one opening a trap we trigger this
+// first player opening means EVERY time a player is opening a container without another player linked to it
 // this is a lot of overload for players opening their containers in apartments
+// beside this function is also called each time a player opens a container in his inventory
 // see also apply.c ApplyContainer
 int container_link(player_t *const pl, object_t *const sack)
 {
@@ -195,7 +196,13 @@ int container_link(player_t *const pl, object_t *const sack)
 
     // --- Autoloot Section ---
     // triggers only with a marked container and only on corpse on maps
-    if (sack->subtype & SUBTYPE_CONTAINER_CORPSE && sack->map)
+
+    // a player in sa mode applying a container will not search & explode runes in above logic.
+    // because we skipped redundant prechecking here "if someone is allowed to pickup something",
+    // and used the existing "thing_pick_up" machinery, we now run in a problem.
+    // sa will autoloot traps or other normally non lootable items.
+    // means atm it is best to NOT allow autolooting for players running around in sa mode with a marked container.
+    if (!(pl->gmaster_mode & GMASTER_MODE_SA) && sack->subtype & SUBTYPE_CONTAINER_CORPSE && sack->map)
     {
         object_t *mark = find_marked_object(pl->ob);
         if (mark && mark->type == CONTAINER)

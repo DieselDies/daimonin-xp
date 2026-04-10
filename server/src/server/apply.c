@@ -623,6 +623,14 @@ static void ApplyContainer(object_t *op, object_t *sack)
             SET_FLAG(sack, FLAG_APPLIED);
             OBJECT_UPDATE_UPD(sack, UPD_FLAGS);
 
+            // container_trap(op, sack); /* search & explode a rune in the container */
+            // this is only the trigger when we apply/ready a container
+            // when we apply/open a container we call container_link
+            // so when we apply/open in our own inventory we for sure trigger another container_trap looping our inv
+            // AND we trigger a loop searching for quest triggers
+
+            // this needs for sure a rework, with addionally flag(s) on the containers
+            // for now keep at least this apply/ready container check inactive
             /* Performance Optimization:
              * Deactivated container_trap() for player inventory items.
              * Current Issue: This logic iterates through the entire container
@@ -636,8 +644,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
              * containers (as the check triggers for every 'first' opener).
              *
              * TODO: Implement FLAG_HAS_TRAP on containers to skip the scan.
-             * See also: container_link() in container.c for map-based traps.
-             // container_trap(op, sack); /* search & explode a rune in the container */
+             * See also: container_link() in container.c. */
         }
     }
 }
