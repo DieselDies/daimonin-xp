@@ -130,7 +130,7 @@ function QuestManager:GetStatus()
             elseif qm.trigger.subtype == game.QUEST_KILL then
                 for obj in obj_inventory(qm.trigger) do
                     if obj.type ~= game.TYPE_QUEST_UPDATE and
-                        obj.level < obj.last_sp then
+                        obj.weight_limit < obj.last_sp then
                         return game.QSTAT_ACTIVE
                     end
                 end
@@ -252,7 +252,7 @@ function QuestManager:AddItemList(ib)
     -- For normal quests just report if it is complete or not.
     ---------
     if self.trigger.subtype == game.QUEST_NORMAL then
-        if self.trigger.state ~= self.trigger.magic then
+        if self.trigger.state ~= self.trigger.last_heal then
             flag = false
         end
     ---------
@@ -261,12 +261,12 @@ function QuestManager:AddItemList(ib)
     elseif self.trigger.subtype == game.QUEST_KILL then
         for obj in obj_inventory(self.trigger) do
             if obj.type ~= game.TYPE_QUEST_UPDATE then
-                if obj.last_sp > obj.level then
-                    body = body .. "\n  " .. obj.name .. ": ~" .. obj.level ..
+                if obj.last_sp > obj.weight_limit then
+                    body = body .. "\n  " .. obj.name .. ": ~" .. obj.weight_limit ..
                            "~/~" .. obj.last_sp .. "~"
                     flag = false
                 else
-                    body = body .. "\n  " .. obj.name .. ": ~" .. obj.level ..
+                    body = body .. "\n  " .. obj.name .. ": ~" .. obj.weight_limit ..
                            "~/~" .. obj.last_sp .. "~ (|complete|)"
                 end
             end
