@@ -8,7 +8,6 @@ animation cause_wounds
 is_animated 1
 last_sp 12
 is_missile 1
-is_named 1
 anim_speed 4
 is_turnable 0
 no_pick 1
@@ -19,7 +18,7 @@ dam 95
 thac0 0
 thacm 0
 level 1
-attack_weaponmagic 100
+attack_death 100
 terrain_flag 32767
 flying 1
 end

@@ -1,0 +1,21 @@
+Object mboulder
+name boulder
+type 2
+no_save 1
+layer 7
+face boulder.101
+last_sp 12
+is_missile 1
+is_turnable 0
+no_pick 1
+walk_on 1
+fly_on 1
+speed 0.5
+dam 130
+thac0 0
+thacm 0
+level 1
+attack_impact 100
+terrain_flag 32767
+flying 1
+end

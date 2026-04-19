@@ -49,116 +49,116 @@ extern int  errno;
 
 spell spells[NROFREALSPELLS]          =
 {
-    {"firestorm",                   SPELL_TYPE_WIZARD, 2,
+    {"firestorm", SPELL_TYPE_WIZARD, 2,
     4, 12, 3, 6,0, 1.0,
     65,      7,      4,      0,
     1, 4, 0, 5, SOUND_MAGIC_FIRE,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_DUST | SPELL_USE_BOOK | SPELL_USE_POTION,
     SPELL_DESC_DIRECTION,
-    PATH_ELEMENTAL, "firebreath",SPELL_ACTIVE
+    PATH_ELEMENTAL, "firebreath", SPELL_ACTIVE
     },
 
-    {"icestorm",                    SPELL_TYPE_WIZARD, 2,
+    {"icestorm", SPELL_TYPE_WIZARD, 2,
     4, 12, 3, 6,0,1.0,
     65,      7,      4,      0,
     1, 4, 0, 5, SOUND_MAGIC_ICE,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_BOOK | SPELL_USE_POTION | SPELL_USE_DUST,
     SPELL_DESC_DIRECTION,
-    PATH_ELEMENTAL, "icestorm",SPELL_ACTIVE
+    PATH_ELEMENTAL, "icestorm", SPELL_ACTIVE
     },
 
     // damage is used here for the healing value
-    {"minor healing",               SPELL_TYPE_PRIEST, 1,
+    {"minor healing", SPELL_TYPE_PRIEST, 1,
     6, 8, 3, 6,3,1.0,
     20,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_BALM | SPELL_USE_SCROLL | SPELL_USE_ROD | SPELL_USE_POTION | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS | SPELL_DESC_TOWN,
-    PATH_LIFE, "meffect_green",SPELL_ACTIVE
+    PATH_LIFE, "meffect_green", SPELL_ACTIVE
     },
 
-    {"cure poison",                 SPELL_TYPE_PRIEST, 2,
+    {"cure poison", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,4, 1.0,/* potion only */
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_POTION | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS | SPELL_DESC_TOWN,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"cure disease",                SPELL_TYPE_PRIEST, 2,
+    {"cure disease", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,4, 1.0,/* balm only */
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_BALM | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS | SPELL_DESC_TOWN,
-    PATH_LIFE,"meffect_purple",SPELL_ACTIVE
+    PATH_LIFE,"meffect_purple", SPELL_ACTIVE
     },
 
-    {"strength self",               SPELL_TYPE_WIZARD, 1,
+    {"strength self", SPELL_TYPE_WIZARD, 1,
     5, 12, 3, 6,0,1.0,
     0,       0,     0,      4,
     0, 0, 0, 3,  SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_POTION | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_TOWN,
-    PATH_NATURE, "meffect_yellow",SPELL_ACTIVE
+    PATH_NATURE, "meffect_yellow", SPELL_ACTIVE
     },
 
-    {"identify",                    SPELL_TYPE_WIZARD, 2,
+    {"identify", SPELL_TYPE_WIZARD, 2,
     5, 24, 3, 6,2,1.0,
     0,       0,     0,      0,
     0, 0, 0, 3,  SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_TOWN,
-    PATH_TRANSMUTATION, "meffect_pink",SPELL_ACTIVE
+    PATH_TRANSMUTATION, "meffect_pink", SPELL_ACTIVE
     },
 
-    {"detect magic",                SPELL_TYPE_WIZARD, 2,
+    {"detect magic", SPELL_TYPE_WIZARD, 2,
     5, 8, 3, 6,0,1.0,
     0,       0,     0,      0,
     0, 0, 0, 3,   SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_TOWN,
-    PATH_ABJURATION, "meffect_pink",SPELL_ACTIVE
+    PATH_ABJURATION, "meffect_pink", SPELL_ACTIVE
     },
 
-    {"detect curse",                SPELL_TYPE_PRIEST, 2,
+    {"detect curse", SPELL_TYPE_PRIEST, 2,
     5, 8, 3, 6,0,1.0,
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_SELF | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_ABJURATION, "meffect_pink",SPELL_ACTIVE
+    PATH_ABJURATION, "meffect_pink", SPELL_ACTIVE
     },
 
-    {"remove curse",                SPELL_TYPE_PRIEST, 2,
+    {"remove curse", SPELL_TYPE_PRIEST, 2,
     5, 24, 3, 6,2,1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,     /* scroll */
     SPELL_DESC_SELF | SPELL_DESC_TOWN | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS,
-    PATH_ARCANE, "meffect_blue",SPELL_ACTIVE
+    PATH_ARCANE, "meffect_blue", SPELL_ACTIVE
     },
 
-    {"remove damnation",            SPELL_TYPE_PRIEST, 2,
+    {"remove damnation", SPELL_TYPE_PRIEST, 2,
     5, 36, 3, 6,2,1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK, /* scroll*/
     SPELL_DESC_SELF | SPELL_DESC_TOWN | SPELL_DESC_FRIENDLY | SPELL_DESC_WIS,
-    PATH_ARCANE, "meffect_blue",SPELL_ACTIVE
+    PATH_ARCANE, "meffect_blue", SPELL_ACTIVE
     },
 
-    {"cause light wounds",          SPELL_TYPE_PRIEST, 1,
+    {"cause light wounds", SPELL_TYPE_PRIEST, 1,
     3, 14, 3, 6,0,  1.0,/* scroll*/
     95,      5,      4,      4,
-    1, 6, 0, 5,  SOUND_MAGIC_WOUND,
+    1, 6, 0, 5,  SOUND_MAGIC_COMET,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_DIRECTION | SPELL_DESC_WIS,
-    PATH_DEATH,"cause_wounds",SPELL_ACTIVE
+    PATH_DEATH, "cause_wounds", SPELL_ACTIVE
     },
 
-    {"firebolt",                   SPELL_TYPE_WIZARD, 2,
+    {"firebolt", SPELL_TYPE_WIZARD, 2,
     6, 12, 3, 6,0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_FIRE,
@@ -167,7 +167,7 @@ spell spells[NROFREALSPELLS]          =
     PATH_ELEMENTAL, "firebolt", SPELL_ACTIVE
     },
 
-    {"magic bullet",                SPELL_TYPE_WIZARD, 1,
+    {"magic bullet", SPELL_TYPE_WIZARD, 1,
     3, 14, 3, 6,0,1.0,
     95,      5,      4,      4,
     1, 6, 0, 5,   SOUND_MAGIC_BULLET1,
@@ -176,7 +176,7 @@ spell spells[NROFREALSPELLS]          =
     PATH_CHAOS, "bullet",SPELL_ACTIVE
     },
 
-    {"frostbolt",                   SPELL_TYPE_WIZARD, 2,
+    {"frostbolt", SPELL_TYPE_WIZARD, 2,
     6, 12, 3, 6,0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_ICE,
@@ -185,43 +185,43 @@ spell spells[NROFREALSPELLS]          =
     PATH_ELEMENTAL, "frostbolt", SPELL_ACTIVE
     },
 
-    {"remove depletion",            SPELL_TYPE_PRIEST, 2,
+    {"remove depletion", SPELL_TYPE_PRIEST, 2,
     5, 24, 3, 6,4, 1.0,
     0,       0,     0,      0,
-    0, 0, 0, 0,    SOUND_MAGIC_STAT,
+    0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"probe",                       SPELL_TYPE_WIZARD, 1,
+    {"probe", SPELL_TYPE_WIZARD, 1,
     5, 8, 3, 6,0,1.0,
     1,      5,      4,      4,
     0, 0, 0, 1, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_BOOK,
     SPELL_DESC_TOWN | SPELL_DESC_DIRECTION,
-    PATH_SPIRIT, "probebullet",SPELL_ACTIVE
+    PATH_SPIRIT, "probebullet", SPELL_ACTIVE
     },
 
-    {"remove death sickness",            SPELL_TYPE_PRIEST, 2,
+    {"remove death sickness", SPELL_TYPE_PRIEST, 2,
     5, 24, 3, 6,0, 1.0,
     0,       0,     0,      0,
     0,  0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, /* npc/god only atm */
     SPELL_DESC_SELF | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"restoration",            SPELL_TYPE_PRIEST, 2,
+    {"restoration", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"lightning",                   SPELL_TYPE_WIZARD, 2,
+    {"lightning", SPELL_TYPE_WIZARD, 2,
     6, 12, 3, 6,0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_ELEC,
@@ -230,73 +230,103 @@ spell spells[NROFREALSPELLS]          =
     PATH_ELEMENTAL, "lightning", SPELL_ACTIVE
     },
 
-    {"remove slow",            SPELL_TYPE_PRIEST, 2,
+    {"remove slow", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"remove fear",            SPELL_TYPE_PRIEST, 2,
+    {"remove fear", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"remove snare",            SPELL_TYPE_PRIEST, 2,
+    {"remove snare", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"remove paralysis",            SPELL_TYPE_PRIEST, 2,
+    {"remove paralysis", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"remove confusion",            SPELL_TYPE_PRIEST, 2,
+    {"remove confusion", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
 
-    {"remove blindness",            SPELL_TYPE_PRIEST, 2,
+    {"remove blindness", SPELL_TYPE_PRIEST, 2,
     5, 16, 3, 6,3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
     SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN | SPELL_DESC_WIS,
-    PATH_LIFE, "meffect_purple",SPELL_ACTIVE
+    PATH_LIFE, "meffect_purple", SPELL_ACTIVE
     },
-    {"hallowed ground",             SPELL_TYPE_PRIEST, 50,
+
+    {"hallowed ground", SPELL_TYPE_PRIEST, 50,
     5, 35, 3, 6,3, 1.0,
     30,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
-    PATH_LIGHT, "meffect_purple",SPELL_ACTIVE
+    PATH_LIGHT, "meffect_purple", SPELL_ACTIVE
     },
-    { "summon skeleton fighter",    SPELL_TYPE_PRIEST, 30,
+
+    {"summon skeleton fighter", SPELL_TYPE_PRIEST, 30,
     5, 30, 0, 10,3, 1.0,
     0,       10,     0,      2,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
-    PATH_SPIRIT, "meffect_purple",SPELL_ACTIVE
+    PATH_SPIRIT, "meffect_purple", SPELL_ACTIVE
     },
+
+    {"smite", SPELL_TYPE_PRIEST, 1,
+    3, 14, 3, 6,0,  1.0,
+    95,      5,      4,      4,
+    1, 6, 0, 5,  SOUND_MAGIC_WOUND,
+    SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
+    SPELL_DESC_DIRECTION | SPELL_DESC_WIS,
+    PATH_LIGHT, "smite", SPELL_ACTIVE
+    },
+
+    {"poison", SPELL_TYPE_PRIEST, 1,
+    3, 14, 3, 6,0,  1.0,
+    95,      5,      4,      4,
+    1, 6, 0, 5,  SOUND_MAGIC_POISON,
+    SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
+    SPELL_DESC_DIRECTION | SPELL_DESC_WIS,
+    PATH_DEATH, "poison", SPELL_ACTIVE
+    },
+
+    {"boulder", SPELL_TYPE_WIZARD, 1,
+    3, 14, 3, 6,0,  1.0,
+    130,      5,      4,      4,
+    1, 6, 0, 5,  SOUND_MAGIC_BULLET2,
+    SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
+    SPELL_DESC_DIRECTION,
+    PATH_EARTH, "mboulder", SPELL_ACTIVE
+    },
+
 };
 
 const char   *spellpathnames[NRSPELLPATHS]    =
@@ -857,6 +887,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 
         case SP_BULLET:
         case SP_CAUSE_LIGHT:
+        case SP_SMITE:
+        case SP_POISON:
+        case SP_BOULDER:
         case SP_PROBE:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
         success = fire_arch(op, caster, op->x, op->y, dir, spellarch[type], type, SK_level(caster), 1);
