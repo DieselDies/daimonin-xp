@@ -271,7 +271,7 @@ CommArray_s CommandsSA[] =
     {"malloc",       command_malloc,            0.0f, 1, CHANNEL_NAME_SA},
     {"change",       command_change_attribute,  0.0f, 1, CHANNEL_NAME_SA},
     {"setrank",      command_set_rank,          0.0f, 1, CHANNEL_NAME_SA},
-
+    {"spell",        command_spell,             0.0f, 1, CHANNEL_NAME_SA},
 };
 
 /* sort the commands for faster access */

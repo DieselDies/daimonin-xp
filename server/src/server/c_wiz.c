@@ -2829,7 +2829,7 @@ int command_waypoint(object_t *op, char *params)
     return COMMANDS_RTN_VAL_OK;
 }
 
-// sa command, can set a player rank. if player name is missing the player targeted is the sa themself
+// admin command to set/unset a player rank. If player name is missing the player targeted is the admin themself.
 int command_set_rank(object_t *op, char *params)
 {
     if (op == NULL || op->type != PLAYER)
@@ -2877,4 +2877,176 @@ int command_set_rank(object_t *op, char *params)
     // todo log this, perhaps try to add a new rank force, so this command can also repair chars with removed rank force
 
     return COMMANDS_RTN_VAL_ERROR;
+}
+
+// admin command to manage player spells. If player name is missing the player targeted is the admin themself.
+// spell : shows a short usage line
+// spell all : list of all existing spells
+// spell list [player] : list of spells a player owns (missing player targets the admin)
+// spell learn <spell> : learn spell (admin)
+// spell unlearn <spell> : unlearn spell (admin)
+// spell teach <player> <spell> : teach spell
+// spell unteach <player> <spell> : unteach spell
+
+// console parser is trimming all leading and ending spaces, also reducing spaces between args to max 1 space
+// but to be save we use a while loop to jump over the spaces
+int command_spell(object_t *op, char *params)
+{
+    if (!op || op->type != PLAYER) return COMMANDS_RTN_VAL_ERROR;
+
+    if (!params || !*params)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Usage: /spell <all, list, (un)learn, (un)teach>");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    char subcmd[MEDIUM_BUF] = "";
+    sscanf(params, "%s", subcmd);
+
+    // ALL: list all existing spells
+    if (!strcasecmp(subcmd, "all"))
+    {
+        ndi(NDI_UNIQUE, 0, op, "Global Spell List ([Index] Name):");
+        for (int i = 0; i < NROFREALSPELLS; i++)
+        {
+            if (spells[i].name && *spells[i].name)
+            {
+                ndi(NDI_UNIQUE, 0, op, "- [%3d] %s", i, spells[i].name);
+            }
+        }
+        return COMMANDS_RTN_VAL_OK_SILENT;
+    }
+
+    // we can add this here directly, because incoming params is for sure left trimmed
+    char *ptr = params + strlen(subcmd);
+    while (*ptr == ' ') ptr++;
+    char playername[MEDIUM_BUF] = "";
+
+    // LIST: list spells of player
+    if (!strcasecmp(subcmd, "list"))
+    {
+        player_t *pl_target = NULL;
+
+        if (*ptr != '\0' && sscanf(ptr, "%s", playername) == 1)
+        {
+            pl_target = find_player(playername);
+        }
+        else
+        {
+            pl_target = CONTR(op);
+        }
+
+        if (!pl_target)
+        {
+            ndi(NDI_UNIQUE, 0, op, "Player '%s' not found.", playername);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+
+        ndi(NDI_UNIQUE, 0, op, "Spells known by %s:", pl_target->ob->name);
+        for (int i = 0; i < pl_target->nrofknownspells; i++)
+        {
+            int sp_idx = pl_target->known_spells[i];
+            ndi(NDI_UNIQUE, 0, op, "- [%d] %s", sp_idx, spells[sp_idx].name);
+        }
+        return COMMANDS_RTN_VAL_OK_SILENT;
+    }
+
+    object_t *target = NULL;
+    int mode = 0; // 0 is unlearn/unteach, anything else is learn/teach
+    // (UN)LEARN, (UN)TEACH
+    if (!strcasecmp(subcmd, "learn"))
+    {
+        target = op;
+        mode = 1;
+    }
+    else if(!strcasecmp(subcmd, "unlearn"))
+    {
+        target = op;
+    }
+    else if (!strcasecmp(subcmd, "teach"))
+    {
+        mode = 1;
+    }
+    else if (!strcasecmp(subcmd, "unteach"))
+    {
+        // nothing to do here
+    }
+    else
+    {
+        ndi(NDI_UNIQUE, 0, op, "Unknown sub-command. Use <all, list, (un)learn, (un)teach>.");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    if (!target) // means teach or unteach, so we need to scan for a playername first
+    {
+        if (*ptr == '\0' || sscanf(ptr, "%s", playername) != 1)
+        {
+            ndi(NDI_UNIQUE, 0, op, "Usage: /spell %s <player> <spellname>", subcmd);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+
+        player_t *pl_target = find_player(playername);
+        if (!pl_target)
+        {
+            ndi(NDI_UNIQUE, 0, op, "Player '%s' not found.", playername);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+
+        target = pl_target->ob;
+        ptr = strstr(ptr, playername) + strlen(playername);
+        while (*ptr == ' ') ptr++;
+    }
+
+    if (!*ptr)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Usage: /spell %s %s <spellname>", subcmd, playername);
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    int sp_idx = look_up_spell_name(ptr);
+    if (sp_idx == -1)
+    {
+        // if admin wants to use the spell number directly
+        if (isdigit(ptr[0]))
+        {
+            sp_idx = atoi(ptr);
+            if (sp_idx < 0 || sp_idx >= NROFREALSPELLS) sp_idx = -1;
+        }
+    }
+
+    if (sp_idx == -1)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Spell '%s' not found.", ptr);
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    if (mode)
+    {
+        if (check_spell_known(target, sp_idx))
+        {
+            ndi(NDI_UNIQUE, 0, op, "%s does already know that spell.", target->name);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+        else
+        {
+            do_learn_spell(target, sp_idx);
+            if (op != target)
+                ndi(NDI_UNIQUE, 0, op, "Taught [%d] %s to %s.", sp_idx, spells[sp_idx].name, target->name);
+        }
+    }
+    else
+    {
+        if (!check_spell_known(target, sp_idx))
+        {
+            ndi(NDI_UNIQUE, 0, op, "%s doesn't know that spell.", target->name);
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+        else
+        {
+            do_forget_spell(target, sp_idx);
+            if (op != target)
+                ndi(NDI_UNIQUE, 0, op, "Untaught [%d] %s from %s.", sp_idx, spells[sp_idx].name, target->name);
+        }
+    }
+    return COMMANDS_RTN_VAL_OK;
 }

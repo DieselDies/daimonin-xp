@@ -214,6 +214,7 @@ int                         command_bonus(object_t *op, char *params);
 int                         command_change_attribute(object_t *op, char *params);
 int                         command_waypoint(object_t *op, char *params);
 int                         command_set_rank(object_t *op, char *params);
+int                         command_spell(object_t *op, char *params);
 /* commands.c */
 void                        init_commands(void);
 /* container.c */
