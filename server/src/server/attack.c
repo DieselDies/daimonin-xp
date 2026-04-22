@@ -189,12 +189,6 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* do one swing */
     }
 
-    if (op->type == MONSTER && QUERY_FLAG(op, FLAG_LIFELINKED) &&
-        OBJECT_VALID(op->owner, op->owner_count))
-    {
-        damage_ob(op->owner, dam, hitter, ENV_ATTACK_YES);
-    }
-
     /* don't get in hp recovery mode when something is hitting you */
     if (target->type == PLAYER)
         CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;
@@ -633,6 +627,12 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
             }
             maxdam += HitPlayerAttacktype(op, hitter, &flags, dam, attacknum, 0);
         }
+    }
+
+    if (op->type == MONSTER && QUERY_FLAG(op, FLAG_LIFELINKED) &&
+        OBJECT_VALID(op->owner, op->owner_count))
+    {
+        damage_ob(op->owner, dam, hitter, ENV_ATTACK_YES);
     }
 
     /* don't get in hp recovery mode when something is hitting you */
