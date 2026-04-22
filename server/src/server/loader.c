@@ -956,7 +956,7 @@ static int loadfunc_call(CommandEntry *cmd, _obX *obX, object_t *ob, const char 
 #define LOADER_COMMAND_STAT_OVERRIDE(_LABEL_, _OV_, _TYPE_, ...) \
     { #__VA_ARGS__#_LABEL_, offsetof(object_t, stats), offsetof(living_t, _OV_), 0, sizeof(_TYPE_), loadfunc_stat }
 
-// Uses SET_OR_CLEAR_FLAG to toggle; second argument 
+// Uses SET_OR_CLEAR_FLAG to toggle; second argument
 #define LOADER_COMMAND_FLAG(_LABEL_, _FLAG_) \
     { #_LABEL_, (_FLAG_), 0, 0, 0, loadfunc_flag }
 
@@ -1049,7 +1049,7 @@ static CommandEntry commands[] =
     LOADER_COMMAND_STAT_OVERRIDE(pow, Pow, stat_t, +),
     LOADER_COMMAND_STAT_OVERRIDE(str, Str, stat_t, +),
     LOADER_COMMAND_STAT_OVERRIDE(wis, Wis, stat_t, +),
-    
+
     // %more stats
     LOADER_COMMAND_STAT_OVERRIDE(cha, Cha, stat_t, %),
     LOADER_COMMAND_STAT_OVERRIDE(con, Con, stat_t, %),
@@ -1092,6 +1092,7 @@ static CommandEntry commands[] =
     LOADER_COMMAND_BASIC(last_grace, sint16),
     LOADER_COMMAND_BASIC(deflect_missile, sint8),
     LOADER_COMMAND_BASIC(deflect_castable, sint8),
+    LOADER_COMMAND_BASIC(manashield_level, uint8),
 
     // +basics
     LOADER_COMMAND_BASIC(last_sp, sint16, +),
@@ -1112,7 +1113,7 @@ static CommandEntry commands[] =
     LOADER_COMMAND_BASIC_OVERRIDE(container, weight_limit, sint32),
     LOADER_COMMAND_BASIC_OVERRIDE(object_int1, enemy_count, tag_t),
     LOADER_COMMAND_BASIC_OVERRIDE(object_int3, owner_count, tag_t),
-   
+
     // attacks
     LOADER_COMMAND_DAMAGE_TYPE(attack_slash, attack, ATNR_SLASH),
     LOADER_COMMAND_DAMAGE_TYPE(attack_cleave, attack, ATNR_CLEAVE),
@@ -1248,7 +1249,7 @@ static CommandEntry commands[] =
     LOADER_COMMAND_DAMAGE_TYPE(resist_weaponmagic, resist, ATNR_WEAPONMAGIC, +),
     LOADER_COMMAND_DAMAGE_TYPE(resist_cancellation, resist, ATNR_CANCELLATION, +),
     LOADER_COMMAND_DAMAGE_TYPE(resist_countermagic, resist, ATNR_COUNTERMAGIC, +),
-    
+
     // flags
     LOADER_COMMAND_FLAG(applied, FLAG_APPLIED),
     LOADER_COMMAND_FLAG(allowsview, FLAG_ALLOWSVIEW),
@@ -1385,7 +1386,7 @@ static CommandEntry commands[] =
     LOADER_COMMAND_STRING(egoname),
     LOADER_COMMAND_STRING(slaying),
     LOADER_COMMAND_STRING(title),
-    
+
     // objlinks
     LOADER_COMMAND_TREASURELIST(randomitems),
     LOADER_COMMAND_TREASURELIST(abilities),
@@ -1720,6 +1721,13 @@ char *get_ob_diff(const object_t * op, const object_t * op2)
         val = sprintf(pos, "max_buffs %d\n", op->max_buffs); // sint8
         if (val > 0) pos += val;
     }
+
+    if (op->manashield_level != op2->manashield_level)
+    {
+        val = sprintf(pos, "manashield %d\n", op->manashield_level); // uint8
+        if (val > 0) pos += val;
+    }
+
     if (op->buffed != op2->buffed)
     {
         val = sprintf(pos, "buffed %d\n", op->buffed); // uint8
@@ -2475,7 +2483,7 @@ int parse_cmd(ParseMode mode, char *cmd, char *val, object_t * ob, _obX *obX)
             case TYPE_FAST_CMP:
                 // compare rest of the command string
                 if (string_is_same(pos + 1, (char *)current_entry->data.fast_cmp_data.rest_string) == 1)
-                    
+
                     return loadfunc_call(current_entry->data.fast_cmp_data.loader, obX, ob, val);
                 else
                     // we are here, because this is the only possible matching note, but it's not matching the full cmd
