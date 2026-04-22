@@ -140,6 +140,7 @@ enum spellnrs
     SP_SMITE,
     SP_POISON,
     SP_BOULDER,
+    SP_MANA_SHIELD,
 
     NROFREALSPELLS, /* LAST ENTRY */
 

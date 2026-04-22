@@ -1019,6 +1019,8 @@ void fix_player(object_t *op)
     // init regen with default (2.0)
     pl->gen_hp = 0; pl->gen_sp = 0; pl->gen_grace = 20;
 
+    op->manashield_level = 0; // atm this can only come from a force in player, so init it here with 0
+
     // init sums
     sum_str = 0, sum_dex = 0, sum_con = 0, sum_int = 0, sum_wis = 0, sum_pow = 0, sum_cha = 0;
     sum_ac = 0, sum_wc = 0, sum_dam = 0;
@@ -1656,6 +1658,9 @@ fix_player_weapon:
                     else // all other forces
                     {
                         pl->speed_enc_base += tmp->last_sp;
+
+                        // I added mana shield here, we could also add a subtype for the mana shield force? todo?
+                        if (tmp->manashield_level) op->manashield_level = tmp->manashield_level;
 
                         if (tmp->stats.Str) sum_str += tmp->stats.Str;
                         if (tmp->stats.Dex) sum_dex += tmp->stats.Dex;
@@ -2661,6 +2666,12 @@ no_skill_ptr_jmp:
             ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Everything suddenly looks very solid.");
             CONTR(op)->update_los = 1;
         }
+    }
+
+    // only react on vanishing mana shield, all other ndi is done in spell_effect.c cast_buff_force
+    if (op->manashield_level != old.manashield_level && op->manashield_level == 0)
+    {
+        ndi(NDI_UNIQUE | NDI_GREY, 0, op, "Your mana shield fades away. The blue barrier is gone.");
     }
 
     char *buf_out = global_string_buf4096;

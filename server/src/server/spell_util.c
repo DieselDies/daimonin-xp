@@ -50,7 +50,7 @@ extern int  errno;
 spell spells[NROFREALSPELLS]          =
 {
     {"firestorm", SPELL_TYPE_WIZARD, 2,
-    4, 12, 3, 6,0, 1.0,
+    4, 12, 3, 6, 0, 1.0,
     65,      7,      4,      0,
     1, 4, 0, 5, SOUND_MAGIC_FIRE,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_DUST | SPELL_USE_BOOK | SPELL_USE_POTION,
@@ -69,7 +69,7 @@ spell spells[NROFREALSPELLS]          =
 
     // damage is used here for the healing value
     {"minor healing", SPELL_TYPE_PRIEST, 1,
-    6, 8, 3, 6,3,1.0,
+    6, 8, 3, 6, 3, 1.0,
     20,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_BALM | SPELL_USE_SCROLL | SPELL_USE_ROD | SPELL_USE_POTION | SPELL_USE_BOOK,
@@ -78,7 +78,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"cure poison", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,4, 1.0,/* potion only */
+    5, 16, 3, 6, 4, 1.0, /* potion only */
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_POTION | SPELL_USE_BOOK,
@@ -87,7 +87,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"cure disease", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,4, 1.0,/* balm only */
+    5, 16, 3, 6, 4, 1.0, /* balm only */
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_BALM | SPELL_USE_BOOK,
@@ -96,7 +96,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"strength self", SPELL_TYPE_WIZARD, 1,
-    5, 12, 3, 6,0,1.0,
+    5, 12, 3, 6, 0, 1.0,
     0,       0,     0,      4,
     0, 0, 0, 3,  SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_POTION | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
@@ -114,7 +114,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"detect magic", SPELL_TYPE_WIZARD, 2,
-    5, 8, 3, 6,0,1.0,
+    5, 8, 3, 6, 0, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 3,   SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
@@ -123,7 +123,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"detect curse", SPELL_TYPE_PRIEST, 2,
-    5, 8, 3, 6,0,1.0,
+    5, 8, 3, 6, 0, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0,   SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
@@ -132,7 +132,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove curse", SPELL_TYPE_PRIEST, 2,
-    5, 24, 3, 6,2,1.0,
+    5, 24, 3, 6, 2, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,     /* scroll */
@@ -141,7 +141,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove damnation", SPELL_TYPE_PRIEST, 2,
-    5, 36, 3, 6,2,1.0,
+    5, 36, 3, 6, 2, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK, /* scroll*/
@@ -150,7 +150,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"cause light wounds", SPELL_TYPE_PRIEST, 1,
-    3, 14, 3, 6,0,  1.0,/* scroll*/
+    3, 14, 3, 6, 0, 1.0, /* scroll*/
     95,      5,      4,      4,
     1, 6, 0, 5,  SOUND_MAGIC_COMET,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
@@ -159,7 +159,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"firebolt", SPELL_TYPE_WIZARD, 2,
-    6, 12, 3, 6,0, 1.0,
+    6, 12, 3, 6, 0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_FIRE,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_DUST | SPELL_USE_BOOK | SPELL_USE_POTION,
@@ -177,7 +177,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"frostbolt", SPELL_TYPE_WIZARD, 2,
-    6, 12, 3, 6,0, 1.0,
+    6, 12, 3, 6, 0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_ICE,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_DUST | SPELL_USE_BOOK | SPELL_USE_POTION,
@@ -186,7 +186,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove depletion", SPELL_TYPE_PRIEST, 2,
-    5, 24, 3, 6,4, 1.0,
+    5, 24, 3, 6, 4, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST,
@@ -195,7 +195,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"probe", SPELL_TYPE_WIZARD, 1,
-    5, 8, 3, 6,0,1.0,
+    5, 8, 3, 6, 0, 1.0,
     1,      5,      4,      4,
     0, 0, 0, 1, SOUND_MAGIC_DEFAULT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_BOOK,
@@ -204,7 +204,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove death sickness", SPELL_TYPE_PRIEST, 2,
-    5, 24, 3, 6,0, 1.0,
+    5, 24, 3, 6, 0, 1.0,
     0,       0,     0,      0,
     0,  0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, /* npc/god only atm */
@@ -213,7 +213,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"restoration", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -222,7 +222,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"lightning", SPELL_TYPE_WIZARD, 2,
-    6, 12, 3, 6,0, 1.0,
+    6, 12, 3, 6, 0, 1.0,
     108,      8,      4,      0,
     1, 3, 0, 5, SOUND_MAGIC_ELEC,
     SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD | SPELL_USE_DUST | SPELL_USE_BOOK | SPELL_USE_POTION,
@@ -231,7 +231,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove slow", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -240,7 +240,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove fear", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -258,7 +258,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove paralysis", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -267,7 +267,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove confusion", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -276,7 +276,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"remove blindness", SPELL_TYPE_PRIEST, 2,
-    5, 16, 3, 6,3, 1.0,
+    5, 16, 3, 6, 3, 1.0,
     0,       0,     0,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_ROD,
@@ -293,7 +293,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"summon skeleton fighter", SPELL_TYPE_PRIEST, 30,
-    5, 30, 0, 10,3, 1.0,
+    5, 30, 0, 10, 3, 1.0,
     0,       10,     0,      2,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     SPELL_USE_CAST, SPELL_DESC_SELF | SPELL_DESC_WIS,
@@ -301,7 +301,7 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"smite", SPELL_TYPE_PRIEST, 1,
-    3, 14, 3, 6,0,  1.0,
+    3, 14, 3, 6, 0, 1.0,
     95,      5,      4,      4,
     1, 6, 0, 5,  SOUND_MAGIC_WOUND,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
@@ -310,21 +310,30 @@ spell spells[NROFREALSPELLS]          =
     },
 
     {"poison", SPELL_TYPE_PRIEST, 1,
-    3, 14, 3, 6,0,  1.0,
+    3, 14, 3, 6, 0, 1.0,
     95,      5,      4,      4,
     1, 6, 0, 5,  SOUND_MAGIC_POISON,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_DIRECTION | SPELL_DESC_WIS,
-    PATH_DEATH, "poison", SPELL_ACTIVE
+    PATH_NATURE, "poison", SPELL_ACTIVE
     },
 
     {"boulder", SPELL_TYPE_WIZARD, 1,
-    3, 14, 3, 6,0,  1.0,
+    3, 14, 3, 6, 0, 1.0,
     130,      5,      4,      4,
     1, 6, 0, 5,  SOUND_MAGIC_BULLET2,
     SPELL_USE_CAST | SPELL_USE_SCROLL | SPELL_USE_BOOK,
     SPELL_DESC_DIRECTION,
     PATH_EARTH, "mboulder", SPELL_ACTIVE
+    },
+
+    {"mana shield", SPELL_TYPE_WIZARD, 1,
+    5, 12, 3, 6, 0, 1.0,
+    0,       0,     0,      4,
+    0, 0, 0, 3,  SOUND_MAGIC_INVISIBLE,
+    SPELL_USE_CAST | SPELL_USE_HORN | SPELL_USE_WAND | SPELL_USE_POTION | SPELL_USE_ROD | SPELL_USE_SCROLL | SPELL_USE_BOOK,
+    SPELL_DESC_SELF | SPELL_DESC_FRIENDLY | SPELL_DESC_TOWN,
+    PATH_ABJURATION, "meffect_blue", SPELL_ACTIVE
     },
 
 };
@@ -799,8 +808,9 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         break;
 
         case SP_STRENGTH:
+        case SP_MANA_SHIELD:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = cast_change_attr(op, caster, target, dir, type);
+        success = cast_buff_force(op, caster, target, dir, type);
         break;
 
         case SP_DETECT_MAGIC:

@@ -260,6 +260,7 @@ struct object_t
 
     sint8           deflect_castable;   // % of castable damage deflected
     sint8           deflect_missile;    // % of missile damage deflected
+    uint8           manashield_level;
 
     uint16          path_attuned;       /* Paths the object is attuned to */
     uint16          path_repelled;      /* Paths the object is repelled from */

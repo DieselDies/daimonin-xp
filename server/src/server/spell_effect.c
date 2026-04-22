@@ -321,7 +321,7 @@ int cast_summon_skeleton_warrior(object_t *op, int level, int spell_type)
     SET_FLAG(mob, FLAG_LIFELINKED);
     mob->stats.food = 100;
     mob->level = op->chosen_skill->level;
-    
+
     if (!(mob = insert_summon(mob, op)))
     {
         return 0;
@@ -449,31 +449,29 @@ int spring_hallowed_ground(object_t *op, object_t *trap)
     return 0;
 }
 
-// this is only used by self strength spell
-int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type)
+// op is the living entity, in this case a player/npc, caster can be also a device, where the level comes from, target is where we want to cast
+// strength self is also doing an auto self target before the cast
+int cast_buff_force(object_t *op, object_t *caster, object_t *target, int dir, int spell_type)
 {
     if (target == NULL || caster == NULL)
         return 0;
 
     int casting_level = SK_level(caster);
 
-    object_t *tmp = target,
-             *this,
-             *next,
-             *force = NULL;
-    int       is_refresh = 0,
-              msg_flag = 1;
+    object_t *force = NULL;
+    int       is_refresh = 0, // flag if force needs an insert_ob_in_ob
+              need_fix = 0; // flag if force needs a fix call
 
     // search player inv for a matching buff force
-    FOREACH_OBJECT_IN_OBJECT(this, tmp, next)
+    object_t *tmp;
+    for (tmp = target->inv; tmp; tmp = tmp->below)
     {
-        if (this->type == FORCE)
+        if (tmp->type == FORCE)
         {
-            if (this->weight_limit == spell_type)
+            if (tmp->weight_limit == spell_type)
             {
-                force = this; // take existing force
+                force = tmp; // take existing force
                 is_refresh = 1;
-                ndi(NDI_UNIQUE, 0, op, "You recast the spell while in effect.");
                 break;
             }
         }
@@ -489,53 +487,114 @@ int cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, 
     switch (spell_type)
     {
         case SP_STRENGTH:
-          force->speed_left = -1;
-          if (tmp->type != PLAYER)
-          {
-              if (op->type == PLAYER)
-                  ndi(NDI_UNIQUE, 0, op, "You can't cast this kind of spell on your target.");
-              return 0;
-          }
-          else if (op->type == PLAYER && op != tmp)
-              ndi(NDI_UNIQUE, 0, tmp, "%s casts strength on you!", op->name ? op->name : "someone");
+            if (target->type != PLAYER)
+            {
+                if (op->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, op, "You can't cast this kind of spell on your target.");
+                return 0;
+            }
 
-          int buff = 1 + casting_level / 15; // 1-14 str + 1, 15-29 str + 2, ... 105-110 str + 8
-          if (force->stats.Str < buff)
-          {
-              force->stats.Str = buff;
-              if (op->type == PLAYER && op != tmp)
-                  ndi(NDI_UNIQUE, 0, op, "%s get stronger.", tmp->name ? tmp->name : "someone");
-          }
-          else
-          {
-              msg_flag = 0;
-              ndi(NDI_UNIQUE, 0, tmp, "You don't grow stronger but the spell is refreshed.");
-              if (op->type == PLAYER && op != tmp)
-                  ndi(NDI_UNIQUE, 0, op, "%s doesn't grow stronger but the spell is refreshed.",
-                                       tmp->name ? tmp->name : "someone");
-          }
+            if (target != op)
+            {
+                ndi(NDI_UNIQUE, 0, target, "%s casts strength on you!", op->name ? op->name : "someone");
+                if (op->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, op, "You cast strength on %s!", target->name);
+            }
+            else
+                ndi(NDI_UNIQUE, 0, target, "You cast strength on yourself!");
 
-          if (insert_spell_effect(spells[SP_STRENGTH].archname, target->map, target->x, target->y))
-              LOG(llevDebug, "insert_spell_effect() failed: spell:%d, obj:%s caster:%s target:%s\n", spell_type,
-                  STRING_OBJ_NAME(op), STRING_OBJ_NAME(caster), STRING_OBJ_NAME(target));
+            int buff = 1 + casting_level / 15; // 1-14 str + 1, 15-29 str + 2, ... 105-110 str + 8
+            if (force->stats.Str < buff)
+            {
+                force->stats.Str = buff;
+                need_fix = 1;
+                ndi(NDI_UNIQUE, 0, target, "You get stronger.");
+                if (target != op && op->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, op, "%s gets stronger.", target->name);
+            }
 
-          break;
+            if (insert_spell_effect(spells[SP_STRENGTH].archname, target->map, target->x, target->y))
+                LOG(llevDebug, "insert_spell_effect() failed: spell:%d, obj:%s caster:%s target:%s\n", spell_type,
+                    STRING_OBJ_NAME(op), STRING_OBJ_NAME(caster), STRING_OBJ_NAME(target));
+
+            break;
+
+        case SP_MANA_SHIELD:
+            if (target->type != PLAYER)
+            {
+                if (op->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, op, "You can't cast this kind of spell on your target.");
+                return 0;
+            }
+
+            if (target != op)
+            {
+                ndi(NDI_UNIQUE, 0, target, "%s casts mana shield level %d on you!", op->name ? op->name : "someone", casting_level);
+                if (op->type == PLAYER)
+                    ndi(NDI_UNIQUE, 0, op, "You cast mana shield level %d on %s!", casting_level, target->name);
+            }
+            else
+                ndi(NDI_UNIQUE, 0, target, "You cast mana shield level %d on yourself!", casting_level);
+
+            if (force->manashield_level < casting_level)
+            {
+                if (force->manashield_level == 0)
+                {
+                    ndi(NDI_UNIQUE, 0, target, "A shimmering blue barrier surrounds you.");
+                    if (target != op && op->type == PLAYER)
+                        ndi(NDI_UNIQUE, 0, op, "A shimmering blue barrier surrounds %s.", target->name);
+                }
+                else
+                {
+                    ndi(NDI_UNIQUE, 0, target, "Your mana shield shines brighter.");
+                    if (target != op && op->type == PLAYER)
+                        ndi(NDI_UNIQUE, 0, op, "%s's mana shield shines brighter.", target->name);
+                }
+
+                force->manashield_level = casting_level;
+                need_fix = 1;
+            }
+
+            if (insert_spell_effect(spells[SP_MANA_SHIELD].archname, target->map, target->x, target->y))
+                LOG(llevDebug, "insert_spell_effect() failed: spell:%d, obj:%s caster:%s target:%s\n", spell_type,
+                    STRING_OBJ_NAME(op), STRING_OBJ_NAME(caster), STRING_OBJ_NAME(target));
+
+            break;
     }
 
-    // force->speed_left = -1 - SP_level_strength_adjust(op, caster, spell_type) * 0.1f;
-    force->speed_left = -0.1f * casting_level; // this is a little more than 1 minute each 10 levels
+    float duration = -0.1f * casting_level; // this is a little more than 1 minute each 10 levels
     // lvl 1 buffs for 6 seconds, lvl 110 buffs around 11 minutes 30 seconds
+    // don't change to a duration shortening a previous higher cast
+    if (is_refresh)
+    {
+        if (duration < force->speed_left)
+        {
+            force->speed_left = -0.1f * casting_level;
+            ndi(NDI_UNIQUE, 0, target, "Your spell is refreshed.");
+            if (target != op && op->type == PLAYER)
+                ndi(NDI_UNIQUE, 0, op, "%s's spell is refreshed.", target->name);
+        }
+        else
+        {
+            ndi(NDI_UNIQUE, 0, op, "The existing spell is more powerful.");
+        }
+    }
+    else
+    {
+        force->speed_left = -0.1f * casting_level;
+    }
+
     force = check_obj_stat_buffs(force, target);
     SET_FLAG(force, FLAG_IS_USED_UP);
 
     if (!is_refresh)
     {
         SET_FLAG(force, FLAG_APPLIED);
-        force = insert_ob_in_ob(force, tmp);
+        force = insert_ob_in_ob(force, target);
     }
-    if (msg_flag)
+    if (need_fix)
     {
-        FIX_OBJECT(force, tmp, "cast change attr");
+        FIX_OBJECT(force, target, "cast_buff_force");
     }
 
     return 1;

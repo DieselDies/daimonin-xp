@@ -352,7 +352,7 @@ int                         cast_heal(object_t *op, int level, object_t *target,
 int                         cast_summon_skeleton_warrior(object_t *op, int level, int spell_type);
 int                         cast_hallowed_ground(object_t *op, int level, int spell_type);
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
-int                         cast_change_attr(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
+int                         cast_buff_force(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
 object_t                   *cure_what_ails_you(object_t *op, uint8 st1);
 int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
 void                        check_fired_arch(object_t *op);

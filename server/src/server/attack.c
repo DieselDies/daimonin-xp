@@ -539,7 +539,7 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
 
         dam += (int) (level_diff_factor * dam);
     }
-    
+
     // so long we have this extra bonus for level against level, best place to catch to high final damage is also here
     if (dam > MAX_FINAL_DAMAGE)
     {
@@ -685,6 +685,40 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
         op->last_damage = 0;
         op->damage_round_tag = pticks;
     }
+
+    // MANA SHIELD LOGIC
+    if (maxdam > 0 && op->manashield_level > 0 && op->stats.sp > 0)
+    {
+        // Efficiency calculation:
+        // Higher levels reduce the mana cost per damage point.
+        // Formula: Mana_Cost = Damage * (1.5 - (level / 150.0))
+
+        float efficiency = 1.5f - ((float)op->manashield_level / 150.0f);
+        if (efficiency < 0.5f) efficiency = 0.5f; // sanity cap
+
+        int mana_needed = 1 + (int)((float)maxdam * efficiency);
+
+        if (op->stats.sp >= mana_needed) // full absorb
+        {
+            if (op->type == PLAYER)
+                ndi(NDI_UNIQUE, 0, op, "Mana Shield absorbs %d damage (-%d mana).", maxdam, mana_needed);
+
+            op->stats.sp -= mana_needed;
+            maxdam = 0;
+        }
+        else // partial absorb
+        {
+            int absorbed_damage = (int)((float)op->stats.sp / efficiency);
+            if (absorbed_damage <= 0) absorbed_damage = 1;
+
+            if (op->type == PLAYER)
+                ndi(NDI_UNIQUE, 0, op, "Mana Shield absorbs %d damage (-%d mana).", absorbed_damage, op->stats.sp);
+
+            op->stats.sp = 0;
+            maxdam -= absorbed_damage;
+        }
+    }
+
     op->last_damage += maxdam;
 
     /*LOG(llevNoLog,"DMG: %d\n", maxdam);*/
