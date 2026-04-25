@@ -1522,6 +1522,7 @@ EXTERN struct shstr_constants
     shstr_t *starvation;
     shstr_t *drowning;
     shstr_t *emergency_mappath;
+    shstr_t *tutorial_mappath;
     shstr_t *start_mappath;
     shstr_t *bind_mappath;
     shstr_t *nopass;

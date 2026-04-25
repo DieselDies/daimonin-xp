@@ -295,6 +295,15 @@ enum map_memory_t
 #define MAP_ENTER_Y(_M_)         (_M_)->enter_y
 #define MAP_DIFF_OVERRIDE(_M_)   (_M_)->difficulty_override
 
+/* MAP_SET_PLAYER_MAP_INFO_TUTORIAL() sets the map info fields in _PL_'s player
+ * structure to tutorial values. */
+#define MAP_SET_PLAYER_MAP_INFO_TUTORIAL(_PL_) \
+    SHSTR_FREE_AND_ADD_REF((_PL_)->maplevel, shstr_cons.tutorial_mappath); \
+    SHSTR_FREE_AND_ADD_REF((_PL_)->orig_map, shstr_cons.tutorial_mappath); \
+    (_PL_)->status = TUTORIAL_MAP_STATUS; \
+    (_PL_)->map_x = TUTORIAL_MAP_X; \
+    (_PL_)->map_y = TUTORIAL_MAP_Y;
+
 /* MAP_SET_PLAYER_MAP_INFO_DEFAULT() sets the map info fields in _PL_'s player
  * structure to default values. */
 #define MAP_SET_PLAYER_MAP_INFO_DEFAULT(_PL_) \

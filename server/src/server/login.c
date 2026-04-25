@@ -972,7 +972,8 @@ addme_login_msg player_create(NewSocket *ns, player_t **pl_ret, char *name, int 
     pl->orig_stats.Cha = player->stats.Cha = player_template[race].cha;
 
     /* setup start point and default maps */
-    MAP_SET_PLAYER_MAP_INFO_DEFAULT(pl);
+    MAP_SET_PLAYER_MAP_INFO_TUTORIAL(pl);
+    // MAP_SET_PLAYER_MAP_INFO_DEFAULT(pl);
     MAP_SET_PLAYER_BED_INFO_DEFAULT(pl);
     player->x = pl->map_x;
     player->y = pl->map_y;

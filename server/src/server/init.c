@@ -148,6 +148,7 @@ static void init_strings()
     shstr_cons.drowning = shstr_add_string("drowning in a swamp");
 
     shstr_cons.emergency_mappath = shstr_add_string(EMERGENCY_MAPPATH);
+    shstr_cons.tutorial_mappath = shstr_add_string(TUTORIAL_MAP_PATH);
     shstr_cons.start_mappath = shstr_add_string(FALLBACK_START_MAP_PATH);
     shstr_cons.bind_mappath = shstr_add_string(BIND_MAP_MAPPATH);
 

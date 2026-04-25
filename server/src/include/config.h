@@ -538,7 +538,12 @@
 #define EMERGENCY_MAPPATH "/emergency"
 /* emergency is always MULTI and will be called with fixed login */
 
-#define FALLBACK_START_MAP_PATH   "/planes/human_plane/castle/guildhall/ship_interior_0000"
+#define TUTORIAL_MAP_PATH      "/tutorial/dream1"
+#define TUTORIAL_MAP_STATUS    (MAP_STATUS_INSTANCE)
+#define TUTORIAL_MAP_X         (22)
+#define TUTORIAL_MAP_Y         (22)
+
+#define FALLBACK_START_MAP_PATH      "/planes/human_plane/castle/guildhall/ship_interior_0000"
 #define FALLBACK_START_MAP_STATUS    (MAP_STATUS_INSTANCE)
 #define FALLBACK_START_MAP_X         (15)
 #define FALLBACK_START_MAP_Y         (7)
