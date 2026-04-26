@@ -2907,7 +2907,8 @@ int command_spell(object_t *op, char *params)
     if (!strcasecmp(subcmd, "all"))
     {
         ndi(NDI_UNIQUE, 0, op, "Global Spell List ([Index] Name):");
-        for (int i = 0; i < NROFREALSPELLS; i++)
+        int i;
+        for (i = 0; i < NROFREALSPELLS; i++)
         {
             if (spells[i].name && *spells[i].name)
             {
@@ -2943,7 +2944,8 @@ int command_spell(object_t *op, char *params)
         }
 
         ndi(NDI_UNIQUE, 0, op, "Spells known by %s:", pl_target->ob->name);
-        for (int i = 0; i < pl_target->nrofknownspells; i++)
+        int i;
+        for (i = 0; i < pl_target->nrofknownspells; i++)
         {
             int sp_idx = pl_target->known_spells[i];
             ndi(NDI_UNIQUE, 0, op, "- [%d] %s", sp_idx, spells[sp_idx].name);
