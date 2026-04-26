@@ -198,7 +198,6 @@ CommArray_s CommandsGM[] =
     {"gmasterfile",    command_gmasterfile,    0.0f, 1, CHANNEL_NAME_GM},
     {"stats",          command_stats,          0.0f, 1, NULL},
     {"invisibility",   command_invisibility,   0.0f, 1, NULL},
-    {"bonus",          command_bonus,          0.0f, 1, CHANNEL_NAME_GM},
 };
 
 CommArray_s CommandsMW[] =
@@ -272,6 +271,7 @@ CommArray_s CommandsSA[] =
     {"change",       command_change_attribute,  0.0f, 1, CHANNEL_NAME_SA},
     {"setrank",      command_set_rank,          0.0f, 1, CHANNEL_NAME_SA},
     {"spell",        command_spell,             0.0f, 1, CHANNEL_NAME_SA},
+    {"bonus",        command_bonus,             0.0f, 1, CHANNEL_NAME_SA},
 };
 
 /* sort the commands for faster access */
