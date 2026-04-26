@@ -97,7 +97,7 @@ void init_archetypes()
     SET_GLOBAL_ARCHETYPE(skel_fighter1);
     SET_GLOBAL_ARCHETYPE(trap_hallowed_ground);
     SET_GLOBAL_ARCHETYPE(ai_minion_melee);
-	SET_GLOBAL_ARCHETYPE(ai_generic);
+    SET_GLOBAL_ARCHETYPE(ai_generic);
 }
 
 #undef SET_GLOBAL_ARCHETYPE
