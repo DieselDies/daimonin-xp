@@ -31,20 +31,18 @@
 #ifndef __SPELLS_H
 #define __SPELLS_H
 
-#define SPELL_USE_INTERN 0x00  /* special spells - don't list them as avaible spell */
-#define SPELL_USE_CAST   0x01  /* spell can be casted normal */
-#define SPELL_USE_BALM   0x02
-#define SPELL_USE_DUST   0x04
-#define SPELL_USE_SCROLL 0x08
-#define SPELL_USE_HORN   0x10
-#define SPELL_USE_WAND   0x20
-#define SPELL_USE_ROD    0x40
-#define SPELL_USE_POTION 0x80
-#define SPELL_USE_BOOK   0x100 /* well, normally we don't use spellbooks as random stuff
-                                * except some special "quest" spells for quest monster
-                                */
+#define SPELL_USE_INTERN 0x00  // special spells - don't list them as avaible spell - not used by server code
+#define SPELL_USE_CAST   0x01  // spell can be casted normal - defined in spell_util.c - not checked by server code
+#define SPELL_USE_BALM   0x02  // see spell_util.c, only used by treasure.c spell generation
+#define SPELL_USE_DUST   0x04  // same
+#define SPELL_USE_SCROLL 0x08  // same, but not used for scroll generation
+#define SPELL_USE_HORN   0x10  // same
+#define SPELL_USE_WAND   0x20  // same
+#define SPELL_USE_ROD    0x40  // same
+#define SPELL_USE_POTION 0x80  // same, but not used for potion generation
+#define SPELL_USE_BOOK   0x100 // not used
 
-#define SPELL_TYPE_NATURAL 0   /* special case: this is use like a spell but natural ability - effect is non magical */
+#define SPELL_TYPE_NATURAL 0   // we have no natural spells, also spell_damage_adjust handles this as lvlbug
 #define SPELL_TYPE_WIZARD  1   /* base mage spell: using mana */
 #define SPELL_TYPE_PRIEST  2   /* base cleric spell: using grace */
 #define SPELL_TYPE_NROF    2   /* This should be highest number of SPELL_TYPES */
@@ -62,7 +60,7 @@
 
 #define SPELL_DESC_WIS          0x100   /* special flag - if set, this is a "prayer" using WIS
                                          * when not set it use INT as is a spell
-                                         */
+                                         */ // why we need this if we have SPELL_TYPE_PRIEST?
 #define SPELL_ACTIVE 1
 #define SPELL_DEACTIVE 0
 
