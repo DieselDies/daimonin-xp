@@ -646,10 +646,8 @@ local function topic_questComplete()
             ib:AddIcon("Fanrir's Ring", "ring_tin.101", "Fanrir has also given you a ring", 1)
             qb:Finish(3, "10 copper coins")
             player:AddMoney(10, 0, 0, 0)
-            local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 1\nitem_level 2\nend")
-            -- local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\ndam 3\nitem_level 5\nend")
+            local ring = game:LoadObject("arch ring_generic\nidentified 1\nname Fanrir's Ring\nmaxhp 10\nitem_level 2\nend")
             assert(ring, "Could not create ring!")
-            --ring:MakeEgo(game.EGOITEM_MODE_UNBOUND)
             ring:InsertInside(player)
         end
 
