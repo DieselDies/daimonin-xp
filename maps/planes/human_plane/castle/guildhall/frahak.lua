@@ -62,14 +62,18 @@ function quest_reward(questnr)
             ib:AddMsg("|Frah'ak teaches you some of his tricks.|")
             player:SetSkill(game.TYPE_SKILL, skill_number, 0, 1000) -- +exp
         end
+        ib:AddMsg("\n\nHelp Frah'ak more and Frah'ak rewards you more.")
+        ib:AddLink("What you want next?", "hello")
     elseif questnr == 2 then
         ib:SetMsg("Ashahk! Yo bring me mushrooms!\nNow me will give you mighty amulet!\n")
         ib:AddMsg("|Frah'ak gives you an amulet.|")
-        local amulet = game:LoadObject("arch amulet_generic\nidentified 1\nname Frah'ak Amulet\nresist_weaponmagic 20\nitem_level 5\nend")
+        local amulet = game:LoadObject("arch amulet_generic\nidentified 1\nname Frah'ak Amulet\nresist_death 20\nitem_level 5\nend")
         assert(amulet, "Could not create amulet!")
         amulet.message = "Best amulet in world! From mighty Frah'ak. Ogre chief!"
         amulet:MakeEgo(game.EGOITEM_MODE_PLAYER, player.name)
         amulet:InsertInside(player)
+        ib:AddMsg("\n\nHelp Frah'ak more and Frah'ak rewards you more.")
+        ib:AddLink("What you want next?", "hello")
     elseif questnr == 3 then
         ib:SetMsg("Ashahk! Yo bring me tooth from shaman!\nKobold shaman bad time now, ha?\nNow me will teach you remove traps!\n")
         local skill_number = game:GetSkillNr('remove trap')
