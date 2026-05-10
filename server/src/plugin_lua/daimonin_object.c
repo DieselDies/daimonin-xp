@@ -2354,6 +2354,7 @@ static int GameObject_SetGender(lua_State *L)
 /* Lua    : object:SetRank(rank_string)                                      */
 /* Info   : Set the rank of an object to rank_string                         */
 /*          Rank string "" is no rank                                        */
+/*          Function tries to repair a missing rank force                    */
 /*****************************************************************************/
 static int GameObject_SetRank(lua_State *L)
 {
@@ -2366,10 +2367,7 @@ static int GameObject_SetRank(lua_State *L)
     if (WHO->type != PLAYER)
         return 0;
 
-    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
-    // no need to call a fix_player for a rank
-    // also flaging the player here before waiting for the search result is not the best idea
-    // could be we need an addionally object name update, but atm we don't have on lua site
+    object_t *rank_force = NULL;
 
     FOREACH_OBJECT_IN_OBJECT(walk, WHO, next)
     {
@@ -2377,22 +2375,39 @@ static int GameObject_SetRank(lua_State *L)
             walk->name == hooks->shstr_cons->RANK_FORCE &&
             walk->arch == hooks->archetype_global->_rank_force)
         {
-            if (!rank || *rank == '\0')
-            {
-                SHSTR_FREE(walk->title);
-            }
-            else
-            {
-                SHSTR_FREE_AND_ADD_STRING(walk->title, rank);
-            }
-
-            CONTR(WHO)->socket.ext_title_flag = 1; /* demand update to client */
-            return push_object(L, &GameObject, walk);
+            rank_force = walk;
+            break;
         }
     }
-    LOG(llevDebug, "Lua Warning -> SetRank: Object %s has no rank_force!\n", STRING_OBJ_NAME(WHO));
 
-    return 0;
+    if (!rank_force)
+    {
+        rank_force = hooks->arch_to_object(hooks->archetype_global->_rank_force);
+        if (rank_force)
+        {
+            hooks->insert_ob_in_ob(rank_force, WHO);
+            SET_FLAG(rank_force, FLAG_APPLIED);
+            LOG(llevDebug, "Lua Info -> SetRank: Fixed missing rank_force for player %s\n", STRING_OBJ_NAME(WHO));
+        }
+        else
+        {
+            LOG(llevInfo, "Lua Error -> SetRank: Cannot fix missing rank_force, archetype missing!\n");
+            hooks->ndi(NDI_UNIQUE, 0, WHO, "A serious server error occurred: 'rank_force' archetype is missing. Please contact an administrator.");
+            return 0;
+        }
+    }
+
+    if (!rank || *rank == '\0')
+    {
+        SHSTR_FREE(rank_force->title);
+    }
+    else
+    {
+        SHSTR_FREE_AND_ADD_STRING(rank_force->title, rank);
+    }
+
+    CONTR(WHO)->socket.ext_title_flag = 1; /* demand update to client */
+    return push_object(L, &GameObject, rank_force);
 }
 
 /*****************************************************************************/

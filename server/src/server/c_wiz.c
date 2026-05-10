@@ -2829,54 +2829,80 @@ int command_waypoint(object_t *op, char *params)
     return COMMANDS_RTN_VAL_OK;
 }
 
-// admin command to set/unset a player rank. If player name is missing the player targeted is the admin themself.
+// admin command to set/unset a player rank, can also fix missing rank force objects.
+// if admin wants to target himself, he need to type his name
 int command_set_rank(object_t *op, char *params)
 {
     if (op == NULL || op->type != PLAYER)
         return COMMANDS_RTN_VAL_ERROR;
 
-    object_t *target = op;
-    char rank[MEDIUM_BUF] = "";
-    char player[MEDIUM_BUF] = "";
-
-    if (params && *params)
+    if (!params || !*params)
     {
-        if (sscanf(params, "%s%s", &rank, &player) == 2)
-        {
-            player_t *pl;
-            if (!(pl = find_player(player)))
-            {
-                ndi(NDI_UNIQUE, 0, op, "No such player.");
-                return COMMANDS_RTN_VAL_ERROR;
-            }
-            target = pl->ob;
-        }
+        ndi(NDI_UNIQUE, 0, op, "Usage: /setrank <playername> [rank text]");
+        return COMMANDS_RTN_VAL_ERROR;
     }
 
+    char playername[MEDIUM_BUF] = "";
+    if (sscanf(params, "%s", playername) != 1)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Error: Could not parse player name.");
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+
+    player_t *pl_target = find_player(playername);
+    if (!pl_target)
+    {
+        ndi(NDI_UNIQUE, 0, op, "Player '%s' not found.", playername);
+        return COMMANDS_RTN_VAL_ERROR;
+    }
+    object_t *target = pl_target->ob;
+
+    char *rank_ptr = strstr(params, playername) + strlen(playername);
+    while (*rank_ptr == ' ') rank_ptr++;
+
+    object_t *rank_force_item = NULL;
     object_t *ob;
+
     for (ob = target->inv; ob; ob = ob->below)
     {
         if (ob->name && ob->name == shstr_cons.RANK_FORCE &&
             ob->arch == archetype_global._rank_force)
         {
-            if (*rank)
-            {
-                SHSTR_FREE_AND_ADD_STRING(ob->title, rank);
-            }
-            else
-            {
-                SHSTR_FREE(ob->title);
-            }
-
-            CONTR(target)->socket.ext_title_flag = 1; /* demand update to client */
-            return COMMANDS_RTN_VAL_OK;
+            rank_force_item = ob;
+            break;
         }
     }
 
-    ndi(NDI_UNIQUE, 0, op, "Error : Missing rank_force.");
-    // todo log this, perhaps try to add a new rank force, so this command can also repair chars with removed rank force
+    // if player miss this rank force item for some reasons, try to fix this problem
+    if (!rank_force_item)
+    {
+        rank_force_item = arch_to_object(archetype_global._rank_force);
+        if (rank_force_item)
+        {
+            SET_FLAG(rank_force_item, FLAG_APPLIED);
+            insert_ob_in_ob(rank_force_item, target);
+            ndi(NDI_UNIQUE, 0, op, "Repair: Added missing rank_force to %s.", target->name);
+        }
+        else
+        {
+            ndi(NDI_UNIQUE, 0, op, "Critical: Archetype rank_force not found in global list!");
+            return COMMANDS_RTN_VAL_ERROR;
+        }
+    }
 
-    return COMMANDS_RTN_VAL_ERROR;
+    if (*rank_ptr)
+    {
+        SHSTR_FREE_AND_ADD_STRING(rank_force_item->title, rank_ptr);
+        ndi(NDI_UNIQUE, 0, op, "Rank for %s set to |%s|.", target->name, rank_ptr);
+    }
+    else
+    {
+        SHSTR_FREE(rank_force_item->title);
+        ndi(NDI_UNIQUE, 0, op, "Rank for %s cleared.", target->name);
+    }
+
+    pl_target->socket.ext_title_flag = 1; /* demand update to client */
+    return COMMANDS_RTN_VAL_OK;
 }
 
 // admin command to manage player spells. If player name is missing the player targeted is the admin themself.
