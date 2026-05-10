@@ -40,7 +40,7 @@
 extern object_t *find_quests_type_normal(object_t *player, const char *quest_name);
 extern int trigger_quest_item_all(object_t *player, object_t *quest, const char *msg);
 extern int trigger_quest_item_specific(object_t *player, object_t *quest, object_t *list_to_match, const char *msg);
-extern int trigger_quest_step(object_t *player, object_t *quest, int next_step, const char *msg);
+extern int trigger_quest_step(object_t *player, object_t *quest, int next_step, const char *msg, int trigger_mask, int next_step_mask);
 extern void process_quest_trigger(object_t *player, object_t *quest_item);
 extern void validate_add_container_quest_one_drop(player_t *pl);
 extern void validate_add_container_quests_done(player_t *pl);

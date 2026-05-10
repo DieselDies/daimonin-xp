@@ -104,6 +104,7 @@ static struct method_decl GameObject_methods[] =
     {"GetPlayerWeightLimit",   (lua_CFunction) GameObject_GetPlayerWeightLimit},
     {"GetPrivacy",             (lua_CFunction) GameObject_GetPrivacy},
     {"GetQuest",               (lua_CFunction) GameObject_GetQuest},
+    {"GetQuestStep",           (lua_CFunction) GameObject_GetQuestStep},
     {"GetRepairCost",          (lua_CFunction) GameObject_GetRepairCost},
     {"GetSkill",               (lua_CFunction) GameObject_GetSkill},
     {"GetTarget",              (lua_CFunction) GameObject_GetTarget},
@@ -5582,20 +5583,56 @@ static int GameObject_RepeatQuest(lua_State *L)
 }
 
 /*****************************************************************************/
+/* Name    : GameObject_GetQuestStep                                         */
+/* Lua     : player:GetQuestStep(quest_name)                                 */
+/* Info    : Fast scan, looks only for active quests in normal quest folder. */
+/* Returns : step and substep                                                */
+/*****************************************************************************/
+static int GameObject_GetQuestStep(lua_State *L)
+{
+    lua_object *self;
+    char *qname;
+    object_t *quest;
+
+    get_lua_args(L, "Os", &self, &qname);
+
+    if (WHO->type != PLAYER || !CONTR(WHO))
+    {
+        luaL_error(L, "GetQuestStep(): Can only be called on a player!");
+        return 0;
+    }
+
+    quest = hooks->find_quests_type_normal(WHO, qname);
+
+    if (!quest)
+    {
+        lua_pushnumber(L, -1); // quest not active
+        return 1;
+    }
+
+    lua_pushnumber(L, quest->last_heal); // step
+    lua_pushnumber(L, quest->last_sp);   // substep-bitmask
+    return 2;
+}
+
+/*****************************************************************************/
 /* Name    : GameObject_TriggerQuestStep                                     */
-/* Lua     : player:TriggerQuestStep(quest_name, step, [message])            */
+/* Lua     : player:TriggerQuestStep(quest_name, next_step,                  */
+/*           [message], [trigger_mask], [next_step_mask])                    */
 /* Info    : Tries to advance an active normal quest to the specified step.  */
-/* Returns : True if the quest was updated, false otherwise.                 */
+/* Returns : 0 = fail, 1 = Step increased, 2 = Substep (Bit) triggert        */
 /*****************************************************************************/
 static int GameObject_TriggerQuestStep(lua_State *L)
 {
     lua_object *self;
     char *qname;
-    int step;
+    int next_step;
+    int trigger_mask = 0;
+    int next_step_mask = 0;
     char *msg = NULL;
     object_t *quest;
 
-    get_lua_args(L, "Osi|s", &self, &qname, &step, &msg);
+    get_lua_args(L, "Osi|s|i|i", &self, &qname, &next_step, &msg, &trigger_mask, &next_step_mask);
 
     if (WHO->type != PLAYER || !CONTR(WHO))
     {
@@ -5608,14 +5645,16 @@ static int GameObject_TriggerQuestStep(lua_State *L)
     if (!quest)
     {
         // Player does not have this quest active
-        lua_pushboolean(L, 0);
+        lua_pushnumber(L, 0);
         return 1;
     }
 
-    // Try to trigger the step, result is 1 when quest was updated
-    int result = hooks->trigger_quest_step(WHO, quest, step, msg);
+    // Try to trigger the next step ...
+    // return 1 when quest is updated and next step was triggered
+    // return 2 when quest is updated and only a sub step bit was triggered
+    int result = hooks->trigger_quest_step(WHO, quest, next_step, msg, trigger_mask, next_step_mask);
 
-    lua_pushboolean(L, result);
+    lua_pushnumber(L, result);
     return 1;
 }
 

@@ -406,7 +406,7 @@ struct plugin_hooklist
     object_t *(*thing_pick_up)(object_t *, object_t *, object_t *, uint32);
     int (*trigger_quest_item_all)(object_t *, object_t *, const char *);
     int (*trigger_quest_item_specific)(object_t *, object_t *, object_t *, const char *);
-    int (*trigger_quest_step)(object_t *, object_t *, int, const char *);
+    int (*trigger_quest_step)(object_t *, object_t *, int, const char *, int, int);
     void (*turn_off_light)(object_t *);
     void (*turn_on_light)(object_t *);
     /* U */

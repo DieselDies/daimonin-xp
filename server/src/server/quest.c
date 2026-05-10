@@ -156,6 +156,18 @@
 // this also allows now more than 127 kills on kill quests
 // Note: When rolling out this change, players with open kill quests, need to restart their quest.
 
+// UPDATE MAI 2026
+// added substep masks to step based triggers, so one step can support up to 15/16 substeps in any trigger sequence
+// ->last_heal: step
+// ->last_sp: substep bitmask
+// see trigger_quest_step
+// this is NOT supported by the old map triggers (open container/ kill monsters)
+// old map triggers only support linear steps, no bitmasking
+// if you need submasking link a lua script and use the new lua functions instead
+
+// We no longer generate TYPE_QUEST_UPDATE objects.
+// see update_quest
+
 // TODO: we need to watch the quests in pl->quest_done to not blow up player data
 // this is reason I clean the msg string when putting in quest triggers there
 // also we need a logic to clean out outdated yearly quests
@@ -376,14 +388,38 @@ object_t *find_quests_type_normal(object_t *player, const char *quest_name)
 }
 
 // increase step of quest if next_step is matching the next logical step
-// return 1 when quest is updated
-int trigger_quest_step(object_t *player, object_t *quest, int next_step, const char *msg)
+// when there is also a trigger_mask check first the bits
+// return 1 when quest is updated and step was triggered
+// return 2 when quest is updated and substep bit was triggered
+int trigger_quest_step(object_t *player, object_t *quest, int next_step, const char *msg , int trigger_mask, int next_step_mask)
 {
     if (!player || !quest) return 0;
 
     if (next_step == quest->last_heal + 1)
     {
+        if (trigger_mask == 0)
+        {
+            if (quest->last_sp != 0)
+            {
+                LOG(llevInfo, "INFO: trigger_quest_step(): trigger without mask on a masked step for quest %s\n", STRING_OBJ_NAME(quest));
+                return 0;
+            }
+        }
+        else // if (trigger_mask > 0)
+        {
+            if (!(quest->last_sp & trigger_mask)) return 0; // no matching bit
+            quest->last_sp &= ~trigger_mask;
+
+            if (quest->last_sp != 0)
+            {
+                if (msg && *msg) ndi(NDI_ORANGE, 0, player, "%s", msg);
+                update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL, "Task progress...");
+                return 2;
+            }
+        }
+
         quest->last_heal = next_step;
+        quest->last_sp = next_step_mask;
 
         char buf[MEDIUM_BUF] = "";
         char *pos = buf;
@@ -399,7 +435,7 @@ int trigger_quest_step(object_t *player, object_t *quest, int next_step, const c
         }
 
         if (pos - buf > MEDIUM_BUF)
-            LOG(llevError, "ERROR: process_quest_trigger(): buffer overflow %s\n", STRING_OBJ_NAME(quest));
+            LOG(llevError, "ERROR: trigger_quest_step(): buffer overflow %s\n", STRING_OBJ_NAME(quest));
 
         if (msg && *msg)
             ndi(NDI_UNIQUE | NDI_ORANGE, 0, player, "%s", msg);
@@ -677,7 +713,8 @@ void process_quest_trigger(object_t *player, object_t *trigger)
             // step/state based trigger for normal quest
             if (quest->subtype == SUBTYPE_QUEST_TRIGGER_NORMAL)
             {
-                trigger_quest_step(player, quest, trigger->last_heal, trigger->msg);
+                // old map triggers only support linear steps, no bitmasking
+                trigger_quest_step(player, quest, trigger->last_heal, trigger->msg, 0, 0);
                 return;
             }
             // item based trigger for item quest
@@ -1160,6 +1197,28 @@ int update_quest(object_t *quest_trigger, uint8 quest_update_subtype, object_t *
 
     player_t *pl = CONTR(player);
 
+    /*
+     * UPDATE MAY 2026:
+     * We no longer generate TYPE_QUEST_UPDATE objects.
+     * Storing 60+ update objects in a player's inventory for a 60-step quest (+substeps)
+     * is a massive waste of resources.
+     *
+     * The original concept was flawed: timestamps were linked to a static address
+     * used for multiple purposes, resulting in corrupted data. Furthermore,
+     * the server code consistently skips these objects anyway.
+     *
+     * Generating these redundant shared strings only bloats the shared string system.
+     * All relevant progress data is stored directly within the trigger or info objects.
+     *
+     * Note: If we re-introduce timestamps, we should use real server time (Unix epoch)
+     * as a 32-bit value instead of generic in-game time strings.
+     * Timestamps are primarily relevant for tracking cooldowns on repeatable quests.
+     * TODO: Implement clean timestamping for repeatable quest completion.
+     */
+
+     // TODO: Atm we need to keep all the code skips for TYPE_QUEST_UPDATE.
+     // A loader implementation to skip all TYPE_QUEST_UPDATE objects would allow to remove all skips.
+
     if (quest_trigger->env->type != TYPE_QUEST_CONTAINER)
     {
         LOG(llevBug, "BUG:: %s/update_quest(): quest_trigger not in player's quest container!\n", __FILE__);
@@ -1173,102 +1232,6 @@ int update_quest(object_t *quest_trigger, uint8 quest_update_subtype, object_t *
 
         return 0;
     }
-
-    /* Non-arbitrary updates are simply running totals (x/y) of kills or
-     * killitems (in future perhaps others). Arbitrary updates are anything
-     * else (including those added by script). Arbitraries always produce a new
-     * update. Non-arbitraries overwrite the previous update. */
-    if (quest_update_subtype != SUBTYPE_QUEST_UPDATE_ARBITRARY)
-    {
-        object_t *tmp, *next;
-
-        /* Remove the first (therefore only) exact match update. */
-        FOREACH_OBJECT_IN_OBJECT(tmp, quest_trigger, next)
-        {
-            if (tmp->type == TYPE_QUEST_UPDATE &&
-                tmp->subtype == quest_update_subtype &&
-                tmp->race == info->race &&
-                tmp->name == info->name &&
-                tmp->title == info->title &&
-                tmp->slaying == info->slaying &&
-                tmp->level == info->level)
-            {
-                remove_ob(tmp);
-                break;
-            }
-        }
-    }
-
-    /* Create an empty quest_update of the specified quest_update_subtype. */
-    object_t *quest_update = arch_to_object(archetype_global._quest_update);
-    quest_update->subtype = quest_update_subtype;
-
-    /* Set the info attributes if info != NULL. Note that ->name should never
-     * be NULL for any object. The server will cope (from 0.10.6 to 0.10.6-d it
-     * would crash) but it's bad practice. */
-    if (info == NULL)
-    {
-        SHSTR_FREE(quest_update->race);
-        SHSTR_FREE(quest_update->title);
-        SHSTR_FREE(quest_update->slaying);
-        quest_update->level = 0;
-    }
-    else
-    {
-        if (info->race == NULL)
-        {
-            SHSTR_FREE(quest_update->race);
-        }
-        else
-        {
-            SHSTR_FREE_AND_ADD_REF(quest_update->race, info->race);
-        }
-
-        if (info->name == NULL)
-        {
-            LOG(llevBug, "BUG:: update_quest(): info with no name for update to quest_trigger %s!\n",
-                STRING_OBJ_NAME(quest_trigger));
-        }
-        else
-        {
-            SHSTR_FREE_AND_ADD_REF(quest_update->name, info->name);
-        }
-
-        if (info->title == NULL)
-        {
-            SHSTR_FREE(quest_update->title);
-        }
-        else
-        {
-            SHSTR_FREE_AND_ADD_REF(quest_update->title, info->title);
-        }
-
-        if (info->slaying == NULL) // info_id_string ?
-        {
-            SHSTR_FREE(quest_update->slaying);
-        }
-        else
-        {
-            SHSTR_FREE_AND_ADD_REF(quest_update->slaying, info->slaying);
-        }
-
-        quest_update->level = info->level;
-    }
-
-    /* Give the update a timestamp, write text to it, and insert it in quest_trigger. */
-    // ?
-    // print_tad returns a char pointer to an extern error char buffer
-    // this error buffer is also used to print time in player status text
-    // and also used to dump dump_object
-    // setting this extern char buffer for all quest_update as time stamp is more than just wrong
-    // I deactivate this, till we have better quest timestamp concept
-
-    // map_t *m = parent_map(player);
-    // get_tad(m->tadnow, m->tadoffset);
-    // quest_update->custom_attrset = print_tad(m->tadnow, TAD_SHOWTIME | TAD_SHOWDATE);
-
-    SHSTR_FREE_AND_ADD_STRING(quest_update->msg, msg);
-    insert_ob_in_ob(quest_update, quest_trigger);
 
     /* Set FLAG_BLIND on quest_trigger to indicate it has an unread update. */
     SET_FLAG(quest_trigger, FLAG_BLIND);

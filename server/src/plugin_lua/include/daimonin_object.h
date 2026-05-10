@@ -106,6 +106,7 @@ static int  GameObject_GetPlayerInfo(lua_State *L);
 static int  GameObject_GetPlayerWeightLimit(lua_State *L);
 static int  GameObject_GetPrivacy(lua_State *L);
 static int  GameObject_GetQuest(lua_State *L);
+static int  GameObject_GetQuestStep(lua_State *L);
 static int  GameObject_GetRepairCost(lua_State *L);
 static int  GameObject_GetSkill(lua_State *L);
 static int  GameObject_GetTarget(lua_State *L);
