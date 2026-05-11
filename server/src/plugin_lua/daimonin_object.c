@@ -44,6 +44,7 @@ static struct method_decl GameObject_methods[] =
     {"AddSparkly",             (lua_CFunction) GameObject_AddSparkly},
     {"AdjustLightSource",      (lua_CFunction) GameObject_AdjustLightSource},
     {"Apply",                  (lua_CFunction) GameObject_Apply},
+    {"CanAddQuest",            (lua_CFunction) GameObject_CanAddQuest},
     {"CastSpell",              (lua_CFunction) GameObject_CastSpell},
     {"ChangeEgomode",          (lua_CFunction) GameObject_Change_Egomode},
     {"ChannelMsg",             (lua_CFunction) GameObject_ChannelMsg},
@@ -130,7 +131,6 @@ static struct method_decl GameObject_methods[] =
     {"RemoveBuff",             (lua_CFunction) GameObject_RemoveBuff},
     {"RemoveQuestItem",        (lua_CFunction) GameObject_RemoveQuestItem},
     {"Repair",                 (lua_CFunction) GameObject_Repair},
-    {"RepeatQuest",            (lua_CFunction) GameObject_RepeatQuest},
     {"Save",                   (lua_CFunction) GameObject_Save},
     {"Say",                    (lua_CFunction) GameObject_Say},
     {"SayTo",                  (lua_CFunction) GameObject_SayTo},
@@ -2857,6 +2857,21 @@ static int GameObject_CreatePlayerForce(lua_State *L)
     return push_object(L, &GameObject, myob);
 }
 
+static int GameObject_CanAddQuest(lua_State *L)
+{
+    lua_object *self;
+
+    get_lua_args(L, "O", &self);
+
+    if (WHO->type != PLAYER || CONTR(WHO) == NULL)
+    {
+        return luaL_error(L, "object:CanAddQuest(): Can only be called on a player!");
+    }
+
+    lua_pushboolean(L, hooks->quest_count_pending(WHO) < QUESTS_PENDING_MAX);
+    return 1;
+}
+
 /*****************************************************************************/
 /* Name   : GameObject_AddQuest                                              */
 /* Lua    : object:AddQuest(name, mode, start, stop, level, skill_group, msg,*/
@@ -5552,48 +5567,6 @@ static int GameObject_FinishQuest(lua_State *L)
     // finish
     int result = hooks->finish_quest(pl, WHAT);
     lua_pushboolean(L, result);
-    return 1;
-}
-
-/*****************************************************************************/
-/* Name   : GameObject_RepeatQuest                                           */
-/* Lua    : object:RepeatQuest(quest_trigger)                                */
-/* Info   : Moves a quest trigger from 'quests_done' back to active folders. */
-/* Returns: true on success.                                                 */
-/*****************************************************************************/
-static int GameObject_RepeatQuest(lua_State *L)
-{
-    lua_object *self, *whatptr;
-    player_t *pl;
-
-    get_lua_args(L, "OO", &self, &whatptr);
-
-    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
-        return luaL_error(L, "object:RepeatQuest() can only be called on a player!");
-
-    if (WHAT->type != TYPE_QUEST_TRIGGER)
-        return luaL_error(L, "object:RepeatQuest() argument must be a quest trigger!");
-
-    if (hooks->quest_count_pending(WHO) >= QUESTS_PENDING_MAX)
-    {
-        hooks->ndi(NDI_UNIQUE | NDI_NAVY, 0, WHO,
-                   "You can't have more than %d open quests.", QUESTS_PENDING_MAX);
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-
-    if (!WHAT->env || WHAT->env != pl->quests_done)
-    {
-        LOG(llevInfo, "LUA RepeatQuest(): Quest '%s' is not in archive.\n", STRING_OBJ_NAME(WHAT));
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-
-    // reactivate
-    hooks->remove_ob(WHAT);
-    hooks->add_quest_trigger(WHO, WHAT);
-
-    lua_pushboolean(L, 1);
     return 1;
 }
 

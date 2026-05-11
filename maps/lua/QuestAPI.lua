@@ -101,6 +101,7 @@ function QuestAPI._showDetails(self, player, qc)
     if qc.def.on_view == false then return end
     if type(qc.def.on_view) == "function" then
         if qc.def.on_view(self, player, qc.def) == false then return end
+        self.ib:AddMsg("\n")
     end
 
     -- Header (Face and Title)
@@ -177,7 +178,7 @@ function QuestAPI._showDetails(self, player, qc)
 
     end
 
-    self.ib:SetMsg(status_text .. "\n")
+    self.ib:AddMsg(status_text .. "\n")
 
     -- Description & Coins
     if qc.def.description then
@@ -216,7 +217,7 @@ function QuestAPI._showDetails(self, player, qc)
     end
 
     if qc.stat == game.QSTAT_ACTIVE or qc.stat == game.QSTAT_SOLVED then
-        if qc.def.on_finish ~= false then
+        if qc.def.on_start ~= false then
             self.ib:AddLink("Cancel Quest", "quest " .. qc.index .. " cancel")
         end
     end
@@ -341,48 +342,69 @@ end
 -- start helper
 -- only called when quest is startable
 function QuestAPI._handleStart(self, player, state)
-    self.ib:SetTitle(state.def.name)
+    local def = state.def
+
+    self.ib:SetTitle(def.name)
     self.ib:SetLHSButton("Back", "quest")
 
-    local trigger = nil
-
-    if state.stat == game.QSTAT_NO then
-        if player:RepeatQuest(state.obj) then
-            trigger = state.obj
-        else
-            self.ib:SetMsg("Error: Quest can not be restarted.")
-            return
-        end
-    elseif state.stat ~= game.QSTAT_UNKNOWN then
+    if state.stat ~= game.QSTAT_UNKNOWN and state.stat ~= game.QSTAT_NO then
         self.ib:SetMsg("Error: Quest is already in progress or completed.")
         return
-    else
-        trigger = player:AddQuest(
-            state.def.name,
-            state.def.type,
-            0, -- Start Step
-            state.def.steps or 0, -- Stop Step, TODO : rethink if default 0 or 1 would be the better choice
-            state.def.level or 0, -- level main (wenn keine skillgroup), sonst skillgroup level
-            state.def.skillgroup or 0,
-            nil, -- we skip message here and add this later
-            state.def.repeats or 1 -- default 1
-        )
-
-        if trigger then
-            trigger.message = QuestAPI._buildQuestMessage(state.def)
-        else
-            self.ib:SetMsg("Error: player:AddQuest failed for unknown reason.")
-            return
-        end
+    end
+    
+    if not player:CanAddQuest() then
+        self.ib:SetMsg("Your quest log is full. Finish first other quests.")
+        return
     end
 
-    _registerQuestTargets(trigger, state.def)
-    -- ? todo catch errors ...
+    local remaining_repeats = 0
 
-    self.ib:SetMsg("Quest has been started!")
+    if state.stat == game.QSTAT_NO then
+        local old_trigger = state.obj
+        remaining_repeats = old_trigger.food
+        old_trigger:Remove()
+    end
+
+    local trigger = nil
+    trigger = player:AddQuest(
+        def.name,
+        def.type,
+        0, -- Start Step
+        def.steps or 0,
+        def.level or 0, -- req. main level or skillgroup level (if def.skillgroup > 0)
+        def.skillgroup or 0,
+        nil, -- we add msg after AddQuest call
+        def.repeats or 1 -- default 1 means quest can be done once
+    )
+
+    if not trigger then
+        self.ib:SetMsg("Error: player:AddQuest failed for unknown reason.")
+        return
+    end
+
+    -- init the substep-bitmask (AddQuest doesn't support this init)
+    trigger.last_sp = def.step_mask or 0
+
+    trigger.message = QuestAPI._buildQuestMessage(def)
+
+    if state.stat == game.QSTAT_NO then
+        if remaining_repeats > trigger.last_eat then
+            remaining_repeats = trigger.last_eat
+        end
+        if remaining_repeats < 0 then
+            remaining_repeats = 0
+        end
+        trigger.food = remaining_repeats
+        self.ib:SetMsg("Quest has been restarted!")
+    else
+        self.ib:SetMsg("Quest has been started!")
+    end
+
+    _registerQuestTargets(trigger, state.def) -- ? todo catch errors ...
+
     self.ib:AddLink("View active status", "quest " .. state.index)
     player:Sound(0, 0, game.SOUND_LEARN_SPELL)
-    player:Write("You start the quest '" .. state.def.name .. "'.", game.COLOR_GREEN)
+    player:Write("You start the quest '" .. def.name .. "'.", game.COLOR_GREEN)
 end
 
 -- finish helper
