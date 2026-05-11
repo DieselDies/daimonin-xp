@@ -1726,28 +1726,35 @@ static int GameObject_Apply(lua_State *L)
 /*****************************************************************************/
 static int GameObject_PickUp(lua_State *L)
 {
-    lua_object *self,
-               *whatptr,
-               *where = NULL;
-    int         nrof = 0;
-    object_t     *pickedup;
+    lua_object *self, *whatptr, *where = NULL;
+    int nrof = 0;
+    object_t *pickedup;
 
     get_lua_args(L, "OO|Oi", &self, &whatptr, &where, &nrof);
 
-    if ((WHO->type != PLAYER ||
-         !CONTR(WHO)) &&
-        WHO->type != MONSTER)
+    if ((WHO->type != PLAYER || !CONTR(WHO)) && WHO->type != MONSTER)
     {
         return luaL_error(L, "object:PickUp() can only be called on a player or monster!");
     }
 
-    if (where &&
-        where->data.object->type != CONTAINER)
+    // fix 1: this is how the orig dev described the default behavior in above commenting
+    if (nrof <= 0) nrof = WHAT->nrof;
+
+    // fix 2: allow the function to pickup specific nrof also in player and not only in containers
+    // for that the params allow the player or nil as second parameter
+    object_t *target_container = NULL;
+    if (where)
     {
-        return luaL_error(L, "object:PickUp(): Arg #2 must be a container GameObject or nil!");
+        if (where->data.object != WHO)
+        {
+            if (where->data.object->type == CONTAINER)
+                target_container = where->data.object;
+            else
+                return luaL_error(L, "object:PickUp(): Arg #2 must be a container or the player himself or nil!");
+        }
     }
 
-    pickedup = hooks->thing_pick_up(WHO, WHAT, (where) ? where->data.object : NULL, nrof);
+    pickedup = hooks->thing_pick_up(WHO, WHAT, target_container, nrof);
     push_object(L, &GameObject, pickedup);
     return 1;
 }
@@ -1778,6 +1785,9 @@ static int GameObject_Drop(lua_State *L)
     {
         return luaL_error(L, "object:Drop() can only be called on a player or monster!");
     }
+
+    // fix: this is how the orig dev described the default behavior in above commenting
+    if (nrof <= 0) nrof = WHAT->nrof;
 
     dropped = hooks->thing_drop_to_floor(WHO, WHAT, nrof);
     push_object(L, &GameObject, dropped);
@@ -1831,6 +1841,9 @@ static int GameObject_Give(lua_State *L)
     {
         return luaL_error(L, "object:Give(): Arg #2 must be player or monster GameObject!");
     }
+
+    // fix: this is how the orig dev described the default behavior in above commenting
+    if (nrof <= 0) nrof = WHAT->nrof;
 
     SET_FLAG(WHO, FLAG_IS_GIVING);
     given = hooks->thing_pick_up(whom->data.object, WHAT, NULL, nrof);
