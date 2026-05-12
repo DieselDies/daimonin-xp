@@ -538,7 +538,7 @@
 #define EMERGENCY_MAPPATH "/emergency"
 /* emergency is always MULTI and will be called with fixed login */
 
-#define TUTORIAL_MAP_PATH      "/tutorial/dream1"
+#define TUTORIAL_MAP_PATH      "/tutorial/tutorial1"
 #define TUTORIAL_MAP_STATUS    (MAP_STATUS_INSTANCE)
 #define TUTORIAL_MAP_X         (22)
 #define TUTORIAL_MAP_Y         (22)
