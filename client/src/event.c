@@ -316,7 +316,7 @@ static void mouse_moveHero(int event)
         {
             client_send_moveto(tx, ty, 0, NULL);
         }
-        
+
     }
 }
 
@@ -757,10 +757,13 @@ int Event_PollInputDevice(void)
                 }
                 else if (event.button.button == SDL_BUTTON_WHEELUP)
                 {
-                    int cur_selected = SelectedQuickslot--;
+                    // fix endlos loop on mousewheel when SelectedQuickslot is -1
+                    int cur_selected = SelectedQuickslot; // mem this
+                    int safety_counter = 0;
 
-                    while (SelectedQuickslot != cur_selected)
+                    while (safety_counter < MAX_QUICK_SLOTS)
                     {
+                        SelectedQuickslot--;
                         if (SelectedQuickslot < 0)
                         {
                             SelectedQuickslot = MAX_QUICK_SLOTS - 1;
@@ -773,7 +776,13 @@ int Event_PollInputDevice(void)
                             break;
                         }
 
-                        SelectedQuickslot--;
+                        safety_counter++;
+                    }
+
+                    // when circle without a match we keep the old selected slot
+                    if (safety_counter >= MAX_QUICK_SLOTS)
+                    {
+                        SelectedQuickslot = cur_selected;
                     }
 
                     if (new_quickslots[SelectedQuickslot].tag != -1)
@@ -792,10 +801,13 @@ int Event_PollInputDevice(void)
                 }
                 else if (event.button.button == SDL_BUTTON_WHEELDOWN)
                 {
-                    int cur_selected = SelectedQuickslot++;
+                    // fix endlos loop on mousewheel when SelectedQuickslot is -1
+                    int cur_selected = SelectedQuickslot;
+                    int safety_counter = 0;
 
-                    while (SelectedQuickslot != cur_selected)
+                    while (safety_counter < MAX_QUICK_SLOTS)
                     {
+                        SelectedQuickslot++;
                         if (SelectedQuickslot >= MAX_QUICK_SLOTS)
                         {
                             SelectedQuickslot = 0;
@@ -808,7 +820,12 @@ int Event_PollInputDevice(void)
                             break;
                         }
 
-                        SelectedQuickslot++;
+                        safety_counter++;
+                    }
+
+                    if (safety_counter >= MAX_QUICK_SLOTS)
+                    {
+                        SelectedQuickslot = cur_selected;
                     }
 
                     if (new_quickslots[SelectedQuickslot].tag != -1)
