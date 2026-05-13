@@ -23,6 +23,7 @@ end
 
 function wake_up(player)
     removeClouds(player)
-    local map = player:ReadyUniqueMap("/planes/human_plane/castle/guildhall/ship_interior_0000")
+
+    local map = player.map:ReadyInheritedMap("/planes/human_plane/castle/guildhall/ship_interior_0000")
     player:SetPosition(map, 15, 7, game.OVERLAY_FIXED)
 end

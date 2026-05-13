@@ -523,9 +523,6 @@ x 5
 y 6
 end
 arch invis_exit
-msg
-
-endmsg
 slaying tutorial3
 hp 4
 sp 2
