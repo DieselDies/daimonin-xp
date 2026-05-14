@@ -1675,7 +1675,7 @@ int main(int argc, char *argv[])
     {
         /* We have a problem, not supportet screensize */
         /* If we have higher resolution we try the default 800x600 */
-        if (Screensize.x > 800 && Screensize.y > 600)
+        if (Screensize.x > 800 || Screensize.y > 600)
         {
             LOG(LOG_ERROR, "Try to set to default 800x600...\n");
             Screensize=Screendefs[0];
@@ -1749,28 +1749,59 @@ int main(int argc, char *argv[])
     ShowIntro(NULL, 100);
     sound_play_music("orchestral.ogg", options.music_volume, 0, -1, 0, MUSIC_MODE_DIRECT);
     sprite_init_system();
+
     while (1)
     {
         SDL_Event   event;
-        SDL_PollEvent(&event);
-
-        if (event.type == SDL_QUIT)
+        while (SDL_PollEvent(&event))
         {
-            sound_freeall();
-            sound_deinit();
-            free_bitmaps();
-            SYSTEM_End();
-            return(0);
-        }
-        if (event.type == SDL_KEYUP || event.type == SDL_KEYDOWN || event.type == SDL_MOUSEBUTTONDOWN || options.cli_server > -1)
-        {
-            reset_keys();
-            break;
-        }
+            if (event.type == SDL_QUIT)
+            {
+                sound_freeall();
+                sound_deinit();
+                free_bitmaps();
+                SYSTEM_End();
+                return(0);
+            }
 
+            if (event.type == SDL_KEYDOWN)
+            {
+                if (event.key.keysym.sym == SDLK_F12)
+                {
+                    if (Screensize.x > 800 || Screensize.y > 600 || options.fullscreen == 1)
+                    {
+                        LOG(LOG_MSG, "Safety Mode: Resetting client resolution to 800x600 windowed.\n");
+
+                        options.resolution = 0;   // 800x600
+                        options.fullscreen = 0;   // Windowed
+                        Screensize = Screendefs[options.resolution];
+
+                        uint32 videoflags = get_video_flags();
+                        ScreenSurface = SDL_SetVideoMode(Screensize.x, Screensize.y, options.used_video_bpp, videoflags);
+
+                        if (ScreenSurface != NULL)
+                        {
+                            ShowIntro(NULL, 100);
+                            save_options_dat();
+                        }
+
+                    continue;
+                    }
+                }
+                reset_keys();
+                goto start_login;
+            }
+
+            if (event.type == SDL_MOUSEBUTTONDOWN || options.cli_server > -1)
+            {
+                reset_keys();
+                goto start_login;
+            }
+        }
         SDL_Delay(25);      /* force the thread to sleep */
     }
     ; /* wait for keypress */
+    start_login:
 
     textwin_showstring(COLOR_HGOLD, "Welcome to Daimonin v%d.%d.%d",
                        DAI_VERSION_RELEASE, DAI_VERSION_MAJOR, DAI_VERSION_MINOR);
@@ -2636,11 +2667,16 @@ static void ShowIntro(char *text, int progress)
     if (text)
         string_blt(ScreenSurface, &font_small, text, x+370, y+585, COLOR_DEFAULT, NULL, NULL);
     else
+    {
         string_blt(ScreenSurface, &font_small, "** Press Key **", x+375, y+585, COLOR_DEFAULT, NULL, NULL);
+        if (Screensize.x > 800 || Screensize.y > 600 || options.fullscreen == 1)
+        {
+            string_blt(ScreenSurface, &font_small, "[F12] Reset to 800x600 Window Mode", 20, 20, COLOR_DEFAULT, NULL, NULL);
+        }
+    }
 
     FlipScreen();
 }
-
 
 static void FlipScreen(void)
 {
