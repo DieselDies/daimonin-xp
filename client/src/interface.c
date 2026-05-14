@@ -199,28 +199,66 @@ _gui_npc *gui_npc_create(int mode, char *data, int len, int pos)
                     case 'i': /* define a "icon" - graphical presentation of reward or message part */
                         MALLOC(element, sizeof *element);
 
-                        if (element)
-                        {
-                            if (!gui_npc->icon)
-                            {
-                                gui_npc->icon = element;
-                            }
-                            else
-                            {
-                                element->prev = gui_npc->icon->last;
-                                element->prev->next = element;
-                            }
-
-                            element->type = GUI_NPC_ICON;
-                            gui_npc->icon->last = element;
-                        }
-
-                        if (!element ||
-                            !ParseTag(element, data, &pos))
+                        if (!element)
                         {
                             gui_npc_reset();
-
                             return NULL;
+                        }
+
+                        element->type = GUI_NPC_ICON;
+
+                        if (!ParseTag(element, data, &pos))
+                        {
+                            FREE(element); // TODO: other code places don't free element on parse errors ...
+                            gui_npc_reset();
+                            return NULL;
+                        }
+
+                        if (!gui_npc->icon)
+                        {
+                            gui_npc->icon = element;
+                            gui_npc->icon->last = element;
+                        }
+                        else
+                        {
+                            int inserted = 0;
+                            if (element->mode != 's' && element->mode != 'S')
+                            {
+                                // search first select ...
+                                _gui_npc_element *tmp = gui_npc->icon;
+                                while (tmp)
+                                {
+                                    if (tmp->mode == 's' || tmp->mode == 'S')
+                                    {
+                                        // ... and insert element before this
+                                        element->next = tmp;
+                                        element->prev = tmp->prev;
+
+                                        if (tmp->prev)
+                                            tmp->prev->next = element;
+
+                                        tmp->prev = element;
+
+                                        if (gui_npc->icon == tmp)
+                                        {
+                                             element->last = tmp->last;
+                                             gui_npc->icon = element;
+                                        }
+
+                                        inserted = 1;
+                                        break;
+                                    }
+                                    tmp = tmp->next;
+                                }
+                            }
+
+                            if (!inserted)
+                            {
+                                element->prev = gui_npc->icon->last;
+                                if (element->prev)
+                                    element->prev->next = element;
+                                gui_npc->icon->last = element;
+                            }
                         }
 
                         break;
