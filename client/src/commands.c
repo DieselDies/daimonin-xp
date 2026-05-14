@@ -2354,7 +2354,10 @@ void DataCmd(char *data, int len)
 // if textwin_showstring() breaks colors, next line start with default color instead!
 // so we have different logics around linebreaking colors in both functions
 // this whole logic could need a rewrite and a cleaner logic
-static const char *break_string_tab = "... ";
+// static const char *break_string_tab = "... ";
+// static const char *break_string_tab = "[...] ";
+// static const char *break_string_tab = "> ";
+static const char *break_string_tab = " "; // I think this looks best and also waste only one char a line.
 static inline void break_string(char *text, char *prefix, uint8 one_prefix, char *result)
 {
     char buf[200]; // line buffer
