@@ -456,6 +456,7 @@ function topicSmithReforge (quality)
                             ib:SetMsg("\n\n|** " .. npc:GetName() .. " takes ~" .. item:GetName(player) .. "~ and begins to work on it. **|")
                             item.item_quality = quality
 
+                            item:MaterialAdjustReal(0) -- if necessary item is adjusted to higher material
                             if item.f_applied then
                                 player:Fix()
                             end
