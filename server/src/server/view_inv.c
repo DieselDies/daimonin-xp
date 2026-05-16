@@ -614,8 +614,11 @@ static char *PrepareData(_server_client_cmd cmd, uint16 flags, player_t *pl,
             *((uint8 *)cp++) = op->facing;
         }
 
-        *((uint8 *)cp++) = op->type;
-        *((uint8 *)cp++) = op->subtype;
+        if (cmd == SERVER_CMD_ITEMX || cmd == SERVER_CMD_ITEMY)
+        {
+            *((uint8 *)cp++) = op->type;
+            *((uint8 *)cp++) = op->subtype;
+        }
 
         /* When we're sending an item and it is in an env, add any identified
          * info .*/
