@@ -1369,10 +1369,10 @@ void ItemXYCmd(char *data, int len, int bflag)
     if (dmode == -4) /* send item flag */
     {
         if (loc == cpl.container_tag)
-	{
+        {
             loc = -1; /* and redirect it to our invisible sack */
-	}
-	bflag = 0;
+        }
+        bflag = 0;
     }
     else if (dmode == -1)   /* container flag! */
     {
@@ -1579,15 +1579,23 @@ void InterfaceCmd(char *data, int len)
 }
 
 /* UpdateItemCmd updates some attributes of an item */
+
+// NOTE: type and protocol for face transfer
+// face is server sided uint16
+// server sends this typcasted to unit32 with 4 bytes
+// client reads this 4 bytes and request_face kills bit 16 AND makes an uint16 typecast
+// finally client is limited to MAX_FACE_TILES 20000
+// TODO: change protocol to send only 2bytes for that ...
 void UpdateItemCmd(char *data, int len)
 {
-    int     weight, loc, tag, face, sendflags, flags, pos = 0, nlen, anim, quality=254, condition=254;
-    uint8   itype, stype;
-    sint32  nrof;
-    uint8   direction;
+    int     loc, tag, face, sendflags, flags, pos = 0, nlen;
+    sint32  weight, nrof;
+    uint16  anim;
+    uint8   animspeed; // todo : animspeed is uint8, update_item and set_item_values animspeed is uint16
+
+    uint8   direction, quality, condition;
     char    name[MAX_BUF];
     item   *ip, *env = NULL;
-    uint8   animspeed;
 
     map_udate_flag = 2;
     sendflags = GetUINT16_String(data);
@@ -1604,20 +1612,32 @@ void UpdateItemCmd(char *data, int len)
     /*LOG(-1,"UPDATE: loc:%d tag:%d\n",loc, tag); */
     weight = ip->weight;
     face = ip->face;
-    request_face(face);
     flags = ip->flagsval;
+    direction = ip->direction;
+    nrof = ip->nrof;
+    quality = ip->item_qua;
+    condition = ip->item_con;
+
+    request_face(face);
     anim = 0;
     animspeed = 0;
 
     if (ip->anim)
     {
         anim = ip->anim->animnum;
-        animspeed = (uint8) ip->anim->speed;
+
+        // fix broken animation when server sends update order without sending anim and animspeed infos.
+        // client works with 2 animspeed formats
+        // the server sent format and the client calculated format
+        // client only stores the client calculated
+        // this is hack, to recalc the orig value
+        // so set_item_values called by update_item called by us can math it again ...
+        if (ip->anim->speed > 0)
+        {
+            animspeed = (uint8)((DEFAULT_ANIM_DELAY * 5000) / (110 * ip->anim->speed));
+            if (animspeed == 0) animspeed = 1;
+        }
     }
-
-    nrof = ip->nrof;
-    direction = ip->direction;
-
     if (sendflags & UPD_LOCATION)
     {
         loc = GetSINT32_String(data + pos);
@@ -1644,18 +1664,6 @@ void UpdateItemCmd(char *data, int len)
     }
     if (sendflags & UPD_DIRECTION)
         direction = data[pos++];
-
-    // protocol changes from 0.11.0 send always type and subtype here
-    itype = data[pos++];
-    stype = data[pos++];
-
-    // protocol changes from 0.11.0 send quali, condi, level, skill here, but only for SERVER_CMD_ITEMY
-    // todo we should rethink this, what we want send, when we use UpdateItemCmd instead of insert logics
-
-    // todo quality/condition/skill/level hack 254 is ugly
-    // !update item should not touch object->qual/cond/skill/level, if we have 254
-    // !set_item_values is not touching itype, stype, qual, cond, skill, level, if we have 254
-    // so this works, but is not nice
 
     if (sendflags & UPD_NAME)
     {
@@ -1685,11 +1693,11 @@ void UpdateItemCmd(char *data, int len)
     }
     if (sendflags & UPD_QUALITY)
     {
-        quality = (int)(data[pos++]);
-        condition = (int)(data[pos++]);
+        quality = data[pos++];
+        condition = data[pos++];
     }
 
-    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, itype, stype, quality, condition, 254, 254, direction, 0);
+    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, ip->type, ip->stype, quality, condition, ip->item_skill, ip->item_level, direction, 0);
     map_udate_flag = 2;
 }
 

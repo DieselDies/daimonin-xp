@@ -583,18 +583,12 @@ void set_item_values(item *op, char *name, sint32 weight, uint16 face, int flags
     if (op->env)
         op->env->inv_updated = 1;
     op->weight = weight;
-    if (itype != 254)
-        op->itype = itype;
-    if (stype != 254)
-        op->stype = stype;
-    if (qual != 254)
-        op->item_qua = qual;
-    if (cond != 254)
-        op->item_con = cond;
-    if (skill != 254)
-        op->item_skill = skill;
-    if (level != 254)
-        op->item_level = level;
+    op->itype = itype;
+    op->stype = stype;
+    op->item_qua = qual;
+    op->item_con = cond;
+    op->item_skill = skill;
+    op->item_level = level;
     op->face = face;
 
     /* we don't need to change anything in the item update on server, we can simply use the old protokoll
