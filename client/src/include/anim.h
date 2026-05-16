@@ -117,8 +117,8 @@ extern AnimCmds      animcmd[MAXANIM];
 typedef struct anim_list
 {
     struct anim_list   *next;
+    uint32              last_frame_tick;    /* time of the last frame shown */
     uint8               current_frame;      /* our currently shown frame */
-    uint16              last_frame_tick;    /* time of the last frame shown */
     uint8               speed;              /* speed _delta_ normally 100(%) means normal speed */
     uint8               dir;                /* our current direction we use */
     sint8               sequence;           /* currently active sequence */
