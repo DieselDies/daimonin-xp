@@ -1697,7 +1697,7 @@ void UpdateItemCmd(char *data, int len)
         condition = data[pos++];
     }
 
-    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, ip->type, ip->stype, quality, condition, ip->item_skill, ip->item_level, direction, 0);
+    update_item(tag, loc, name, weight, face, flags, anim, animspeed, nrof, ip->itype, ip->stype, quality, condition, ip->item_skill, ip->item_level, direction, 0);
     map_udate_flag = 2;
 }
 
