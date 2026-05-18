@@ -1585,7 +1585,7 @@ void InterfaceCmd(char *data, int len)
 // server sends this typcasted to unit32 with 4 bytes
 // client reads this 4 bytes and request_face kills bit 16 AND makes an uint16 typecast
 // finally client is limited to MAX_FACE_TILES 20000
-// TODO: change protocol to send only 2bytes for that ...
+// TODO: change protocol to send only 2 bytes for that ...
 void UpdateItemCmd(char *data, int len)
 {
     int     loc, tag, face, sendflags, flags, pos = 0, nlen;
@@ -1607,9 +1607,33 @@ void UpdateItemCmd(char *data, int len)
     {
         return;
     }
+    // printf("UpdateItemCmd for item %s [%d]\n", ip->s_name, tag);
+
     *name = '\0';
-    loc = ip->env ? ip->env->tag : 0;
-    /*LOG(-1,"UPDATE: loc:%d tag:%d\n",loc, tag); */
+
+    // loc = ip->env ? ip->env->tag : 0;
+    // env is here not the way we use on server
+    // if env is connected to cpl.sack or cpl.below the tag is not env->tag
+    // for the container for example it would be cpl.container_tag
+    // also loc should be 0 for ground items and -1 if in the player opened visible container,
+    // to work clean with the update_item code chain
+
+    // non envelope or explicit in cpl.below
+    if (!ip->env || ip->env == cpl.below)
+    {
+        loc = 0; // item is on ground
+    }
+    else if (ip->env == cpl.sack)
+    {
+        loc = -1; // item is in player opened container
+    }
+    else
+    {
+        loc = ip->env->tag; // this is mostly the player, could be it's something different if admin do things in sa mode
+    }
+
+    // LOG(-1,"UPDATE: loc:%d tag:%d\n", loc, tag);
+
     weight = ip->weight;
     face = ip->face;
     flags = ip->flagsval;
@@ -1638,13 +1662,47 @@ void UpdateItemCmd(char *data, int len)
             if (animspeed == 0) animspeed = 1;
         }
     }
+
+    // this is a more theoretically situation
+    // server will mostly send delete and insert orders, when items change their location
+    // but it's an option that server could change location by an item via UpdateItemCmd
+    // this is theoretically untested code !
     if (sendflags & UPD_LOCATION)
     {
-        loc = GetSINT32_String(data + pos);
-        env = locate_item(loc);
-        if (!env)
-            fprintf(stderr, "UpdateItemCmd: unknown object tag (%d) for new location\n", loc);
+        int loc_new = GetSINT32_String(data + pos);
         pos += 4;
+
+        // check the most logical new location orders first (ground, open container, player)
+        if (loc_new == 0)
+        {
+            loc = 0; // new location is ground
+        }
+        else if (loc_new == cpl.container_tag)
+        {
+            loc = -1; // new location is cpl.sack
+        }
+        else if (loc_new == cpl.ob->tag) // cpl.ob should be the player, player is not avaiable here
+        {
+            loc = loc_new; // new location is player
+        }
+        else
+        {
+            // now we go far more in theoretically situations
+            // for what our client needs an update new location order when the location is not visible?
+            // but I keep the old logic working here
+            env = locate_item(loc_new); // check if loc_new is in our lists somewhere
+            if (!env)
+            {
+                fprintf(stderr, "UpdateItemCmd: unknown object tag (%d) for new location\n", loc_new);
+                // ignore the UPD_LOCATION
+            }
+            else
+            {
+                // if server wants, we try, also it's a fragile logic
+                // we put our item somewhere not seen in another object and probably later we discard it?
+                loc = loc_new;
+            }
+        }
     }
     if (sendflags & UPD_FLAGS)
     {
