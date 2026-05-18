@@ -869,7 +869,7 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
             (void)sparkly_create(spellarch[type], target, -1, 0, 0);
             play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
             remove_curse(target, NULL, SK_level(caster));
-            success=1;
+            success = 1;
             break;
             /*mask = THING_DECLARE_BIT_REMOVE | THING_DECLARE_BIT_CURSED |
                 THING_DECLARE_BIT_DAMNED;*/
@@ -877,7 +877,8 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
 
         (void)sparkly_create(spellarch[type], target, -1, 0, 0);
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = thing_declare(op, target, NULL, SK_level(caster), mask, &list);
+        (void)thing_declare(op, target, NULL, SK_level(caster), mask, &list);
+        success = 1;
 
         if (target != op &&
             op->type == PLAYER)
