@@ -32,138 +32,136 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
 static object_t *ThingCanDiscard(object_t *who, object_t *what);
 static object_t *ThingNoDiscardContainer(object_t *who, object_t *what);
 
+/* Iteratively called by thing_declare() which handles the structural loops.
+ * Adds each successfully declared object to a linked list for post-processing. */
 static object_t *ThingDeclare(object_t *ownr, object_t *what, sint32 level, uint32 mask, objectlink_t *list)
 {
     sint32 ok = 0;
+    int full_update_needed = 0;
 
     if (QUERY_FLAG(what, FLAG_UNIDENTIFIABLE))
     {
         return NULL;
     }
 
-    if (level < what->level)
+    if (level < what->level || level < what->item_level)
     {
-        if (ownr->type == PLAYER)
+        // only THING_DECLARE_BIT_IDENTIFIED on unindentified items is triggering a to high level ndi
+        // detect magic/curse must stay silent to not reveal a to high level magical/cursed item by text message
+        if (ownr->type == PLAYER && (mask & THING_DECLARE_BIT_IDENTIFIED) && !QUERY_FLAG(what, FLAG_IDENTIFIED))
         {
-            if (mask & THING_DECLARE_BIT_IDENTIFIED && !QUERY_FLAG(what, FLAG_IDENTIFIED))
-            {
-                ndi(NDI_UNIQUE, 0, ownr, "%s %s too high level!",
-                    query_name(what, ownr, ARTICLE_INDEFINITE, 0),
-                    (what->nrof > 1) ? "are" : "is");
-            }
+            ndi(NDI_UNIQUE, 0, ownr, "%s %s too high level!",
+                query_name(what, ownr, ARTICLE_INDEFINITE, 0),
+                (what->nrof > 1) ? "are" : "is");
         }
         return NULL;
     }
 
-    /* what is declared according to mask. This is a bit verbose because
-     * REMOVE/BECOME/DETECT are inclusive, in that order.
-     *
-     * Also, we avoid false positive/redundant declares by querying relevant
-     * flags and setting ok, then returning what/NULL accordingly. */
-    if ((mask & THING_DECLARE_BIT_REMOVE))
+    // --- 1. REMOVE FLAGS ---
+    // not used by code, making an idenfied item unidentified for what?
+    // remove damned/curse we have remove_curse(), what can handle also unapply cursed/damned stuff
+    // making a magic item non magic is currently also not implemented in code
+    if (mask & THING_DECLARE_BIT_REMOVE)
     {
-        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) && QUERY_FLAG(what, FLAG_IS_MAGICAL))
         {
-            if (QUERY_FLAG(what, FLAG_IS_MAGICAL))
-            {
-                ok = 1;
-                CLEAR_FLAG(what, FLAG_IS_MAGICAL);
-                CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL);
-            }
+            CLEAR_FLAG(what, FLAG_IS_MAGICAL);
+            CLEAR_FLAG(what, FLAG_KNOWN_MAGICAL);
+            ok = 1;
         }
 
-        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) && (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED)))
         {
-            if (QUERY_FLAG(what, FLAG_CURSED) ||
-                QUERY_FLAG(what, FLAG_DAMNED))
-            {
-                ok = 1;
-                CLEAR_FLAG(what, FLAG_CURSED);
-                CLEAR_FLAG(what, FLAG_DAMNED);
-                CLEAR_FLAG(what, FLAG_KNOWN_CURSED);
-            }
+            CLEAR_FLAG(what, FLAG_CURSED);
+            CLEAR_FLAG(what, FLAG_DAMNED);
+            CLEAR_FLAG(what, FLAG_KNOWN_CURSED);
+            ok = 1;
         }
 
-        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED) && QUERY_FLAG(what, FLAG_IDENTIFIED))
         {
-            if (QUERY_FLAG(what, FLAG_IDENTIFIED))
-            {
-                ok = 1;
-                CLEAR_FLAG(what, FLAG_IDENTIFIED);
-            }
+            CLEAR_FLAG(what, FLAG_IDENTIFIED);
+            ok = 1;
         }
     }
 
-    if ((mask & THING_DECLARE_BIT_BECOME))
+    // --- 2. BECOME FLAGS (Theoretical Correct Implementation) ---
+    // Note: Currently unused in live server code, but maintained for logical consistency.
+    if (mask & THING_DECLARE_BIT_BECOME)
     {
-        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        // Item becomes magical
+        if ((mask & THING_DECLARE_BIT_MAGICAL && !QUERY_FLAG(what, FLAG_IS_MAGICAL)))
         {
-            if (!QUERY_FLAG(what, FLAG_IS_MAGICAL))
-            {
-                ok = 1;
-                SET_FLAG(what, FLAG_IS_MAGICAL);
-            }
+            SET_FLAG(what, FLAG_IS_MAGICAL);
+            ok = 1;
         }
 
-        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        // Item becomes cursed/damned (handled separately to prevent partial-state lockouts)
+        if (mask & (THING_DECLARE_BIT_DAMNED))
         {
-            if (!QUERY_FLAG(what, FLAG_CURSED) &&
-                !QUERY_FLAG(what, FLAG_DAMNED))
+            if (!QUERY_FLAG(what, FLAG_CURSED))
             {
-                ok = 1;
                 SET_FLAG(what, FLAG_CURSED);
+                ok = 1;
+            }
+            if (!QUERY_FLAG(what, FLAG_DAMNED))
+            {
                 SET_FLAG(what, FLAG_DAMNED);
+                ok = 1;
             }
         }
 
-        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
-	{
-            if (!QUERY_FLAG(what, FLAG_IDENTIFIED))
-            {
-                ok = 1;
-                SET_FLAG(what, FLAG_IDENTIFIED);
-            }
+        // Item becomes identified (Redundant with DETECT, but logically valid here)
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED) && !QUERY_FLAG(what, FLAG_IDENTIFIED))
+        {
+            SET_FLAG(what, FLAG_IDENTIFIED);
+            ok = 1;
+            full_update_needed = 1;
         }
     }
 
+    // 3. DETECT
+    // called by spell util for spells SP_DETECT_MAGIC, SP_DETECT_CURSE and SP_IDENTIFY
+    // also called by deprecated flagged lua function GameObject_IdentifyItem
+    // lua smith is triggering the above spells
     if ((mask & THING_DECLARE_BIT_DETECT))
     {
-        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)))
+        if ((mask & (THING_DECLARE_BIT_MAGICAL | THING_DECLARE_BIT_IDENTIFIED)) && QUERY_FLAG(what, FLAG_IS_MAGICAL) && !QUERY_FLAG(what, FLAG_KNOWN_MAGICAL))
         {
-            if (QUERY_FLAG(what, FLAG_IS_MAGICAL))
-            {
-                ok = 1;
-                SET_FLAG(what, FLAG_KNOWN_MAGICAL);
-            }
+            SET_FLAG(what, FLAG_KNOWN_MAGICAL);
+            ok = 1;
         }
 
-        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)))
+        if ((mask & (THING_DECLARE_BIT_DAMNED | THING_DECLARE_BIT_IDENTIFIED)) && (QUERY_FLAG(what, FLAG_CURSED) || QUERY_FLAG(what, FLAG_DAMNED)) && !QUERY_FLAG(what, FLAG_KNOWN_CURSED))
         {
-            if (QUERY_FLAG(what, FLAG_CURSED) ||
-                QUERY_FLAG(what, FLAG_DAMNED))
-            {
-                ok = 1;
-                SET_FLAG(what, FLAG_KNOWN_CURSED);
-            }
+            SET_FLAG(what, FLAG_KNOWN_CURSED);
+            ok = 1;
         }
 
-        if ((mask & THING_DECLARE_BIT_IDENTIFIED))
-	{
-            if (!QUERY_FLAG(what, FLAG_IDENTIFIED))
-            {
-                ok = 1;
-                SET_FLAG(what, FLAG_IDENTIFIED);
-            }
+        if ((mask & THING_DECLARE_BIT_IDENTIFIED) && !QUERY_FLAG(what, FLAG_IDENTIFIED))
+      	{
+            SET_FLAG(what, FLAG_IDENTIFIED);
+            ok = 1;
+            full_update_needed = 1;
         }
     }
 
-    if (ok != 0)
+    if (ok)
     {
         objectlink_t *link = objectlink_get(OBJLNK_FLAG_OB);
 
         link->objlink.ob = what;
         (void)objectlink_link(&list, NULL, NULL, list, link); // FIFO
-        OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+
+        // with protocol changes 11.0(server sending some info's only for identified items) OBJECT_UPDATE_UPD would be to less info
+        if (full_update_needed)
+        {
+            OBJECT_UPDATE_INS(what);
+        }
+        else
+        {
+            OBJECT_UPDATE_UPD(what, UPD_FLAGS);
+        }
         return what;
     }
 
