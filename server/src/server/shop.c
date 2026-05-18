@@ -506,8 +506,15 @@ uint8 shop_checkout(object_t *op, object_t *this)
             ndi(NDI_UNIQUE, 0, op, "You paid ~%s~ for %s.",
                           cost_string_from_value(price, COSTSTRING_SHORT),
                           QUERY_SHORT_NAME(this, op));
-            (void)merge_ob(this, NULL);
-            OBJECT_UPDATE_UPD(this, UPD_FLAGS);
+
+            /* Item is leaving the floorshop:
+             * merge_ob() handles its own deletion/re-insertion client updates on success.
+             * If merging fails, we must explicitly sync the client to drop the 'U' (unpaid)
+             * from the item's name and refresh its shop flags. */
+            if (!merge_ob(this, NULL))
+            {
+                OBJECT_UPDATE_UPD(this, UPD_FLAGS | UPD_NAME);
+            }
         }
     }
     else
