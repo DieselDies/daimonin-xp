@@ -133,40 +133,22 @@ void esrv_send_item(object_t *op)
 
 void esrv_update_item(uint16 flags, object_t *op)
 {
-    /* Lets not play about -- updating items is borked so redirect to a full
-     * send as new.
-     *
-     * -- Smacky 20150610 */
-#if 0
-    /* Due to some buggy code in at least 0.10.6 and earlier clients updates
-     * for items in non-player inventories cause the item to appear in the
-     * below window so we must resend the full item details (which implicitly
-     * deletes the old instance client-side).
-     *
-     * -- Smacky 20140311 */
-    if (op->env &&
-        op->env->type != PLAYER)
-    {
-        NotifyClients(SERVER_CMD_ITEMY, UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
-            UPD_DIRECTION | UPD_NAME | UPD_ANIM | UPD_ANIMSPEED | UPD_NROF,
-            op);
-    }
-    /* Seems a similar bug updating items on maps.
-     *
-     * -- Smacky 20150610 */
-    else if (op->map)
-    {
-        NotifyClients(SERVER_CMD_ITEMX, UPD_FLAGS | UPD_WEIGHT | UPD_FACE |
-            UPD_DIRECTION | UPD_NAME | UPD_ANIM | UPD_ANIMSPEED | UPD_NROF,
-            op);
-    }
-    else
-    {
-        NotifyClients(SERVER_CMD_UPITEM, flags, op);
-    }
-#else
+    // printf("call SERVER_CMD_UPITEM\n");
+    /*
+     * FALLBACK/LEGACY: We must retain the full item resend logic (esrv_send_item)
+     * for production as long as legacy/unpatched clients (<= 0.11.1) are in use.
+     * Unpatched clients suffer from a location-tracking bug that forces item updates
+     * into the 'below' window.
+     */
     esrv_send_item(op);
-#endif
+    /*
+     * TODO: Once the patched client is fully rolled out and verified,
+     * remove the above redirection and uncomment the block below to permanently enable the lightweight,
+     * high-performance update protocol.
+     */
+
+    // NotifyClients(SERVER_CMD_UPITEM, flags, op);
+    return;
 }
 
 void esrv_del_item(object_t *op)
@@ -419,15 +401,11 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
         // FOREACH_OBJECT_IN_MSP starts looping from highest layer
         if (this->layer < MSP_SLAYER_PLAYER) break; // no need to search below player layer
 
-        player_t *pl;
-
         /* Found a player/client? If not, continue. Also, no need to update
          * the client about its own avatar. */
-        if (!(pl = (this->type == PLAYER) ? CONTR(this) : NULL) ||
-            pl->ob == op)
-        {
-            continue;
-        }
+        if (this->type != PLAYER || this == op) continue;
+        player_t *pl = CONTR(this);
+        if (!pl) continue;
 
 //LOG(llevDebug,">>>>%s[%d] %s %d,%d %s (%c%c)\n",op->name,op->count,(op->map)?op->map->path:"NOMAP",op->x,op->y,(op->env)?op->env->name:"NOENV",QUERY_FLAG(op,FLAG_INSERTED)?'I':' ',QUERY_FLAG(op,FLAG_REMOVED)?'R':' ');
 
@@ -479,6 +457,19 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
 
 /* First creates if necessary, then attaches a broadcast sockbuf (sb) of
  * cmd/flags/op to the client pl. */
+
+/*
+ * BroadcastItemCmd optimizes network throughput by pre-building a single network
+ * socket buffer ('sb') and reusing it across multiple eligible clients.
+ *
+ * Mechanical Details:
+ * - The external calling loop manages the iteration and distribution to individual clients.
+ * - CRITICAL EXCEPTION: If 'cmd == 0', special player-specific logic applies. In this
+ *   case, the pre-built shared buffer is discarded/bypassed to handle distinct player
+ *   states individually.
+ *
+ * Returns: A pointer to the shared sockbuf_struct, or NULL if discarded.
+ */
 static sockbuf_struct *BroadcastItemCmd(sockbuf_struct *sb, _server_client_cmd cmd,
                                         uint16 flags, player_t *pl, object_t *op)
 {
