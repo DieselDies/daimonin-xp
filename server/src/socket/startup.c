@@ -82,16 +82,19 @@ static void LoadSrvFile(char *fname, int id, int cmd)
     fclose(fp);
 }
 
-/* Create the /data/client_skills file from the arches. */
-/* TODO: This purposely recreates/adheres to the format of the old
- * arch/client_skills file for backwards compatibility. In a Y update we should
- * change this format to something better. */
+/* Generates 'client_skills' in the legacy fixed-4-line UI format for backwards compatibility. */
+// For spells see also arch/client_spells where we need to change the data manuelly and copy the file to server/lib
 static void CreateClientSkills(void)
 {
     char  buf[MEDIUM_BUF];
     FILE *file;
     int   i;
     char  position[NROFSKILLGROUPS] = { 'a', 'a', 'a', 'a', 'a', 'a', 'a' };
+    int bufferoverflow = MEDIUM_BUF - 1; // we need one place for '\0' termination char
+
+    // NOTE: MEDIUM_BUF (256) is a technical safety ceiling against server crashes.
+    // The client UI will visually overflow/clip long before hitting this limit!
+    // Keep skill descriptions short or enforce formatting via '.' or '\n' in the archetypes message block.
 
     sprintf(buf, "%s/client_skills", settings.localdir);
 
@@ -116,7 +119,6 @@ static void CreateClientSkills(void)
         else
         {
             size_t p = strcspn(skill->inv_face->name, ".");
-
             strncpy(buf, skill->inv_face->name, p);
             buf[p] = '\0';
         }
@@ -125,24 +127,54 @@ static void CreateClientSkills(void)
             skill->magic, position[skill->magic], buf);
         position[skill->magic]++;
 
-        for (j = 0; j <= 2; j++)
+        for (j = 0; j <= 3; j++)
         {
             buf[0] = '\0';
 
-            if (start)
+            if (start && *start != '\0')
             {
+                int buf_idx = 0;
                 char *end = start;
 
                 while (*end)
                 {
-                    if (*end != '\n')
+                    if (buf_idx >= bufferoverflow)
                     {
-                        sprintf(strchr(buf, '\0'), "%c", *end);
+                        LOG(llevBug, "BUG: CreateClientSkills(): Buffer overflow prevented for skill '%s' in line %d!\n", skill->name, j);
+                        break;
                     }
 
+                    // skip any windows Carriage Return
+                    if (*end == '\r')
+                    {
+                        end++;
+                        continue;
+                    }
+
+                    if (*end == '\n')
+                    {
+                        end++;
+                        break;
+                    }
+
+                    buf[buf_idx++] = *end;
                     if (*end == '.')
                     {
-                        start = end + 1;
+                        end++;
+                        // any spaces behind a point is junk, for explicit spaces at linestart use linebreak before.
+                        while (*end == ' ')
+                        {
+                            end++;
+                        }
+                        // handle point + linefeed as one line break and also skip a windows carriage return
+                        if (*end == '\r')
+                        {
+                            end++;
+                        }
+                        if (*end == '\n')
+                        {
+                            end++;
+                        }
                         break;
                     }
                     else
@@ -150,6 +182,8 @@ static void CreateClientSkills(void)
                         end++;
                     }
                 }
+                buf[buf_idx] = '\0'; // terminate
+                start = end;
             }
 
             if (j == 0)
@@ -161,19 +195,6 @@ static void CreateClientSkills(void)
             {
                 fprintf(file, "\"%s\"\n", (buf[0] == '\0') ? " " : buf);
             }
-        }
-
-        if (skill->last_eat == NONLEVELING)
-        {
-            fprintf(file, "\"|Does not level; you either have it or you do not.|\"\n");
-        }
-        else if (skill->last_eat == INDIRECT)
-        {
-            fprintf(file, "\"|Accumulates exp which, when you have enough, increases level.|\"\n");
-        }
-        else if (skill->last_eat == DIRECT)
-        {
-            fprintf(file, "\"|Increases level directly; you have to acquire training.|\"\n");
         }
     }
 
