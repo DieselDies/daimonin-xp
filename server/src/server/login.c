@@ -605,7 +605,7 @@ addme_login_msg player_load(NewSocket *ns, const char *name)
     for (i = 0; i < NROFSKILLS; i++)
     {
         object_t *skill = pl->skill_ptr[i];
-        if (skill == NULL || skill->level < 1 || skill->level >= MAXLEVEL)
+        if (skill == NULL || skill->last_eat == NONLEVELING || skill->level < 1 || skill->level >= MAXLEVEL )
             continue;
 
         if (skill->stats.exp >= exp_threshold[skill->level + 1]) // check for asyncronisity
