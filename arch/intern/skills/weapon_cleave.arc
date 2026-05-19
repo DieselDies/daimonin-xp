@@ -5,8 +5,9 @@ food 0
 run_away 0
 speed 1.0
 msg
-allows the use of axes and all other cleaving weapons.
-Weapons of this type doing 'cleave damage'.
+allows the use
+of axes and all other cleaving weapons.
+Deals cleave damage.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43

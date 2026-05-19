@@ -5,8 +5,9 @@ food 0
 run_away 0
 speed 1.0
 msg
-allows the use of daggers, rapiers or other piercing weapons.
-Weapons of this type doing 'pierce damage'.
+allows the use of
+daggers, rapiers or other piercing weapons.
+Deals pierce damage.
 This skill is auto-used when the right weapon is applied.
 endmsg
 type 43

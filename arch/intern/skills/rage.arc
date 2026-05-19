@@ -5,7 +5,9 @@ food 8
 run_away 0
 speed 1.0
 msg
-temporarily allows the user to attack faster while reserving a portion of their health.
+boosts attack speed by sacrificing a portion of maximum health.
+Toggle ON/OFF.
+Scales with Physical Skill Group level.
 endmsg
 type 43
 subtype 3
