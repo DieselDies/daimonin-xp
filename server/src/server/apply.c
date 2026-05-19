@@ -608,7 +608,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
             /* No need for recursive search, since only top-level containers may be applied */
             FOREACH_OBJECT_IN_OBJECT(tmp, op, next)
             {
-                if(QUERY_FLAG(tmp, FLAG_APPLIED) && tmp->type == CONTAINER &&
+                if (QUERY_FLAG(tmp, FLAG_APPLIED) && tmp->type == CONTAINER &&
                         tmp->race == sack->race && tmp != sack)
                 {
                     CLEAR_FLAG(tmp, FLAG_APPLIED);
@@ -1310,13 +1310,14 @@ static void ApplyScroll(object_t *op, object_t *tmp)
         set_action_time(op, ticks);
 
         tmp = decrease_ob_nr(tmp, 1); // tmp goes NULL on last scroll
-        // THING_IDENTIFY is a worse return scenario, we can't use it, to find out, if we need identify, so we need our checks outside
-        // we also produce one extra !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE) when using this macro
-        // but at least macro is only called when we really need it.
+        // Auto-identify remaining scrolls if the read scroll successfully revealed new traits
         if (tmp && !QUERY_FLAG(tmp, FLAG_IDENTIFIED) && !QUERY_FLAG(tmp, FLAG_UNIDENTIFIABLE))
         {
-            THING_IDENTIFY(tmp);
-            OBJECT_UPDATE_UPD(tmp, UPD_FLAGS);
+            if (THING_IDENTIFY(tmp))
+            {
+                // Protocol 11.0 requires full sync (INS) on newly identified item states
+                OBJECT_UPDATE_INS(tmp);
+            }
         }
     }
 }
@@ -2863,7 +2864,7 @@ void turn_on_light(object_t *op)
         }
     }
 
-    OBJECT_UPDATE_UPD(tmp, UPD_FACE | UPD_ANIM);
+    OBJECT_UPDATE_UPD(tmp, UPD_FACE | UPD_ANIM | UPD_ANIMSPEED);
 }
 
 void turn_off_light(object_t *op)
@@ -2906,7 +2907,7 @@ void turn_off_light(object_t *op)
     op->glow_radius = 0; // this is adjustment of the glow_radius for the object themself
     // later a call to fix_player the player's light is updated and behind this the map light if necessary
 
-    OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM);
+    OBJECT_UPDATE_UPD(op, UPD_FLAGS | UPD_FACE | UPD_ANIM | UPD_ANIMSPEED);
 }
 
 // this is temporary to entangle overloaded code

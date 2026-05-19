@@ -52,8 +52,6 @@ static void ActiveProcessUsedUp(object_t *what)
             SHSTR_FREE(what->slaying);
             what->stats.food = what->arch->clone.stats.food;
             OBJECT_UPDATE_UPD(what, UPD_NAME);
-            // todo atm OBJECT_UPDATE_UPD is redirected to a client insert logic, so UPD_NAME is ignored here
-            // if we one day fix this ugly redirection, all OBJECT_UPDATE_UPD calls must be tested
             return;
         }
     }
