@@ -34,9 +34,18 @@ static void Dequeue(sockbuf_struct *sb);
  */
 char *socket_buffer_request(NewSocket *ns, int data_len)
 {
-    int         header_len = (data_len <= 0xffff)
-                                 ? SOCKBUF_HEADER_DEFAULT
-                                 : SOCKBUF_HEADER_EXTENDED;
+    int header_len;
+
+    if (data_len == SOCKBUF_DYNAMIC_LARGE)
+    {
+        header_len = SOCKBUF_HEADER_EXTENDED; // 5 Bytes
+    }
+    else
+    {
+        header_len = (data_len <= 0xffff)
+                     ? SOCKBUF_HEADER_DEFAULT
+                     : SOCKBUF_HEADER_EXTENDED;
+    }
     sockbuf_struct *tmp = ns->sockbuf;
 
     /* lets check we already have a "working buffer" */
@@ -130,6 +139,10 @@ void socket_buffer_request_reset(NewSocket *ns)
  * The caller had now written len bytes BY HAND to the ns->sockbuf buffer.
  * we adjust and finish the buffer. <len> must be exactly the package size
  */
+
+/* NOTE: 'len' can accept SOCKBUF_DYNAMIC (-1) or SOCKBUF_DYNAMIC_LARGE (-2) as control parameters.
+ * However, SOCKBUF_DYNAMIC is also misused below as a state marker (tmp->request_len = SOCKBUF_DYNAMIC),
+ * while SOCKBUF_DYNAMIC_LARGE is strictly used as a control parameter. */
 void socket_buffer_request_finish(NewSocket *ns, int cmd, int len)
 {
     sockbuf_struct *tmp = ns->sockbuf;
@@ -154,12 +167,18 @@ void socket_buffer_request_finish(NewSocket *ns, int cmd, int len)
         return;
     }
 
-    if (len == SOCKBUF_DYNAMIC)
+    if (len == SOCKBUF_DYNAMIC_LARGE)
+    {
+        int raw_data_len = tmp->len - tmp->request_len;
+        len = raw_data_len - SOCKBUF_HEADER_EXTENDED;
+        header_len = SOCKBUF_HEADER_EXTENDED;
+    }
+    else if (len == SOCKBUF_DYNAMIC)
     {
         /* lets calc now len - it was increased by the SockBuf_xx functions */
         len = SOCKBUF_REQUEST_BUFSIZE(tmp);
 
-        if(len < 0)
+        if (len < 0)
         {
             LOG(llevBug, "Debug: Called socket_buffer_add() with invalid length len:%d rlen:%d\n",
                 tmp->len, tmp->request_len);
@@ -167,13 +186,16 @@ void socket_buffer_request_finish(NewSocket *ns, int cmd, int len)
 
             return;
         }
+
+        header_len = SOCKBUF_REQUEST_HDRSIZE(tmp);
     }
     else
     {
         tmp->len += len;
+        header_len = SOCKBUF_REQUEST_HDRSIZE(tmp);
     }
 
-    if ((header_len = SOCKBUF_REQUEST_HDRSIZE(tmp)) == SOCKBUF_HEADER_EXTENDED)
+    if (header_len == SOCKBUF_HEADER_EXTENDED)
     {
         *(tmp->buf + tmp->request_len) = cmd | 0x80;
         *((uint32*)(tmp->buf + tmp->request_len + 1)) = (uint32)len;
@@ -185,9 +207,10 @@ void socket_buffer_request_finish(NewSocket *ns, int cmd, int len)
     }
 
     tmp->request_len = SOCKBUF_DYNAMIC;
+
 #ifdef SEND_BUFFER_DEBUG
-    LOG(llevDebug, "SOCKBUF: Finish buffer %p for cmd %d with %d + %d bytes%s\n",
-        tmp, cmd, header_len, len, (len == SOCKBUF_DYNAMIC) ? " (dynamic)" : "");
+    LOG(llevDebug, "SOCKBUF: Finish buffer %p for cmd %d with %d + %d bytes\n",
+        tmp, cmd, header_len, len);
 #endif
 }
 
@@ -377,7 +400,7 @@ void socket_buffer_dequeue(NewSocket *ns)
         ns->sockbuf_bytes -= tmp->len;
         ns->sockbuf_nrof--;
 
-        /* When we dequeue a dummy broadcast, we first need to do the 
+        /* When we dequeue a dummy broadcast, we first need to do the
          * real broadcast. */
         if (tmp->broadcast)
         {

@@ -78,7 +78,7 @@ void esrv_send_below(player_t *pl)
     }
 
     ns = &pl->socket;
-    SOCKBUF_REQUEST_BUFFER(ns, SOCKBUF_DYNAMIC);
+    SOCKBUF_REQUEST_BUFFER(ns, SOCKBUF_DYNAMIC_LARGE);
     sb = ACTIVE_SOCKBUF(ns);
     SockBuf_AddInt(sb, 0);
     SockBuf_AddInt(sb, 0);
@@ -98,7 +98,7 @@ void esrv_send_below(player_t *pl)
 
     if (sendme)
     {
-        SOCKBUF_REQUEST_FINISH(ns, cmd, SOCKBUF_DYNAMIC);
+        SOCKBUF_REQUEST_FINISH(ns, cmd, SOCKBUF_DYNAMIC_LARGE);
     }
     else
     {
@@ -183,7 +183,7 @@ static void SendInventory(player_t *pl, object_t *op)
     }
 
     ns = &pl->socket;
-    SOCKBUF_REQUEST_BUFFER(ns, SOCKBUF_DYNAMIC);
+    SOCKBUF_REQUEST_BUFFER(ns, SOCKBUF_DYNAMIC_LARGE);
     sb = ACTIVE_SOCKBUF(ns);
 
     /* Close container. */
@@ -211,7 +211,7 @@ static void SendInventory(player_t *pl, object_t *op)
         sb = ACTIVE_SOCKBUF(ns);
     }
 
-    SOCKBUF_REQUEST_FINISH(ns, cmd, SOCKBUF_DYNAMIC);
+    SOCKBUF_REQUEST_FINISH(ns, cmd, SOCKBUF_DYNAMIC_LARGE);
 }
 
 /* Adds the objects including and below first to sb (inventory cmds are always
@@ -451,7 +451,6 @@ static void NotifyClients(_server_client_cmd cmd, uint16 flags, object_t *op)
         }
     }
 
-    /* Tidy up our toys (if any). */
     SOCKBUF_COMPOSE_FREE(sb);
 }
 

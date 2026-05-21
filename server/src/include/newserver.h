@@ -70,11 +70,38 @@ typedef struct ReadList_struct
     unsigned char  *buf;
 } ReadList ;
 
-/* 3 standard buffers for allocations with SOCKET_BUFFER_REQUEST using without the header size
- * so it fits clean in a buffer /256 bytes
- */
-#define SOCKBUF_HEADER_DEFAULT 3 /* thats the standard 3 byte header <cmd><length> */
-#define SOCKBUF_HEADER_EXTENDED 5
+
+/* =========================================================================
+ * NETWORK PROTOCOL HEADER DEFINITIONS & CRITICAL BUG FIX
+ * =========================================================================
+ * SOCKBUF_DYNAMIC (-1) carries a dangerous TRIPLE-MISUSE in the legacy code:
+ *  1. As a trigger for dynamic socket streams (socket_buffer_request)
+ *  2. As a state flag indicating a packet was finalized (tmp->request_len = -1)
+ *  3. As a string-length trigger inside SOCKBUF_COMPOSE (using strlen)
+ *
+ * CRITICAL CLIENT CRASH BUG (Fixed 2026 by Kamor & Gemini AI):
+ * SOCKBUF_DYNAMIC cannot handle step-by-step streamed sockets when the final
+ * data length exceeds 65535 bytes (16-bit limit). The legacy server logic
+ * blindly used the standard 3-byte header, causing a 16-bit typecast truncation
+ * of the packet length. This corrupted the stream and crashed or looped the client.
+ *
+ * Trigger scenarios were primarily:
+ *  - Admins entering SA-mode on tiles with heavily overloaded players/containers.
+ *  - Regular players opening massive, long-term loot containers in apartments.
+ *
+ * SOLUTION:
+ * SOCKBUF_DYNAMIC_LARGE (-2) was introduced to enforce the 5-byte extended
+ * header from the very start of the stream, bypassing the 16-bit vulnerability
+ * for functions where the final data length is unpredictable at request time.
+ * Only use this with socket_buffer_request / finish. DO NOT use with COMPOSE.
+ * ========================================================================= */
+
+#define SOCKBUF_HEADER_DEFAULT  3  /* Standard 3-byte header <cmd><length_u16> (Max 65535 bytes) */
+#define SOCKBUF_HEADER_EXTENDED 5  /* Extended 5-byte header <cmd|0x80><length_u32> */
+
+#define SOCKBUF_DYNAMIC         (-1) /* Request normal header / String length trigger / Idle flag */
+#define SOCKBUF_DYNAMIC_LARGE   (-2) /* Force extended 5-byte header for mass data streaming */
+/* Used by: esrv_send_below(), SendInventory() */
 
 #define SOCKET_SIZE_SMALL (256-SOCKBUF_HEADER_DEFAULT)
 #define SOCKET_SIZE_MEDIUM (2048-SOCKBUF_HEADER_DEFAULT)
@@ -110,9 +137,6 @@ typedef struct ReadList_struct
 
 /* helper function for SockBuf_xxx to get the right sockbuf */
 #define ACTIVE_SOCKBUF(_ns_) ((_ns_)->sockbuf)
-
-/* flag to tell sockbuf functions that len is not set or used */
-#define SOCKBUF_DYNAMIC (-1)
 
 /* some flags */
 #define SOCKBUF_FLAG_STATIC 0x01 /* the will be not given back to mempool after dequeueing */
