@@ -9,14 +9,15 @@ local kicked = event.parameter1 -- 1 if kicked, 0 otherwise
 -- This filters out 'zombies' (double logins/disconnects) which are renamed
 -- to 'noname' and changed to TYPE_DEADOBJECT in player_free().
 if player and player.type == game.TYPE_PLAYER then
-    -- Manage Datastore
-    if player.experience == 0 then
-        -- New/unused character: wipe temporary data from memory
-        _data_store.forget_player(player.name)
-    else
-        -- Active player: ensure data is persisted on logout
+    -- Manage Datastore RAM Hygiene
+    if player.experience > 0 then
+        -- Active player: ensure dirty data is safely persisted to disk first
         _data_store.save_player(player.name, true)
     end
+    -- All characters: completely wipe the datastore from server memory.
+    -- Prevents massive memory leaks from multi-character players and inactive users,
+    -- as the core engine never unloads them automatically until a server reboot.
+    _data_store.forget_player(player.name)
 
     if kicked == 1 then
         -- Kicked players always get an announcement
