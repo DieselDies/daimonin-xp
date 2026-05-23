@@ -351,7 +351,7 @@ function QuestAPI._handleStart(self, player, state)
         self.ib:SetMsg("Error: Quest is already in progress or completed.")
         return
     end
-    
+
     if not player:CanAddQuest() then
         self.ib:SetMsg("Your quest log is full. Finish first other quests.")
         return
@@ -707,4 +707,21 @@ function QuestAPI:GetStatus(player, id)
 
     if not index then return nil end
     return self:_getQuestContext(player, index)
+end
+
+-- Wrapper to get quest object and status via index (local) or directly via name (global)
+function QuestAPI:GetQuest(player, id)
+
+    if type(id) == "string" then
+        return player:GetQuest(id)
+    end
+
+    if type(id) == "number" then
+        local def = self.quests[id]
+        if def and def.name then
+            return player:GetQuest(def.name)
+        end
+    end
+
+    return nil, nil
 end
