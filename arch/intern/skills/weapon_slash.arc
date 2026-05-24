@@ -6,7 +6,7 @@ run_away 0
 speed 1.0
 msg
 allows the use of swords
-and all other slashing weapons.
+and other slashing weapons.
 Deals pierce damage.
 This skill is auto-used when the right weapon is applied.
 endmsg

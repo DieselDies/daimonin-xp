@@ -5,8 +5,8 @@ food 0
 run_away 0
 speed 1.0
 msg
-allows the use
-of axes and all other cleaving weapons.
+allows the use of axes
+and other cleaving weapons.
 Deals cleave damage.
 This skill is auto-used when the right weapon is applied.
 endmsg

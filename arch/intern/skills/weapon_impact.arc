@@ -5,8 +5,8 @@ food 0
 run_away 0
 speed 1.0
 msg
-allows the use of
-clubs, maces and other impact weapons.
+allows the use of clubs, maces
+and other impact weapons.
 Deals hit damage.
 This skill is auto-used when the right weapon is applied.
 endmsg
