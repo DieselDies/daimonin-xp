@@ -89,6 +89,7 @@ struct plugin_hooklist  hooklist    =
     get_friendship,
     get_money_from_string,
     get_nrof_quest_item,
+    get_owner,
     get_poolchunk_array_real,
     get_tad,
     get_tad_offset_from_string,

@@ -299,8 +299,8 @@ struct plugin_hooklist
     uint32 (*get_current_seconds)(void);
     int (*get_friendship)(object_t *, object_t *);
     int (*get_money_from_string)(char *, struct moneyblock_t *);
-    uint32 (*get_nrof_quest_item)(const object_t *, const char *,
-                                  const char *, const char *);
+    uint32 (*get_nrof_quest_item)(const object_t *, const char *, const char *, const char *);
+    object_t *(*get_owner)(object_t *);
     void *(*get_poolchunk_array_real)(struct mempool *, uint32);
     void (*get_tad)(timeanddate_t *, sint32);
     sint32 (*get_tad_offset_from_string)(const char *);

@@ -73,6 +73,7 @@ static struct method_decl GameObject_methods[] =
     {"DoKnowSpell",            (lua_CFunction) GameObject_DoKnowSpell},
     {"Drop",                   (lua_CFunction) GameObject_Drop},
     {"Examine",                (lua_CFunction) GameObject_Examine},
+    {"GetOwner",               (lua_CFunction) GameObject_GetOwner},
     {"FindMarkedObject",       (lua_CFunction) GameObject_FindMarkedObject},
     {"FindNextObject",         (lua_CFunction) GameObject_FindNextObject},
     {"FindSkill",              (lua_CFunction) GameObject_FindSkill},
@@ -5522,6 +5523,29 @@ static int  GameObject_Examine(lua_State *L)
     result = hooks->examine(WHO, WHAT, 1);
     lua_pushstring(L, result);
     return 1;
+}
+
+/*****************************************************************************/
+/* Name   : GameObject_GetOwner                                              */
+/* Lua    : object:GetOwner()                                                */
+/* Info   : Get the owner if valid. Validates the owner pointer.             */
+/* Returns: owner or NULL                                                    */
+/*****************************************************************************/
+static int GameObject_GetOwner(lua_State *L)
+{
+    lua_object *self;
+    object_t *owner;
+
+    get_lua_args(L, "O", &self);
+
+    owner = hooks->get_owner(WHO);
+    if (owner)
+    {
+        push_object(L, &GameObject, owner);
+        return 1;
+    }
+
+    return 0;
 }
 
 /*****************************************************************************/
