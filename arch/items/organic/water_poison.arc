@@ -4,10 +4,6 @@ title of poison
 face water_poison.101
 last_heal 6
 dam 3
-str -5
-con -5
-int -5
-cha -6
 level 1
 can_stack 1
 speed_left 0.015

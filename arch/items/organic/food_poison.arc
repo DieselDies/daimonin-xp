@@ -3,10 +3,6 @@ name booze
 title of poison
 layer 3
 dam 3
-str -5
-con -5
-int -5
-cha -6
 level 1
 can_stack 1
 last_heal 6
