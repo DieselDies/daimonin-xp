@@ -58,7 +58,7 @@
 // this is currently only activ for mobs hitting lower level targets
 // The base factor applied to the Level difference (N_mob - N_player).
 // Result is a float damage multiplier (e.g., 0.01f means 1% damage bonus per level difference).
-#define LEVEL_DIFFERENCE_FACTOR 0.01f 
+#define LEVEL_DIFFERENCE_FACTOR 0.01f
 
 // The maximum ceiling for the LEVEL_DIFFERENCE_FACTOR multiplier.
 // Example: A value of 5.0f means the total damage can be multiplied by a max of 5.0f (resulting in 6x damage).
@@ -80,7 +80,16 @@
 // we use this normalizer only in the square level damage logic
 #define BASE_DMG_NORMALIZER 50.0f // mob type base value scaling (reference for 1.0f) "mobs over 50 will hit harder, mobs under 50 weaker"
 #define SPELL_BASE_DMG_NORMALIZER 50.0f // same for spells, atm most spells, except the minor healing are over 50, see spell.util
-#define TRAP_BASE_NORMALIZER 5.0f // normalizer for traps, but as said above traps start with real damage, so 5.0 real is 50 raw
+#define TRAP_BASE_NORMALIZER 8.0f // normalizer for traps, but as said above traps start with real damage, so 5.0 real is 50 raw
+// balance fix: changed trap normalizer from 5.0 to 8.0
+// lvl 110 players without con/hp buff gear can not survive 1300 damage traps
+// we need to find a good max, where they barely survive high level traps from looting situations
+// they are still forced to full heal first, before opening corpse
+// addionally we need some trap absorb/resist gear to give players more tools to build against traps
+// training find/disarm traps is atm expensive or extreme behind in level.
+// e.g. players hunt high level mobs generating high level traps, but have trap skills around level 10-20
+// long term situation could be better to change the trap arches base damage from 8 to 5, instead of using this normalizer
+// if we also need to nerf monster/monster spell damage, could be better to reduce DAMAGE_LEVEL_SQUARE_FACTOR instead
 #define MAX_FINAL_DAMAGE 30000 // max cap for final damage, surviving 30k need high resists and good hp, see damage_ob() attack.c
 
 /* QUALITY_FACTOR adjust factor in relation to quality */
