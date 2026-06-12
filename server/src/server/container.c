@@ -212,6 +212,8 @@ int container_link(player_t *const pl, object_t *const sack)
             SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
             FOREACH_OBJECT_IN_OBJECT(this, sack, next)
             {
+                // looks like thing_pick_up doesn't filter out system items? We catch this here.
+                if (QUERY_FLAG(this, FLAG_SYS_OBJECT)) continue;
                 // we only precheck race, we don't want the messages here from thing_pick_up
                 if (!mark->race || mark->race == this->race)
                 {
