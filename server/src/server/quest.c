@@ -387,6 +387,17 @@ object_t *find_quests_type_normal(object_t *player, const char *quest_name)
     return NULL;
 }
 
+static int count_bits(unsigned int val)
+{
+    int count = 0;
+    while (val > 0)
+    {
+        count += (val & 1);
+        val >>= 1;
+    }
+    return count;
+}
+
 // increase step of quest if next_step is matching the next logical step
 // when there is also a trigger_mask check first the bits
 // return 1 when quest is updated and step was triggered
@@ -413,7 +424,10 @@ int trigger_quest_step(object_t *player, object_t *quest, int next_step, const c
             if (quest->last_sp != 0)
             {
                 if (msg && *msg) ndi(NDI_ORANGE, 0, player, "%s", msg);
-                update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL, "Task progress...");
+                char buf[MEDIUM_BUF] = "";
+                (void)sprintf(buf, "Task progress... (%d remaining)", count_bits(quest->last_sp));
+
+                update_quest(quest, SUBTYPE_QUEST_UPDATE_ARBITRARY, NULL, buf);
                 return 2;
             }
         }
@@ -979,6 +993,9 @@ int finish_quest(player_t *pl, object_t *quest_trigger)
 
     LOG(llevDebug, "Quest '%s' for player '%s' FINISHED: moved to archive.\n",
         STRING_OBJ_NAME(quest_trigger), STRING_OBJ_NAME(pl->ob));
+
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name, shstr_cons.plugin_script_player_quest,
+        NULL, pl->ob, quest_trigger, NULL, NULL, 0, 0);
 
     return 1;
 }
