@@ -1,7 +1,5 @@
 -- transfer royal exp to money, fame, skills or vouchers
 -- todo remove redundance in script
--- theoretically it's possbile to level main level when increasing fame level
--- practically players have higher main levels, then they could spend royal exp to level fame on.
 
 player = event.activator
 npc = event.me
@@ -128,15 +126,15 @@ local function topicDefault()
   ib:SetTitle("Greetings")
 
   force = player:PresentArchInOb("_royal_experience")
-  if force==nil or force.experience == 0 then
+  if force == nil or force.experience == 0 then
     ib:AddMsg("You better slay our enemies before talking to me.\n\n")
   else
-    -- force.experience=2000000000; -- for fast script testing MAX 2000000000
+    --force.experience=2000000000; -- for fast script testing MAX 2000000000
     ib:SetMsg("The royal family thanks you for fighting against our enemies.\n\n")
     ib:AddMsg("You have currently ~" .. force.experience .. "~ royal experience.\n\n")
     ib:AddMsg("What do you want to do with this?")
     ib:AddLink("I want money!", "bounty hunter")
-    ib:AddLink("I want royal fame!","royal fame")
+    ib:AddLink("I want royal fame!", "royal fame")
     ib:AddLink("I want train my skills!", "training")
     ib:AddLink("I want buy royal vouchers!", "voucher")
   end
@@ -144,6 +142,7 @@ end
 
 local function topicBountyHunter()
   ib:SetTitle("Bounty Hunter")
+  ib:SetLHSButton("Back", "hello")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -167,7 +166,8 @@ end
 
 -- what is here the money string similar to bank logic, only difference we don't need spaces between the coin names
 function topicMoney(what)
-  ib:SetTitle( "Bounty Hunter" )
+  ib:SetTitle("Bounty Hunter")
+  ib:SetLHSButton("Back", "bounty hunter")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or math.floor(force.experience / MONEY_EXP_FACTOR) == 0 then
@@ -191,7 +191,7 @@ function topicMoney(what)
         ib:AddMsg("I will wait for you here.")
       else
         ib:AddMsg("You are sure? You can't reverse this!")
-        ib:AddLink("Yes, give me the money!", "commit money " .. experience)
+        ib:AddLink("Yes, give me the money.", "commit money " .. experience)
       end
     end
   end
@@ -199,7 +199,9 @@ end
 
 -- what is here the exp a player want to transfer to money
 function topicCommitMoney(what)
-  ib:SetTitle( "Bounty Hunter" )
+  ib:SetTitle("Bounty Hunter")
+  ib:SetLHSButton("Back", "bounty hunter")
+
   force = player:PresentArchInOb("_royal_experience")
   local experience = 0
   if (force~=nil) then
@@ -239,6 +241,7 @@ end
 
 local function topicRoyalFame()
   ib:SetTitle("Glory Hunter")
+  ib:SetLHSButton("Back", "hello")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -250,6 +253,8 @@ local function topicRoyalFame()
     if sk_fame.level >= game.MAXLEVEL then
       ib:AddMsg("You reached the highest royal fame level!\n\n")
       ib:AddMsg("|"..npc.name.." bows to you.|\n\nIt's a honour to meet you.")
+    elseif sk_fame.level >= real_level then
+      ib:AddMsg("Increase you main level first!")
     else
       local exp_to = game:GetExpThreshold(sk_fame.level + 1) - sk_fame.experience
 
@@ -269,6 +274,7 @@ end
 -- what is here the fame
 function topicFame(what)
   ib:SetTitle("Glory hunter")
+  ib:SetLHSButton("Back", "royal fame")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -284,9 +290,22 @@ function topicFame(what)
         ib:AddMsg("Sure, you only need to grind ~" .. transfer-force.experience .. "~ more exp!\n\n")
         ib:AddMsg("I will wait for you here.")
       else
-        ib:AddMsg("Transfer ~" .. transfer .. "~ royal experience to royal fame?\n\n")
-        ib:AddMsg("You are sure? You can't reverse this!")
-        ib:AddLink("Yes, give me the fame!", "Commit fame " .. transfer)
+        -- cap value to max possible value if needed
+        if transfer > game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience then
+          transfer = game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience
+        end
+
+        if transfer > game:GetExpThreshold(real_level) - sk_fame.experience then
+          transfer = game:GetExpThreshold(real_level) - sk_fame.experience
+        end
+
+        if transfer > 0 then
+          ib:AddMsg("Transfer ~" .. transfer .. "~ royal experience to royal fame?\n\n")
+          ib:AddMsg("You are sure? You can't reverse this!")
+          ib:AddLink("Yes, give me the fame!", "Commit fame " .. transfer)
+        else
+          ib:AddMsg("You cannot transfer more royal experience to royal fame!")
+        end
       end
     end
   end
@@ -295,6 +314,7 @@ end
 -- what is here the fame
 function topicCommitFame(what)
   ib:SetTitle("Commit Fame")
+  ib:SetLHSButton("Back", "royal fame")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -306,22 +326,31 @@ function topicCommitFame(what)
     elseif transfer <= 0 or transfer > 2000000000 then
       ib:AddMsg("Is this a typo or a troll?\n\nYou can't transfer this.")
     else
-      -- cap value to max possible value if needed
-      if transfer > game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience then
-        transfer = game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience
-      end
 
       if transfer > force.experience then
         ib:AddMsg("Sure, you only need to grind ~" .. transfer-force.experience .. "~ more exp!\n\n")
         ib:AddMsg("I will wait for you here.")
       else
-        ib:AddMsg("So it's enough for you to serve the royal family?\n\n")
-        ib:AddMsg("|" .. npc.name .. " shakes your hand and thanks you.|\n\n")
-        ib:AddMsg("You transfer ~" .. transfer .. "~ royal experience to royal fame!\n\n")
+        -- cap value to max possible value if needed
+        if transfer > game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience then
+          transfer = game:GetExpThreshold(game.MAXLEVEL) - sk_fame.experience
+        end
 
-        player:SetSkill(game.TYPE_SKILL, game.SKILL_ROYAL_FAME, 0, transfer) -- 0 relative +0 level, +transfer exp
-        force.experience = force.experience - transfer
-        player:Sound(player.x, player.y, game.SOUND_LEARN_SPELL) -- SetSkill triggers no sound, so we do this here
+        if transfer > game:GetExpThreshold(real_level) - sk_fame.experience then
+          transfer = game:GetExpThreshold(real_level) - sk_fame.experience
+        end
+
+        if transfer > 0 then
+          ib:AddMsg("So it's enough for you to serve the royal family?\n\n")
+          ib:AddMsg("|" .. npc.name .. " shakes your hand and thanks you.|\n\n")
+          ib:AddMsg("You transfer ~" .. transfer .. "~ royal experience to royal fame!\n\n")
+
+          player:SetSkill(game.TYPE_SKILL, game.SKILL_ROYAL_FAME, 0, transfer) -- 0 relative +0 level, +transfer exp
+          force.experience = force.experience - transfer
+          player:Sound(player.x, player.y, game.SOUND_LEARN_SPELL) -- SetSkill triggers no sound, so we do this here
+        else
+          ib:AddMsg("You cannot transfer more royal experience to royal fame!")
+        end
       end
     end
   end
@@ -329,6 +358,7 @@ end
 
 function topicTraining()
   ib:SetTitle("Train Skills")
+  ib:SetLHSButton("Back", "hello")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -372,6 +402,7 @@ local function topicTrain(skill_name)
     skill_name = string.gsub(skill_name, "_", " ")
   end
   ib:SetTitle("Train " .. skill_name)
+  ib:SetLHSButton("Back", "training")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -437,6 +468,7 @@ local function topicTrainExp(skill_name, transfer)
   end
 
   ib:SetTitle("Train " .. skill_name)
+  ib:SetLHSButton("Back", "training")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -534,6 +566,7 @@ local function topicCommitTrainExp(skill_name, transfer)
     skill_name = string.gsub(skill_name, "_", " ")
   end
   ib:SetTitle("Commit Train " .. skill_name)
+  ib:SetLHSButton("Back", "training")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil or force.experience == 0 then
@@ -623,6 +656,7 @@ end
 
 local function topicVoucher()
   ib:SetTitle("Voucher Hunter")
+  ib:SetLHSButton("Back", "hello")
 
   force = player:PresentArchInOb("_royal_experience")
   if force == nil then
@@ -648,6 +682,7 @@ end
 
 local function topicBuyVoucher(vouchers)
   ib:SetTitle("Buy Voucher")
+  ib:SetLHSButton("Back", "voucher")
 
   vouchers = tonumber(vouchers)
   if vouchers == nil or vouchers <=0 then
@@ -674,6 +709,7 @@ end
 
 local function topicCommitVoucher(vouchers)
   ib:SetTitle("Commit Voucher")
+  ib:SetLHSButton("Back", "voucher")
 
   vouchers = tonumber(vouchers)
   if vouchers == nil or vouchers <=0 then
