@@ -1016,8 +1016,8 @@ void fix_player(object_t *op)
     // pl->dist_wc and pl->dist.dist_dps is used for range
     // pl->wc_bonus and pl->dam_bonus is used for both
 
-    // init regen with default (2.0)
-    pl->gen_hp = 0; pl->gen_sp = 0; pl->gen_grace = 20;
+    // init regen with default (0.1) - this is enough to regen 1 point standing AND fighting in early game
+    pl->gen_hp = 1; pl->gen_sp = 1; pl->gen_grace = 1;
 
     op->manashield_level = 0; // atm this can only come from a force in player, so init it here with 0
 
