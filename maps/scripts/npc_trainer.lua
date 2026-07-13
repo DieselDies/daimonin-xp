@@ -33,17 +33,17 @@ local function to_pay(skill)
             costs = costs + exp_delta / 10
 
             -- skill training including increasing the skill group level, we can train for double the costs
-            if slevel >= sgroup.level then
+            if slevel > sgroup.level then
                 costs = costs * 2
             end
 
             return calcValue(player, nil, game.COST_BUY , costs)
-         end
-       end
-     end
+          end
+        end
+      end
     end
   end
-  alert("ERROR::npc_trainer.lua:to_pay()")
+  game:Log(game.LOG_INFO, "ERROR::npc_trainer.lua:to_pay()")
 end
 
 function topic_training() -- we need this global
