@@ -2415,8 +2415,8 @@ lifesave 1
 wis 3
 grace 15
 maxgrace 80
-path_attuned 3
-path_denied 1040
+path_attuned 65
+path_denied 18
 resist_corruption 10
 type 39
 value 145931
