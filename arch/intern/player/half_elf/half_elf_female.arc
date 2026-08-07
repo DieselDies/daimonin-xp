@@ -21,9 +21,9 @@ level 1
 hp -1
 maxhp 8
 sp -1
-maxsp 3
+maxsp 4
 grace -1
-maxgrace 3
+maxgrace 4
 ac 0
 wc 2
 thac0 85

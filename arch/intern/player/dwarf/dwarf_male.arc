@@ -25,9 +25,9 @@ thacm 5
 hp -1
 maxhp 8
 sp -1
-maxsp 3
+maxsp 4
 grace -1
-maxgrace 3
+maxgrace 4
 can_use_armour 1
 can_use_weapon 1
 weight 95000
