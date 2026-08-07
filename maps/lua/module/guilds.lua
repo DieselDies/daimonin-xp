@@ -203,7 +203,7 @@ _guilds = {
             attacks = {
                 godpower = 5
             },
-            path_attuned = 3,
+            path_attuned = 65,
         },
         --flags = Byte(8, {0}), --Byte(8, {F_NO_ARCHERY, F_NO_MAGIC, F_NO_2H, F_NO_POLEARM}),
         flags = Byte(8, {F_NO_2H, F_NO_POLEARM}),
