@@ -1085,20 +1085,25 @@ static int GameObject_CreateArtifact(lua_State *L)
 /* Lua    : object:GetName(owner)                                            */
 /* Info   : same as QUERY_SHORT_NAME()                                       */
 /*****************************************************************************/
+// I removed QUERY_SHORT_NAME() here and call hooks->query_name directly with ARTICLE_NONE
+// Most scripters using GetName want the name and not a lottery where sometimes an a is added and sometimes not
+// Todo: we need to clean all core QUERY_SHORT_NAME calls, half the calls want this a, other half not
+// but lets test first this change on script outputs
 static int GameObject_GetName(lua_State *L)
 {
     lua_object     *self, *owner = NULL;
-    object_t         *obj;
+    object_t       *obj;
     static char    *result;
 
     get_lua_args(L, "O|O", &self, &owner);
 
-    if(owner)
+    if (owner)
         obj = owner->data.object;
     else
         obj = self->data.object;
 
-    result = QUERY_SHORT_NAME(WHO, obj);
+    // result = QUERY_SHORT_NAME(WHO, obj);
+    result = hooks->query_name(WHO, obj, 0, 0);
 
     lua_pushstring(L, result);
     return 1;
