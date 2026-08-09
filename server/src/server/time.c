@@ -254,7 +254,7 @@ static void ActiveProcessDOTEffect(object_t *force)
         return;
     }
 
-    damage_ob(host, -force->stats.hp, force, ENV_ATTACK_NO);
+    damage_ob(host, -force->stats.hp, force);
 }
 
 static void ActiveProcessPoison(object_t *force)
@@ -265,38 +265,13 @@ static void ActiveProcessPoison(object_t *force)
     if (!OBJECT_INPLAY(force) ||
         force->type != FORCE ||
         !(host = force->env) ||
-        (host->type != PLAYER &&
-         host->type != MONSTER))
+        (host->type != PLAYER && host->type != MONSTER))
     {
         LOG(llevBug, "BUG:: ActiveProcessPoison(): Sanity!\n");
         return;
     }
 
-    if (host->type == PLAYER)
-    {
-        /* This is here so that nothing happens instantaneously.
-         * Everything happens progressively, like real poison. Poison originally
-         * dropped stats and hit with a DOT along with the hitter's other attack type(s)
-         * instantly after the hit, which made it way too strong against players.
-         */
-        if (!QUERY_FLAG(force, FLAG_APPLIED))
-        {
-            SET_FLAG(force, FLAG_APPLIED);
-            (void)check_obj_stat_buffs(force, host);
-            FIX_PLAYER(host, "poison more");
-            return;
-        }
-
-        ndi(NDI_UNIQUE, 0, host, "You feel very sick...");
-    }
-
-    damage_ob(host, force->stats.dam, force, ENV_ATTACK_CHECK);
-
-    // Someone may have died after damage_ob, so make sure they're still alive.
-    if (force && host)
-    {
-        force->stats.dam = (sint16)((float)force->stats.dam * (1 + host->level / (MAXLEVEL * 2)));
-    }
+    damage_ob(host, force->stats.dam, force);
 }
 
 void regenerate_rod(object_t *rod)
@@ -358,7 +333,7 @@ void move_gate(object_t *op)
                 int dam = (op->level > 0) ? op->level : MAP_DIFFICULTY(m);
 
                 dam = dam * 3 + (this->level - dam) + 1;
-                damage_ob(this, dam, op, ENV_ATTACK_CHECK);
+                damage_ob(this, dam, op);
 
                 if (this->type == PLAYER)
                 {
@@ -1581,7 +1556,7 @@ int process_object(object_t *op)
           food_force_reg(op);
         return 0;
         case BULLET:
-          move_fired_arch(op);
+          move_bullet(op);
           return 0;
         case THROWN_OBJ:
         case ARROW:

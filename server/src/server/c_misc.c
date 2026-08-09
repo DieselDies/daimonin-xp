@@ -603,11 +603,13 @@ static char *PrintMspFlags(uint32 flags)
         sprintf(strchr(buf, '\0'), "%c", '{');
     }
 
+    // no more used
     if ((flags & MSP_FLAG_REFL_MISSILE))
     {
         sprintf(strchr(buf, '\0'), "%c", ')');
     }
 
+    // no more used
     if ((flags & MSP_FLAG_REFL_CASTABLE))
     {
         sprintf(strchr(buf, '\0'), "%c", '(');

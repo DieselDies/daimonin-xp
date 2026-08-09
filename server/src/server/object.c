@@ -758,79 +758,46 @@ void free_all_object_data()
 }
 
 /*
- * Returns the object which this object marks as being the owner.
- * A id-scheme is used to avoid pointing to objects which have been
- * freed and are now reused.  If this is detected, the owner is
- * set to NULL, and NULL is returned.
- * (This scheme should be changed to a refcount scheme in the future)
+ * Clears owner of an object
  */
-
-object_t * get_owner(object_t *op)
-{
-    if (!op || op->owner == NULL)
-        return NULL;
-    if (!OBJECT_FREE(op) && op->owner->count == op->owner_count)
-        return op->owner;
-    op->owner = NULL,op->owner_count = 0;
-    return NULL;
-}
-
 void clear_owner(object_t *op)
 {
     if (!op)
         return;
 
-    /*
-       if (op->owner && op->owner_count == op->owner->count)
-    op->owner->refcount--;
-       */
-
     op->owner = NULL;
     op->owner_count = 0;
 }
 
-
 /*
- * Sets the owner of the first object to the second object.
- * Also checkpoints a backup id-scheme which detects freeing (and reusage)
- * of the owner object.
- * See also get_owner()
+ * Returns owner of an object, if valid
  */
-
-static void set_owner_simple(object_t *op, object_t *owner)
+object_t * get_owner(object_t *op)
 {
-    /* next line added to allow objects which own objects */
-    /* Add a check for owner_counts in here, as I got into an endless loop
-     * with the fireball owning a poison cloud which then owned the
-     * fireball.  I believe that was caused by one of the objects getting
-     * freed and then another object replacing it.  Since the owner_counts
-     * didn't match, this check is valid and I believe that cause is valid.
-     */
-    while (owner->owner && owner != owner->owner && owner->owner_count == owner->owner->count)
-        owner = owner->owner;
+    if (!op || OBJECT_FREE(op))
+        return NULL;
 
-    /* IF the owner still has an owner, we did not resolve to a final owner.
-     * so lets not add to that.
-     */
-    if (owner->owner)
-        return;
+    if (!op->owner)
+        return NULL;
 
-    op->owner = owner;
+    if (op->owner->count == op->owner_count)
+        return op->owner;
 
-    op->owner_count = owner->count;
-    /*owner->refcount++;*/
+    LOG(llevDebug, "get_owner: owner reset for %s\n", STRING_OBJ_NAME(op));
+    clear_owner(op);
+    return NULL;
 }
 
-
 /*
- * Sets the owner and sets the skill and exp pointers to owner's current
- * skill and experience objects.
+ * Sets owner, sets skill.
  */
 void set_owner(object_t * const op, object_t * const owner)
 {
-    if (owner == NULL || op == NULL)
+    if (!op || !owner)
         return;
-    set_owner_simple(op, owner);
+
+    op->owner = owner;
+    op->owner_count = owner->count;
 
     if (owner->type == PLAYER && owner->chosen_skill)
     {
@@ -839,30 +806,22 @@ void set_owner(object_t * const op, object_t * const owner)
     }
 }
 
-/* Set the owner to clone's current owner and set the skill and experience
- * objects to clone's objects (typically those objects that where the owner's
- * current skill and experience objects at the time when clone's owner was
- * set - not the owner's current skill and experience objects).
- *
- * Use this function if player created an object (e.g. fire bullet, swarm
- * spell), and this object creates further objects whose kills should be
- * accounted for the player's original skill, even if player has changed
- * skills meanwhile.
+/*
+ * Sets owner, sets skill using informations from clone object.
  */
 void copy_owner(object_t *op, object_t *clone)
 {
-    object_t *owner   = get_owner(clone);
-    if (owner == NULL)
+    if (!op || !clone) // todo debug log
+        return;
+
+    object_t *owner = get_owner(clone);
+    if (!owner)
     {
-        /* players don't have owners - they own themselves.  Update
-         * as appropriate.
-         */
-        if (clone->type == PLAYER)
-            owner = clone;
-        else
-            return;
+        return;
     }
-    set_owner_simple(op, owner);
+
+    op->owner = owner;
+    op->owner_count = owner->count;
 
     if (clone->chosen_skill)
     {
@@ -1498,17 +1457,24 @@ static void RemoveFromEnv(object_t *op)
         FIX_OBJECT(op, env, "RemoveFromEnv");
     }
 
-    // sanity check, if someone was to lazy to clear FLAG_APPLIED
-    // we better check the player equipment pointer for op
-    if QUERY_FLAG(op, FLAG_APPLIED)
+    /* SAFETY-CATCH:
+     * If code/scripts delete the object without cleanly unapplying it first, we null the player's equipment pointer.
+     */
+    if (env->type == PLAYER && !QUERY_FLAG(op, FLAG_SYS_OBJECT))
     {
-        if (env->type == PLAYER)
+        int num = find_equipment_pointer_number_by_type(op);
+        if (num >= 0)
         {
-            int num = find_equipment_pointer_number_by_object(CONTR(env), op);
-            if (num >= 0)
+            player_t *pl = CONTR(env);
+            if (pl->equipment[num] == op)
             {
-                CONTR(env)->equipment[num] = NULL;
-                LOG(llevDebug, "RemoveFromEnv: Remove of an applied item %s for player %s on place %d!\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(env), num);
+                LOG(llevDebug, "RemoveFromEnv: Object %s removed for player %s while still in equipment slot %d!\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(env), num);
+                pl->equipment[num] = NULL;
+            }
+            else if (num == PLAYER_EQUIP_RRING && pl->equipment[PLAYER_EQUIP_LRING] == op)
+            {
+                LOG(llevDebug, "RemoveFromEnv: Ring %s removed for player %s while still in LRING slot!\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(env));
+                pl->equipment[PLAYER_EQUIP_LRING] = NULL;
             }
         }
     }
@@ -1606,6 +1572,143 @@ void remove_ob_inv(object_t *op)
     }
 }
 
+/* Standardized kill message generator */
+void send_kill_message(object_t *victim, object_t *killer, object_t *killer_owner, const char *headline, const char *detail)
+{
+    if (!killer_owner || killer_owner->type != PLAYER)
+        return;
+
+    player_t *pl = CONTR(killer_owner);
+    if (!pl)
+        return;
+
+    char msg_self[256];
+    char msg_group[256];
+
+    const char *victim_name = victim->name ? victim->name : "something";
+    const char *killer_name = killer->name ? killer->name : "something";
+    const char *owner_name  = killer_owner->name ? killer_owner->name : "someone";
+
+    /* Case 1: You (or your pet) killed the victim directly */
+    if (killer_owner == killer)
+    {
+        /* Direct Kill by player: "Goblin died (slain by you)!" */
+        snprintf(msg_self, sizeof(msg_self), "~%s~ %s (%s you)!",
+                 victim_name, headline, detail);
+
+        ndi(NDI_WHITE, 0, killer_owner, "%s", msg_self);
+    }
+    else
+    {
+        /* Case 2: Your pet/summon killed the victim */
+        /* Message to owner: "Goblin died (slain by your Fire Elemental)!" */
+        snprintf(msg_self, sizeof(msg_self), "~%s~ %s (%s your %s)!",
+                 victim_name, headline, detail, killer_name);
+
+        ndi(NDI_WHITE, 0, killer_owner, "%s", msg_self);
+
+        /* Message to group: "Goblin died (slain by PlayerX's Fire Elemental)!" */
+        snprintf(msg_group, sizeof(msg_group), "~%s~ %s (%s %s's %s)!",
+                 victim_name, headline, detail, owner_name, killer_name);
+
+        /* Send to group members if applicable... */
+
+        killer_owner->skillgroup = killer->skillgroup;
+    }
+}
+
+/* Structure for the kill text variants */
+typedef struct
+{
+    uint8_t atnr;
+    const char *messages[3]; /* Max. 3 variants per type */
+    uint8_t msg_count;
+}kill_msg_def_t;
+
+/* Contains EXCLUSIVELY attack types that deal true HP damage. */
+static const kill_msg_def_t kill_messages[] =
+{
+    { ATNR_IMPACT,      { "smashed by", "crushed by", "bludgeoned by" }, 3 },
+    { ATNR_SLASH,       { "slashed by", "sliced by", "cut down by" }, 3 },
+    { ATNR_CLEAVE,      { "hacked down by", "chopped by", "cleaved by" }, 3 },
+    { ATNR_PIERCE,      { "pierced by", "impaled by", "run through by" }, 3 },
+    { ATNR_FIRE,        { "incinerated by", "burned by", "consumed by fire of" }, 3 },
+    { ATNR_COLD,        { "frozen by", "deep-frozen by", "shattered by frost of" }, 3 },
+    { ATNR_ELECTRICITY, { "electrocuted by", "shocked by", "zapped by" }, 3 },
+    { ATNR_POISON,      { "poisoned by", "succumbed to toxin of", "envenomed by" }, 3 },
+    { ATNR_ACID,        { "dissolved by", "corroded by", "melted by" }, 3 },
+    { ATNR_WEAPONMAGIC, { "vanquished by magic of", "struck down by enchanted force of", NULL }, 2 },
+    { ATNR_GODPOWER,    { "struck down by divine power of", "smitten by wrath of", NULL }, 2 },
+    { ATNR_LIGHT,       { "smitten by", "purified by light of", "seared by light of" }, 3 },
+    { ATNR_LIFESTEAL,   { "withered by", "drained of life by", NULL }, 2 },
+    { ATNR_CHANNELLING, { "mentally overwhelmed by", "mind-blasted by", NULL }, 2 },
+    { ATNR_DEATH,       { "reaped by", "claimed by death-magic of", NULL }, 2 },
+    { ATNR_SHADOW,      { "consumed by darkness of", "engulfed by shadow of", NULL }, 2 },
+    { ATNR_CHAOS,       { "annihilated by chaos of", "erased by chaos of", NULL }, 2 },
+    { ATNR_AETHER,      { "banished by", "disintegrated by aether of", NULL }, 2 },
+    { ATNR_NETHER,      { "dragged to nether by", "claimed by nether of", NULL }, 2 },
+
+    /* Sentinel / Fallback */
+    { ATNR_INTERNAL,    { "killed by", "slain by", "defeated by" }, 3 }
+};
+
+// Only called internally by kill_object; caller guarantees victim and killer are not NULL.
+static const char *get_kill_detail(object_t *victim, object_t *killer)
+{
+    int best_index = -1;
+    float max_effective_damage = 0.0f;
+    int i;
+
+    /* Loop ONLY over actual damage types via the definition table */
+    for (i = 0; kill_messages[i].atnr != ATNR_INTERNAL; i++)
+    {
+        uint8 atnr = kill_messages[i].atnr;
+        uint8 atk_val = killer->attack[atnr];
+
+        if (atk_val > 0)
+        {
+            sint8 res_val = victim->resist[atnr];
+            if (res_val < 100)
+            {
+                float eff_damage = (float)atk_val;
+                if (res_val != 0)
+                {
+                    eff_damage *= (1.0f - ((float)res_val / 100.0f));
+                }
+
+                if (eff_damage > max_effective_damage)
+                {
+                    max_effective_damage = eff_damage;
+                    best_index = i;
+                }
+            }
+        }
+    }
+
+    /* Fallback to Sentinel (ATNR_INTERNAL) if no effective damage was found */
+    if (best_index < 0 || max_effective_damage <= 0.0f)
+    {
+        best_index = i; /* i points directly to ATNR_INTERNAL */
+    }
+
+    uint8 count = kill_messages[best_index].msg_count;
+    if (count == 0)
+    {
+        return "killed by";
+    }
+
+    /* Select a random variant from the available choices */
+    uint8 msg_idx = (uint8)RANDOM_ROLL(0, count - 1);
+
+    /* Extra safety guard for string retrieval */
+    if (kill_messages[best_index].messages[msg_idx] != NULL)
+    {
+        return kill_messages[best_index].messages[msg_idx];
+    }
+
+    return kill_messages[best_index].messages[0];
+}
+
 /* kill_object() causes victim to be 'killed' by killer. killer may be NULL in
  * which case victim just dies (eg, of natural causes -- but see below).
  *
@@ -1644,245 +1747,347 @@ void remove_ob_inv(object_t *op)
  * In any case, when victim has been killed the return is NULL and when he was
  * not it is victim. Note that a return of NULL needn't mean the object is
  * really no more (in the case of players for example it never does. */
+
+// reworked juli 2026 - kamor/gemini
+// headline and detail is no more pre build in damage_ob via 32 attack loop and 1:9 randomizer
+// headline is by default "died" and detail by default "killed by"
+// logic wait's first, if there is a need for ndi's
+// means no more unnecessary string building for monster kills monster on battlefields
+// means no more unnecessary string building, if players are not in group
+// means no more unnecessary string building and partially miss announce dead when player is life saved
+// the logic don't trigger anymore query_name or QUERY_SHORT_NAME
+// the logic supports name and title on all three situations (player, monster, object), that's all
+
+// changed life saving logic, so life save is only valid for players, when they have a valid life save item
+// restrict the shop clean logic for players only (no need each monster kill we calc the msp for this)
+// if someone codes monsters can run in shops and grap unpaid items (*joking*), we can undo this
+
+// don't call plugin for non event monsters and only call for monster with death event
+// validate victim in all return scenarios from the plugin dead trigger
+// don't validate victim when plugin was not called
+
 object_t *kill_object(object_t *victim, object_t *killer, const char *headline, const char *detail)
 {
-    msp_t    *msp;
+    if (!victim) return NULL; // sanity: safety check against null pointers
+
+    if (!victim->name) return victim; // sanity: if someone sends a victim without a name, keep it
+
     uint32    tag;
     object_t *victim_owner,
              *killer_owner;
+
     char      buf[MEDIUM_BUF],
-              gbuf[MEDIUM_BUF] = "";
-    player_t *pl; // pl is used here for victim and killer
-    // I use scope intern pl_victim for life saving check, I currently don't want to clean the whole function.
+              gbuf[MEDIUM_BUF];
 
-    /* Get the msp of victim (or that of his topmost env). */
-    object_t *env;
-    for (env = victim; env->env; env = env->env);
+    buf[0] = '\0';
+    gbuf[0] = '\0';
 
-    msp = MSP_KNOWN(env);
+    player_t *pl_victim = (victim->type == PLAYER) ? CONTR(victim) : NULL;
 
-    /* If victim has lifesaving ability, use it. */
+    /* --- 1. LIFESAVING CHECK (ITEMS / PLAYER) --- */
     if (QUERY_FLAG(victim, FLAG_LIFESAVE))
     {
-        /* Players may have lifesaving through some applied inventory item. */
-        if (victim->type == PLAYER)
+        if (pl_victim)
         {
-            player_t *pl_victim = CONTR(victim); // todo redundant
             object_t *best = NULL;
-            int best_index = 0;
-            object_t *equip;
+            int best_index = -1;
             int i;
+
             for (i = 0; i < PLAYER_EQUIP_MAX; i++)
             {
                 if (pl_victim->equipment[i] != NULL)
                 {
-                    equip = pl_victim->equipment[i];
+                    object_t *equip = pl_victim->equipment[i];
                     // I skip apply check here, we are on a player slot, normally we should be applied
                     if (QUERY_FLAG(equip, FLAG_LIFESAVE))
                     {
-                        if (best == NULL)
+                        // compare by value, choose cheapest, atm a feather is under 1g, divinity and monks are over 10g
+                        if (best == NULL || equip->value < best->value)
                         {
                             best = equip;
                             best_index = i;
-                        }
-                        else
-                        {
-                            // compare by value, choose cheapest, atm a feather is under 1g, divinity and monks are over 10g
-                            if (equip->value < best->value)
-                            {
-                                best = equip;
-                                best_index = i;
-                            }
                         }
                     }
                 }
             }
 
+            /* SUCCESS: Matching item found! Save the player. */
             if (best != NULL)
             {
+                // its interesting for other nearby players to hear a player lost a life saving item
+                /* Get the msp of victim (or that of his topmost env). */
+                object_t *env;
+                for (env = victim; env->env; env = env->env);
+
+                msp_t *msp = MSP_KNOWN(env);
+
                 play_sound_map(msp, SOUND_OB_EVAPORATE, SOUND_NORMAL);
                 ndi(NDI_UNIQUE, 0, victim, "%s vibrates violently, then turns to dust.",
                     QUERY_SHORT_NAME(best, victim)); // we could also use "..., then disintegrates."
 
-                victim->stats.hp = -1; // maxed by fix_player()
+                victim->stats.hp = -1; // Set to -1 so FIX_PLAYER / fix_player restores full HP
 
                 CLEAR_FLAG(best, FLAG_APPLIED);
                 pl_victim->equipment[best_index] = NULL;
                 remove_ob(best);
+
                 FIX_PLAYER(victim, "life saved in kill_object()");
+                return victim; /* Player survived! Return non-NULL */
             }
+
+            /* FAIL-SAFE: Flag was set on player, but no equipped item provided it! */
+            LOG(llevBug, "kill_object(): Player %s had FLAG_LIFESAVE, but no equipped item! Clearing flag.\n", victim->name);
+            CLEAR_FLAG(victim, FLAG_LIFESAVE);
         }
         else
         {
+            /* Monsters / NPCs with FLAG_LIFESAVE */
+            /* todo Non-player lifesave handling here if needed */
             CLEAR_FLAG(victim, FLAG_LIFESAVE);
         }
-
-        return victim;
+        /* FALLTHROUGH: If we reached this point, lifesaving failed/was invalid. */
     }
 
-    /* If victim is in a shop or the inv of something else in a shop, then
-     * return all unpaid items from his inv to the shop. */
-    if (victim->type == PLAYER ||
-        victim->type == MONSTER ||
-        victim->type == CONTAINER)
+    /* --- 2. SHOP CLEANUP --- */
+    if (pl_victim) /* Only players can carry unpaid items */
     {
-        object_t *shop;
+        object_t *env;
+        for (env = victim; env->env; env = env->env);
+        msp_t *msp = MSP_KNOWN(env);
 
+        object_t *shop;
         MSP_GET_SYS_OBJ(msp, SHOP_FLOOR, shop);
 
         if (shop)
         {
-            shop_return_unpaid(victim, msp);
+            shop_return_unpaid(victim);
         }
     }
 
     tag = victim->count;
     killer_owner = (killer) ? get_owner(killer) : NULL;
 
-    /* A DEATH script may return true to cheat death (or otherwise handle it).
-     * If it does then return victim or NULL depending on whether victim still
-     * exists afterwards. If it returns false then return NULL if victim no
-     * longer exists afterwards or carry on otherwise.
-     *
-     * Note that because we just returned unpaid items this means that even if
-     * the script did save victim's life he still lost his shopping. Tough. */
-    if (victim->type != PLAYER)
+    /* --- 3. SCRIPT / PLUGIN DEATH TRIGGER FOR NON-PLAYERS --- */
+    if (victim->type != PLAYER && (victim->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_DEATH)))
     {
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0))
+        int handled = plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0);
+
+        /* Catch any invalid objects, also for broken plugins that deleted the object (regardless of return code) */
+        if (!OBJECT_VALID(victim, tag))
         {
-            if (OBJECT_VALID(victim, tag))
-            {
-                return victim;
-            }
+            return NULL;
+        }
+
+        /* If plugin handled the event and victim is still valid, stop normal death */
+        if (handled)
+        {
+            return victim;
         }
     }
 
-    if (!OBJECT_VALID(victim, tag))
-    {
-        return NULL;
-    }
-
-    /* Now the plugin is dealt with it is easier for the code to say a NULL
-     * killer_owner is killer itself. */
-    if (!killer_owner)
-    {
-        killer_owner = killer;
-    }
-
-    /* Defaults for headline and detail. */
     if (!headline)
     {
         headline = "died";
     }
 
-    if (!detail)
+    /* --- 4. OWNER NOTIFICATION--- */
+    victim_owner = get_owner(victim);
+    if (victim_owner && victim_owner->type == PLAYER)
     {
-        detail = (killer) ? "killed by" : "killed";
-    }
-
-    /* When something owned by a player is killed WHEREVER it is, notify the
-     * owner. But do not tell him who killed it (though he may be able to guess
-     * from the manner of death). */
-    if ((victim_owner = get_owner(victim)) &&
-        victim_owner->type == PLAYER)
-    {
-        ndi(NDI_UNIQUE, 0, victim_owner, "~%s~ %s!",
-            query_name(victim, victim_owner, ARTICLE_POSSESSIVE, 0), headline);
-    }
-
-    /* When a player (owns something that) has killed, tell him and his group
-     * (including how and who did it as appropriate). */
-    if (killer_owner &&
-        killer_owner->type == PLAYER &&
-        (pl = CONTR(killer_owner)))
-    {
-        object_t *member;
-
-        sprintf(buf, "~%s~ %s (%s ", QUERY_SHORT_NAME(victim, NULL), headline, detail);
-
-        if (killer_owner != killer)
-        {
-            ndi(NDI_WHITE, 0, killer_owner, "%s~%s~)!",
-                buf, query_name(killer, NULL, ARTICLE_POSSESSIVE, 0));
-            sprintf(gbuf, "%s~%s's %s~)!",
-                buf, QUERY_SHORT_NAME(killer_owner, NULL),
-                query_name(killer, NULL, ARTICLE_NONE, 0));
-            killer_owner->skillgroup = killer->skillgroup;
-        }
+        if (!victim->title)
+            ndi(NDI_UNIQUE, 0, victim_owner, "~%s~ %s!", victim->name, headline);
         else
+            ndi(NDI_UNIQUE, 0, victim_owner, "~%s %s~ %s!", victim->name, victim->title, headline);
+    }
+
+    /* --- 5. DEATH MESSAGES & BROADCASTS --- */
+    if (!killer) // No killer
+    {
+        if (pl_victim)
         {
-            ndi(NDI_WHITE, 0, killer_owner, "%s~you~)!", buf);
-            sprintf(gbuf, "%s~%s~)!", buf, QUERY_SHORT_NAME(killer_owner, NULL));
+            /* KillPlayer returns 1 if the player's death was PREVENTED/ABORTED */
+            if (KillPlayer(pl_victim, killer, killer_owner, headline, detail ? detail : "for unknown reasons") == 1)
+            {
+                return victim;
+            }
+
+            if (pl_victim->group_leader)
+            {
+                if (!victim->title)
+                    sprintf(gbuf, "~%s~ %s!", victim->name, headline);
+                else
+                    sprintf(gbuf, "~%s %s~ %s!", victim->name, victim->title, headline);
+
+                object_t *member;
+                for (member = pl_victim->group_leader; member; member = CONTR(member)->group_next)
+                {
+                    if (member != victim)
+                    {
+                        ndi(NDI_YELLOW, 0, member, "%s", gbuf);
+                    }
+                }
+            }
+        }
+    }
+    else// We have a killer!
+    {
+        if (!detail)
+        {
+            detail = get_kill_detail(victim, killer);
         }
 
-        /* Tell killer_owner's group. Note that this does not guarantee that
-         * that group receives any bounty (though the majority of the time it
-         * will). This is because bounty is awarded to the highest hitter not
-         * the final hitter. */
-        for (member = pl->group_leader; member; member = CONTR(member)->group_next)
+        // Note: If KillPlayer() interrupts the death (return 1), the generated
+        // detail string is wasted. Restructuring this would require splitting
+        // death.lua into two events (interrupt and notification). Given how
+        // rare death cancels are, keeping it simple outweighs the micro-inefficiency.
+
+        if (pl_victim)
         {
-            if (member != killer_owner)
+            /* KillPlayer returns 1 if the player's death was PREVENTED/ABORTED */
+            if (KillPlayer(pl_victim, killer, killer_owner, headline, detail) == 1)
             {
-                ndi(NDI_YELLOW, 0, member, "%s", gbuf);
+                return victim;
+            }
+        }
+
+        object_t *killer_origin = (killer_owner)?killer_owner:killer;
+        player_t *pl_killer_origin = (killer_origin->type == PLAYER)?CONTR(killer_origin):NULL;
+
+        // if no players other then victim are involved, there is no need to build messages
+        if (pl_victim && pl_victim->group_leader || pl_killer_origin)
+        {
+            // todo check if this logic is still used, or if we grap skills via active player skill mechanics
+            if (killer_owner && killer_owner->type == PLAYER)
+                killer_owner->skillgroup = killer->skillgroup;
+
+            if (!victim->title)
+                sprintf(buf, "~%s~ %s (%s ", victim->name, headline, detail);
+            else
+                sprintf(buf, "~%s %s~ %s (%s ", victim->name, victim->title, headline, detail);
+
+            // victim group
+            if (pl_victim && pl_victim->group_leader)
+            {
+                if (!killer_owner)
+                {
+                    if (!killer->title)
+                        sprintf(gbuf, "%s~%s~)!", buf, STRING_OBJ_NAME(killer));
+                    else
+                        sprintf(gbuf, "%s~%s %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
+                }
+                else
+                {
+                    if (!killer_owner->title)
+                    {
+                        if (!killer->title)
+                            sprintf(gbuf, "%s~%s's %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner),
+                                    STRING_OBJ_NAME(killer));
+                        else
+                            sprintf(gbuf, "%s~%s's %s %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner),
+                                    STRING_OBJ_NAME(killer), killer->title);
+                    }
+                    else
+                    {
+                        if (!killer->title)
+                            sprintf(gbuf, "%s~%s %s's %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner), killer_owner->title,
+                                    STRING_OBJ_NAME(killer));
+                        else
+                            sprintf(gbuf, "%s~%s %s's %s %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner), killer_owner->title,
+                                    STRING_OBJ_NAME(killer), killer->title);
+                    }
+                }
+
+                object_t *member;
+                for (member = pl_victim->group_leader; member; member = CONTR(member)->group_next)
+                {
+                    if (member != victim)
+                    {
+                        ndi(NDI_YELLOW, 0, member, "%s", gbuf);
+                    }
+                }
+            }
+
+            // handle ndi to killer
+            if (killer->type == PLAYER)
+            {
+                ndi(NDI_WHITE, 0, killer, "%s~you~)!", buf);
+            }
+            else if (killer_owner && killer_owner->type == PLAYER)
+            {
+                if (!killer->title)
+                    ndi(NDI_WHITE, 0, killer_owner, "%s~ your %s~)!", buf, STRING_OBJ_NAME(killer));
+                else
+                    ndi(NDI_WHITE, 0, killer_owner, "%s~ your %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
+            }
+
+            // killer group
+            if (pl_killer_origin && pl_killer_origin->group_leader)
+            {
+                if (killer->type == PLAYER)
+                {
+                    if (!killer->title)
+                        sprintf(gbuf, "%s~%s~)!", buf, STRING_OBJ_NAME(killer));
+                    else
+                        sprintf(gbuf, "%s~%s %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
+                }
+                else if (killer_owner && killer_owner->type == PLAYER)
+                {
+                    if (!killer_owner->title)
+                    {
+                        if (!killer->title)
+                            sprintf(gbuf, "%s~%s's %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner),
+                                    STRING_OBJ_NAME(killer));
+                        else
+                            sprintf(gbuf, "%s~%s's %s %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner),
+                                    STRING_OBJ_NAME(killer), killer->title);
+                    }
+                    else
+                    {
+                        if (!killer->title)
+                            sprintf(gbuf, "%s~%s %s's %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner), killer_owner->title,
+                                    STRING_OBJ_NAME(killer));
+                        else
+                            sprintf(gbuf, "%s~%s %s's %s %s~)!", buf,
+                                    STRING_OBJ_NAME(killer_owner), killer_owner->title,
+                                    STRING_OBJ_NAME(killer), killer->title);
+                    }
+                }
+
+                object_t *member;
+                for (member = pl_killer_origin->group_leader; member; member = CONTR(member)->group_next)
+                {
+                    if (member != killer_owner)
+                    {
+                        ndi(NDI_YELLOW, 0, member, "%s", gbuf);
+                    }
+                }
             }
         }
     }
 
-    LOG(llevDebug, "DEBUG;; k/ko (%s/%s) -> v (%s)\n",
-        STRING_OBJ_NAME(killer), STRING_OBJ_NAME(killer_owner), STRING_OBJ_NAME(victim));
-
-    /* When a player is killed, tell him, his group, and possibly shout about
-     * it (including how and who did it as appropriate). */
-    if (victim->type == PLAYER)
+    if (!killer_owner)
     {
-        if (!(pl = CONTR(victim)))
-        {
-            return NULL;
-        }
-
-        /* When a player is killed he really just respaWns. */
-        if (KillPlayer(pl, killer, killer_owner, headline, detail))
-        {
-            return victim;
-        }
-
-        if (!killer)
-        {
-            sprintf(gbuf, "~%s~ %s (%s)!", QUERY_SHORT_NAME(victim, NULL),
-                headline, detail);
-        }
-        else if (killer_owner != killer)
-        {
-            sprintf(gbuf, "~%s~ %s (%s ~%s's %s~)!",
-                QUERY_SHORT_NAME(victim, NULL), headline, detail,
-                QUERY_SHORT_NAME(killer_owner, NULL),
-                query_name(killer, NULL, ARTICLE_NONE, 0));
-        }
-        else
-        {
-            sprintf(gbuf, "~%s~ %s (%s ~%s~)!",
-                QUERY_SHORT_NAME(victim, NULL), headline, detail,
-                query_name(killer, NULL, ARTICLE_NONE, 0));
-        }
-
-        object_t *member;
-
-        /* Tell victim's group about their friend's demise. */
-        for (member = pl->group_leader; member; member = CONTR(member)->group_next)
-        {
-            if (member != victim)
-            {
-                ndi(NDI_YELLOW, 0, member, "%s", gbuf);
-            }
-        }
-    }
-    else if (victim->type == MONSTER)
-    {
-        /* When a monster is killed he may drop loot and/or a corpsw and/or
-         * give exp depennding on his settings and killer. */
-        KillMonster(victim, killer, killer_owner);
+        LOG(llevDebug, "DEBUG;; k (%s) -> v (%s)\n",
+            STRING_OBJ_NAME(killer), STRING_OBJ_NAME(victim));
     }
     else
+    {
+        LOG(llevDebug, "DEBUG;; k/ko (%s/%s) -> v (%s)\n",
+            STRING_OBJ_NAME(killer), STRING_OBJ_NAME(killer_owner), STRING_OBJ_NAME(victim));
+    }
+
+    if (victim->type == MONSTER)
+    {
+        KillMonster(victim, killer, killer_owner); // handle monster kill (loot, exp)
+    }
+    else if (victim->type != PLAYER)
     {
         /* Any other object that is killed is just removed from the game. */
         remove_ob(victim);
@@ -1890,6 +2095,85 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
     }
 
     return NULL;
+}
+
+/*
+ * Consolidates all post-death inventory resets into a single linear pass.
+ * Cleanses: Combat forces (except DeathSick), map-logic remnants, active spells,
+ * legacy diseases/symptoms, and active food regeneration forces.
+ *
+ * Call this centrally from kill_player().
+ */
+void clear_player_forces_and_jumptags(object_t *pl)
+{
+    if (!pl || !pl->inv)
+        return;
+
+    object_t *tmp = pl->inv;
+    object_t *next = NULL;
+
+    while (tmp)
+    {
+        next = tmp->below;
+        int should_remove = 0;
+
+        /* 1. Clear explicit map-control tags */
+        if (QUERY_FLAG(tmp, FLAG_REMOVE_ON_JUMP))
+        {
+            should_remove = 1;
+        }
+        /* 2. Process standard Forces (Type 114) */
+        else if (tmp->type == FORCE)
+        {
+            if (tmp->subtype == SUBTYPE_FORCE_DEATHSICK)
+            {
+                tmp = next;
+                continue;
+            }
+
+            if (tmp->subtype == SUBTYPE_FORCE_NORMAL)
+            {
+                if (QUERY_FLAG(tmp, FLAG_IN_ACTIVELIST))
+                {
+                    should_remove = 1;
+                }
+                else if (tmp->speed_left < 0 && !QUERY_FLAG(tmp, FLAG_IS_USED_UP))
+                {
+                    SET_FLAG(tmp, FLAG_IS_USED_UP);
+                    LOG(llevInfo, "INFO: fixed endless force: name >%s< forced FLAG_IS_USED_UP.\n", STRING_OBJ_NAME(tmp));
+                }
+            }
+            else
+            {
+                should_remove = 1;
+            }
+        }
+        /* 3. Process legacy Diseases & Symptoms on death */
+        else if (tmp->type == DISEASE || tmp->type == SYMPTOM)
+        {
+            should_remove = 1;
+        }
+        /* 4. Process Food Forces */
+        else if (tmp->type == TYPE_FOOD_FORCE)
+        {
+            should_remove = 1;
+        }
+
+        /* Execute safe deferred removal if triggered */
+        if (should_remove)
+        {
+            CLEAR_FLAG(tmp, FLAG_APPLIED);
+
+            if (QUERY_FLAG(tmp, FLAG_IN_ACTIVELIST))
+            {
+                activelist_remove(tmp);
+            }
+
+            remove_ob(tmp);
+        }
+
+        tmp = next;
+    }
 }
 
 static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *headline, const char *detail)
@@ -1901,6 +2185,8 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     uint8     i;
     int       waspvp = 0;
 
+    object_t *killer_origin = (killer_owner) ? killer_owner : killer;
+
     /* STEP 1: Checking PvP status and check if the player has one last trick
      * (a script) up their sleeve. PvP is done prior because (a) scripts need
      * to know if a death was in PvP and (b) it facilitates cool PvP effects
@@ -1909,17 +2195,17 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
      * scripts.
      */
     /* If victim is on a PvP msp and he was killed by a player (or spell, pet,
-     * etc owned by a player) and killer_owner is also on a PvP msp, increment
-     * both victim's and killer_owner's PvP stats. But if no PvP player was
+     * etc owned by a player) and killer_origin is also on a PvP msp, increment
+     * both victim's and killer_origin's PvP stats. But if no PvP player was
      * responsible for the kill, just increment victim's temporary deaths. */
+
     if ((msp->flags & MSP_FLAG_PVP))
     {
-        if (killer &&
-            killer_owner->type == PLAYER &&
-            (MSP_KNOWN(killer_owner)->flags & MSP_FLAG_PVP))
+        if (killer_origin && killer_origin->type == PLAYER ||
+            (MSP_KNOWN(killer_origin)->flags & MSP_FLAG_PVP))
         {
             increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
-            increment_pvp_counter(killer_owner, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
+            increment_pvp_counter(killer_origin, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
             waspvp = 1;
         }
         else
@@ -1933,6 +2219,8 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
     {
         return 1;
     }
+
+    SET_FLAG(victim, FLAG_NO_FIX_PLAYER);
 
     pl->last_death_tick = ROUND_TAG;
 
@@ -1998,48 +2286,26 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
         exp_death_penalty(pl);
         }
 
-    /* STEP 3: Reset victim's health. */
     /* Clear out any food forces so if the player died while eating a bad
      * apple he won't keep redying in his apt. */
-    remove_food_force(victim);
+    CLEAR_FLAG(victim, FLAG_EATING);
     pl->food_status = 0;
 
-    if ((reservation = present_arch_in_ob(archetype_global._rage_effect, victim)) != NULL)
-    {
-        remove_ob(reservation);
-    }
+    // We now make all the cleaning in one loop, without ndi notifications and unnecessary timer acrobatic.
+    clear_player_forces_and_jumptags(victim);
+    // Note to the no more showing sparkly on death.
+    // Cast_heal (POISON) was responsible for this sparkly.
 
-    /* Cure victim of all poison, disease, and other ailments and replenish
-     * his hinds to max. */
-    /* FIXME: All the cure_what_ails_you()s are less than ideal as each one
-     * potentially searches the player's entire inv. We should use a flag
-     * system rather than st1 to do all the necessary forces in one pass,
-     * and/or query flags here to be sure the player even has the ailment in
-     * question. Not sure if all ailments have a flag though.
-     * -- Smacky 20100608 */
-    cast_heal(victim, 110, victim, SP_CURE_POISON);
-    cure_disease(victim, NULL);  /* remove any disease */
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DEPLETE);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DRAIN);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_SLOWED);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_FEAR);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_SNARE);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_PARALYZE);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_CONFUSED);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_BLIND);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_POISON);
-    (void)cure_what_ails_you(victim, SUBTYPE_FORCE_DOT);
-    victim->stats.hp = -1; // maxed by fix_player()
-    victim->stats.sp = -1; // maxed by fix_player()
-    victim->stats.grace = -1; // maxed by fix_player()
+    /* Reset core stats to base state (fix_player() will top them off to max) */
+    victim->stats.hp = -1;
+    victim->stats.sp = -1;
+    victim->stats.grace = -1;
 
     /* STEP 4: Respawn victim. */
     (void)enter_map_by_name(victim, pl->savebed_map, pl->orig_savebed_map, pl->bed_x, pl->bed_y, pl->bed_status);
     play_sound_player_only(pl, SOUND_PLAYER_DIES, SOUND_NORMAL, 0, 0);
 
-    // remove objects used by map logics, which should not stay in player inventory when dying
-    clean_on_jump(victim);
-
+    CLEAR_FLAG(victim, FLAG_NO_FIX_PLAYER);
     FIX_PLAYER(victim, "kill_object()");
     return 0;
 }
@@ -2123,6 +2389,9 @@ static void KillMonster(object_t *victim, object_t *killer, object_t *killer_own
             }
         }
     }
+
+    // todo: dont show unidentified corpse if before was a hard coded inv cleaner
+    // we also dont need a glowing effect then
 
     /* Unless victim is on a map he won't drop under any circumstances. */
     if (victim->map)
@@ -4021,30 +4290,33 @@ char *query_name(object_t *what, object_t *who, uint32 article, uint8 status)
             if (val > 0) pos += val;
         }
 
-        if ((pl->gmaster_mode & GMASTER_MODE_SA))
+        if (pl->gmaster_mode)
         {
-            val = sprintf(pos, "[%s]", "SA");
-            if (val > 0) pos += val;
-        }
-        else if ((pl->gmaster_mode & GMASTER_MODE_MM))
-        {
-            val = sprintf(pos, "[%s]", "MM");
-            if (val > 0) pos += val;
-        }
-        else if ((pl->gmaster_mode & GMASTER_MODE_MW))
-        {
-            val = sprintf(pos, "[%s]", "MW");
-            if (val > 0) pos += val;
-        }
-        else if ((pl->gmaster_mode & GMASTER_MODE_GM))
-        {
-            val = sprintf(pos, "[%s]", "GM");
-            if (val > 0) pos += val;
-        }
-        else if ((pl->gmaster_mode & GMASTER_MODE_VOL))
-        {
-            val = sprintf(pos, "[%s]", "VOL");
-            if (val > 0) pos += val;
+            if ((pl->gmaster_mode & GMASTER_MODE_SA))
+            {
+                val = sprintf(pos, "[%s]", "SA");
+                if (val > 0) pos += val;
+            }
+            else if ((pl->gmaster_mode & GMASTER_MODE_MM))
+            {
+                val = sprintf(pos, "[%s]", "MM");
+                if (val > 0) pos += val;
+            }
+            else if ((pl->gmaster_mode & GMASTER_MODE_MW))
+            {
+                val = sprintf(pos, "[%s]", "MW");
+                if (val > 0) pos += val;
+            }
+            else if ((pl->gmaster_mode & GMASTER_MODE_GM))
+            {
+                val = sprintf(pos, "[%s]", "GM");
+                if (val > 0) pos += val;
+            }
+            else if ((pl->gmaster_mode & GMASTER_MODE_VOL))
+            {
+                val = sprintf(pos, "[%s]", "VOL");
+                if (val > 0) pos += val;
+            }
         }
 
         val = sprintf(pos, "|");

@@ -150,7 +150,7 @@ const char *short_stat_name[STAT_NROF] =
     "Cha",
 };
 
-/*The value (which can be negative) is added to the specified stat. */
+/* The value (which can be negative) is added to the specified stat. */
 // added an under/overflow catch logic
 // todo at some point we should change to 16 bit for this stats
 void set_stat_value(living_t *stats, stat_nr_t stat, sint16 value) // allowing sint16 on value, when stats are only sint8, makes no sense
@@ -253,71 +253,6 @@ stat_t get_stat_value(const living_t *const stats, const stat_nr_t stat)
 }
 
 /*
- * Ensures that all stats (str/dex/con/int/wis/pow/cha) are within the
- * stat limit.
- * not so "smart" as the solution before but simple, fast and easy.
- * MT-2004
- */
-// this is to late if we have over/underuns on the maths before, because of sint8 types
-// max min is currently 1-125
-void check_stat_bounds(living_t *stats)
-{
-#if 0
-    if (stats->Str > MAX_STAT)
-        stats->Str = MAX_STAT;
-    else if (stats->Str < MIN_STAT)
-        stats->Str = MIN_STAT;
-
-    if (stats->Dex > MAX_STAT)
-        stats->Dex = MAX_STAT;
-    else if (stats->Dex < MIN_STAT)
-        stats->Dex = MIN_STAT;
-
-    if (stats->Con > MAX_STAT)
-        stats->Con = MAX_STAT;
-    else if (stats->Con < MIN_STAT)
-        stats->Con = MIN_STAT;
-
-    if (stats->Int > MAX_STAT)
-        stats->Int = MAX_STAT;
-    else if (stats->Int < MIN_STAT)
-        stats->Int = MIN_STAT;
-
-    if (stats->Wis > MAX_STAT)
-        stats->Wis = MAX_STAT;
-    else if (stats->Wis < MIN_STAT)
-        stats->Wis = MIN_STAT;
-
-    if (stats->Pow > MAX_STAT)
-        stats->Pow = MAX_STAT;
-    else if (stats->Pow < MIN_STAT)
-        stats->Pow = MIN_STAT;
-
-    if (stats->Cha > MAX_STAT)
-        stats->Cha = MAX_STAT;
-    else if (stats->Cha < MIN_STAT)
-        stats->Cha = MIN_STAT;
-#else
-    stat_t *stat;
-
-    stat = &stats->Str;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Dex;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Con;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Int;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Wis;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Pow;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-    stat = &stats->Cha;
-    *stat = MAX(MIN_STAT, MIN(*stat, MAX_STAT));
-#endif
-}
-
-/*
  * This is mainly used by forces that can modify stats, which are caused by being hit with poison attacks, eating food, etc.
  * It's here to make sure the force doesn't make the player stats go out of range (< 1 or > MAX_STAT).
  */
@@ -360,110 +295,6 @@ object_t * check_obj_stat_buffs(object_t *ob, object_t *pl)
         ob->stats.Cha = MAX_STAT - pl->stats.Cha;
 
     return ob;
-}
-
-/*
- * Stat draining by Vick 930307
- * (Feeling evil, I made it work as well now.  -Frank 8)
- */
-
-// drain a random stat
-void drain_stat(object_t *op)
-{
-    drain_specific_stat(op, RANDOM() % STAT_NROF);
-}
-
-// drain a specific stat
-void drain_specific_stat(object_t *op, int deplete_stats)
-{
-    // such things could be done also in a global init
-    // this way, EACH call we check first for NULL, and if we fail on find_archetype("depletion"),
-    // we will call find_archetype again and again, luckly someone made it a llevBug, so when we flooding bugs server would stop
-    static archetype_t *at = NULL;
-    if (!at)
-    {
-        at = find_archetype("depletion");
-        if (!at)
-        {
-            LOG(llevBug, "BUG: Couldn't find archetype depletion.\n");
-            return;
-        }
-    }
-
-    object_t *tmp = present_arch_in_ob(at, op); // we have an activ "depletion" object in op->inv
-    if (!tmp) // if not, create a new "depletion" object
-    {
-        tmp = arch_to_object(at);
-        tmp = insert_ob_in_ob(tmp, op);
-        SET_FLAG(tmp, FLAG_APPLIED);
-
-        // depleted players, can use potion, spells or priests to clean
-        // mobs can't, so they get this effect temporary
-        if (op->type != PLAYER)
-        {
-            tmp->stats.food = 122 + RANDOM() % 70;
-            tmp->speed = 1.0;
-            update_ob_speed(tmp);
-            SET_FLAG(tmp, FLAG_IS_USED_UP);
-        }
-    }
-
-    set_stat_value(&tmp->stats, deplete_stats, -1);
-
-    FIX_PLAYER(op, "drain_specific_stat");
-}
-
-/* Drain the "real" level of a player or mob.
- * This can be permanent or temporary (if we use drain on a mob).
- * It works more or less like the depletion force
- * mode: 0 means permanent(until active removed), 1 means temporary,
- * then the effect removes itself.
- */
-void drain_level(object_t *op, int level, int mode, int ticks)
-{
-    object_t *force;
-    int original_level = op->level;
-
-    if (op->level <= 1) /* level 1 mobs can't get drained any further */
-        return;
-
-    if (mode == 0)
-        force = present_arch_in_ob(archetype_global._drain, op);
-    else
-        force = present_arch_in_ob_temp(archetype_global._drain, op);
-
-    if (!force)
-    {
-        force = arch_to_object(archetype_global._drain);
-
-        // todo clean this manipulation chain
-
-        if (mode != 0) /* create a temp., self destructing force */
-        {
-            force->stats.food = ticks;
-            force->speed = 1.0;
-            update_ob_speed(force);
-            SET_FLAG(force, FLAG_IS_USED_UP);
-        }
-
-        SET_FLAG(force, FLAG_APPLIED);
-
-        SET_FLAG(op, FLAG_NO_FIX_PLAYER);
-        force = insert_ob_in_ob(force, op); // we can't use insert_ob_in_ob to call intern FIX_PLAYER for us
-        // because there are more adjustments on the force behind
-        CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
-     }
-
-    /* we don't want drain to make the mob's level be at a value that shouldn't exist */
-    original_level = force->level + op->level;
-    force->level += level;
-    if (force->level < 1 || force->level >= original_level)
-        force->level = original_level - 1; /* cap force->level at one below the mob's original undrained level */
-
-    FIX_OBJECT(force, op, "drain_level");
-
-    if (op->type == PLAYER)
-        ndi(NDI_UNIQUE, 0, op, "You lose a level!");
 }
 
 /* helper function to catch double applied items from same type (like 2 helms at once for example) */
@@ -888,6 +719,63 @@ void fix_object(object_t *what, object_t *where)
 #endif
 }
 
+// balancing note: don't call this for item_condition 0 items, these items should work similiar to non equiped, except they still block the slot
+static inline void apply_single_item_resists(int resists_boni[], int resists_mali[], object_t *tmp)
+{
+    for (int i = 0; i < NROFATTACKS; i++)
+    {
+        if (tmp->resist[i] == 0) continue;
+
+        if (tmp->resist[i] > 0)
+        {
+            if (resists_boni[i] >= 100) continue;
+
+            int tmp_item = tmp->resist[i];
+            if (tmp_item >= 100) resists_boni[i] = 100;
+            else resists_boni[i] += ((100 - resists_boni[i]) * tmp_item) / 100;
+        }
+        else
+        {
+            resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
+        }
+    }
+}
+
+static inline void calc_attack_resist_step(int resists_boni[], int resists_mali[], int index, int value)
+{
+    if (value == 0) return;
+
+    if (value > 0)
+    {
+        if (resists_boni[index] >= 100) return;
+
+        if (value >= 100) resists_boni[index] = 100;
+        else resists_boni[index] += ((100 - resists_boni[index]) * value) / 100;
+    }
+    else
+    {
+        resists_mali[index] += ((100 - resists_mali[index]) * (-value)) / 100;
+    }
+}
+
+static inline void calc_stat_damping_step(int *boni, int *mali, int value)
+{
+    if (value == 0) return;
+
+    if (value > 0)
+    {
+        if (*boni >= 100) return;
+
+        if (value >= 100) *boni = 100;
+        else *boni += ((100 - *boni) * value) / 100;
+    }
+    else
+    {
+        *mali += ((100 - *mali) * (-value)) / 100;
+    }
+}
+
+
 /*
  * Updates all abilities given by applied objects in the inventory
  * of the given object.  Note: This function works for both monsters
@@ -941,15 +829,28 @@ void fix_player(object_t *op)
     LOG(llevDebug, "FIX_PLAYER(%s [%x]): >> %s)\n", STRING_OBJ_NAME(op), op->count, debug_msg);
 #endif
 
+
+    // I try to clean the names
+    // _max or _min at the end means, we search for the maximum/minimum, but don't build a sum
+    // max (structurely) directly in the attributename at the start like maxhp, maxsp, maxgrace means this is later our player maximum value
+    // and we need to build the sum for this
+    // for other sums we want to build we use sum_
+
     int                 snare_penalty = 0, slow_penalty = 0, skill_level_drain = 0, skill_level_max = 1;
-    int                 tmp_item, old_glow, max_boni_hp = 0, max_boni_sp = 0, max_boni_grace = 0;
+    int                 tmp_item, old_glow, sum_boni_hp = 0, sum_boni_sp = 0, sum_boni_grace = 0;
     int                 i, j, inv_flag, inv_see_flag, light;
     float               weapon_speed_mod = 0.0f;
     sint8               tmp_deflect_castable = 0;
     sint8               tmp_deflect_missile = 0;
+    // todo use also sint8?
+    int deflect_cast_boni = 0;
+    int deflect_cast_mali = 0;
+    int deflect_missile_boni = 0;
+    int deflect_missile_mali = 0;
+
     int                 temp_fumble = 0;
     int                 resists_boni[NROFATTACKS], resists_mali[NROFATTACKS];
-    int                 potion_resist_boni[NROFATTACKS], potion_resist_mali[NROFATTACKS], potion_attack[NROFATTACKS];
+    int                 potion_resist_max[NROFATTACKS], potion_resist_min[NROFATTACKS], potion_attack_max[NROFATTACKS];
     object_t           *tmp, *tmp_ptr, *skill_weapon = NULL, *applied_skill = NULL;
     player_t           *pl;
     float               f;
@@ -1016,8 +917,17 @@ void fix_player(object_t *op)
     // pl->dist_wc and pl->dist.dist_dps is used for range
     // pl->wc_bonus and pl->dam_bonus is used for both
 
-    // init regen with default (0.1) - this is enough to regen 1 point standing AND fighting in early game
-    pl->gen_hp = 1; pl->gen_sp = 1; pl->gen_grace = 1;
+    object_t *sg_ph = pl->skillgroup_ptr[SKILLGROUP_PHYSIQUE];
+    object_t *sg_ma = pl->skillgroup_ptr[SKILLGROUP_MAGIC];
+    object_t *sg_wi = pl->skillgroup_ptr[SKILLGROUP_WISDOM];
+
+    // init regen dynamical in relation to skill groups.
+    // con pow and wis incluence max hp, sp, grace.
+    // final regen is in relation to the max values.
+    // 1 regen here is 0.1%, so maxed trained 110 skills have base 11% regen
+    pl->gen_hp = sg_ph->level > 1 ? sg_ph->level : 1;
+    pl->gen_sp = sg_ma->level > 1 ? sg_ma->level : 1;
+    pl->gen_grace = sg_wi->level > 1 ? sg_wi->level : 1;
 
     op->manashield_level = 0; // atm this can only come from a force in player, so init it here with 0
 
@@ -1073,8 +983,8 @@ void fix_player(object_t *op)
     SHSTR_FREE(op->slaying);
 
     /* HOTFIX: we parted refl_xxx from can_refl_xxx */
-    CLEAR_FLAG(op, FLAG_REFL_MISSILE);
-    CLEAR_FLAG(op, FLAG_REFL_CASTABLE);
+    CLEAR_FLAG(op, FLAG_REFL_MISSILE); // todo put this in player initial loading?
+    CLEAR_FLAG(op, FLAG_REFL_CASTABLE); // same here
 
     CLEAR_FLAG(op, FLAG_EATING);
 
@@ -1122,25 +1032,30 @@ void fix_player(object_t *op)
     if (!QUERY_FLAG(&op->arch->clone, FLAG_SEE_IN_DARK))
         CLEAR_FLAG(op, FLAG_SEE_IN_DARK);
 
-    memset(&potion_resist_boni, 0, sizeof(potion_resist_boni));
-    memset(&potion_resist_mali, 0, sizeof(potion_resist_mali));
-    memset(&potion_attack, 0, sizeof(potion_attack));
+    memset(&potion_resist_max, 0, sizeof(potion_resist_max));
+    memset(&potion_resist_min, 0, sizeof(potion_resist_min));
+    memset(&potion_attack_max, 0, sizeof(potion_attack_max));
     memset(&pl->equipment, 0, sizeof(pl->equipment));
 
     /* initializing player arrays from the values in player archetype clone:  */
     memcpy(&op->attack, &op->arch->clone.attack, sizeof(op->attack));
     memcpy(&op->resist, &op->arch->clone.resist, sizeof(op->resist));
+
+    memset(&resists_boni, 0, sizeof(resists_boni));
+    memset(&resists_mali, 0, sizeof(resists_mali));
     for (i = 0; i < NROFATTACKS; i++)
     {
+        if (op->resist[i] == 0)
+        {
+            continue;
+        }
         if (op->resist[i] > 0)
         {
             resists_boni[i] = op->resist[i];
-            resists_mali[i] = 0;
         }
         else
         {
             resists_mali[i] = -(op->resist[i]);
-            resists_boni[i] = 0;
         }
     }
 
@@ -1220,9 +1135,9 @@ void fix_player(object_t *op)
             if (tmp->stats.sp) sum_gen_sp += tmp->stats.sp;
             if (tmp->stats.grace) sum_gen_grace += tmp->stats.grace;
 
-            if (tmp->stats.maxhp) max_boni_hp += tmp->stats.maxhp;
-            if (tmp->stats.maxsp) max_boni_sp += tmp->stats.maxsp;
-            if (tmp->stats.maxgrace) max_boni_grace += tmp->stats.maxgrace;
+            if (tmp->stats.maxhp) sum_boni_hp += tmp->stats.maxhp;
+            if (tmp->stats.maxsp) sum_boni_sp += tmp->stats.maxsp;
+            if (tmp->stats.maxgrace) sum_boni_grace += tmp->stats.maxgrace;
 
             pl->base_skill_group[0] = tmp->last_eat;
             pl->base_skill_group[1] = tmp->last_sp;
@@ -1233,12 +1148,14 @@ void fix_player(object_t *op)
 
             for (i = 0; i < NROFATTACKS; i++)
             {
-                if (tmp->resist[i] > 0)
-                    resists_boni[i] += tmp->resist[i];
-                else
-                    resists_mali[i] -= tmp->resist[i];
-                op->attack[i] += tmp->attack[i];
+                calc_attack_resist_step(resists_boni, resists_mali, i, tmp->resist[i]);
+
+                if (tmp->attack[i] != 0)
+                {
+                    op->attack[i] += tmp->attack[i];
+                }
             }
+
             continue;
         }
 
@@ -1312,8 +1229,6 @@ void fix_player(object_t *op)
                 case HORN:
                     if (!set_player_equipment(pl, tmp, PLAYER_EQUIP_BOW))
                         continue;
-
-                    goto fix_player_weapon;
 
                     break;
 
@@ -1397,16 +1312,9 @@ void fix_player(object_t *op)
                       }
                       if (tmp->stats.dam)
                       {
-                          sint32 d = tmp->stats.dam;
-                          if (tmp->magic) d += tmp->magic;
-                          // condition/and quality changes
-                          float df = 0.01f * tmp->item_condition;
-                          df *= QUALITY_FACTOR(tmp->item_quality);
-                          op->stats.dam = (sint32)(df * d);
-                          // todo would be better to adjust the damage bonus from skill level only on the weapon_sp
-                          // but this is minor problem atm, could be a player char has some base damage
-                          // then quality/condition of weapon would "adjust" this too
-                          // atm the adjustment from the skill level is behind this loop
+                          op->stats.dam = tmp->stats.dam; // todo why not += ?
+                          if (tmp->magic)
+                              op->stats.dam += tmp->magic;
                       }
 
                       op->weapon_speed = tmp->weapon_speed;
@@ -1507,16 +1415,12 @@ fix_player_no_armour:
 
                     if (tmp->stats.dam)
                     {
-                        // if damage on weapons scales to condition/quali, we should use same scaling for damage on armour/rings
-                        sint32 d = tmp->stats.dam;
-                        if (tmp->magic) d += tmp->magic;
-                        // condition/and quality changes
-                        float df = 0.01f * tmp->item_condition;
-                        df *= QUALITY_FACTOR(tmp->item_quality);
-                        pl->dam_bonus += (sint32)(df * d);
+                        pl->dam_bonus += tmp->stats.dam;
+                        if (tmp->magic)
+                          pl->dam_bonus += tmp->magic;
                     }
 
-// jumpin for weapon (range/melee), devices
+// jumpin for weapon (range/melee)
 fix_player_weapon:
                     temp_fumble += tmp->last_heal; // spell fumble
 
@@ -1528,11 +1432,11 @@ fix_player_weapon:
                     }
 
                     if (tmp->stats.maxhp)
-                        max_boni_hp += tmp->stats.maxhp;
+                        sum_boni_hp += tmp->stats.maxhp;
                     if (tmp->stats.maxsp)
-                        max_boni_sp += tmp->stats.maxsp;
+                        sum_boni_sp += tmp->stats.maxsp;
                     if (tmp->stats.maxgrace)
-                        max_boni_grace += tmp->stats.maxgrace;
+                        sum_boni_grace += tmp->stats.maxgrace;
 
                     if (tmp->stats.sp)
                         sum_gen_sp += tmp->stats.sp;
@@ -1643,15 +1547,27 @@ fix_player_weapon:
                         // collect highest/lowest resistance
                         for (i = 0; i < NROFATTACKS; i++)
                         {
-                            if (tmp->resist[i] > potion_resist_boni[i])
-                                potion_resist_boni[i] = tmp->resist[i];
-                            else if (tmp->resist[i] < potion_resist_mali[i])
-                                potion_resist_mali[i] = tmp->resist[i];
-
+                            if (tmp->resist[i]) // performance : catches 31 from 32 cases
+                            {
+                                if (tmp->resist[i] > 0) // boni
+                                {
+                                    if (tmp->resist[i] > potion_resist_max[i])
+                                        potion_resist_max[i] = tmp->resist[i];
+                                }
+                                else // mali
+                                {
+                                    if (tmp->resist[i] < potion_resist_min[i])
+                                        potion_resist_min[i] = tmp->resist[i];
+                                }
+                            }
                             // collect highest attack
                             // no attack mali - this is a unsigned value
-                            if (tmp->attack[i] > potion_attack[i])
-                                potion_attack[i] = tmp->attack[i];
+                            if (tmp->attack[i] != 0)
+                            {
+
+                                if (tmp->attack[i] > potion_attack_max[i])
+                                    potion_attack_max[i] = tmp->attack[i];
+                            }
                         }
                         break;
                     }
@@ -1731,15 +1647,7 @@ fix_player_jump_resi:
                     for (i = 0; i < NROFATTACKS; i++)
                     {
                         /* we add resists boni/mali */
-                        if (tmp->resist[i] > 0)
-                        {
-                            if (tmp->resist[i] >= 100)
-                                resists_boni[i] = 100;
-                            else if (resists_boni[i] < 100)
-                                resists_boni[i] += ((100 - resists_boni[i]) * tmp->resist[i]) / 100;
-                        }
-                        else if (tmp->resist[i] < 0)
-                            resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
+                        calc_attack_resist_step(resists_boni, resists_mali, i, tmp->resist[i]);
 
                         /* and we use adding attack boni - i set this for 120% max...
                          * exclude all what is damaging itself with attack[] */
@@ -1957,11 +1865,6 @@ fix_player_jump_resi:
                 tmp_wc += tmp->magic;
             }
 
-            // adjust damage by condition and quality
-            f = 0.01f * pl->equipment[PLAYER_EQUIP_BOW]->item_condition;
-            f *= QUALITY_FACTOR(pl->equipment[PLAYER_EQUIP_BOW]->item_quality);
-            tmp_dam = (int)(f * tmp_dam);
-
             tmp_time += tmp->last_grace; // sling is defined 7, bow 8, crossbow 9, throwing weapon 10
             // pticks_second is defined with 8, so atm 8 is weapon speed 1.0
 
@@ -2075,111 +1978,67 @@ no_skill_ptr_jmp:
         if (pl->equipment[j])
         {
             tmp = pl->equipment[j];
-            f = (float) QUALITY_FACTOR(tmp->item_quality) * (float) tmp->item_condition / 100.0f;
-
-            /* calculate resistance and attacks */
-            for (i = 0; i < NROFATTACKS; i++)
+            if (tmp->item_condition > 0)
             {
-                /* we add resists boni/mali */
-                if (tmp->resist[i] > 0 && resists_boni[i]<100)
+                /* calculate resistance and attacks */
+                for (i = 0; i < NROFATTACKS; i++)
                 {
-                    tmp_item = (int) ((float) tmp->resist[i] * f);
-                    if (tmp_item >= 100)
-                        resists_boni[i] = 100;
-                    else
-                        resists_boni[i] += ((100 - resists_boni[i]) * tmp_item) / 100;
-                }
-                else if (tmp->resist[i] < 0)
-                    resists_mali[i] += ((100 - resists_mali[i]) * (-tmp->resist[i])) / 100;
+                    calc_attack_resist_step(resists_boni, resists_mali, i, tmp->resist[i]);
 
-                /* and we use adding attack boni - i set this for 120% max...
-                 * exclude all what is damaging itself with attack[] */
-                if (tmp->type != BOW && tmp->type != ARROW && tmp->type != ROD && tmp->type != WAND && tmp->type != HORN)
-                {
-                    if (tmp->attack[i] > 0)
+                    /* and we use adding attack boni - i set this for 120% max...
+                     * exclude all what is damaging itself with attack[] */
+                    if (tmp->type != BOW && tmp->type != ARROW && tmp->type != ROD && tmp->type != WAND && tmp->type != HORN)
                     {
-                        tmp_item = tmp->attack[i];
-                        if(i >= ATNR_GODPOWER) /* Important: Don't add condition to damage attack - we did it to dmg! */
-                            tmp_item = (int) ((float)tmp_item * f);
-                        if ((op->attack[i] + tmp_item) <= 120)
-                            op->attack[i] += tmp_item;
-                        else
-                            op->attack[i] = 120;
+                        if (tmp->attack[i] > 0)
+                        {
+                            tmp_item = tmp->attack[i];
+
+                            if ((op->attack[i] + tmp_item) <= 120)
+                                op->attack[i] += tmp_item;
+                            else
+                                op->attack[i] = 120;
+                        }
                     }
                 }
-            }
 
-            if (tmp->deflect_castable > 0)
-            {
-                tmp_deflect_castable += ((100 - tmp_deflect_castable) * tmp->deflect_castable) / 100;
-            }
-            else if (tmp->deflect_castable < 0)
-            {
-                tmp_deflect_castable -= ((100 - tmp_deflect_castable) * (-tmp->deflect_castable)) / 100;
-            }
-
-            if (tmp->deflect_missile > 0)
-            {
-                tmp_deflect_missile += ((100 - tmp_deflect_missile) * tmp->deflect_missile) / 100;
-            }
-            else if (tmp->deflect_missile < 0)
-            {
-                tmp_deflect_missile -= ((100 - tmp_deflect_missile) * (-tmp->deflect_missile)) / 100;
+                calc_stat_damping_step(&deflect_cast_boni, &deflect_cast_mali, tmp->deflect_castable);
+                calc_stat_damping_step(&deflect_missile_boni, &deflect_missile_mali, tmp->deflect_missile);
             }
         }
     }
 
-    op->deflect_castable = MAX(MIN(tmp_deflect_castable, 100), 0);
-    op->deflect_missile = MAX(MIN(tmp_deflect_missile, 100), 0);
+    int final_deflect_cast = deflect_cast_boni - deflect_cast_mali;
+    if (final_deflect_cast < 0) final_deflect_cast = 0;
+    else if (final_deflect_cast > 100) final_deflect_cast = 100;
+    op->deflect_castable = (sint8)final_deflect_cast;
 
-    /* 'total resistance = total protections - total vulnerabilities'.
-     * If there is an uncursed potion in effect, granting more protection
-     * than that, we take: 'total resistance = resistance from potion'.
-     * If there is a cursed (and no uncursed) potion in effect, we take
-     * 'total resistance = vulnerability from cursed potion'.
-     */
+    int final_deflect_missile = deflect_missile_boni - deflect_missile_mali;
+    if (final_deflect_missile < 0) final_deflect_missile = 0;
+    else if (final_deflect_missile > 100) final_deflect_missile = 100;
+    op->deflect_missile = (sint8)final_deflect_missile;
 
-    /* now we add in all our values... we add in our potions effects as well as
-     * our attack boni and/or protections. */
+    /* --- POTION FINAL VALUE AGGREGATION--- */
     for (j = 1, i = 0; i < NROFATTACKS; i++, j <<= 1)
     {
-        if (potion_attack[i])
+        /* Add the strongest potion resistances (buffs/debuffs) cumulatively to the main pool. */
+        calc_attack_resist_step(resists_boni, resists_mali, i, potion_resist_max[i]);
+        calc_attack_resist_step(resists_boni, resists_mali, i, potion_resist_min[i]);
+
+        /* Add linear potion attack (currently no items in the game) with a 120 cap */
+        if (potion_attack_max[i])
         {
-            if ((op->attack[i] + potion_attack[i]) > 120)
+            if ((op->attack[i] + potion_attack_max[i]) > 120)
                 op->attack[i] = 120;
             else
-                op->attack[i] += potion_attack[i];
+                op->attack[i] += potion_attack_max[i];
         }
 
-        /* add in the potion resists boni/mali */
-        if (potion_resist_boni[i] > 0 && resists_boni[i] < 100)
-        {
-            if (potion_resist_boni[i] >= 100)
-                resists_boni[i] = 100;
-            else
-                resists_boni[i] += ((100 - resists_boni[i]) * potion_resist_boni[i]) / 100;
-        }
-
-        if (potion_resist_mali[i] < 0)
-            resists_mali[i] += ((100 - resists_mali[i]) * (-potion_resist_mali[i])) / 100;
-
-        /* and generate the REAL resists of the player! */
+        /* Final calculation of actual player resistance: bonuses minus penalties. */
         op->resist[i] = resists_boni[i] - resists_mali[i];
     }
 
-    /* calculate the max. value what the player can carry */
-    /* TODO: This is an approximation of what was here before -- allows 5kg for
-     * each point of Str > 10.
-     *
-     * -- Smacky 20150714 */
-    /* I (hopefully) temporarily changed this until I can figure out a good way
-     * to adjust stat boni. It's the same as the old version (i.e. it doesn't
-     * use the stat_bonus table).
-     * -- _people_ 20160601
-     */
-
     // op->weight_limit base value is 105 kg (human male)
-    // above str 10 + 5 kg each point
+    // above str 10 + 5 kg each point, below str 10 - kg each point
     // on str 1 we have 60 kg weight limit
     pl->weight_limit = op->weight_limit + 5000 * (op->stats.Str - 10);
 
@@ -2317,27 +2176,27 @@ no_skill_ptr_jmp:
     }*/
 
     /* now adjust with the % of the stats mali/boni. */
-    maxhp = (sint32)((float)maxhp * GET_STAT_MULTIPLIER(op->stats.Con)) + max_boni_hp;
+    maxhp = (sint32)((float)maxhp * GET_STAT_MULTIPLIER(op->stats.Con)) + sum_boni_hp;
     maxhp -= pl->reserved_hp;
     if (maxhp < 1)
         maxhp = 1;
-    maxsp = (sint16)((float)maxsp * GET_STAT_MULTIPLIER(op->stats.Pow)) + max_boni_sp;
+    maxsp = (sint16)((float)maxsp * GET_STAT_MULTIPLIER(op->stats.Pow)) + sum_boni_sp;
     maxsp -= pl->reserved_sp;
     if (maxsp < 1)
         maxsp = 1;
-    maxgrace = (sint16)((float)maxgrace * GET_STAT_MULTIPLIER(op->stats.Wis)) + max_boni_grace;
+    maxgrace = (sint16)((float)maxgrace * GET_STAT_MULTIPLIER(op->stats.Wis)) + sum_boni_grace;
     maxgrace -= pl->reserved_grace;
     if (maxgrace < 1)
         maxgrace = 1;
 
     /* now we calculate the regeneration points we get every reg heart beat */
-    pl->reg_hp_num = (int)((float)maxhp * (float)pl->gen_hp / 1000.0f);
+    pl->reg_hp_num = (int)(0.001f * pl->gen_hp * maxhp);
     if (pl->reg_hp_num < 1)
         pl->reg_hp_num = 1;
-    pl->reg_sp_num = (int)((float)maxsp * (float)pl->gen_sp / 1000.0f);
+    pl->reg_sp_num = (int)(0.001f * pl->gen_sp * maxsp);
     if (pl->reg_sp_num < 1)
         pl->reg_sp_num = 1;
-    pl->reg_grace_num = (int)((float)maxgrace * (float)pl->gen_grace / 1000.0f);
+    pl->reg_grace_num = (int)(0.001f * pl->gen_grace * maxgrace);
     if (pl->reg_grace_num < 1)
         pl->reg_grace_num = 1;
 
@@ -2519,8 +2378,7 @@ no_skill_ptr_jmp:
             ndi(NDI_UNIQUE | NDI_GREY, 0, op, "You don't feel protected anymore.");
         }
     }
-    // check if op FLAG_REFL_MISSILE has changed
-    // I don't think we use this for players anymore, we have deflect mechanics now
+
     if (QUERY_FLAG(op, FLAG_REFL_MISSILE) != QUERY_FLAG(&old, FLAG_REFL_MISSILE))
     {
         if (QUERY_FLAG(op, FLAG_REFL_MISSILE))
@@ -2532,8 +2390,7 @@ no_skill_ptr_jmp:
             ndi(NDI_UNIQUE | NDI_GREY, 0, op, "The magic force fades away.");
         }
     }
-    // check if op FLAG_REFL_CASTABLE has changed
-    // I don't think we use this for players anymore, we have deflect mechanics now
+
     if (QUERY_FLAG(op, FLAG_REFL_CASTABLE) != QUERY_FLAG(&old, FLAG_REFL_CASTABLE))
     {
         if (QUERY_FLAG(op, FLAG_REFL_CASTABLE))
@@ -3047,6 +2904,31 @@ no_skill_ptr_jmp:
             val = sprintf(pos, format_str, attack_name[i].name, diff);
             if (val > 0) pos += val;
         }
+    }
+
+    // showing the total deflects here is more a temporary logic, atm players miss tools to see their deflects
+    diff = op->deflect_castable - old.deflect_castable;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(deflect_castable %+d%% |%d%%|)~";
+        else
+            format_str = "(deflect_castable %+d%% |%d%%|)";
+
+        val = sprintf(pos, format_str, diff, op->deflect_castable);
+        if (val > 0) pos += val;
+    }
+
+    diff = op->deflect_missile - old.deflect_missile;
+    if (diff != 0)
+    {
+        if (diff > 0)
+            format_str = "~(deflect_missile %+d%% |%d%%|)~";
+        else
+            format_str = "(deflect_missile %+d%% |%d%%|)";
+
+        val = sprintf(pos, format_str, diff, op->deflect_missile);
+        if (val > 0) pos += val;
     }
 
     // we could add here a val >=4096 check to catch a possible buffer overflow,

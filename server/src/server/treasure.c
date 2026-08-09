@@ -1448,7 +1448,7 @@ void set_ring_bonus_value_calc(object_t *op)
     {
         if (op->resist[resist_table[resist]] > 0)
         {
-            op->value += (sint64)(op->resist[resist_table[resist]] * QUALITY_FACTOR(op->item_quality) * 500);
+            op->value += (sint64)(op->resist[resist_table[resist]] * 500);
         }
     }
 
@@ -1460,13 +1460,13 @@ void set_ring_bonus_value_calc(object_t *op)
     if (op->stats.Pow > 0) op->value += op->stats.Pow * 10000;
     if (op->stats.Cha > 0) op->value += op->stats.Cha * 10000;
 
-    if (op->stats.wc > 0) op->value += op->stats.wc * 10000;
-    if (op->stats.ac > 0) op->value += op->stats.ac * 10000;
+    if (op->stats.wc > 0) op->value += op->stats.wc * 5000;
+    if (op->stats.ac > 0) op->value += op->stats.ac * 5000;
 
     if (op->stats.dam > 0) op->value += op->stats.dam * 5000;
 
-    if (op->stats.sp > 0) op->value += op->stats.sp * 10000;
-    if (op->stats.hp > 0) op->value += op->stats.hp * 10000;
+    if (op->stats.sp > 0) op->value += op->stats.sp * 5000;
+    if (op->stats.hp > 0) op->value += op->stats.hp * 5000;
 
     if (op->stats.maxsp > 0) op->value += op->stats.maxsp * 500;
     if (op->stats.maxhp > 0) op->value += op->stats.maxhp * 500;
@@ -1475,8 +1475,11 @@ void set_ring_bonus_value_calc(object_t *op)
 
     if (op->type == AMULET)
     {
-        if (QUERY_FLAG(op, FLAG_REFL_MISSILE)) op->value += (sint64)(20000 * QUALITY_FACTOR(op->item_quality));
-        if (QUERY_FLAG(op, FLAG_REFL_CASTABLE)) op->value += (sint64)(60000 * QUALITY_FACTOR(op->item_quality));
+        if (op->deflect_castable > 0)
+            op->value += (sint64)(op->deflect_castable * 500);
+
+        if (op->deflect_missile > 0)
+            op->value += (sint64)(op->deflect_missile * 500);
     }
 
     op->value += RANDOM_ROLL(0, 199); // randomize prices

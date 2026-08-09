@@ -52,12 +52,8 @@
 // #define PORTAL_DESTINATION_NAME "Town portal destination"
 
 /* TYPE DEFINES */
-/* Only add new values to this list if somewhere in the program code,
- * it is actually needed.  Just because you add a new monster does not
- * mean it has to have a type defined here.  That only needs to happen
- * if in some .c file, it needs to do certain special actions based on
- * the monster type, that can not be handled by any of the numerous
- * flags
+/* NOTE: Keep type IDs sparse. Use flags for specific monster/item behavior
+ * instead of creating new types whenever possible.
  * Also, if you add new entries, try and fill up the holes in this list.
  */
 /* type 0 will be undefined and shows a non valid type information */
@@ -551,11 +547,6 @@
      (_O_)->type == SHOULDER || \
      (_O_)->type == LEGS)
 
-#define IS_ARROW(_O_) \
-    ((_O_)->type == ARROW || \
-     (_O_)->type == MMISSILE || \
-     (_O_)->type == BULLET)
-
 #define IS_AIRBORNE(_O_) \
     (QUERY_FLAG((_O_), FLAG_FLYING) || \
      QUERY_FLAG((_O_), FLAG_LEVITATE))
@@ -855,6 +846,8 @@
 # define PREVIOUS_ITEM_FACE_NAME "prev_item.101"
 # define NO_FLOOR_FACE_NAME      "no_floor.101"
 #endif
+
+// this inline and the macro behind looks like no more used
 
 /* Simple function we use below to keep adding to the same string
  * but also make sure we don't overwrite that string.

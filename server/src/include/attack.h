@@ -26,17 +26,8 @@
 #ifndef __ATTACK_H
 #define __ATTACK_H
 
-/* status for attack function to decide kind of attack */
-enum attack_envmode_t
-{
-    ENV_ATTACK_CHECK = -1,
-    ENV_ATTACK_YES,
-    ENV_ATTACK_NO
-};
-
 enum attack_nr_t
 {
-    /* We start with the double used attacks - for resist & protection too */
     /* damage type: physical */
     ATNR_IMPACT,
     ATNR_SLASH,
@@ -69,18 +60,18 @@ enum attack_nr_t
     ATNR_WEAPONMAGIC,
     ATNR_GODPOWER,
 
-    /* at this point attack effects starts - only resist maps to it */
+    /*  attack effects */
     ATNR_DRAIN,
     ATNR_DEPLETION,
-    ATNR_COUNTERMAGIC,
-    ATNR_CANCELLATION,
+    ATNR_COUNTERMAGIC, // damage type: magical
+    ATNR_CANCELLATION, // damage type: magical
     ATNR_CONFUSION,
     ATNR_FEAR,
     ATNR_SLOW,
     ATNR_PARALYZE,
     ATNR_SNARE,
 
-    /* and the real special one here */
+    /* special */
     ATNR_INTERNAL,
     NROFATTACKS /* index (= 32 ATM) */
 };
@@ -92,8 +83,6 @@ struct attack_name_t
 {
     char *abbr;
     char *name;
-    char *kill_headline;
-    char *kill_detail;
 };
 
 /* only the damage dealing attacks are covered by armour protections.

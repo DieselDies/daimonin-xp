@@ -541,24 +541,18 @@ uint8 shop_checkout(object_t *op, object_t *this)
     return success;
 }
 
-/* shop_return_unpaid(). */
-void shop_return_unpaid(object_t *who, msp_t *msp)
+/* Clear/Remove unpaid shop items from player's inventory when dying/leaving shop */
+void shop_return_unpaid(object_t *who)
 {
-    object_t *this,
-             *next;
+    object_t *this, *next;
 
     FOREACH_OBJECT_IN_OBJECT(this, who, next)
     {
-        if (QUERY_FLAG(this, FLAG_SYS_OBJECT))
+        if (QUERY_FLAG(this, FLAG_SYS_OBJECT)) continue;
+        
+        if (this->type == CONTAINER)
         {
-            continue;
-        }
-
-        if (this->type == PLAYER ||
-            this->type == MONSTER ||
-            this->type == CONTAINER)
-        {
-            shop_return_unpaid(this, msp);
+            shop_return_unpaid(this);
         }
 
         if (QUERY_FLAG(this, FLAG_UNPAID))

@@ -580,17 +580,16 @@ int get_friendship(object_t *op, object_t *other)
 {
     struct mob_known_obj *known;
 
-    if (!op ||
-        !other)
+    if (!op || !other)
     {
         LOG(llevBug, "BUG:: %s:get_friendship('%s', '%s'): NULL parameter!\n",
             __FILE__, STRING_OBJ_NAME(op), STRING_OBJ_NAME(other));
         return 0;
     }
 
-    if(op->head)
+    if (op->head)
         op = op->head;
-    if(other->head)
+    if (other->head)
         other = other->head;
 
     if (op == other)
@@ -598,66 +597,44 @@ int get_friendship(object_t *op, object_t *other)
         return FRIENDSHIP_HELP;
     }
 
-    switch (op->type)
+    // handle player vs player
+    if (op->type == PLAYER && other->type == PLAYER)
     {
-        case PLAYER:
-        if (other->type == PLAYER)
-        {
-// If PvP is enabled, see if op and other are friends (same group).
 #ifdef USE_PVP
-            msp_t *msp_op = MSP_KNOWN(op),
-                  *msp_other = MSP_KNOWN(other);
+        msp_t *msp_op = MSP_KNOWN(op);
+        msp_t *msp_other = MSP_KNOWN(other);
 
-            if ((msp_op->flags & MSP_FLAG_PVP) &&
-                (msp_other->flags & MSP_FLAG_PVP))
+        // handle pvp situations
+        if ((msp_op->flags & MSP_FLAG_PVP) && (msp_other->flags & MSP_FLAG_PVP))
+        {
+            if (CONTR(op)->group_id > 0)
             {
-                // Loop through the group and if other is in it, op and other are friends.
-                if (CONTR(op)->group_id > 0)
+                object_t *member;
+                for (member = CONTR(op)->group_leader; member; member = CONTR(member)->group_next)
                 {
-                    object_t *member;
-
-                    for (member = CONTR(op)->group_leader; member; member = CONTR(member)->group_next)
-                    {
-                        if (member == other)
-                        {
-                            return FRIENDSHIP_HELP;
-                        }
-                    }
+                    if (member == other) return FRIENDSHIP_HELP;
                 }
-
-                // Otherwise, let them kill each other.
-                return FRIENDSHIP_ATTACK;
             }
+            return FRIENDSHIP_ATTACK;
+        }
 #endif
-            return FRIENDSHIP_HELP;
-        }
-        /* Try reverse lookup */
-        else if (other->type == MONSTER)
-        {
-            object_t *tmp = op;
+        return FRIENDSHIP_HELP; // default non pvp
+    }
 
-            op = other;
-            other = tmp;
-            // that's dirty! swapping op and other inside case and use fall through mechanics
-        }
-        else
+    object_t *monster = (op->type == MONSTER) ? op : ((other->type == MONSTER) ? other : NULL);
+    object_t *target  = (monster == op) ? other : op;
+
+    if (monster)
+    {
+        // check cache knowledge
+        for (known = MOB_DATA(monster)->known_mobs; known; known = known->next)
         {
-            return 0;
-        }
-        // fall through
-        case MONSTER:
-        /* Do we already know this other? */
-        for (known = MOB_DATA(op)->known_mobs; known; known = known->next)
-        {
-            if (known->obj == other &&
-                known->obj_count == other->count)
+            if (known->obj == target && known->obj_count == target->count)
             {
                 return known->friendship;
             }
         }
-
-        /* Calculate it then */
-        return get_npc_attitude(op, other);
+        return get_npc_attitude(monster, target);
     }
 
 #ifdef DEBUG_FRIENDSHIP_WARNING
@@ -2461,21 +2438,16 @@ int ai_melee_attack_enemy(object_t *op, struct mob_behaviour_param *params)
     /* TODO: choose another enemy if this fails */
     if (!(rv = get_known_obj_rv(op, MOB_DATA(op)->enemy, MAX_KNOWN_OBJ_RV_AGE)))
         return 0;
+
     if (!RV_TEST_MELEE(*rv) ||
         !mob_can_see_obj(op, op->enemy, MOB_DATA(op)->enemy))
         return 0;
 
     //    LOG(llevDebug,"ai_melee_attack_enemy(): '%s' -> '%s'\n", STRING_OBJ_NAME(op), STRING_OBJ_NAME(op->enemy));
 
-    /* TODO: the following test should be done in skill_attack! */
-    /* TODO: what if wc underflows? */
     op->anim_enemy_dir = rv->direction;
-    if (QUERY_FLAG(op, FLAG_RUN_AWAY))
-        rv->part->stats.wc -= 10;
-    skill_attack(op->enemy, rv->part, 0);
+    attack_ob(op->enemy, rv->part, NULL);
     op->weapon_speed_left += ABS(op->weapon_speed);
-    if (QUERY_FLAG(op, FLAG_RUN_AWAY))
-        rv->part->stats.wc += 10;
 
     return 1;
 }

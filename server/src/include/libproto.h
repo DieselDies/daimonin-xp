@@ -73,7 +73,7 @@ extern void             remove_light_source_list(map_t *map);
 /* map.c */
 /* map_tile.c */
 /* material.c */
-extern void             material_attack_damage(object_t *op, int num, int chance, int base);
+extern void             material_attack_damage(object_t *op, int tries, int chance, int flags, int dam);
 extern sint64           material_repair_cost(object_t *item, object_t *owner);
 extern void             material_repair_item(object_t *item, uint8 amount);
 extern int              material_adjust_real(object_t *item, int checkonly);

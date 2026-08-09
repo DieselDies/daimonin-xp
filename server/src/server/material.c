@@ -911,125 +911,149 @@ materialtype            material[NROFMATERIALS]                             =
     {"ice",       {14,11,16, 5, 0, 5, 6, 0,20,15, 0,0,0,0,0, 7,0,0,0,0,0,0,0,0}}
 };
 
-/* Damage an item a player is wearing */
-void material_attack_damage(object_t *op, int num, int chance, int base)
+
+/* Damage an item a player is wearing or wielding */
+// op is player, tries : how oft we roll the chance, chance: when we trigger, flags: special flags, damage incoming unblocked raw damage
+void material_attack_damage(object_t *op, int tries, int chance, int flags, int damage)
 {
     object_t *item;
     player_t *pl;
-    int r, i, flag_fix = 0;
+    int flag_fix;
 
     if (op->type != PLAYER || !(pl = CONTR(op)))
         return;
 
-    /*ndi(NDI_UNIQUE, 0, op, "num: %d chance:%d base:%d", num,chance,base);*/
     flag_fix = 0;
-    while (num--)
-    {
 
+    while (tries > 0)
+    {
+        tries --;
         if (chance < (RANDOM()%100))
             continue;
 
-        r = RANDOM() % PLAYER_EQUIP_MAX; /* get a random slot */
-
-        /* get the first slot with something in using random start slot */
-        for (i=0; i < PLAYER_EQUIP_MAX; i++)
+        item = NULL;
+        if (flags & HIT_FLAG_WEAPON)
         {
-            if ((item = pl->equipment[(r+i)%PLAYER_EQUIP_MAX]))
+            item = pl->equipment[PLAYER_EQUIP_WEAPON1]; // atm we have only this one weaponslot
+            if (!item || item->item_condition <= 0)
             {
-                /* only damage weapons? */
-                if ((base & HIT_FLAG_WEAPON) && item->type != WEAPON)
-                    continue;
-                break;
+                if (flag_fix)
+                    FIX_PLAYER(op, "material_attack_damage - leave");
+                return;
+            }
+        }
+        else
+        {
+            item = pl->equipment[RANDOM() % PLAYER_EQUIP_MAX];
+            if (!item || item->item_condition <= 0)
+            {
+                continue;
             }
         }
 
-        if (i==PLAYER_EQUIP_MAX) /* nothing there we can damage */
+        /* BUGFIX: Checked on item instead of player 'op' */
+        if (flags & MATERIAL_BASE_SPECIAL)
         {
-            if (flag_fix)
-                FIX_PLAYER(op, "material_attack_damage - leave");
-            return;
-        }
-
-        if (base & MATERIAL_BASE_SPECIAL)
-        {
-            /* if we miss a single immunity, special will do damage.
-             * all 4 immunites = item can't be damaged
-             */
-            if (QUERY_FLAG(op, FLAG_PROOF_PHYSICAL) &&
-                QUERY_FLAG(op, FLAG_PROOF_MAGICAL) &&
-                QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL) &&
-                QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
+            // special needs all 4 immunites to block
+            if (QUERY_FLAG(item, FLAG_PROOF_PHYSICAL) &&
+                QUERY_FLAG(item, FLAG_PROOF_MAGICAL) &&
+                QUERY_FLAG(item, FLAG_PROOF_ELEMENTAL) &&
+                QUERY_FLAG(item, FLAG_PROOF_SPHERICAL))
                 continue;
         }
         else
         {
-            if (base & MATERIAL_BASE_PHYSICAL && !QUERY_FLAG(op, FLAG_PROOF_PHYSICAL))
-                goto mnaterial_dmg_jmp;
-            if (base & MATERIAL_BASE_ELEMENTAL && !QUERY_FLAG(op, FLAG_PROOF_ELEMENTAL))
-                goto mnaterial_dmg_jmp;
-            if (base & MATERIAL_BASE_MAGICAL && !QUERY_FLAG(op, FLAG_PROOF_MAGICAL))
-                goto mnaterial_dmg_jmp;
-            if (base & MATERIAL_BASE_SPHERICAL && !QUERY_FLAG(op, FLAG_PROOF_SPHERICAL))
-                goto mnaterial_dmg_jmp;
-
-            continue; /* no missing immunity found - item has resisted */
-        }
-        mnaterial_dmg_jmp:
-        if (item->item_condition > 0)
-        {
-            if (item->type == ARROW)
-            {
-                int lost = (int)(0.5f / item->item_quality * item->nrof + RANDOM_ROLL(-5, 5));
-                char *waswere = "were";
-
-                if (lost <= 0)
-                {
-                    lost = 1;
-                    waswere = "was";
-                }
-
-                ndi(NDI_UNIQUE, 0, op, "%d of your %s %s destroyed!", lost, query_name(item, op, ARTICLE_NONE, 0), waswere);
-                decrease_ob_nr(item, lost);
-            }
+            // A single hit without the appropriate immunity is enough to take damage.
+            if ((flags & MATERIAL_BASE_PHYSICAL) && !QUERY_FLAG(item, FLAG_PROOF_PHYSICAL)) { /* takes damage */ }
+            else if ((flags & MATERIAL_BASE_ELEMENTAL) && !QUERY_FLAG(item, FLAG_PROOF_ELEMENTAL)) { /* takes damage */ }
+            else if ((flags & MATERIAL_BASE_MAGICAL)   && !QUERY_FLAG(item, FLAG_PROOF_MAGICAL))   { /* takes damage */ }
+            else if ((flags & MATERIAL_BASE_SPHERICAL) && !QUERY_FLAG(item, FLAG_PROOF_SPHERICAL)) { /* takes damage */ }
             else
             {
-                /* TODO: Variable damage. Several ideas occur to me but this needs
-                 * specific thought.
-                 *
-                 * -- Smacky 20151109 */
-                item->item_condition--;
+                /* Item has successfully blocked all incoming damage types */
+                continue;
             }
         }
 
-        if (!item->item_condition)
+        /* QUALITY & DYNAMIC DAMAGE COUNTER */
+        int damage_malus = damage / item->item_quality;
+        int base_protection = (item->item_quality * item->item_condition) / 100;
+        int effective_quality = base_protection - damage_malus;
+        if (effective_quality < 0) effective_quality = 0;
+
+        /* LINEAR QUALITY COUNTER */
+        if ((RANDOM() % 100) < (effective_quality - 1))
         {
-            /* If the player is daft enough to let an item get broken in this way,
-             * it falls off -- but this is not an easy way to beat a curse! */
-            if (!QUERY_FLAG(item, FLAG_CURSED) &&
-                !QUERY_FLAG(item, FLAG_DAMNED))
-            {
-                ndi(NDI_UNIQUE, 0, op, "%s %s is broken and falls to the floor!",
-                    query_name(item, op, ARTICLE_DEFINITE, 0),
-                    (item->nrof > 1) ? "are" : "is");
-                (void)thing_drop_to_floor(op, item, item->nrof);
-            }
-            else
-            {
-                ndi(NDI_UNIQUE, 0, op, "%s %s is broken but the curse holds!",
-                    query_name(item, op, ARTICLE_DEFINITE, 0),
-                    (item->nrof > 1) ? "are" : "is");
-                OBJECT_UPDATE_UPD(item, UPD_QUALITY);
-            }
+            continue; // Quality has withstood the blow!
         }
-        else
+
+        /* BITWISE RANDOMIZED FINAL DAMAGE BY IMPACT */
+        int final_damage = 1;
+        if (damage > 5000)
         {
-            if (item->type != ARROW)
+            // PvP-Overkill / Raidboss: 1 to 8 Damage (Bitmask 7)
+            final_damage += (RANDOM() & 7);
+        }
+        else if (damage > 1000)
+        {
+            // Normal Endgame / Hard Monster-Hits: 1 to 4 Damage (Bitmask 3)
+            final_damage += (RANDOM() & 3);
+        }
+        else if (damage > 200)
+        {
+            // Noticeable mid-game hit: 1 to 2 Damage (Bitmask 1)
+            final_damage += (RANDOM() & 1);
+        }
+
+        if (item->type != ARROW)
+        {
+            // Normal gear loose condition
+            item->item_condition -= final_damage;
+            if (item->item_condition > 0)
             {
                 ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
                     query_name(item, op, ARTICLE_DEFINITE, 0),
                     (item->nrof > 1) ? "are" : "is");
                 OBJECT_UPDATE_UPD(item, UPD_QUALITY);
             }
+            else
+            {
+                item->item_condition = 0;
+                /* If the player is daft enough to let an item get broken in this way,
+                 * it falls off -- but this is not an easy way to beat a curse! */
+                if (!QUERY_FLAG(item, FLAG_CURSED) &&
+                    !QUERY_FLAG(item, FLAG_DAMNED))
+                {
+                    ndi(NDI_UNIQUE, 0, op, "%s %s is broken and falls to the floor!",
+                        query_name(item, op, ARTICLE_DEFINITE, 0),
+                        (item->nrof > 1) ? "are" : "is");
+                    (void)thing_drop_to_floor(op, item, item->nrof);
+                }
+                else
+                {
+                    ndi(NDI_UNIQUE, 0, op, "%s %s is broken but the curse holds!",
+                        query_name(item, op, ARTICLE_DEFINITE, 0),
+                        (item->nrof > 1) ? "are" : "is");
+                    OBJECT_UPDATE_UPD(item, UPD_QUALITY);
+                }
+            }
+        }
+        else
+        {
+            // arrows don't drop condition, instead reduces the stack
+            uint32 lost = final_damage + (RANDOM() % ((final_damage * 3) + 1));
+            if (lost > item->nrof)
+            {
+                lost = item->nrof;
+            }
+
+            // BUGFIX: Clean grammar assignment for case: lost == 1
+            char *waswere = (lost > 1) ? "were" : "was";
+
+            ndi(NDI_UNIQUE, 0, op, "%d of your %s %s destroyed!",
+                lost, query_name(item, op, ARTICLE_NONE, 0), waswere);
+
+            decrease_ob_nr(item, lost);
         }
 
         flag_fix = 1;

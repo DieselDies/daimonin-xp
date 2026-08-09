@@ -916,14 +916,14 @@ int cast_spell(object_t *op, object_t *caster, int dir, int type, int ability, S
         case SP_BOULDER:
         case SP_PROBE:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = fire_arch(op, caster, op->x, op->y, dir, spellarch[type], type, SK_level(caster), 1);
+        success = fire_bullet(op, caster, op->x, op->y, dir, spellarch[type], type, SK_level(caster));
         break;
 
         case SP_FROSTBOLT:
         case SP_FIREBOLT:
         case SP_S_LIGHTNING:
         play_sound_map(MSP_KNOWN(op), spells[type].sound, SOUND_SPELL);
-        success = fire_bolt(op,caster,dir,type,!ability);
+        success = fire_bolt(op, caster, dir, type, !ability);
         break;
 
         case SP_SUMMON_SKELETON_WARRIOR:
@@ -1039,8 +1039,6 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
         SET_ANIMATION(tmp, (NUM_ANIMATIONS(tmp) / NUM_FACINGS(tmp)) * tmp->direction);
     }
 
-    set_owner(tmp, op);
-    copy_owner(tmp, op);
     tmp->weight_limit = tmp->count; /* *very* important - miss this and the spells go really wild! */
 
     if (MSP_IS_RESTRICTED(msp))
@@ -1077,43 +1075,59 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
  * op is either the owner of the spell (player who gets exp) or the
  * casting object owned by the owner.  caster is the casting object.
  */
-int fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic)
+// todo check, what is still true from this legacy comment above
+
+
+// called for spell types
+//        case SP_BULLET:
+//        case SP_CAUSE_LIGHT:
+//        case SP_SMITE:
+//        case SP_POISON:
+//        case SP_BOULDER:
+//        case SP_PROBE:
+
+// I renamed that from fire_arch to fire_bullet, also it could theoretically handle other arches
+// missiles and bolts and storms use their own unique functions
+// caster can be an object like a wand
+// caster_origin is the one who "owns" this
+int fire_bullet(object_t *caster_origin, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level)
 {
-    object_t *tmp, *env;
+    object_t *bullet, *env;
 
-    if (at == NULL)
+    if (at == NULL) // no spellarch
         return 0;
-    for (env = op; env->env != NULL; env = env->env)
-        ;
-    if (env->map == NULL)
+
+    // todo if we have situation where an attack should come directly out of an env we need to rethink this
+    // for (env = caster_origin; env->env != NULL; env = env->env);
+
+    if (!caster_origin->map)
         return 0;
-    tmp = arch_to_object(at);
-    if (tmp == NULL)
+
+    bullet = arch_to_object(at);
+    if (!bullet)
         return 0;
-    tmp->stats.sp = type;
 
-    // use the level of the caster, but use the player (op) for the int/pow/wis/cha buffing, this is for devices
-    tmp->stats.dam = spell_damage_adjust(op, level, type);
+    bullet->stats.sp = type;
 
-    tmp->stats.hp = spells[type].bdur + SP_level_strength_adjust(op, caster, type);
-    tmp->x = x, tmp->y = y;
-    tmp->direction = dir;
-    tmp->stats.grace = tmp->last_sp;
-    tmp->stats.maxgrace = 60 + (RANDOM() % 12);
+    // use the level of the caster, but use the player (caster_origin) for the int/pow/wis/cha buffing, this is for devices
+    bullet->stats.dam = spell_damage_adjust(caster_origin, level, type);
 
-    if (get_owner(op) != NULL)
-        copy_owner(tmp, op);
-    else
-        set_owner(tmp, op);
-    tmp->level = level;
+    bullet->stats.hp = spells[type].bdur + SP_level_strength_adjust(caster_origin, caster, type);
+    bullet->x = x, bullet->y = y;
+    bullet->direction = dir;
+    bullet->stats.grace = bullet->last_sp;
+    // bullet->stats.maxgrace = 60 + (RANDOM() % 12); no more needed
 
-    if (QUERY_FLAG(tmp, FLAG_IS_TURNABLE))
-        SET_ANIMATION(tmp, (NUM_ANIMATIONS(tmp) / NUM_FACINGS(tmp)) * dir);
+    set_owner(bullet, caster_origin);
+    bullet->level = level;
 
-    if ((tmp = insert_ob_in_map(tmp, op->map, op, 0)) == NULL)
+    if (QUERY_FLAG(bullet, FLAG_IS_TURNABLE))
+        SET_ANIMATION(bullet, (NUM_ANIMATIONS(bullet) / NUM_FACINGS(bullet)) * dir);
+
+    if ((bullet = insert_ob_in_map(bullet, caster_origin->map, caster_origin, 0)) == NULL)
         return 1;
 
-    move_fired_arch(tmp);
+    move_bullet(bullet);
     return 1;
 }
 
@@ -1445,6 +1459,7 @@ void forklightning(object_t *op, object_t *tmp)
  * reflect_spell fails.)
  * This function don't scale up now - it uses map tile flags. MT-2004
  */
+// no more used, see also map.h MSP_FLAG_REFL_CASTABLE
 int reflwall(msp_t *msp, object_t *sp_op)
 {
     if (!(msp->flags & MSP_FLAG_REFL_CASTABLE))
@@ -1502,7 +1517,7 @@ void move_bolt(object_t *op)
             return;
         }
 
-        if (MSP_IS_RESTRICTED(msp) || reflwall(msp, op))
+        if (MSP_IS_RESTRICTED(msp))
         {
             /* We're about to bounce */
             if (!QUERY_FLAG(op, FLAG_REFLECTING))
@@ -1588,6 +1603,8 @@ void move_bolt(object_t *op)
  * for this action, out_of_map() is called.
  * If the object is on a map, we assume that the position is controlled when object
  * is inserted or moved, so no need to recontrol. MT. */
+ // Todo rework a clean fireball mechanic
+ // I deactivate the caller
 void explode_object(object_t *op)
 {
     tag_t       op_tag  = op->count;

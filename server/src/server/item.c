@@ -1947,14 +1947,14 @@ char *describe_item(object_t *op, char *extern_buffer)
                      {
                          float dps = (float)op->stats.dam;
 
-                         /* adjust damage with quality. DON'T adjust by /10 - this will
+                         /* adjust damage with magic bonus. DON'T adjust by /10 - this will
                           * give us a better value. Docs has to explain that the DPS of weapons
                           * is shown for a (ideal) level 10 char. Note that ->magic will be added
                           * to dam AND wc - for dam it will be handled as 0.1 additional damage.
                           * For this items this is only the "base DPS"
                           */
                          if (op->type == WEAPON || op->type == ARROW || op->type == BOW)
-                             dps = (dps * QUALITY_FACTOR(op->item_quality)) + op->magic;
+                             dps += op->magic;
 
                          if (!dps_swing) /* not a bow or arrow then use weapon_speed as swing speed */
                                  dps_swing = op->weapon_speed;

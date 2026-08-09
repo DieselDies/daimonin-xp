@@ -38,18 +38,20 @@ void                        apply_light_on_map(object_t *who, object_t *op);
 void                        apply_light_monster(object_t *who, object_t *what);
 /* attack.c */
 int                         attack_ob(object_t *op, object_t *hitter, object_t *hit_obj);
-int                         damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack);
+int                         damage_ob(object_t *target, int damage, object_t *hitter);
 sint32                      hit_map(object_t *hitter, msp_t *msp);
-object_t                   *hit_with_arrow(object_t *op, object_t *victim);
-void                        snare_player(object_t *op, object_t *hitter, int dam);
-void                        poison_player(object_t *op, object_t *hitter, float dam);
-void                        slow_player(object_t *op, object_t *hitter, int dam);
-void                        fear_player(object_t *op, object_t *hitter, int dam);
-void                        confuse_player(object_t *op, object_t *hitter, int ticks);
-void                        blind_player(object_t *op, object_t *hitter, int dam);
-void                        paralyze_player(object_t *op, object_t *hitter, int dam);
+int                         hit_with_arrow(object_t *victim, object_t *hitter, object_t *missile);
+void                        apply_snare(object_t *target, object_t *hitter, int *flags);
+void                        apply_poison(object_t *target, object_t *hitter, sint32 dam, int *flags);
+void                        apply_slow(object_t *target, object_t *hitter, int *flags);
+void                        apply_fear(object_t *target, object_t *hitter, int *flags);
+void                        apply_confuse(object_t *target, object_t *hitter);
+void                        apply_blind(object_t *target, object_t *hitter);
+void                        apply_paralyze(object_t *target, object_t *hitter, int *flags);
 void                        remove_paralyze(object_t *op);
-int                         is_aimed_missile(object_t *op);
+void                        apply_drain(object_t *target, int levels_to_drain, int *flags);
+void                        apply_depletion(object_t *target, int stat_index, int amount, int *flags);
+
 int                         is_melee_range(object_t *hitter, object_t *enemy);
 /* ban.c */
 void                        load_ban_file(void);
@@ -318,13 +320,12 @@ char                       *query_cost_string(object_t *tmp, object_t *who, int 
 sint64                      query_money(object_t *where, moneyblock_t *money);
 uint8                       shop_pay_amount(sint64 amount, object_t *op);
 uint8                       shop_checkout(object_t *op, object_t *this);
-void                        shop_return_unpaid(object_t *who, msp_t *msp);
+void                        shop_return_unpaid(object_t *who);
 int                         get_money_from_string(char *text, struct moneyblock_t *money);
 int                         enumerate_coins(sint64 value, struct moneyblock_t *money);
 object_t                   *create_financial_loot(moneyblock_t *money, object_t *who, uint8 mode);
 /* skills.c */
-void                        skill_attack(object_t *target, object_t *op, int dir);
-void                        do_skill_attack(object_t *target, object_t *op);
+void                        skill_attack(object_t *target, object_t *player, int dir);
 int                         SK_level(object_t *op);
 int                         find_traps(object_t *pl, int level);
 int                         disarm_traps(object_t *op, int dir, int level);
@@ -345,7 +346,6 @@ int                         check_skill_action_time(object_t *op, object_t *skil
 /* spell_effect.c */
 void                        cast_mana_storm(object_t *op, int lvl);
 void                        cast_magic_storm(object_t *op, object_t *tmp, int lvl);
-int                         probe(object_t *op);
 int                         cast_invisible(object_t *op, object_t *caster, int spell_type);
 int                         perceive_self(object_t *op);
 int                         cast_heal(object_t *op, int level, object_t *target, int spell_type);
@@ -354,9 +354,8 @@ int                         cast_hallowed_ground(object_t *op, int level, int sp
 int                         spring_hallowed_ground(object_t *op, object_t *trap);
 int                         cast_buff_force(object_t *op, object_t *caster, object_t *target, int dir, int spell_type);
 object_t                   *cure_what_ails_you(object_t *op, uint8 st1);
-int                         fire_arch(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level, int magic);
-void                        check_fired_arch(object_t *op);
-void                        move_fired_arch(object_t *op);
+int                         fire_bullet(object_t *op, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level);
+void                        move_bullet(object_t *op);
 /* spell_util.c */
 void                        init_spells(void);
 void                        dump_spells(void);
@@ -373,7 +372,6 @@ void                        check_cone_push(object_t *op);
 void                        cone_drop(object_t *op);
 void                        move_cone(object_t *op);
 void                        forklightning(object_t *op, object_t *tmp);
-int                         reflwall(msp_t *msp, object_t *sp_op);
 void                        move_bolt(object_t *op);
 void                        explode_object(object_t *op);
 void                        drain_rod_charge(object_t *rod);

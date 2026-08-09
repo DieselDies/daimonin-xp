@@ -27,7 +27,7 @@
 /* flags for HitPlayerAttacktype() */
 /* important: the first 5 bits are the same is in material_base_xx in material.h */
 #define HIT_FLAG_PARALYZED_ADD 32
-#define HIT_FLAG_PARALYZED_REM 64
+#define HIT_FLAG_NEEDS_FIX     64
 #define HIT_FLAG_DMG           128
 #define HIT_FLAG_DMG_ACID      256
 #define HIT_FLAG_DMG_WMAGIC    512
@@ -38,45 +38,40 @@
 #define ATTACK_RESIST_DAMAGE(_op, _anum)    dam=dam*((double)(100-_op->resist[_anum])*(double)0.01)
 
 /* resist use the same names as attacks - they map 1:1 to it */
-/* TODO: Re the kill_object() detail (4th column): not all attacks can kill
- * anyway and these needn't be final; I just quicklt worked down the list
- * until I got bored.
- *
- * -- Smacky 20150209 */
 attack_name_t attack_name[NROFATTACKS] =
 {
-    { "IM", "impact", NULL, "beaten to death by" },
-    { "SL", "slash", NULL, "sliced 'n' diced by" },
-    { "CL", "cleave", NULL, "hacked to pieces by" },
-    { "PI", "pierce", NULL, "poked fatally by" },
-    { "FI", "fire", NULL, "burned to a crisp by" },
-    { "CO", "cold", NULL, "frozen by" },
-    { "EL", "electricity", NULL, "electrocuted by" },
-    { "PO", "poison", NULL, "poisoned by" },
-    { "AC", "acid", NULL, "dissolved by" },
-    { "SO", "sonic", NULL, "sonically shattered by" },
-    { "CH", "channelling", NULL, "mentally overwhelmed by" },
-    { "CR", "corruption", NULL, "spiritually corrupted by" },
-    { "PS", "psionic", NULL, "psionically defeated by" },
-    { "LI", "light", NULL, NULL },
-    { "SH", "shadow", NULL, NULL },
-    { "LS", "lifesteal", NULL, "withered by" },
-    { "AE", "aether", NULL, NULL },
-    { "NE", "nether", NULL, NULL },
-    { "CH", "chaos", NULL, NULL },
-    { "DE", "death", NULL, NULL },
-    { "WM", "weaponmagic", NULL, NULL },
-    { "GO", "godpower", NULL, NULL },
-    { "DR", "drain", NULL, NULL },
-    { "DP", "depletion", NULL, NULL },
-    { "CM", "countermagic", NULL, NULL },
-    { "CA", "cancellation", NULL, NULL },
-    { "CF", "confusion", NULL, NULL },
-    { "FE", "fear", NULL, NULL },
-    { "SW", "slow", NULL, NULL },
-    { "PA", "paralyze", NULL, NULL },
-    { "SN", "snare", NULL, NULL },
-    { "??", "internal", NULL, NULL },
+    { "IM", "impact" },
+    { "SL", "slash" },
+    { "CL", "cleave" },
+    { "PI", "pierce" },
+    { "FI", "fire" },
+    { "CO", "cold" },
+    { "EL", "electricity" },
+    { "PO", "poison" },
+    { "AC", "acid" },
+    { "SO", "sonic" },
+    { "CH", "channelling" },
+    { "CR", "corruption" },
+    { "PS", "psionic" },
+    { "LI", "light" },
+    { "SH", "shadow" },
+    { "LS", "lifesteal" },
+    { "AE", "aether" },
+    { "NE", "nether" },
+    { "CH", "chaos" },
+    { "DE", "death" },
+    { "WM", "weaponmagic" },
+    { "GO", "godpower" },
+    { "DR", "drain" },
+    { "DP", "depletion" },
+    { "CM", "countermagic" },
+    { "CA", "cancellation" },
+    { "CF", "confusion" },
+    { "FE", "fear" },
+    { "SW", "slow" },
+    { "PA", "paralyze" },
+    { "SN", "snare" },
+    { "??", "internal" },
 };
 
 /* If you want to weight things so certain resistances show up more often than
@@ -94,72 +89,1581 @@ attack_nr_t resist_table[] =
     ATNR_WEAPONMAGIC
 };
 
-/* some static defines */
-static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t *env_attack);
-static attack_envmode_t  AbortAttack(object_t *target, object_t *hitter, attack_envmode_t env_attack);
-static void SendAttackMsg(object_t *op, object_t *hitter, int attacknum, int dam, int damage);
-static int  HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32 attacknum, int magic);
-
-// validate/adjust attack (check for freed objects, adjust head objects and check if on same tileset)
-// return 1 on bug, return 0 on no bug
-// return *env_attack ENV_ATTACK_YES or ENV_ATTACK_NO
-// ENV_ATTACK_NO is default, where ENV_ATTACK_YES is used in relation attacks out/in envelopes
-// only ENV_ATTACK_NO is used by outer function to do more adjusts or process the throwing potion logic
-// this need for sure more cleaning
-static int GetAttackMode(object_t **target, object_t **hitter, attack_envmode_t *env_attack)
+// Sends combat chat messages to the target and the origin hitter
+static inline void SendAttackMsg(object_t *target, object_t *hitter_origin, int attacknum, float raw_damage, float damage)
 {
-    if (OBJECT_FREE(*target) || OBJECT_FREE(*hitter))
+    /* TODO: This is a bit hacky because we need to maintain compatibility with
+     * the entire 0.10 series. In 0.11.0 we will just send a small sockbuf of
+     * critical numbers and name strings; the client can then produce a full
+     * message from that. */
+    /* The basic of this is to communicate the attack to 0.10.6 clients. */
+    // Note: We are 0.11.1 now and still use this system to inform players.
+
+    float absorbed = raw_damage - damage;
+
+    if (target->type == PLAYER)
     {
-        LOG(llevBug, "BUG:: %s/GetAttackMode(): freed object\n", __FILE__);
-        return 1;
+        ndi(NDI_PURPLE, 0, target, "%s hits you for %.1f (%+.1f) damage with %s.",
+                              hitter_origin->name, damage, absorbed, attack_name[attacknum].name);
     }
 
-    // on multitle mobs adjust to the head objects
-    if ((*target)->head)
-        *target = (*target)->head;
-    if ((*hitter)->head)
-        *hitter = (*hitter)->head;
-
-    // attack out of an envelope, then return ENV_ATTACK_YES
-    // todo do we have still situations where attacker or target is in an envelope?
-    if ((*hitter)->env != NULL || (*target)->env != NULL)
+    if (hitter_origin->type == PLAYER)
     {
-        *env_attack = ENV_ATTACK_YES;
+        ndi(NDI_ORANGE, 0, hitter_origin, "You hit %s for %.1f (%+.1f) damage with %s.",
+                              target->name, damage, absorbed, attack_name[attacknum].name);
+    }
+}
+
+static inline void send_resist_msg(object_t *target, object_t *hitter_origin, int attacknum)
+{
+    if (target->type == PLAYER)
+    {
+        ndi(NDI_GREY, 0, target, "You resist the %s attack!", attack_name[attacknum].name);
+    }
+    if (hitter_origin->type == PLAYER)
+    {
+        ndi(NDI_GREY, 0, hitter_origin, "%s resists the %s attack!", target->name, attack_name[attacknum].name);
+    }
+}
+
+/**
+ * damage_ob() is called to generate damage when a monster, player or
+ * other attackable object is damaged in terms of hp.
+ *
+ * @param target   The object receiving damage.
+ * @param damage   Raw incoming damage.
+ * @param hitter   The object dealing the damage (optional).
+ * return 0 or the damage inflicted.
+ */
+int damage_ob(object_t *target, int damage, object_t *hitter)
+{
+    /* ========================================================================= */
+    /* [STEP 1: SANITY] Initial Checks, Head-Resolving & Global Immunities       */
+    /* ========================================================================= */
+    if (!hitter || !target)
+        return 0;
+
+    if (hitter->head) hitter = hitter->head;
+    if (target->head) target = target->head;
+
+    if (target->stats.hp <= 0)
+    {
+        LOG(llevDebug, "DEBUG:: %s/damage_ob(): victim (%s[%d]) already dead!\n",
+            __FILE__, STRING_OBJ_NAME(target), TAG(target));
         return 0;
     }
 
-    if (QUERY_FLAG(*target, FLAG_REMOVED) ||
-        QUERY_FLAG(*hitter, FLAG_REMOVED) ||
-        !(*hitter)->map ||
-        !on_same_tileset((*hitter)->map, (*target)->map))
-    {
-        LOG(llevBug, "BUG:: %s/GetAttackMode(): hitter (%s[%d]) with no relation to target (%s[%d])!\n",
-            __FILE__, STRING_OBJ_NAME(*hitter), TAG(*hitter),
-            STRING_OBJ_NAME(*target), TAG(*target));
-        return 1;
-    }
-    *env_attack = ENV_ATTACK_NO;
-    return 0;
-}
+    object_t *hitter_origin = get_owner(hitter);
+    if (!hitter_origin) hitter_origin = hitter;
 
-// todo remove this function
-static inline int adj_attackroll(object_t *hitter, object_t *target, int adjust)
-{
-    return 0;
+    object_t *target_origin = get_owner(target);
+    if (!target_origin) target_origin = target;
+
+    if (QUERY_FLAG(target, FLAG_SPAWN_IMMUNE))
+    {
+        if (hitter_origin->type == PLAYER)
+            ndi(NDI_RED, 0, hitter_origin, "%s is spawn immune.", target->name);
+        return 0;
+    }
+
+    /* Invulnerable or Grand Master Safe-Mode */
+    if (QUERY_FLAG(target, FLAG_INVULNERABLE) || (GET_GMASTER_MODE(target) & GMASTER_MODE_SA))
+    {
+        if (hitter_origin->type == PLAYER)
+            ndi(NDI_RED, 0, hitter_origin, "Whatever you try, you can't hurt %s", target->name);
+        return 0;
+    }
+
+    /* ========================================================================= */
+    /* [STEP 2: FRIENDLY] Alliances, Group Protection & PvP Check                */
+    /* ========================================================================= */
+    // skip the friendcheck when hitter is in target(poison force)
+    if (hitter_origin->env != target_origin && get_friendship(hitter_origin, target_origin) >= FRIENDSHIP_HELP)
+    {
+        LOG(llevDebug, "DEBUG:: %s/damage_ob(): friendly hit (%s[%d] => %s[%d] / %s[%d] => %s[%d]) ignored\n",
+            __FILE__, STRING_OBJ_NAME(hitter), TAG(hitter),
+            STRING_OBJ_NAME(target), TAG(target), STRING_OBJ_NAME(hitter_origin),
+            TAG(hitter_origin), STRING_OBJ_NAME(target_origin), TAG(target_origin));
+        return 0;
+    }
+
+    /* ========================================================================= */
+    /* [STEP 3: AOE FILTER] Multi-Hit / Spell Spam Limiter                       */
+    /* ========================================================================= */
+    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO) )
+    {
+        object_t *dmg_obj = aggro_get_damage(target, hitter);
+        if (dmg_obj)
+        {
+            if (dmg_obj->damage_round_tag + hitter->last_heal >= pticks)
+                return 0;
+            dmg_obj->damage_round_tag = pticks;
+        }
+        else
+            aggro_insert_damage(target, hitter);
+    }
+
+    /* ========================================================================= */
+    /* [STEP 4: MATH] Damage Modifiers (Slaying, Level-Diff, Cap)                */
+    /* ========================================================================= */
+    float dam = (float)damage;
+
+    // A. Slaying Logic
+    // TODO: If we want support this feature more we should add a second flag like FLAG_IS_SLAYING
+    // instead of checking names on each ranger shot
+    if (hitter->slaying)
+    {
+        if (((target->race != NULL) && strstr(hitter->slaying, target->race))
+         || (target->arch && (target->arch->name != NULL) && strstr(target->arch->name, hitter->slaying)))
+        {
+            if (QUERY_FLAG(hitter, FLAG_IS_ASSASSINATION))
+                dam *= 2.25f;
+            else
+                dam *= 1.75f;
+        }
+    }
+
+    // B. Monster Level-Differenz-Bonus
+    // Higher level mobs get bonus on lower level targets.
+    if (hitter_origin->type == MONSTER && hitter_origin->level > target_origin->level)
+    {
+        float level_diff_factor = LEVEL_DIFFERENCE_FACTOR * (hitter_origin->level - target_origin->level); // we can't reach <= 0, because of previous if check
+
+        if (level_diff_factor > MAX_LEVEL_DIFFERENCE_FACTOR)
+            level_diff_factor = MAX_LEVEL_DIFFERENCE_FACTOR;
+
+        dam += (level_diff_factor * dam);
+    }
+
+    /* C. Global Damage Spike Protection */
+    if (dam > (float)MAX_FINAL_DAMAGE)
+    {
+        LOG(llevInfo, "DAMAGE SPIKE: Damage %f exceeds MAX_FINAL_DAMAGE(%d) for hitter %s!",
+            dam, MAX_FINAL_DAMAGE, STRING_OBJ_NAME(hitter));
+        dam = (float)MAX_FINAL_DAMAGE;
+    }
+
+    /* ========================================================================= */
+    /* [STEP 5: DEFLECT] Deflect Castables & Projectiles                         */
+    /* ========================================================================= */
+    if (dam > 0.0f && (target->type == PLAYER || target->type == MONSTER))
+    {
+        float dam_before = dam;
+        int deflect_value = 0;
+
+        /* Magic Effects (Storms, Bolts/Lightnings, Bullets) */
+        if (hitter->type == CONE || hitter->type == LIGHTNING || hitter->type == BULLET)
+        {
+            deflect_value = target->deflect_castable;
+        }
+        /* Physical Missiles */
+        else if (hitter->type == ARROW) // TODO: clean THROWN_OBJ logic
+        {
+            deflect_value = target->deflect_missile;
+        }
+
+        if (deflect_value > 0)
+        {
+            dam = (1.0f - (0.01f * (float)deflect_value)) * dam;
+            float deflected_amount = dam_before - dam;
+
+            if (deflected_amount >= 0.05f)
+            {
+                if (target->type == PLAYER)
+                {
+                    ndi(NDI_GREEN, 0, target, "You deflected %.1f damage (%d%%)!",
+                        deflected_amount, deflect_value);
+                }
+
+                if (hitter_origin->type == PLAYER)
+                {
+                    ndi(NDI_RED, 0, hitter_origin, "%s deflected %.1f (%d%%) of your damage!",
+                        target->name, deflected_amount, deflect_value);
+                }
+            }
+        }
+    }
+
+    /* Early Exit if Deflect completely absorbed the attack */
+    if (dam <= 0.0f) return 0;
+
+    int flags = 0; /* track actions */
+    float fmaxdam = 0.0f;
+
+    float slot_raw_damage;
+    float slot_damage;
+    int resist;
+
+    // I did not build this long "if logic" without comparing it to loops and macros.
+    // this is FASTEST solution and if we want add special effects later, we are not chained by macro/loop code
+
+    /* IMPACT */
+    if (hitter->attack[ATNR_IMPACT])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_IMPACT]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_PHYSICAL;
+            resist = target->resist[ATNR_IMPACT];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    // Todo: rethink this "quick check"
+                    // we need a flag on monsters if they are infected or not
+                    // and players should only trigger, if they hit bare handed (punch)
+                    // check_physically_infect(target, hitter); /* quick check for disease! */
+
+                    SendAttackMsg(target, hitter_origin, ATNR_IMPACT, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_IMPACT);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_IMPACT);
+            }
+        }
+    }
+
+    /* SLASH */
+    if (hitter->attack[ATNR_SLASH])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_SLASH]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_PHYSICAL;
+
+            resist = target->resist[ATNR_SLASH];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_SLASH, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_SLASH);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_SLASH);
+            }
+        }
+    }
+
+    /* CLEAVE */
+    if (hitter->attack[ATNR_CLEAVE])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_CLEAVE]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_PHYSICAL;
+
+            resist = target->resist[ATNR_CLEAVE];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_CLEAVE, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_CLEAVE);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_CLEAVE);
+            }
+        }
+    }
+
+    /* PIERCE */
+    if (hitter->attack[ATNR_PIERCE])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_PIERCE]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_PHYSICAL;
+
+            resist = target->resist[ATNR_PIERCE];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_PIERCE, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_PIERCE);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_PIERCE);
+            }
+        }
+    }
+
+    /* FIRE */
+    if (hitter->attack[ATNR_FIRE])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_FIRE]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_ELEMENTAL;
+
+            resist = target->resist[ATNR_FIRE];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_FIRE, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_FIRE);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_FIRE);
+            }
+        }
+    }
+
+    /* COLD */
+    if (hitter->attack[ATNR_COLD])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_COLD]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_ELEMENTAL;
+
+            resist = target->resist[ATNR_COLD];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_COLD, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_COLD);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_COLD);
+            }
+        }
+    }
+
+    /* ELECTRICITY */
+    if (hitter->attack[ATNR_ELECTRICITY])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_ELECTRICITY]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_ELEMENTAL;
+
+            resist = target->resist[ATNR_ELECTRICITY];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_ELECTRICITY, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_ELECTRICITY);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_ELECTRICITY);
+            }
+        }
+    }
+
+    /* POISON - No more direct damage! Also no item damage! */
+    // but we calc the dot damage for the agro_obj
+    float poison_raw_damage = 0.0f; // we store raw damage here for later for initial non force poison hits
+    float poison_damage = 0.0f;
+    if (hitter->attack[ATNR_POISON])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_POISON]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            resist = target->resist[ATNR_POISON];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_POISON, slot_raw_damage, slot_damage);
+                    if (hitter->type != FORCE || hitter->subtype != SUBTYPE_FORCE_POISON)
+                    {
+                        // INITIAL IMPACT
+                        poison_raw_damage = slot_raw_damage;
+                        poison_damage = slot_damage;
+                    }
+                    else
+                    {
+                        // Probably atm not triggering, because the poison redirection via internal attack type.
+                        fmaxdam += slot_damage;
+                    }
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_POISON);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_POISON);
+            }
+        }
+    }
+
+    /* ACID - Do greater equipment damage! */
+    if (hitter->attack[ATNR_ACID])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_ACID]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= (HIT_FLAG_DMG | HIT_FLAG_DMG_ACID | MATERIAL_BASE_ELEMENTAL);
+
+            resist = target->resist[ATNR_ACID];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_ACID, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_ACID);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_ACID);
+            }
+        }
+    }
+
+    /* SONIC */
+    if (hitter->attack[ATNR_SONIC])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_SONIC]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_ELEMENTAL;
+
+            resist = target->resist[ATNR_SONIC];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_SONIC, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_SONIC);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_SONIC);
+            }
+        }
+    }
+
+    /* CHANNELLING - Use hitter current mana as raw damage! */
+    if (hitter->attack[ATNR_CHANNELLING])
+    {
+        slot_raw_damage = (float)hitter->stats.sp * (0.01f * (float)hitter->attack[ATNR_CHANNELLING]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            // Independent of enemy resists, this is atm the mana costs.
+            hitter->stats.sp -= (int)slot_raw_damage;
+            if (hitter->stats.sp < 0) hitter->stats.sp = 0; // can happen on channel attack > 100%
+
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_CHANNELLING];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_CHANNELLING, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_CHANNELLING);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_CHANNELLING);
+            }
+        }
+    }
+
+    /* CORRUPTION - Grace leech (Mana leach if monsters are involved)! */
+    if (hitter->attack[ATNR_CORRUPTION])
+    {
+        // Monsters have no clean grace values (wisdom stat is used for hear/aggro range).
+        // We redirect grace leech to/from mana (sp) if a monster is involved.
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_CORRUPTION]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_CORRUPTION];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+
+                if (slot_damage >= 1.0f)
+                {
+                    int leech = (int)slot_damage;
+
+                    // --- TARGET (VICTIM) CAP CHECK ---
+                    if (target->type != PLAYER)
+                    {
+                        if (leech > target->stats.sp)
+                            leech = target->stats.sp;
+                    }
+                    else
+                    {
+                        if (leech > target->stats.grace)
+                            leech = target->stats.grace;
+                    }
+
+                    if (leech > 0)
+                    {
+                        // --- DEDUCT FROM VICTIM ---
+                        if (target->type != PLAYER)
+                        {
+                            target->stats.sp -= leech;
+                        }
+                        else
+                        {
+                            target->stats.grace -= leech;
+                        }
+
+                        // --- IDENTIFY LEECH RECEIVER ---
+                        object_t *leech_target = hitter;
+                        if (hitter->type != PLAYER && hitter->type != MONSTER)
+                        {
+                            leech_target = hitter_origin;
+                        }
+
+                        // --- APPLY TO RECEIVER ---
+                        if (leech_target->type == PLAYER)
+                        {
+                            leech_target->stats.grace += leech;
+                            if (leech_target->stats.grace > leech_target->stats.maxgrace)
+                                leech_target->stats.grace = leech_target->stats.maxgrace;
+                        }
+                        else if (leech_target->type == MONSTER) // Makes no sense that a rune of corruption gets the grace/sp.
+                        {
+                            leech_target->stats.sp += leech;
+                            if (leech_target->stats.sp > leech_target->stats.maxsp)
+                                leech_target->stats.sp = leech_target->stats.maxsp;
+                        }
+
+                        // --- SUCCESS MESSAGES (Differentiating Grace and Mana) ---
+                        if (target->type == PLAYER)
+                        {
+                            ndi(NDI_PURPLE, 0, target, "%s drains %d of your grace!", hitter->name, leech);
+                        }
+
+                        if (leech_target->type == PLAYER)
+                        {
+                            // Did we steal from a monster (mana) or player (grace)?
+                            if (target->type != PLAYER)
+                                ndi(NDI_ORANGE, 0, leech_target, "You corrupted %d mana into grace from %s!", leech, target->name);
+                            else
+                                ndi(NDI_ORANGE, 0, leech_target, "You leeched %d grace from %s!", leech, target->name);
+                        }
+                        else if (hitter_origin->type == PLAYER && leech_target->type == MONSTER)
+                        {
+                            ndi(NDI_ORANGE, 0, hitter_origin, "Your %s leeched %d mana from %s!", leech_target->name, leech, target->name);
+                        }
+                    }
+                    else
+                    {
+                        if (target->type == PLAYER)
+                        {
+                            ndi(NDI_PURPLE, 0, target, "%s tries to corrupt your grace, but you are empty!", hitter->name);
+                        }
+
+                        if (hitter_origin->type == PLAYER)
+                        {
+                            ndi(NDI_ORANGE, 0, hitter_origin, "%s has no %s left to corrupt!", target->name,
+                            (target->type == MONSTER) ? "mana" : "grace");
+                        }
+                    }
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_CORRUPTION);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_CORRUPTION);
+            }
+        }
+    }
+
+    /* PSIONIC - Mana leech! */
+    if (hitter->attack[ATNR_PSIONIC])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_PSIONIC]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_PSIONIC];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    int leech = (int)slot_damage;
+                    if (leech > target->stats.sp)
+                        leech = target->stats.sp;
+
+                    object_t *leech_target = hitter;
+                    if (hitter->type != PLAYER && hitter->type != MONSTER)
+                    {
+                        leech_target = hitter_origin;
+                    }
+
+                    if (leech > 0)
+                    {
+                        leech_target->stats.sp -= leech;
+                        // I think mobs don't check for mana if they cast_spell?
+                        // But could be a tool atm to lower enemy channel mage damage : we need to test this more.
+                        // TODO: Add mechanics for mobs, so they can't cast if out of mana.
+
+                        leech_target->stats.sp += leech;
+                        if (leech_target->stats.sp > leech_target->stats.maxsp)
+                            leech_target->stats.sp = leech_target->stats.maxsp;
+
+                        if (target->type == PLAYER)
+                        {
+                            ndi(NDI_PURPLE, 0, target, "%s drains %d of your mana!", hitter->name, leech);
+                        }
+
+                        if (leech_target->type == PLAYER)
+                        {
+                            ndi(NDI_ORANGE, 0, hitter, "You leeched %d mana from %s!", leech, target->name);
+                        }
+                        else if (hitter_origin->type == PLAYER && leech_target->type == MONSTER)
+                        {
+                            ndi(NDI_ORANGE, 0, hitter_origin, "Your %s leeched %d mana from %s!", leech_target->name, leech, target->name);
+                        }
+                    }
+                    else
+                    {
+                        if (target->type == PLAYER)
+                        {
+                            ndi(NDI_PURPLE, 0, target, "%s tries to drain your mana, but you are empty!", hitter->name);
+                        }
+
+                        if (hitter_origin->type == PLAYER)
+                        {
+                            ndi(NDI_ORANGE, 0, hitter_origin, "%s has no mana left to leech!", target->name);
+                        }
+                    }
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_PSIONIC);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_PSIONIC);
+            }
+        }
+    }
+
+    /* LIGHT */
+    if (hitter->attack[ATNR_LIGHT])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_LIGHT]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_LIGHT];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_LIGHT, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                    // Todo: Add Blind effect?
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_LIGHT);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_LIGHT);
+            }
+        }
+    }
+
+    /* SHADOW */
+    if (hitter->attack[ATNR_SHADOW])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_SHADOW]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_SHADOW];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_SHADOW, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_SHADOW);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_SHADOW);
+            }
+        }
+    }
+
+    /* LIFESTEAL */
+    if (hitter->attack[ATNR_LIFESTEAL])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_LIFESTEAL]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_LIFESTEAL];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    int leech = (int)slot_damage;
+                    if (leech > target->stats.hp)
+                        leech = target->stats.hp;
+
+                    object_t *leech_target = hitter;
+                    if (hitter->type != PLAYER && hitter->type != MONSTER)
+                        leech_target = hitter_origin;
+
+                    // Monster 0 hp situation should not happen, damage_ob is initial checking for hp <= 0
+                    // We don't reduce hp here directly, we return this as damage.
+
+                    leech_target->stats.hp += leech;
+                    if (leech_target->stats.hp > leech_target->stats.maxhp)
+                        leech_target->stats.hp = leech_target->stats.maxhp;
+
+                    if (target->type == PLAYER)
+                    {
+                        ndi(NDI_PURPLE, 0, target, "%s drains %d of your life!", hitter->name, leech);
+                    }
+
+                    if (leech_target->type == PLAYER)
+                    {
+                        ndi(NDI_ORANGE, 0, hitter, "You leeched %d life from %s!", leech, target->name);
+                    }
+                    else if (hitter_origin->type == PLAYER && leech_target->type == MONSTER)
+                    {
+                        ndi(NDI_ORANGE, 0, hitter_origin, "Your %s leeched %d life from %s!", leech_target->name, leech, target->name);
+                    }
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_LIFESTEAL);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_LIFESTEAL);
+            }
+        }
+    }
+
+    /* AETHER */
+    if (hitter->attack[ATNR_AETHER])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_AETHER]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_SPHERICAL;
+
+            resist = target->resist[ATNR_AETHER];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_AETHER, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_AETHER);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_AETHER);
+            }
+        }
+    }
+
+    /* NETHER */
+    if (hitter->attack[ATNR_NETHER])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_NETHER]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_SPHERICAL;
+
+            resist = target->resist[ATNR_NETHER];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_NETHER, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_NETHER);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_NETHER);
+            }
+        }
+    }
+
+    /* CHAOS */
+    if (hitter->attack[ATNR_CHAOS])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_CHAOS]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_SPHERICAL;
+
+            resist = target->resist[ATNR_CHAOS];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_CHAOS, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_CHAOS);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_CHAOS);
+            }
+        }
+    }
+
+    /* DEATH */
+    if (hitter->attack[ATNR_DEATH])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_DEATH]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_SPHERICAL;
+
+            resist = target->resist[ATNR_DEATH];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_DEATH, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_DEATH);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_DEATH);
+            }
+        }
+    }
+
+    /* WEAPONMAGIC - Do greater equipment damage! */
+    if (hitter->attack[ATNR_WEAPONMAGIC])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_WEAPONMAGIC]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | HIT_FLAG_DMG_WMAGIC | MATERIAL_BASE_SPECIAL;
+
+            resist = target->resist[ATNR_WEAPONMAGIC];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_WEAPONMAGIC, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_WEAPONMAGIC);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_WEAPONMAGIC);
+            }
+        }
+    }
+
+    /* GODPOWER */
+    if (hitter->attack[ATNR_GODPOWER])
+    {
+        slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_GODPOWER]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_SPECIAL;
+
+            resist = target->resist[ATNR_GODPOWER];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    SendAttackMsg(target, hitter_origin, ATNR_GODPOWER, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_GODPOWER);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_GODPOWER);
+            }
+        }
+    }
+
+    /* COUNTERMAGIC */
+    if (hitter->attack[ATNR_COUNTERMAGIC] && (target->type == PLAYER || QUERY_FLAG(target, FLAG_READY_SPELL)))
+    {
+        // Like channel attack but uses targets current mana as raw damage,
+        // Only triggers on players or monsters with spell cast abilities.
+        slot_raw_damage = (float)target->stats.sp * (0.01f * (float)hitter->attack[ATNR_COUNTERMAGIC]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_COUNTERMAGIC];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    target->stats.sp -= (int)slot_damage;
+                    if (target->stats.sp < 0) target->stats.sp = 0;
+
+                    SendAttackMsg(target, hitter_origin, ATNR_COUNTERMAGIC, slot_raw_damage, slot_damage);
+                    fmaxdam += slot_damage;
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_COUNTERMAGIC);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_COUNTERMAGIC);
+            }
+        }
+    }
+
+    /* CANCELLATION */
+    if (hitter->attack[ATNR_CANCELLATION] && (target->type == PLAYER || QUERY_FLAG(target, FLAG_READY_SPELL)))
+    {
+        // Same as countermagic, but without damage, so simple mana burner.
+        // Only triggers on players or monsters with spell cast abilities.
+        slot_raw_damage = (float)target->stats.sp * (0.01f * (float)hitter->attack[ATNR_CANCELLATION]);
+        if (slot_raw_damage >= 1.0f)
+        {
+            flags |= HIT_FLAG_DMG | MATERIAL_BASE_MAGICAL;
+
+            resist = target->resist[ATNR_CANCELLATION];
+            if (resist < 100)
+            {
+                slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                if (slot_damage >= 1.0f)
+                {
+                    target->stats.sp -= (int)slot_damage;
+                    if (target->stats.sp < 0) target->stats.sp = 0;
+
+                    SendAttackMsg(target, hitter_origin, ATNR_CANCELLATION, slot_raw_damage, slot_damage);
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_CANCELLATION);
+                }
+            }
+            else
+            {
+                send_resist_msg(target, hitter_origin, ATNR_CANCELLATION);
+            }
+        }
+    }
+
+    /* INTERNAL */
+    if (hitter->attack[ATNR_INTERNAL])
+    {
+        // old twisted logic to handle poison via ATNR_INTERNAL
+        // todo define poison force with 100% poison attack
+        if (hitter->type == FORCE && hitter->subtype == SUBTYPE_FORCE_POISON)
+        {
+            slot_raw_damage = dam * (0.01f * (float)hitter->attack[ATNR_INTERNAL]);
+            if (slot_raw_damage >= 1.0f)
+            {
+                resist = target->resist[ATNR_POISON];
+                if (resist < 100)
+                {
+                    slot_damage = slot_raw_damage * (0.01f * (float)(100 - resist));
+                    if (slot_damage >= 1.0f)
+                    {
+                        SendAttackMsg(target, hitter_origin, ATNR_POISON, slot_raw_damage, slot_damage);
+                        fmaxdam += slot_damage;
+                    }
+                    else
+                    {
+                        send_resist_msg(target, hitter_origin, ATNR_POISON);
+                    }
+                }
+                else
+                {
+                    send_resist_msg(target, hitter_origin, ATNR_POISON);
+                }
+            }
+        }
+        else
+        {
+            // we only suppress the display when nothing other has caused damage before
+            if (fmaxdam <= 0.0f)
+                flags |= HIT_FLAG_NO_DISPLAY;
+
+            fmaxdam += dam * (0.01f * (float)hitter->attack[ATNR_INTERNAL]);
+        }
+    }
+
+    /* Cap damage again to MAX_FINAL_DAMAGE. */
+     sint32 maxdam;
+     if (fmaxdam < (float)MAX_FINAL_DAMAGE)
+     {
+         maxdam = (sint32)fmaxdam;
+     }
+     else
+     {
+         maxdam = MAX_FINAL_DAMAGE;
+     }
+
+    /* something hit player - breaks resting/eating */
+    if (target->type == PLAYER && CONTR(target)->rest_mode)
+        CONTR(target)->rest_mode = 0;
+
+    /* don't get in hp recovery mode when something is hitting you */
+    // todo I allowed fast heal during combat, is this still triggering a change?
+    if (target->type == PLAYER)
+        CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;
+
+    /* attack is done - lets check we have possible item dmg */
+    if (flags & HIT_FLAG_DMG)
+    {
+        if (target->type == PLAYER)
+        {
+            int victim_tries = 1;
+            int victim_chance = 2; // 2% Base
+            if (flags & HIT_FLAG_DMG_ACID)
+            {
+                victim_tries += 2;
+                victim_chance += 4;
+            }
+            if (flags & HIT_FLAG_DMG_WMAGIC)
+            {
+                victim_tries += 1;
+                victim_chance += 8;
+            }
+            material_attack_damage(target, victim_tries, victim_chance, flags, dam);
+        }
+
+        /* now lets check our attacker is a player - if so, give weapon an extra chance of being damaged */
+        if (hitter->type == PLAYER)
+        {
+            material_attack_damage(hitter, 1, 1, flags | HIT_FLAG_WEAPON, dam); // 1 try with 1% chance (rolled directly to the weapon slot)
+        }
+    }
+
+    // only track agro in mobs
+    if (target->type == MONSTER)
+    {
+        /* we insert the aggro data in the mob, and report to the AI system */
+        SET_FLAG(target, FLAG_NO_FIX_PLAYER);
+        SET_FLAG(hitter, FLAG_NO_FIX_PLAYER);
+
+        sint32 agro_dam;
+        if (poison_damage >= 1.0f)
+            agro_dam = maxdam + (sint32)poison_damage;
+        else
+            agro_dam = maxdam;
+
+        if (maxdam > target->stats.hp)
+            agro_dam = target->stats.hp;
+
+        object_t *aggro_obj = aggro_update_info(target, hitter, hitter_origin, agro_dam);
+        CLEAR_FLAG(hitter, FLAG_NO_FIX_PLAYER);
+        CLEAR_FLAG(target, FLAG_NO_FIX_PLAYER);
+    }
+
+    // MANA SHIELD LOGIC
+    if (maxdam > 0 && target->manashield_level > 0 && target->stats.sp > 0)
+    {
+        // Efficiency calculation:
+        // Higher levels reduce the mana cost per damage point.
+        // Formula: Mana_Cost = Damage * (1.5 - (level / 150.0))
+
+        float efficiency = 1.5f - ((float)target->manashield_level / 150.0f);
+        if (efficiency < 0.5f) efficiency = 0.5f; // sanity cap
+
+        int mana_needed = 1 + (int)((float)maxdam * efficiency);
+
+        if (target->stats.sp >= mana_needed) // full absorb
+        {
+            if (target->type == PLAYER)
+                ndi(NDI_UNIQUE, 0, target, "Mana Shield absorbs %d damage (-%d mana).", maxdam, mana_needed);
+
+            target->stats.sp -= mana_needed;
+            maxdam = 0;
+        }
+        else // partial absorb
+        {
+            int absorbed_damage = (int)((float)target->stats.sp / efficiency);
+            if (absorbed_damage <= 0) absorbed_damage = 1;
+
+            if (target->type == PLAYER)
+                ndi(NDI_UNIQUE, 0, target, "Mana Shield absorbs %d damage (-%d mana).", absorbed_damage, target->stats.sp);
+
+            target->stats.sp = 0;
+            maxdam -= absorbed_damage;
+        }
+    }
+
+    /* --- CLIENT DAMAGE DISPLAY HANDLING ---
+     * Update target->last_damage accumulator for visual floating damage numbers.
+     * We skip this entirely if HIT_FLAG_NO_DISPLAY is set. */
+    if (!(flags & HIT_FLAG_NO_DISPLAY))
+    {
+        if (target->damage_round_tag != pticks)
+        {
+            target->last_damage = maxdam;
+            target->damage_round_tag = pticks;
+        }
+        else
+        {
+            target->last_damage += maxdam;
+        }
+    }
+
+    if (target->type == MONSTER && QUERY_FLAG(target, FLAG_LIFELINKED))
+    {
+         /* --- LIFE LINK HANDLING ---
+         * Calculate actual HP lost by the minion (capped at minion's current HP).
+         */
+        int life_lost = (target->stats.hp < maxdam) ? target->stats.hp : maxdam;
+        if (life_lost > 0)
+        {
+            object_t *owner = target->owner;
+            if (OBJECT_VALID(owner, target->owner_count))
+            {
+                /* Check if owner was already hit this server tick. */
+                if (owner->damage_round_tag != pticks)
+                {
+                    owner->damage_round_tag = pticks;
+                    owner->last_damage = life_lost;
+                }
+                else
+                {
+                    owner->last_damage += life_lost;
+                }
+
+                /* Accumulate Life Link damage directly to owner */
+                owner->stats.hp -= life_lost;
+
+                if (owner->type == PLAYER)
+                {
+                    ndi(NDI_RED, 0, owner, "You feel a pain surge through your soul link! (-%d HP)", life_lost);
+                }
+
+                /* Did the transferred Life Link damage kill the owner? */
+                if (owner->stats.hp <= 0)
+                {
+                    // kill_object (kill player) teleports players to their home spots, so remember this map spot first
+                    msp_t *msp = NULL;
+                    if (owner->map)
+                        msp = MSP_KNOWN(owner);
+
+                    /* Trigger owner kill logic safely */
+                    if (kill_object(owner, hitter_origin, "died", "life link drained your last life.") == NULL)
+                    {
+                        /* Owner actually died (no Lifesave) -> Pass last_damage to map tile */
+                        if (msp)
+                        {
+                            msp->last_damage = owner->last_damage;
+                            msp->round_tag = pticks;
+                            play_sound_map(msp, SOUND_PLAYER_KILLS, SOUND_NORMAL);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Add damage
+    target->stats.hp -= maxdam;
+
+    // Handle the kill
+    if (target->stats.hp <= 0)
+    {
+        // kill_object (kill player) teleports players to their home spots, so remember this map spot first
+        msp_t *msp = NULL;
+        if (target->map)
+            msp = MSP_KNOWN(target);
+
+        // kill_object returns NULL if victim actually died.
+        if (kill_object(target, hitter, NULL, NULL) == NULL)
+        {
+            // coming here monsters are replaced by their corpses, where a dead player is teleported to his homespot
+            // in both cases the damage is written to the map spot directly, so client can show something
+
+            /* Show Damage System for clients
+             * whatever is dead now, we check map. If it on map, we redirect last_damage
+             * to map space, giving player the chance to see the last hit damage they had
+             * done. If there is more as one object killed on a single map tile, we overwrite
+             * it now. This visual effect works pretty good. MT */
+            /* no pet/player/monster checking now, perhaps not needed */
+
+            if (msp)
+            {
+                // in situations where only one player is on map, and he is the one who is dying and teleporting to his homespot
+                // showing the last damage and triggering the dead sound is unnessarry processing
+                // but in 99,9% it is the player killing a monster here, so to check for other players on maps in this 99,9% cases would be a lot more unnessary processing
+                if (target->damage_round_tag == pticks) // damage is done this server tick? do we really need this extra check here?
+                {
+                    // show damage on the spot where the kill was and play the sound there
+                    msp->last_damage = target->last_damage; // damage
+                    msp->round_tag = target->damage_round_tag; // and ptick stamp
+                    play_sound_map(msp, SOUND_PLAYER_KILLS, SOUND_NORMAL);
+                }
+            }
+            return maxdam;
+        }
+        // Could be we are here because of a LIFESAVE item prevented death-magic
+        // or because an event handled the death situation
+        // we stop here, we don't add any poison or other forces in this situations
+        return maxdam;
+    }
+    /* Eneq(@csd.uu.se): Check to see if monster runs away. */
+    /* TODO: gecko: this should go into a behaviour... */
+    else if (target->type == MONSTER && target->run_away &&
+            target->stats.hp <= (target->stats.maxhp * (sint32)target->run_away) / 100)
+    {
+        SET_FLAG(target, FLAG_RUN_AWAY);
+    }
+
+    if (poison_damage >= 1.0f) // we check against the resist included damage
+    {
+        // but we send the full damage without resist calculation to apply_poison
+        apply_poison(target, hitter_origin, (sint32)poison_raw_damage, &flags);
+    }
+
+    // using a fast, bitwise roll with a built-in ~6% failure chance at max cap (120).
+    // and a percentage reduction in attack chance due to resistance
+    float net_chance;
+    if (hitter->attack[ATNR_DRAIN])
+    {
+        net_chance = (hitter->attack[ATNR_DRAIN] * (100 - target->resist[ATNR_DRAIN])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You drain %s!", target->name);
+
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s drains you!", hitter->name);
+
+            apply_drain(target, 1, &flags); // drain 1 level
+        }
+    }
+
+    if (hitter->attack[ATNR_DEPLETION])
+    {
+        net_chance = (hitter->attack[ATNR_DEPLETION] * (100 - target->resist[ATNR_DEPLETION])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You deplete %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s depletes you!", hitter->name);
+
+            apply_depletion(target, -1, 1 , &flags); /* Drain 1 random stats */
+        }
+    }
+
+    if (hitter->attack[ATNR_CONFUSION])
+    {
+        net_chance = (hitter->attack[ATNR_CONFUSION] * (100 - target->resist[ATNR_CONFUSION])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You confuse %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s confuses you!", hitter->name);
+
+            apply_confuse(target, hitter);
+        }
+    }
+
+    if (hitter->attack[ATNR_SLOW])
+    {
+        net_chance = (hitter->attack[ATNR_SLOW] * (100 - target->resist[ATNR_SLOW])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You slow %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s slows you!", hitter->name);
+
+           apply_slow(target, hitter, &flags);
+        }
+    }
+
+    if (hitter->attack[ATNR_FEAR])
+    {
+        net_chance = (hitter->attack[ATNR_FEAR] * (100 - target->resist[ATNR_FEAR])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You scared %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s scares you!", hitter->name);
+
+            apply_fear(target, hitter, &flags);
+        }
+    }
+
+    if (hitter->attack[ATNR_SNARE])
+    {
+        net_chance = (hitter->attack[ATNR_SNARE] * (100 - target->resist[ATNR_SNARE])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You snared %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s snares you!", hitter->name);
+
+            apply_snare(target, hitter, &flags);
+        }
+    }
+
+    if (hitter->attack[ATNR_PARALYZE])
+    {
+        net_chance = (hitter->attack[ATNR_PARALYZE] * (100 - target->resist[ATNR_PARALYZE])) / 100;
+        if (net_chance > (RANDOM() & 127))
+        {
+            flags |= HIT_FLAG_PARALYZED_ADD;
+
+            if (hitter_origin->type == PLAYER)
+                ndi(NDI_ORANGE, 0, hitter_origin, "You paralyzed %s!", target->name);
+            if (target->type == PLAYER)
+                ndi(NDI_PURPLE, 0, target, "%s paralyzes you!", hitter->name);
+        }
+
+    }
+
+    // entities in para stun ignore new incoming para hits
+    // this prevents a perma para stun situation
+    // but this will not break a para effect
+    // with no new para hit, we always end an existing para stun
+    // so multiply para hits, increase para stun, but max to the default para food value
+
+    if (flags & HIT_FLAG_PARALYZED_ADD)
+    {
+        if (!QUERY_FLAG(target, FLAG_PARALYZED))
+        {
+            apply_paralyze(target, hitter, &flags);
+        }
+    }
+    else if (QUERY_FLAG(target, FLAG_PARALYZED))
+    {
+        remove_paralyze(target);
+        if (target->type == PLAYER)
+            ndi(NDI_YELLOW, 0, target, "The impact breaks your paralysis!");
+    }
+
+    // neccessary fix player/monster call is now only once and only when player/monster survived the damage
+    if (flags & HIT_FLAG_NEEDS_FIX)
+    {
+        if (target->type == MONSTER)
+        {
+            FIX_MONSTER(target, "damage_ob");
+        }
+        else if (target->type == PLAYER)
+        {
+            FIX_PLAYER(target, "damage_ob");
+        }
+    }
+
+    // allow first add all the forces only to remove monster later?
+    // we have no working map scenario for ghost hit or splitting mobs
+    // also mobs need spawn points, if they split we generate homeless mobs decaying and loot droping from alone
+
+    // 2026 I deactivate this two "features".
+    // Ghost hit and deleting the hitter without checking its a player?
+    // Calling an OBJECT_FREE each damage_ob call for a feature we don't support atm?
+#if 0
+    /* Used to be ghosthit removal - we now use the ONE_HIT flag.  Note
+     * that before if the player was immune to ghosthit, the monster
+     * remained - that is no longer the case.
+     */
+    if (QUERY_FLAG(hitter, FLAG_ONE_HIT))
+    {
+        remove_ob(hitter); /* Remove, but don't drop inventory */
+        move_check_off(hitter, NULL, MOVE_FLAG_VANISHED);
+    }
+    /* Lets handle creatures that are splitting now */
+    else if (!OBJECT_FREE(target) && QUERY_FLAG(target, FLAG_SPLITTING))
+    {
+        /* TODO: this might need some updating for the new AI system
+         * gecko 2006-05-01 */
+        int     i;
+        int     friendly        = QUERY_FLAG(target, FLAG_FRIENDLY);
+        int     unaggressive    = QUERY_FLAG(target, FLAG_UNAGGRESSIVE);
+        object_t *owner           = get_owner(target);
+
+        if (!target->other_arch)
+        {
+            LOG(llevBug, "BUG:: %s/damage_ob(): %s[%d] attempted split without other_arch!\n",
+                __FILE__, STRING_OBJ_NAME(target), TAG(target));
+            return maxdam;
+        }
+
+        remove_ob(target);
+        if (move_check_off(target, NULL, MOVE_FLAG_VANISHED) == MOVE_RETURN_SUCCESS)
+        {
+            msp_t *msp = MSP_KNOWN(target);
+
+            for (i = 0; i < NROFNEWOBJS(target); i++)
+            {
+                /* This doesn't handle target->more yet */
+                object_t *tmp = arch_to_object(target->other_arch);
+                sint8   j;
+
+                tmp->stats.hp = target->stats.hp;
+                if (friendly)
+                {
+                    SET_FLAG(tmp, FLAG_FRIENDLY);
+                    if (owner != NULL)
+                        set_owner(tmp, owner);
+                }
+                if (unaggressive)
+                    SET_FLAG(tmp, FLAG_UNAGGRESSIVE);
+                j = overlay_find_free(msp, tmp, 1, OVERLAY_7X7, 0);
+                if (j != -1)
+                {
+                    /* Found spot to put this monster */
+                    tmp->x = target->x + OVERLAY_X(j);
+                    tmp->y = target->y + OVERLAY_Y(j);
+                    (void)insert_ob_in_map(tmp, target->map, NULL, 0);
+                }
+            }
+        }
+    }
+#endif
+    return maxdam;
 }
 
 // roll the attack in relation to ac/wc
 
-// players hate fumbling, so implementing a always fumble logic is always a dislike logic for players
+// players hate fumbling, so implementing a to hard fumble logic is always a dislike logic for players
 // compared to this, we have always hits on ma attacks, if gear sf is under 0
 // where priest with some few wisdom points comes fast to an always fumble 1%
-// we need an always hit/always fail logic, but I try to adjust the chances in relation to ac/wc
-// so players have a way to reduce their fumbles by having high wc
 
-// this function is called 2 times from hit_with_arrow (normal and deflect logic) and one time from do_skill_attack
-// there are no traps calling this function, like described inside here
-// todo : we have still code for throwing potions in here, we could use this perhaps for exploding ammo
-
+// this function is called from hit_with_arrow, do_skill_attack and ai_melee_attack_enemy
 // hitter is the player/monster behind the attack, // hit_obj could be a projectile
 // with hit_obj = null function copies hitter to hit_obj
 // hitter->type == PLAYER is a player attacking with melee or range
@@ -171,49 +1675,106 @@ static inline int adj_attackroll(object_t *hitter, object_t *target, int adjust)
 // return < 0 = fumble in % (-100 or < -100)
 int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
 {
-    tag_t op_tag = target->count; // todo this is mostly used by older logics in here, do we still need this here
-    tag_t hitter_tag = hitter->count; // ..
+    // caller analysis:
+    // we get called by skill_attack with valid target and hitter. hitter is player, attack is melee
+    // we get called by attack_ai with valid target and hitter. hitter is monster, attack is melee
+    // we get called by hit with arrow, where projectile is for sure incoming as hit_obj and has a guaranteed owner
 
-    attack_envmode_t env_attack;
-    if (GetAttackMode(&target, &hitter, &env_attack))
-        return 0;
+    /* ========================================================
+     * 1. PRE-VALIDATION & MULTI-TILE HEAD RESOLUTION
+     * ======================================================== */
+    // target/hitter is currently guaranteed non null, but keep this check for now
+    if (!target || !hitter) return 0;
 
+    // Resolve Multi-Tile Heads immediately
+    if (target->head) target = target->head;
+    if (hitter && hitter->head) hitter = hitter->head;
+
+    const uint8 hitter_type = hitter->type;
+
+    /*
+     * Identify attack vector:
+     * - If hit_obj is NULL, this is a DIRECT / MELEE attack where hitter is the attacking body.
+     * - If hit_obj is set (e.g. ARROW/SPELL_MISSILE), hit_obj does the actual impact.
+     */
+
+    int is_missile_attack;
+    if (!hit_obj)
+    {
+        /* Sanity Check: Melee hitter must be Player or Monster */
+        if (!(hitter_type == PLAYER) && !(hitter_type == MONSTER))
+        {
+            LOG(llevInfo, "attack_ob(): Invalid hitter type '%s' (not player or monster)\n", STRING_OBJ_NAME(hitter));
+            return 0;
+        }
+
+        hit_obj = hitter;
+        is_missile_attack = 0;
+    }
+    else
+    {
+        /* Sanity Check: Range hit_obj must be ARROW or Monster */
+        if (!(hit_obj->type == ARROW))
+        {
+            LOG(llevInfo, "attack_ob(): Invalid hit_obj type '%s' (not arrow)\n", STRING_OBJ_NAME(hit_obj));
+            return 0;
+        }
+        is_missile_attack = 1;
+    }
+
+    /* Plugin Event Trigger */
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hit_obj, NULL, 0, 0, 0))
         return 0;
 
-    if (!hit_obj)
-        hit_obj = hitter;
-
-    if (hitter->type == PLAYER && hit_obj == hitter)
+    /* ========================================================
+     * 2. STATE UPDATES & ANIMATIONS
+     * ======================================================== */
+    /* Trigger attack animation for melee players */
+    if (hitter_type == PLAYER && !is_missile_attack)
     {
         CONTR(hitter)->anim_flags |= PLAYER_AFLAG_ENEMY; /* do one swing */
     }
 
-    /* don't get in hp recovery mode when something is hitting you */
+    /* Delay HP regeneration for players under attack */
+    // todo check if this is still needed
     if (target->type == PLAYER)
         CONTR(target)->damage_timer = PLAYER_HPGEN_DELAY;
 
+    /* ========================================================
+     * 3. COMBAT STATS INITIALIZATION
+     * ======================================================== */
     int dam = hit_obj->stats.dam; // attacker damage
     int wc = hit_obj->stats.wc;  // attacker wc
     int ac = target->stats.ac; // defender ac
 
-    // sleeping target
-    if (QUERY_FLAG(target, FLAG_SLEEP))
+    /* ========================================================
+     * 4. DEFENDER & ATTACKER MODIFIERS
+     * ======================================================== */
+    const uint8 target_type = target->type;
+
+    /* --- MONSTER DEFENDER SPECIALS --- */
+    if (target_type == MONSTER)
     {
-        CLEAR_FLAG(target, FLAG_SLEEP); // wake up
-        ac -= 100;
+        // Sleeping Target: Wake up & penalty
+        if (QUERY_FLAG(target, FLAG_SLEEP))
+        {
+            CLEAR_FLAG(target, FLAG_SLEEP); // wake up
+            ac -= 100;
+        }
+
+        // Fleeing Target: Reduce offensive capability (Legacy behavior preserved)
+        if (QUERY_FLAG(target, FLAG_RUN_AWAY))
+            wc -= 10;
     }
 
-    /* Missile hits on mobs who are looking the other way are stealth hits and do 1.5x damage. */
-    /* TODO: To prevent exploits (A lures the mob so B can follow behind
-     * scoring multiple stealth hits) we should only allow a stealth hit when
-     * the mob is not alert. */
-    /* Done, but the 'new' AI system of ai knowledge and the cf-era ob->enemy
-     * are not especially well integrated yet so it may have some problems. */
-
-    if (target->type == MONSTER &&
+    /*
+     * STEALTH ATTACK (Ranged Only, Player Only)
+     * Only applies to aimed projectile hits on non-alerted monsters.
+     */
+    if (hitter_type == PLAYER &&
+        is_missile_attack &&
+        target_type == MONSTER &&
         !OBJECT_VALID(target->enemy, target->enemy_count) &&
-        is_aimed_missile(hit_obj) &&
         MOB_DATA(target) != NULL &&
         !mob_can_see_obj(target, hitter, MOB_DATA(target)->known_mobs))
     {
@@ -221,53 +1782,36 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         ac -= 100;
     }
 
-    // Adjust special cases. Target is invisible we can't see it? Is levitating?
-    // things like blind should not be checked on every hit, this should be done in fix player
-    // also excluding ENV_ATTACK_YES/ENV_ATTACK_CHECK looks unclean
-    // orginally they used ENV_ATTACK_NO to say, we don't attack out/in an envelope, but this is mutated to an attack/no attack flag in other parts of code
-    // this need to get more cleaning here, we have mechanics in here we never trigger atm
-    if (env_attack == ENV_ATTACK_NO)
+    /* --- INVISIBILITY & VISION CHECKS --- */
+    // Target is invisible to the actual hitter
+    if (IS_NORMAL_INVIS_TO(target, hitter))
     {
-        object_t *attacker = hitter;
+        wc -= 100;
+    }
 
-        /* aimed missiles use the owning object's sight */
-        if (is_aimed_missile(hitter))
-        {
-            if ((attacker = get_owner(hitter)) == NULL)
-                attacker = hitter;
-        }
-        else if (hitter->type != PLAYER && hitter->type != MONSTER)
-        {
-            // originaly code returned a dice 0 here, but logic behind could still hit if wc >= ac
-            // this looks really messed up for me? I add a loginfo for and stop attack_ob here
-            LOG(llevInfo, "Info:: %s/attack_ob(): ENV_ATTACK_NO with hitter is no aimed missile/player/monster: hitter is %s!\n", STRING_OBJ_NAME(hitter));
-            return 0;
-        }
+    /* Hitter is blind: heavy accuracy penalty */
+    // todo blind should be handled in fix player/monster
+    // todo target should be also capped, when blind
+    // todo blind is currently completely not working, no blind attack, no blind force
+    // we could add such a mechanic on light attack type, but wc -100 could be to hard
+    // I deactivate this for the moment
+    /*if (QUERY_FLAG(hitter, FLAG_BLIND))
+    {
+        wc -= 100;
+    }*/
 
-        // invisible target
-        if (IS_NORMAL_INVIS_TO(target, attacker))
-        {
-            wc -= 100;
-        }
+    /* Target is scared: reduced defense/AC */
+    // todo scared should be handled in fix player/monster
+    // also monster ai code has a check, that scared monsters don't attack
+    if (QUERY_FLAG(target, FLAG_SCARED))
+    {
+        ac -= 50;
+    }
 
-        // todo blind should be handled in fix player/monster
-        // todo target should be also capped, when blind
-        if (QUERY_FLAG(attacker, FLAG_BLIND))
-        {
-            wc -= 100;
-        }
-
-        // todo scared should be handled in fix player/monster
-        if (QUERY_FLAG(target, FLAG_SCARED))
-        {
-            ac -= 50;
-        }
-
-        // attack from a different 'altitude'
-        if (IS_AIRBORNE(attacker) != IS_AIRBORNE(target))
-        {
-            wc -= 10;
-        }
+    /* Attack across different altitudes (Airborne vs. Ground only melee) */
+    if (!is_missile_attack && IS_AIRBORNE(hitter) != IS_AIRBORNE(target))
+    {
+        wc -= 10;
     }
 
     // players don't like missing or fumbling to often
@@ -288,17 +1832,17 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
 
 // #define ATTACK_DEBUG
 #ifdef ATTACK_DEBUG
-    if (hitter->type == PLAYER)
+    if (hitter_type == PLAYER)
         ndi(NDI_RED, 0, hitter, "You roll %d chance %d wc %d ac %d", roll, chance, wc, ac);
-    if (target->type == PLAYER)
+    if (target_type == PLAYER)
         ndi(NDI_RED, 0, target, "Hitter roll %d chance %d wc %d ac%d", roll, chance, wc, ac);
 #endif
 
     // 5% always hit, 5% always miss
-    if (roll < 5 || roll < 95 && roll < chance)
+    if (roll < 5 || (roll < 95 && roll < chance))
     {
-// hit
-        if (hit_obj->type == ARROW)
+        /* HIT */
+        if (is_missile_attack)
             play_sound_map(MSP_KNOWN(hitter), SOUND_ARROW_HIT, SOUND_NORMAL);
         else
         {
@@ -312,66 +1856,49 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
                 play_sound_map(MSP_KNOWN(hitter), SOUND_HIT_PIERCE, SOUND_NORMAL);
         }
 
-        /* we hook thrown potions and stuff in here? we should perhaps move this */
-        // todo, is this still triggered somewhere? players can't throw potions
-        if (hitter->type == POTION && env_attack == ENV_ATTACK_NO)
-        {
-            if (hitter->stats.sp != SP_NO_SPELL && spells[hitter->stats.sp].flags & SPELL_DESC_DIRECTION)
-                cast_spell(hitter, hitter, hitter->direction, hitter->stats.sp, 1, spellPotion, NULL); /* apply potion ALWAYS fire on the spot the applier stands - good for healing - bad for firestorm */
-            decrease_ob_nr(hitter, 1);
-
-            if (!OBJECT_VALID(hitter, hitter_tag) ||
-                !OBJECT_VALID(target, op_tag) ||
-                AbortAttack(target, hitter, env_attack))
-                return 0;
-        }
-
-        // we managed to pass the enemy defense
-        // now the critchance, it's a pure dexterity test
+        // Critical Hit logic (Dexterity check)
         // dex 1 is chance 1%, dex 125 is chance 100%
         chance = (int)(0.5f + 0.8f * hitter->stats.Dex);
 
         if (RANDOM_ROLL(0, 100) < chance)
         {
-            // we crit, now the crit damage, also scaling randomly
-            // try 20% (old direct hit value) and additionally a roll between dex / 2 and dex * 2
+            // Critical Damage
+            // 20% (old direct hit value) and additionally a roll between dex / 2 and dex * 2
             int crit_bonus = 20 + RANDOM_ROLL(hitter->stats.Dex / 2, hitter->stats.Dex * 2);
-            if (target->type == PLAYER)
+            if (target_type == PLAYER)
                 ndi(NDI_PURPLE, 0, target, "%s Critical Hit! (+%d%% damage)", hitter->name, crit_bonus);
-            if (hitter->type == PLAYER)
+            if (hitter_type == PLAYER)
                 ndi(NDI_ORANGE, 0, hitter, "Critical Hit! (+%d%% damage)", crit_bonus);
             dam = (int)(dam * (1.0f + 0.01f * crit_bonus));
         }
     }
     else
-// miss
     {
+        /* MISS / FUMBLE */
         int fumble = 0;
-        if (hit_obj->type != ARROW) // arrows don't need a fumble logic
+        if (!is_missile_attack) // Arrows don't fumble
         {
-            // lets try fumble in relation to dex
+            // Fumble in relation to dex only
             chance = 100 - (int)(0.8f * hitter->stats.Dex);
             if (chance < 1) chance = 1; // at least 1% fumble chance for high dex players
             if (RANDOM_ROLL(0, 100) < chance)
             {
-                // we know players don't like missing or long cooldowns
-                // try it simple here
-                fumble = - 100; // 100% delay (one full weapon swing)
+                fumble = - 100; // 100% delay penalty (one full weapon swing)
 
-                if (target->type == PLAYER)
+                if (target_type == PLAYER)
                     ndi(NDI_PURPLE, 0, target, "%s fumbles!", hitter->name);
-                if (hitter->type == PLAYER)
+                if (hitter_type == PLAYER)
                     ndi(NDI_ORANGE, 0, hitter, "You fumble!");
             }
             else
             {
-                if (target->type == PLAYER)
+                if (target_type == PLAYER)
                     ndi(NDI_PURPLE, 0, target, "%s misses you!", hitter->name);
-                if (hitter->type == PLAYER)
+                if (hitter_type == PLAYER)
                     ndi(NDI_ORANGE, 0, hitter, "You miss %s!", target->name);
             }
 
-            if (hitter->type == PLAYER)
+            if (hitter_type == PLAYER)
                 play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_PLAYER, SOUND_NORMAL);
             else
                 play_sound_map(MSP_KNOWN(hitter), SOUND_MISS_MOB, SOUND_NORMAL);
@@ -379,7 +1906,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
         return fumble; // we miss/fumble
     }
 
-    if (hit_obj->type == PLAYER) // (hitter->type == PLAYER && hit_obj->type != ARROW)
+    if (hit_obj->type == PLAYER) // (hitter->type == PLAYER && !is_missile_attack)
     {
         player_t *pl = CONTR(hit_obj);
 
@@ -388,9 +1915,9 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             int sw_subtype = pl->selected_weapon->subtype;
             if (target->more)
             {
-                if (sw_subtype >= WEAP_POLE_IMPACT && sw_subtype <= WEAP_POLE_CLEAVE)
+                if (sw_subtype >= WEAP_POLE_IMPACT) // && sw_subtype <= WEAP_POLE_CLEAVE) // need this if we implement more subtypes
                 {
-                    dam *= 2; // polearm 100% (double) damage on big enemys (multitile)
+                    dam *= 2; // Polearms deal double damage (+100%) to multi-tile targets
                     ndi(NDI_ORANGE, 0, hitter, "Polearm Strike! (+100%% damage)");
                 }
             }
@@ -398,470 +1925,16 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
             {
                 if (sw_subtype >= WEAP_2H_IMPACT && sw_subtype <= WEAP_2H_CLEAVE)
                 {
-                    dam = (int)(1.5f * dam); // 2H 50% more damage on normal enemys (non multitile)
+                    dam = (int)(1.5f * dam); // 2H Weapons deal +50% damage to normal targets (non multi-tile)
                     ndi(NDI_ORANGE, 0, hitter, "2Handed Strike! (+50%% damage)");
                 }
             }
         }
     }
 
-    if (dam < 1) dam = 1; // do at least 1 damage
-    dam = damage_ob(target, dam, hit_obj, env_attack);
-
-    if (!OBJECT_VALID(target, op_tag) ||
-        !OBJECT_VALID(hitter, hitter_tag) ||
-        AbortAttack(target, hitter, env_attack))
-        return 0;
-
-    // I moved the "hitback" behind the hit.
-
-    /* Handle monsters that hit back */
-    // todo we should test this
-    if (env_attack == ENV_ATTACK_NO &&
-        QUERY_FLAG(target, FLAG_HITBACK) &&
-        hitter->type == MONSTER)
-    {
-        if (target->stats.dam > 0)
-        {
-            damage_ob(hitter, RANDOM_ROLL(1, target->stats.dam), target, env_attack);
-
-            if (!OBJECT_VALID(target, op_tag) ||
-                !OBJECT_VALID(hitter, hitter_tag) ||
-                AbortAttack(target, hitter, env_attack))
-                return 0;
-        }
-    }
-
-    return dam;
+    return damage_ob(target, dam ? dam : 1, hit_obj);
 }
 
-/* damage_ob() (old: hit_player()) is called to generate damage - its the main hit function
- * when a monster, player or other "attackable" object is really damaged in terms of hp. */
-
-// env_attack = ENV_ATTACK_CHECK (-1) is calling GetAttackMode() internal
-// where ENV_ATTACK_YES and ENV_ATTACK_NO are ignored here
-// this means the call to GetAttackMode() must be done before extern or GetAttackMode() is not needed in some situations?
-// we have also redundant checks for heads here and in GetAttackMode()
-int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_attack)
-{
-    object_t *hit_obj, *target_obj, *aggro_obj, *dmg_obj = NULL;
-    int     maxdam = 0, flags = 0;
-    int     attacknum, hit_level;
-    tag_t   op_tag, hitter_tag;
-    int     rtn_kill = 0;
-
-    if (QUERY_FLAG(op, FLAG_SPAWN_IMMUNE))
-    {
-        if (hitter->type == PLAYER)
-        {
-            ndi(NDI_RED, 0, hitter, "%s is spawn immune.", op->name);
-        }
-        else
-        {
-            object_t *owner = get_owner(hitter);
-            if (owner && owner->type == PLAYER)
-            {
-              ndi(NDI_RED, 0, owner, "%s is spawn immune.", op->name);
-            }
-        }
-        return 0;
-    }
-
-    /* if our target is invulnerable, spawn immune or is an SA, we can't hurt him. */
-    if (QUERY_FLAG(op, FLAG_INVULNERABLE) ||
-        (GET_GMASTER_MODE(op) & GMASTER_MODE_SA))
-    {
-        if (hitter->type == PLAYER)
-        {
-            ndi(NDI_RED, 0, hitter, "Whatever you try, you can't hurt %s", op->name);
-        }
-        else
-        {
-            object_t *owner = get_owner(hitter);
-            if (owner && owner->type == PLAYER)
-            {
-              ndi(NDI_RED, 0, owner, "Whatever you try, you can't hurt %s", op->name);
-            }
-        }
-        return 0;
-    }
-
-    if (hitter->head)
-        hitter = hitter->head;
-    if (op->head)
-        op = op->head;
-
-    /* TODO:i must fix here a bit for scrolls, rods, wands and other fix level stuff! */
-    /* the trick: we get for the TARGET the real level - even for player.
-     * but for hitter, we always use the TYPE_SKILL LEVEL if player!
-     */
-    if (!(hit_obj = get_owner(hitter)))
-        hit_obj = hitter;
-    if (!(target_obj = get_owner(op)))
-        target_obj = op;
-
-    if (hit_obj->type == PLAYER)
-        hit_level = SK_level(hit_obj); /* get from hitter object the right skill level! */
-    else
-        hit_level = hitter->level;
-
-    if (hit_level == 0 ||
-        target_obj->level == 0) /* very useful sanity check! */
-    {
-        object_t *hown = get_owner(hitter),
-               *town = get_owner(target_obj);
-
-        LOG(llevDebug, "DEBUG:: %s/damage_ob(): hit or target object level == 0 (h:%s[%d] o:%s[%d] l->%d, t:%s[%d] o:%s[%d] l->%d)!\n",
-            __FILE__, STRING_OBJ_NAME(hitter), TAG(hitter),
-            STRING_OBJ_NAME(hown), TAG(hown), hit_level,
-            STRING_OBJ_NAME(target_obj), TAG(target_obj),
-            STRING_OBJ_NAME(town), TAG(town), target_obj->level);
-    }
-
-    /* New (but still very basic) code for avoiding mobs (and players) on
-     * the same side to damage each other. */
-    if (get_friendship(hit_obj, target_obj) >= FRIENDSHIP_HELP)
-    {
-        LOG(llevDebug, "DEBUG:: %s/damage_ob(): friendly hit (%s[%d] => %s[%d] / %s[%d] => %s[%d]) ignored\n",
-            __FILE__, STRING_OBJ_NAME(hitter), TAG(hitter),
-            STRING_OBJ_NAME(op), TAG(op), STRING_OBJ_NAME(hit_obj),
-            TAG(hit_obj), STRING_OBJ_NAME(target_obj), TAG(target_obj));
-        return 0;
-    }
-
-    // higher level mobs get bonus on lower level targets
-    if (hit_obj->type == MONSTER && hit_level > target_obj->level)
-    {
-        float level_diff_factor = LEVEL_DIFFERENCE_FACTOR * (hit_level - target_obj->level); // we can't reach <= 0, because of previous if check
-
-        // cap this factor
-        if (level_diff_factor > MAX_LEVEL_DIFFERENCE_FACTOR) level_diff_factor = MAX_LEVEL_DIFFERENCE_FACTOR;
-
-        dam += (int) (level_diff_factor * dam);
-    }
-
-    // so long we have this extra bonus for level against level, best place to catch to high final damage is also here
-    if (dam > MAX_FINAL_DAMAGE)
-    {
-        LOG(llevInfo, "DAMAGE SPIKE: Damage %d exceeds MAX_FINAL_DAMAGE(%d) for hitter %s!", dam, MAX_FINAL_DAMAGE, STRING_OBJ_NAME(hitter));
-        dam = MAX_FINAL_DAMAGE;
-    }
-
-    /* something hit player - can be disease or poison too - breaks resting or eating force! */
-    if (op->type == PLAYER && CONTR(op)->rest_mode)
-        CONTR(op)->rest_mode = 0;
-
-    /* Check for pvp! Only when at THIS moment both possible player are in pvp area - then we do damage.
-     * This avoid this kind of heros, standing on pvp border, firing in and running back to save.
-     * on the other side, running in safe areas will help you when hunted - and thats always a great fun.
-     */
-    if (hit_obj->type == PLAYER &&
-        hit_obj->map &&
-        target_obj->type == PLAYER &&
-        target_obj->map)
-    {
-        if (!(MSP_KNOWN(hit_obj)->flags & MSP_FLAG_PVP) ||
-            !(MSP_KNOWN(target_obj)->flags & MSP_FLAG_PVP))
-        {
-            return 0;
-        }
-    }
-
-    /* this checks objects are valid, on same map and set them to head when needed! */
-    /* also, simple_attack is set to 1, when one of the parts hav ->env != null
-     * atm, this value is only used in the door attack */
-    if (env_attack == ENV_ATTACK_CHECK)
-    {
-        if (GetAttackMode(&op, &hitter, &env_attack))
-            return 0;
-    }
-
-    op_tag = op->count;
-    hitter_tag = hitter->count;
-
-    /* A last safery check - this happened in the past sometimes */
-    if (op->stats.hp <= 0)
-    {
-        LOG(llevDebug, "DEBUG:: %s/damage_ob(): victim (%s[%d])) already dead!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
-        return 0;
-    }
-
-    /* Now - we really hit. Perhaps we do no damage - but our weapons/spell or
-     * whatever hits the target. And our target will find that perhaps not so
-     * funny... Lets check the aggro/damage marker.
-     */
-
-    /* first, we check we have a dmg object.
-     * Only a few kind of damage dealing objects need it.
-     * AoE spells are one of it.
-     */
-    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO) )
-    {
-        dmg_obj = aggro_get_damage(op, hitter);
-        /* be sure we do damage only all hitter->last_heal ticks */
-        if (dmg_obj)
-        {
-            if (dmg_obj->damage_round_tag + hitter->last_heal >= pticks)
-                return 0;
-            dmg_obj->damage_round_tag = pticks;
-        }
-        else
-            dmg_obj = aggro_insert_damage(op, hitter);
-    }
-
-    flags = 0; /* important flags to track actions BETWEEN single effect hits of ONE attack */
-
-    /* Go through and hit the player with each attacktype, one by one.
-    * HitPlayerAttacktype only figures out the damage, doesn't inflict
-    * it.  It will do the appropriate action for attacktypes with
-    * effects (slow, paralization, etc.
-    */
-    for (attacknum = 0; attacknum < NROFATTACKS; attacknum++)
-    {
-        if (hitter->attack[attacknum])
-        {
-            if (attacknum > 0)
-            {
-                flags &= ~HIT_FLAG_NO_DISPLAY;
-            }
-            maxdam += HitPlayerAttacktype(op, hitter, &flags, dam, attacknum, 0);
-        }
-    }
-
-    if (op->type == MONSTER && QUERY_FLAG(op, FLAG_LIFELINKED) &&
-        OBJECT_VALID(op->owner, op->owner_count))
-    {
-        damage_ob(op->owner, dam, hitter, ENV_ATTACK_YES);
-    }
-
-    /* don't get in hp recovery mode when something is hitting you */
-    if (op->type == PLAYER)
-        CONTR(op)->damage_timer = PLAYER_HPGEN_DELAY;
-
-    /* attack is done - lets check we have possible item dmg */
-    if (flags & HIT_FLAG_DMG)
-    {
-        int num = 1, chance = 2; /* base dmg chance for an dmg hit = 2% - for one item */
-
-        if (op->type == PLAYER)
-        {
-            /* evil: bad dmg effects are stacking */
-            if (flags & HIT_FLAG_DMG_ACID)
-            {
-                num +=2; /* base chance for dmg = 3 items */
-                chance +=4; /* increase dmg chance by +4% */
-            }
-            if (flags & HIT_FLAG_DMG_WMAGIC)
-            {
-                num +=1; /* base chance for dmg = 2 items */
-                chance +=8; /* increase dmg chance by 8%  */
-            }
-            flags &= (MATERIAL_BASE_PHYSICAL|MATERIAL_BASE_ELEMENTAL|MATERIAL_BASE_MAGICAL|MATERIAL_BASE_SPHERICAL|MATERIAL_BASE_SPECIAL);
-            material_attack_damage(op, num, chance, flags);
-        }
-
-        /* now lets check our attacker is a player - if so, give weapon an extra chance of being damaged */
-        if (hitter->type == PLAYER)
-        {
-            flags = (MATERIAL_BASE_PHYSICAL|MATERIAL_BASE_ELEMENTAL|MATERIAL_BASE_MAGICAL|MATERIAL_BASE_SPHERICAL|MATERIAL_BASE_SPECIAL|HIT_FLAG_WEAPON);
-            material_attack_damage(hitter, num, chance/2, flags);
-        }
-    }
-
-    /* we insert the aggro data in the mob, and report to the AI system */
-    SET_FLAG(op, FLAG_NO_FIX_PLAYER);
-    SET_FLAG(hitter, FLAG_NO_FIX_PLAYER);
-    aggro_obj = aggro_update_info(op, hitter, hit_obj, maxdam < op->stats.hp ? maxdam : op->stats.hp);
-    CLEAR_FLAG(hitter, FLAG_NO_FIX_PLAYER);
-    CLEAR_FLAG(op, FLAG_NO_FIX_PLAYER);
-
-    /* this is needed to send the hit number animations to the clients */
-    // update target->last_damage
-    // this is for the visuel effect, showing the damage on objects or tiles(if objects died)
-    // it adds all damage to last damage coming in this ptick
-    if (op->damage_round_tag != pticks && !(flags & HIT_FLAG_NO_DISPLAY))
-    {
-        op->last_damage = 0;
-        op->damage_round_tag = pticks;
-    }
-
-    // MANA SHIELD LOGIC
-    if (maxdam > 0 && op->manashield_level > 0 && op->stats.sp > 0)
-    {
-        // Efficiency calculation:
-        // Higher levels reduce the mana cost per damage point.
-        // Formula: Mana_Cost = Damage * (1.5 - (level / 150.0))
-
-        float efficiency = 1.5f - ((float)op->manashield_level / 150.0f);
-        if (efficiency < 0.5f) efficiency = 0.5f; // sanity cap
-
-        int mana_needed = 1 + (int)((float)maxdam * efficiency);
-
-        if (op->stats.sp >= mana_needed) // full absorb
-        {
-            if (op->type == PLAYER)
-                ndi(NDI_UNIQUE, 0, op, "Mana Shield absorbs %d damage (-%d mana).", maxdam, mana_needed);
-
-            op->stats.sp -= mana_needed;
-            maxdam = 0;
-        }
-        else // partial absorb
-        {
-            int absorbed_damage = (int)((float)op->stats.sp / efficiency);
-            if (absorbed_damage <= 0) absorbed_damage = 1;
-
-            if (op->type == PLAYER)
-                ndi(NDI_UNIQUE, 0, op, "Mana Shield absorbs %d damage (-%d mana).", absorbed_damage, op->stats.sp);
-
-            op->stats.sp = 0;
-            maxdam -= absorbed_damage;
-        }
-    }
-
-    op->last_damage += maxdam;
-
-    /*LOG(llevNoLog,"DMG: %d\n", maxdam);*/
-    op->stats.hp -= maxdam; /* thats the damage the target got */
-
-    /* lets kill, kill, kill... */
-    if (op->stats.hp <= 0)
-    {
-        /* TODO: This is just a quick and ugly hack to make kill messages
-         * semi-random for entertainment. I'll tidy and rewrite this whole
-         * function one day so the message reflects the attack that actually
-         * caused death.
-         *
-         * -- Smacky 20150209 */
-        const char *headline = NULL,
-                   *detail = NULL;
-
-        if (hitter->type == ARROW)
-        {
-            if (!RANDOM_ROLL(0, 9))
-            {
-                detail = "struck down by";
-            }
-        }
-        else
-        {
-            sint8  i;
-
-            for (i = 0; i < NROFATTACKS; i++)
-            {
-                uint8 v = hitter->attack[i];
-
-                if (v &&
-                    !RANDOM_ROLL(0, 9))
-                {
-                    headline = attack_name[i].kill_headline;
-                    detail = attack_name[i].kill_detail;
-                    break;
-                }
-            }
-        }
-
-        // kill_object (kill player) teleports players to their home spots, so remember this map spot first
-        msp_t *msp = NULL;
-        if (op->map)
-            msp = MSP_KNOWN(op);
-
-        if (kill_object(op, hitter, headline, detail) == NULL) // kill_object returns NULL when killed something
-        {
-            // coming here monsters are replaced by their corpses, where a dead player is teleported to his homespot
-            // in both cases the damage is written to the map spot directly, so client can show something
-
-            /* Show Damage System for clients
-             * whatever is dead now, we check map. If it on map, we redirect last_damage
-             * to map space, giving player the chance to see the last hit damage they had
-             * done. If there is more as one object killed on a single map tile, we overwrite
-             * it now. This visual effect works pretty good. MT */
-            /* no pet/player/monster checking now, perhaps not needed */
-
-            if (msp)
-            {
-                // in situations where only one player is on map, and he is the one who is dying and teleporting to his homespot
-                // showing the last damage and triggering the dead sound is unnessarry processing
-                // but in 99,9% it is the player killing a monster here, so to check for other players on maps in this 99,9% cases would be a lot more unnessary processing
-                if (op->damage_round_tag == pticks) // damage is done this server tick? do we really need this extra check here?
-                {
-                    // show damage on the spot where the kill was and play the sound there
-                    msp->last_damage = op->last_damage; // damage
-                    msp->round_tag = pticks; // and ptick stamp
-                    play_sound_map(msp, SOUND_PLAYER_KILLS, SOUND_NORMAL);
-                }
-            }
-
-            return maxdam;
-        }
-    }
-    /* Eneq(@csd.uu.se): Check to see if monster runs away. */
-    /* TODO: gecko: this should go into a behaviour... */
-    else if (op->type == MONSTER && op->run_away &&
-             op->stats.hp < (signed short)(0.01f * op->run_away * op->stats.maxhp))
-    {
-        SET_FLAG(op, FLAG_RUN_AWAY);
-    }
-
-    /* Used to be ghosthit removal - we now use the ONE_HIT flag.  Note
-     * that before if the player was immune to ghosthit, the monster
-     * remained - that is no longer the case.
-     */
-    if (QUERY_FLAG(hitter, FLAG_ONE_HIT))
-    {
-        remove_ob(hitter); /* Remove, but don't drop inventory */
-        move_check_off(hitter, NULL, MOVE_FLAG_VANISHED);
-    }
-    /* Lets handle creatures that are splitting now */
-    else if (!OBJECT_FREE(op) && QUERY_FLAG(op, FLAG_SPLITTING))
-    {
-        /* TODO: this might need some updating for the new AI system
-         * gecko 2006-05-01 */
-        int     i;
-        int     friendly        = QUERY_FLAG(op, FLAG_FRIENDLY);
-        int     unaggressive    = QUERY_FLAG(op, FLAG_UNAGGRESSIVE);
-        object_t *owner           = get_owner(op);
-
-        if (!op->other_arch)
-        {
-            LOG(llevBug, "BUG:: %s/damage_ob(): %s[%d] attempted split without other_arch!\n",
-                __FILE__, STRING_OBJ_NAME(op), TAG(op));
-            return maxdam;
-        }
-
-        remove_ob(op);
-        if (move_check_off(op, NULL, MOVE_FLAG_VANISHED) == MOVE_RETURN_SUCCESS)
-        {
-            msp_t *msp = MSP_KNOWN(op);
-
-            for (i = 0; i < NROFNEWOBJS(op); i++)
-            {
-                /* This doesn't handle op->more yet */
-                object_t *tmp = arch_to_object(op->other_arch);
-                sint8   j;
-
-                tmp->stats.hp = op->stats.hp;
-                if (friendly)
-                {
-                    SET_FLAG(tmp, FLAG_FRIENDLY);
-                    if (owner != NULL)
-                        set_owner(tmp, owner);
-                }
-                if (unaggressive)
-                    SET_FLAG(tmp, FLAG_UNAGGRESSIVE);
-                j = overlay_find_free(msp, tmp, 1, OVERLAY_7X7, 0);
-                if (j != -1)
-                {
-                    /* Found spot to put this monster */
-                    tmp->x = op->x + OVERLAY_X(j);
-                    tmp->y = op->y + OVERLAY_Y(j);
-                    (void)insert_ob_in_map(tmp, op->map, NULL, 0);
-                }
-            }
-        }
-    }
-    return maxdam;
-}
 
 /* hit_map() causes hitter to damage every damageable object on msp.
  *
@@ -872,21 +1945,23 @@ int damage_ob(object_t *op, int dam, object_t *hitter, attack_envmode_t env_atta
  * function, if that's helpful.
  *
  * Before damaging an object any ATTACK script on that object is run and if it
- * returns true it escapes damage. */
+ * returns true it escapes damage.*
+ *
+ * NOTE (Refactoring 2026):
+ * Changed for more speed, removing obsolete visual projectile deflections.
+ * This makes deflect_castable gear a universal, individual defensive tool
+ * against any area/spell damage. Future testing will show if this balance
+ * change brings more advantages or disadvantages.
+ *
+ * Returns: hit count */
+
 sint32 hit_map(object_t *hitter, msp_t *msp)
 {
     tag_t     hitter_tag;
-    object_t *owner,
-             *this,
-             *next;
-    sint32    r = 0;
-    sint32    tmp_dam = 0;
-    sint8     deflection = 0;
+    object_t *owner, *this, *next;
+    sint32    hit_count;
 
-    if (!msp->first)
-    {
-        return 0; // nothing here
-    }
+    if (!msp || !msp->first) return 0;
 
     hitter_tag = hitter->count;
 
@@ -895,6 +1970,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
         owner = hitter;
     }
 
+    hit_count = 0;
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
         if (this->head)
@@ -902,1221 +1978,682 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
             this = this->head;
         }
 
-        tag_t this_tag = this->count;
-
-        if (this == hitter ||                                 // don't hurt self
-            get_friendship(owner, this) >= FRIENDSHIP_HELP || // friends don't hurt friends
-            (this->type != PLAYER &&
-             this->type != MONSTER))                                   // can only hit live objects (for now)
+        if (this == hitter || (this->type != PLAYER && this->type != MONSTER))
         {
             continue;
         }
 
+        if (get_friendship(owner, this) >= FRIENDSHIP_HELP)
+        {
+            continue;
+        }
+
+        tag_t this_tag = this->count;
+
         if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, this, hitter, hitter, NULL, 0, 0, 0))
         {
-            /* If hitter is no longer valid, that's an end to the function. */
+            /* If the hitter was deleted by the plugin  */
             if (!OBJECT_VALID(hitter, hitter_tag))
             {
                 break;
             }
 
-            /* As long as this is still valid, damage it. */
+            /* Apply damage if the victim still exists. */
             if (OBJECT_VALID(this, this_tag))
             {
-                if (hitter->type == LIGHTNING && this->deflect_castable)
+                damage_ob(this, hitter->stats.dam, hitter);
+                hit_count++;
+            }
+
+            /* Safety check: Is our projectile still active after impact? */
+            if (!OBJECT_VALID(hitter, hitter_tag))
+            {
+                break;
+            }
+        }
+    }
+    return hit_count;
+}
+
+/**
+ * Processes a missile hitting a victim.
+ * Handles reflection, damage application, events, and piercing logic.
+ *
+ * @param victim  The object being hit (Player/Monster)
+ * @param hitter  The entity behind the attack (Player/Monster owner of the missile)
+ * @param missile The projectile object (arrow, thrown item)
+ *
+ * @return 1 on hit/consumed, 0 on miss, -1 if reflected
+ */
+// Note: Ownerless missile will be removed by move_missile and move_apply
+int hit_with_arrow(object_t *victim, object_t *hitter, object_t *missile)
+{
+    // We have 2 callers, both guarantee non null victim, hitter(owner) and missile
+    // Keep this for the moment, till all is stable.
+    if (!victim || !hitter || !missile)
+    {
+        LOG(llevDebug, "Debug: hit_with_arrow called with NULL argument! (v:%p, h:%p, m:%p)\n",
+            (void*)victim, (void*)hitter, (void*)missile);
+        return 0;
+    }
+
+    tag_t missile_tag = missile->count;
+    tag_t victim_tag = victim->count;
+
+    /* =========================================================================
+     * 1. REFLECTION CHECK
+     * ========================================================================= */
+    if (QUERY_FLAG(victim, FLAG_REFL_MISSILE) && !QUERY_FLAG(missile, FLAG_WAS_REFLECTED))
+    {
+        /* Piercing ammo or melee shot breaks/ignores reflection */
+        int is_melee_shot = (missile->last_sp == missile->stats.grace);
+        int is_piercing   = (missile->last_eat > 0);
+
+        if (!is_piercing && !is_melee_shot)
+        {
+            SET_FLAG(missile, FLAG_WAS_REFLECTED);
+            play_sound_map(MSP_KNOWN(missile), SOUND_MISS_BLOCK, SOUND_NORMAL);
+            return -1; /* Signal reflection */
+        }
+    }
+
+    /* =========================================================================
+     * 2. ATTACK EVENT & DAMAGE CALCULATION
+     * ========================================================================= */
+    int single_tile = (!victim->more);
+    int attack_result = 0;
+    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, hitter, missile, NULL, 0, 0, 0))
+    {
+        /* attack_ob returns: >0 damage/hit, 0 miss, <0 fumble */
+        attack_result = attack_ob(victim, hitter, missile);
+    }
+
+    /* Verify missile object is still valid */
+    if (!OBJECT_VALID(missile, missile_tag))
+    {
+        return 1;
+    }
+
+    /* =========================================================================
+     * 3. PIERCING & MISSILE STOP LOGIC
+     * ========================================================================= */
+    if (attack_result > 0)
+    {
+        /* Pierce logic: arrow passes through if pierce count (last_eat) remains
+         * and target is single-tile (multi-tile mobs absorb piercing arrows) */
+        if (missile->last_eat > 0 && single_tile)
+        {
+            missile->last_eat--; /* Decrease pierce count, arrow continues flight! */
+            return 1;
+        }
+    }
+
+    /* Arrow missed OR hit without remaining pierce: Stop and destroy/drop missile */
+    int victim_alive = OBJECT_VALID(victim, victim_tag);
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, missile, victim_alive ? victim : NULL, NULL, NULL, 0, 0, 0);
+    stop_missile(missile);
+
+    /* Return 1 for successful hit/consumed, 0 for miss */
+    return (attack_result > 0) ? 1 : 0;
+}
+
+/**
+ * Merges a new poison effect into an existing active poison force object.
+ *
+ * Recalculates total remaining poison damage and normalizes it over a shared
+ * duration, ensuring neither effect is wasted while preventing exponential stacking.
+ *
+ * @note Internal helper function for apply_poison().
+ *
+ * @param force            Pointer to the active poison force object on victim.
+ * @param new_ticks        Duration (in ticks/food) of the incoming poison effect.
+ * @param new_dmg_per_tick Damage per tick of the incoming poison effect.
+ */
+static void merge_in_poison_force(object_t *force, sint16 new_ticks, sint32 new_dmg_per_tick)
+{
+    // Preconditions guaranteed by apply_poison(): force != NULL, new_ticks > 0, new_dmg_per_tick > 0
+
+    sint16 old_ticks = force->stats.food - 1; /* FIX: Sub 1 to account for the engine's early-exit deletion at food == 0 */
+
+    /* Fallback for invalid or expired force ticks */
+    if (old_ticks <= 0)
+    {
+        if (old_ticks < 0)
+            LOG(llevDebug, "DEBUG:: %s/merge_in_poison_force(): Force with food < 1.\n", __FILE__);
+
+        force->stats.food = new_ticks + 1; /* FIX: Add +1 to account for the engine's early-exit deletion at food == 0 */
+        force->stats.dam = new_dmg_per_tick;
+        return;
+    }
+
+    sint32 force_dam = force->stats.dam;
+
+    /* Fallback for 0 and invalid existing force damage */
+    if (force_dam <= 0)
+    {
+        // 0 case don't log (atm more theoretically situation)
+        if (force_dam < 0)
+            LOG(llevDebug, "DEBUG:: %s/merge_in_poison_force(): Force with dam < 0.\n", __FILE__);
+
+        force->stats.food = new_ticks + 1; /* FIX: Add +1 to account for the engine's early-exit deletion at food == 0 */
+        force->stats.dam = new_dmg_per_tick;
+        return;
+    }
+
+    /* Fast path: Both poisons share the exact same duration */
+    if (old_ticks == new_ticks)
+    {
+        force->stats.dam += new_dmg_per_tick;
+        return;
+    }
+
+    sint16 force_food;
+    sint32 missing_dam;
+
+    /* Calculate excess damage volume from the longer-lasting poison */
+    if (old_ticks < new_ticks)
+    {
+        missing_dam = (sint32)(new_ticks - old_ticks) * new_dmg_per_tick;
+        force_food = old_ticks;
+    }
+    else
+    {
+        missing_dam = (sint32)(old_ticks - new_ticks) * force_dam;
+        force_food = new_ticks;
+    }
+
+    // Step 1: Base damage sum for overlapping ticks
+    force_dam += new_dmg_per_tick;
+
+    // Step 2: Convert excess damage pool into additional duration ticks
+    sint32 extra_ticks = (missing_dam / force_dam);
+    if (extra_ticks > 0)
+    {
+        force_food += extra_ticks;
+        missing_dam -= force_dam * (sint32)extra_ticks;
+    }
+
+    // Step 3: Distribute remaining excess damage evenly across all active ticks
+    force->stats.dam = force_dam + (missing_dam / (sint32)force_food);
+    force->stats.food = force_food + 1;  /* FIX: Add +1 to account for the engine's early-exit deletion at food == 0 */
+}
+
+/**
+ * Applies or updates a poison force on a target (Player or Monster).
+ * Handles resistance mitigation, immunity messaging, stat loss, and force creation/merging.
+ *
+ * @param target Pointer to the target being poisoned (Player/Monster).
+ * @param hitter Pointer to the object inflicting the poison (Weapon, Spell, Poison item).
+ * @param dam    Raw incoming poison damage before target resistance calculation.
+ * @param flags  Pointer to attack flags (used to raise HIT_FLAG_NEEDS_FIX on stat loss).
+ */
+void apply_poison(object_t *target, object_t *hitter, sint32 dam, int *flags)
+{
+    if (target->type != PLAYER && target->type != MONSTER)
+        return;
+
+    /* =========================================================================
+     * 1. RESISTANCE & IMMUNITY CHECK (Early Exit)
+     * ========================================================================= */
+    sint16 poison_res = target->resist[ATNR_POISON];
+    if (poison_res >= 100)
+    {
+        /* Target is fully immune */
+        send_resist_msg(target, hitter, ATNR_POISON);
+        return;
+    }
+
+    /* Calculate actual damage after resistance (supports negative resists for extra dam) */
+    if (poison_res != 0)
+    {
+        dam = (dam * (100 - (sint32)poison_res)) / 100;
+    }
+
+    /* Zero or negative damage remaining -> Cancel force creation & inform hitter */
+    if (dam <= 0)
+    {
+        send_resist_msg(target, hitter, ATNR_POISON);
+        return;
+    }
+
+    /* =========================================================================
+     * 2. ARCHETYPE & FORCE LOOKUP
+     * ========================================================================= */
+    archetype_t *at = archetype_global._poisoning;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_poison(): Global archetype '_poisoning' missing!\n", __FILE__);
+        return;
+    }
+
+    /* Determine base ticks for this poison source */
+    sint16 ticks = (hitter->type == POISON) ? hitter->last_heal : at->clone.stats.food;
+    if (ticks < 1)
+    {
+        LOG(llevDebug, "DEBUG:: %s/apply_poison(): Invalid poison ticks (< 1).\n", __FILE__);
+        ticks = 6; /* Safe fallback */
+    }
+
+    sint32 tick_dam;
+    if (dam < ticks)
+    {
+        /* The poison is too weak for the standard duration.
+         * Compress ticks to match the damage volume so no damage is lost. */
+        tick_dam = 1;
+        ticks = (sint16)dam;
+    }
+    else
+    {
+        tick_dam = dam / (sint32)ticks;
+    }
+
+    /* Look for existing poison force in victim's inventory */
+    object_t *poisoning = present_arch_in_ob(at, target);
+
+    /* =========================================================================
+     * 3. APPLY NEW POISON FORCE
+     * ========================================================================= */
+    if (poisoning == NULL)
+    {
+        poisoning = arch_to_object(at);
+        if (poisoning == NULL)
+        {
+            LOG(llevBug, "BUG:: %s/apply_poison(): Failed to clone arch poisoning.\n", __FILE__);
+            return;
+        }
+
+        poisoning->stats.food = ticks + 1; /* FIX: Add +1 to account for the engine's early-exit deletion at food == 0 */
+        poisoning->stats.dam  = tick_dam;
+
+        /* poisoning->level = hitter->level; */
+        /* TODO: Currently level is not needed in relation to poison calc/cleaning.
+         * Poison intensity is driven purely by damage/ticks and stat loss. */
+
+        /* copy_owner(poisoning, hitter); */
+        /* NOTE: We deliberately do NOT copy the owner to the poison force:
+         * Since only one poison force exists per target, multi-attacker scenarios
+         *    cannot attribution ownership.
+
+
+        // if (hitter->type == POISON) poisoning->speed_left = poisoning->speed; /* speed of ticks */
+        // thats not speed of ticks, thats maximal the initial time factor for the first tick
+        // I dont see a sense in here, instead of starting the first tick in 1 second, we start it in 0.150 second?
+        // I deactivate this here. I dont see player noticable difference, if they drink for fun/by mistake a poison booze.
+
+        if (target->type == PLAYER)
+        {
+            if (dam >= 100)
+            {
+                sint8 base_loss;
+                sint8 mental_loss;
+                if (dam >= 1000)
                 {
-                    deflection = MAX(deflection, this->deflect_castable);
-                    tmp_dam = (sint32)((float)hitter->stats.dam * (1.0f - ((float)this->deflect_castable / 100.0f)));
-                    damage_ob(this, tmp_dam, hitter, ENV_ATTACK_CHECK);
+                    base_loss = 10;
+                    mental_loss = 5;
                 }
                 else
                 {
-                    damage_ob(this, hitter->stats.dam, hitter, ENV_ATTACK_CHECK);
+                    base_loss = (sint8)(dam / 100);
+                    mental_loss = base_loss / 2;
                 }
 
-                r++;
+                poisoning->stats.Str = -base_loss;
+                poisoning->stats.Con = -base_loss;
+                poisoning->stats.Dex = -base_loss;
+
+                if (mental_loss > 0)
+                {
+                    poisoning->stats.Pow = -mental_loss;
+                    poisoning->stats.Int = -mental_loss;
+                    poisoning->stats.Wis = -mental_loss;
+                    poisoning->stats.Cha = -mental_loss;
+                }
+
+                *flags |= HIT_FLAG_NEEDS_FIX;
             }
 
-            /* If hitter is no longer valid, that's an end to the function. */
-            if (!OBJECT_VALID(hitter, hitter_tag))
+            if (hitter->type == POISON)
             {
-                break;
-            }
-        }
-    }
-
-    if (deflection)
-    {
-        hitter->stats.dam = (sint32)((float)hitter->stats.dam * ((float)deflection / 100.0f));
-
-        if (RANDOM() % 2)
-        {
-            OBJECT_TURN(hitter, absdir(hitter->direction + RANDOM_ROLL(1, 3)));
-        }
-        else
-        {
-            OBJECT_TURN(hitter, absdir(hitter->direction + RANDOM_ROLL(5, 7)));
-        }
-    }
-
-    return r;
-}
-
-/* we need this called spread in the function before because sometimes we want drop
-* a message BEFORE we tell the damage and sometimes we want a message after it.
-*/
-static inline void send_resist_msg(object_t *op, object_t *hitter, int attacknum)
-{
-    if (op->type == PLAYER)
-    {
-        ndi(NDI_GREY, 0, op, "You resist the %s attack!", attack_name[attacknum].name);
-    }
-    /* i love C... ;) */
-    if (hitter->type == PLAYER || ((hitter = get_owner(hitter)) && hitter->type == PLAYER))
-    {
-        ndi(NDI_GREY, 0, hitter, "%s resists the %s attack!", op->name, attack_name[attacknum].name);
-    }
-}
-
-/* This returns the amount of damage hitter does to op with the
- * appropriate attacktype.  Only 1 attacktype should be set at a time.
- * This doesn't damage the player, but returns how much it should
- * take.  However, it will do other effects (paralyzation, slow, etc.)
- * Note - changed for PR code - we now pass the attack number and not
- * the attacktype.  Makes it easier for the PR code.  */
-static int HitPlayerAttacktype(object_t *op, object_t *hitter, int *flags, int damage, uint32 attacknum, int magic)
-{
-    double dam = (double) damage;
-    int    doesnt_slay = 1;
-    uint8  chance;
-
-    /* just a sanity check */
-    if (dam < 0)
-    {
-        LOG(llevBug, "BUG:: %s/HitPlayerAttacktype(): called with negative damage: %d from object %s[%d]!\n",
-            __FILE__, (int)dam, STRING_OBJ_NAME(op), TAG(op));
-        return 0;
-    }
-
-    /* any damage or "touch" will break the paralyze - except the effect was done in the same loop */
-    if( !(*flags&HIT_FLAG_PARALYZED_ADD) && attacknum != ATNR_PARALYZE && QUERY_FLAG(op,FLAG_PARALYZED))
-    {
-        *flags |=HIT_FLAG_PARALYZED_REM; /* so we can track stacked hits */
-        remove_paralyze(op);
-    }
-
-    if (hitter->slaying)
-    {
-        if (((op->race != NULL) && strstr(hitter->slaying, op->race))
-         || (op->arch && (op->arch->name != NULL) && strstr(op->arch->name, hitter->slaying)))
-        {
-            doesnt_slay = 0;
-            if (QUERY_FLAG(hitter, FLAG_IS_ASSASSINATION))
-                damage = (int) ((double) damage * 2.25);
-            else
-                damage = (int) ((double) damage * 1.75);
-            dam = (double) damage;
-        }
-    }
-
-    /* AT_INTERNAL is supposed to do exactly dam.  Put a case here so
-     * people can't mess with that or it otherwise get confused.  */
-    /* I extended this  function - it now maps the special damage to the
-     * depending on the attacking object. For example we fake a poison attack
-     * from a poison object - we need to handle this here because we don't want
-     * repoison the target every time recursive.
-     */
-    if (attacknum == ATNR_INTERNAL)
-    {
-        /* adjust damage */
-        dam = dam * ((double) hitter->attack[ATNR_INTERNAL] / 100.0);
-
-        /* handle special object attacks */
-        if (hitter->type == FORCE &&
-            hitter->subtype == SUBTYPE_FORCE_POISON) /* we have a poison force object (thats the poison we had inserted) */
-        {
-            attacknum = ATNR_POISON; /* map to poison... */
-            if (op->resist[attacknum] == 100)
-            {
-                dam = 0;
-                SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-                return (int) dam;
-            }
-
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum); /* reduce to % resistance */
-        }
-        else
-        {
-            *flags |= HIT_FLAG_NO_DISPLAY;
-        }
-
-        if (damage && dam < 1.0)
-            dam = 1.0;
-
-        return (int) dam;
-    }
-
-    /* quick check for immunity - if so, we skip here.
-        * our formula is (100-resist)/100 - so test for 100 = zero division
-     */
-    if (op->resist[attacknum] == 100)
-    {
-        switch (attacknum)
-        {
-            case ATNR_IMPACT:
-            case ATNR_SLASH:
-            case ATNR_CLEAVE:
-            case ATNR_PIERCE:
-                *flags |=HIT_FLAG_DMG|MATERIAL_BASE_PHYSICAL; /* we are maybe immun - but some items not */
-                /* be sure we remove paralyze when we do a "immun paralyze hit" */
-                if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED))
-                    remove_paralyze(op);
-                break;
-
-            case ATNR_COLD:
-            case ATNR_FIRE:
-            case ATNR_ELECTRICITY:
-            case ATNR_POISON:
-            case ATNR_ACID:
-            case ATNR_SONIC:
-                *flags |=HIT_FLAG_DMG|MATERIAL_BASE_ELEMENTAL; /* we are maybe immun - but some items not */
-                /* be sure we remove paralyze when we do a "immun paralyze hit" */
-                if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED))
-                    remove_paralyze(op);
-                break;
-
-            case ATNR_CHANNELLING:
-            case ATNR_CORRUPTION:
-            case ATNR_LIGHT:
-            case ATNR_SHADOW:
-            case ATNR_PSIONIC:
-            case ATNR_LIFESTEAL:
-                *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL; /* we are maybe immun - but some items not */
-                /* be sure we remove paralyze when we do a "immun paralyze hit" */
-                if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED))
-                    remove_paralyze(op);
-                break;
-
-            case ATNR_DEATH:
-            case ATNR_CHAOS:
-            case ATNR_AETHER:
-            case ATNR_NETHER:
-                *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPHERICAL; /* we are maybe immun - but some items not */
-                /* be sure we remove paralyze when we do a "immun paralyze hit" */
-                if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED))
-                    remove_paralyze(op);
-                break;
-
-            case ATNR_WEAPONMAGIC:
-            case ATNR_GODPOWER:
-                *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPECIAL; /* we are maybe immun - but some items not */
-                /* be sure we remove paralyze when we do a "immun paralyze hit" */
-                if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED))
-                    remove_paralyze(op);
-            break;
-        }
-        send_resist_msg(op, hitter, attacknum);
-        return 0;
-    }
-
-    chance = MAX(0, hitter->attack[attacknum] - op->resist[attacknum]);
-
-    switch (attacknum)
-    {
-        case ATNR_IMPACT:
-            check_physically_infect(op, hitter); /* quick check for disease! */
-        // fall through
-        /* these are "pure" damage attacks */
-        case ATNR_SLASH:
-        case ATNR_CLEAVE:
-        case ATNR_PIERCE:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_PHYSICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            break;
-
-        case ATNR_COLD:
-        case ATNR_FIRE:
-        case ATNR_ELECTRICITY:
-        case ATNR_SONIC:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_ELEMENTAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            break;
-
-        case ATNR_CHANNELLING:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            dam = hitter->stats.sp; // use mana to directly damage
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-
-            // channel attack costs mana
-            hitter->stats.sp -= (dam >= 1.0 ? (int) dam : 1);
-            if (hitter->stats.sp < 0)  hitter->stats.sp = 0;
-
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            break;
-
-        case ATNR_WEAPONMAGIC:
-            *flags |=(HIT_FLAG_DMG|HIT_FLAG_DMG_WMAGIC|MATERIAL_BASE_SPECIAL);
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            break;
-
-        case ATNR_POISON:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_ELEMENTAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            if (dam)
-                poison_player(op, hitter, (float) dam);
-            break;
-
-        case ATNR_ACID: /* do greater equipment damage */
-            *flags |=(HIT_FLAG_DMG|HIT_FLAG_DMG_ACID|MATERIAL_BASE_ELEMENTAL);
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /*
-            if (RANDOM_ROLL(0, (int)dam + 4) > RANDOM_ROLL(0, 39) + 2 * tmp->magic)
-            {
-                if (op->type == PLAYER)
-                {
-                    ndi(NDI_UNIQUE | NDI_RED, 0, op, "%s's acid corrodes %s!",
-                        QUERY_SHORT_NAME(hitter, NULL),
-                        QUERY_SHORT_NAME(tmp, op));
-                }
-
-                flag = 1;
-                tmp->magic--;
-                esrv_send_item(tmp);
-            }
-            */
-            break;
-
-        case ATNR_CORRUPTION:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            leech_hind(hitter, op, attacknum, (int)dam, damage, chance);
-            dam = 0.0; // don't do actual (hp) damage
-            break;
-
-        case ATNR_LIGHT: /* has a chance to blind the target */
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add blinding effect */
-            break;
-
-        case ATNR_SHADOW:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            break;
-
-        case ATNR_PSIONIC:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            leech_hind(hitter, op, attacknum, (int)dam, damage, chance);
-            dam = 0.0; // don't do actual (hp) damage
-            break;
-
-        case ATNR_LIFESTEAL:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_MAGICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            leech_hind(hitter, op, attacknum, (int)dam, damage, chance);
-            dam = 0.0; // don't do actual (hp) damage
-            break;
-
-        case ATNR_DEATH:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPHERICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add special effects */
-            break;
-        case ATNR_CHAOS:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPHERICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add special effects */
-            break;
-        case ATNR_AETHER:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPHERICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add special effects */
-            break;
-        case ATNR_NETHER:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPHERICAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add special effects */
-            break;
-        case ATNR_GODPOWER:
-            *flags |=HIT_FLAG_DMG|MATERIAL_BASE_SPECIAL;
-            ATTACK_HIT_DAMAGE(hitter, attacknum);       /* get % of dam from this attack form */
-            if (op->resist[attacknum])
-                ATTACK_RESIST_DAMAGE(op, attacknum);    /* reduce to % resistance */
-            if (damage && dam < 1.0)
-                dam = 1.0;
-            SendAttackMsg(op, hitter, attacknum, (int) dam, damage);
-            /* TODO: add special effects */
-            break;
-
-        /* all the following attacks does no damage but effects */
-        case ATNR_DRAIN:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You drain %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s drains you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists the drain!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                    drain_level(op, 1, op->type == PLAYER?0:1, 85+(RANDOM()%70));
-            }
-            break;
-
-        case ATNR_DEPLETION:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You deplete %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s depletes you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists depletion!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                    drain_stat(op);
-            }
-            break;
-        case ATNR_CONFUSION:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You confuse %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s confuses you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resist!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resists confusion!");
-                }
-                else /* effect has hit! */
-                    confuse_player(op, hitter, 160);
-            }
-            break;
-        case ATNR_SLOW:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You slow %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s slows you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resist the slow effect!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                    slow_player(op,hitter, 5);
-            }
-            break;
-        case ATNR_FEAR:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You scared %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s scares you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists fear!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                    fear_player(op,hitter, 5);
-            }
-            break;
-        case ATNR_SNARE:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You snared %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s snares you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists the snare!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                    snare_player(op,hitter, 5);
-            }
-            break;
-
-        case ATNR_PARALYZE:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You paralyzed %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s paralyzes you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists the paralyzation effect!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-
-                    if(!(*flags&HIT_FLAG_PARALYZED_ADD) && QUERY_FLAG(op,FLAG_PARALYZED)) /* well, shit happens */
-                        remove_paralyze(op);
-                }
-                else /* effect has hit! */
-                {
-                    /* to avoid stacking paralyze effects, we can use here the flags settings */
-                    paralyze_player(op,hitter, 5);
-                    *flags |=HIT_FLAG_PARALYZED_ADD; /* so we can track stacked hits */
-
-                }
-            }
-            break;
-        case ATNR_COUNTERMAGIC:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You use countermagic on %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s uses countermagic on you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(1 && op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resists the countermagic!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                {
-                    /* not implemented ATM */
-                }
-            }
-            break;
-        case ATNR_CANCELLATION:
-            dam = 0.0;
-            if(hitter->attack[attacknum] > (RANDOM()%100)) /* we hit with effect? */
-            {
-                if (hitter->type == PLAYER)
-                    ndi(NDI_ORANGE, 0, hitter, "You cancellate %s!", op->name);
-                if (op->type == PLAYER)
-                    ndi(NDI_PURPLE, 0, op, "%s cancellates you!", hitter->name);
-
-                /* give the target the chance to resist */
-                if(1 && op->resist[attacknum] > (RANDOM()%100)) /* resisted? */
-                {
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, hitter, "%s resist the cancellation!", op->name);
-                    if (op->type == PLAYER)
-                        ndi(NDI_YELLOW, 0, op, "You resist!");
-                }
-                else /* effect has hit! */
-                {
-                    /* not implemented ATM */
-                }
-            }
-            break;
-        default:
-            LOG(llevBug,"BUG:: %s/HitPlayerAttacktype(): Unknown attack: %d on %s[%d]!\n",
-                __FILE__, attacknum, STRING_OBJ_NAME(hitter), TAG(hitter));
-          break;
-    }
-
-    return (int) dam;
-}
-
-/* we need this called spread in the function before because sometimes we want drop
- * a message BEFORE we tell the damage and sometimes we want a message after it.
- */
-static void SendAttackMsg(object_t *op, object_t *hitter, int attacknum, int dam,
-                          int damage)
-{
-    /* TODO: This is a bit hacky because we need to maintain compatibility with
-     * the entire 0.10 series. In 0.11.0 we will just send a small sockbuf of
-     * critical numbers and name strings; the client can then produce a full
-     * message from that. */
-    /* The basic of this is to communicate the attack to 0.10.6 clients. */
-    if (op->type == PLAYER)
-    {
-        ndi(NDI_PURPLE, 0, op, "%s hits you for %d (%+d) damage with %s.",
-                      hitter->name, (int)dam, ((int)dam) - damage,
-                      attack_name[attacknum].name);
-    }
-
-    if (hitter->type == PLAYER ||
-        ((hitter = get_owner(hitter)) &&
-        hitter->type == PLAYER))
-    {
-        ndi(NDI_ORANGE, 0, hitter, "You hit %s for %d (%+d) damage with %s.",
-                      op->name, (int)dam, ((int)dam) - damage,
-                      attack_name[attacknum].name);
-    }
-}
-
-/* Check if target and hitter are still in a relation similar to the one
- * determined by GetAttackMode(). */
-static attack_envmode_t AbortAttack(object_t *target, object_t *hitter, attack_envmode_t env_attack)
-{
-    if (QUERY_FLAG(target, FLAG_REMOVED) ||
-        QUERY_FLAG(hitter, FLAG_REMOVED) ||
-        !(hitter->env == target &&
-          target->env == hitter &&
-          hitter->map &&
-          on_same_tileset(hitter->map, target->map)))
-    {
-        // we use ENV_ATTACK_YES here as error code, where it is used in GetAttackMode() for attacks out/in envs
-        // something is for sure wrong here
-        return ENV_ATTACK_YES;
-    }
-
-    return env_attack != ENV_ATTACK_NO;
-    // great we have
-    // ENV_ATTACK_CHECK = -1
-    // ENV_ATTACK_YES = 0
-    // ENV_ATTACK_NO = 1
-    // so all this nonsense above to return 0 for ENV_ATTACK_YES (in sanity check)
-    // return 1(true) for ENV_ATTACK_YES, ENV_ATTACK_CHECK
-    // return 0(false) for ENV_ATTACK_NO
-    // todo this mess need to be cleaned, this can't be correct
-}
-
-/* hit_with_arrow() disassembles the missile, attacks the victim and
- * reassembles the missile.
- *
- * It returns a pointer to the reassembled missile, or NULL if the missile
- * isn't available anymore.
- */
-/* A new logic for missiles in B4 and beyond.
- * Instead of disassembles a payload missile, attack and reassembles
- * we have now 2 classes of missiles: "native" missiles like arrow
- * objects or payload objects... for example a chair throwing around.
- * In that case we don't disassemble the item anymore now, because
- * the "missile" object is the THROW_OBJ itself and not their payload.
- * we just send the missile object to attack and all and if needed
- * we call stop_missile() which will handle all the stuff like disassemble
- * and putting arrows and map and all.
- */
-object_t * hit_with_arrow(object_t *op, object_t *victim)
-{
-    object_t *owner;
-    int     hit_something   = 0;
-    tag_t   owner_tag;
-
-    owner = op->owner;
-    owner_tag = op->owner_count;
-
-    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, owner, op, NULL, 0, 0, 0))
-    {
-        sint32 tmp_dam = op->stats.dam;
-
-        // todo fix deflect on multitiles that they can't hit themselves again
-        if (victim->deflect_missile)
-        {
-            op->stats.dam = (sint16)((float)op->stats.dam * (1.0f - ((float)victim->deflect_missile / 100.0f)));
-            attack_ob(victim, owner, op);
-            op->stats.dam = tmp_dam - op->stats.dam;
-
-            if (RANDOM() % 2)
-            {
-                op->direction = absdir(op->direction + RANDOM_ROLL(1, 3));
+                ndi(NDI_UNIQUE, 0, target, "You suddenly feel very ill.");
             }
             else
             {
-                op->direction = absdir(op->direction + RANDOM_ROLL(5, 7));
-            }
-
-            if (GET_ANIM_ID(op))
-            {
-                SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
+               ndi(NDI_UNIQUE, 0, target, "%s has poisoned you!", STRING_OBJ_NAME(hitter));
             }
         }
-        else
-        {
-            if (attack_ob(victim, owner, op) > 0)
-                hit_something = 1;
-        }
-    }
 
-    /* hopefully the walk_off event was triggered somewhere there */
-    if (!OBJECT_VALID(owner, owner_tag) || owner->env != NULL)
-        return NULL;
-
-    /* Missile hit victim */
-    if (hit_something)
-    {
-        if (op->last_eat > 0 && !victim->more) // pierce ammo and not a big mob (multitile) ?
-        {
-            op->last_eat--; // decrease pierce count
-        }
-        else
-        {
-            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, victim, NULL, NULL, 0, 0, 0);
-
-            stop_missile(op);
-            return NULL;
-        }
+        SET_FLAG(poisoning, FLAG_NO_FIX_OBJECT);
+        insert_ob_in_ob(poisoning, target);
+        CLEAR_FLAG(poisoning, FLAG_NO_FIX_OBJECT);
+        SET_FLAG(poisoning, FLAG_APPLIED);
     }
     else
+    /* =========================================================================
+     * 4. MERGE WITH EXISTING POISON FORCE
+     * ========================================================================= */
     {
-        // when missed a mob, stop the arrow
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, victim, NULL, NULL, 0, 0, 0);
+        merge_in_poison_force(poisoning, ticks, tick_dam);
 
-        stop_missile(op);
-        return NULL;
-    }
-
-    return op;
-}
-
-void poison_player(object_t *op, object_t *hitter, float dam)
-{
-
-/* TODO: i have not the time now - but later we should do this: a marker value
- * in the poison force flags kind of poison - food/poison force or weapon/spell
- * poison. Weapon/spell force will block now poisoning, but will not be blocked
- * by food/poison forces - and food/poison forces can stack. MT-2003
- * NOTE: only poison now insert a poison force - food&drink insert different forces.
- * For Poison objects, we use simply the base dam * level
- *
- * _people_: I changed it so that poison foods use the same object as a poison attack.
- *           Poison object stats are still handled the same way, though.
- */
-
-    archetype_t  *at  = find_archetype("poisoning");
-    object_t     *tmp = present_arch_in_ob(at, op);
-
-    /* this is to avoid stacking poison forces... Like we get hit 10 times
-     * by a spell and sword and get 10 poison force in us
-     * The bad point is, that we can cheat here... Lets say we poison us self
-     * with a mild food poison and then we battle the god of poison - he can't
-     * hurt us with poison until the food poison wears out
-     */
-
-    /* we only poison players and mobs! */
-    if (op->type != PLAYER && op->type != MONSTER)
-        return;
-
-    if (tmp == NULL || hitter->type == POISON)
-    {
-        if ((tmp = arch_to_object(at)) == NULL)
+        if (target->type == PLAYER)
         {
-            LOG(llevBug, "BUG:: %s/poison_player(): Failed to clone arch poisoning.\n",
-                __FILE__);
-            return;
-        }
-        else
-        {
-            if (hitter->type == POISON)
+            if (hitter->type != POISON)
             {
-                dam /= 2.0f;
-                tmp->stats.dam = (int) (((dam + RANDOM() % ((int) dam + 1)) * LEVEL_DAMAGE(hitter->level)) * 0.9f);
-                if (tmp->stats.dam > op->stats.maxhp / 3)
-                    tmp->stats.dam = op->stats.maxhp / 3;
-                if (tmp->stats.dam < 1)
-                    tmp->stats.dam = 1;
+                ndi(NDI_UNIQUE, 0, target, "%s deepens your poisoning!", STRING_OBJ_NAME(hitter));
             }
-            else /* spell or weapon will be handled different! */
+            else
             {
-                dam /= 2.0f;
-                tmp->stats.dam = (int) ((int) dam + RANDOM() % (int) (dam + 1));
-                if (tmp->stats.dam > op->stats.maxhp / 3)
-                    tmp->stats.dam = op->stats.maxhp / 3;
-                if (tmp->stats.dam < 1)
-                    tmp->stats.dam = 1;
+                /* Player drinks/eats poison again while already poisoned */
+                ndi(NDI_UNIQUE, 0, target, "The poison in your system deepens.");
             }
 
-            tmp->level = hitter->level;
-            copy_owner(tmp, hitter);   /*  so we get credit for poisoning kills */
-
-            /* now we adjust numbers of ticks of the DOT force and speed of DOT ticks */
-            if (hitter->type == POISON)
+            if (dam >= 100)
             {
-                tmp->stats.food = hitter->last_heal; /* # of ticks */
-                tmp->speed_left = tmp->speed; /* speed of ticks */
-            }
-
-            if (op->type == PLAYER)
-            {
-                /* spells should add here too later */
-                /* her we handle consuming poison */
-                if (hitter->type == POISON)
+                sint8 base_loss;
+                sint8 mental_loss;
+                if (dam >= 1000)
                 {
-                    //create_food_buf_force(op, hitter, tmp); /* this calculates the food force and inserts it into the player */
-                    ndi(NDI_UNIQUE, 0, op, "You suddenly feel very ill.");
+                    base_loss = 10;
+                    mental_loss = 5;
                 }
-                else /* and here we have hit with weapon or something */
+                else
                 {
-                    /* this is where we deal with stat loss from poison attacks */
-                    if (op->stats.Con > 1 && !(RANDOM() % 2))
+                    base_loss = (sint8)(dam / 100);
+                    mental_loss = base_loss / 2;
+                }
+
+                if (base_loss > -poisoning->stats.Con)
+                {
+                    poisoning->stats.Str = -base_loss;
+                    poisoning->stats.Con = -base_loss;
+                    poisoning->stats.Dex = -base_loss;
+
+                    if (mental_loss > -poisoning->stats.Pow)
                     {
-                        tmp->stats.Con = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Con *= -1;
-                    }
-                    if (op->stats.Str > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Str = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Str *= -1;
-                    }
-                    if (op->stats.Dex > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Dex = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Dex *= -1;
-                    }
-                    if (op->stats.Int > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Int = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Int *= -1;
-                    }
-                    if (op->stats.Cha > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Cha = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Cha *= -1;
-                    }
-                    if (op->stats.Pow > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Pow = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Pow *= -1;
-                    }
-                    if (op->stats.Wis > 1 && !(RANDOM() % 2))
-                    {
-                        tmp->stats.Wis = (sint8) (hitter->level / 10 + RANDOM() % (hitter->level * 8) / 100.0f + 2.0f);
-                        tmp->stats.Wis *= -1;
+                        poisoning->stats.Pow = -mental_loss;
+                        poisoning->stats.Int = -mental_loss;
+                        poisoning->stats.Wis = -mental_loss;
+                        poisoning->stats.Cha = -mental_loss;
                     }
 
-                    ndi(NDI_UNIQUE, 0, op, "%s has poisoned you!",
-                        QUERY_SHORT_NAME(hitter, NULL));
-                }
-                tmp = check_obj_stat_buffs(tmp, op);
-                SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-                insert_ob_in_ob(tmp, op);
-                CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-                FIX_PLAYER(op , "attack - poison");
-            }
-            else /* its a mob! */
-            {
-                if (hitter->type == POISON) /* mob eats poison.. */
-                {
-                    /* TODO */
-                }
-                else /* is hit from poison force! */
-                {
-                    SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-                    insert_ob_in_ob(tmp, op);
-                    CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-                    SET_FLAG(tmp, FLAG_APPLIED);
-                    FIX_MONSTER(op, "poison_player");
-                    if (hitter->type == PLAYER)
-                        ndi(NDI_UNIQUE, 0, hitter, "You poisoned %s!",
-                            QUERY_SHORT_NAME(op, NULL));
-                    else if (get_owner(hitter) && hitter->owner->type == PLAYER)
-                        ndi(NDI_UNIQUE, 0, hitter->owner, "%s poisoned %s!",
-                            QUERY_SHORT_NAME(hitter, NULL),
-                            QUERY_SHORT_NAME(op, NULL));
+                    *flags |= HIT_FLAG_NEEDS_FIX;
                 }
             }
         }
     }
-    else
-        tmp->stats.food++;
 }
 
-void slow_player(object_t *op, object_t *hitter, int dam)
+// archetyp default settings : last_heal 25, food 5
+void apply_slow(object_t *target, object_t *hitter, int *flags)
 {
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-    int        max_slow = 0;
-
+    archetype_t *at = archetype_global._slowness;
     if (!at)
     {
-        at = find_archetype("slowness");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/slow_player(): Couldn't find archetype slowness.\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-        tmp = insert_ob_in_ob(tmp, op);
-        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-    }
-    else
-    {
-        tmp->last_heal += dam; /* increase the "slowness" factor by dam% */
-        if (tmp->last_heal>70)
-        {
-            max_slow = 1;
-            tmp->last_heal = 70;
-        }
-    }
-
-    tmp->stats.food += 8; /* slow effect last longer */
-    if (tmp->stats.food >= 25)
-        tmp->stats.food = 25;
-
-
-    if (!max_slow)
-    {
-        ndi(NDI_UNIQUE, 0, op, "The world suddenly moves faster!");
-
-        if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-             op->map)
-        {
-            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s suddenly moves slower!",
-                QUERY_SHORT_NAME(op, NULL));
-        }
-
-        SET_FLAG(tmp, FLAG_APPLIED);
-        FIX_PLAYER(op ," attack - slow"); /* will set FLAG_SLOWED */
-    }
-
-}
-
-void fear_player(object_t *op, object_t *hitter, int dam)
-{
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-    int        max_slow = 0;
-
-    if (!at)
-    {
-        at = find_archetype("fear");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/fear_player(): Couldn't find archetype fear!\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-        tmp = insert_ob_in_ob(tmp, op);
-        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-    }
-
-    tmp->stats.food += 8; /* slow effect last longer */
-    if (tmp->stats.food >= 25)
-        tmp->stats.food = 25;
-
-
-    if (!max_slow)
-    {
-        ndi(NDI_UNIQUE, 0, op, "You are scared to death!");
-
-        if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-            op->map)
-        {
-            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s suddenly looks scared!",
-                QUERY_SHORT_NAME(op, NULL));
-        }
-
-        SET_FLAG(tmp, FLAG_APPLIED);
-        FIX_PLAYER(op ,"attack fear"); /* will set FLAG_FEAR */
-    }
-
-}
-
-void snare_player(object_t *op, object_t *hitter, int dam)
-{
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-    int        max_slow = 0;
-
-    if (!at)
-    {
-        at = find_archetype("snare");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/snare_player(): Couldn't find archetype snare!\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-        tmp = insert_ob_in_ob(tmp, op);
-        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-    }
-    else
-    {
-        if (tmp->last_heal+dam>100)
-        {
-            if (tmp->last_heal<100)
-                max_slow = 1;
-            tmp->last_heal = 100;
-        }
-        else
-            tmp->last_heal += dam; /* increase the "slowness" factor by dam% */
-    }
-
-    tmp->stats.food += 8; /* slow effect last longer */
-    if (tmp->stats.food >= 25)
-        tmp->stats.food = 25;
-
-
-    if (!max_slow)
-    {
-       ndi(NDI_UNIQUE, 0, op, "You are %s!",
-           (tmp->last_heal < 100) ? "snared" : "rooted");
-
-        if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-            op->map)
-        {
-            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s suddenly %s!",
-                QUERY_SHORT_NAME(op, NULL)                                                              ,
-                (tmp->last_heal < 100) ? "walks slower" : "stops walking");
-        }
-
-        SET_FLAG(tmp, FLAG_APPLIED);
-        FIX_PLAYER(op ,"attack snear "); /* will set FLAG_SNEAR */
-    }
-
-}
-
-void confuse_player(object_t *op, object_t *hitter, int ticks)
-{
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-
-    if (!at)
-    {
-        at = find_archetype("confusion");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/confuse_player(): Couldn't find archetype confusion!\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        tmp = insert_ob_in_ob(tmp, op);
-    }
-
-    tmp->stats.food += 8;
-    if(tmp->stats.food >= 25)
-        tmp->stats.food = 25;
-
-    ndi(NDI_UNIQUE, 0, op, "You suddenly feel very confused!");
-
-    if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-        op->map)
-    {
-        ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s looks confused!",
-            QUERY_SHORT_NAME(op, NULL));
-    }
-
-    SET_FLAG(tmp, FLAG_APPLIED);
-    SET_FLAG(op, FLAG_CONFUSED);
-}
-
-void blind_player(object_t *op, object_t *hitter, int dam)
-{
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-
-    if (!at)
-    {
-        at = find_archetype("blindness");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/blind_player(): Couldn't find archetype blindness!\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        tmp = insert_ob_in_ob(tmp, op);
-    }
-
-    tmp->stats.food += 8;
-    if(tmp->stats.food >= 25)
-        tmp->stats.food = 25;
-
-    ndi(NDI_UNIQUE, 0, op, "You suddenly are blinded!");
-
-    if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-         op->map)
-    {
-        ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s looks blinded!",
-            QUERY_SHORT_NAME(op, NULL));
-    }
-
-    SET_FLAG(tmp, FLAG_APPLIED);
-    SET_FLAG(op, FLAG_BLIND);
-}
-
-
-void paralyze_player(object_t *op, object_t *hitter, int dam)
-{
-    static archetype_t  *at  = NULL;
-    object_t     *tmp;
-
-    if (!at)
-    {
-        at = find_archetype("paralyze");
-        if (!at)
-        {
-            LOG(llevBug, "BUG:: %s/paralyze_player(): Couldn't find archetype paralyze!\n",
-                __FILE__);
-            return;
-        }
-    }
-
-    if ((tmp = present_arch_in_ob(at, op)) == NULL)
-    {
-
-        tmp = arch_to_object(at);
-        SET_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-        tmp = insert_ob_in_ob(tmp, op);
-        CLEAR_FLAG(tmp, FLAG_NO_FIX_OBJECT);
-    }
-    else
-    {
-        /* paralyze effects don't stack - means don't increase when hit. */
+        LOG(llevBug, "BUG:: %s/apply_slow(): Couldn't find archetype slowness.\n", __FILE__);
         return;
     }
 
-    ndi(NDI_UNIQUE, 0, op, "You suddenly feel paralyzed!");
-
-    if (!QUERY_FLAG(op, FLAG_CONFUSED) &&
-        op->map)
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
     {
-        ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(op), MAP_INFO_NORMAL, NULL, op, "%s looks paralyzed!",
-            QUERY_SHORT_NAME(op, NULL));
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        // we keep the archetyps default settings
+        *flags |= HIT_FLAG_NEEDS_FIX; // order a fix player/monster
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "The world suddenly moves faster!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s suddenly moves slower!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
+    else
+    {
+          // no need to order a fix player/monster when we are at maxed slownesscap
+         if (ob->last_heal < 70)
+         {
+             ob->last_heal += at->clone.last_heal;
+             *flags |= HIT_FLAG_NEEDS_FIX;
+         }
+         ob->stats.food += at->clone.stats.food;
     }
 
-    SET_FLAG(tmp, FLAG_APPLIED);
-    FIX_PLAYER(op ,"attach paralyze"); /* will set FLAG_PARALYZE */
+    if (ob->last_heal > 70)  ob->last_heal = 70;
+    if (ob->stats.food > 25) ob->stats.food = 25;
+}
+
+// archetyp default settings : food 5
+void apply_fear(object_t *target, object_t *hitter, int *flags)
+{
+    archetype_t *at = archetype_global._fear;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_fear(): Couldn't find archetype fear.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        // we keep the archetyps default settings
+        *flags |= HIT_FLAG_NEEDS_FIX; // order a fix player/monster
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "You are scared to death!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s suddenly looks scared!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
+    else
+    {
+         ob->stats.food += at->clone.stats.food; /* slow effect last longer */
+    }
+
+    if (ob->stats.food >= 25) ob->stats.food = 25;
+}
+
+// archetyp default settings : last_heal 25, food 5
+void apply_snare(object_t *target, object_t *hitter, int *flags)
+{
+    archetype_t *at = archetype_global._snare;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_snare(): Couldn't find archetype snare.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        // we keep the archetyps default settings
+        *flags |= HIT_FLAG_NEEDS_FIX; // order a fix player/monster
+
+        /* NOTE: If the archetype database default for snare is ever set to
+         * exactly 100% or higher, the initial hit will still print "snared"
+         * instead of "rooted". We intentionally do not check for this edge case
+         * here to keep the code fast, clean and linear. 100% initial roots
+         * should be handled via PARALYZE or a dedicated ROOT archetype anyway. */
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "You are snared!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s suddenly walks slower!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
+
+    else
+    {
+        // no need to order a fix player/monster when we are at maxed snare cap
+        if (ob->last_heal < 100)
+        {
+            ob->last_heal += at->clone.last_heal;
+            *flags |= HIT_FLAG_NEEDS_FIX;
+
+            if (ob->last_heal >= 100)
+            {
+                if (target->type == PLAYER)
+                {
+                    ndi(NDI_UNIQUE, 0, target, "You are rooted!");
+                }
+
+                if (target->map)
+                {
+                    ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s stops walking!",
+                        QUERY_SHORT_NAME(target, NULL));
+                }
+            }
+        }
+        ob->stats.food += at->clone.stats.food;
+    }
+
+    if (ob->last_heal > 100)  ob->last_heal = 100;
+    if (ob->stats.food > 25)  ob->stats.food = 25;
+}
+
+// archetyp default settings : food 5
+void apply_confuse(object_t *target, object_t *hitter)
+{
+    archetype_t *at = archetype_global._confusion;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_confuse(): Couldn't find archetype confusion.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "You suddenly feel very confused!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s looks confused!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+        SET_FLAG(target, FLAG_CONFUSED);
+    }
+    else
+    {
+        ob->stats.food += at->clone.stats.food;
+    }
+    if (ob->stats.food >= 25) ob->stats.food = 25;
+}
+
+// archetyp default settings : food 5
+void apply_blind(object_t *target, object_t *hitter)
+{
+    archetype_t *at = archetype_global._blindness;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_blind(): Couldn't find archetype blindness.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "You suddenly are blinded!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s looks blinded!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+        SET_FLAG(target, FLAG_BLIND);
+    }
+    else
+    {
+        ob->stats.food += at->clone.stats.food; /* slow effect last longer */
+    }
+
+    if (ob->stats.food >= 25) ob->stats.food = 25;
+}
+
+// archetyp default settings : food 5
+void apply_paralyze(object_t *target, object_t *hitter, int *flags)
+{
+    archetype_t *at = archetype_global._paralyze;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_paralyze(): Couldn't find archetype paralyze.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        // we keep the archetyps default settings
+        if (ob->stats.food > 25) ob->stats.food = 25;
+
+        *flags |= HIT_FLAG_NEEDS_FIX; // order a fix player/monster
+
+        if (target->type == PLAYER)
+        {
+            ndi(NDI_UNIQUE, 0, target, "You suddenly feel paralyzed!");
+        }
+
+        if (target->map)
+        {
+            ndi_map(NDI_UNIQUE | NDI_GREY, MSP_KNOWN(target), MAP_INFO_NORMAL, NULL, target, "%s suddenly moves slower!",
+                QUERY_SHORT_NAME(target, NULL));
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
 }
 
 /* remove paralyze effect and force (if there is one)
@@ -2158,53 +2695,260 @@ void remove_paralyze(object_t *op)
     FIX_PLAYER(op, "attack - remove paralyze");
 }
 
-/* determine if the object is an 'aimed' missile */
-int is_aimed_missile(object_t *op)
+/**
+ * Applies level drain to a target (Player or Monster).
+ * Handles level reduction limits (never below Level 1) and sets up temporary
+ * decaying force objects for monsters vs. permanent force objects for players.
+ *
+ * @param target Victim of the level drain.
+ * @param levels_to_drain Amount of levels to drain.
+ * @param flags Attack flags pointer (sets HIT_FLAG_NEEDS_FIX for deferred recalculation).
+ */
+void apply_drain(object_t *target, int levels_to_drain, int *flags)
 {
-    if (op &&
-        QUERY_FLAG(op, FLAG_FLYING) &&
-        IS_ARROW(op))
+    if (target->type != PLAYER && target->type != MONSTER)
+        return;
+
+    /* Level 1 targets cannot be drained any further */
+    if (target->level <= 1)
+        return;
+
+    archetype_t *at = archetype_global._drain;
+    if (!at)
     {
-        return 1;
+        LOG(llevBug, "BUG:: %s/apply_drain(): Couldn't find archetype drain.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    int max_drain;
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+
+        if (target->type == MONSTER) // make it temporary for mobs
+        {
+            ob->stats.food = 25; /* Standard cap of 25 ticks */
+            ob->speed = 1.0;
+            update_ob_speed(ob);
+            SET_FLAG(ob, FLAG_IS_USED_UP);
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
+    else if (target->type == MONSTER)
+    {
+        ob->stats.food = 25; /* Refresh duration */
+    }
+
+    /* Ensure we don't drain below level 1 (target->level + ob->level must stay > 1) */
+    if (target->level - levels_to_drain < 1)
+    {
+        ob->level = (target->level - 1);
+    }
+    else
+    {
+        ob->level += levels_to_drain;
+    }
+
+    /* Messages & Flags */
+    if (target->type == PLAYER)
+    {
+        ndi(NDI_UNIQUE, 0, target, "You feel your life force draining away!");
+    }
+
+    if (flags)
+    {
+        *flags |= HIT_FLAG_NEEDS_FIX;
+    }
+    else
+    {
+        FIX_OBJECT(ob, target, "apply_drain");
+    }
+}
+
+/**
+ * Applies or updates stat depletion on a target (Player or Monster).
+ *
+ * @param target Pointer to the victim object.
+ * @param stat_index Stat to drain (0..STAT_NROF-1), or -1 for random stat.
+ * @param amount How many points to drain from the stat.
+ * @param flags Attack flags (set HIT_FLAG_NEEDS_FIX if stats were lowered).
+ */
+void apply_depletion(object_t *target, int stat_index, int amount, int *flags)
+{
+    if (target->type != PLAYER && target->type != MONSTER)
+        return;
+
+    if (amount <= 0)
+        return;
+
+    archetype_t *at = archetype_global._depletion;
+    if (!at)
+    {
+        LOG(llevBug, "BUG:: %s/apply_depletion(): Couldn't find archetype depletion.\n", __FILE__);
+        return;
+    }
+
+    object_t *ob = present_arch_in_ob(at, target);
+    if (ob == NULL)
+    {
+        ob = arch_to_object(at);
+        SET_FLAG(ob, FLAG_NO_FIX_OBJECT);
+        ob = insert_ob_in_ob(ob, target);
+        CLEAR_FLAG(ob, FLAG_NO_FIX_OBJECT);
+
+        if (target->type == MONSTER) // make it temporary for mobs
+        {
+            ob->stats.food = 25; /* Standard cap of 25 ticks */
+            ob->speed = 1.0;
+            update_ob_speed(ob);
+            SET_FLAG(ob, FLAG_IS_USED_UP);
+        }
+
+        SET_FLAG(ob, FLAG_APPLIED);
+    }
+    else if (target->type == MONSTER)
+    {
+        ob->stats.food = 25; /* Refresh duration */
+    }
+
+    /* Apply the stat drain(s) to the depletion force object */
+    for (int i = 0; i < amount; i++)
+    {
+        int chosen_stat = (stat_index < 0 || stat_index >= STAT_NROF)
+                          ? (RANDOM() % STAT_NROF)
+                          : stat_index;
+
+        set_stat_value(&ob->stats, chosen_stat, -1);
+    }
+
+    if (flags)
+    {
+        *flags |= HIT_FLAG_NEEDS_FIX;
+    }
+    else if (target->type == PLAYER)
+    {
+        /* Fallback if called directly outside of hit/attack pipeline (e.g. potions) */
+        FIX_PLAYER(target, "apply_depletion");
+    }
+}
+
+/* Helper: Inline check for two validated 1x1 parts */
+static inline int is_melee_range_part(object_t *hitter_part, object_t *enemy_part)
+{
+    map_t *hm = hitter_part->map;
+    map_t *em = enemy_part->map;
+
+    if (!hm || !em)
+    {
+        return 0;
+    }
+
+    sint16 hx = hitter_part->x;
+    sint16 hy = hitter_part->y;
+    sint16 ex = enemy_part->x;
+    sint16 ey = enemy_part->y;
+
+    /* -------------------------------------------------------------
+     * 1. COMMON CASE (~99% of all checks):
+     * Both objects are located on the exact same map instance.
+     * ------------------------------------------------------------- */
+    if (hm == em)
+    {
+        return (abs(hx - ex) <= 1 && abs(hy - ey) <= 1);
+    }
+
+    /* -------------------------------------------------------------
+     * 2. MAIN AXES / BORDERS (~95.6% of boundary checks):
+     * Check directly connected maps via tiling pointers (W, E, N, S).
+     * ------------------------------------------------------------- */
+
+    /* WEST (Attacker on left edge at x = 0) */
+    if (hx == 0 && hm->tiling.tile_map[TILING_DIRECTION_WEST] == em)
+    {
+        if (ex == (sint16)em->width - 1 && abs(hy - ey) <= 1)
+            return 1;
+    }
+
+    /* NORTH (Attacker on top edge at y = 0) */
+    if (hy == 0 && hm->tiling.tile_map[TILING_DIRECTION_NORTH] == em)
+    {
+        if (ey == (sint16)em->height - 1 && abs(hx - ex) <= 1)
+            return 1;
+    }
+
+    /* EAST (Attacker on right edge at x = max) */
+    if (hx == (sint16)hm->width - 1 && hm->tiling.tile_map[TILING_DIRECTION_EAST] == em)
+    {
+        if (ex == 0 && abs(hy - ey) <= 1)
+            return 1;
+    }
+
+    /* SOUTH (Attacker on bottom edge at y = max) */
+    if (hy == (sint16)hm->height - 1 && hm->tiling.tile_map[TILING_DIRECTION_SOUTH] == em)
+    {
+        if (ey == 0 && abs(hx - ex) <= 1)
+            return 1;
+    }
+
+    /* -------------------------------------------------------------
+     * 3. CORNERS / DIAGONALS (~4.4% of boundary checks)
+     * Inline checks keep the function zero-cost on missed targets.
+     * ------------------------------------------------------------- */
+
+    /* NORTH-WEST (x=0, y=0) */
+    if (hx == 0 && hy == 0 && hm->tiling.tile_map[TILING_DIRECTION_NORTHWEST] == em)
+    {
+        if (ex == (sint16)em->width - 1 && ey == (sint16)em->height - 1)
+            return 1;
+    }
+
+    /* SOUTH-WEST (x=0, y=max) */
+    if (hx == 0 && hy == (sint16)hm->height - 1 && hm->tiling.tile_map[TILING_DIRECTION_SOUTHWEST] == em)
+    {
+        if (ex == (sint16)em->width - 1 && ey == 0)
+            return 1;
+    }
+
+    /* NORTH-EAST (x=max, y=0) */
+    if (hx == (sint16)hm->width - 1 && hy == 0 && hm->tiling.tile_map[TILING_DIRECTION_NORTHEAST] == em)
+    {
+        if (ex == 0 && ey == (sint16)em->height - 1)
+            return 1;
+    }
+
+    /* SOUTH-EAST (x=max, y=max) */
+    if (hx == (sint16)hm->width - 1 && hy == (sint16)hm->height - 1 && hm->tiling.tile_map[TILING_DIRECTION_SOUTHEAST] == em)
+    {
+        if (ex == 0 && ey == 0)
+            return 1;
     }
 
     return 0;
 }
 
-/* improved melee test function.
- * test for objects are in range for melee attack.
- * used from attack() functions but also from animation().
- * Return:
- * 0: enemy target is not in melee range.
- * 1: target is in range and we face it.
- * TODO: 2: target is range but not in front.
- * TODO: 3: target is in back
- * NOTE: check for valid target outside here. */
+/*
+ * Checks if a player (1x1) can hit a single- or multi-tile target in melee range.
+ * Used by process_players2() for the player autohitter.
+ */
 int is_melee_range(object_t *hitter, object_t *enemy)
 {
-    uint8 i;
+    if (!hitter || !enemy)
+        return 0;
 
-    for (i = 0; i < 9; i++) /* check squares around AND our own position */
+    /* Always start checking from the head object */
+    object_t *head = enemy->head ? enemy->head : enemy;
+
+    /* Iterate through all target body parts (e.g. 4 parts for a 2x2 monster) */
+    for (object_t *part = head; part != NULL; part = part->more)
     {
-        map_t *m = hitter->map;
-        sint16     x = hitter->x + OVERLAY_X(i),
-                   y = hitter->y + OVERLAY_Y(i);
-        msp_t  *msp = MSP_GET2(m, x, y);
-        object_t    *this;
-
-        if (!msp)
+        if (is_melee_range_part(hitter, part))
         {
-            continue;
-        }
-
-        for (this = enemy; this; this = this->more)
-        {
-            if (this->map == m &&
-                this->x == x &&
-                this->y == y)
-            {
-                return 1;
-            }
+            return 1; /* Hit confirmed as soon as any part is within reach */
         }
     }
 

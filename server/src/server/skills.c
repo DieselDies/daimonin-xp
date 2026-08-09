@@ -55,32 +55,6 @@ static object_t *TargetInDirection(object_t *op, int dir)
     return NULL;
 }
 
-// we have 3 calls : from ph auto attack, manuelly triggered skills and monster behavior
-// validate or search a target in direction and call do_skill_attack when allowed
-void skill_attack(object_t *target, object_t *op, int dir)
-{
-    if (!dir)
-    {
-        dir = op->facing;
-    }
-
-    if (!target)
-    {
-        target = TargetInDirection(op, dir);
-    }
-    else
-    {
-        target = IsValidTarget(target, op);
-    }
-
-    if (!target || (target && get_friendship(op, target) < FRIENDSHIP_HELP))
-    {
-        do_skill_attack(target, op);
-    }
-
-    return;
-}
-
 /* IsValidTarget() returns what if what is attackable by who or NULL. */
 static object_t *IsValidTarget(object_t *what, object_t*who)
 {
@@ -98,126 +72,183 @@ static object_t *IsValidTarget(object_t *what, object_t*who)
     return NULL;
 }
 
-// called only by skill_attack
-void do_skill_attack(object_t *target, object_t *op)
+// Only called for players now. Guaranteed valid player and player-type object.
+// Two callers: main.c auto-attack and manually triggered skills.
+// todo perhaps we can send player_t directly ... ?
+void skill_attack(object_t *target, object_t *player, int dir)
 {
-    object_t *targets[3] = { NULL, target, NULL };
+    int attack_dir = dir ? dir : player->facing;
+    int is_polearm = 0;
 
-    if (op->type == PLAYER)
+    /* ========================================================
+     * 1. PLAYER PREPARATION & WEAPON / SKILL SWITCH
+     * ======================================================== */
+    player_t *pl = CONTR(player);
+
+    if (pl->selected_weapon)
     {
-        player_t *pl = CONTR(op);
-        if (!pl->selected_weapon) // no selected weapon
+        /* WEAPON ATTACK */
+        // Sanity Check: Fixplayer should always set a valid skill ID for a weapon
+        if (pl->set_skill_weapon == NO_SKILL_READY)
         {
-            if (pl->skill_weapon)
+            LOG(llevBug, "BUG: skill_attack(): %s has selected_weapon but set_skill_weapon is NO_SKILL_READY!\n",
+                STRING_OBJ_NAME(player));
+            return;
+        }
+
+        // Check for polearm
+        if (pl->selected_weapon->subtype >= WEAP_POLE_IMPACT) // && pl->selected_weapon->subtype <= WEAP_POLE_CLEAVE) // need this if we implement more subtypes
+        {
+            is_polearm = 1;
+        }
+
+        // Only call change_skill if we aren't ALREADY using this skill (prevents redundant packets/logic)
+        if (!player->chosen_skill || player->chosen_skill->stats.sp != pl->set_skill_weapon)
+        {
+            if (!change_skill(player, pl->set_skill_weapon))
             {
-                if (!change_skill(op, pl->skill_weapon->stats.sp))
-                {
-                    LOG(llevBug, "BUG: do_skill_attack() could'nt give new hth skill to %s\n", STRING_OBJ_NAME(op));
-                    return;
-                }
-            }
-            else
-            {
-                LOG(llevBug, "BUG: do_skill_attack(): no hth skill in player %s\n", STRING_OBJ_NAME(op));
+                LOG(llevBug, "BUG: skill_attack(): couldn't change weapon skill (%d) for %s\n",
+                   pl->set_skill_weapon, STRING_OBJ_NAME(player));
                 return;
             }
         }
-        /* if we have 'ready weapon' but no 'melee weapons' skill readied
-         * this will flip to that skill. This is only window dressing for
-         * the players--no need to do this for monsters. */
-        if (QUERY_FLAG(op, FLAG_READY_WEAPON)
-             && (!op->chosen_skill || op->chosen_skill->stats.sp != pl->set_skill_weapon))
+    }
+    else
+    {
+        /* UNARMED / HAND-TO-HAND ATTACK */
+        if (!pl->skill_weapon)
         {
-            change_skill(op, pl->set_skill_weapon);
+            LOG(llevBug, "BUG: skill_attack(): no hth skill in player %s\n", STRING_OBJ_NAME(player));
+            return;
         }
 
-        // Face the target.
-        rv_t dir;
-        int tmp_dir;
-
-        if (!targets[1])
+        // Switch to Hand-to-Hand skill if not already active
+        if (!player->chosen_skill || player->chosen_skill != pl->skill_weapon)
         {
-            tmp_dir = op->facing;
+            if (!change_skill(player, pl->skill_weapon->stats.sp))
+            {
+                LOG(llevBug, "BUG: skill_attack(): couldn't change hth skill for %s\n", STRING_OBJ_NAME(player));
+                return;
+            }
+        }
+    }
+
+    /* Facing direction update with explicit target, */
+    if (target)
+    {
+        rv_t dir;
+        if (RV_GET_OBJ_TO_OBJ(player, target, &dir, RV_FLAG_DIAGONAL_D))
+        {
+            attack_dir = dir.direction;
+            object_t *anim_target = player->head ? player->head : player;
+            anim_target->anim_enemy_dir = attack_dir;
+            anim_target->facing = attack_dir;
+        }
+    }
+
+     /* ========================================================
+     * 2. COMBAT LOGIC & TARGET EXECUTION
+     * ======================================================== */
+    int worst_fumble_delay = 0;
+
+    if (target)
+    {
+        /* FAST PATH: AUTO-COMBAT / TARGET LOCKED */
+        // If we have target, we are always coming from main.c autocombat logic.
+        // Auto combat logic handles target validation, friend checks, and update_npc_knowledge.
+        int val = attack_ob(target, player, NULL);
+        if (val < 0) worst_fumble_delay = val;
+    }
+    else if (!is_polearm)
+    {
+        /* FAST PATH: MANUAL DIRECTION TRIGGER (Non-Polearm) */
+        object_t *actual_target = TargetInDirection(player, attack_dir);
+
+        if (actual_target && get_friendship(player, actual_target) < FRIENDSHIP_HELP)
+        {
+            update_npc_knowledge(actual_target, player, NULL, FRIENDSHIP_TRY_ATTACK, 0);
+
+            int val = attack_ob(actual_target, player, NULL);
+            if (val < 0) worst_fumble_delay = val;
         }
         else
         {
-            if (targets[1] && RV_GET_OBJ_TO_OBJ(op, targets[1], &dir, RV_FLAG_DIAGONAL_D))
-            {
-                if (op->head)
-                {
-                    op->head->anim_enemy_dir = dir.direction;
-                    op->head->facing = dir.direction;
-                }
-                else
-                {
-                    op->anim_enemy_dir = dir.direction;
-                    op->facing = dir.direction;
-                }
-            }
-
-            tmp_dir = dir.direction;
-        }
-
-        // Polearm weapons hit the targeted foe (or direction), plus 1 on either side of it
-        // Fixed : Polearm no longer hit multitiles twice, when used diagonal
-
-        if (op->chosen_skill->stats.sp >= SK_MELEE_CLEAVE &&
-            op->chosen_skill->stats.sp <= SK_MELEE_SLASH &&
-            pl->selected_weapon->subtype >= WEAP_POLE_IMPACT)
-        {
-            if (!targets[1])
-            {
-                // Manually used the skill in a direction, but no mob in that direction.
-                targets[1] = TargetInDirection(op, tmp_dir);
-            }
-
-            tmp_dir--;
-            while (tmp_dir < 1)
-            {
-                tmp_dir += 8;
-            }
-
-            targets[0] = TargetInDirection(op, tmp_dir);
-            if (targets[0] == targets[1]) targets[0] = NULL; // don't hit a same mob again (multitile)
-
-            tmp_dir += 2;
-            while (tmp_dir > 8)
-            {
-                tmp_dir -= 8;
-            }
-
-            targets[2] = TargetInDirection(op, tmp_dir);
-            if (targets[2] == targets[1]) targets[2] = NULL; // don't hit a same mob again (multitile)
+            CONTR(player)->anim_flags |= PLAYER_AFLAG_ENEMY; /* do one swing */
+            play_sound_map(MSP_KNOWN(player), SOUND_MISS_PLAYER, SOUND_NORMAL);
         }
     }
-
-    int delay = 0;
-    int i;
-    for (i = 0; i < 3; i++)
+    else
     {
-        if (targets[i])
+        /* POLEARM SWING (Multi-Target Arc) */
+        // We could change/extend this later to a swing skill and/or a rotate skill
+        object_t *targets[3] = { NULL, NULL, NULL };
+
+        int dir_center = attack_dir;
+        int dir_left   = (attack_dir == 1) ? 8 : attack_dir - 1;
+        int dir_right  = (attack_dir == 8) ? 1 : attack_dir + 1;
+
+        /* 1. DETERMINING GOALS */
+        targets[0] = TargetInDirection(player, dir_center);
+        targets[1] = TargetInDirection(player, dir_left);
+        targets[2] = TargetInDirection(player, dir_right);
+
+        /* 2. Double-Hit and Friendly-Fire Protection */
+        for (int i = 0; i < 3; i++)
         {
-            int val = attack_ob(targets[i], op, NULL); // returns positiv when hit and negativ when fumbled
-            if (val < 0)
+            if (targets[i] && get_friendship(player, targets[i]) >= FRIENDSHIP_HELP)
             {
-              // only increase once the delay, if players fumbles more times with a polearm swing
-              if (val < delay) delay = val; // take the worst delay
+                targets[i] = NULL;
             }
+        }
+        
+        // Filter double hits (multi-tile heads)
+        if (targets[1] && targets[1] == targets[0])
+        {
+            targets[1] = NULL;
+        }
+
+        if (targets[2] && (targets[2] == targets[0] || targets[2] == targets[1]))
+        {
+            targets[2] = NULL;
+        }
+        
+        /* 3. ATTACKING & IN-PLAY VALIDATION */
+        int hit_count = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (targets[i])
+            {
+                if (hit_count > 0 && !OBJECT_INPLAY(targets[i]))
+                    continue; // we skip this  
+                  
+                update_npc_knowledge(targets[i], player, NULL, FRIENDSHIP_TRY_ATTACK, 0);  
+
+                // todo we need to add a parameter, that this swing is a split swing, where attack_ob would need to split damage
+                int val = attack_ob(targets[i], player, NULL);
+                if (val < 0 && val < worst_fumble_delay) worst_fumble_delay = val;
+
+                hit_count++;
+            }
+        }
+
+        if (hit_count == 0)
+        {
+            CONTR(player)->anim_flags |= PLAYER_AFLAG_ENEMY; /* do one swing */
+            play_sound_map(MSP_KNOWN(player), SOUND_MISS_PLAYER, SOUND_NORMAL);
         }
     }
 
-    // adjust the skill delay (cooldown)
-    if (op->type == PLAYER)
+    /* ========================================================
+     * 3. ACTION TIME / COOLDOWN CALCULATION
+     * ======================================================== */
+    float ticks = ABS(player->weapon_speed);
+    if (worst_fumble_delay < 0)
     {
-        float ticks = ABS(op->weapon_speed);
-        if (delay)
-        {
-            // delay is in negativ percent
-            // -0.01f would be the full fumble time, this feels really hard on ph, I half the fumble to -0.005f
-            ticks += -0.005f * delay * ticks;
-        }
-        set_action_time(op, ticks);
+        // worst_fumble_delay is in negative percent
+        // Halve the fumble penalty to -0.005f for better game feel
+        ticks += -0.005f * worst_fumble_delay * ticks;
     }
+    set_action_time(player, ticks);
 
     return;
 }

@@ -175,6 +175,8 @@ struct player_t
     object_t           *ob;                   /* The object representing the player */
     object_t           *selected_weapon;      /* thats the weapon in our hand */
     object_t           *skill_weapon;         /* thats the hth skill we use when we not use a weapon (like karate) */
+    // todo rename to pl->unarmed_skill or pl->hth_skill
+
     object_t           *target_ob;
     tag_t               target_tag;
     sint16              target_index;
@@ -221,7 +223,11 @@ struct player_t
     int                 target_hp;              /* for the client target HP marker - special shadow*/
     char                target_hp_p;            /* for the client target HP real % value*/
     int                 set_skill_weapon;       /* skill number of used weapon skill for fast access */
+    // todo rename to pl->equipped_weapon_skill_id
+
     int                 set_skill_archery;      /* same for archery */
+    // todo rename to pl->equipped_ranged_skill_id
+
     int                 bed_x;                  /* x,y - coordinates of respawn (savebed) */
     int                 bed_y;
     int                 map_x;                  /* x,y - coordinates of login/start map */

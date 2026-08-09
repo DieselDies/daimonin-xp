@@ -223,46 +223,25 @@ int                     PlugNR      = 0;
 
 int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3)
 {
-    object_t *this,
-             *next;
-    object_t *event = NULL;
-
-    /* eventnr must be one of the object events. For troubleshooting, etc,
-     * particular events can be disabled by commenting out the relevsnt clauses
-     * below. When new events are added in plugin.h this test must also be
-     * updated. */
-    if (!(eventnr == PLUGIN_EVENT_OBJECT_APPLY ||
-          eventnr == PLUGIN_EVENT_OBJECT_ATTACK ||
-          eventnr == PLUGIN_EVENT_OBJECT_DEATH ||
-          eventnr == PLUGIN_EVENT_OBJECT_DROP ||
-          eventnr == PLUGIN_EVENT_OBJECT_PICKUP ||
-          eventnr == PLUGIN_EVENT_OBJECT_SAY ||
-          eventnr == PLUGIN_EVENT_OBJECT_STOP ||
-          eventnr == PLUGIN_EVENT_OBJECT_TIME ||
-          eventnr == PLUGIN_EVENT_OBJECT_THROW ||
-          eventnr == PLUGIN_EVENT_OBJECT_TRIGGER ||
-          eventnr == PLUGIN_EVENT_OBJECT_CLOSE ||
-          eventnr == PLUGIN_EVENT_OBJECT_EXAMINE ||
-          eventnr == PLUGIN_EVENT_OBJECT_TALK ||
-          eventnr == PLUGIN_EVENT_OBJECT_KNOWLEDGE ||
-          eventnr == PLUGIN_EVENT_OBJECT_PRESPAWN))
+    if (eventnr < PLUGIN_EVENT_OBJECT_APPLY || eventnr > PLUGIN_EVENT_OBJECT_PRESPAWN)
     {
         return 0;
     }
 
     /* Must be a me object with the appropriate event flag. */
-    if (!me ||
-        !(me->event_flags & PLUGIN_EVENT_FLAG(eventnr)))
+    if (!me || !(me->event_flags & PLUGIN_EVENT_FLAG(eventnr)))
     {
         return 0;
     }
+
+    object_t *this, *next;
+    object_t *event = NULL;
 
     /* Currently just browse me->inv for the first appropriate event object. */
     /* TODO: This is a poor approach for several reasons. */
     FOREACH_OBJECT_IN_OBJECT(this, me, next)
     {
-        if (this->type == TYPE_EVENT_OBJECT &&
-            this->subtype == eventnr)
+        if (this->type == TYPE_EVENT_OBJECT && this->subtype == eventnr)
         {
             break;
         }

@@ -70,7 +70,7 @@ void rune_attack(object_t *op, object_t *victim)
         tag_t tag = victim->count;
         if (!op->inv || op->inv->type != DISEASE)
         {
-            damage_ob(victim, op->stats.dam, op, ENV_ATTACK_CHECK);
+            damage_ob(victim, op->stats.dam, op);
             if (!OBJECT_VALID(victim, tag))
             {
                 op->stats.dam = base_dam; // restore orginal value

@@ -253,7 +253,7 @@ int do_skill(object_t *op, int dir)
         case SK_MELEE_SLASH:
         case SK_MELEE_CLEAVE:
         case SK_MELEE_PIERCE:
-            if (!QUERY_FLAG(op, FLAG_READY_WEAPON))
+            if (!CONTR(op)->selected_weapon)
             {
                 ndi(NDI_UNIQUE, 0, op, "You need to ready a weapon to attack.");
                 return 0;
@@ -261,7 +261,7 @@ int do_skill(object_t *op, int dir)
             skill_attack(NULL, op, dir); // target = NULL
             break;
         case SK_PUNCHING:
-            if (QUERY_FLAG(op, FLAG_READY_WEAPON))
+            if (CONTR(op)->selected_weapon)
             {
                 ndi(NDI_UNIQUE, 0, op, "You can't punch with a weapon in your hand.");
                 return 0;

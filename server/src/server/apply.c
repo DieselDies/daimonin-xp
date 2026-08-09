@@ -257,16 +257,13 @@ static void ApplyPotion(object_t *who, object_t *what)
 // minor restoration damned/cursed
                 SET_FLAG(who, FLAG_NO_FIX_PLAYER); // supress drain FIX_PLAYER and decrease_ob_nr fix_player_weight
                 if (QUERY_FLAG(what, FLAG_DAMNED))
+                if (QUERY_FLAG(what, FLAG_DAMNED))
                 {
-                    drain_stat(who);
-                    drain_stat(who);
-                    drain_stat(who);
-                    drain_stat(who);
+                    apply_depletion(who, -1, 4, NULL); /* Drain 4 random stats in 1 fast pass */
                 }
                 else
                 {
-                    drain_stat(who);
-                    drain_stat(who);
+                    apply_depletion(who, -1, 2, NULL); /* Drain 2 random stats */
                 }
 
                 decrease_ob_nr(what, 1);
@@ -872,11 +869,12 @@ static void ApplySign(object_t *op, object_t *sign)
  * like trapdoors or teleporter traps for example which have a "FLY/MOVE_OFF"
  * set. This will avoid that they touch invalid objects.
  */
+
 void move_apply(object_t *const trap_obj, object_t *const victim, object_t *const originator, const uint16 flags)
 {
     object_t *const trap = (trap_obj->head) ? trap_obj->head : trap_obj;
-    player_t       *pl = NULL;
-    static int    recursion_depth = 0;
+    player_t *pl = NULL;
+    static int recursion_depth = 0;
 
     if (victim->type == PLAYER)
     {
@@ -886,19 +884,15 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
             return;
         }
     }
-    else
+    else if (QUERY_FLAG(trap, FLAG_PLAYER_ONLY))
     {
-        if (QUERY_FLAG(trap, FLAG_PLAYER_ONLY))
-        {
-            return;
-        }
+        return;
     }
 
-    /* If victim is entity and trap is bound to an ego shared by victim, do
-     * nothing. */
-    if ((victim->type == PLAYER ||
-         victim->type == MONSTER) &&
-        trap->egomode > 0 &&
+    /* If victim is entity and trap is bound to an ego shared by victim, do nothing. */
+    // todo we have owner mechanics, do we really need this?
+    if (trap->egomode > 0 &&
+        (victim->type == PLAYER || victim->type == MONSTER) &&
         egoitem_check(victim, trap, 1) == 0)
     {
         return;
@@ -949,7 +943,6 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
         /* these objects trigger to but they are "instant".
          * We don't need to check them when loading. */
         case ALTAR:
-            /* sacrifice victim on trap */
             ApplyAltar(trap, victim, originator);
             break;
 
@@ -980,44 +973,127 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
                 if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
                     break;
 
-                if (QUERY_FLAG(victim, FLAG_IS_MISSILE))
-                {
-                    SET_FLAG(victim, FLAG_WAS_REFLECTED);
-                    if (!missile_reflection_adjust(victim, 0))
-                        break;
-               }
-
                 OBJECT_TURN(victim, trap->direction);
             }
             break;
 
         case THROWN_OBJ:
-            if (trap->inv == NULL || (flags & MOVE_FLAG_VANISHED))
+            if (trap->inv == NULL)
             {
                 break;
             }
         /* fallthrough */
         case ARROW:
-            /* bad bug: monster throw a object, make a step forwards, step on object ,
-             * trigger this here and get hit by own missile - and will be own enemy.
-             * Victim then is his own enemy and will start to kill herself (this is
-             * removed) but we have not synced victim and his missile. To avoid senseless
-             * action, we avoid hits here */
-              if (trap->owner != victim && (victim->type == PLAYER || victim->type == MONSTER))
-              {
-                  hit_with_arrow(trap, victim);
-              }
-              break;
-
-        case CONE:
-        case LIGHTNING: /* bolt */
-        case BULLET:
-            if (!(flags & MOVE_FLAG_VANISHED) &&
-                (QUERY_FLAG(victim, FLAG_NO_PASS) ||
-                 victim->type == PLAYER ||
-                 victim->type == MONSTER))
             {
-                check_fired_arch(trap);
+                if (!(flags & MOVE_FLAG_VANISHED))
+                {
+                    object_t *owner = get_owner(trap);
+                    if (!owner)
+                    {
+                        remove_ob(trap);
+                        move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                        break;
+                    }
+
+                    if (victim->type == PLAYER || victim->type == MONSTER)
+                    {
+                        /* Prevent self-harm & friendly fire */
+                        if (owner != victim && get_friendship(owner, victim) < FRIENDSHIP_HELP)
+                        {
+                            // we don't want trigger the reflect, if something runs in the projectile
+                            // I don't want add an extra parameter to function call, like noreflect
+                            // would only slow down code for the normal hit situations, where the missile moves and hit
+                            // I simply flag this as FLAG_WAS_REFLECTED here
+                            SET_FLAG(trap, FLAG_WAS_REFLECTED);
+                            hit_with_arrow(victim, owner, trap);
+                        }
+                    }
+                    else if (QUERY_FLAG(victim, FLAG_NO_PASS))  // e.g. someone push a boulder to block enemy missiles
+                    {
+                        if (OBJECT_VALID(trap, trap->count) && !QUERY_FLAG(trap, FLAG_REMOVED))
+                        {
+                            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, trap, victim, NULL, NULL, 0, 0, 0);
+                            stop_missile(trap);
+                        }
+                    }
+                }
+            }
+            break;
+
+        case CONE: // storms
+        case LIGHTNING: // bolts
+            {
+                if (!(flags & MOVE_FLAG_VANISHED))
+                {
+                    object_t *owner = get_owner(trap);
+                    if (!owner)
+                    {
+                        remove_ob(trap);
+                        move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                    }
+
+                    if (victim->type == PLAYER || victim->type == MONSTER)
+                    {
+                        if (owner != victim && get_friendship(owner, victim) < FRIENDSHIP_HELP)
+                        {
+                            damage_ob(victim, trap->stats.dam, trap);
+                        }
+                    }
+                    else if (QUERY_FLAG(victim, FLAG_NO_PASS)) // e.g. someone push a boulder to block enemy storms/bolts
+                    {
+                        if (OBJECT_VALID(trap, trap->count) && !QUERY_FLAG(trap, FLAG_REMOVED))
+                        {
+                            remove_ob(trap);
+                            move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                        }
+                    }
+                }
+            }
+            break;
+        case BULLET:
+            {
+                if (!(flags & MOVE_FLAG_VANISHED))
+                {
+                    object_t *owner = get_owner(trap);
+                    if (!owner)
+                    {
+                        remove_ob(trap);
+                        move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                    }
+
+                    if (victim->type == PLAYER || victim->type == MONSTER)
+                    {
+                        if (owner != victim)
+                        {
+                            if (trap->stats.sp == SP_PROBE)
+                            {
+                                if (owner->type == PLAYER)
+                                {
+                                    ndi(NDI_UNIQUE, 0, owner, "You probe %s.", STRING_OBJ_NAME(victim));
+                                    examine(owner, victim, 1);
+                                }
+                            }
+                            else if (get_friendship(owner, victim) < FRIENDSHIP_HELP)
+                            {
+                                damage_ob(victim, trap->stats.dam, trap);
+                            }
+
+                            if (OBJECT_VALID(trap, trap->count))
+                            {
+                                remove_ob(trap);
+                                move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                            }
+                        }
+                    }
+                    else if (QUERY_FLAG(victim, FLAG_NO_PASS)) // e.g. someone push a boulder to block enemy storms/bolts
+                    {
+                        if (OBJECT_VALID(trap, trap->count))
+                        {
+                            remove_ob(trap);
+                            move_check_off(trap, NULL, MOVE_FLAG_VANISHED);
+                        }
+                    }
+                }
             }
             break;
 
@@ -1059,7 +1135,6 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
             }
             break;
         }
-
 
         case PIT:
             /* Pit not open? */
@@ -1472,13 +1547,25 @@ static void ApplyPoison(object_t *who, object_t *what)
         ndi(NDI_UNIQUE, 0, who, "Yech!  That tasted poisonous!");
     }
 
-    if (what->stats.dam > 0)
+    sint32 base_dam = what->stats.dam;
+
+    // do the level scaling now here
+    // this sends a clean dam value to damage_ob and we don't need addionally type checks and different handling of poison sources later
+    if (base_dam > 0)
     {
-        LOG(llevDebug, "Trying to poison player/monster for %d hp\n", what->stats.hp);
-        // why we damage when dam > 0 but then use hp as damage?
-        damage_ob(who, what->stats.dam, what, ENV_ATTACK_CHECK);
+        sint32 scaled_dam = base_dam;
+        sint8 level_scale = what->level / 4;
+        if (level_scale > 0)
+        {
+            scaled_dam += scaled_dam * level_scale;
+        }
+
+        LOG(llevDebug, "ApplyPoison : Attack %s with scaled %d damage (base %d, lvl %d)\n",
+            who->name, scaled_dam, base_dam, what->level);
+
+        damage_ob(who, scaled_dam, what);
     }
-    who->stats.food -= who->stats.food / 4; // todo explain this
+
     decrease_ob_nr(what, 1);
     // I think damage_ob will call a fix_player and decrease_ob_nr will call a fix_player_weight behind
 }
@@ -1854,7 +1941,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         case POISON:
-            ApplyPoison(who, what); // <-- todo
+            ApplyPoison(who, what);
             // why stand up here?
             break;
 
@@ -1923,8 +2010,6 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
         switch (what->type)
         {
             case WEAPON:
-                CLEAR_FLAG(who, FLAG_READY_WEAPON);
-                // fall through
             case ARMOUR:
             case HELMET:
             case SHOULDER:
@@ -2088,8 +2173,6 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
     switch (what->type)
     {
         case WEAPON:
-            SET_FLAG(who, FLAG_READY_WEAPON);
-            // fall through
         case SHIELD:
         case ARMOUR:
         case HELMET:
@@ -2143,7 +2226,7 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
 // AP_IGNORE_CURSE 32 ignore curse/damned
 // AP_QUIET        64 silence player ndi message
 
-// this is still jump in, also for non players, but has split call to apply_equipment_player
+// this is still jump in, also for non players, but has split call to apply_equipment_monster
 // ai_bow_attack_enemy in monster_behaviours.c is also calling us
 // ThingCanDiscard and ThingCanPickUp in item.c are also calling us to unapply items when moved
 // we also have recursiv calls to unapply previous items of same type/slot
@@ -2215,7 +2298,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 LOG(llevInfo, "Info:: %s:apply_equipment(): %s : call with AP_APPLY on applied item %s!\n", __FILE__, STRING_OBJ_NAME(who),  STRING_OBJ_NAME(what));
             }
 
-            // inform the outer caller his order "is done", we have logged this unclean situation,
+            // inform the outer caller his order "is done", we have logged this unclean situation
             return 0;
         }
 
@@ -2226,6 +2309,16 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         }
 
         int num = find_equipment_pointer_number_by_object(pl, what);
+
+        if (num == PLAYER_EQUIP_BOW && !(aflags & AP_IGNORE_CURSE))
+        {
+            object_t *ammo = pl->equipment[PLAYER_EQUIP_AMUN];
+            if (ammo && (QUERY_FLAG(ammo, FLAG_CURSED) || QUERY_FLAG(ammo, FLAG_DAMNED)))
+            {
+                ndi(NDI_UNIQUE, 0, who, "The cursed ammunition holds your weapon in a tight grip!");
+                return 1;
+            }
+        }
 
         /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
@@ -2254,7 +2347,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             switch (what->type)
             {
                 case WEAPON:
-                    CLEAR_FLAG(who, FLAG_READY_WEAPON);
                     ndi(NDI_UNIQUE, 0, who, "You no longer wield %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
                     break;
 
@@ -2300,6 +2392,16 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
 
         if (num >= 0)
             pl->equipment[num] = NULL;
+
+        if (num == PLAYER_EQUIP_BOW)
+        {
+            object_t *ammo = pl->equipment[PLAYER_EQUIP_AMUN];
+            if (ammo)
+            {
+                apply_equipment(who, ammo, AP_UNAPPLY | (aflags & AP_IGNORE_CURSE));
+            }
+        }
+
         CLEAR_FLAG(what, FLAG_APPLIED); // need to be before FIX_PLAYER call and also before merge_ob
         // merge is remerging an unapplied stackable to a possible matching stack
         // so player carry should not change and this means no need to call a fix_player_weight
@@ -2367,8 +2469,8 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
                 }
             } // else its a throwing weapon
         // fall through
-        case WAND: // I put WAND here, wands don't need a skill level check *
         case BOW:
+        case WAND: // I put WAND here, wands don't need a skill level check *
             if (!check_skill_to_apply(who, what))
                 return 1;
             break;
@@ -2619,7 +2721,6 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     switch (what->type)
     {
         case WEAPON:
-            SET_FLAG(who, FLAG_READY_WEAPON);
             ndi(NDI_UNIQUE, 0, who, "You wield %s.", query_name(what, who, ARTICLE_DEFINITE, 0));
             break;
 
@@ -3140,7 +3241,7 @@ static void ApplyAnvil(object_t *op, object_t *anv)
 
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
-        if ((IS_ARMOR(this) || IS_WEAPON(this) || IS_ARROW(this) || IS_DEVICE(this)) &&
+        if ((IS_ARMOR(this) || IS_WEAPON(this) || this->type == ARROW || IS_DEVICE(this)) &&
             this->item_condition < 100)
         {
             item = this;

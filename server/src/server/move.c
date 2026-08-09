@@ -1156,7 +1156,7 @@ sint8 enter_map_by_exit(object_t *who, object_t *exit_ob)
      * price ... */
     if (exit_ob->stats.dam)
     {
-        damage_ob(who, exit_ob->stats.dam, exit_ob, ENV_ATTACK_CHECK);
+        damage_ob(who, exit_ob->stats.dam, exit_ob);
 
         /* CHECK THIS! */
         if (who->stats.hp == 0)

@@ -92,13 +92,6 @@
 // if we also need to nerf monster/monster spell damage, could be better to reduce DAMAGE_LEVEL_SQUARE_FACTOR instead
 #define MAX_FINAL_DAMAGE 30000 // max cap for final damage, surviving 30k need high resists and good hp, see damage_ob() attack.c
 
-/* QUALITY_FACTOR adjust factor in relation to quality */
-/* used for damage calculation for melee and ranged items */
-/* and for describing items */
-/* balance early game (iron gear) with first float */
-/* and late game (high quali gear) with last float */
-#define QUALITY_FACTOR(quality) ( 0.6f + (quality) * 0.0030f)
-
 /* Nicked from glib.h */
 #ifdef __GNUC__
 #define DAI_GNUC_PRINTF(format_idx, arg_idx) \

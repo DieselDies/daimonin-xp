@@ -51,7 +51,8 @@ void cast_magic_storm(object_t *op, object_t *tmp, int lvl)
     insert_ob_in_map(tmp, op->map, op, 0);
 }
 
-int probe(object_t *op)
+// old probe code with experimental monster charm
+int probe(object_t *op, object_t *owner)
 {
     msp_t *msp = MSP_KNOWN(op);
     object_t   *this,
@@ -334,6 +335,7 @@ int cast_hallowed_ground(object_t *op, int level, int spell_type)
 {
     object_t *trap;
     object_t *sparkly;
+    float tmp_dam;
     char msg[SMALL_BUF];
     const char *god;
     map_t *tmp_map;
@@ -569,7 +571,7 @@ int cast_buff_force(object_t *op, object_t *caster, object_t *target, int dir, i
     {
         if (duration < force->speed_left)
         {
-            force->speed_left = -0.1f * casting_level;
+            force->speed_left = duration;
             ndi(NDI_UNIQUE, 0, target, "Your spell is refreshed.");
             if (target != op && op->type == PLAYER)
                 ndi(NDI_UNIQUE, 0, op, "%s's spell is refreshed.", target->name);
@@ -581,10 +583,9 @@ int cast_buff_force(object_t *op, object_t *caster, object_t *target, int dir, i
     }
     else
     {
-        force->speed_left = -0.1f * casting_level;
+        force->speed_left = duration;
     }
 
-    force = check_obj_stat_buffs(force, target);
     SET_FLAG(force, FLAG_IS_USED_UP);
 
     if (!is_refresh)
@@ -624,181 +625,130 @@ object_t *cure_what_ails_you(object_t *op, uint8 st1)
     return NULL;
 }
 
-/* if we are here, the arch (spell) we check was able to move
- * to this place. Wall() has failed include reflection.
- * now we look for a target.
- */
-void check_fired_arch(object_t *op)
+/* CLEANUP 2026: Removed historical overflow bug where bullets would continue
+ * flying with 1 damage after a kill due to corrupted op->stats.dam math.
+ * Single-target bullets now properly vanish upon hitting a target. */
+// combined separated move and check bullet code in one function
+// removed the call to the currently not used explode function
+
+// called by fire_bullet for all bullet type spells
+// and by process_object for all spells matching the bullet type, also there is no type check
+// todo rethink the call from fire_bullet because fire bullet has ALL the informations and let us get ALL and validate ALL again
+void move_bullet(object_t *bullet)
 {
-    msp_t    *msp;
-    object_t *this,
-             *next,
-             *owner;
-    tag_t     op_tag;
-    uint8     deflected = 0;
+    map_t *m = bullet->map;
 
-    /* we return here if we have NOTHING blocking here */
-    if (!msp_blocked(op, op->map, op->x, op->y))
+    /* 1. Validation: Owner, Map & Lifespan Checks */
+    if (!bullet->map)
     {
+        LOG(llevBug, "BUG: Bullet %s had no map.\n", STRING_OBJ_NAME(bullet));
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
         return;
     }
 
-    if (op->other_arch)
+    sint8 dir = bullet->direction;
+    if (!dir)
     {
-        explode_object(op);
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
         return;
     }
 
-    if (op->stats.sp == SP_PROBE &&
-        op->type == BULLET)
+    if (bullet->last_sp <= 0)
     {
-        probe(op);
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
         return;
     }
 
-    if (!(owner = get_owner(op)))
+    object_t *hitter;
+    if (!(hitter = get_owner(bullet)))
     {
-        owner = op;
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
+        return;
     }
 
-    op_tag = op->count;
-    msp = MSP_KNOWN(op);
+    sint16  x = bullet->x + OVERLAY_X(dir);
+    sint16  y = bullet->y + OVERLAY_Y(dir);
+    msp_t  *msp = MSP_GET2(m, x, y);
 
-    FOREACH_OBJECT_IN_MSP(this, msp, next)
+    if (!msp) // out of map
     {
-        object_t *head = (this->head) ? this->head : this;
-        tag_t   this_tag;
-        int     dam = op->stats.dam;
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
+        return;
+    }
 
-        if (this == op)
-        {
-            continue;
-        }
+    /* the spell has reached a wall */
+    if (MSP_IS_RESTRICTED(msp))
+    {
+        remove_ob(bullet);
+        move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
+        return;
+    }
 
-        /* Verify something which can be damaged is here.
-        * In the future there could be some other object which can
-        * be damaged (see FLAG_TEAR_DOWN for a fun idea), but it will
-        * have to be added here.
-        */
-        if (!(head->type == PLAYER || head->type == MONSTER))
+    if ((msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
+    {
+        object_t *this, *next;
+        FOREACH_OBJECT_IN_MSP(this, msp, next)
         {
-            continue;
-        }
+            object_t *head = (this->head) ? this->head : this;
 
-        /* we need a extra check for pets & golems here later
-         * but atm player & npc can't hit other friendly npc */
-        if (get_friendship(owner, head) >= FRIENDSHIP_HELP)
-        {
-            continue;
-        }
+            if (head == bullet) continue;
+            if (!(head->type == PLAYER || head->type == MONSTER)) continue;
 
-        if (op->type == ARROW)
-        {
-            if (head->deflect_missile)
+            /* --- PROBE / SPECIAL BULLETS --- */
+            if (bullet->stats.sp == SP_PROBE)
             {
-                dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_missile / 100.0f)));
-                deflected = 1;
-            }
-        }
-        else
-        {
-            if (head->deflect_castable)
-            {
-                dam = (int)((float)op->stats.dam * (1.0f - ((float)head->deflect_castable / 100.0f)));
-                deflected = 1;
-            }
-        }
-
-        this_tag = this->count;
-        dam = damage_ob(this, dam, op, ENV_ATTACK_CHECK);
-
-        if (!OBJECT_VALID(op, op_tag) ||
-            OBJECT_VALID(this, this_tag) ||
-            (op->stats.dam -= dam) < 0)
-        {
-            if (deflected)
-            {
-                if (RANDOM() % 2)
+                if (hitter->type == PLAYER)
                 {
-                    OBJECT_TURN(op, absdir(op->direction + RANDOM_ROLL(1, 3)));
+                    ndi(NDI_UNIQUE, 0, hitter, "You probe %s.", STRING_OBJ_NAME(head));
+                    examine(hitter, head, 1);
                 }
-                else
-                {
-                    OBJECT_TURN(op, absdir(op->direction + RANDOM_ROLL(5, 7)));
-                }
-            }
-            else if (!QUERY_FLAG(op, FLAG_REMOVED))
-            {
-                remove_ob(op);
-                move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+
+                remove_ob(bullet);
+                move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
                 return;
             }
+
+            /* FRIEND CHECK */
+            if (get_friendship(hitter, head) >= FRIENDSHIP_HELP) continue;
+
+            /* --- REFLECT CHECK FOR BULLETS --- */
+            // melee shot breaks the reflect
+            if (QUERY_FLAG(head, FLAG_REFL_CASTABLE) && bullet->last_sp != bullet->stats.grace && !QUERY_FLAG(bullet, FLAG_WAS_REFLECTED))
+            {
+                SET_FLAG(bullet, FLAG_WAS_REFLECTED);
+                bullet->direction = absdir(bullet->direction + 4);
+                // todo is this enough code or we need reset the animation?
+                return;
+            }
+
+            tag_t bullet_tag  = bullet->count;
+
+            damage_ob(this, bullet->stats.dam, bullet);
+
+            if (OBJECT_VALID(bullet, bullet_tag)) // not sure if we need this extra check
+            {
+                remove_ob(bullet);
+                move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
+            }
+        return;
         }
     }
-}
 
-void move_fired_arch(object_t *op)
-{
-    sint8   dir = op->direction;
-    map_t  *m = op->map;
-    sint16  x = op->x + OVERLAY_X(dir);
-    sint16  y = op->y + OVERLAY_Y(dir);
-    msp_t  *msp = MSP_GET2(m, x, y);
-    tag_t   op_tag  = op->count;
+    remove_ob(bullet);
+    move_check_off(bullet, NULL, MOVE_FLAG_VANISHED);
 
-    /* the spell has reached a wall and/or the end of its moving points */
-    if (msp &&
-        (!op->last_sp-- ||
-         (!dir ||
-          MSP_IS_RESTRICTED(msp))))
-    {
-        if (op->other_arch)
-        {
-            explode_object(op);
-            return;
-        }
+    bullet->x = x;
+    bullet->y = y;
 
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-        return;
-    }
-
-    remove_ob(op);
-    move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-
-    if (!msp)
-    {
-        return;
-    }
-
-    op->x = x;
-    op->y = y;
-
-    if (!insert_ob_in_map(op, m, op, 0))
+    if (!insert_ob_in_map(bullet, m, bullet, 0))
     {
         return;
     }
 
-    if (op->stats.sp == SP_PROBE)
-    {
-        if ((msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER)))
-        {
-            probe(op);
-            remove_ob(op);
-            move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-            return;
-        }
-    }
-
-    if (msp->flags & MSP_FLAG_REFL_CASTABLE)
-    {
-        dir = absdir(dir + 4);
-        OBJECT_TURN(op, dir);
-    }
-    else
-    {
-        check_fired_arch(op);
-    }
+    bullet->last_sp--;
 }

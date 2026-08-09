@@ -222,7 +222,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
 
         arrow->level = owner->chosen_skill->level;
     }
-    else /* its a mob or other "living" threaded object_t */
+    else // non player
     {
         // this should be done in fixmonster and not here on every shoot
         // but need first distance wc and distance dam in our objects
@@ -235,10 +235,6 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
             arrow->stats.dam += bow->stats.dam + bow->magic + arrow->magic;
             arrow->last_sp += bow->last_sp; /* no magic adjustment here */
         }
-
-        // first calculate the effects of item condition
-        // we only calc condition/quali from arrow and not from bow here?
-        arrow->stats.dam = (sint16)((float) arrow->stats.dam * QUALITY_FACTOR(arrow->item_quality) * ((float)arrow->item_condition / 100.0f));
 
         arrow->level = owner->level;
         arrow->stats.wc += owner->stats.wc; // use monster wc for melee and for range, atm we have no other value
@@ -253,7 +249,7 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
         arrow->stats.wc,arrow->stats.maxhp);*/
 
     arrow->stats.grace = arrow->last_sp; /* temp. buffer for "tiles to fly" */
-    arrow->stats.maxgrace = 60 + (RANDOM() % 12); /* reflection timer */
+    // arrow->stats.maxgrace = 60 + (RANDOM() % 12); /* reflection timer */
 
     SET_MULTI_FLAG(arrow, FLAG_FLYING);
     SET_FLAG(arrow, FLAG_IS_MISSILE);
@@ -279,47 +275,38 @@ object_t *create_missile(object_t * const owner, const object_t * const bow, obj
     return arrow;
 }
 
-/* Move an arrow along its course.  op is the arrow or thrown object.
-*/
+/* Move an arrow or thrown object along its course. */
 void move_missile(object_t *op)
 {
-    object_t    *tmp = NULL, *hitter;
-    int        flag_tmp;
+    object_t *hitter;
     map_t *m;
-    sint16     x,
-               y;
+    sint16 x, y;
     msp_t  *msp;
 
-    /* Mobs are removed when the map they (or their spawn point) is on is
-     * saved. Thus when a mob archer we can have a situation where a missile
-     * has no owner (presumably this is also possible when a player logs out
-     * having just fired a missile, but because of the short time of a flying
-     * missile's existence, this is probably only theoretical). Lets remove it
-     * before it does any harm. */
+    /* 1. Validation: Owner, Map & Lifespan Checks */
+    if (!op->map)
+    {
+        LOG(llevBug, "BUG: Missile %s had no map.\n", STRING_OBJ_NAME(op));
+        remove_ob(op);
+        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+        return;
+    }
+
     if (!(hitter = get_owner(op)))
     {
         remove_ob(op);
         move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-
         return;
     }
 
-    if (op->map == NULL)
-    {
-        LOG(llevBug, "BUG: Arrow %s had no map.\n", STRING_OBJ_NAME(op));
-        remove_ob(op);
-        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-        return;
-    }
-
-    /* we need to stop thrown objects and arrows at some point. Like here. */
+    // todo check if THROWN_OBJ is still working? we have everywhere the checks for, but nowhere active code building such an item with inv
     if (op->type == THROWN_OBJ)
     {
         if (op->inv == NULL)
             return;
     }
 
-    if (op->last_sp-- < 0)
+    if (op->last_sp <= 0)
     {
         stop_missile(op);
         return;
@@ -327,128 +314,79 @@ void move_missile(object_t *op)
 
     m = op->map;
 
-    /* Calculate target map square */
-    if (op->stats.grace == 666)
-    {
-        /* Experimental target throwing hack. Using bresenham line algo */
-
-        sint16 dx = op->stats.hp,
-               dy = op->stats.sp;
-
-        if (dx > dy)
-        {
-            if (op->stats.exp >= 0)
-            {
-                y = op->y + op->stats.maxsp;
-                op->stats.exp -= dx;                           /* same as fraction -= 2*dx */
-            }
-            else
-            {
-                y = op->y;
-            }
-
-            x = op->x + op->stats.maxhp;
-            op->stats.exp += dy;                           /* same as fraction -= 2*dy */
-        }
-        else
-        {
-            if (op->stats.exp >= 0)
-            {
-                x = op->x + op->stats.maxhp;
-                op->stats.exp -= dy;
-            }
-            else
-            {
-                x = op->x;
-            }
-
-            y = op->y + op->stats.maxsp;
-            op->stats.exp += dx;
-        }
-    }
-    else
-    {
-        x = op->x + OVERLAY_X(op->direction);
-        y = op->y + OVERLAY_Y(op->direction);
-    }
+    /* 2. Calculate next target square based on facing direction */
+    x = op->x + OVERLAY_X(op->direction);
+    y = op->y + OVERLAY_Y(op->direction);
 
     msp = MSP_GET2(m, x, y);
 
-    if (!msp)
+    if (!msp) // out of map
     {
-        stop_missile(op); /* out of map... here is the end */
+        stop_missile(op);
         return;
     }
 
-    /* ok, lets check there is something we can hit */
-    if ((flag_tmp = msp->flags) & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER))
+    /* 3. Unit Collision Check (Players / Monsters) */
+    if (msp->flags & (MSP_FLAG_MONSTER | MSP_FLAG_PLAYER))
     {
-        object_t *next;
+        object_t *tmp, *next;
 
         FOREACH_OBJECT_IN_MSP(tmp, msp, next)
         {
-            /* Can only damage live objects (for now) */
-            if (tmp->type != PLAYER &&
-                tmp->type != MONSTER)
+            if (tmp->type != PLAYER && tmp->type != MONSTER)
                 continue;
 
             /* Let friends fire through friends */
-            /* TODO: shouldn't do this if on pvp map, but that
-            * also requires smarter mob/npc archers */
             if (tmp == hitter || get_friendship(hitter, tmp) >= FRIENDSHIP_HELP)
-            {
-                /* Gecko: testing to let friends fire through friendly
-                * reflectors */
-                if (QUERY_FLAG(tmp, FLAG_REFL_MISSILE))
-                    flag_tmp &= ~MSP_FLAG_REFL_MISSILE;
                 continue;
-            }
 
-            if (!QUERY_FLAG(tmp, FLAG_REFL_MISSILE))
+            tag_t op_tag = op->count;
+
+            /* Execute missile hit (Handles damage, piercing, unit reflection & stopping) */
+            int result = hit_with_arrow(tmp, hitter, op);
+
+            if (!OBJECT_VALID(op, op_tag))
             {
-                /* Attack the object. */
-                op = hit_with_arrow(op, tmp);
-                if (op == NULL) /* the arrow has hit and is destroyed! */
-                    return;
+                return;
             }
-        }
-    }
 
-    /* if we are here, there is no target and/or we have not hit.
-    * now we do a simple reflection test. */
-    if ((flag_tmp & MSP_FLAG_REFL_MISSILE))
-    {
-        missile_reflection_adjust(op, QUERY_FLAG(op, FLAG_WAS_REFLECTED));
-        op->direction = absdir(op->direction + 4);
-        op->state = 0;
+            if (result == -1)
+            {
+                 op->direction = absdir(op->direction + 4); /* 180° turn */
+                 op->state = 0;                             /* Reset animation frame */
 
         if (GET_ANIM_ID(op))
         {
             SET_ANIMATION(op, (NUM_ANIMATIONS(op) / NUM_FACINGS(op)) * op->direction);
         }
-
-        if (MSP_IS_RESTRICTED(msp))
-        {
-            /* Target is standing on a wall.  Let arrow turn around before
-            * the wall. */
-            x = op->x;
-            y = op->y;
+                /* Missile was reflected: stop processing forward movement for this tick! */
+                /* Move the arrow on the field where we got reflected, but with changed animation(direction) */
+                // so next move it will clean fly back to the spot we are atm.
+                //remove_ob(op);
+                //if (move_check_off(op, NULL, MOVE_FLAG_VANISHED) == MOVE_RETURN_SUCCESS)
+                //{
+                    //op->x = x;
+                    //op->y = y;
+                    op->last_sp = op->stats.grace;
+                    //insert_ob_in_map(op, m, op, 0);
+                //}
+                return;
+            }
         }
-
-        SET_FLAG(op, FLAG_WAS_REFLECTED);
     }
-    else if (MSP_IS_RESTRICTED(msp))
+
+    /* 4. Wall / Environment Collision Check */
+    if (MSP_IS_RESTRICTED(msp))
     {
-        /* if the object doesn't reflect, stop the arrow from moving */
         if (!QUERY_FLAG(op, FLAG_REFLECTING))
         {
+            /* Normal missile hits solid wall -> stop */
             stop_missile(op);
             return;
         }
         else
         {
-            msp_t *msp_l,
-                     *msp_r;
+            msp_t *msp_l, *msp_r;
 
             /* object is reflected */
             /* If one of the major directions (n,s,e,w), just reverse it */
@@ -512,15 +450,61 @@ void move_missile(object_t *op)
         } /* object is reflected */
     } /* object ran into a wall */
 
-    /* Move the arrow. */
+    /* 5. Execution: Move missile to the target square (X, Y) */
     remove_ob(op);
     if (move_check_off(op, NULL, MOVE_FLAG_VANISHED) == MOVE_RETURN_SUCCESS)
     {
         op->x = x;
         op->y = y;
+        op->last_sp--;
         insert_ob_in_map(op, m, op, 0);
+
     }
 }
+
+// if we want ever build a throwing missile should follow the target, we better put this in an separate function
+
+// old code from above
+/*
+   if (op->stats.grace == 666)
+    {
+        // Experimental target throwing hack. Using bresenham line algo
+
+        sint16 dx = op->stats.hp,
+               dy = op->stats.sp;
+
+        if (dx > dy)
+        {
+            if (op->stats.exp >= 0)
+            {
+                y = op->y + op->stats.maxsp;
+                op->stats.exp -= dx;                           // same as fraction -= 2*dx
+            }
+            else
+            {
+                y = op->y;
+            }
+
+            x = op->x + op->stats.maxhp;
+            op->stats.exp += dy;                           // same as fraction -= 2*dy
+        }
+        else
+        {
+            if (op->stats.exp >= 0)
+            {
+                x = op->x + op->stats.maxhp;
+                op->stats.exp -= dy;
+            }
+            else
+            {
+                x = op->x;
+            }
+
+            y = op->y + op->stats.maxsp;
+            op->stats.exp += dx;
+        }
+    }
+*/
 
 /* add/clear settings and flags to transform a flying missile to
  * a normal item again. Only called from stop_missile() now, which
@@ -530,11 +514,28 @@ void move_missile(object_t *op)
 static inline object_t * fix_stopped_missile(object_t *op)
 {
     object_t *tmp;
-
+    
+    // every non arrow type would be merged to environment of op, old code had this excluded from plugin trigger and no drop checks
+    // I keep it this way
     if (op->type != ARROW)
         return op;
-
+    
     plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, NULL, NULL, NULL, 0, 0, 0);
+    // todo we miss return handling and object validation after calling the event
+
+    // this is atm the 100% case, ranged ammo vanish when shot
+    if (QUERY_FLAG(op, FLAG_NO_DROP))
+    {
+        if (!QUERY_FLAG(op, FLAG_REMOVED))
+        {
+            remove_ob(op);
+            move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+        }
+        return NULL;
+    }
+    
+    // this is old code from the days where ranged ammo was falling to the ground when stopped
+    // ...
 
     /* restore original values */
     op->last_sp = op->stats.sp;
@@ -556,8 +557,7 @@ static inline object_t * fix_stopped_missile(object_t *op)
     CLEAR_FLAG(op, FLAG_IS_MISSILE);
 
     /* food is a self destruct marker - that long the item will need to be destruct! */
-    if (!QUERY_FLAG(op, FLAG_NO_DROP) &&
-        ((!(tmp = get_owner(op)) || tmp->type != PLAYER) && op->stats.food && op->type == ARROW))
+    if ((!(tmp = get_owner(op)) || tmp->type != PLAYER) && op->stats.food && op->type == ARROW)
     {
         SET_FLAG(op, FLAG_IS_USED_UP);
         SET_FLAG(op, FLAG_NO_PICK);
@@ -568,15 +568,6 @@ static inline object_t * fix_stopped_missile(object_t *op)
     }
     else
     {
-        if(QUERY_FLAG(op, FLAG_NO_DROP))
-        {
-            if(!QUERY_FLAG(op, FLAG_REMOVED))
-            {
-                remove_ob(op);
-                move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-            }
-            return NULL;
-        }
         if(QUERY_FLAG(&op->arch->clone, FLAG_NO_PICK))
             SET_FLAG(op, FLAG_NO_PICK);
         else
@@ -601,7 +592,14 @@ void stop_missile(object_t *op)
 {
     play_sound_map(MSP_KNOWN(op), SOUND_DROP_THROW, SOUND_NORMAL);
     CLEAR_FLAG(op, FLAG_IS_MISSILE);
-    if (op->inv)
+    
+    if (!op->inv)
+    {
+        op = fix_stopped_missile(op);
+        if (op)
+            (void)merge_ob(op, NULL);
+    }
+    else // old code for THROWN_OBJ with inv
     {
         object_t *payload = op->inv;
 
@@ -631,12 +629,6 @@ void stop_missile(object_t *op)
         }
         remove_ob(op);
         move_check_off(op, NULL, MOVE_FLAG_VANISHED);
-    }
-    else
-    {
-        op = fix_stopped_missile(op);
-        if (op)
-            (void)merge_ob(op, NULL);
     }
 }
 
