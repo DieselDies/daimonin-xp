@@ -82,18 +82,9 @@ if player:GetPrivacy() == true then
 end
 
 ---------------------------------------
--- Announce on the PA channel. While a normal death (PvM or PvE) is announced
--- 'from' the player, as a bit of fun a PvP death is announced as an emote
--- 'from' the killer.
+-- Announce on the PA channel. 
+-- Unified and clean: The message contains the full context including the 
+-- killer and method, announced from the perspective of the deceased player.
 ---------------------------------------
-if waspvp == 0 then
-    player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
-else
-    local announcer = killer
-    local cause = detail
-    if killer_owner then
-        announcer = killer_owner
-        cause = cause.." "..killer:GetName()
-    end
-    announcer:ChannelMsg("PA", "killed "..player:GetName().." ("..cause..")!", game.CHANNEL_MODE_EMOTE)
-end
+player:ChannelMsg("PA", message, game.CHANNEL_MODE_EMOTE)
+
