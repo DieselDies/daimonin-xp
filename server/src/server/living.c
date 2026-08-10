@@ -722,7 +722,8 @@ void fix_object(object_t *what, object_t *where)
 // balancing note: don't call this for item_condition 0 items, these items should work similiar to non equiped, except they still block the slot
 static inline void apply_single_item_resists(int resists_boni[], int resists_mali[], object_t *tmp)
 {
-    for (int i = 0; i < NROFATTACKS; i++)
+    int i;
+    for (i = 0; i < NROFATTACKS; i++)
     {
         if (tmp->resist[i] == 0) continue;
 

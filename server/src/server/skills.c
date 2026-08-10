@@ -193,7 +193,8 @@ void skill_attack(object_t *target, object_t *player, int dir)
         targets[2] = TargetInDirection(player, dir_right);
 
         /* 2. Double-Hit and Friendly-Fire Protection */
-        for (int i = 0; i < 3; i++)
+        int i;
+        for (i = 0; i < 3; i++)
         {
             if (targets[i] && get_friendship(player, targets[i]) >= FRIENDSHIP_HELP)
             {
@@ -214,7 +215,7 @@ void skill_attack(object_t *target, object_t *player, int dir)
         
         /* 3. ATTACKING & IN-PLAY VALIDATION */
         int hit_count = 0;
-        for (int i = 0; i < 3; i++)
+        for (i = 0; i < 3; i++)
         {
             if (targets[i])
             {

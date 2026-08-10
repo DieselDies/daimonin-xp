@@ -2817,7 +2817,8 @@ void apply_depletion(object_t *target, int stat_index, int amount, int *flags)
     }
 
     /* Apply the stat drain(s) to the depletion force object */
-    for (int i = 0; i < amount; i++)
+    int i;
+    for (i = 0; i < amount; i++)
     {
         int chosen_stat = (stat_index < 0 || stat_index >= STAT_NROF)
                           ? (RANDOM() % STAT_NROF)
