@@ -2945,7 +2945,8 @@ int is_melee_range(object_t *hitter, object_t *enemy)
     object_t *head = enemy->head ? enemy->head : enemy;
 
     /* Iterate through all target body parts (e.g. 4 parts for a 2x2 monster) */
-    for (object_t *part = head; part != NULL; part = part->more)
+    object_t *part;
+    for (part = head; part != NULL; part = part->more)
     {
         if (is_melee_range_part(hitter, part))
         {
