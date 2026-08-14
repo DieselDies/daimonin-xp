@@ -912,18 +912,26 @@ materialtype            material[NROFMATERIALS]                             =
 };
 
 
-/* Damage an item a player is wearing or wielding */
-// op is player, tries : how oft we roll the chance, chance: when we trigger, flags: special flags, damage incoming unblocked raw damage
+/* Damage an item a player is wearing or wielding.
+ * Parameters:
+ *   op     : Target player object.
+ *   tries  : How many times to roll the damage chance.
+ *   chance : Percentage chance to trigger damage per try.
+ *   flags  : Attack/material flags (e.g., weapon slot, immunities).
+ *   damage : Incoming raw unblocked damage.
+ *
+ * NOTE: Item condition no longer affects base stats unless condition reaches 0.
+ * Therefore, expensive FIX_PLAYER calls are omitted during normal durability loss.
+ * Recalculation is only forced when condition hits 0 on cursed/damned items
+ * (uncursed items trigger a fix on drop, and ammo stacks trigger it via decrease_ob_nr).
+ */
 void material_attack_damage(object_t *op, int tries, int chance, int flags, int damage)
 {
     object_t *item;
     player_t *pl;
-    int flag_fix;
 
     if (op->type != PLAYER || !(pl = CONTR(op)))
         return;
-
-    flag_fix = 0;
 
     while (tries > 0)
     {
@@ -937,8 +945,6 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
             item = pl->equipment[PLAYER_EQUIP_WEAPON1]; // atm we have only this one weaponslot
             if (!item || item->item_condition <= 0)
             {
-                if (flag_fix)
-                    FIX_PLAYER(op, "material_attack_damage - leave");
                 return;
             }
         }
@@ -1018,15 +1024,15 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
             }
             else
             {
+                // Drop condition 0 item on ground, if not cursed/damned
                 item->item_condition = 0;
-                /* If the player is daft enough to let an item get broken in this way,
-                 * it falls off -- but this is not an easy way to beat a curse! */
                 if (!QUERY_FLAG(item, FLAG_CURSED) &&
                     !QUERY_FLAG(item, FLAG_DAMNED))
                 {
-                    ndi(NDI_UNIQUE, 0, op, "%s %s is broken and falls to the floor!",
+                    ndi(NDI_UNIQUE, 0, op, "%s %s broken and fall%s to the floor!",
                         query_name(item, op, ARTICLE_DEFINITE, 0),
-                        (item->nrof > 1) ? "are" : "is");
+                        (item->nrof > 1) ? "are" : "is",
+                        (item->nrof > 1) ? "" : "s");
                     (void)thing_drop_to_floor(op, item, item->nrof);
                 }
                 else
@@ -1035,12 +1041,13 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
                         query_name(item, op, ARTICLE_DEFINITE, 0),
                         (item->nrof > 1) ? "are" : "is");
                     OBJECT_UPDATE_UPD(item, UPD_QUALITY);
+                    FIX_PLAYER(op, "material_attack_damage");
                 }
             }
         }
         else
         {
-            // arrows don't drop condition, instead reduces the stack
+            // Arrows don't drop condition, instead reduces the stack.
             uint32 lost = final_damage + (RANDOM() % ((final_damage * 3) + 1));
             if (lost > item->nrof)
             {
@@ -1055,12 +1062,7 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
 
             decrease_ob_nr(item, lost);
         }
-
-        flag_fix = 1;
     }
-
-    if (flag_fix)
-        FIX_PLAYER(op, "material_attack_damage - end");
 }
 
 /* repair costs for item - owner is owner of that item */
