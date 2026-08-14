@@ -25,60 +25,103 @@
 
 static void Dequeue(sockbuf_struct *sb);
 
-/* Dynamically request and setup a "global working" socket buffer for a socket/player
- * This functions also returns from the <cmd><length><data> part the pointer to data[0]
- * The buffer can be setup indirect by SockBuf_xxx functions increasing the buffers len
- * counter or direct by using the returned char ptr. In that case we must tell the
- * finish function the length of data we put in the buffer.
- * Note: data_len is a "guessed length" value for the buffer size - not the real package len
+/* Dynamically request and setup a "global working" socket buffer for a socket/player.
+ * This function returns a pointer to the start of the payload data within the 
+ * <cmd><length><data> structure.
+ * The buffer can be populated indirectly via SockBuf_xxx functions (which increment 
+ * the length counter) or directly using the returned char pointer. In the latter case,
+ * the finishing function must be informed of the exact byte count appended.
+ * 
+ * Note: data_len is a "guessed length" value for buffer allocation - not the payload size!
+ *
+ * DESIGN NOTE (Dynamic Buffers):
+ * Attempting to append dynamic requests to an existing non-empty buffer works for static 
+ * sizes, but is a fundamental misconception for dynamic buffers. Buffer growth via realloc 
+ * is expensive: even with a larger initial pool chunk, handling ~64 KB payload leads to 
+ * ~10 memory reallocations and memcpys. This is easily triggered when SAs enter heavily 
+ * populated map spots or when players hoard large amounts of items in apartment on same spot.
+ *
+ * FIXES:
+ * - Resolved broken arithmetic where negative values (SOCKBUF_DYNAMIC -1, -2) were used 
+ *   directly in buffer size comparisons, previously causing obscure Valgrind-detected segfaults.
+ * - Dynamic requests now enforce a fresh buffer allocation from a pre-sized pool chunk.
+ *
+ * TODO: Rework functions like send_inventory() to pre-calculate payload length before requesting.
  */
 char *socket_buffer_request(NewSocket *ns, int data_len)
 {
+    int is_dynamic;
     int header_len;
-
+    int requested_alloc;
+    
     if (data_len == SOCKBUF_DYNAMIC_LARGE)
     {
+        is_dynamic = 1;
         header_len = SOCKBUF_HEADER_EXTENDED; // 5 Bytes
+        requested_alloc = 4080;// Forces 4096-byte (Huge) pool chunk (-8 byte chunk overhead)
+    }
+    else if (data_len == SOCKBUF_DYNAMIC) // -1
+    {
+        is_dynamic = 1;
+        header_len = SOCKBUF_HEADER_DEFAULT; // 3 Bytes
+        requested_alloc = 2032;// Forces 2048-byte (Medium) pool chunk (-8 byte chunk overhead)
     }
     else
     {
+        // Static allocation path
+        is_dynamic = 0;
         header_len = (data_len <= 0xffff)
                      ? SOCKBUF_HEADER_DEFAULT
                      : SOCKBUF_HEADER_EXTENDED;
+        requested_alloc = data_len + header_len;
     }
+
     sockbuf_struct *tmp = ns->sockbuf;
 
-    /* lets check we already have a "working buffer" */
-    if(!tmp)
-        ns->sockbuf = socket_buffer_get(data_len + header_len);
-    /* the buffer is already there... lets check there is enough space for data_len */
-    else if(tmp->bufsize - tmp->len < data_len + header_len)
+    /* DYNAMIC DESIGN CHOICE: 
+     * If receiving a dynamic request, OR if the remaining capacity is insufficient 
+     * for a static request, we MUST flush (enqueue) the active buffer and fetch a new one. */
+    if (tmp && (is_dynamic || (tmp->bufsize - tmp->len < requested_alloc)))
     {
-        /* we must request a new buffer - lets throw the old one in our send queue */
-        if(tmp->len)/* enqueue if there is anything in the buffer */
+        /* We must request a new buffer - throw the existing one into the send queue */
+        if (tmp->len) /* Enqueue if there is data pending */
             socket_buffer_enqueue(ns, tmp);
         else if(!tmp->queued && !(tmp->flags & SOCKBUF_FLAG_STATIC)) /* when not, release it! */
             return_poolchunk(tmp, tmp->pool);
-        else /* this should not be happen - tell the devs */
-            LOG(llevBug,"BUG: Blocked working socket_buffer not released in socket_buffer_request()\n");
+        else /* Should not happen */
+            LOG(llevBug, "BUG: Blocked working socket_buffer not released in socket_buffer_request()\n");
 
-        ns->sockbuf = socket_buffer_get(data_len + header_len);
+        tmp = NULL;
     }
-    tmp = ns->sockbuf;
+    
+    /* Allocate a fresh buffer if needed (or if the old one was evacuated above) */
+    if (!tmp)
+    {
+        ns->sockbuf = socket_buffer_get(requested_alloc);
+        tmp = ns->sockbuf;
+    }
+    
 #ifdef SEND_BUFFER_DEBUG
     LOG(llevDebug,"SOCKBUF: Requested buffer %p(%d) for %d + %d bytes\n", tmp, tmp->len, data_len, header_len);
 #endif
-    tmp->ns = ns; /* tell the sockbuf its direct connected to this socket */
+    tmp->ns = ns; /* Associate working buffer directly with this socket */
 
-    /* we first save the current buffer position - perhaps there is something already in */
+    /* Store starting offset (0 for fresh buffers) */
     tmp->request_len = tmp->len;
-    *(tmp->buf+tmp->len) = 0x00; /* ensure no flags are set */
 
-    if(data_len > 0xffff) /* increase to 5 byte header and set cmd flag for it */
-        *(tmp->buf+tmp->len) = 0x80;
-    tmp->len+=header_len;
+    /* Set extended header flag bit if necessary */
+    if (header_len == SOCKBUF_HEADER_EXTENDED)
+    {
+        *(tmp->buf + tmp->len) = 0x80;  
+    }
+    else // SOCKBUF_HEADER_DEFAULT
+    {
+        *(tmp->buf + tmp->len) = 0x00; 
+    }  
+        
+    tmp->len += header_len;
 
-    return (char *)(tmp->buf+tmp->len); /* for direct access we return the <data> of this buffer part */
+    return (char *)(tmp->buf+tmp->len);/* Return pointer to payload area */
 }
 
 /* we want increase the len of sbuf but that will break the bufsize.
