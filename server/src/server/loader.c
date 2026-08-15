@@ -292,6 +292,11 @@ static void fix_after_load(object_t *ob, _obX *obX)
         // FLAG_NO_INVENTORY should only forbid ob->inv for containers?
     }
 
+    if (QUERY_FLAG(ob, FLAG_CAN_STACK))
+    {
+        if (ob->nrof == 0) ob->nrof = 1;
+    }
+
     if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
     {
         /* FIXME: All system objects should be unidentifiable but these are (and
@@ -302,12 +307,13 @@ static void fix_after_load(object_t *ob, _obX *obX)
          // todo, we could simplify this, go in identify logics and make a check there for system objects?
          // but looks like we have also redundant extra checks for this at other places
         SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
+
+        return; // Prevents item-specific durability & curse processing
     }
 
-    if (QUERY_FLAG(ob, FLAG_CAN_STACK))
-    {
-        if (ob->nrof == 0) ob->nrof = 1;
-    }
+    /* Important: Defaulting item_condition from 0 to 100 on SPAWN_POINT_MOB
+     * would accidentally force a +/-100 stat reroll variance in adjust_monster(). */
+    if (ob->type == SPAWN_POINT_MOB) return;
 
     if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
     {
