@@ -39,7 +39,6 @@ resist_poison 100
 dam 57
 attack_acid 80
 attack_pierce 20
-item_condition 10
 weapon_speed 3.5
 speed -0.03
 level 1

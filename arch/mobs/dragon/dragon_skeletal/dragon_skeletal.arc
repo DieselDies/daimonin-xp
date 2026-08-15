@@ -44,7 +44,6 @@ resist_cleave 25
 resist_fear 100
 resist_cold -30
 dam 72
-item_condition 10
 weapon_speed 3.5
 attack_pierce 100
 speed -0.061

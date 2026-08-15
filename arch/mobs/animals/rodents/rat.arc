@@ -33,7 +33,6 @@ thacm 5
 resist_impact 10
 dam 52
 attack_cleave 100
-item_condition 10
 weapon_speed 3.5
 speed -0.03
 run_away 10
@@ -81,7 +80,6 @@ thacm 5
 resist_impact 10
 dam 52
 attack_cleave 100
-item_condition 10
 weapon_speed 3.5
 speed -0.03
 run_away 10
@@ -129,7 +127,6 @@ thacm 5
 resist_impact 10
 dam 52
 attack_cleave 100
-item_condition 10
 weapon_speed 3.5
 speed -0.03
 run_away 10
@@ -177,7 +174,6 @@ thacm 5
 resist_impact 10
 dam 52
 attack_cleave 100
-item_condition 10
 weapon_speed 3.5
 speed -0.03
 run_away 10

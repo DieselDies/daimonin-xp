@@ -43,7 +43,6 @@ resist_pierce 10
 resist_slash 10
 resist_channelling 50
 dam 36
-item_condition 10
 weapon_speed 3.5
 attack_impact 90
 attack_channelling 5

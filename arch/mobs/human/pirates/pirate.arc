@@ -42,7 +42,6 @@ resist_pierce 15
 resist_slash 15
 resist_channelling 25
 dam 40
-item_condition 10
 weapon_speed 3.5
 attack_pierce 100
 speed -0.0495
