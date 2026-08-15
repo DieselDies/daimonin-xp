@@ -25,7 +25,7 @@
 
 #include <global.h>
 
-static void Autogen(object_t *monster, sint16 diff);
+static void Autogen(object_t *monster, sint16 difficulty);
 static void RemoveStuff(object_t *where);
 static objectlink_t *get_linked_spawn(object_t *spawn);
 
@@ -40,63 +40,68 @@ static objectlink_t *get_linked_spawn(object_t *spawn);
  *         perfectly possible for a script to change the autogen values
  *         per mob, just an extra step.
  * CONS: * Less flexible to do it per spawnpoint than per mob. */
-static void Autogen(object_t *monster, sint16 diff)
+
+// Caller is responsible to call with a valid difficulty value.
+static void Autogen(object_t *monster, sint16 difficulty)
 {
     /* monster->item_quality autogenerates the mob's level as the
      * appropriate colour for the map difficulty. */
-    if (monster->item_quality)
-    {
-        sint16 level = MAX(1, MIN(monster->level, MAXMOBLEVEL)),
-               min,
-               max;
 
+    if (monster->item_quality > 0) // Monster wants dynamic level
+    {
+        sint16 level;
         switch (monster->item_quality)
         {
             case 1: /* green */
-                min = level_color[diff].green;
-                max = level_color[diff].blue - 1;
+                level = RANDOM_ROLL_IN_RANGE(level_color[difficulty].green, level_color[difficulty].blue - 1);
                 break;
 
             case 2: /* blue*/
-                min = level_color[diff].blue;
-                max = level_color[diff].yellow - 1;
+                level = RANDOM_ROLL_IN_RANGE(level_color[difficulty].blue, level_color[difficulty].yellow - 1);
                 break;
 
             case 3: /* yellow */
-                min = level_color[diff].yellow;
-                max = level_color[diff].orange - 1;
+                level = RANDOM_ROLL_IN_RANGE(level_color[difficulty].yellow, level_color[difficulty].orange - 1);
                 break;
 
             case 4: /* orange */
-                min = level_color[diff].orange;
-                max = level_color[diff].red - 1;
+                level = RANDOM_ROLL_IN_RANGE(level_color[difficulty].orange, level_color[difficulty].red - 1);
                 break;
 
             case 5: /* red */
-                min = level_color[diff].red;
-                max = level_color[diff].purple - 1;
+                level = RANDOM_ROLL_IN_RANGE(level_color[difficulty].red, level_color[difficulty].purple - 1);
                 break;
 
             case 6: /* purple */
-                min = level_color[diff].purple;
-                max = min + 1;
+                level = level_color[difficulty].purple;
                 break;
 
             default:
-                min = level;
-                max = min;
+                /* Map bug (e.g. item_quality >= 7). Fallback to static base level. */
+                LOG(llevInfo, "Autogen: Invalid item_quality %d on monster '%s'\n",
+                    monster->item_quality, STRING_OBJ_NAME(monster));
+                level = monster->level;
+                break;
         }
 
-        /* The old value of monster->level is the minimum the new value can
-         * be. */
+        /* The monster's original level acts as the absolute floor */
+        if (level < monster->level)
+            level = monster->level;
 
-        /* FIXME: Currently the level cap is 127. This is because for some
-         * reason level is sint8 in object.h. Making it unsigned or more
-         * bits would seem a more sensible move, but as level is used all
-         * over the place for all sorts of things, I can't be bothered to
-         * do all the testing such a change would need, hence the cap. */
-        monster->level = RANDOM_ROLL(MAX(level, MIN(min, MAXMOBLEVEL)),
-                                     MAX(level, MIN(max, MAXMOBLEVEL)));
+        /* Hard boundary check: level must be between 1 and MAXMOBLEVEL (127)
+         * Prevents signed 8-bit overflow when casting back to monster->level! */
+        if (level < 1)
+            level = 1;
+        else if (level > MAXMOBLEVEL)
+            level = MAXMOBLEVEL;
+
+        monster->level = (sint8)level;
+    }
+    else // Monster doesn't want dynamic level (item_quality == 0)
+    {
+        /* Sanity check for static level (sint8 can never exceed MAXMOBLEVEL 127 anyway) */
+        if (monster->level <= 0)
+            monster->level = 0;
     }
 
     // The code in adjust_monster was directly included in this function
@@ -112,25 +117,26 @@ static void Autogen(object_t *monster, sint16 diff)
     if (monster->abilities)
     {
         create_treasure_list(monster->abilities, monster, 0,
-            MAX(1, MIN(monster->level, MAXMOBLEVEL)), ART_CHANCE_UNSET, 0);
+            monster->level, ART_CHANCE_UNSET, 0);
     }
 
     SETUP_MOB_DATA(monster);
 }
 
-// randomize attack/resists in relation to monster->item_condition
-// sets monster attacks and resists dynamically, if not definied different from arch definitions (by mapmakers)
-// but only if arches are not zeroed (no resist/attack definitions by makmakers) or for resists also not maxed (100) = immun
-// if a mapmaker has set attacks/resists manuelly nothing will be changed here
-// the dynamically adjustment is in relation to monster->item_condition
-// the additionally added random rolled value is between - monster->item_condition and + monster->item_condition
-// this means a monster->item_condition = 50 would "tune" the original arcresists by rnd -50 to +50
-// capped on resists to -100 to +100
-// attack is equivalent logic for the roll, but the total result is capped to 0 to 200
-// monster->item_condition is a mapmaker adjustment to make definitions of resists and attacks a little more random
+/* =========================================================================
+ * MONSTER ATTRIBUTES DYNAMIC ADJUSTMENT
+ * =========================================================================
+ * Dynamically randomizes monster attacks and resistances based on the
+ * monster's `item_condition` modifier.
+ *
+ * Design Decisions:
+ * 1. condition == 0 is skipped entirely (bypasses processing for all standard mobs).
+ * 2. If triggered (condition > 0), ALL active non-zero attacks and resistances
+ *    are modified, ensuring consistent behavior for custom/special mobs (e.g. jesters).
+ * 3. Hard immunities (100) and disabled attributes (0) are strictly preserved.
+ * 4. Dynamic resists are capped from -100 to 100, where the dynamic attacks are capped from 0-200.
+ */
 
-// this means when arches say this is x% and mapmakers want this x% with the a dynamic item_condition %, this is not possible
-// if mapmakers want use the dynamic, they must know the original arch value and explizit can't use this value
 void adjust_monster(object_t *monster)
 {
     int i;
@@ -138,51 +144,85 @@ void adjust_monster(object_t *monster)
     if (monster->type != MONSTER)
         return;
 
-    /* monster->item_condition modifies the mob's attack_ and resist_ attributes
-     * that are non-zero in the arch and unchanged in the obj*. */
-    if (monster->item_condition > 0)
+    uint8 condition = monster->item_condition;
+
+    /* Early Out: Bypasses dynamic rerolling for standard monsters (condition == 0). */
+    if (condition == 0)
+        return;
+
+    for (i = 0; i < NROFATTACKS - 1; i++) // Skip last (internal) modifier
     {
-        for (i = 0; i < NROFATTACKS; i++)
+        /* -----------------------------------------------------------------
+         * 1. DYNAMIC ATTACK REROLL
+         * ----------------------------------------------------------------- */
+        int attack_val = monster->attack[i];
+
+        /* CRITICAL: Skip 0! Monsters must not randomly manifest 32 different attack types. */
+        if (attack_val > 0)
         {
-            int arcattack = monster->arch->clone.attack[i],
-                objattack = monster->attack[i],
-                arcresist = monster->arch->clone.resist[i],
-                objresist = monster->resist[i];
+            attack_val += RANDOM_ROLL_IN_RANGE(-condition, condition);
+            if (attack_val > 200)
+                monster->attack[i] = 200;
+            else if (attack_val < 0)
+                monster->attack[i] = 0;
+            else
+                monster->attack[i] = (uint8)attack_val;
+        }
 
-            if (arcattack != 0 && objattack == arcattack)
-            {
-                objattack += RANDOM_ROLL(0 - monster->item_condition, monster->item_condition);
-                monster->attack[i] = MAX(0, MIN(objattack, 200));
-            }
+        /* -----------------------------------------------------------------
+         * 2. DYNAMIC RESISTANCES REROLL
+         * ----------------------------------------------------------------- */
+        int resist_val = monster->resist[i];
 
-            /* resistances of 100 mean immunity. Don't mess with that. */
-            if (arcresist != 0 && arcresist != 100 && objresist == arcresist)
-            {
-                objresist += RANDOM_ROLL(0 - monster->item_condition, monster->item_condition);
-                monster->resist[i] = MAX(-100, MIN(objresist, 100));
-            }
+        /* Skip 0 (no resistance baseline) and 100 (absolute immunity). */
+        if (resist_val != 0 && resist_val != 100)
+        {
+            resist_val += RANDOM_ROLL_IN_RANGE(-condition, condition);
+            if (resist_val > 100)
+                monster->resist[i] = 100;
+            else if (resist_val < -100)
+                monster->resist[i] = -100;
+            else
+                monster->resist[i] = (sint8)resist_val;
         }
     }
 }
 
-
-/* central spawn point function.
- * Control, generate or remove the generated object.
+ /* =========================================================================
+ * CENTRAL SPAWN POINT LOGIC
+ * =========================================================================
+ * Controls the spawning, generation, lifecycle, and environment-driven removal
+ * of map monsters. Manages day/night shifts.
+ *
+ * Variables mapping:
+ * -> enemy       Pointer to the currently active spawned monster.
+ * -> last_eat    Map brightness condition required for this spawn point spawned mob.
+ * -> inv         Spawn inventory containing the blueprints (SPAWN_POINT_MOB).
+ * -> stats.sp    State tracking: -1 = active live-game loops. >= 0 = initial map load (default or forced spawn logic)
+ * -> last_sp     memory the last stats.sp when a mob spawned
+ * this is used to set stats.sp by map.c SaveObjects when a map is swapped(cached saved)
+ * -> last_grace  Chance modifier: -1 = spawn disabled, 0 = 1:1, >0 = 1:(x+1) chance
+ * -> stats.grace Spawn delay/force spawn timer.
+ * Timer adds a delay to all respawns, all non success spawns and forces the randomizer to spawn, if reached last_grace.
  */
+// arch spawn point has last_heal = 1, but not used here.
 
-// -> enemy        pointer to spawned monster or NULL
-// -> last_eat     map brightness monsters can spawn
-// -> inv          spawn inventory (empty spawnpoints without spawnmobs will be discarded here)
+// Changed : Only outerworld maps can influence spawning with brightness.
+// Changed : No more other light sources influencing spawning like torches or lightning.
+// Changed : Add spawn delay.
+// Changed : If a maximum of rolls (last_grace) is reached, the spawn is forced if mob matches the other criteria.
+// Info to legacy umfair spawns.
+// Info: Kill of spawned mob and the spawn point ticks are not syncron.
+// Means if a spawn point is checking for a death monster this could be milliseconds after or 1 sec after (depends on spawnpoint speed).
+# define SPAWN_DELAY 1 /* Extra ticks to buffer asynchronous mob-to-spawnpoint events */
+// We could increase this to 2 or 3, but better not more ...
+// Note: Unclean enemy_count definitions in spawnmobs could lead to VERY slow spawnings.
+// eg. someone adds only one mob with enemy_count 9999, would lead to a 1 of 10000 chance for the count roll.
 
-// ->stats.sp        spawn chance or stats.last_grace ???
-// -1 is special override
-// 0 = 1:1 chance
-// 1 = 1:2 chance
-
-// ->stats.last_grace
-// < 0 never spawn (-1)
-// 0 no spawn
-// I am not sure, what is the different between no and never spawn
+// Note: Legacy design of a force spawn roll.
+// Map can send a forced value 0-9999, that is used instead of the random roll.
+// Beside map swapping is adding the last spawnpoint value to this force roll, when a monster is unloaded.
+// So next reload of this swapped map, the same SPAWN monster blueprint is triggering, also its not the same monster.
 
 void spawn_point(object_t *op)
 {
@@ -190,11 +230,9 @@ void spawn_point(object_t *op)
     uint8         oflags;
     sint8         i;
     sint16        b;
-    int           rmt,
-                  tag;
-    object_t     *this,
-                 *mob,
-                 *next;
+    int           tag;
+    int           best_weight;
+    object_t     *this, *mob, *next;
     objectlink_t *mask;
 
     if (!op->map)
@@ -202,109 +240,230 @@ void spawn_point(object_t *op)
         return;
     }
 
-    msp = MSP_KNOWN(op);
-
-    if (op->enemy) // activ monster
+    /* =========================================================================
+     * 1. EARLY VALIDATION & MAPBUG CATCHER
+     * ========================================================================= */
+    mob = op->enemy;
+    /* Fix invalid mob pointer */
+    if (mob && !OBJECT_VALID(mob, op->enemy_count))
     {
-        if (OBJECT_VALID(op->enemy, op->enemy_count)) /* all ok, our spawn have fun */
-        {
-            // some mobs spawn only at special day time in relation to map brightness
-            if (op->last_eat) /* check darkness if needed */
-            {
-                b = brightness[ABS(op->last_eat)] * ((op->last_eat < 0) ? -1 : 1);
-
-                if (MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b))
-                {
-                    return;
-                }
-
-                /* darkness has changed - now remove the spawned monster */
-                remove_ob(op->enemy);
-                move_check_off(op->enemy, NULL, MOVE_FLAG_VANISHED);
-            }
-            else
-                return;
-        }
-        op->enemy = NULL; /* spawn point has nothing spawned */
+        op->enemy = NULL;
+        mob = NULL;
     }
 
-    /* a set sp value will override the spawn chance.
-     * with that "trick" we force for map loading the
-     * default spawns of the map because sp is 0 as default.
-     */
-
-    // sp == -1 forces spawn during map loading (default sp)
-
-    /*LOG(llevNoLog,"SPAWN...(%d,%d)",op->x, op->y);*/
-    if (op->stats.sp == -1)
+    /* Handle broken spawn points missing inventory */
+    if (!op->inv)
     {
-        int gg;
-        /* now lets decide we will have a spawn event */
-        if (op->last_grace <= -1) /* never */
-        {
-            /*LOG(llevNoLog," closed (-1)\n");*/
-            return;
-        }
-        if (op->last_grace && (gg = (RANDOM() % (op->last_grace + 1)))) /* if >0 and random%x is NOT null ... */
-        {
-            // for op->last_grace = 1 its %2, so gg could be 0 or 1, this means 50% chance (only gg == 0 is success)
-            // for op->last_grace = 2 its %3, so gg could be 0,1,2 this means 33% chance (only gg == 0 is success)
-
-
-            /*LOG(llevNoLog," chance: %d (%d)\n",gg,op->last_grace);*/
-            return;
-        }
-
-        op->stats.sp = (RANDOM() % SPAWN_RANDOM_RANGE);
-    }
-    /*LOG(llevNoLog," hit!: %d\n",op->stats.sp);*/
-
-    if (!op->inv) /* spawn point without inventory! */
-    {
-        LOG(llevMapbug, "MAPBUG:: Spawn point[%s %d %d] without inventory!\n",
+        LOG(llevMapbug, "MAPBUG:: Spawn point [%s %d %d] without inventory!\n",
             STRING_MAP_PATH(op->map), op->x, op->y);
-        /* kill this spawn point - its useless and need to fixed from the map maker/generator */
+
+        // E.g. situation : spawn point has spawned mob and admin empties spawn point inventory.
+        // We could also make this spawned mob homeless?
+        if (mob)
+        {
+            remove_ob(mob);
+            move_check_off(mob, NULL, MOVE_FLAG_VANISHED);
+        }
+
         remove_ob(op);
         move_check_off(op, NULL, MOVE_FLAG_VANISHED);
         return;
     }
 
-    /* now we move through the spawn point inventory and
-     * get the mob with a number under this value AND nearest.
-     */
-    rmt = 0;
-    mob = NULL;
+    msp = MSP_KNOWN(op);
+    int outsitemap = ((msp->flags & MSP_FLAG_DAYLIGHT) != 0);
 
-    FOREACH_OBJECT_IN_OBJECT(this, op, next)
+    /* =========================================================================
+     * 2. ACTIVE MONSTER LIFECYCLE & DAY/NIGHT MANAGEMENT
+     * ========================================================================= */
+    if (mob)
     {
-        if (this->type != SPAWN_POINT_MOB)
+        /* Fast Path: Underworld environments ignore day/night cycles entirely */
+        if (!outsitemap)
+            return;
+
+        sint16 light_req = op->last_eat;
+        /* Fast Path: No environmental light constraint defined for this point */
+        if (!light_req)
+            return;
+
+        if (light_req > 0)
         {
-            continue;
+            if (light_req > MAX_DARKNESS) light_req = MAX_DARKNESS;
+            sint16 b = brightness[light_req];
+            if (msp->map->tadnow->daylight_brightness >= b)
+                return;
+        }
+        else // light_req < 0
+        {
+            if (light_req < -MAX_DARKNESS) light_req = -MAX_DARKNESS;
+            sint16 b = brightness[-light_req];
+            if (msp->map->tadnow->daylight_brightness <= b)
+                return;
         }
 
-        if ((int)this->enemy_count <= op->stats.sp &&
-            (int)this->enemy_count >= rmt)
-        {
-            if (this->last_eat != 0) /* darkness */
-            {
-                b = brightness[ABS(this->last_eat)] * SGN(this->last_eat);
+        /* Environment shifted out of valid bounds. Evict the active monster. */
+        remove_ob(mob);
+        move_check_off(mob, NULL, MOVE_FLAG_VANISHED);
 
-                if (MSP_IS_APPROPRIATE_BRIGHTNESS(msp, b) == 0)
+        op->enemy = NULL;
+        mob = NULL;
+    }
+
+    /* =========================================================================
+     * 3. TIMERS & CHANCE CHECKS
+     * ========================================================================= */
+    if (op->last_grace <= -1) /* Spawnpoint explicitly disabled */
+    {
+        return;
+    }
+
+    int is_mapload;
+    if (op->stats.sp == -1) // live path (non maploading)
+    {
+        /* Delay Timer: Prevents instant-respawns caused by async object ticks
+         * dampens processing costs for light-sensitive spawners or unclean defined multimob spawner. */
+        op->stats.grace++;
+        if (op->stats.grace < 0)
+            return;
+
+        // If last_grace is reached we skip the roll.
+        // Means randomizer can only speed up the spawn, but can no more block spawning for minutes on bad rolls.
+        if (op->stats.grace < op->last_grace)
         {
-                    continue;
+            /* Dynamic spawn chance rolls (Legacy) */
+            if ((RANDOM() % (op->last_grace + 1)))
+            {
+                return;
+            }
+        }
+        is_mapload = 0;
+    }
+    else
+    {
+        /* First-pass switch during initial map loading. */
+         is_mapload = 1;
+    }
+
+     /* =========================================================================
+     * 4. BLUEPRINT SELECTION (Fast Path vs. Multi-Mob Roulette)
+     * ========================================================================= */
+    /* Find the first valid spawnable item in the inventory */
+    this = op->inv;
+    while (this)
+    {
+        if (this->type == SPAWN_POINT_MOB)
+        {
+            mob = this;
+            break;
+        }
+
+        this = this->below;
+    }
+
+    /* Inventory contains items, but no valid monster blueprint */
+    if (!mob)
+    {
+        LOG(llevMapbug, "MAPBUG:: Spawn point [%s %d %d] contains no SPAWN_POINT_MOB in inventory!\n",
+            STRING_MAP_PATH(op->map), op->x, op->y);
+        remove_ob(op);
+        move_check_off(op, NULL, MOVE_FLAG_VANISHED);
+        return;
+    }
+
+    int forced_spawn = op->stats.sp; // mem this
+    op->stats.sp = -1; // if we fail now, next try is with a delay
+
+    /* Arm the delay timer for the next cycle execution */
+    op->stats.grace = -1 - SPAWN_DELAY;
+
+    int mob_spawn_threshold = (int)(mob->enemy_count); // enemy_count is tag_t alias uint32
+
+    if (!mob->below)
+    {
+        /* FAST PATH: Single blueprint choice */
+        // Legacy design: 0 means we take this mob for sure.
+        if (mob_spawn_threshold > 0)
+        {
+            if (forced_spawn < 0) // -1 but we handle all negative as -1
+            {
+                if ((RANDOM() % SPAWN_RANDOM_RANGE) < mob_spawn_threshold)
+                    return;
+            }
+            else if (forced_spawn < mob_spawn_threshold)
+            {
+                return;
+            }
+        }
+    }
+    else
+    {
+        /* SLOW PATH: Multi-Mob weighted via enemy_count */
+        int roll = (forced_spawn < 0) ? (RANDOM() % SPAWN_RANDOM_RANGE) : forced_spawn;
+        this = mob->below; // mem this
+
+        if (mob_spawn_threshold == 0 || mob_spawn_threshold <= roll)
+        {
+            best_weight = mob_spawn_threshold;
+        }
+        else
+        {
+            best_weight = -1;
+            mob = NULL;
+        }
+
+        while (this)
+        {
+            if (this->type == SPAWN_POINT_MOB)
+            {
+                mob_spawn_threshold = (int)(this->enemy_count);
+
+                if (mob_spawn_threshold == 0)
+                {
+                    // We don't roll, we take this, if we have no other or we skip this.
+                    if (best_weight < 0)
+                    {
+                        best_weight = mob_spawn_threshold;
+                        mob = this;
+                    }
+                }
+                /* Pick the blueprint closest to the rolled value without exceeding it */
+                else if (mob_spawn_threshold <= roll && mob_spawn_threshold > best_weight)
+                {
+                    best_weight = mob_spawn_threshold;
+                    mob = this;
                 }
             }
-
-            rmt = (int)this->enemy_count;
-            mob = this;
+            this = this->below;
         }
     }
 
-    /* we try only ONE time a respawn of a pre setting - so careful! */
-    rmt = op->stats.sp;
-    op->stats.sp = -1;
-    if (!mob) /* well, this time we spawn nothing */
-        return;
+    if (!mob)
+    {
+        return; /* No suitable monster found */
+    }
+
+    /* =========================================================================
+     * 5. FINAL ENVIRONMENT LIGHT CHECK FOR SELECTED BLUEPRINT
+     * ========================================================================= */
+    if (mob->last_eat != 0 && outsitemap)
+    {
+        sint16 light_req = mob->last_eat;
+        if (light_req > 0)
+        {
+            if (light_req > MAX_DARKNESS) light_req = MAX_DARKNESS;
+            b = brightness[light_req];
+            if (msp->map->tadnow->daylight_brightness < b)
+                return; /* Too dark for a day monster */
+        }
+        else /* light_req < 0 */
+        {
+            if (light_req < -MAX_DARKNESS) light_req = -MAX_DARKNESS;
+            b = brightness[-light_req];
+            if (msp->map->tadnow->daylight_brightness > b)
+                return; /* Too bright for a night monster */
+        }
+    }
 
     /* This determines in which msp the spawned mob is inserted.
      *
@@ -315,12 +474,17 @@ void spawn_point(object_t *op)
      * This will insert the mob at the first available msp in the 7x7 grid
      * centered on the spawn point and withing LOS of the spawn point (so a
      * point in a house won't spawn in the street, but beware of windows). */
+
+    /* =========================================================================
+     * 6. OBJECT CLONING & POSITIONING
+     * ========================================================================= */
     oflags = OVERLAY_RANDOM | OVERLAY_SPECIAL | OVERLAY_WITHIN_LOS | OVERLAY_FIRST_AVAILABLE;
 
     if (!(mob = clone_object(mob, MONSTER, MODE_INVENTORY)) ||
         (i = overlay_find_free_by_flags(msp, mob, oflags)) == -1)
     {
-        return; /* that happens when we have no free spot....*/
+        return; /* Standard failure: Map segment full or allocation error */
+        // todo : could be interesting to track if and how often this happens
     }
 
     /* Browse mob->inv for random drops. If they do randomly drop, move their
@@ -329,10 +493,10 @@ void spawn_point(object_t *op)
      * Right call, wrong place. This should be logged (and possibly fixed)
      * during map load. */
 
-    // we have now lots of insert/remove action for this mob
-    // prevent unnecessary fix_player procesing, we we trigger it manuelly once at the end
+    /* Protect against excessive recalculation lag during bulk processing */
     SET_FLAG(mob, FLAG_NO_FIX_PLAYER);
 
+    /* Process nested loot tables (Random Drops) within the entity */
     FOREACH_OBJECT_IN_OBJECT(this, mob, next)
     {
         if (this->type == TYPE_RANDOM_DROP)
@@ -343,33 +507,32 @@ void spawn_point(object_t *op)
             {
                 FOREACH_OBJECT_IN_OBJECT(this, rd, next)
                 {
-                    // remove random drop from random drop container and insert it in mob
+                    // Remove random drop from random drop container and insert it in mob.
                     remove_ob(this);
                     insert_ob_in_ob(this, mob);
                 }
 
                 next = rd->below;
             }
-            // remove random drop container
-            remove_ob(rd); // another fixmonster
+            // Remove random drop container.
+            remove_ob(rd);
         }
     }
 
-    // calc x, y of multiparts
+    /* Synchronize hitboxes and spatial structures for multi-tile entities */
     FOREACH_PART_OF_OBJECT(this, mob, next)
     {
+        // todo: Test what happens when a spawn point for multitiles is at max x,y?
         this->map = op->map;
         this->x = msp->x + this->arch->clone.x + OVERLAY_X(i);
         this->y = msp->y + this->arch->clone.y + OVERLAY_Y(i);
     }
 
-    // plugin PRESPAWN event, frequently high used for dungeons
+    /* Trigger pre-spawn hooks (e.g., used by procedural dungeon generators) */
     plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_PRESPAWN, op, mob, NULL, NULL, 0, 0, 0);
-    // last NULL is for a pointer to a shstr_t *msg, can we use this to silence plugin output?
-    // atm dungeon prespawn events are spamming the logs
 
-    // mob masks to give mob multiply abilities
-    // mainly used by dungeons to build up dynamically mask in relation to dungeon tier level
+    /* Process masks to give mobs multiply abilities. */
+    // Mainly used by dungeons to build up dynamically mask scaling in relation to dungeon tier levels.
     mask = mob->masks = op->masks;
     while (mask)
     {
@@ -377,7 +540,7 @@ void spawn_point(object_t *op)
         mask = mask->next;
     }
 
-    // some dynamically pre adjustments (monster level, items and abilities, randomize attack/resists)
+    // Some dynamically pre adjustments (monster level, items and abilities, randomize attack/resists)
     Autogen(mob, op->map->difficulty);
 
     /* normal spawning may be interrupted by a script, allowing you to do
@@ -388,9 +551,13 @@ void spawn_point(object_t *op)
      * can be infinite). */
     tag = mob->count;
     CLEAR_FLAG(mob, FLAG_NO_FIX_PLAYER);
+
+    /* Allow environmental scripts to intercept or override spawning behaviors */
+    // todo rethink this implementation
+    // we can't trust a 0 return, because script could simply has forgotten to set the return value to 1
     if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, mob, NULL, NULL, 0, 0, 0))
     {
-
+        // plugin return 1 is handled like we spam a homeless mob?
         if (OBJECT_VALID(mob, tag))
         {
             mob->last_eat = 0;
@@ -400,70 +567,44 @@ void spawn_point(object_t *op)
         return;
     }
 
-    /* setup special monster -> spawn point values */
-    op->last_eat = 0;
-    if (mob->last_eat) /* darkness controled spawns */
-    {
-        op->last_eat = mob->last_eat;
-        mob->last_eat = 0;
-    }
+    /* =========================================================================
+     * 7. FINALIZATION, LINKING & SPAWN PROTECTION
+     * ========================================================================= */
+    op->last_eat = mob->last_eat; // copy value from mob to spawnpoint
+    op->last_sp = mob_spawn_threshold; // copy our mob spawn threshold to the forced spawn memory.
+    // if map is swaped this goes op->stats.sp.
 
-    op->last_sp = rmt; /* this is the last rand() for what we have spawned! */
+    mob->last_eat = 0;
 
-    op->enemy = mob; /* chain the mob to our spawn point */
+    // link mob to spawn point
+    op->enemy = mob;
     op->enemy_count = mob->count;
 
-    /* perhaps we have later more unique mob setting - then we can store it here too. */
-
-    this = arch_to_object(op->other_arch); /* create spawn info */
-    this->owner = op; /* chain spawn point to our mob */
+    /* Create spawn info object */
+    // todo : check if this is anywhere used or only ballast?
+    this = arch_to_object(op->other_arch);
+    this->owner = op; /* Link spawnpoint as owner */
     this->owner_count = op->count;
+
     SET_FLAG(this, FLAG_NO_FIX_OBJECT);
-    insert_ob_in_ob(this, mob);      /* and put it in the mob */
+    insert_ob_in_ob(this, mob); /* Insert in mob */
     CLEAR_FLAG(this, FLAG_NO_FIX_OBJECT);
-    SET_MULTI_FLAG(mob, FLAG_SPAWN_MOB); /* FINISH: now mark our mob as a spawn */
-    // protection against unfair spawns, give player some reaction time
-    mob->speed_left = -1;
-    SET_FLAG(mob, FLAG_SPAWN_IMMUNE);
-    FIX_MONSTER(mob, "spawn_point"); /* fix all the values and add in possible abilities or forces ... */
 
-    /* *now* all is done - *now* put it on map */
-    /* I am not 100% sure this change is best, but it seems that sometimes a
-     * mob spawns on the same square as a spell is travelling over which
-     * results in the immediate destruction on the mob (for example, it happens
-     * often in planes/demon_plane/stoneglow/guild_wiz/stoneglow_wiz_novicet
-     * where the 'mobs' (Training Targets) are weak and spawn frequently).
-     * -- Smacky 20101024 */
-#if 0
-    if (!insert_ob_in_map(mob, mob->map, op, 0))
-        LOG(llevBug, "BUG:: %s/spawn_point(): Could not insert mob (%s[%d]) in map!\n",
-            __FILE__, STRING_OBJ_NAME(op), TAG(op));
+    SET_MULTI_FLAG(mob, FLAG_SPAWN_MOB); /* Mark mob(parts) as a spawn */
 
-    /* initialise any beacons in the newly spawned mob's inv */
-    next = mob;
-    while (next)
+    /* Apply spawn immunity and state freezes strictly during non-mapload phases */
+    if (!is_mapload)
     {
-        next = find_next_object(next, TYPE_BEACON, FNO_MODE_ALL, mob);
-        if (next)
-            object_initializers[TYPE_BEACON](next);
+        mob->speed_left = -2;             /* Freeze initial tick action */
+        SET_FLAG(mob, FLAG_SPAWN_IMMUNE); /* Protect from player target damage */
     }
-#else
-    /* If the above comment is correct, we hardly need to spam the log with
-     * this message, and even if we do it is INFO not BUG and concerns mob, not
-     * op.
-     * -- Smacky 20101024 */
-#if 0
-    if (!insert_ob_in_map(mob, mob->map, op, 0))
-    {
-        LOG(llevInfo, "INFO:: %s/spawn_point(): Mob (%s[%d] map '%s') was destroyed during spawn!\n",
-            __FILE__, STRING_OBJ_NAME(mob), TAG(mob), mob->map->path);
-    }
-    else
-#else
+
+    FIX_MONSTER(mob, "spawn_point");
+
+    /* Commit fully configured structure to the active map segment */
     if (insert_ob_in_map(mob, op->map, op, 0))
-#endif
     {
-        /* initialise any beacons in the newly spawned mob's inv */
+        /* Initialise any beacons packed inside the entity inventory */
         next = mob;
         while (next)
         {
@@ -472,7 +613,19 @@ void spawn_point(object_t *op)
                 object_initializers[TYPE_BEACON](next);
         }
     }
-#endif
+    else
+    {
+        LOG(llevInfo, "BUG:: %s/spawn_point(): Could not insert mob (%s[%d]) in map!\n",
+            __FILE__, STRING_OBJ_NAME(mob), TAG(mob));
+        // could be also triggered in relation to map egded spawn points with overlapping multitiles?
+
+        /* I am not 100% sure this change is best, but it seems that sometimes a
+         * mob spawns on the same square as a spell is travelling over which
+         * results in the immediate destruction on the mob (for example, it happens
+         * often in planes/demon_plane/stoneglow/guild_wiz/stoneglow_wiz_novicet
+         * where the 'mobs' (Training Targets) are weak and spawn frequently).
+         * -- Smacky 20101024 */
+    }
 }
 
 /* make_mob_homeless() turns mob (which is basically already spawned) into
