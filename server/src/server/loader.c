@@ -311,9 +311,27 @@ static void fix_after_load(object_t *ob, _obX *obX)
         return; // Prevents item-specific durability & curse processing
     }
 
-    /* Important: Defaulting item_condition from 0 to 100 on SPAWN_POINT_MOB
-     * would accidentally force a +/-100 stat reroll variance in adjust_monster(). */
-    if (ob->type == SPAWN_POINT_MOB) return;
+     /* WORKAROUND / TECHNICAL DEBT:
+     * BUGFIX: Loader automatically defaults 'item_condition == 0' to 100.
+     * While meant for equipment/items, 'item_condition' is overloaded on monsters
+     * and spawn blueprints to control dynamic stat variance (adjust_monster()).
+     *
+     * If condition 0 gets overwritten to 100 here:
+     * 1. Archetype Loading: MONSTER arches with 0 condition get blown up to 100.
+     * 2. Map Loading: SPAWN_POINT_MOB instances get overwritten to 100 as well.
+     *
+     * In both cases, this accidentally triggers a massive +/-100 stat reroll variance
+     * in adjust_monster().
+     *
+     * TODO: Refactor the loader to explicitly check for inventory/equipment item
+     * types instead of applying blanket overrides to all objects, or explicitly set
+     * condition 100 in item archetypes directly.
+     */
+
+    if (ob->type == MONSTER || ob->type == SPAWN_POINT_MOB)
+    {
+        return;
+    }
 
     if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
     {
