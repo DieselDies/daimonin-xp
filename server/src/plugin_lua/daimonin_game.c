@@ -133,7 +133,7 @@ static struct constant_decl preset_game_constants[] =
     {"CLONE_WITHOUT_INVENTORY", MODE_NO_INVENTORY},
 
     /* colours (newclient.h) -- deprecated, use NDI_COLR_* */
-    // why deprecate these names? and if so, why not use "NDI_WHITE" for NDI_WHITE? 
+    // why deprecate these names? and if so, why not use "NDI_WHITE" for NDI_WHITE?
     {"COLOR_WHITE",   NDI_WHITE},
     {"COLOR_ORANGE",  NDI_ORANGE},
     {"COLOR_NAVY",    NDI_NAVY},
@@ -385,6 +385,22 @@ static struct constant_decl preset_game_constants[] =
     {"TYPE_CORPSE",           CORPSE},
     {"TYPE_DISEASE",          DISEASE},
     {"TYPE_SYMPTOM",          SYMPTOM},
+
+    /* sub type defines for fast force identification */
+    {"SUBTYPE_FORCE_NORMAL",      SUBTYPE_FORCE_NORMAL},
+    {"SUBTYPE_FORCE_DEPLETE",     SUBTYPE_FORCE_DEPLETE},
+    {"SUBTYPE_FORCE_DRAIN",       SUBTYPE_FORCE_DRAIN},
+    {"SUBTYPE_FORCE_SLOWED",      SUBTYPE_FORCE_SLOWED},
+    {"SUBTYPE_FORCE_FEAR",        SUBTYPE_FORCE_FEAR},
+    {"SUBTYPE_FORCE_SNARE",       SUBTYPE_FORCE_SNARE},
+    {"SUBTYPE_FORCE_PARALYZE",    SUBTYPE_FORCE_PARALYZE},
+    {"SUBTYPE_FORCE_CONFUSED",    SUBTYPE_FORCE_CONFUSED},
+    {"SUBTYPE_FORCE_BLIND",       SUBTYPE_FORCE_BLIND},
+    {"SUBTYPE_FORCE_POISON",      SUBTYPE_FORCE_POISON},
+    {"SUBTYPE_FORCE_DEATHSICK",   SUBTYPE_FORCE_DEATHSICK},
+    {"SUBTYPE_FORCE_POTION",      SUBTYPE_FORCE_POTION},
+    {"SUBTYPE_FORCE_DOT",         SUBTYPE_FORCE_DOT},
+    {"SUBTYPE_FORCE_RESERVATION", SUBTYPE_FORCE_RESERVATION},
 
     /* logging modes (logger.h) */
     {"LOG_MAPBUG",  llevMapbug},
