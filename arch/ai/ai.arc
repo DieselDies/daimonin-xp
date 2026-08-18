@@ -7,7 +7,7 @@ look_for_other_mobs
 friendship
 choose_enemy
 
-moves: 
+moves:
 # stand_still
 sleep
 # run_away_from_enemy hp_threshold=6

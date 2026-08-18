@@ -8,7 +8,7 @@ look_for_other_mobs
 friendship
 choose_enemy
 
-moves: 
+moves:
 sleep
 move_towards_waypoint
 move_towards_enemy

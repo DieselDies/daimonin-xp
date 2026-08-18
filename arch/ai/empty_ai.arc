@@ -3,7 +3,7 @@ name Empty AI
 msg
 # A braindead but efficient AI declaration
 processes:
-moves: 
+moves:
 actions:
 endmsg
 face ai.101

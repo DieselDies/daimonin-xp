@@ -11,7 +11,7 @@ choose_enemy
 attraction arch=apple01.101:100 arch=carrot01.101:100
 # Food is type 6
 
-moves: 
+moves:
 sleep
 move_towards_enemy
 move_towards_enemy_last_known_pos

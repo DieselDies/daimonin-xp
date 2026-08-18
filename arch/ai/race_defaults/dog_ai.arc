@@ -11,7 +11,7 @@ choose_enemy
 attraction arch=lantern_magic.131:100 type=6:150 cursedtype=6:-300
 # Food is type 6
 
-moves: 
+moves:
 sleep
 move_towards_enemy
 move_towards_enemy_last_known_pos

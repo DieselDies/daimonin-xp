@@ -114,7 +114,7 @@ nrof 1
 end
 Object mstar_2h
 layer 3
-name 2h-morningstar 
+name 2h-morningstar
 face mstar_2h.101
 weapon_speed 4.35
 attack_impact 100

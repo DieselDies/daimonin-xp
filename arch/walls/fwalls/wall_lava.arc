@@ -76,5 +76,5 @@ layer 5
 type 77
 no_pick 1
 no_pass 1
-glow_radius 5   
+glow_radius 5
 end
