@@ -16,6 +16,7 @@ type 99
 material 2
 material_real 65
 nrof 1
+item_condition 100
 end
 Object leggings_scale
 name scale leggings
@@ -35,4 +36,5 @@ type 99
 material 2
 material_real 65
 nrof 1
+item_condition 100
 end

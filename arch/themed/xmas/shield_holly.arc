@@ -16,6 +16,7 @@ material 2
 weight 1500
 value 120
 is_named 1
+item_condition 100
 end
 Object shield_holly
 name large holly shield
@@ -34,4 +35,5 @@ material_real 323
 weight 1100
 value 130
 is_named 1
+item_condition 100
 end

@@ -8,12 +8,11 @@ level 1
 can_stack 1
 speed_left 0.015
 attack_poison 100
-item_quality 100
 nrof 1
 layer 3
 type 7
 material 32
-material_real -1
 value 0
 weight 50
+item_condition 100
 end

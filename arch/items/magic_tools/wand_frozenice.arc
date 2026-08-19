@@ -14,4 +14,5 @@ weight 450
 material 16
 is_named 1
 nrof 1
+item_condition 100
 end

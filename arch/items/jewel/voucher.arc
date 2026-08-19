@@ -14,4 +14,5 @@ can_stack 1
 msg
 By King Sigmar. This royal voucher allows to buy equipment in the royal amoury.
 endmsg
+item_condition 100
 end

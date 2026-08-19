@@ -17,6 +17,7 @@ ac 7
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object guisarme
 name guisarme
@@ -37,6 +38,7 @@ ac 7
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object partisan
 name partisan
@@ -57,6 +59,7 @@ ac 8
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object pike
 name pike
@@ -77,6 +80,7 @@ ac 6
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object ranseur
 name ranseur
@@ -97,4 +101,5 @@ ac 6
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end

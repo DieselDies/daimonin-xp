@@ -13,6 +13,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object shortsword
 name shortsword
@@ -29,6 +30,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object tulwar
 name tulwar
@@ -45,4 +47,5 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end

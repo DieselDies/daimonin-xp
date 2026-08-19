@@ -26,4 +26,5 @@ is_magical 1
 weight 550
 value 40000
 nrof 1
+item_condition 100
 end

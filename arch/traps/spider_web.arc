@@ -9,4 +9,5 @@ is_animated 1
 anim_speed 25
 no_pick 1
 material 128
+item_condition 100
 end

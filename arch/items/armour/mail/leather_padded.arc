@@ -13,6 +13,7 @@ value 15
 material 8
 material_real 193
 nrof 1
+item_condition 100
 end
 Object padded_cloth
 name padded cloth armour
@@ -39,4 +40,5 @@ value 15
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end

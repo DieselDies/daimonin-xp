@@ -22,4 +22,5 @@ type 99
 material_real 449
 material 128
 nrof 1
+item_condition 100
 end

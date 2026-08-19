@@ -18,4 +18,6 @@ is_thrown 1
 weight 500
 value 2
 material 64
+material_real 385
+item_condition 100
 end

@@ -9,7 +9,6 @@ type 74
 animation lantern_pumpk_a
 anim_speed 4
 material 32
-material_real -1
 value 450
 weight 1500
 maxhp 1000
@@ -17,6 +16,7 @@ food 1000
 speed 0.15
 last_eat 1
 last_sp 3
+item_condition 100
 end
 
 Object lantern_pumpk_b
@@ -30,7 +30,6 @@ type 74
 animation lantern_pumpk_b
 anim_speed 4
 material 32
-material_real -1
 value 450
 weight 1500
 maxhp 1000
@@ -38,6 +37,7 @@ food 1000
 speed 0.15
 last_eat 1
 last_sp 3
+item_condition 100
 end
 
 Object lantern_pumpk_c
@@ -51,7 +51,6 @@ type 74
 animation lantern_pumpk_c
 anim_speed 4
 material 32
-material_real -1
 value 450
 weight 1500
 maxhp 1000
@@ -59,6 +58,7 @@ food 1000
 speed 0.15
 last_eat 1
 last_sp 3
+item_condition 100
 end
 
 Object lantern_pumpk_d
@@ -72,7 +72,6 @@ type 74
 animation lantern_pumpk_d
 anim_speed 4
 material 32
-material_real -1
 value 450
 weight 1500
 maxhp 1000
@@ -80,4 +79,5 @@ food 1000
 speed 0.15
 last_eat 1
 last_sp 3
+item_condition 100
 end

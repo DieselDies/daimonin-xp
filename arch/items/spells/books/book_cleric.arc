@@ -9,4 +9,5 @@ material 1
 value 150
 weight 950
 nrof 1
+item_condition 100
 end

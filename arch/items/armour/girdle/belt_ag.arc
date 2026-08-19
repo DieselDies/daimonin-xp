@@ -20,4 +20,5 @@ ac 1
 last_heal 32
 value 500
 nrof 1
+item_condition 100
 end

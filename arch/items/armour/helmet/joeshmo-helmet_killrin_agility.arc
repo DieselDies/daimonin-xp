@@ -14,8 +14,7 @@ dex 5
 dam 3
 can_see_in_dark 1
 path_denied 6
-material 0
-material_real -1
+material 256
 item_quality 90
 resist_impact 18
 resist_slash 18
@@ -37,4 +36,5 @@ nrof 1
 msg
 Story: Everything becomes clearer to you with this helmet equipped!
 endmsg
+item_condition 100
 end

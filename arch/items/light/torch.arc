@@ -16,6 +16,7 @@ food 500
 speed 0.15
 last_eat 1
 last_sp 3
+item_condition 100
 end
 
 Object torch_burnt
@@ -29,4 +30,5 @@ material 144
 weight 425
 nrof 1
 identified 1
+item_condition 100
 end

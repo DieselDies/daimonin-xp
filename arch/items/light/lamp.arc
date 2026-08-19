@@ -16,4 +16,5 @@ speed 0.15
 last_eat 1
 last_sp 5
 nrof 1
+item_condition 100
 end

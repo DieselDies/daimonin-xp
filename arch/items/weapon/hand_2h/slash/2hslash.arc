@@ -16,6 +16,7 @@ wc 35
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object fujian
 name fu-jian
@@ -35,6 +36,7 @@ wc 36
 weight 2050
 value 800
 nrof 1
+item_condition 100
 end
 Object no_dachi
 name no-dachi
@@ -54,6 +56,7 @@ wc 36
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object panzerstecher
 name Panzerstecher
@@ -73,6 +76,7 @@ wc 36
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object scythe_war
 name war scythe
@@ -92,6 +96,7 @@ wc 34
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object sword2h
 name two-handed sword
@@ -111,6 +116,7 @@ wc 36
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object sword_double
 name double sword
@@ -130,6 +136,7 @@ wc 37
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end
 Object sword_great
 name great sword
@@ -149,4 +156,5 @@ wc 34
 weight 2150
 value 750
 nrof 1
+item_condition 100
 end

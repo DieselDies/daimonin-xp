@@ -16,4 +16,5 @@ hp 20
 maxhp 20
 level 1
 nrof 1
+item_condition 100
 end

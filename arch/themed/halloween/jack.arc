@@ -11,7 +11,6 @@ is_animated 1
 is_turnable 1
 anim_speed 4
 material 32
-material_real -1
 weight 1500
 maxhp 1000
 food 1000
@@ -19,4 +18,5 @@ value 450
 speed 0.15
 last_eat 1
 last_sp 5
+item_condition 100
 end

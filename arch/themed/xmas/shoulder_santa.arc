@@ -24,4 +24,5 @@ material_real 449
 material 128
 value 50
 weight 150
+item_condition 100
 end

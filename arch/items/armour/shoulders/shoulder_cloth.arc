@@ -22,4 +22,5 @@ material 128
 value 50
 weight 150
 nrof 1
+item_condition 100
 end

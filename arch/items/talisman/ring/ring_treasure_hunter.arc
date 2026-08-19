@@ -23,4 +23,5 @@ endmsg
 nrof 1
 name Grand ring
 title of the treasure hunter
+item_condition 100
 end

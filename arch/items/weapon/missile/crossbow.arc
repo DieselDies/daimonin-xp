@@ -16,4 +16,5 @@ wc 50
 last_sp 5
 value 450
 nrof 1
+item_condition 100
 end

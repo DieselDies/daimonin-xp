@@ -17,6 +17,7 @@ ac 9
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object glaive
 name glaive
@@ -37,6 +38,7 @@ ac 7
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object naginata
 name naginata
@@ -57,6 +59,7 @@ ac 5
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object zuidao
 name zui-dao
@@ -77,6 +80,7 @@ ac 8
 weight 4900
 value 875
 nrof 1
+item_condition 100
 end
 Object zuipudao
 name zui-pudao
@@ -97,4 +101,5 @@ ac 8
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end

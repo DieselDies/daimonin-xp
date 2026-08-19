@@ -14,6 +14,7 @@ container 12000
 weight 12000
 weapon_speed 1.0
 nrof 1
+item_condition 100
 end
 
 Object locker5
@@ -32,4 +33,5 @@ container 7500
 weight 7500
 weapon_speed 1.0
 nrof 1
+item_condition 100
 end

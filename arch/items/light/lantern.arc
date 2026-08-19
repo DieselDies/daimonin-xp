@@ -22,6 +22,7 @@ msg
 There is no obvious way for you to operate the lantern.
 endmsg
 nrof 1
+item_condition 100
 end
 
 Object lantern2_magic.131
@@ -48,4 +49,5 @@ msg
 There is no obvious way for you to operate the lantern.
 endmsg
 nrof 1
+item_condition 100
 end

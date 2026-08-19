@@ -25,6 +25,7 @@ material 128
 is_animated 1
 animation cloak_santa
 anim_speed 5
+item_condition 100
 end
 
 Object scarf
@@ -50,4 +51,5 @@ resist_paralyze 4
 resist_snare 4
 material_real 449
 material 128
+item_condition 100
 end

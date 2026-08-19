@@ -7,6 +7,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_e2
@@ -18,6 +19,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_ne1
@@ -29,6 +31,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_ne2
@@ -40,6 +43,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_n1
@@ -51,6 +55,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_n2
@@ -62,6 +67,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_nw1
@@ -73,6 +79,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_nw2
@@ -84,6 +91,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_w1
@@ -95,6 +103,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_w2
@@ -106,6 +115,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_sw1
@@ -117,6 +127,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_sw2
@@ -128,6 +139,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_s1
@@ -139,6 +151,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_s2
@@ -150,6 +163,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_se1
@@ -161,6 +175,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_se2
@@ -172,4 +187,5 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end

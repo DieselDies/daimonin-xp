@@ -15,4 +15,5 @@ material 70
 hp 5
 maxhp 5
 nrof 1
+item_condition 100
 end

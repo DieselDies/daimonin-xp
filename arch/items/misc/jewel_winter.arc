@@ -9,6 +9,7 @@ value 10
 weight 150
 is_named 1
 nrof 1
+item_condition 100
 end
 Object coal_lump
 name lump
@@ -22,4 +23,5 @@ value 10
 weight 150
 is_named 1
 nrof 1
+item_condition 100
 end

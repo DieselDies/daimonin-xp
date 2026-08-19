@@ -7,6 +7,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_purple_s
 name crystal
@@ -16,6 +17,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal_red
 name crystal
@@ -26,6 +28,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_red_s
 name crystal
@@ -35,6 +38,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal_yellow
 name crystal
@@ -45,6 +49,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_yellow_s
 name crystal
@@ -54,6 +59,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal_green
 name crystal
@@ -64,6 +70,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_green_s
 name crystal
@@ -73,6 +80,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal_blue
 name crystal
@@ -83,6 +91,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_blue_s
 name crystal
@@ -92,6 +101,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal_white
 name crystal
@@ -102,6 +112,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 Object crystal_white_s
 name crystal
@@ -111,6 +122,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal10
 name crystal
@@ -120,6 +132,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal11
 name crystal
@@ -129,6 +142,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal12
 name crystal
@@ -138,6 +152,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal13
 name crystal
@@ -147,6 +162,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 Object crystal14
 name crystal
@@ -156,4 +172,5 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end

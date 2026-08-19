@@ -14,4 +14,5 @@ is_turnable 1
 is_animated 1
 anim_speed 4
 speed -0.02
+item_condition 100
 end

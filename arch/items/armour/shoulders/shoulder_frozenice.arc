@@ -18,4 +18,5 @@ value 75
 weight 750
 is_named 1
 nrof 1
+item_condition 100
 end

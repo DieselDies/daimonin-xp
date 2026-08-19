@@ -6,8 +6,8 @@ animation full_xmas_tree
 is_animated 1
 anim_speed 4
 speed 0.1
-item_quality 80
-item_condition 80
+item_quality 100
+item_condition 100
 nrof 1
 layer 3
 type 79

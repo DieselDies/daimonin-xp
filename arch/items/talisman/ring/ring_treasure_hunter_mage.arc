@@ -27,4 +27,5 @@ endmsg
 nrof 1
 name Grand Treasure Hunters ring
 title of the mage
+item_condition 100
 end

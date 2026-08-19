@@ -11,4 +11,6 @@ container 500000
 weight 60000
 no_pick 1
 invulnerable 1
+item_condition 100
+item_quality 100
 end

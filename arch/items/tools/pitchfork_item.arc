@@ -7,4 +7,5 @@ material 18
 value 65
 layer 3
 nrof 1
+item_condition 100
 end

@@ -16,4 +16,5 @@ last_sp 5
 weight 1250
 material 144
 food 1
+item_condition 100
 end

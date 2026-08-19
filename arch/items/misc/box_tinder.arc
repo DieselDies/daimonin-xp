@@ -3,9 +3,10 @@ name tinder box
 face box_tinder.101
 type 79
 layer 3
-material_real -1
+material_real 65
 material 18
 value 100
 weight 400
 nrof 1
+item_condition 100
 end

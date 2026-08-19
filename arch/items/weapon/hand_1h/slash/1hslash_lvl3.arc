@@ -15,6 +15,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object ninjato
 name ninjato
@@ -33,6 +34,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object sword
 name sword
@@ -51,6 +53,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object sword_curved
 name curved sword
@@ -69,6 +72,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object wakizashi
 name wakizashi
@@ -87,4 +91,5 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end

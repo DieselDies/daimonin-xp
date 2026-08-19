@@ -17,6 +17,7 @@ material_real 65
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end
 Object lucern_hammer
 layer 3
@@ -37,4 +38,5 @@ material_real 65
 weight 4500
 value 875
 nrof 1
+item_condition 100
 end

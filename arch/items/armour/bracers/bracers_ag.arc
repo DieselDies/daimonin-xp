@@ -21,4 +21,5 @@ value 950
 weight 850
 nrof 1
 
+item_condition 100
 end

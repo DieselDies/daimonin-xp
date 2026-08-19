@@ -21,4 +21,5 @@ msg
 There is no obvious way for you to operate the glower.
 endmsg
 nrof 1
+item_condition 100
 end

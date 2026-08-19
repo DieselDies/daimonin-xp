@@ -15,4 +15,6 @@ weight 1500
 value 1500
 material 32
 nrof 1
+item_quality 40
+item_condition 100
 end

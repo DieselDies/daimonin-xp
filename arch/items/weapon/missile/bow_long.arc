@@ -16,4 +16,5 @@ face bow_long.101
 weight 1700
 value 1450
 nrof 1
+item_condition 100
 end

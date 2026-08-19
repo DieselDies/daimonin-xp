@@ -14,4 +14,5 @@ is_dust 1
 weight 15
 value 3
 level 1
+item_condition 100
 end

@@ -10,8 +10,8 @@ layer 3
 can_stack 1
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end

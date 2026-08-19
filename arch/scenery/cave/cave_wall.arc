@@ -7,6 +7,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_m1
@@ -18,6 +19,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_md1
@@ -29,6 +31,7 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end
 
 Object cave_wall_mu1
@@ -40,4 +43,5 @@ layer 5
 no_pass 1
 blocksview 1
 no_pick 1
+item_condition 100
 end

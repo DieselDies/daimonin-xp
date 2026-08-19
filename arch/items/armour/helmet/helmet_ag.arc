@@ -20,4 +20,5 @@ last_heal 36
 ac 1
 value 650
 nrof 1
+item_condition 100
 end

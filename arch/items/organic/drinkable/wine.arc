@@ -11,9 +11,9 @@ layer 3
 type 6
 speed_left 0.002
 material 32
-material_real -1
 value 125
 weight 100
+item_condition 100
 end
 Object redwine
 name red wine
@@ -28,9 +28,9 @@ layer 3
 type 6
 speed_left 0.002
 material 32
-material_real -1
 value 125
 weight 110
+item_condition 100
 end
 Object champagne
 name champagne
@@ -45,7 +45,7 @@ layer 3
 type 6
 speed_left 0.002
 material 32
-material_real -1
 value 600
 weight 100
+item_condition 100
 end

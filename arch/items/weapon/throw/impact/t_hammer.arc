@@ -20,4 +20,5 @@ material 80
 material_real 65
 weight 22
 value 2
+item_condition 100
 end

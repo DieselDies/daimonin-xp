@@ -15,6 +15,7 @@ material_real 258
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object hammer_war
 name war hammer
@@ -33,6 +34,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mace_battle
 name battle mace
@@ -51,6 +53,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mace_spiked_war
 name spiked war mace
@@ -69,6 +72,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mace_war
 name war mace
@@ -87,6 +91,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mstar_large
 name large morningstar
@@ -105,6 +110,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object shootingstar
 name shootingstar
@@ -123,4 +129,5 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end

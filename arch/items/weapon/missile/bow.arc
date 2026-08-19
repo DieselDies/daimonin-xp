@@ -16,4 +16,5 @@ face bow.101
 weight 1300
 value 450
 nrof 1
+item_condition 100
 end

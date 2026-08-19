@@ -17,4 +17,6 @@ animation snow_ball2
 anim_speed 5
 is_thrown 1
 value 2
+item_quality 40
+item_condition 100
 end

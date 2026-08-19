@@ -7,9 +7,9 @@ anim_speed 1
 speed 1
 type 79
 layer 3
-material_real -1
 material 64
 value 150
 weight 320
 nrof 1
+item_condition 100
 end

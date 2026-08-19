@@ -29,7 +29,6 @@ resist_sonic 20
 deflect_missile 20
 path_denied 4
 material 256
-material_real 0
 item_quality 90
 resist_poison 20
 resist_lifesteal 20
@@ -44,4 +43,5 @@ nrof 1
 msg
 Story: The Killrin Priests were said to have the power of life and death woven into thier robes. Killrins magic and ways once riegned over the Demon Plane, now only stories are remembered. The exceptionally light cloth was woven by town priests in the light of a full moon, giving them the ability to resist certain attacks. All other information has either been lost or destroyed.
 endmsg
+item_condition 100
 end

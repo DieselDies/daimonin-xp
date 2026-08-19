@@ -16,6 +16,7 @@ material_real 65
 weight 2500
 value 750
 nrof 1
+item_condition 100
 end
 Object axe_2h_battle
 name 2h battle axe
@@ -35,6 +36,7 @@ material_real 65
 weight 2500
 value 750
 nrof 1
+item_condition 100
 end
 Object axe_2h_great
 name 2h great axe
@@ -54,6 +56,7 @@ material_real 65
 weight 2500
 value 750
 nrof 1
+item_condition 100
 end
 Object axe_2h_war
 name 2h war axe
@@ -73,6 +76,7 @@ material_real 65
 weight 2500
 value 750
 nrof 1
+item_condition 100
 end
 Object doubleji
 name double ji
@@ -92,6 +96,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object mattock
 name mattock
@@ -111,4 +116,5 @@ material_real 65
 weight 2500
 value 750
 nrof 1
+item_condition 100
 end

@@ -16,6 +16,7 @@ weight 17
 value 2
 material 2
 material_real 65
+item_condition 100
 end
 
 Object bolt_wintersevent
@@ -37,4 +38,5 @@ weight 17
 value 1
 material 2
 material_real 65
+item_condition 100
 end

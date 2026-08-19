@@ -16,6 +16,7 @@ weight 15
 value 2
 material 16
 material_real 257
+item_condition 100
 end
 
 Object arrow_wintersevent
@@ -37,4 +38,5 @@ weight 15
 value 2
 material 16
 material_real 257
+item_condition 100
 end

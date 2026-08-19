@@ -17,6 +17,7 @@ material 2
 weight 1500
 value 120
 nrof 1
+item_condition 100
 end
 Object shield_battle
 name battle shield
@@ -36,6 +37,7 @@ material 2
 weight 1500
 value 310
 nrof 1
+item_condition 100
 end
 Object blade_stopper
 name blade stopper
@@ -55,6 +57,7 @@ material 2
 weight 1350
 value 320
 nrof 1
+item_condition 100
 end
 Object small_shield
 name small shield
@@ -73,6 +76,7 @@ resist_pierce 6
 weight 940
 value 25
 nrof 1
+item_condition 100
 end
 Object shield_round
 name round shield
@@ -92,6 +96,7 @@ material 16
 weight 1600
 value 115
 nrof 1
+item_condition 100
 end
 Object buckler
 name buckler
@@ -109,6 +114,7 @@ material 16
 weight 1500
 value 20
 nrof 1
+item_condition 100
 end
 Object net_cloth
 name net
@@ -138,6 +144,7 @@ material_real 449
 weight 700
 value 120
 nrof 1
+item_condition 100
 end
 Object shield
 name shield
@@ -157,6 +164,7 @@ material 2
 weight 1500
 value 120
 nrof 1
+item_condition 100
 end
 Object shield_bone
 name bone shield
@@ -175,6 +183,7 @@ material_real 705
 weight 1100
 value 130
 nrof 1
+item_condition 100
 end
 Object shield_chitin
 name shield
@@ -193,6 +202,7 @@ material_real 323
 weight 1100
 value 130
 nrof 1
+item_condition 100
 end
 Object shield_defender
 name defender
@@ -212,6 +222,7 @@ material 2
 weight 1500
 value 324
 nrof 1
+item_condition 100
 end
 Object shield_demon
 name demon shield
@@ -232,6 +243,7 @@ material 2
 weight 1500
 value 110
 nrof 1
+item_condition 100
 end
 Object shield_protector
 name protector
@@ -251,6 +263,7 @@ material 2
 weight 1600
 value 150
 nrof 1
+item_condition 100
 end
 Object shield_war
 name war shield
@@ -270,6 +283,7 @@ material 2
 weight 1550
 value 100
 nrof 1
+item_condition 100
 end
 Object shield_eye
 name eye shield
@@ -289,6 +303,7 @@ material 2
 weight 1500
 value 175
 nrof 1
+item_condition 100
 end
 Object shield_heater
 name heater shield
@@ -308,6 +323,7 @@ material 2
 weight 1250
 value 110
 nrof 1
+item_condition 100
 end
 Object shield_high
 name high shield
@@ -327,6 +343,7 @@ material 2
 weight 1300
 value 150
 nrof 1
+item_condition 100
 end
 Object shield_kite
 name kite shield
@@ -346,6 +363,7 @@ material 2
 weight 1350
 value 115
 nrof 1
+item_condition 100
 end
 Object shield_scale
 name shield
@@ -365,6 +383,7 @@ material_real 324
 weight 1300
 value 100
 nrof 1
+item_condition 100
 end
 Object shield_holy
 name holy shield
@@ -384,6 +403,7 @@ material 2
 weight 1500
 value 110
 nrof 1
+item_condition 100
 end
 Object shield_skull
 name skull shield
@@ -404,4 +424,5 @@ material 2
 weight 2000
 value 110
 nrof 1
+item_condition 100
 end

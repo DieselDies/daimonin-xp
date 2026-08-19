@@ -16,6 +16,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object cleaver_battle
 name battle cleaver
@@ -35,4 +36,5 @@ material_real 65
 weight 1250
 value 35
 nrof 1
+item_condition 100
 end

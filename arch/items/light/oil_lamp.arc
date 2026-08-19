@@ -10,4 +10,5 @@ weight 400
 food 800
 can_stack 1
 nrof 1
+item_condition 100
 end

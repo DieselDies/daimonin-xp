@@ -17,4 +17,5 @@ material 2
 material_real 65
 weight 1750
 nrof 1
+item_condition 100
 end

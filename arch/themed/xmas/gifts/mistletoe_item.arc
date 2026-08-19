@@ -8,4 +8,5 @@ material 8
 layer 3
 value 3
 weight 100
+item_condition 100
 end

@@ -7,4 +7,5 @@ material 16
 value 100
 weight 200
 item_quality 100
+item_condition 100
 end

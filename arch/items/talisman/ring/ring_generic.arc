@@ -8,4 +8,5 @@ type 70
 material_real 641
 material 1024
 nrof 1
+item_condition 100
 end

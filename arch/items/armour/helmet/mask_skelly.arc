@@ -14,4 +14,5 @@ value 1700
 material 1024
 material_real 643
 nrof 1
+item_condition 100
 end

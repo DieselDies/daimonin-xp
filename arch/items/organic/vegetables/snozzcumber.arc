@@ -11,7 +11,7 @@ can_stack 1
 type 6
 speed_left 0.002
 material 32
-material_real -1
 value 8
 weight 240
+item_condition 100
 end

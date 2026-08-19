@@ -25,7 +25,6 @@ maxgrace 50
 maxhp 50
 stealth 1
 path_denied 4
-material_real 0
 item_quality 90
 resist_poison 10
 resist_lifesteal 10
@@ -36,9 +35,10 @@ is_magical 1
 layer 3
 last_heal 32
 type 99
-material 2
+material 256
 nrof 1
 msg
 Story: Killrin Priests were not only around to heal and help the community. Many times they were required to fight along side the warriors in battle. These boots were inlaid with soft mugwump hair to provide its user with comfort for long hours of running if needed.
 endmsg
+item_condition 100
 end

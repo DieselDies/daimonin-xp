@@ -11,6 +11,7 @@ material 8
 layer 3
 value 3
 weight 100
+item_condition 100
 end
 
 Object toy_elf_santa
@@ -23,4 +24,5 @@ material 8
 layer 3
 value 3
 weight 100
+item_condition 100
 end

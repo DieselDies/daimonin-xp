@@ -21,4 +21,5 @@ resist_paralyze 4
 resist_snare 4
 value 25
 material 128
+item_condition 100
 end

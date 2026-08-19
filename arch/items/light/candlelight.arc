@@ -17,6 +17,7 @@ nrof 1
 identified 1
 known_magical 1
 known_cursed 1
+item_condition 100
 end
 
 Object candlelight2.101
@@ -38,6 +39,7 @@ nrof 1
 identified 1
 known_magical 1
 known_cursed 1
+item_condition 100
 end
 
 Object candlelight3.101
@@ -59,6 +61,7 @@ nrof 1
 identified 1
 known_magical 1
 known_cursed 1
+item_condition 100
 end
 
 Object candlelight4.101
@@ -80,4 +83,5 @@ nrof 1
 identified 1
 known_magical 1
 known_cursed 1
+item_condition 100
 end

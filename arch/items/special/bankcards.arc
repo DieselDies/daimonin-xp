@@ -10,6 +10,7 @@ value 10
 weight 20
 item_quality 100
 identified 1
+item_condition 100
 end
 Object bankcard_silver
 name bankcard
@@ -24,6 +25,7 @@ weight 20
 item_quality 100
 item_level 50
 identified 1
+item_condition 100
 end
 Object bankcard_gold
 name bankcard
@@ -38,6 +40,7 @@ weight 20
 item_quality 100
 item_level 100
 identified 1
+item_condition 100
 end
 Object bankcard_royal
 name royal bankcard
@@ -54,4 +57,5 @@ item_level 110
 is_magical 1
 known_magical 1
 identified 1
+item_condition 100
 end

@@ -2,7 +2,6 @@ Object key_eretomb
 name eretomb cellar key
 layer 3
 race keys
-item_quality 100
 slaying set_individual_value
 face key_eretomb.101
 type 21

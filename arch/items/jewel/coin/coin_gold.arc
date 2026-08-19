@@ -7,9 +7,10 @@ face goldcoin.101
 can_stack 1
 nrof 1
 type 36
-item_quality 100
 material 1024
 material_real 646
 value 10000
 weight 10
+item_quality 100
+item_condition 100
 end

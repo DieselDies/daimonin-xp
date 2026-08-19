@@ -6,4 +6,5 @@ type 79
 material 64
 no_pass 1
 no_pick 1
+item_condition 100
 end

@@ -14,4 +14,5 @@ value 20
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end

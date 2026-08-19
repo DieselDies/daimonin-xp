@@ -7,6 +7,7 @@ mpart_id 1
 layer 4
 no_pass 1
 no_pick 1
+item_condition 100
 end
 More
 Object table_largeb

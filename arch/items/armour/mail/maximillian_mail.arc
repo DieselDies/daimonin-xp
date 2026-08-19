@@ -4,7 +4,6 @@ face magic_mail3.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 99
 is_magical 1
 ac 13
@@ -16,4 +15,5 @@ resist_pierce 30
 weight 24500
 value 252600
 nrof 1
+item_condition 100
 end

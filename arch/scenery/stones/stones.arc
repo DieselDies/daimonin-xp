@@ -5,6 +5,7 @@ face stone1.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object stone2
@@ -14,6 +15,7 @@ face stone2.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object stone3
@@ -23,6 +25,7 @@ face stone3.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object stone4
@@ -32,6 +35,7 @@ face stone4.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object stone5
@@ -41,6 +45,7 @@ face stone5.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object stone6
@@ -50,6 +55,7 @@ face stone6.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
 
 Object small_stones
@@ -59,5 +65,5 @@ face small_stones.101
 type 79
 material 64
 no_pick 1
+item_condition 100
 end
-

@@ -13,6 +13,7 @@ material_real 65
 weight 520
 value 150
 nrof 1
+item_condition 100
 end
 Object dagger_large
 name large dagger
@@ -29,6 +30,7 @@ material_real 65
 weight 520
 value 150
 nrof 1
+item_condition 100
 end
 Object dagger_small
 name small dagger
@@ -45,4 +47,5 @@ material_real 65
 weight 520
 value 150
 nrof 1
+item_condition 100
 end

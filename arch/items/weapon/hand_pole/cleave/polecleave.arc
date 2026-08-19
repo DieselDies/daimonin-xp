@@ -17,6 +17,7 @@ material_real 65
 weight 4600
 value 875
 nrof 1
+item_condition 100
 end
 Object fuji
 name fu-ji
@@ -37,6 +38,7 @@ material_real 65
 weight 4600
 value 875
 nrof 1
+item_condition 100
 end
 Object halberd
 name halberd
@@ -57,6 +59,7 @@ material_real 65
 weight 4600
 value 875
 nrof 1
+item_condition 100
 end
 Object spetum
 name spetum
@@ -77,6 +80,7 @@ material_real 65
 weight 4600
 value 875
 nrof 1
+item_condition 100
 end
 Object taiji
 name tai-ji
@@ -97,6 +101,7 @@ material_real 65
 weight 4750
 value 875
 nrof 1
+item_condition 100
 end
 Object voulge
 name voulge
@@ -117,4 +122,5 @@ material_real 65
 weight 4600
 value 875
 nrof 1
+item_condition 100
 end

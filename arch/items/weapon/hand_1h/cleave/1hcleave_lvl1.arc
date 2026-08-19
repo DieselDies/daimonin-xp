@@ -13,6 +13,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object pick_axe
 name pick axe
@@ -29,6 +30,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object whip
 name whip
@@ -45,4 +47,5 @@ material_real 193
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end

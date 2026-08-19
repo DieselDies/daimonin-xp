@@ -15,6 +15,8 @@ nrof 1
 animation snow_ball
 anim_speed 5
 is_thrown 1
+item_quality 40
 weight 30
 value 2
+item_condition 100
 end

@@ -11,7 +11,7 @@ type 6
 identified 1
 nrof 1
 material 32
-material_real -1
 value 10
 weight 125
+item_condition 100
 end

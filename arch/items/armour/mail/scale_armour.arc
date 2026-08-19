@@ -17,6 +17,7 @@ resist_pierce 16
 weight 13000
 value 1800
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail1
 name black dragon mail
@@ -24,7 +25,6 @@ face dsm_black.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -39,6 +39,7 @@ resist_death 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail2
 name blue dragon mail
@@ -46,7 +47,6 @@ face dsm_blue.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -61,6 +61,7 @@ resist_cold 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail3
 name green dragon mail
@@ -68,7 +69,6 @@ face dsm_green.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -83,6 +83,7 @@ resist_poison 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail4
 name grey dragon mail
@@ -90,7 +91,6 @@ face dsm_grey.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -105,6 +105,7 @@ resist_acid 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail5
 name red dragon mail
@@ -112,7 +113,6 @@ face dsm_red.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -127,6 +127,7 @@ resist_fire 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail6
 name white dragon mail
@@ -134,7 +135,6 @@ face dsm_white.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -149,6 +149,7 @@ resist_light 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end
 Object dragon_scale_mail7
 name yellow dragon mail
@@ -156,7 +157,6 @@ face dsm_yellow.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 70
 is_magical 1
 ac 11
@@ -171,4 +171,5 @@ resist_electricity 50
 weight 31500
 value 262500
 nrof 1
+item_condition 100
 end

@@ -16,4 +16,5 @@ last_sp 4
 weight 550
 value 200
 nrof 1
+item_condition 100
 end

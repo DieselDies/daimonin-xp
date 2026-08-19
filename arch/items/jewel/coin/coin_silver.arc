@@ -7,9 +7,10 @@ can_stack 1
 face silvercoin.101
 nrof 1
 type 36
-item_quality 100
 material 1024
 material_real 645
 value 100
 weight 5
+item_quality 100
+item_condition 100
 end

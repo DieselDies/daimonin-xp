@@ -9,6 +9,7 @@ no_pass 1
 no_pick 1
 blocksview 1
 obscuresview 1
+item_condition 100
 end
 More
 Object rock_big6b
@@ -23,4 +24,5 @@ no_pass 1
 no_pick 1
 blocksview 1
 obscuresview 1
+item_condition 100
 end

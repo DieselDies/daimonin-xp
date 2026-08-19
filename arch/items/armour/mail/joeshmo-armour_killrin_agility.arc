@@ -37,9 +37,9 @@ speed 1
 weight 1300
 value 45000
 material 256
-material_real 0
 nrof 1
 msg
 Long ago the wars of Moroch weighed heavily on the Killrin race. The Killrin hunters forged their rarest metals with the soul of an undead raas, creating and armour with a power that had no equal. Instructions and recipes have long since been destroyed.
 endmsg
+item_condition 100
 end

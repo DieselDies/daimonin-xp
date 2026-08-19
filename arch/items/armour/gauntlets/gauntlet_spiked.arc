@@ -14,4 +14,5 @@ resist_pierce 8
 value 100
 weight 950
 nrof 1
+item_condition 100
 end

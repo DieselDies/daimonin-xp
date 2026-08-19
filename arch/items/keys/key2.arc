@@ -1,7 +1,6 @@
 Object key2
 name key
 race keys
-item_quality 100
 slaying set_individual_value
 layer 3
 face key2.111

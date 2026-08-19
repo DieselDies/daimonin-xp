@@ -27,4 +27,5 @@ nrof 1
 msg
 Story: Made from the Smiths secret underground shop.  These boots promise to leave a dent in your enemies arse!
 endmsg
+item_condition 100
 end

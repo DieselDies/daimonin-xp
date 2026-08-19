@@ -15,6 +15,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object pallasch
 name pallasch
@@ -33,6 +34,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object rapier
 name rapier
@@ -51,6 +53,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object saber
 name saber
@@ -69,4 +72,5 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end

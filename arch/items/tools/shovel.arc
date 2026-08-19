@@ -5,4 +5,5 @@ no_pick 1
 type 79
 layer 4
 nrof 1
+item_condition 100
 end

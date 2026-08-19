@@ -16,6 +16,7 @@ speed 0.15
 last_eat 1
 last_sp 3
 nrof 1
+item_condition 100
 end
 
 Object candle_purp_burnt
@@ -28,4 +29,5 @@ subtype 2
 material 144
 weight 425
 nrof 1
+item_condition 100
 end

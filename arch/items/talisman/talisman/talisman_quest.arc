@@ -8,6 +8,7 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end
 Object talisman_quest_p2
 name talisman piece
@@ -19,6 +20,7 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end
 Object talisman_quest_p3
 name talisman piece
@@ -30,6 +32,7 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end
 Object talisman_quest_p4
 name talisman piece
@@ -41,6 +44,7 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end
 Object talisman_quest_p5
 name talisman piece
@@ -52,6 +56,7 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end
 Object talisman_quest
 name talisman
@@ -63,4 +68,5 @@ material 1024
 weight 500
 value 450
 nrof 1
+item_condition 100
 end

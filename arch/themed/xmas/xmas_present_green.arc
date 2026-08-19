@@ -12,4 +12,5 @@ value 13
 weight 250
 container 75000
 weapon_speed 1.0
+item_condition 100
 end

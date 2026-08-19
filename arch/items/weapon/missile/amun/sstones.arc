@@ -16,6 +16,7 @@ weight 12
 value 2
 material 64
 material_real 385
+item_condition 100
 end
 
 Object sstone_wintersevent
@@ -37,4 +38,5 @@ weight 12
 value 2
 material 64
 material_real 385
+item_condition 100
 end

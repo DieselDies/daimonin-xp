@@ -14,8 +14,7 @@ dex 4
 dam 5
 deflect_castable 15
 path_denied 6
-material 0
-material_real -1
+material 256
 item_quality 90
 resist_impact 25
 resist_slash 25
@@ -38,4 +37,5 @@ nrof 1
 msg
 Story: Once a battle raged between the Killrin army and the forces of Moroch, the spell casters were too strong for the flanks of the Killrins. So they gathered their best blacksmiths and rarest materials, and forged a shield with great power and the ability to reflect spells. That day was a great victory for the Killrin race.
 endmsg
+item_condition 100
 end

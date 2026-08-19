@@ -15,8 +15,7 @@ path_denied 6
 quest_item 1
 one_drop 1
 stealth 1
-material 0
-material_real -1
+material 256
 item_quality 90
 resist_impact 12
 resist_slash 12
@@ -37,4 +36,5 @@ nrof 1
 msg
 Story: Worn by the hunters in the Killrins community, these boots were designed for speed and stealth while on the prowl. The bottom of these boots material is so soft yet durable they make little noise while walking through the forest, making it easier to sneak up on prey.
 endmsg
+item_condition 100
 end

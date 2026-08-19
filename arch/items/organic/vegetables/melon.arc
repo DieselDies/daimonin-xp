@@ -10,8 +10,8 @@ nrof 1
 layer 3
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 12
 weight 1750
+item_condition 100
 end

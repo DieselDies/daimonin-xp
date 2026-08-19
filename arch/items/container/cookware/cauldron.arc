@@ -14,6 +14,7 @@ is_cauldron 1
 weapon_speed 1.0
 value 100000
 nrof 1
+item_condition 100
 end
 Object bad_cauldron
 name cracked cauldron
@@ -30,4 +31,5 @@ container 250000
 weapon_speed 1.5
 value 5
 nrof 1
+item_condition 100
 end

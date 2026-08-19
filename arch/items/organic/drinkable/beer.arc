@@ -13,4 +13,5 @@ speed_left 0.002
 material 32
 value 8
 weight 300
+item_condition 100
 end

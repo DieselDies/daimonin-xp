@@ -8,4 +8,5 @@ material 8
 value 10
 weight 200
 nrof 1
+item_condition 100
 end

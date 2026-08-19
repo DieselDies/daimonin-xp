@@ -16,6 +16,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object saber_willow
 name willow leaf saber
@@ -35,6 +36,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object shiavona
 name shiavona
@@ -54,6 +56,7 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end
 Object spatha
 name spatha
@@ -73,4 +76,5 @@ material_real 65
 weight 1075
 value 350
 nrof 1
+item_condition 100
 end

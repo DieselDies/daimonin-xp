@@ -7,4 +7,5 @@ type 79
 weight 1500000
 no_pass 1
 no_pick 1
+item_condition 100
 end

@@ -3,12 +3,11 @@ name beholder eye
 layer 3
 identified 1
 face eye_beholder.101
-item_quality 100
-material_real -1
 material 32
 can_stack 1
 type 86
 weight 600
 value 150
 nrof 1
+item_condition 100
 end

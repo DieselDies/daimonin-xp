@@ -17,6 +17,7 @@ resist_pierce 35
 weight 19500
 value 2550
 nrof 1
+item_condition 100
 end
 Object plate_scale_armour
 name plate scale armour
@@ -38,6 +39,7 @@ resist_corruption 10
 weight 19500
 value 255000
 nrof 1
+item_condition 100
 end
 Object dragon_plate_armour
 name dragon plate armour
@@ -59,6 +61,7 @@ resist_godpower 10
 weight 19500
 value 255000
 nrof 1
+item_condition 100
 end
 Object dragon_chain_armour
 name dragon chain armour
@@ -80,4 +83,5 @@ resist_aether 10
 weight 19500
 value 255000
 nrof 1
+item_condition 100
 end

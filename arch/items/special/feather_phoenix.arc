@@ -16,4 +16,5 @@ material 32
 weight 10
 value 10000
 identified 1
+item_condition 100
 end

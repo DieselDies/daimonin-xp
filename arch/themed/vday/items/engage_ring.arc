@@ -6,7 +6,7 @@ can_stack 1
 nrof 1
 layer 3
 material 64
-material_real -1
 value 10000
 weight 50
+item_condition 100
 end

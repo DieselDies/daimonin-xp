@@ -4,7 +4,6 @@ face crystal_mail.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 65
 is_magical 1
 ac 10
@@ -18,4 +17,5 @@ resist_pierce 50
 weight 34500
 value 252600
 nrof 1
+item_condition 100
 end

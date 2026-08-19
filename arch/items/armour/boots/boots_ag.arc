@@ -19,4 +19,5 @@ resist_cleave 8
 resist_slash 8
 type 99
 nrof 1
+item_condition 100
 end

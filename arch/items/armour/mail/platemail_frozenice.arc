@@ -19,4 +19,5 @@ weight 29500
 value 2600
 is_named 1
 nrof 1
+item_condition 100
 end

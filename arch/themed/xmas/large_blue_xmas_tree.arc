@@ -2,8 +2,8 @@ Object large_blue_xmas_tree
 name large tree and table
 face tabletree3.101
 identified 1
-item_quality 80
-item_condition 80
+item_quality 100
+item_condition 100
 nrof 1
 layer 3
 type 79

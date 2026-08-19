@@ -6,6 +6,7 @@ material 64
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 
 Object obstacle_volcano_2
@@ -20,6 +21,7 @@ animation obstacle_volcano_2
 is_animated 1
 anim_speed 3
 speed 1
+item_condition 100
 end
 
 Object obstacle_volcano_3
@@ -31,6 +33,7 @@ glow_radius 3
 layer 5
 no_pick 1
 no_pass 1
+item_condition 100
 end
 
 Object obstacle_volcano_4
@@ -42,6 +45,7 @@ layer 5
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end
 
 Object obstacle_volcano_5
@@ -58,6 +62,7 @@ is_animated 1
 anim_speed 3
 speed 1
 obscuresview 1
+item_condition 100
 end
 
 Object obstacle_volcano_6
@@ -70,4 +75,5 @@ glow_radius 3
 no_pick 1
 no_pass 1
 obscuresview 1
+item_condition 100
 end

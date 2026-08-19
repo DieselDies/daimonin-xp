@@ -15,6 +15,7 @@ resist_cold 2
 material_real 193
 material 8
 type 99
+item_condition 100
 end
 Object boots_mukluks
 name mukluks
@@ -33,4 +34,5 @@ resist_cold 5
 material_real 193
 material 8
 type 99
+item_condition 100
 end

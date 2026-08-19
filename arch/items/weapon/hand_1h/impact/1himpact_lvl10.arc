@@ -16,6 +16,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object hammer_battle
 name battle hammer
@@ -35,4 +36,5 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end

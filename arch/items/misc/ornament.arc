@@ -9,6 +9,7 @@ layer 3
 value 10
 weight 50
 nrof 1
+item_condition 100
 end
 Object ornament_b
 name ornament
@@ -21,6 +22,7 @@ layer 3
 value 10
 weight 50
 nrof 1
+item_condition 100
 end
 Object ornament_c
 name ornament
@@ -33,6 +35,7 @@ layer 3
 value 10
 weight 50
 nrof 1
+item_condition 100
 end
 Object ornament_d
 name ornament
@@ -45,4 +48,5 @@ layer 3
 value 10
 weight 50
 nrof 1
+item_condition 100
 end

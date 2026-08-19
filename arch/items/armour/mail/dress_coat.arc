@@ -23,6 +23,7 @@ value 15
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object coat_expensive
 name coat
@@ -49,6 +50,7 @@ value 15
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object coat_simple
 name coat
@@ -75,6 +77,7 @@ value 15
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object coat_mage
 name mage coat
@@ -102,4 +105,5 @@ value 150
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end

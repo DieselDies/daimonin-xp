@@ -16,6 +16,7 @@ value 50
 weight 50000
 randomitems chest
 nrof 1
+item_condition 100
 end
 
 Object random_chest_black
@@ -36,6 +37,7 @@ value 50
 weight 50000
 randomitems chest
 nrof 1
+item_condition 100
 end
 
 Object random_chest_metal
@@ -56,4 +58,5 @@ value 50
 weight 50000
 randomitems chest
 nrof 1
+item_condition 100
 end

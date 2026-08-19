@@ -4,7 +4,6 @@ face magic_ringmail2.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 99
 is_magical 1
 ac 13
@@ -16,6 +15,7 @@ resist_pierce 45
 weight 20000
 value 252600
 nrof 1
+item_condition 100
 end
 Object dragon_ring_mail
 name dragon ring mail
@@ -23,7 +23,6 @@ face magic_ringmail1.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 99
 is_magical 1
 ac 16
@@ -39,6 +38,7 @@ resist_death 10
 weight 20000
 value 252600
 nrof 1
+item_condition 100
 end
 Object demon_plate_mail
 name demon plate mail
@@ -46,7 +46,6 @@ face plate_mail2.101
 type 16
 layer 3
 material 256
-material_real 0
 item_quality 99
 is_magical 1
 ac 16
@@ -64,4 +63,5 @@ resist_lifesteal 10
 weight 20000
 value 252600
 nrof 1
+item_condition 100
 end

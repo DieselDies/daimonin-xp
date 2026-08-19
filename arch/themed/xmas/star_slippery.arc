@@ -11,9 +11,7 @@ glow_radius 1
 dam 0
 wc 0
 material 256
-material_real 0
-item_quality 5
-item_condition 5
+item_quality 40
 proof_phy 1
 proof_ele 1
 proof_mag 1
@@ -42,4 +40,5 @@ type 13
 subtype 129
 is_thrown 1
 value 2
+item_condition 100
 end

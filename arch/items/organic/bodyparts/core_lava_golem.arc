@@ -8,9 +8,9 @@ speed 1
 type 79
 layer 3
 can_stack 1
-material_real -1
 material 57
 value 150
 weight 300
 nrof 1
+item_condition 100
 end

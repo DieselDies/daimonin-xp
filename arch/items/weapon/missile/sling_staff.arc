@@ -17,4 +17,5 @@ weight 1700
 value 950
 sp 6
 nrof 1
+item_condition 100
 end

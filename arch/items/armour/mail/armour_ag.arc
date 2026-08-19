@@ -20,4 +20,5 @@ layer 3
 last_heal 105
 value 2500
 nrof 1
+item_condition 100
 end

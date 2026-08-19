@@ -15,6 +15,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object katana
 name katana
@@ -33,6 +34,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object kopis
 name kopis
@@ -51,6 +53,7 @@ material_real 65
 weight 1250
 value 350
 nrof 1
+item_condition 100
 end
 Object longsword
 name longsword
@@ -69,6 +72,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object scimitar
 name scimitar
@@ -87,6 +91,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object scythe_military
 name military scythe
@@ -105,6 +110,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object taiqiang
 name tai-qiang
@@ -123,6 +129,7 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end
 Object tsurugi
 name tsurugi
@@ -141,4 +148,5 @@ material_real 65
 weight 1300
 value 350
 nrof 1
+item_condition 100
 end

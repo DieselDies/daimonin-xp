@@ -6,15 +6,14 @@ hp 12
 sp 18
 can_stack 1
 grace 6
-item_quality 0
 nrof 1
 layer 3
 type 6
 speed_left 0.010
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end
 
 Object cookie_tree
@@ -25,15 +24,14 @@ hp 10
 sp 15
 can_stack 1
 grace 5
-item_quality 0
 nrof 1
 layer 3
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end
 
 Object cake_piece
@@ -44,15 +42,14 @@ hp 15
 sp 25
 can_stack 1
 grace 5
-item_quality 0
 nrof 1
 layer 3
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end
 
 Object cake2
@@ -63,15 +60,14 @@ hp 5
 sp 16
 can_stack 1
 grace 4
-item_quality 0
 nrof 1
 layer 3
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end
 
 Object icecake
@@ -82,13 +78,12 @@ hp 5
 sp 14
 can_stack 1
 grace 6
-item_quality 0
 nrof 1
 layer 3
 type 6
 speed_left 0.002
-material_real -1
 material 32
 value 5
 weight 125
+item_condition 100
 end

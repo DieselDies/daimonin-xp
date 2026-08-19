@@ -16,6 +16,7 @@ wc 35
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end
 Object forc
 name forc
@@ -35,6 +36,7 @@ wc 33
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end
 Object forc_military
 name military forc
@@ -54,6 +56,7 @@ wc 35
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end
 Object spear
 name spear
@@ -73,6 +76,7 @@ wc 34
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end
 Object trident
 name trident
@@ -92,6 +96,7 @@ wc 36
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end
 Object xuqiang
 name xu-qiang
@@ -111,4 +116,5 @@ wc 34
 weight 2250
 value 750
 nrof 1
+item_condition 100
 end

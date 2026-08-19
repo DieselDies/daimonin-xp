@@ -15,6 +15,7 @@ material_real 258
 weight 3000
 value 50
 nrof 1
+item_condition 100
 end
 Object club_rough
 name rough club
@@ -33,6 +34,7 @@ material_real 258
 weight 3000
 value 50
 nrof 1
+item_condition 100
 end
 Object club_spiked
 name spiked club
@@ -51,6 +53,7 @@ material_real 258
 weight 3000
 value 50
 nrof 1
+item_condition 100
 end
 Object hammer
 name hammer
@@ -69,6 +72,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object hammer_military
 name military hammer
@@ -87,6 +91,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mace
 name mace
@@ -105,6 +110,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mace_spiked
 name spiked mace
@@ -123,6 +129,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object manrikigusari
 name manrikigusari
@@ -141,6 +148,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object mstar
 name morningstar
@@ -159,6 +167,7 @@ material_real 65
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end
 Object nunchacu_war
 name war nunchacu
@@ -177,4 +186,5 @@ material_real 258
 weight 1900
 value 350
 nrof 1
+item_condition 100
 end

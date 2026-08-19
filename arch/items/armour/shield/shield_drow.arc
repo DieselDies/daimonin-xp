@@ -25,4 +25,5 @@ item_skill 4
 material 2
 weight 2000
 nrof 1
+item_condition 100
 end

@@ -17,4 +17,5 @@ resist_pierce 30
 weight 13500
 value 1420
 nrof 1
+item_condition 100
 end

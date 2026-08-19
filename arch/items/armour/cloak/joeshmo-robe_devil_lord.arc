@@ -33,4 +33,5 @@ value 40
 last_heal -4
 material 128
 nrof 1
+item_condition 100
 end

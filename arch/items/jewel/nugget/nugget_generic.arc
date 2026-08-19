@@ -11,4 +11,5 @@ material_real 641
 item_quality 100
 value 5
 weight 125
+item_condition 100
 end

@@ -15,4 +15,5 @@ material 512
 weight 200
 value 28
 level 1
+item_condition 100
 end

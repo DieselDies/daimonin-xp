@@ -14,4 +14,6 @@ invulnerable 1
 material 1
 speed 1
 blocksview 1
+item_condition 100
+item_quality 100
 end

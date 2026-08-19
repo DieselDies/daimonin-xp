@@ -21,4 +21,5 @@ type 39
 material 1024
 weight 500
 nrof 1
+item_condition 100
 end

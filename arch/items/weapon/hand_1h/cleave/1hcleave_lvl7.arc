@@ -15,6 +15,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object axe_broad
 name broad axe
@@ -33,6 +34,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object axe_double
 name double axe
@@ -51,6 +53,7 @@ material_real 65
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end
 Object whip_war
 name war whip
@@ -69,4 +72,5 @@ material_real 194
 weight 1750
 value 350
 nrof 1
+item_condition 100
 end

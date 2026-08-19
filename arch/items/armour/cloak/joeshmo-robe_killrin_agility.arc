@@ -15,7 +15,6 @@ dam 5
 hp 10
 maxhp 50
 material 256
-material_real 0
 item_quality 90
 resist_impact 10
 resist_slash 10
@@ -42,4 +41,5 @@ nrof 1
 msg
 Story: Congratulations!! Only the Killrin Hunters with the highest levels were honored with these robes.
 endmsg
+item_condition 100
 end

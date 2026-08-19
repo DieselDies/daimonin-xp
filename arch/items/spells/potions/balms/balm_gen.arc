@@ -10,4 +10,5 @@ can_stack 1
 weight 250
 value 5
 level 1
+item_condition 100
 end

@@ -6,9 +6,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 110
 weight 20
+item_condition 100
 end
 Object pinkrosebunch
 name a pink rose bunch
@@ -18,9 +18,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 220
 weight 40
+item_condition 100
 end
 Object redrose
 name a single red rose
@@ -30,9 +30,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 125
 weight 20
+item_condition 100
 end
 Object redrosebunch
 name a red rose bunch
@@ -42,9 +42,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 250
 weight 40
+item_condition 100
 end
 Object whiterose
 name a single white rose
@@ -54,9 +54,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 110
 weight 20
+item_condition 100
 end
 Object whiterosebunch
 name a white rose bunch
@@ -66,9 +66,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 220
 weight 40
+item_condition 100
 end
 Object yellowrose
 name a single yellow rose
@@ -78,9 +78,9 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 110
 weight 20
+item_condition 100
 end
 Object yellowrosebunch
 name a yellow rose bunch
@@ -90,7 +90,7 @@ can_stack 1
 nrof 1
 layer 3
 material 256
-material_real -1
 value 220
 weight 40
+item_condition 100
 end

@@ -12,4 +12,5 @@ container 50000
 weapon_speed 1.0
 value 20
 nrof 1
+item_condition 100
 end

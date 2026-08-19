@@ -22,4 +22,5 @@ material_real 449
 material 128
 weight 100
 nrof 1
+item_condition 100
 end

@@ -12,6 +12,7 @@ layer 5
 no_pick 1
 weight 200
 obscuresview 1
+item_condition 100
 end
 More
 Object plant_big1b

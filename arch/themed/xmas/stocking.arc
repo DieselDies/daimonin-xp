@@ -11,6 +11,7 @@ value 15
 weight 250
 container 1000
 weapon_speed 1.0
+item_condition 100
 end
 Object stocking_bow
 name stocking
@@ -25,4 +26,5 @@ value 15
 weight 250
 container 1000
 weapon_speed 1.0
+item_condition 100
 end

@@ -14,4 +14,5 @@ material_real 193
 material 8
 type 99
 nrof 1
+item_condition 100
 end

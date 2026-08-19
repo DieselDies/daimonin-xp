@@ -5,13 +5,12 @@ layer 3
 face tripyra_stone_chaos.101
 type 79
 nrof 1
-material 0
+material 64
 can_stack 1
-material_real 0
-item_quality 100
 value 50000
 anim_speed 2
 speed 1
 is_animated 1
 weight 125
+item_condition 100
 end

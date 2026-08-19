@@ -19,4 +19,6 @@ anim_speed 5
 is_turnable 1
 is_thrown 1
 material 64
+material_real 385
+item_condition 100
 end

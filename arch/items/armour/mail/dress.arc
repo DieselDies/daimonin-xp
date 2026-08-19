@@ -22,6 +22,7 @@ value 20
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object dress_evening_blue
 name dress
@@ -48,6 +49,7 @@ value 20
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object dress_evening_red
 name dress
@@ -74,6 +76,7 @@ value 20
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end
 Object dress_midnight
 name dress
@@ -100,4 +103,5 @@ value 20
 material 128
 material_real 450
 nrof 1
+item_condition 100
 end

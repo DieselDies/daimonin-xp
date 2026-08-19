@@ -11,4 +11,5 @@ material 1
 weight 20
 value 3
 level 1
+item_condition 100
 end

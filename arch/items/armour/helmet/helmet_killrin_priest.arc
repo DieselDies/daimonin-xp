@@ -23,7 +23,6 @@ cha 2
 grace 5
 maxhp 50
 material 256
-material_real 0
 item_quality 90
 resist_poison 10
 resist_death 10
@@ -38,4 +37,5 @@ nrof 1
 msg
 Story: You feel wiser and become more comfortable with your spells!
 endmsg
+item_condition 100
 end

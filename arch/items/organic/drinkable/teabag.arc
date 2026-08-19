@@ -11,7 +11,7 @@ layer 3
 type 6
 speed_left 0.002
 material 32
-material_real -1
 value 15
 weight 50
+item_condition 100
 end
