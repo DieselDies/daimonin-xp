@@ -1024,25 +1024,23 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
             }
             else
             {
-                // Drop condition 0 item on ground, if not cursed/damned
+                /* 
+                 * Item is broken (condition 0).
+                 *
+                 * NOTE & DESIGN DECISION:
+                 * 1. We NEVER drop broken items to the floor anymore.
+                 *    Dropping items causes severe UX & gameplay issues:
+                 *    - Violates explicit item-lock flags set by players.
+                 *    - Causes permanent item loss in one-way dungeons, death-teleports, or crowded MP maps.
+                 *    - Easy to overlook in combat.
+                 *
+                 * 2. We un-apply the item directly into the inventory using AP_IGNORE_CURSE.
+                 *    - Un-applying automatically updates stats/buffs via apply_equipment().
+                 *    - Ignoring curses on condition 0 prevents broken-item stat exploits while
+                 *      keeping the item safely stored in the player's inventory for repair.
+                 */
                 item->item_condition = 0;
-                if (!QUERY_FLAG(item, FLAG_CURSED) &&
-                    !QUERY_FLAG(item, FLAG_DAMNED))
-                {
-                    ndi(NDI_UNIQUE, 0, op, "%s %s broken and fall%s to the floor!",
-                        query_name(item, op, ARTICLE_DEFINITE, 0),
-                        (item->nrof > 1) ? "are" : "is",
-                        (item->nrof > 1) ? "" : "s");
-                    (void)thing_drop_to_floor(op, item, item->nrof);
-                }
-                else
-                {
-                    ndi(NDI_UNIQUE, 0, op, "%s %s is broken but the curse holds!",
-                        query_name(item, op, ARTICLE_DEFINITE, 0),
-                        (item->nrof > 1) ? "are" : "is");
-                    OBJECT_UPDATE_UPD(item, UPD_QUALITY);
-                    FIX_PLAYER(op, "material_attack_damage");
-                }
+                apply_equipment(op, item, AP_UNAPPLY | AP_IGNORE_CURSE);
             }
         }
         else

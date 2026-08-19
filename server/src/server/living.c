@@ -305,6 +305,14 @@ object_t * check_obj_stat_buffs(object_t *ob, object_t *pl)
 // return 0 also stops fix_player for this item
 static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
 {
+    /* Check for broken items: Condition 0 items cannot be equipped/active */
+    if (optr->item_condition == 0)
+    {
+        CLEAR_FLAG(optr, FLAG_APPLIED);
+        OBJECT_UPDATE_UPD(optr, UPD_FLAGS);
+        return 0; // Stops fix_player processing for this broken item!
+    }
+
     /* this should not happen ... */
     if (pl->equipment[num] != NULL)
     {
