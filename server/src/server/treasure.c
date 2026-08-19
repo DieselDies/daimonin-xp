@@ -2230,7 +2230,7 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
     /* this must be tested - perhaps we want that change_arch->material
      * also overrule the material_real -1 marker?
      */
-    if (op->material_real == -1) /* skip all objects with -1 as marker */
+    if (op->material_real < 0) /* skip all objects with -1 as marker */
     {
         /* WARNING: material_real == -1 skips also the quality modifier.
          * this is really for objects which don't fit in the material/quality
@@ -2239,6 +2239,9 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
         op->material_real = 0;
         return;
     }
+
+    op->item_condition = 100;
+
     /* we overrule the material settings in any case when this is set */
     if (change_arch->material != -1)
     {
@@ -2253,11 +2256,14 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
         if (change_arch->material_range > 0 && change_arch->material)
             op->material_real += (RANDOM() % (change_arch->material_range + 1));
     }
-    else if (!op->material_real && op->material && op->material != M_ADAMANT) /* if == 0, grap a valid material class.
+    else if (op->material_real == 0 && op->material != 0 && op->material != M_ADAMANT)
+                               /* if == 0, grap a valid material class.
                                 * we should assign to all objects a valid
                                 * material_real value to avoid problems here.
                                 * So, this is a hack
                                 */
+                                // TODO: why this extra check for != M_ADAMANT,
+                                // Also it's a combi flag would only find a pure M_ADAMANT material bitmask.
     {
         if (op->material & M_IRON)
             op->material_real = M_START_IRON;
@@ -2345,14 +2351,12 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
             else /* exluded material table! */
             {
                 op->item_quality = m_range;
-                op->item_condition = 100;
                 return;
             }
         }
         else /* we have material_real == 0 but we modify at last the quality! */
         {
             op->item_quality = m_range;
-            op->item_condition = 100;
             return;
         }
     }
@@ -2369,8 +2373,6 @@ static inline void set_material_real(object_t *op, struct _change_arch *change_a
         if (op->item_quality > 100)
             op->item_quality = 100;
     }
-
-    op->item_condition = 100;
 }
 
 /*

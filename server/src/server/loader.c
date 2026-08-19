@@ -249,90 +249,73 @@ typedef struct
 // this should be better in h file, but this needs also a definition of struct _obX there todo
 extern int load_objectX(object_t *ob, _obX *obX);
 
-// this was done, when old loader set the attribute direct in line parsing
-// but old logic failed in situations, where we cross compare more attributes, when the order is twisted
-// so we do this now after all attributes were read in at "end"
-// we must see, if this leads somewhere to compatibility problems
-static void fix_after_load(object_t *ob, _obX *obX)
+// fix_after_load
+// Originally done because the old loader evaluated attributes line-by-line during parsing.
+// That logic failed whenever attributes cross-referenced each other and arrived in an unexpected order.
+// We now run this post-processing step after all attributes have been read at the "end" tag.
+
+/* TECHNICAL DEBT & BUGFIX:
+ * The old loader automatically defaulted 'item_condition == 0' to 100 for all objects.
+ *
+ * Issues caused by this blanket override:
+ * 1. Monster Stats: 'item_condition' is overloaded on monsters and spawners for dynamic
+ *    stat variance (adjust_monster()). Overwriting 0 to 100 caused massive +/-100 stat rerolls.
+ * 2. Relog / Mapswap Exploit: Broken items (condition 0) were restored to 100 condition
+ *    whenever a player relogged or reloaded a map (apartments, instances, swapped maps).
+ */
+
+void fix_after_load(object_t * ob, struct _obX *obX)
 {
+    // validate ego definitions and convert legacy ego-named objects
     if (ob->egomode > 0 && !ob->egoname)
     {
         egoitem_old_to_new(ob);
     }
 
-    // missing op->name, we take name from op->arch->name, see parse_cmd "object"
+    // Missing op->name: fall back to linked archetype name (see parse_cmd "object")
     if (!ob->name)
     {
-        // we can only do this, if we have a linked arch
         if (ob->arch && ob->arch->name)
         {
             // LOG(llevInfo, "INFO: fix_after_load: no name, fix to %s\n", op->arch->name);
             SHSTR_FREE_AND_ADD_STRING(ob->name, ob->arch->name);
         }
+        // else todo (catch no names during loading)
     }
 
-    // now we have perhaps a container object with FLAG_NO_INVENTORY and a ton of items in ...
-    // we launch an error in this case, this could also happen when we have a missing "end" between objects
-    if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
-    {
-        if (ob->type == CONTAINER)
-        {
-            LOG(llevError, "ERROR: fix_after_load(): Container object %s with inventory flagged with FLAG_NO_INVENTORY\n", ob->name);
-            return; // todo perhaps server stop is to hard here?
-        }
-        // temporary log this
-        if (ob->buffed) // temporary log this
-        {
-            LOG(llevInfo, "INFO: fix_after_load(): buffed Object %s with FLAG_NO_INVENTORY\n", ob->name);
-        }
-        else
-        {
-            LOG(llevInfo, "INFO: fix_after_load(): insert in non container/ non buffed Object %s with FLAG_NO_INVENTORY\n", ob->name);
-        }
-        // FLAG_NO_INVENTORY should only forbid ob->inv for containers?
-    }
-
+    // merge_ob rule : A mergeable object must have FLAG_CAN_STACK and nrof > 0.
     if (QUERY_FLAG(ob, FLAG_CAN_STACK))
     {
         if (ob->nrof == 0) ob->nrof = 1;
     }
 
-    if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
+    // Object has inventory but is flagged FLAG_NO_INVENTORY?
+    if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
     {
-        /* FIXME: All system objects should be unidentifiable but these are (and
-         * must be) distinct flags. Eventually I will add 'unidentifiable 1' as
-         * appropriate to arches, etc. But for now this will do.
-         *
-         * -- Smacky 20200816 */
-         // todo, we could simplify this, go in identify logics and make a check there for system objects?
-         // but looks like we have also redundant extra checks for this at other places
-        SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
-
-        return; // Prevents item-specific durability & curse processing
+        LOG(llevInfo, "ERROR: fix_after_load(): Object %s with inventory flagged with FLAG_NO_INVENTORY\n", STRING_OBJ_NAME(ob));
+        CLEAR_FLAG(ob, FLAG_NO_INVENTORY); // clear flag to maintain internal consistency
     }
 
-     /* WORKAROUND / TECHNICAL DEBT:
-     * BUGFIX: Loader automatically defaults 'item_condition == 0' to 100.
-     * While meant for equipment/items, 'item_condition' is overloaded on monsters
-     * and spawn blueprints to control dynamic stat variance (adjust_monster()).
-     *
-     * If condition 0 gets overwritten to 100 here:
-     * 1. Archetype Loading: MONSTER arches with 0 condition get blown up to 100.
-     * 2. Map Loading: SPAWN_POINT_MOB instances get overwritten to 100 as well.
-     *
-     * In both cases, this accidentally triggers a massive +/-100 stat reroll variance
-     * in adjust_monster().
-     *
-     * TODO: Refactor the loader to explicitly check for inventory/equipment item
-     * types instead of applying blanket overrides to all objects, or explicitly set
-     * condition 100 in item archetypes directly.
-     */
-
+    // Fast exit for monsters & spawners.
+    // They overload item_condition and item_quality for dynamic stat scaling and must not be mutated here.
     if (ob->type == MONSTER || ob->type == SPAWN_POINT_MOB)
     {
         return;
     }
 
+    if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
+    {
+        /* FIXME: All system objects should be unidentifiable but these are (and
+         * must be) distinct flags.
+         * -- Smacky 20200816 */
+         // TODO: Rework identify logic to exclude system objects globally.
+         // Checking every object on load and setting a flag is redundant when we could
+         // simply check FLAG_SYS_OBJECT situationally where identification actually happens.
+        SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
+        return; // System items ignore curse automation.
+    }
+
+    // Permanent curse flags applied on load
     if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
     {
         SET_FLAG(ob, FLAG_CURSED);
@@ -343,31 +326,38 @@ static void fix_after_load(object_t *ob, _obX *obX)
         SET_FLAG(ob, FLAG_DAMNED);
     }
 
-    // debug feature if needed (is this still working?)
-    /*if (QUERY_FLAG(ob, FLAG_ANIMATE))
-    {
-        SET_FLAG(ob, FLAG_CLIENT_SENT);
-    }*/
-
-    // we still need to remember this codeline?
-    /*if (QUERY_FLAG(ob, FLAG_SLEEP))
-    {
-        //(LOG(llevDebug," Warning: Object %s has sleep set in arch.\n", ob->name);
-    }*/
-
-    // old loader didn't fixed condition and material when parsing artifacts, we keep this logic, but is this correct? todo
+    // Artifacts derive missing base attributes from their underlying archetypes
     if (obX->parse_mode == PARSE_ARTIFACTS) return;
 
-    // when item_quality is 0, take the material_real quality value when there is one
-    if (ob->material && !ob->item_quality && ob->material_real >= 0)
-    {
-        ob->item_quality = material_real[ob->material_real].quality;
-    }
+     /*
+     * QUALITY & CONDITION AUTO-ADJUSTMENT RULES:
+     * 1. Only auto-set item_quality during ARCHETYPE loading if material > 0 and material_real >= 0).
+     * 2. Only auto-set item_condition to 100 during ARCHETYPE loading if item_quality > 0.
+     *    This prevents non-equipment/decorative objects from cluttering condition memory space.
+     */
+     // TODO: We need to watch, if this autoadjust is also needed beside PARSE_ARCHETYPES.
+     // But we can't do this when called with PARSE_ARTIFACTS, PARSE_PLAYER and PARSE_MAP.
 
-    // when item_condition is 0, adjust it to 100
-    if (!ob->item_condition)
+    if (obX->parse_mode == PARSE_ARCHETYPES)
     {
-        ob->item_condition = 100;
+        // Legacy workaround: ob->material_real == 0 was previously allowed in auto-adjust,
+        // even though 0 usually means "undefined". The old code checked the 'material' bitmask instead.
+        // See also treasure.c -> set_material_real.
+        if (ob->material > 0 && ob->item_quality == 0 && ob->material_real >= 0)
+        {
+            ob->item_quality = material_real[ob->material_real].quality;
+        }
+
+        // Restricted legacy fallback to prevent the monster stat reroll and relog bugs:
+        // 1. Excluded monsters, spawners, and system objects above.
+        // 2. Triggers ONLY during archetype parsing.
+        // 3. Triggers ONLY when item_quality > 0.
+        // TODO: Remove this fallback once the item database is fully cleaned and 100-condition values are restored.
+        if (ob->item_quality > 0 && ob->item_condition == 0)
+        {
+            LOG(llevInfo, "Object '%s' condition 0 -> 100\n", STRING_OBJ_NAME(ob));
+            ob->item_condition = 100;
+        }
     }
 }
 
