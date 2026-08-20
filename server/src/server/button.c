@@ -281,10 +281,13 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
 
             case SPAWN_POINT:
               /* Ignore map loading triggers */
-              if(m->in_memory == MAP_MEMORY_LOADING)
+              if (m->in_memory == MAP_MEMORY_LOADING)
                   break;
-              if(op->weight_limit) /* Only trigger on positive edge */
+              if (op->weight_limit) /* Only trigger on positive edge */
+              {
+                  tmp->stats.sp = 0; // force a spawn when possible (no timer/no random)
                   spawn_point(tmp);
+              }
               break;
         }
     }

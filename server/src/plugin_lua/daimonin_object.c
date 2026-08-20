@@ -5477,12 +5477,14 @@ static int GameObject_ActivateSpawnPoint(lua_State *L)
 
     get_lua_args(L, "O", &self);
 
-    if (WHO->type != SPAWN_POINT)
+    object_t *spawn_point = WHO;
+    if (spawn_point->type != SPAWN_POINT)
     {
         return luaL_error(L, "object:ActivateSpawnPoint() can only be called on a spawn point!");
     }
 
-    hooks->spawn_point(WHO);
+    spawn_point->stats.sp = 0; // force a spawn when possible (no timer/no random)
+    hooks->spawn_point(spawn_point);
 
     return 1;
 }
