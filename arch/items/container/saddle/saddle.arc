@@ -6,6 +6,7 @@ layer 3
 type 122
 level 1
 material 8
+material_real 193
 value 9000
 weight 6100
 container 85000
