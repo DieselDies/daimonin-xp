@@ -72,9 +72,20 @@ static object_t *IsValidTarget(object_t *what, object_t*who)
     return NULL;
 }
 
-// Only called for players now. Guaranteed valid player and player-type object.
-// Two callers: main.c auto-attack and manually triggered skills.
-// todo perhaps we can send player_t directly ... ?
+/**
+ * Executes a player weapon or hand-to-hand skill attack.
+ *
+ * Guaranteed to be called only for valid player entities.
+ * Callers:
+ * - Direct auto-attack loop (main.c)
+ * - Manually triggered skill actions
+ *
+ * @param target Explicit target object (from auto-attack), or NULL for directional manual attacks.
+ * @param player Player object initiating the attack.
+ * @param dir    Explicit attack direction override, or 0 to use current player facing.
+ *
+ * @todo Refactor signature to pass player_t directly once caller interfaces are unified.
+ */
 void skill_attack(object_t *target, object_t *player, int dir)
 {
     int attack_dir = dir ? dir : player->facing;
@@ -201,7 +212,7 @@ void skill_attack(object_t *target, object_t *player, int dir)
                 targets[i] = NULL;
             }
         }
-        
+
         // Filter double hits (multi-tile heads)
         if (targets[1] && targets[1] == targets[0])
         {
@@ -212,19 +223,32 @@ void skill_attack(object_t *target, object_t *player, int dir)
         {
             targets[2] = NULL;
         }
-        
-        /* 3. ATTACKING & IN-PLAY VALIDATION */
+
+        /* 3. ATTACK EXECUTION & STATE VALIDATION */
         int hit_count = 0;
         for (i = 0; i < 3; i++)
         {
             if (targets[i])
             {
-                if (hit_count > 0 && !OBJECT_INPLAY(targets[i]))
-                    continue; // we skip this  
-                  
-                update_npc_knowledge(targets[i], player, NULL, FRIENDSHIP_TRY_ATTACK, 0);  
+                /*
+                 * Mid-swing validation checks (for 2nd and 3rd targets):
+                 *
+                 * a) Abort swing if the polearm broke during a prior hit (condition 0)
+                 *    and was un-applied, nulling pl->selected_weapon via fix_player().
+                 * b) Skip target if it was destroyed or invalidated by secondary
+                 *    effects (e.g. death triggers, life linking, teleportation) from an earlier hit.
+                 */
+                if (hit_count > 0)
+                {
+                    if (!pl->selected_weapon)
+                        break; /* Abort multi-swing: Weapon broke or was unequipped */
+                    if (!OBJECT_INPLAY(targets[i])) // b. pre calced target is no more valid
+                        continue;/* Target is no longer active in the game world */
+                }
 
-                // todo we need to add a parameter, that this swing is a split swing, where attack_ob would need to split damage
+                update_npc_knowledge(targets[i], player, NULL, FRIENDSHIP_TRY_ATTACK, 0);
+
+                // TODO: Consider adding a parameter for split-damage handling across multi-target swings.
                 int val = attack_ob(targets[i], player, NULL);
                 if (val < 0 && val < worst_fumble_delay) worst_fumble_delay = val;
 
@@ -254,8 +278,8 @@ void skill_attack(object_t *target, object_t *player, int dir)
     return;
 }
 
- // get the skill level
- // for player it's the chosen skill if possible, in any other cases its the op level
+// get the skill level
+// for player it's the chosen skill if possible, in any other cases its the op level
 int SK_level(object_t *op)
 {
     object_t *head = op->head ? op->head : op;
