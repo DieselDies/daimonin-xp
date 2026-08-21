@@ -1013,10 +1013,11 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
 
         if (item->type != ARROW)
         {
-            // Normal gear loose condition
-            item->item_condition -= final_damage;
-            if (item->item_condition > 0)
+            /* Normal gear loses condition.
+             * Guard against uint8 underflow when final_damage >= current condition. */
+            if (final_damage < item->item_condition)
             {
+                item->item_condition -= final_damage;
                 ndi(NDI_UNIQUE, 0, op, "%s %s damaged!",
                     query_name(item, op, ARTICLE_DEFINITE, 0),
                     (item->nrof > 1) ? "are" : "is");
@@ -1024,7 +1025,7 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
             }
             else
             {
-                /* 
+                /*
                  * Item is broken (condition 0).
                  *
                  * NOTE & DESIGN DECISION:
