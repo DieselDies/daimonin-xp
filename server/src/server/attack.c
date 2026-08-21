@@ -1266,7 +1266,7 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
         /* now lets check our attacker is a player - if so, give weapon an extra chance of being damaged */
         if (hitter->type == PLAYER)
         {
-            material_attack_damage(hitter, 1, 1, flags | HIT_FLAG_WEAPON, dam); // 1 try with 1% chance (rolled directly to the weapon slot)
+            material_attack_damage(hitter, 1, 2, flags | HIT_FLAG_WEAPON, dam); // 2% chance (rolled directly to the weapon slot)
         }
     }
 
