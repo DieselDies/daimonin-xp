@@ -2011,6 +2011,35 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
                 }
             }
 
+            // Temporary Fix: to keep client 0.11.1 kills tracking working (statometer/list).
+            // build a simple static "~x~ died (killed by ~you/your y~)!" message.
+            if (killer->type == PLAYER)
+            {
+                if (!victim->title)
+                    ndi(NDI_WHITE, 0, killer, "~%s~ died (killed by ~you~)!", victim->name);
+                else
+                    ndi(NDI_WHITE, 0, killer, "~%s %s~ died (killed by ~you~)!", victim->name, victim->title);
+            }
+            else if (killer_owner && killer_owner->type == PLAYER)
+            {
+                if (!killer->title)
+                {
+                    if (!victim->title)
+                        ndi(NDI_WHITE, 0, killer_owner, "~%s~ died (killed by ~your %s~)!", victim->name, STRING_OBJ_NAME(killer));
+                    else
+                        ndi(NDI_WHITE, 0, killer_owner, "~%s %s~ died (killed by ~your %s~)!", victim->name, victim->title, STRING_OBJ_NAME(killer));
+                }
+                else
+                {
+                    if (!victim->title)
+                        ndi(NDI_WHITE, 0, killer_owner, "~%s~ died (killed by ~your %s %s~)!", victim->name, STRING_OBJ_NAME(killer), killer->title);
+                    else
+                        ndi(NDI_WHITE, 0, killer_owner, "~%s %s~ died (killed by ~your %s %s~)!", victim->name, victim->title, STRING_OBJ_NAME(killer), killer->title);
+                }
+            }
+
+            // deactivated, till we roll out new clients
+            /*
             // handle ndi to killer
             if (killer->type == PLAYER)
             {
@@ -2022,7 +2051,7 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
                     ndi(NDI_WHITE, 0, killer_owner, "%s~your %s~)!", buf, STRING_OBJ_NAME(killer));
                 else
                     ndi(NDI_WHITE, 0, killer_owner, "%s~your %s %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
-            }
+            }*/
 
             // killer group
             if (pl_killer_origin && pl_killer_origin->group_leader)
