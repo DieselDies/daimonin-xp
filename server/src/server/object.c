@@ -2019,9 +2019,9 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
             else if (killer_owner && killer_owner->type == PLAYER)
             {
                 if (!killer->title)
-                    ndi(NDI_WHITE, 0, killer_owner, "%s~ your %s~)!", buf, STRING_OBJ_NAME(killer));
+                    ndi(NDI_WHITE, 0, killer_owner, "%s~your %s~)!", buf, STRING_OBJ_NAME(killer));
                 else
-                    ndi(NDI_WHITE, 0, killer_owner, "%s~ your %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
+                    ndi(NDI_WHITE, 0, killer_owner, "%s~your %s %s~)!", buf, STRING_OBJ_NAME(killer), killer->title);
             }
 
             // killer group
