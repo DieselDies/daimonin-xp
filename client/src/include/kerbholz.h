@@ -34,12 +34,11 @@ typedef struct kills_list
     unsigned int session;
 } _kills_list;
 
-#define NROF_KILL_MESSAGES 17
-extern const char *kill_messages[];
-
-int addKill(char *name);
-void addNewKill(char *name, unsigned int kills, unsigned int session);
-void kill_list_show(int type);
+char *parse_kill_message(const char *buf);
+struct kills_list *addKill(const char *name, int *out_is_first_time);
+struct kills_list *addNewKill(char *name, unsigned int kills, unsigned int session);
+int match_pattern(const char *pattern, const char *text);
+void kill_list_show(const char *arg);
 void kill_list_clear(void);
 void kill_list_load(void);
 void kill_list_save(void);

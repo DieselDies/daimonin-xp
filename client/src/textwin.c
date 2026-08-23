@@ -176,9 +176,7 @@ void textwin_init()
 /******************************************************************
  add string to the text-window (perform auto-clipping).
 ******************************************************************/
-// statometer and kerbholz in here is really not best place
-// atm I see only one better place, this could be build in DrawInfoCmd2
-// but if server also use old DrawInfoCmd somehow, this must be build in there too.
+// Info : statometer and kerbholz are now in DrawInfoCmd2
 void textwin_showstring(int flags, char *format, ...)
 {
     va_list ap;
@@ -195,58 +193,12 @@ void textwin_showstring(int flags, char *format, ...)
            strong = 0,
            emphasis = 0;
 
-    // for statometer and kerbholz
-    char        *tok;
-    char        *buf2;
-    char        enemy[MEDIUM_BUF];
-    int         newkill=0;
-    struct kills_list *node=NULL;
+    char *buf2;
 
-    // build buffer
+    // build buffer (copy the variac params into one buffer)
     va_start(ap, format);
     vsprintf(buf, format, ap);
     va_end(ap);
-
-    // search a kill message, update statometer and remember tok for kerbholz logic behind
-    for (i = 0; i < NROF_KILL_MESSAGES; i++)
-    {
-        if ((tok = strstr(buf, kill_messages[i])))
-        {
-            if (options.statsupdate)
-            {
-                statometer.kills++;
-            }
-            break;
-        }
-    }
-
-    // when kerbholz is on and kill messages is found, add kill stats to message
-    if (options.kerbholz && tok)
-    {
-        memset(enemy, '\0', MEDIUM_BUF);
-
-        strncpy(enemy, buf + 1, tok - buf);
-        newkill=addKill(enemy);
-
-        if (newkill>0)
-        {
-            if (newkill==1)
-            {
-                strcat(buf, " (first kill)");
-            }
-            else
-            {
-                node=getKillEntry(enemy);
-
-                if (node)
-                {
-                    sprintf(strchr(buf, '\0'), " (%d/%d)",
-                            node->session, node->kills);
-                }
-            }
-
-        }
-    }
 
     // prepare color
     if (flags & NDI_GSAY || flags & NDI_EMOTE)

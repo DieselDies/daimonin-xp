@@ -766,8 +766,8 @@ void DrawInfoCmd(char *data, int len)
 void DrawInfoCmd2(char *data, int len)
 {
     int     flags;
-    char    *tmp=NULL, buf[2048];
-    uint8 buddy=0;
+    char    *tmp = NULL, buf[2048];
+    uint8 buddy = 0;
 
     flags = GetUINT16_String(data);
     data += 2;
@@ -903,6 +903,38 @@ void DrawInfoCmd2(char *data, int len)
         if (options.smileys)
             smiley_convert(buf);
     }
+
+    /* ------------------------------------------------------------------
+     * KERBHOLZ & STATOMETER CHECK
+     * ------------------------------------------------------------------ */
+    if (!(flags & (NDI_PLAYER | NDI_SAY | NDI_SHOUT | NDI_TELL | NDI_GSAY | NDI_EMOTE)))
+    {
+        if (options.statsupdate || options.kerbholz)
+        {
+            char *kill_name = parse_kill_message(buf);
+            if (kill_name)
+            {
+                if (options.statsupdate)
+                    statometer.kills++;
+
+                if (options.kerbholz)
+                {
+                    int is_first = 0;
+                    struct kills_list *node = addKill(kill_name, &is_first);
+
+                    if (is_first)
+                    {
+                        strcat(buf, " (first kill)");
+                    }
+                    else if (node)
+                    {
+                        sprintf(strchr(buf, '\0'), " (%d/%d)", node->session, node->kills);
+                    }
+                }
+            }
+        }
+    }
+
     textwin_showstring(flags, "%s", buf);
 }
 
