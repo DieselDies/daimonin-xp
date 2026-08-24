@@ -491,7 +491,7 @@ void initOnePlugin(const char *pluginfile)
         return;
     }
     PlugList[PlugNR].libptr = DLLInstance;
-    PlugList[PlugNR].initfunc = (f_plugin_init) (GetProcAddress(DLLInstance, "initPlugin"));
+    PlugList[PlugNR].initfunc = (f_plugin_init) (void *) (GetProcAddress(DLLInstance, "initPlugin"));
     if (PlugList[PlugNR].initfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin init error\n");
@@ -513,11 +513,11 @@ void initOnePlugin(const char *pluginfile)
         PlugList[PlugNR].id = shstr_add_string(name);
         PlugList[PlugNR].fullname = shstr_add_string(version);
     }
-    PlugList[PlugNR].removefunc = (f_plugin) (GetProcAddress(DLLInstance, "removePlugin"));
-    PlugList[PlugNR].hookfunc = (f_plugin) (GetProcAddress(DLLInstance, "registerHook"));
-    PlugList[PlugNR].eventfunc = (f_plugin_event) (GetProcAddress(DLLInstance, "triggerEvent"));
-    PlugList[PlugNR].pinitfunc = (f_plugin) (GetProcAddress(DLLInstance, "postinitPlugin"));
-    PlugList[PlugNR].propfunc = (f_plugin_prop) (GetProcAddress(DLLInstance, "getPluginProperty"));
+    PlugList[PlugNR].removefunc = (f_plugin)     (void *) (GetProcAddress(DLLInstance, "removePlugin"));
+    PlugList[PlugNR].hookfunc = (f_plugin)       (void *) (GetProcAddress(DLLInstance, "registerHook"));
+    PlugList[PlugNR].eventfunc = (f_plugin_event)(void *) (GetProcAddress(DLLInstance, "triggerEvent"));
+    PlugList[PlugNR].pinitfunc = (f_plugin)      (void *) (GetProcAddress(DLLInstance, "postinitPlugin"));
+    PlugList[PlugNR].propfunc = (f_plugin_prop)  (void *) (GetProcAddress(DLLInstance, "getPluginProperty"));
     if (PlugList[PlugNR].pinitfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin postinit error\n");

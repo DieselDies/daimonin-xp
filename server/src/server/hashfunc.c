@@ -335,15 +335,11 @@ int string_key_equals(const hashtable_const_key_t key1, const hashtable_const_ke
  */
 hashtable_size_t int32_hash(const hashtable_const_key_t key_store)
 {
-#ifdef WIN32
-    uint32 key = (uint32)key_store;
-#else /* LINUX and others. */
-# if SIZEOF_VOID_P == 4
-    uint32 key = (uint32)key_store;
-# elif SIZEOF_VOID_P == 8
-    uint32 key = (uint32)((uint64)key_store);
-# endif
-#endif
+    uint32 key = (uint32)(uintptr_t)key_store;
+    // or
+    // uint32 key = (uint32)(size_t)key_store;
+    // if we dont want to use <stdint.h>
+
     key += ~(key << 15);
     key ^=  (key >> 10);
     key +=  (key << 3);

@@ -29,6 +29,7 @@
  */
 
 #include <global.h>
+#include <stdint.h>
 
 #include <aiconfig.h>
 #include <ctype.h>
@@ -321,7 +322,7 @@ static int check_behaviour_parameters(object_t *op, struct mob_behaviour *behavi
                 switch (behaviour->declaration->params[i].type)
                 {
                     case AI_INTEGER_TYPE:
-                      behaviour->parameters[i].intvalue = (long) behaviour->declaration->params[i].defaultvalue;
+                      behaviour->parameters[i].intvalue = (uintptr_t) behaviour->declaration->params[i].defaultvalue;
                       break;
                     case AI_STRING_TYPE:
                       behaviour->parameters[i].stringvalue = shstr_add_string(behaviour->declaration->params[i].defaultvalue);

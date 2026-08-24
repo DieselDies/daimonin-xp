@@ -26,6 +26,8 @@
 #ifndef __HASHFUNC_H
 #define __HASHFUNC_H
 
+#include <stdint.h>
+
 /* Useful special values for pointer keys. See string_key_equals for
  * how they can be used to speed up the equals functions */
 #define HASH_EMPTY_KEY ((void *)0)
