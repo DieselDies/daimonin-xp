@@ -483,7 +483,6 @@ void initOnePlugin(const char *pluginfile)
 {
     int     i   = 0;
     HMODULE DLLInstance;
-    void   *ptr = NULL;
     CFParm *HookParm;
 
     if ((DLLInstance = LoadLibrary(pluginfile)) == NULL)
@@ -496,7 +495,7 @@ void initOnePlugin(const char *pluginfile)
     if (PlugList[PlugNR].initfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin init error\n");
-        FreeLibrary(ptr);
+        FreeLibrary(DLLInstance);
         return;
     }
     else
@@ -522,14 +521,14 @@ void initOnePlugin(const char *pluginfile)
     if (PlugList[PlugNR].pinitfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin postinit error\n");
-        FreeLibrary(ptr);
+        FreeLibrary(DLLInstance);
         return;
     }
 
     if (PlugList[PlugNR].hookfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin hook error\n");
-        FreeLibrary(ptr);
+        FreeLibrary(DLLInstance);
         return;
     }
     else
@@ -552,7 +551,7 @@ void initOnePlugin(const char *pluginfile)
     if (PlugList[PlugNR].eventfunc == NULL)
     {
         LOG(llevBug, "BUG: Event plugin error\n");
-        FreeLibrary(ptr);
+        FreeLibrary(DLLInstance);
         return;
     }
     PlugNR++;
