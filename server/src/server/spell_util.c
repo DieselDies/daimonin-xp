@@ -1133,19 +1133,30 @@ int fire_bullet(object_t *caster_origin, object_t *caster, sint16 x, sint16 y, i
 
 int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_type, archetype_t *spell_arch, int level, int magic)
 {
-    object_t *tmp;
-    int     i, success = 0, range_min = -1, range_max = 1;
+    int     i, range_min, range_max;
     uint32  count_ref;
 
-    if (!dir)
-        range_min = -3,range_max = 4,strength /= 2;
-
-    tmp = arch_to_object(spell_arch); /* thats our initial spell object_t */
+    object_t *tmp = arch_to_object(spell_arch); /* initial spell object*/
     if (!tmp)
     {
         LOG(llevBug, "cast_cone(): arch_to_object() failed!? (%s)\n", spell_arch->name);
         return 0;
     }
+
+    if (dir)
+    {
+        // default storm with a direction starts small (3 fields) but full strength
+        range_min = -1;
+        range_max = 1;
+    }
+    else
+    {
+        // non directed storm (potions) push a full circle, but half the strength(range/duration)
+        range_min = -3;
+        range_max = 4;
+        strength /= 2;
+    }
+
     count_ref = tmp->count;
     for (i = range_min; i <= range_max; i++)
     {
@@ -1160,15 +1171,22 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
             continue;
         }
 
-        success = 1;
         if (!tmp)
             tmp = arch_to_object(spell_arch);
+
         set_owner(tmp, op);
-        copy_owner(tmp, op);
-        tmp->weight_limit = count_ref; /* *very* important - miss this and the spells go really wild! */
+        // copy_owner(tmp, op);
+        // Note: If we have one day a summoner can summon a skell mage can cast a spell,
+        // we need more than set_owner/copy_owner.
+        // The spell needs to be owned by the skell mage, where the skell mage is owned by the player.
+        // Saying this spell is owned by the player is wrong.
+        // TODO: We need to find a better solution for this scenario.
+
+        tmp->weight_limit = count_ref; // connect all instances of this spell to the initial spell object via count.
+        // looks like atm this logic is needed (important), but we should rethink this idea
 
         tmp->level = level;
-        tmp->x = x,tmp->y = y;
+        tmp->x = x, tmp->y = y;
 
         if (dir)
             tmp->stats.sp = dir;
@@ -1202,7 +1220,7 @@ int cast_cone(object_t *op, object_t *caster, int dir, int strength, int spell_t
         if (!QUERY_FLAG(tmp, FLAG_REMOVED))
             remove_ob(tmp); /* was not inserted */
     }
-    return success;
+    return 1;
 }
 
 /* this function checks to see if the cone pushes objects as well
