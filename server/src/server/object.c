@@ -753,8 +753,7 @@ void free_all_object_data()
     unsigned int allo = *pool_object->nrof_allocated,
                  free = *pool_object->nrof_free;
 
-    LOG(llevDebug, "%u allocated objects, %u free objects\n",
-        allo, free);
+    LOG(llevDebug, "%u allocated objects, %u free objects\n", allo, free);
 }
 
 /*
@@ -766,7 +765,7 @@ void clear_owner(object_t *op)
         return;
 
     op->owner = NULL;
-    op->owner_count = 0;
+    op->owner_count = 0; // TODO : If we NULL the owner, we could skip the owner_count reset.
 }
 
 /*
@@ -783,8 +782,11 @@ object_t * get_owner(object_t *op)
     if (op->owner->count == op->owner_count)
         return op->owner;
 
-    LOG(llevDebug, "get_owner: owner reset for %s\n", STRING_OBJ_NAME(op));
-    clear_owner(op);
+    // This triggers, when an owner of an active storm/bolt/lightning goes invalid(died).
+    // An ownerless storm can trigger 3-20+ times, till all its instances are removed.
+    // LOG(llevDebug, "get_owner: owner reset for %s\n", STRING_OBJ_NAME(op));
+    op->owner = NULL;
+    op->owner_count = 0; // TODO : If we NULL the owner, we could skip the owner_count reset.
     return NULL;
 }
 
@@ -811,7 +813,7 @@ void set_owner(object_t * const op, object_t * const owner)
  */
 void copy_owner(object_t *op, object_t *clone)
 {
-    if (!op || !clone) // todo debug log
+    if (!op || !clone)
         return;
 
     object_t *owner = get_owner(clone);
