@@ -126,6 +126,20 @@ static inline void send_resist_msg(object_t *target, object_t *hitter_origin, in
     }
 }
 
+// helper for damage_ob() to insert/update dmg_obj
+// dmg_obj need to be searched before (null we insert a new, not null we update object)
+static inline void aggro_set_damage(object_t *target, object_t *hitter, object_t *dmg_obj)
+{
+    if (dmg_obj)
+    {
+        dmg_obj->damage_round_tag = pticks;
+    }
+    else
+    {
+        aggro_insert_damage(target, hitter);
+    }
+}
+
 /**
  * damage_ob() is called to generate damage when a monster, player or
  * other attackable object is damaged in terms of hp.
@@ -138,7 +152,7 @@ static inline void send_resist_msg(object_t *target, object_t *hitter_origin, in
 int damage_ob(object_t *target, int damage, object_t *hitter)
 {
     /* ========================================================================= */
-    /* [STEP 1: SANITY] Initial Checks, Head-Resolving & Global Immunities       */
+    /* [STEP 1: SANITY] Initial Checks, Head-Resolving                           */
     /* ========================================================================= */
     if (!hitter || !target)
         return 0;
@@ -153,16 +167,34 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
         return 0;
     }
 
+    /* ========================================================================= */
+    /* [STEP 2: AOE FILTER] Multi-Hit / Spell Spam Limiter  & Global Immunities  */
+    /* ========================================================================= */
+    object_t *dmg_obj = NULL;
+    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+    {
+        object_t *dmg_obj = aggro_get_damage(target, hitter);
+        if (dmg_obj)
+        {
+            if (dmg_obj->damage_round_tag + hitter->last_heal >= pticks)
+                return 0;
+        }
+        // We only insert this filter, if needed on early returns or when victim is not a one hit.
+        // Prevents "is immune" ndi spam and unnecessary owner and friend checks.
+        // Object's hit once when immune, don't get hit later when immunity ends.
+    }
+
     object_t *hitter_origin = get_owner(hitter);
     if (!hitter_origin) hitter_origin = hitter;
-
-    object_t *target_origin = get_owner(target);
-    if (!target_origin) target_origin = target;
 
     if (QUERY_FLAG(target, FLAG_SPAWN_IMMUNE))
     {
         if (hitter_origin->type == PLAYER)
             ndi(NDI_RED, 0, hitter_origin, "%s is spawn immune.", target->name);
+
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+            aggro_set_damage(target, hitter, dmg_obj);
+
         return 0;
     }
 
@@ -171,11 +203,17 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
     {
         if (hitter_origin->type == PLAYER)
             ndi(NDI_RED, 0, hitter_origin, "Whatever you try, you can't hurt %s", target->name);
+
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+            aggro_set_damage(target, hitter, dmg_obj);
         return 0;
     }
 
+    object_t *target_origin = get_owner(target);
+    if (!target_origin) target_origin = target;
+
     /* ========================================================================= */
-    /* [STEP 2: FRIENDLY] Alliances, Group Protection & PvP Check                */
+    /* [STEP 3: FRIENDLY] Alliances, Group Protection & PvP Check                */
     /* ========================================================================= */
     // skip the friendcheck when hitter is in target(poison force)
     if (hitter_origin->env != target_origin && get_friendship(hitter_origin, target_origin) >= FRIENDSHIP_HELP)
@@ -184,23 +222,11 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
             __FILE__, STRING_OBJ_NAME(hitter), TAG(hitter),
             STRING_OBJ_NAME(target), TAG(target), STRING_OBJ_NAME(hitter_origin),
             TAG(hitter_origin), STRING_OBJ_NAME(target_origin), TAG(target_origin));
-        return 0;
-    }
 
-    /* ========================================================================= */
-    /* [STEP 3: AOE FILTER] Multi-Hit / Spell Spam Limiter                       */
-    /* ========================================================================= */
-    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO) )
-    {
-        object_t *dmg_obj = aggro_get_damage(target, hitter);
-        if (dmg_obj)
-        {
-            if (dmg_obj->damage_round_tag + hitter->last_heal >= pticks)
-                return 0;
-            dmg_obj->damage_round_tag = pticks;
-        }
-        else
-            aggro_insert_damage(target, hitter);
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+            aggro_set_damage(target, hitter, dmg_obj);
+
+        return 0;
     }
 
     /* ========================================================================= */
@@ -285,7 +311,12 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
     }
 
     /* Early Exit if Deflect completely absorbed the attack */
-    if (dam <= 0.0f) return 0;
+    if (dam <= 0.0f)
+    {
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+            aggro_set_damage(target, hitter, dmg_obj);
+        return 0;
+    }
 
     int flags = 0; /* track actions */
     float fmaxdam = 0.0f;
@@ -1436,6 +1467,10 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
         // Could be we are here because of a LIFESAVE item prevented death-magic
         // or because an event handled the death situation
         // we stop here, we don't add any poison or other forces in this situations
+
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+            aggro_set_damage(target, hitter, dmg_obj);
+        
         return maxdam;
     }
     /* Eneq(@csd.uu.se): Check to see if monster runs away. */
@@ -1445,6 +1480,9 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
     {
         SET_FLAG(target, FLAG_RUN_AWAY);
     }
+
+    if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+        aggro_set_damage(target, hitter, dmg_obj);
 
     if (poison_damage >= 1.0f) // we check against the resist included damage
     {
