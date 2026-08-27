@@ -26,23 +26,24 @@
 #ifndef __KERBHOLZ_H
 #define __KERBHOLZ_H
 
-typedef struct kills_list
+#define MAX_KILL_NAME_LEN 64
+struct kills_list
 {
     struct kills_list *next;
-    char name[64];
-    unsigned int kills;
-    unsigned int session;
-} _kills_list;
+    char name[MAX_KILL_NAME_LEN];
+    int kills;
+    int session;
+};
 
 char *parse_kill_message(const char *buf);
 struct kills_list *addKill(const char *name, int *out_is_first_time);
-struct kills_list *addNewKill(char *name, unsigned int kills, unsigned int session);
+struct kills_list *addNewKill(char *name, int kills, int session);
 int match_pattern(const char *pattern, const char *text);
 void kill_list_show(const char *arg);
 void kill_list_clear(void);
 void kill_list_load(void);
 void kill_list_save(void);
 void kill_command(char *cmd);
-_kills_list *getKillEntry(char *name);
+struct kills_list *getKillEntry(const char *name);
 
 #endif /* ifndef __KERBHOLZ_H */
