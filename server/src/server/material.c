@@ -982,7 +982,9 @@ void material_attack_damage(object_t *op, int tries, int chance, int flags, int 
         }
 
         /* QUALITY & DYNAMIC DAMAGE COUNTER */
-        int damage_malus = damage / item->item_quality;
+        int damage_malus = damage;
+        if (item->item_quality)
+            damage_malus /= item->item_quality;
         int base_protection = (item->item_quality * item->item_condition) / 100;
         int effective_quality = base_protection - damage_malus;
         if (effective_quality < 0) effective_quality = 0;
