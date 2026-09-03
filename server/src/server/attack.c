@@ -1291,13 +1291,13 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
                 victim_tries += 1;
                 victim_chance += 8;
             }
-            material_attack_damage(target, victim_tries, victim_chance, flags, dam);
+            material_attack_damage(target, victim_tries, victim_chance, flags, (int)dam);
         }
 
         /* now lets check our attacker is a player - if so, give weapon an extra chance of being damaged */
         if (hitter->type == PLAYER)
         {
-            material_attack_damage(hitter, 1, 2, flags | HIT_FLAG_WEAPON, dam); // 2% chance (rolled directly to the weapon slot)
+            material_attack_damage(hitter, 1, 2, flags | HIT_FLAG_WEAPON, (int)dam); // 2% chance (rolled directly to the weapon slot)
         }
     }
 
@@ -1492,7 +1492,7 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
 
     // using a fast, bitwise roll with a built-in ~6% failure chance at max cap (120).
     // and a percentage reduction in attack chance due to resistance
-    float net_chance;
+    int net_chance;
     if (hitter->attack[ATNR_DRAIN])
     {
         net_chance = (hitter->attack[ATNR_DRAIN] * (100 - target->resist[ATNR_DRAIN])) / 100;
@@ -2759,7 +2759,6 @@ void apply_drain(object_t *target, int levels_to_drain, int *flags)
     }
 
     object_t *ob = present_arch_in_ob(at, target);
-    int max_drain;
     if (ob == NULL)
     {
         ob = arch_to_object(at);

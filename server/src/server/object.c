@@ -2210,8 +2210,7 @@ void clear_player_forces_and_jumptags(object_t *pl)
 static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, const char *headline, const char *detail)
 {
     object_t *victim = pl->ob,
-             *thing,
-             *reservation;
+             *thing;
     msp_t    *msp = MSP_KNOWN(victim);
     uint8     i;
     int       waspvp = 0;

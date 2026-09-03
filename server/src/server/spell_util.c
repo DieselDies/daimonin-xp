@@ -1092,12 +1092,13 @@ int fire_bolt(object_t *op, object_t *caster, int dir, int type, int magic)
 // caster_origin is the one who "owns" this
 int fire_bullet(object_t *caster_origin, object_t *caster, sint16 x, sint16 y, int dir, archetype_t *at, int type, int level)
 {
-    object_t *bullet, *env;
+    object_t *bullet;
 
     if (at == NULL) // no spellarch
         return 0;
 
     // todo if we have situation where an attack should come directly out of an env we need to rethink this
+    // object_t *env;
     // for (env = caster_origin; env->env != NULL; env = env->env);
 
     if (!caster_origin->map)
