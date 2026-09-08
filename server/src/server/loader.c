@@ -195,1253 +195,6 @@ static const char *flag_names[NUM_FLAGS + 1] =
     /* 159 */ "changing",
 };
 
-// instead of global variables, we have an extended object structure during loader processing
-// so each object has his own work environment, we only need to pass a pointer to this structure from function to function
-// this is still not optimal, but allow theoretically "endless" recursions
-// some values are used to pass info to load_object call, some are only used inside parsing,
-// some are needed to send back values to the outside
-// we could optimize here more, we can remove the object_load_flag logic next
-typedef struct _obX
-{
-    int parse_mode; // parse modes so we can better react in parse_cmd and fixes behind
-    char* sp; // pointer to a memory string we want parse
-    FILE* fp; // pointer to an (open) file we want to parse
-    int fix; // 0 no fix, 1 normal fix, 2 special fix
-    int mapflags; // used for some fixing, see fix_after_load
-    float old_sleft; // used for some fixing, see fix_after_load
-
-    int object_load_flag; // 1 object mode, only used around speed fixing
-    artifact_t* amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
-
-    int mpart; // 0 singlepart detected, 1 multipart detected
-} _obX;
-
-// function prototypes for normal and special load functions
-typedef int loadfunc_special_t(object_t *ob, _obX *obX, const char *val, const char *field);
-typedef int loadfunc_t(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field);
-
-typedef struct
-{
-    // The member name in object_t or living_t. This is used for offsetof calculations as well as logging.
-    const char *name;
-    // Offset in object_t at which this attribute can be found
-    size_t offset1;
-    // Offset in living_t for stats contained there
-    size_t offset2;
-
-    // 0 = loadfunc_t, 1 = loadfunc_special_t
-    char type;
-
-    // How much data needs to be copied to the new object member
-    size_t size;
-
-    union
-    {
-        // Normal functions used for most attributes. These can often be shared between different attributes.
-        loadfunc_t *basic;
-
-        // Special functions which utilize the _obX struct, used for stuff like arch/end/More
-        loadfunc_special_t *special;
-    };
-
-} CommandEntry;
-
-// this should be better in h file, but this needs also a definition of struct _obX there todo
-extern int load_objectX(object_t *ob, _obX *obX);
-
-// fix_after_load
-// Originally done because the old loader evaluated attributes line-by-line during parsing.
-// That logic failed whenever attributes cross-referenced each other and arrived in an unexpected order.
-// We now run this post-processing step after all attributes have been read at the "end" tag.
-
-/* TECHNICAL DEBT & BUGFIX:
- * The old loader automatically defaulted 'item_condition == 0' to 100 for all objects.
- *
- * Issues caused by this blanket override:
- * 1. Monster Stats: 'item_condition' is overloaded on monsters and spawners for dynamic
- *    stat variance (adjust_monster()). Overwriting 0 to 100 caused massive +/-100 stat rerolls.
- * 2. Relog / Mapswap Exploit: Broken items (condition 0) were restored to 100 condition
- *    whenever a player relogged or reloaded a map (apartments, instances, swapped maps).
- */
-
-void fix_after_load(object_t * ob, struct _obX *obX)
-{
-    // validate ego definitions and convert legacy ego-named objects
-    if (ob->egomode > 0 && !ob->egoname)
-    {
-        egoitem_old_to_new(ob);
-    }
-
-    // Missing op->name: fall back to linked archetype name (see parse_cmd "object")
-    if (!ob->name)
-    {
-        if (ob->arch && ob->arch->name)
-        {
-            // LOG(llevInfo, "INFO: fix_after_load: no name, fix to %s\n", op->arch->name);
-            SHSTR_FREE_AND_ADD_STRING(ob->name, ob->arch->name);
-        }
-        // else todo (catch no names during loading)
-    }
-
-    // merge_ob rule : A mergeable object must have FLAG_CAN_STACK and nrof > 0.
-    if (QUERY_FLAG(ob, FLAG_CAN_STACK))
-    {
-        if (ob->nrof == 0) ob->nrof = 1;
-    }
-
-    // Object has inventory but is flagged FLAG_NO_INVENTORY?
-    if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
-    {
-        LOG(llevInfo, "ERROR: fix_after_load(): Object %s with inventory flagged with FLAG_NO_INVENTORY\n", STRING_OBJ_NAME(ob));
-        CLEAR_FLAG(ob, FLAG_NO_INVENTORY); // clear flag to maintain internal consistency
-    }
-
-    // Fast exit for monsters & spawners.
-    // They overload item_condition and item_quality for dynamic stat scaling and must not be mutated here.
-    if (ob->type == MONSTER || ob->type == SPAWN_POINT_MOB)
-    {
-        return;
-    }
-
-    if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
-    {
-        /* FIXME: All system objects should be unidentifiable but these are (and
-         * must be) distinct flags.
-         * -- Smacky 20200816 */
-         // TODO: Rework identify logic to exclude system objects globally.
-         // Checking every object on load and setting a flag is redundant when we could
-         // simply check FLAG_SYS_OBJECT situationally where identification actually happens.
-        SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
-        return; // System items ignore curse automation.
-    }
-
-    // Permanent curse flags applied on load
-    if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
-    {
-        SET_FLAG(ob, FLAG_CURSED);
-    }
-
-    if (QUERY_FLAG(ob, FLAG_PERM_DAMNED))
-    {
-        SET_FLAG(ob, FLAG_DAMNED);
-    }
-
-    // Artifacts derive missing base attributes from their underlying archetypes
-    if (obX->parse_mode == PARSE_ARTIFACTS) return;
-
-     /*
-     * QUALITY & CONDITION AUTO-ADJUSTMENT RULES:
-     * 1. Only auto-set item_quality during ARCHETYPE loading if material > 0 and material_real >= 0).
-     * 2. Only auto-set item_condition to 100 during ARCHETYPE loading if item_quality > 0.
-     *    This prevents non-equipment/decorative objects from cluttering condition memory space.
-     */
-     // TODO: We need to watch, if this autoadjust is also needed beside PARSE_ARCHETYPES.
-     // But we can't do this when called with PARSE_ARTIFACTS, PARSE_PLAYER and PARSE_MAP.
-
-    if (obX->parse_mode == PARSE_ARCHETYPES)
-    {
-        // Legacy workaround: ob->material_real == 0 was previously allowed in auto-adjust,
-        // even though 0 usually means "undefined". The old code checked the 'material' bitmask instead.
-        // See also treasure.c -> set_material_real.
-        if (ob->material > 0 && ob->item_quality == 0 && ob->material_real >= 0)
-        {
-            ob->item_quality = material_real[ob->material_real].quality;
-        }
-
-        // Restricted legacy fallback to prevent the monster stat reroll and relog bugs:
-        // 1. Excluded monsters, spawners, and system objects above.
-        // 2. Triggers ONLY during archetype parsing.
-        // 3. Triggers ONLY when item_quality > 0.
-        // TODO: Remove this fallback once the item database is fully cleaned and 100-condition values are restored.
-        if (ob->item_quality > 0 && ob->item_condition == 0)
-        {
-            LOG(llevInfo, "Object '%s' condition 0 -> 100\n", STRING_OBJ_NAME(ob));
-            ob->item_condition = 100;
-        }
-    }
-}
-
-// these fixes are now all the fixes connected to !MAP_STATUS_STYLE
-static void fix_after_load_special(object_t *ob, _obX *obX)
-{
-    // PARSE_ARCHETYPES is called with MAP_STATUS_STYLE and get his obX->object_load_flag = 1, when parsing "object"
-    // with MAP_STATUS_STYLE it doesn't go in here
-    // PARSE_ARTIFACTS would theoretically also end here, but it stops before because of fix = 1
-
-    // looks like only PARSE_PLAYER, PARSE_MAP coming here, they have both no "object" cmd in
-    // so they always switch to obX->object_load_flag == 0 logic
-    // also funny we allow mainly only in PARSE_ARCHETYPES the "object" (in PARSE_ARTIFACTS we have object handled by outside parser)
-    // so instead of if (obX->object_load_flag) we could say if (obX->PARSE_ARCHETYPES)
-    // and then we can remove obX->object_load_flag
-    // but lets wait for this change first, lets keep it first this old messy way
-    // also the only mode with obX->object_load_flag == 1 never reaches here, because we parse PARSE_ARCHETYPES with MAP_STATUS_STYLE
-
-    if (!(obX->mapflags & MAP_STATUS_STYLE))
-    {
-        /* if set, our old speed values comes from a valid source (arches?) outside. */
-        if (obX->object_load_flag)
-        {
-            /* ok - ONLY change something when we
-             * a.) don't have fix set speed_left in the loading
-             * b.) we have negative speed
-             */
-            if (obX->old_sleft == ob->speed_left && ob->speed < 0.0f)
-            {
-                /* if we have now a negative speed - use default arch speed left for new random set */
-                if (ob->speed < 0.0f)
-                    ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
-            }
-        }
-        else /* arch load... perhaps a map */
-        {
-            /* only do this when we have not loaded a fix speed_left and speed is <0 */
-            if (ob->speed < 0.0f && ob->speed_left == ob->arch->clone.speed_left)
-                ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
-        }
-
-        if (ob->speed)
-            update_ob_speed(ob);
-
-        if (object_initializers[ob->type] != NULL)
-            object_initializers[ob->type](ob);
-
-        if (ob->buffed && ob->inv)
-        {
-            buff_fix_stats(ob);
-        }
-    }
-}
-
-#define VAL(x) (strcmp(val, x) == 0)
-#define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
-#define LVAL atol(val) // same here
-#define LLVAL atoll(val) // same here
-#define FVAL (float)atof(val) // and here
-
-// convenience macro since all basic loader functions have the same signature
-#define VAL_CHECK() \
-    if (!val) \
-    { \
-        LOG(llevInfo, "Info: parse_cmd(): %c%s without val\n", (mod == '+' || mod == '%') ? mod : ' ', STRING_SAFE(field)); \
-        return -1; \
-    }
-
-static int loadfunc_stat(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    int val_int = IVAL;
-
-	if (mod == '%')
-    {
-        val_int = (int)(*((int *)((size_t)ob + offset1 + offset2)) * FVAL);
-	}
-	else if (mod == '+')
-    {
-        val_int += *((int *)((size_t)ob + offset1 + offset2));
-	}
-
-    memcpy((void *)((size_t)ob + offset1 + offset2), &val_int, size);
-
-	return 0;
-}
-
-static int loadfunc_basic(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    int val_int = IVAL;
-
-	if (mod == '%')
-    {
-        val_int = (int)(*((int *)((size_t)ob + offset1)) * FVAL);
-	}
-    else if (mod == '+')
-    {
-        val_int += *((int *)((size_t)ob + offset1));
-    }
-
-    memcpy((void *)((size_t)ob + offset1), &val_int, size);
-	return 0;
-}
-
-static int loadfunc_deprecated(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	return 0;
-}
-
-static int loadfunc_damage_type(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    int val_int = IVAL;
-
-	if (mod == '+')
-	{
-        val_int += *((int *)((size_t)ob + offset1 + offset2 * size));
-	}
-
-    memcpy((void *)((size_t)ob + offset1 + offset2 * size), &val_int, size);
-
-	return 0;
-}
-
-static int loadfunc_flag(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	SET_OR_CLEAR_FLAG(ob, offset1, IVAL);
-	return 0;
-}
-
-static int loadfunc_treasurelist(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	objectlink_t **tl = (objectlink_t **)((size_t)ob + offset1);
-
-    VAL_CHECK();
-
-	*tl = link_treasurelists((mod == '+') ? *tl : NULL, val, OBJLNK_FLAG_REF);
-	return 0;
-}
-
-static int loadfunc_string(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	shstr_t **str = (shstr_t **)((size_t)ob + offset1);
-
-    VAL_CHECK();
-
-	SHSTR_FREE_AND_ADD_STRING(*str, val);
-	return 0;
-
-}
-
-static int loadfunc_face(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    VAL_CHECK();
-
-    New_Face **face = (New_Face **)((size_t)ob + offset1);
-    // we really need register here?
-    register int faceid = FindFace(val, 0);
-    *face = &new_faces[faceid];
-
-    if (!faceid)
-    {
-        LOG(llevMapbug, "MAPBUG: Object %s - can't find face %s.\n",
-            ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
-    }
-
-    return 0;
-}
-
-static int loadfunc_animation(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	uint16 *animation_id = (uint16 *)((size_t)ob + offset1);
-    VAL_CHECK();
-
-    *animation_id = VAL("NONE") ? 0 : find_animation(val);
-    return 0;
-}
-
-/*************************************
- * Start of custom load functions
- * These are for fields which don't fit neatly into the above categories because
- * they require additional processing.
- *************************************/
-
-static int loadfunc_speed(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-	if (mod == '%') {
-		ob->speed += FVAL * ob->speed;
-	}
-	else if (mod == '+') {
-		ob->speed += FVAL;
-	}
-	else {
-		ob->speed = FVAL;
-	}
-	return 0;
-}
-
-static int loadfunc_connected(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    VAL_CHECK();
-
-    add_button_links(ob, ob->map, val);
-    return 0;
-}
-
-static int loadfunc_ego(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    if (ob->egomode == 0 && IVAL != 0)
-    {
-        ob->egomode = EGOITEM_MODE_UNBOUND;
-    }
-
-    return 0;
-}
-
-static int loadfunc_egoclan(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    if (IVAL != 0)
-    {
-        ob->egomode = EGOITEM_MODE_CLAN;
-    }
-
-    return 0;
-}
-
-static int loadfunc_egobound(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    if (ob->egomode <= 0 && IVAL != 0)
-    {
-        ob->egomode = EGOITEM_MODE_PLAYER;
-
-        if (ob->name && !ob->egoname)
-        {
-            egoitem_old_to_new(ob);
-        }
-    }
-
-    return 0;
-}
-
-static int loadfunc_item_level_art(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
-    int ival_tmp = IVAL;
-    /* when we have a artifact which has a min. use level of 10
-     * but we give it a mithril armour of default use level 50,
-     * we will create artifact mithril armour usable for level 10!
-     * this command prevent it
-     */
-     // ! this is messy, using this also needs define item_level before item_level_art
-    if (ival_tmp <= 0) // this is forcing the value!
-    {
-        ob->item_level = -ival_tmp;
-    }
-    else if (ival_tmp > ob->item_level)
-    {
-        ob->item_level = ival_tmp;
-    }
-
-    return 0;
-}
-
-static int loadfunc_masks(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    VAL_CHECK();
-
-    ob->masks = load_mask_list(val);
-    return 0;
-}
-
-static int loadfunc_other_arch(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    VAL_CHECK();
-
-    ob->other_arch = find_archetype(val);
-    return 0;
-}
-
-static int loadfunc_weapon_speed(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->weapon_speed = FVAL;
-    ob->weapon_speed_left = 0; // doing this here is not best place
-    return 0;
-}
-
-static int loadfunc_x(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->x = IVAL;
-#ifdef POSITION_DEBUG
-    ob->ox = ob->x;
-#endif
-    return 0;
-}
-
-static int loadfunc_y(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->y = IVAL;
-#ifdef POSITION_DEBUG
-    ob->oy = ob->y;
-#endif
-    return 0;
-}
-
-static int loadfunc_z(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-#ifdef USE_TILESTRETCHER
-    ob->z = IVAL;
-#ifdef POSITION_DEBUG
-    ob->oz = ob->z;
-#endif
-#endif
-
-    return 0;
-}
-
-static int loadfunc_direction(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9;
-    return 0;
-}
-
-static int loadfunc_mpart_id(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->quick_pos |= (((char)IVAL) << 4);
-    return 0;
-}
-
-static int loadfunc_mpart_nr(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->quick_pos |= (char)IVAL;
-    return 0;
-}
-
-static int loadfunc_nrof(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->nrof = LVAL;
-    return 0;
-}
-
-static int loadfunc_speed_left(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->speed_left = FVAL;
-    return 0;
-}
-
-static int loadfunc_value(object_t *ob, const char *val, char mod, size_t offset1, size_t offset2, size_t size, const char *field)
-{
-    ob->value = LLVAL;
-    return 0;
-}
-
-/*************************************
- * Start of special load functions
- * These are used for specific meta-fields which use the _obX struct like arch, end, etc.
- *************************************/
-
-static int loadfunc_arch(object_t *ob, _obX *obX, const char *val, const char *field)
-{
-    if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
-    {
-        LOG(llevError, "ERROR: parse_cmd(): arch in archetypes not allowed.\n");
-        return -1;
-    }
-
-    if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
-    {
-        LOG(llevError, "ERROR: parse_cmd(): arch in artifacts not parsed by outside parser.\n");
-        return -1;
-    }
-
-    // this is probably start of a new object, we need to put in ob->inv (inventory, buffed item, spawnpoint,...)
-    if (ob->arch)
-    {
-        if (!val)
-        {
-            LOG(llevError, "ERROR: parse_cmd(): arch without name.\n");
-            return -1;
-        }
-
-        // to go recursive we need a new object and a new obX environment
-        object_t *tmp = NULL;
-        tmp = get_object();
-
-        if ((tmp->arch = find_archetype(val)))
-        {
-            copy_object_data(&tmp->arch->clone, tmp);
-        }
-        else
-        {
-            tmp = create_singularity(val); // we start with our fail save arch definition
-        }
-
-        struct _obX tmp_obX = { PARSE_INV_OBJECT, obX->sp, obX->fp, PARSE_SPECIAL_FIX, obX->mapflags, 0.0f, 0, NULL, 0 };
-        // todo send 0.0f for non speed_left ???
-
-        tmp->env = ob; // we do same like in maps.c and add this pointer before we insert, so object initializers find their parent
-
-        // !after starting the recursion, we can't use cmd and val pointers any more
-        // both pointers target the static line_buffer, we use for all recursion same
-        if (load_objectX(tmp, &tmp_obX) == 1)
-        {
-            // to check at this place for FLAG_NO_INVENTORY is unlogic.
-            // if someone defines this flag in parent object after the inventory object block,
-            // then the inventory object would be inserted, before logic could react on FLAG_NO_INVENTORY!
-            // this is reason we must do such checks at the "end" of the the parent object
-            // see fix_after_load
-            if (!loader_insert_ob_in_ob(tmp, ob))
-            {
-                // old loader has ignored this, and discard the object, without a message
-                LOG(llevBug, "BUG: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
-            }
-            else
-            {
-                // calc container->carrying and container->damage_round_tag (reduced weight)
-                // but also ->carrying for non containers with inv pointer
-                if (tmp->inv && !QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
-                    tmp->carrying = sum_weight(tmp); // damage_round_tag is adjusted inside sum_weight
-            }
-        }
-        // update the outer string pointer if necessary
-        if (obX->sp)
-        {
-            obX->sp = tmp_obX.sp;
-        }
-    }
-    // archetype definition for the current object
-    else
-    {
-        ob->arch = find_archetype(val);
-        if (ob->arch)
-            copy_object_data(&ob->arch->clone, ob);
-        else
-        {
-            // we can't create singularity direct to ob pointer,
-            // because create_singularity would create a new object, where old object would be lost in memory
-            object_t *tmp;
-            tmp = create_singularity(val);
-            copy_object_data(tmp, ob); // copy_object_data re(initialize) ob before copying
-        }
-    }
-
-    return 0;
-}
-
-static int loadfunc_amask(object_t *ob, _obX *obX, const char *val, const char *field)
-{
-    if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
-    {
-        LOG(llevError, "ERROR: parse_cmd(): amask in archetypes not allowed.\n");
-        return -1;
-    }
-
-    if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
-    {
-        LOG(llevError, "ERROR: parse_cmd(): amask in artifacts not allowed.\n");
-        return -1;
-    }
-
-    if (!val)
-    {
-        LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
-        return -1;
-    }
-
-    if (obX->amask_art)
-    {
-        LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", field, val);
-        return -1;
-    }
-
-    if (!(obX->amask_art = find_artifact(val)))
-    {
-        LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", val);
-    }
-
-    // todo is return -1; here not better
-    return 0;
-}
-
-static int loadfunc_end(object_t *ob, _obX *obX, const char *val, const char *field)
-{
-    if (val)
-    {
-        LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
-    }
-
-    // A full object has been successfully read in.
-    // parsing extensionally amask should really be done only once and at the right place,
-    // thinking of this like we parse more lines in our object, we do this now here before all the fixes
-    if (obX->amask_art)
-    {
-        // we call with PARSE_NO_FIX here, we don't need redundant fix calls, when obX->amask_art triggers another "end"
-        give_artifact_abilities_fix(ob, obX->amask_art, PARSE_NO_FIX);
-    }
-
-    // we do now all extensional adjustments after a full object load (reaching "end")
-    // doing this here, means some additionally if checks, but leads to cleaner loader logic.
-    if (obX->fix != PARSE_NO_FIX)
-    {
-        fix_after_load(ob, obX);
-        if (obX->fix == PARSE_SPECIAL_FIX)
-        {
-            fix_after_load_special(ob, obX);
-        }
-    }
-    return 1; // we have a valid "end"
-}
-
-static int loadfunc_More(object_t *ob, _obX *obX, const char *val, const char *field)
-{
-    if (val)
-    {
-        LOG(llevInfo, "INFO: parse_cmd: invalid chars behind more: %s\n", val);
-    }
-
-    if (obX->mpart)
-    {
-        LOG(llevError, "ERROR: parse_cmd: previous not finished more definition.\n");
-        return -1;
-    }
-
-    obX->mpart = 1;
-    return 0;
-}
-
-static int loadfunc_Object(object_t *ob, _obX *obX, const char *val, const char *field)
-{
-    if (obX->parse_mode != PARSE_ARCHETYPES) // we catch this now
-    {
-        LOG(llevError, "ERROR: parse_cmd(): Object in inside parsing only allowed in archetypes!\n");
-        return -1;
-    }
-
-    // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
-    if (!val)
-    {
-        LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
-        return -1;
-    }
-
-    // if we have ob->name we refuse to parse
-    // this would lead only to trouble, because this could mean multiply "Object" commands, (double used or missing "end")
-    // or a possible "name" command before our "object" command
-    // theoretically this could also mean an object in an object, but our current design don't support this
-    // for this we use "arch" command to load items in container items
-    // old loader has not this check, if this leads to loader problems we must remove this additionally check
-    if (ob->name)
-    {
-        LOG(llevError, "ERROR: parse_cmd(): Object is already named by %s, cancel %s %s\n", ob->name, field, val);
-        return -1;
-    }
-
-    // to be compatible to old loader we must set the arch name here.
-    // this means first object definition is used for arch name.
-    // -> this happens, when we read in "archetypes", where "object" marks the start of the object block
-    if (ob->arch != NULL)
-    {
-        SHSTR_FREE_AND_ADD_STRING(ob->arch->name, val);
-    }
-
-    // I removed setting ob->name
-    // Setting ob->name here, allows to create objects without additionally "name" definitions.
-    // I found a lot "object" and "name" definitions with same values in archetypes file
-    // this was leading to a unnecessary redundant setting of ob->name
-    // old logic also prevented the possibility to locate double "name" definitions
-    // I change this to the following rule:
-    // We don't set the name here and instead check for this in fix_after_load_always when we reached "end"
-    // If we have no ob->name we copy ob->arch->name to ob->name, if this is possible
-    // If this leads to compatible problems, we need undo this
-    // SHSTR_FREE_AND_ADD_STRING(ob->name, val);
-
-    obX->object_load_flag = 1; // this is only used to toggle the speed_fix to "fix_speed for object if necessary"
-    return 0;
-}
-
-static int loadfunc_call(CommandEntry *cmd, _obX *obX, object_t *ob, const char *val)
-{
-    if (cmd->type == 0) // loadfunc_t
-    {
-        return cmd->basic(ob, val, cmd->name[0], cmd->offset1, cmd->offset2, cmd->size, cmd->name);
-    }
-    else // loadfunc_special_t
-    {
-		return cmd->special(ob, obX, val, cmd->name);
-	}
-}
-
-#undef VAL
-#undef IVAL
-#undef LVAL
-#undef LLVAL
-#undef FVAL
-
-// All of the below macros are used to define entries in the command array.
-// Most of them use VarArgs to allow for an optional prefix string (such as "+" or "%")
-// but can also be called without a prefix.
-
-// Any member of object_t which has no special handling
-#define LOADER_COMMAND_BASIC(_LABEL_, _TYPE_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, _LABEL_), 0, 0, sizeof(_TYPE_), loadfunc_basic }
-
-// Any member of object_t which has no special handling, but the member name differs from the label
-#define LOADER_COMMAND_BASIC_OVERRIDE(_LABEL_, _OV_, _TYPE_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, _OV_), 0, 0, sizeof(_TYPE_), loadfunc_basic }
-
-// Members of living_t, other than the 7 attribute stats (str/dex/etc.)
-#define LOADER_COMMAND_STAT(_LABEL_, _TYPE_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, stats), offsetof(living_t, _LABEL_), 0, sizeof(_TYPE_), loadfunc_stat }
-
-// Attribute stats (str/dex/etc.), kept separate due to "int" being a reserved word in C
-#define LOADER_COMMAND_STAT_OVERRIDE(_LABEL_, _OV_, _TYPE_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, stats), offsetof(living_t, _OV_), 0, sizeof(_TYPE_), loadfunc_stat }
-
-// Uses SET_OR_CLEAR_FLAG to toggle; second argument
-#define LOADER_COMMAND_FLAG(_LABEL_, _FLAG_) \
-    { #_LABEL_, (_FLAG_), 0, 0, 0, loadfunc_flag }
-
-// Damage type loading, used to load members of obj->resist[] or obj->attack[] and map to ATNR_*
-#define LOADER_COMMAND_DAMAGE_TYPE(_LABEL_, _AD_, _DMG_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, _AD_), (_DMG_), 0, sizeof(((object_t *)0)->resist) / NROFATTACKS, loadfunc_damage_type }
-
-// Calls special functions for creating or appending treasurelists
-#define LOADER_COMMAND_TREASURELIST(_LABEL_, ...) \
-    { #__VA_ARGS__#_LABEL_, offsetof(object_t, _LABEL_) , 0, 0, 0, loadfunc_treasurelist }
-
-// Uses shstr_t macros to load strings
-#define LOADER_COMMAND_STRING(_LABEL_) \
-    { #_LABEL_, offsetof(object_t, _LABEL_), 0, 0, 0, loadfunc_string }
-
-// Used for face, inv_face, possibly more in the future
-#define LOADER_COMMAND_FACE(_LABEL_) \
-    { #_LABEL_, offsetof(object_t, _LABEL_), 0, 0, 0, loadfunc_face }
-
-// Used for animation, inv_animation, possibly more in the future
-#define LOADER_COMMAND_ANIMATION(_LABEL_, _ANIM_) \
-    { #_LABEL_, offsetof(object_t, _ANIM_), 0, 0, 0, loadfunc_animation }
-
-// Custom command with own function, named command_ + _LABEL_
-#define LOADER_COMMAND_CUSTOM(_LABEL_, ...) \
-    { #__VA_ARGS__#_LABEL_, 0, 0, 0, 0, loadfunc_ ## _LABEL_ }
-
-// Deprecated command which does nothing
-#define LOADER_COMMAND_DONOTHING(_LABEL_, ...) \
-    { #__VA_ARGS__#_LABEL_, 0, 0, 0, 0, loadfunc_deprecated }
-
-#define LOADER_COMMAND_SPECIAL(_LABEL_) \
-    { #_LABEL_, 0, 0, 1, .special = loadfunc_ ## _LABEL_ }
-
-static CommandEntry commands[] =
-{
-    // stats
-    LOADER_COMMAND_STAT(ac, sint16),
-    LOADER_COMMAND_STAT(sp, sint16),
-    LOADER_COMMAND_STAT(hp, sint32),
-    LOADER_COMMAND_STAT(wc, sint16),
-    LOADER_COMMAND_STAT(dam, sint32),
-    LOADER_COMMAND_STAT(exp, sint32),
-    LOADER_COMMAND_STAT(food, sint16),
-    LOADER_COMMAND_STAT(grace, sint16),
-    LOADER_COMMAND_STAT(maxhp, sint32),
-    LOADER_COMMAND_STAT(maxsp, sint16),
-    LOADER_COMMAND_STAT(maxgrace, sint16),
-
-    // +stats
-    LOADER_COMMAND_STAT(ac, sint16, +),
-    LOADER_COMMAND_STAT(sp, sint16, +),
-    LOADER_COMMAND_STAT(hp, sint32, +),
-    LOADER_COMMAND_STAT(wc, sint16, +),
-    LOADER_COMMAND_STAT(dam, sint32, +),
-    LOADER_COMMAND_STAT(exp, sint32, +),
-    LOADER_COMMAND_STAT(food, sint16, +),
-    LOADER_COMMAND_STAT(grace, sint16, +),
-    LOADER_COMMAND_STAT(maxhp, sint32, +),
-    LOADER_COMMAND_STAT(maxsp, sint16, +),
-    LOADER_COMMAND_STAT(maxgrace, sint16, +),
-
-    // %stats
-    LOADER_COMMAND_STAT(ac, sint16, %),
-    LOADER_COMMAND_STAT(sp, sint16, %),
-    LOADER_COMMAND_STAT(hp, sint32, %),
-    LOADER_COMMAND_STAT(wc, sint16, %),
-    LOADER_COMMAND_STAT(dam, sint32, %),
-    LOADER_COMMAND_STAT(exp, sint32, %),
-    LOADER_COMMAND_STAT(food, sint16, %),
-    LOADER_COMMAND_STAT(grace, sint16, %),
-    LOADER_COMMAND_STAT(maxhp, sint32, %),
-    LOADER_COMMAND_STAT(maxsp, sint16, %),
-    LOADER_COMMAND_STAT(maxgrace, sint16, %),
-
-    // more stats
-    LOADER_COMMAND_STAT_OVERRIDE(cha, Cha, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(con, Con, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(dex, Dex, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(int, Int, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(pow, Pow, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(str, Str, stat_t),
-    LOADER_COMMAND_STAT_OVERRIDE(wis, Wis, stat_t),
-
-    // +more stats
-    LOADER_COMMAND_STAT_OVERRIDE(cha, Cha, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(con, Con, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(dex, Dex, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(int, Int, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(pow, Pow, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(str, Str, stat_t, +),
-    LOADER_COMMAND_STAT_OVERRIDE(wis, Wis, stat_t, +),
-
-    // %more stats
-    LOADER_COMMAND_STAT_OVERRIDE(cha, Cha, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(con, Con, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(dex, Dex, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(int, Int, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(pow, Pow, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(str, Str, stat_t, %),
-    LOADER_COMMAND_STAT_OVERRIDE(wis, Wis, stat_t, %),
-
-    // basics
-    LOADER_COMMAND_BASIC(anim_speed, uint8),
-    LOADER_COMMAND_BASIC(block_movement, uint16),
-    LOADER_COMMAND_BASIC(buffed, uint8),
-    LOADER_COMMAND_BASIC(egomode, sint8),
-    LOADER_COMMAND_BASIC(glow_radius, sint8),
-    LOADER_COMMAND_BASIC(item_level, uint8),
-    LOADER_COMMAND_BASIC(item_condition, uint8),
-    LOADER_COMMAND_BASIC(item_race, uint8),
-    LOADER_COMMAND_BASIC(item_skill, uint8),
-    LOADER_COMMAND_BASIC(item_quality, uint8),
-    LOADER_COMMAND_BASIC(layer, uint8),
-    LOADER_COMMAND_BASIC(level, sint8),
-    LOADER_COMMAND_BASIC(magic, sint8),
-    LOADER_COMMAND_BASIC(material, uint16),
-    LOADER_COMMAND_BASIC(max_buffs, sint8),
-    LOADER_COMMAND_BASIC(material_real, sint16),
-    LOADER_COMMAND_BASIC(path_denied, uint16),
-    LOADER_COMMAND_BASIC(path_attuned, uint16),
-    LOADER_COMMAND_BASIC(path_repelled, uint16),
-    LOADER_COMMAND_BASIC(run_away, uint8),
-    LOADER_COMMAND_BASIC(state, uint8),
-    LOADER_COMMAND_BASIC(subtype, uint8),
-    LOADER_COMMAND_BASIC(type, uint8),
-    LOADER_COMMAND_BASIC(terrain_flag, uint16),
-    LOADER_COMMAND_BASIC(terrain_type, uint16),
-    LOADER_COMMAND_BASIC(weight, sint32),
-    LOADER_COMMAND_BASIC(last_sp, sint16),
-    LOADER_COMMAND_BASIC(last_eat, sint16),
-    LOADER_COMMAND_BASIC(last_heal, sint16),
-    LOADER_COMMAND_BASIC(last_grace, sint16),
-    LOADER_COMMAND_BASIC(deflect_missile, sint8),
-    LOADER_COMMAND_BASIC(deflect_castable, sint8),
-    LOADER_COMMAND_BASIC(manashield_level, uint8),
-
-    // +basics
-    LOADER_COMMAND_BASIC(last_sp, sint16, +),
-    LOADER_COMMAND_BASIC(last_eat, sint16, +),
-    LOADER_COMMAND_BASIC(last_heal, sint16, +),
-    LOADER_COMMAND_BASIC(last_grace, sint16, +),
-    LOADER_COMMAND_BASIC(deflect_missile, sint8, +),
-    LOADER_COMMAND_BASIC(deflect_castable, sint8, +),
-
-    // %basics
-    LOADER_COMMAND_BASIC(last_sp, sint16, %),
-    LOADER_COMMAND_BASIC(last_eat, sint16, %),
-    LOADER_COMMAND_BASIC(last_heal, sint16, %),
-    LOADER_COMMAND_BASIC(last_grace, sint16, %),
-    LOADER_COMMAND_BASIC(deflect_missile, sint8, %),
-    LOADER_COMMAND_BASIC(deflect_castable, sint8, %),
-
-    LOADER_COMMAND_BASIC_OVERRIDE(container, weight_limit, sint32),
-    LOADER_COMMAND_BASIC_OVERRIDE(object_int1, enemy_count, tag_t),
-    LOADER_COMMAND_BASIC_OVERRIDE(object_int3, owner_count, tag_t),
-
-    // attacks
-    LOADER_COMMAND_DAMAGE_TYPE(attack_slash, attack, ATNR_SLASH),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cleave, attack, ATNR_CLEAVE),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_pierce, attack, ATNR_PIERCE),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_impact, attack, ATNR_IMPACT),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cold, attack, ATNR_COLD),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_fire, attack, ATNR_FIRE),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_acid, attack, ATNR_ACID),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_poison, attack, ATNR_POISON),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_electricity, attack, ATNR_ELECTRICITY),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_fear, attack, ATNR_FEAR),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_slow, attack, ATNR_SLOW),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_chaos, attack, ATNR_CHAOS),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_death, attack, ATNR_DEATH),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_drain, attack, ATNR_DRAIN),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_light, attack, ATNR_LIGHT),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_snare, attack, ATNR_SNARE),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_sonic, attack, ATNR_SONIC),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_aether, attack, ATNR_AETHER),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_nether, attack, ATNR_NETHER),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_shadow, attack, ATNR_SHADOW),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_psionic, attack, ATNR_PSIONIC),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_godpower, attack, ATNR_GODPOWER),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_internal, attack, ATNR_INTERNAL),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_paralyze, attack, ATNR_PARALYZE),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_confusion, attack, ATNR_CONFUSION),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_depletion, attack, ATNR_DEPLETION),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_lifesteal, attack, ATNR_LIFESTEAL),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_corruption, attack, ATNR_CORRUPTION),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_channelling, attack, ATNR_CHANNELLING),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_weaponmagic, attack, ATNR_WEAPONMAGIC),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cancellation, attack, ATNR_CANCELLATION),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_countermagic, attack, ATNR_COUNTERMAGIC),
-
-    // +attacks
-    LOADER_COMMAND_DAMAGE_TYPE(attack_slash, attack, ATNR_SLASH, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cleave, attack, ATNR_CLEAVE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_pierce, attack, ATNR_PIERCE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_impact, attack, ATNR_IMPACT, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cold, attack, ATNR_COLD, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_fire, attack, ATNR_FIRE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_acid, attack, ATNR_ACID, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_poison, attack, ATNR_POISON, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_electricity, attack, ATNR_ELECTRICITY, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_fear, attack, ATNR_FEAR, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_slow, attack, ATNR_SLOW, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_chaos, attack, ATNR_CHAOS, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_death, attack, ATNR_DEATH, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_drain, attack, ATNR_DRAIN, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_light, attack, ATNR_LIGHT, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_snare, attack, ATNR_SNARE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_sonic, attack, ATNR_SONIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_aether, attack, ATNR_AETHER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_nether, attack, ATNR_NETHER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_shadow, attack, ATNR_SHADOW, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_psionic, attack, ATNR_PSIONIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_godpower, attack, ATNR_GODPOWER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_internal, attack, ATNR_INTERNAL, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_paralyze, attack, ATNR_PARALYZE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_confusion, attack, ATNR_CONFUSION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_depletion, attack, ATNR_DEPLETION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_lifesteal, attack, ATNR_LIFESTEAL, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_corruption, attack, ATNR_CORRUPTION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_channelling, attack, ATNR_CHANNELLING, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_weaponmagic, attack, ATNR_WEAPONMAGIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_cancellation, attack, ATNR_CANCELLATION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(attack_countermagic, attack, ATNR_COUNTERMAGIC, +),
-
-    // resists
-    LOADER_COMMAND_DAMAGE_TYPE(resist_slash, resist, ATNR_SLASH),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cleave, resist, ATNR_CLEAVE),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_pierce, resist, ATNR_PIERCE),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_impact, resist, ATNR_IMPACT),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cold, resist, ATNR_COLD),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_fire, resist, ATNR_FIRE),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_acid, resist, ATNR_ACID),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_poison, resist, ATNR_POISON),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_electricity, resist, ATNR_ELECTRICITY),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_fear, resist, ATNR_FEAR),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_slow, resist, ATNR_SLOW),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_chaos, resist, ATNR_CHAOS),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_death, resist, ATNR_DEATH),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_drain, resist, ATNR_DRAIN),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_light, resist, ATNR_LIGHT),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_snare, resist, ATNR_SNARE),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_sonic, resist, ATNR_SONIC),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_aether, resist, ATNR_AETHER),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_nether, resist, ATNR_NETHER),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_shadow, resist, ATNR_SHADOW),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_psionic, resist, ATNR_PSIONIC),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_godpower, resist, ATNR_GODPOWER),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_internal, resist, ATNR_INTERNAL),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_paralyze, resist, ATNR_PARALYZE),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_confusion, resist, ATNR_CONFUSION),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_depletion, resist, ATNR_DEPLETION),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_lifesteal, resist, ATNR_LIFESTEAL),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_corruption, resist, ATNR_CORRUPTION),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_channelling, resist, ATNR_CHANNELLING),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_weaponmagic, resist, ATNR_WEAPONMAGIC),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cancellation, resist, ATNR_CANCELLATION),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_countermagic, resist, ATNR_COUNTERMAGIC),
-
-    // + resists
-    LOADER_COMMAND_DAMAGE_TYPE(resist_slash, resist, ATNR_SLASH, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cleave, resist, ATNR_CLEAVE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_pierce, resist, ATNR_PIERCE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_impact, resist, ATNR_IMPACT, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cold, resist, ATNR_COLD, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_fire, resist, ATNR_FIRE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_acid, resist, ATNR_ACID, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_poison, resist, ATNR_POISON, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_electricity, resist, ATNR_ELECTRICITY, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_fear, resist, ATNR_FEAR, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_slow, resist, ATNR_SLOW, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_chaos, resist, ATNR_CHAOS, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_death, resist, ATNR_DEATH, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_drain, resist, ATNR_DRAIN, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_light, resist, ATNR_LIGHT, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_snare, resist, ATNR_SNARE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_sonic, resist, ATNR_SONIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_aether, resist, ATNR_AETHER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_nether, resist, ATNR_NETHER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_shadow, resist, ATNR_SHADOW, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_psionic, resist, ATNR_PSIONIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_godpower, resist, ATNR_GODPOWER, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_internal, resist, ATNR_INTERNAL, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_paralyze, resist, ATNR_PARALYZE, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_confusion, resist, ATNR_CONFUSION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_depletion, resist, ATNR_DEPLETION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_lifesteal, resist, ATNR_LIFESTEAL, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_corruption, resist, ATNR_CORRUPTION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_channelling, resist, ATNR_CHANNELLING, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_weaponmagic, resist, ATNR_WEAPONMAGIC, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_cancellation, resist, ATNR_CANCELLATION, +),
-    LOADER_COMMAND_DAMAGE_TYPE(resist_countermagic, resist, ATNR_COUNTERMAGIC, +),
-
-    // flags
-    LOADER_COMMAND_FLAG(applied, FLAG_APPLIED),
-    LOADER_COMMAND_FLAG(allowsview, FLAG_ALLOWSVIEW),
-    LOADER_COMMAND_FLAG(alive, FLAG_SENTIENT),
-    LOADER_COMMAND_FLAG(berserk, FLAG_BERSERK),
-    LOADER_COMMAND_FLAG(blocksview, FLAG_BLOCKSVIEW),
-    LOADER_COMMAND_FLAG(been_applied, FLAG_BEEN_APPLIED),
-    LOADER_COMMAND_FLAG(corpse, FLAG_CORPSE),
-    LOADER_COMMAND_FLAG(cursed, FLAG_CURSED),
-    LOADER_COMMAND_FLAG(can_roll, FLAG_CAN_ROLL),
-    LOADER_COMMAND_FLAG(changing, FLAG_CHANGING),
-    LOADER_COMMAND_FLAG(confused, FLAG_CONFUSED),
-    LOADER_COMMAND_FLAG(can_stack, FLAG_CAN_STACK),
-    LOADER_COMMAND_FLAG(cursed_perm, FLAG_PERM_CURSED),
-    LOADER_COMMAND_FLAG(can_use_ring, FLAG_USE_RING),
-    LOADER_COMMAND_FLAG(can_open_door, FLAG_CAN_OPEN_DOOR),
-    LOADER_COMMAND_FLAG(can_pass_thru, FLAG_CAN_PASS_THRU),
-    LOADER_COMMAND_FLAG(corpse_forced, FLAG_CORPSE_FORCED),
-    LOADER_COMMAND_FLAG(can_use_armour, FLAG_USE_ARMOUR),
-    LOADER_COMMAND_FLAG(can_use_weapon, FLAG_USE_WEAPON),
-    LOADER_COMMAND_FLAG(can_see_in_dark, FLAG_SEE_IN_DARK),
-    LOADER_COMMAND_FLAG(can_reflect_missile, FLAG_REFL_MISSILE),
-    LOADER_COMMAND_FLAG(can_reflect_castable, FLAG_REFL_CASTABLE),
-    LOADER_COMMAND_FLAG(can_reflect_spell, FLAG_REFL_CASTABLE),
-    LOADER_COMMAND_FLAG(damned, FLAG_DAMNED),
-    LOADER_COMMAND_FLAG(damned_perm, FLAG_PERM_DAMNED),
-    LOADER_COMMAND_FLAG(door_closed, FLAG_DOOR_CLOSED),
-    LOADER_COMMAND_FLAG(egolock, FLAG_EGOLOCK),
-    LOADER_COMMAND_FLAG(feared, FLAG_FEARED),
-    LOADER_COMMAND_FLAG(flying, FLAG_FLYING),
-    LOADER_COMMAND_FLAG(fly_on, FLAG_FLY_ON),
-    LOADER_COMMAND_FLAG(fly_off, FLAG_FLY_OFF),
-    LOADER_COMMAND_FLAG(friendly, FLAG_FRIENDLY),
-    LOADER_COMMAND_FLAG(hitback, FLAG_HITBACK),
-    LOADER_COMMAND_FLAG(has_ready_bow, FLAG_READY_BOW),
-    LOADER_COMMAND_FLAG(has_ready_spell, FLAG_READY_SPELL),
-    LOADER_COMMAND_FLAG(has_ready_weapon, FLAG_READY_WEAPON),
-    LOADER_COMMAND_FLAG(identified, FLAG_IDENTIFIED),
-    LOADER_COMMAND_FLAG(inv_locked, FLAG_INV_LOCKED),
-    LOADER_COMMAND_FLAG(invulnerable, FLAG_INVULNERABLE),
-    LOADER_COMMAND_FLAG(is_aged, FLAG_IS_AGED),
-    LOADER_COMMAND_FLAG(is_dust, FLAG_DUST),
-    LOADER_COMMAND_FLAG(is_evil, FLAG_IS_EVIL),
-    LOADER_COMMAND_FLAG(is_good, FLAG_IS_GOOD),
-    LOADER_COMMAND_FLAG(is_male, FLAG_IS_MALE),
-    LOADER_COMMAND_FLAG(is_blind, FLAG_BLIND),
-    LOADER_COMMAND_FLAG(is_hilly, FLAG_IS_HILLY),
-    LOADER_COMMAND_FLAG(is_named, FLAG_IS_NAMED),
-    LOADER_COMMAND_FLAG(is_female, FLAG_IS_FEMALE),
-    LOADER_COMMAND_FLAG(is_missile, FLAG_IS_MISSILE),
-    LOADER_COMMAND_FLAG(is_neutral, FLAG_IS_NEUTRAL),
-    LOADER_COMMAND_FLAG(is_thrown, FLAG_IS_THROWN),
-    LOADER_COMMAND_FLAG(is_traped, FLAG_IS_TRAPED),
-    LOADER_COMMAND_FLAG(is_wooded, FLAG_IS_WOODED),
-    LOADER_COMMAND_FLAG(is_magical, FLAG_IS_MAGICAL),
-    LOADER_COMMAND_FLAG(is_used_up, FLAG_IS_USED_UP),
-    LOADER_COMMAND_FLAG(is_animated, FLAG_ANIMATE),
-    LOADER_COMMAND_FLAG(is_assassin, FLAG_IS_ASSASSINATION),
-    LOADER_COMMAND_FLAG(is_cauldron, FLAG_IS_CAULDRON),
-    LOADER_COMMAND_FLAG(is_donation, FLAG_DONATION_ITEM),
-    LOADER_COMMAND_FLAG(is_ethereal, FLAG_IS_ETHEREAL),
-    LOADER_COMMAND_FLAG(is_turnable, FLAG_IS_TURNABLE),
-    LOADER_COMMAND_FLAG(is_invisible, FLAG_IS_INVISIBLE),
-    LOADER_COMMAND_FLAG(known_cursed, FLAG_KNOWN_CURSED),
-    LOADER_COMMAND_FLAG(known_magical, FLAG_KNOWN_MAGICAL),
-    LOADER_COMMAND_FLAG(levitate, FLAG_LEVITATE),
-    LOADER_COMMAND_FLAG(lifesave, FLAG_LIFESAVE),
-    LOADER_COMMAND_FLAG(lifelinked, FLAG_LIFELINKED),
-    LOADER_COMMAND_FLAG(make_ethereal, FLAG_MAKE_ETHEREAL),
-    LOADER_COMMAND_FLAG(make_invisible, FLAG_MAKE_INVISIBLE),
-    LOADER_COMMAND_FLAG(no_inv, FLAG_NO_INVENTORY),
-    LOADER_COMMAND_FLAG(no_pass, FLAG_NO_PASS),
-    LOADER_COMMAND_FLAG(no_pick, FLAG_NO_PICK),
-    LOADER_COMMAND_FLAG(no_drop, FLAG_NO_DROP),
-    LOADER_COMMAND_FLAG(no_save, FLAG_NO_SAVE),
-    LOADER_COMMAND_FLAG(no_send, FLAG_NO_SEND),
-    LOADER_COMMAND_FLAG(no_steal, FLAG_NO_STEAL),
-    LOADER_COMMAND_FLAG(no_spells, FLAG_NO_SPELLS),
-    LOADER_COMMAND_FLAG(no_attack, FLAG_NO_ATTACK),
-    LOADER_COMMAND_FLAG(no_prayers, FLAG_NO_PRAYERS),
-    LOADER_COMMAND_FLAG(no_teleport, FLAG_NO_TELEPORT),
-    LOADER_COMMAND_FLAG(no_fix_player, FLAG_NO_FIX_PLAYER),
-    LOADER_COMMAND_FLAG(one_hit, FLAG_ONE_HIT),
-    LOADER_COMMAND_FLAG(one_drop, FLAG_ONE_DROP),
-    LOADER_COMMAND_FLAG(only_attack, FLAG_ONLY_ATTACK),
-    LOADER_COMMAND_FLAG(obscuresview, FLAG_OBSCURESVIEW),
-    LOADER_COMMAND_FLAG(paralyzed, FLAG_PARALYZED),
-    LOADER_COMMAND_FLAG(pass_thru, FLAG_PASS_THRU),
-    LOADER_COMMAND_FLAG(proof_phy, FLAG_PROOF_PHYSICAL),
-    LOADER_COMMAND_FLAG(proof_ele, FLAG_PROOF_ELEMENTAL),
-    LOADER_COMMAND_FLAG(proof_mag, FLAG_PROOF_MAGICAL),
-    LOADER_COMMAND_FLAG(proof_sph, FLAG_PROOF_SPHERICAL),
-    LOADER_COMMAND_FLAG(player_only, FLAG_PLAYER_ONLY),
-    LOADER_COMMAND_FLAG(pass_ethereal, FLAG_PASS_ETHEREAL),
-    LOADER_COMMAND_FLAG(quest_item, FLAG_QUEST_ITEM),
-    LOADER_COMMAND_FLAG(reg_f, FLAG_FIGHT_HPREG),
-    LOADER_COMMAND_FLAG(rooted, FLAG_ROOTED),
-    LOADER_COMMAND_FLAG(reflecting, FLAG_REFLECTING),
-    LOADER_COMMAND_FLAG(random_move, FLAG_RANDOM_MOVE),
-    LOADER_COMMAND_FLAG(remove_on_jump, FLAG_REMOVE_ON_JUMP),
-    LOADER_COMMAND_FLAG(sleep, FLAG_SLEEP),
-    LOADER_COMMAND_FLAG(slowed, FLAG_SLOWED),
-    LOADER_COMMAND_FLAG(scared, FLAG_SCARED),
-    LOADER_COMMAND_FLAG(stealth, FLAG_STEALTH),
-    LOADER_COMMAND_FLAG(sentient, FLAG_SENTIENT),
-    LOADER_COMMAND_FLAG(splitting, FLAG_SPLITTING),
-    LOADER_COMMAND_FLAG(stand_still, FLAG_STAND_STILL),
-    LOADER_COMMAND_FLAG(sys_object, FLAG_SYS_OBJECT),
-    LOADER_COMMAND_FLAG(surrendered, FLAG_SURRENDERED),
-    LOADER_COMMAND_FLAG(see_anywhere, FLAG_SEE_ANYWHERE),
-    LOADER_COMMAND_FLAG(see_invisible, FLAG_SEE_INVISIBLE),
-    LOADER_COMMAND_FLAG(tear_down, FLAG_TEAR_DOWN),
-    LOADER_COMMAND_FLAG(undead, FLAG_UNDEAD),
-    LOADER_COMMAND_FLAG(unpaid, FLAG_UNPAID),
-    LOADER_COMMAND_FLAG(unaggressive, FLAG_UNAGGRESSIVE),
-    LOADER_COMMAND_FLAG(use_dmg_info, FLAG_USE_DMG_INFO),
-    LOADER_COMMAND_FLAG(unidentifiable, FLAG_UNIDENTIFIABLE),
-    LOADER_COMMAND_FLAG(walk_on, FLAG_WALK_ON),
-    LOADER_COMMAND_FLAG(walk_off, FLAG_WALK_OFF),
-    LOADER_COMMAND_FLAG(was_reflected, FLAG_WAS_REFLECTED),
-    LOADER_COMMAND_FLAG(xrays, FLAG_XRAYS),
-
-    // faces
-    LOADER_COMMAND_FACE(face),
-    LOADER_COMMAND_FACE(inv_face),
-
-    // animations
-    LOADER_COMMAND_ANIMATION(animation, animation_id),
-    LOADER_COMMAND_ANIMATION(inv_animation, inv_animation_id),
-
-    // strings
-    LOADER_COMMAND_STRING(name),
-    LOADER_COMMAND_STRING(race),
-    LOADER_COMMAND_STRING(egoname),
-    LOADER_COMMAND_STRING(slaying),
-    LOADER_COMMAND_STRING(title),
-
-    // objlinks
-    LOADER_COMMAND_TREASURELIST(randomitems),
-    LOADER_COMMAND_TREASURELIST(abilities),
-
-    // dead attributes
-    LOADER_COMMAND_DONOTHING(editor_folder),
-    LOADER_COMMAND_DONOTHING(object_int2),
-    LOADER_COMMAND_DONOTHING(thac0),
-    LOADER_COMMAND_DONOTHING(thacm),
-
-    // custom loader functions
-    LOADER_COMMAND_CUSTOM(connected),
-    LOADER_COMMAND_CUSTOM(direction),
-    LOADER_COMMAND_CUSTOM(ego),
-    LOADER_COMMAND_CUSTOM(egoclan),
-    LOADER_COMMAND_CUSTOM(egobound),
-    LOADER_COMMAND_CUSTOM(item_level_art),
-    LOADER_COMMAND_CUSTOM(masks),
-    LOADER_COMMAND_CUSTOM(mpart_id),
-    LOADER_COMMAND_CUSTOM(mpart_nr),
-    LOADER_COMMAND_CUSTOM(nrof),
-    LOADER_COMMAND_CUSTOM(other_arch),
-    LOADER_COMMAND_CUSTOM(speed_left),
-    LOADER_COMMAND_CUSTOM(value),
-    LOADER_COMMAND_CUSTOM(weapon_speed),
-    LOADER_COMMAND_CUSTOM(x),
-    LOADER_COMMAND_CUSTOM(y),
-    LOADER_COMMAND_CUSTOM(z),
-
-    LOADER_COMMAND_CUSTOM(speed),
-    LOADER_COMMAND_CUSTOM(speed, +),
-    LOADER_COMMAND_CUSTOM(speed, %),
-
-    // special meta-loaders
-    LOADER_COMMAND_SPECIAL(arch),
-    LOADER_COMMAND_SPECIAL(amask),
-	LOADER_COMMAND_SPECIAL(More),
-	LOADER_COMMAND_SPECIAL(Object),
-    LOADER_COMMAND_SPECIAL(end),
-};
-
 /* Returns a pointer to a static string which contains all variables
  * which are different in the two given objects.  op is the what object
  * the different values will be taken from.  This function is
@@ -2077,6 +830,657 @@ void save_object(FILE * fp, object_t * op, int flag)
 
 // --- new loader ---
 
+// instead of global variables, we have an extended object structure during loader processing
+// so each object has his own work environment, we only need to pass a pointer to this structure from function to function
+// this is still not optimal, but allow theoretically "endless" recursions
+// some values are used to pass info to load_object call, some are only used inside parsing,
+// some are needed to send back values to the outside
+// we could optimize here more, we can remove the object_load_flag logic next
+struct _obX
+{
+    int parse_mode; // parse modes so we can better react in parse_cmd and fixes behind
+    char *sp; // pointer to a memory string we want parse
+    FILE *fp; // pointer to an (open) file we want to parse
+    int fix; // 0 no fix, 1 normal fix, 2 special fix
+    int mapflags; // used for some fixing, see fix_after_load
+    float old_sleft; // used for some fixing, see fix_after_load
+
+    int object_load_flag; // 1 object mode, only used around speed fixing
+    artifact_t *amask_art; // pointer to an artifact, we want to parse in as an amask after "end" of object
+
+    int mpart; // 0 singlepart detected, 1 multipart detected
+};
+
+// this should be better in h file, but this needs also a definition of struct _obX there todo
+extern int load_objectX(object_t * ob, struct _obX *obX);
+
+// fix_after_load
+// Originally done because the old loader evaluated attributes line-by-line during parsing.
+// That logic failed whenever attributes cross-referenced each other and arrived in an unexpected order.
+// We now run this post-processing step after all attributes have been read at the "end" tag.
+
+/* TECHNICAL DEBT & BUGFIX:
+ * The old loader automatically defaulted 'item_condition == 0' to 100 for all objects.
+ *
+ * Issues caused by this blanket override:
+ * 1. Monster Stats: 'item_condition' is overloaded on monsters and spawners for dynamic
+ *    stat variance (adjust_monster()). Overwriting 0 to 100 caused massive +/-100 stat rerolls.
+ * 2. Relog / Mapswap Exploit: Broken items (condition 0) were restored to 100 condition
+ *    whenever a player relogged or reloaded a map (apartments, instances, swapped maps).
+ */
+
+void fix_after_load(object_t * ob, struct _obX *obX)
+{
+    // validate ego definitions and convert legacy ego-named objects
+    if (ob->egomode > 0 && !ob->egoname)
+    {
+        egoitem_old_to_new(ob);
+    }
+
+    // Missing op->name: fall back to linked archetype name (see parse_cmd "object")
+    if (!ob->name)
+    {
+        if (ob->arch && ob->arch->name)
+        {
+            // LOG(llevInfo, "INFO: fix_after_load: no name, fix to %s\n", op->arch->name);
+            SHSTR_FREE_AND_ADD_STRING(ob->name, ob->arch->name);
+        }
+        // else todo (catch no names during loading)
+    }
+
+    // merge_ob rule : A mergeable object must have FLAG_CAN_STACK and nrof > 0.
+    if (QUERY_FLAG(ob, FLAG_CAN_STACK))
+    {
+        if (ob->nrof == 0) ob->nrof = 1;
+    }
+
+    // Object has inventory but is flagged FLAG_NO_INVENTORY?
+    if (ob->inv && QUERY_FLAG(ob, FLAG_NO_INVENTORY))
+    {
+        LOG(llevInfo, "ERROR: fix_after_load(): Object %s with inventory flagged with FLAG_NO_INVENTORY\n", STRING_OBJ_NAME(ob));
+        CLEAR_FLAG(ob, FLAG_NO_INVENTORY); // clear flag to maintain internal consistency
+    }
+
+    // Fast exit for monsters & spawners.
+    // They overload item_condition and item_quality for dynamic stat scaling and must not be mutated here.
+    if (ob->type == MONSTER || ob->type == SPAWN_POINT_MOB)
+    {
+        return;
+    }
+
+    if (QUERY_FLAG(ob, FLAG_SYS_OBJECT))
+    {
+        /* FIXME: All system objects should be unidentifiable but these are (and
+         * must be) distinct flags.
+         * -- Smacky 20200816 */
+         // TODO: Rework identify logic to exclude system objects globally.
+         // Checking every object on load and setting a flag is redundant when we could
+         // simply check FLAG_SYS_OBJECT situationally where identification actually happens.
+        SET_FLAG(ob, FLAG_UNIDENTIFIABLE);
+        return; // System items ignore curse automation.
+    }
+
+    // Permanent curse flags applied on load
+    if (QUERY_FLAG(ob, FLAG_PERM_CURSED))
+    {
+        SET_FLAG(ob, FLAG_CURSED);
+    }
+
+    if (QUERY_FLAG(ob, FLAG_PERM_DAMNED))
+    {
+        SET_FLAG(ob, FLAG_DAMNED);
+    }
+
+    // Artifacts derive missing base attributes from their underlying archetypes
+    if (obX->parse_mode == PARSE_ARTIFACTS) return;
+
+     /*
+     * QUALITY & CONDITION AUTO-ADJUSTMENT RULES:
+     * 1. Only auto-set item_quality during ARCHETYPE loading if material > 0 and material_real >= 0).
+     * 2. Only auto-set item_condition to 100 during ARCHETYPE loading if item_quality > 0.
+     *    This prevents non-equipment/decorative objects from cluttering condition memory space.
+     */
+     // TODO: We need to watch, if this autoadjust is also needed beside PARSE_ARCHETYPES.
+     // But we can't do this when called with PARSE_ARTIFACTS, PARSE_PLAYER and PARSE_MAP.
+
+    if (obX->parse_mode == PARSE_ARCHETYPES)
+    {
+        // Legacy workaround: ob->material_real == 0 was previously allowed in auto-adjust,
+        // even though 0 usually means "undefined". The old code checked the 'material' bitmask instead.
+        // See also treasure.c -> set_material_real.
+        if (ob->material > 0 && ob->item_quality == 0 && ob->material_real >= 0)
+        {
+            ob->item_quality = material_real[ob->material_real].quality;
+        }
+
+        // Restricted legacy fallback to prevent the monster stat reroll and relog bugs:
+        // 1. Excluded monsters, spawners, and system objects above.
+        // 2. Triggers ONLY during archetype parsing.
+        // 3. Triggers ONLY when item_quality > 0.
+        // TODO: Remove this fallback once the item database is fully cleaned and 100-condition values are restored.
+        if (ob->item_quality > 0 && ob->item_condition == 0)
+        {
+            LOG(llevInfo, "Object '%s' condition 0 -> 100\n", STRING_OBJ_NAME(ob));
+            ob->item_condition = 100;
+        }
+    }
+}
+
+// these fixes are now all the fixes connected to !MAP_STATUS_STYLE
+void fix_after_load_special(object_t * ob, struct _obX *obX)
+{
+    // PARSE_ARCHETYPES is called with MAP_STATUS_STYLE and get his obX->object_load_flag = 1, when parsing "object"
+    // with MAP_STATUS_STYLE it doesn't go in here
+    // PARSE_ARTIFACTS would theoretically also end here, but it stops before because of fix = 1
+
+    // looks like only PARSE_PLAYER, PARSE_MAP coming here, they have both no "object" cmd in
+    // so they always switch to obX->object_load_flag == 0 logic
+    // also funny we allow mainly only in PARSE_ARCHETYPES the "object" (in PARSE_ARTIFACTS we have object handled by outside parser)
+    // so instead of if (obX->object_load_flag) we could say if (obX->PARSE_ARCHETYPES)
+    // and then we can remove obX->object_load_flag
+    // but lets wait for this change first, lets keep it first this old messy way
+    // also the only mode with obX->object_load_flag == 1 never reaches here, because we parse PARSE_ARCHETYPES with MAP_STATUS_STYLE
+
+    if (!(obX->mapflags & MAP_STATUS_STYLE))
+    {
+        /* if set, our old speed values comes from a valid source (arches?) outside. */
+        if (obX->object_load_flag)
+        {
+            /* ok - ONLY change something when we
+             * a.) don't have fix set speed_left in the loading
+             * b.) we have negative speed
+             */
+            if (obX->old_sleft == ob->speed_left && ob->speed < 0.0f)
+            {
+                /* if we have now a negative speed - use default arch speed left for new random set */
+                if (ob->speed < 0.0f)
+                    ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
+            }
+        }
+        else /* arch load... perhaps a map */
+        {
+            /* only do this when we have not loaded a fix speed_left and speed is <0 */
+            if (ob->speed < 0.0f && ob->speed_left == ob->arch->clone.speed_left)
+                ob->speed_left = ob->speed_left + (float)(RANDOM() % 90) / 100.0f;
+        }
+
+        if (ob->speed)
+            update_ob_speed(ob);
+
+        if (object_initializers[ob->type] != NULL)
+            object_initializers[ob->type](ob);
+
+        if (ob->buffed && ob->inv)
+        {
+            buff_fix_stats(ob);
+        }
+    }
+}
+
+// structur for command array, a pair of name and id for the jmp switch
+typedef struct
+{
+    const char *name;
+    int id;
+} CommandEntry;
+
+// Precompiler blue print table
+// NOTE: each line needs an ending backslash \ at LAST line position.
+// A space behind is not allowed!
+// DON'T use "ENTRY" for a command id in this list.
+
+#define COMMAND_LIST(ENTRY) \
+/* '%' */ \
+    ENTRY("%ac", PCT_AC) \
+    ENTRY("%sp", PCT_SP) \
+    ENTRY("%hp", PCT_HP) \
+    ENTRY("%wc", PCT_WC) \
+    ENTRY("%cha", PCT_CHA) \
+    ENTRY("%con", PCT_CON) \
+    ENTRY("%dam", PCT_DAM) \
+    ENTRY("%dex", PCT_DEX) \
+    ENTRY("%exp", PCT_EXP) \
+    ENTRY("%int", PCT_INT) \
+    ENTRY("%pow", PCT_POW) \
+    ENTRY("%str", PCT_STR) \
+    ENTRY("%wis", PCT_WIS) \
+    ENTRY("%food", PCT_FOOD) \
+    ENTRY("%grace", PCT_GRACE) \
+    ENTRY("%maxhp", PCT_MAXHP) \
+    ENTRY("%maxsp", PCT_MAXSP) \
+    ENTRY("%speed", PCT_SPEED) \
+    ENTRY("%thac0", PCT_THAC0) \
+    ENTRY("%thacm", PCT_THACM) \
+    ENTRY("%last_sp", PCT_LAST_SP) \
+    ENTRY("%last_eat", PCT_LAST_EAT) \
+    ENTRY("%maxgrace", PCT_MAXGRACE) \
+    ENTRY("%last_heal", PCT_LAST_HEAL) \
+    ENTRY("%last_grace", PCT_LAST_GRACE) \
+    ENTRY("%deflect_missile", PCT_DEFLECT_MISSILE) \
+    ENTRY("%deflect_castable", PCT_DEFLECT_CASTABLE) \
+/* '+' */ \
+    ENTRY("+ac", ADD_AC) \
+    ENTRY("+hp", ADD_HP) \
+    ENTRY("+sp", ADD_SP) \
+    ENTRY("+wc", ADD_WC) \
+    ENTRY("+cha", ADD_CHA) \
+    ENTRY("+con", ADD_CON) \
+    ENTRY("+dam", ADD_DAM) \
+    ENTRY("+dex", ADD_DEX) \
+    ENTRY("+exp", ADD_EXP) \
+    ENTRY("+int", ADD_INT) \
+    ENTRY("+pow", ADD_POW) \
+    ENTRY("+str", ADD_STR) \
+    ENTRY("+wis", ADD_WIS) \
+    ENTRY("+food", ADD_FOOD) \
+    ENTRY("+grace", ADD_GRACE) \
+    ENTRY("+speed", ADD_SPEED) \
+    ENTRY("+thac0", ADD_THAC0) \
+    ENTRY("+thacm", ADD_THACM) \
+    ENTRY("+maxhp", ADD_MAXHP) \
+    ENTRY("+maxsp", ADD_MAXSP) \
+    ENTRY("+last_sp", ADD_LAST_SP) \
+    ENTRY("+last_eat", ADD_LAST_EAT) \
+    ENTRY("+abilities", ADD_ABILITIES) \
+    ENTRY("+last_grace", ADD_LAST_GRACE) \
+    ENTRY("+randomitems", ADD_RANDOMITEMS) \
+    ENTRY("+deflect_castable", ADD_DEFLECT_CASTABLE) \
+    ENTRY("+deflect_missile", ADD_DEFLECT_MISSILE) \
+/* '+resist_' */ \
+    ENTRY("+resist_slash", ADD_RESIST_SLASH) \
+    ENTRY("+resist_cleave", ADD_RESIST_CLEAVE) \
+    ENTRY("+resist_pierce", ADD_RESIST_PIERCE) \
+    ENTRY("+resist_impact", ADD_RESIST_IMPACT) \
+    ENTRY("+resist_cold", ADD_RESIST_COLD) \
+    ENTRY("+resist_fire", ADD_RESIST_FIRE) \
+    ENTRY("+resist_acid", ADD_RESIST_ACID) \
+    ENTRY("+resist_poison", ADD_RESIST_POISON) \
+    ENTRY("+resist_electricity", ADD_RESIST_ELECTRICITY) \
+    ENTRY("+resist_fear", ADD_RESIST_FEAR) \
+    ENTRY("+resist_slow", ADD_RESIST_SLOW) \
+    ENTRY("+resist_chaos", ADD_RESIST_CHAOS) \
+    ENTRY("+resist_death", ADD_RESIST_DEATH) \
+    ENTRY("+resist_drain", ADD_RESIST_DRAIN) \
+    ENTRY("+resist_light", ADD_RESIST_LIGHT) \
+    ENTRY("+resist_snare", ADD_RESIST_SNARE) \
+    ENTRY("+resist_sonic", ADD_RESIST_SONIC) \
+    ENTRY("+resist_aether", ADD_RESIST_AETHER) \
+    ENTRY("+resist_nether", ADD_RESIST_NETHER) \
+    ENTRY("+resist_shadow", ADD_RESIST_SHADOW) \
+    ENTRY("+resist_psionic", ADD_RESIST_PSIONIC) \
+    ENTRY("+resist_godpower", ADD_RESIST_GODPOWER) \
+    ENTRY("+resist_internal", ADD_RESIST_INTERNAL) \
+    ENTRY("+resist_paralyze", ADD_RESIST_PARALYZE) \
+    ENTRY("+resist_confusion", ADD_RESIST_CONFUSION) \
+    ENTRY("+resist_depletion", ADD_RESIST_DEPLETION) \
+    ENTRY("+resist_lifesteal", ADD_RESIST_LIFESTEAL) \
+    ENTRY("+resist_corruption", ADD_RESIST_CORRUPTION) \
+    ENTRY("+resist_channelling", ADD_RESIST_CHANNELLING) \
+    ENTRY("+resist_weaponmagic", ADD_RESIST_WEAPONMAGIC) \
+    ENTRY("+resist_cancellation", ADD_RESIST_CANCELLATION) \
+    ENTRY("+resist_countermagic", ADD_RESIST_COUNTERMAGIC) \
+/* '+attack_' */ \
+    ENTRY("+attack_slash", ADD_ATTACK_SLASH) \
+    ENTRY("+attack_cleave", ADD_ATTACK_CLEAVE) \
+    ENTRY("+attack_pierce", ADD_ATTACK_PIERCE) \
+    ENTRY("+attack_impact", ADD_ATTACK_IMPACT) \
+    ENTRY("+attack_cold", ADD_ATTACK_COLD) \
+    ENTRY("+attack_fire", ADD_ATTACK_FIRE) \
+    ENTRY("+attack_acid", ADD_ATTACK_ACID) \
+    ENTRY("+attack_poison", ADD_ATTACK_POISON) \
+    ENTRY("+attack_electricity", ADD_ATTACK_ELECTRICITY) \
+    ENTRY("+attack_fear", ADD_ATTACK_FEAR) \
+    ENTRY("+attack_slow", ADD_ATTACK_SLOW) \
+    ENTRY("+attack_chaos", ADD_ATTACK_CHAOS) \
+    ENTRY("+attack_death", ADD_ATTACK_DEATH) \
+    ENTRY("+attack_drain", ADD_ATTACK_DRAIN) \
+    ENTRY("+attack_light", ADD_ATTACK_LIGHT) \
+    ENTRY("+attack_snare", ADD_ATTACK_SNARE) \
+    ENTRY("+attack_sonic", ADD_ATTACK_SONIC) \
+    ENTRY("+attack_aether", ADD_ATTACK_AETHER) \
+    ENTRY("+attack_nether", ADD_ATTACK_NETHER) \
+    ENTRY("+attack_shadow", ADD_ATTACK_SHADOW) \
+    ENTRY("+attack_psionic", ADD_ATTACK_PSIONIC) \
+    ENTRY("+attack_godpower", ADD_ATTACK_GODPOWER) \
+    ENTRY("+attack_internal", ADD_ATTACK_INTERNAL) \
+    ENTRY("+attack_paralyze", ADD_ATTACK_PARALYZE) \
+    ENTRY("+attack_confusion", ADD_ATTACK_CONFUSION) \
+    ENTRY("+attack_depletion", ADD_ATTACK_DEPLETION) \
+    ENTRY("+attack_lifesteal", ADD_ATTACK_LIFESTEAL) \
+    ENTRY("+attack_corruption", ADD_ATTACK_CORRUPTION) \
+    ENTRY("+attack_channelling", ADD_ATTACK_CHANNELLING) \
+    ENTRY("+attack_weaponmagic", ADD_ATTACK_WEAPONMAGIC) \
+    ENTRY("+attack_cancellation", ADD_ATTACK_CANCELLATION) \
+    ENTRY("+attack_countermagic", ADD_ATTACK_COUNTERMAGIC) \
+/* 'a' */ \
+    ENTRY("ac", AC) \
+    ENTRY("arch", ARCH) \
+    ENTRY("amask", AMASK) \
+    ENTRY("applied", APPLIED) \
+    ENTRY("attack_slash", ATTACK_SLASH) \
+    ENTRY("attack_cleave", ATTACK_CLEAVE) \
+    ENTRY("attack_pierce", ATTACK_PIERCE) \
+    ENTRY("attack_impact", ATTACK_IMPACT) \
+    ENTRY("attack_cold", ATTACK_COLD) \
+    ENTRY("attack_fire", ATTACK_FIRE) \
+    ENTRY("attack_acid", ATTACK_ACID) \
+    ENTRY("attack_poison", ATTACK_POISON) \
+    ENTRY("attack_electricity", ATTACK_ELECTRICITY) \
+    ENTRY("attack_fear", ATTACK_FEAR) \
+    ENTRY("attack_slow", ATTACK_SLOW) \
+    ENTRY("attack_chaos", ATTACK_CHAOS) \
+    ENTRY("attack_death", ATTACK_DEATH) \
+    ENTRY("attack_drain", ATTACK_DRAIN) \
+    ENTRY("attack_light", ATTACK_LIGHT) \
+    ENTRY("attack_snare", ATTACK_SNARE) \
+    ENTRY("attack_sonic", ATTACK_SONIC) \
+    ENTRY("attack_aether", ATTACK_AETHER) \
+    ENTRY("attack_nether", ATTACK_NETHER) \
+    ENTRY("attack_shadow", ATTACK_SHADOW) \
+    ENTRY("attack_psionic", ATTACK_PSIONIC) \
+    ENTRY("attack_godpower", ATTACK_GODPOWER) \
+    ENTRY("attack_internal", ATTACK_INTERNAL) \
+    ENTRY("attack_paralyze", ATTACK_PARALYZE) \
+    ENTRY("attack_confusion", ATTACK_CONFUSION) \
+    ENTRY("attack_depletion", ATTACK_DEPLETION) \
+    ENTRY("attack_lifesteal", ATTACK_LIFESTEAL) \
+    ENTRY("attack_corruption", ATTACK_CORRUPTION) \
+    ENTRY("attack_channelling", ATTACK_CHANNELLING) \
+    ENTRY("attack_weaponmagic", ATTACK_WEAPONMAGIC) \
+    ENTRY("attack_cancellation", ATTACK_CANCELLATION) \
+    ENTRY("attack_countermagic", ATTACK_COUNTERMAGIC) \
+    ENTRY("abilities", ABILITIES) \
+    ENTRY("animation", ANIMATION) \
+    ENTRY("anim_speed", ANIM_SPEED) \
+    ENTRY("allowsview", ALLOWSVIEW) \
+    ENTRY("ac_add", AC_ADD) \
+    ENTRY("alive", ALIVE) \
+/* 'b' */ \
+    ENTRY("buffed", BUFFED) \
+    ENTRY("berserk", BERSERK) \
+    ENTRY("blocksview", BLOCKSVIEW) \
+    ENTRY("been_applied", BEEN_APPLIED) \
+    ENTRY("block_movement", BLOCK_MOVEMENT) \
+/* 'c' */ \
+    ENTRY("cha", CHA) \
+    ENTRY("con", CON) \
+    ENTRY("corpse", CORPSE) \
+    ENTRY("cursed", CURSED) \
+    ENTRY("can_roll", CAN_ROLL) \
+    ENTRY("changing", CHANGING) \
+    ENTRY("confused", CONFUSED) \
+    ENTRY("can_stack", CAN_STACK) \
+    ENTRY("connected", CONNECTED) \
+    ENTRY("container", CONTAINER) \
+    ENTRY("cursed_perm", CURSED_PERM) \
+    ENTRY("can_use_ring", CAN_USE_RING) \
+    ENTRY("can_open_door", CAN_OPEN_DOOR) \
+    ENTRY("can_pass_thru", CAN_PASS_THRU) \
+    ENTRY("corpse_forced", CORPSE_FORCED) \
+    ENTRY("can_use_armour", CAN_USE_ARMOUR) \
+    ENTRY("can_use_weapon", CAN_USE_WEAPON) \
+    ENTRY("can_see_in_dark", CAN_SEE_IN_DARK) \
+    ENTRY("can_reflect_missile", CAN_REFLECT_MISSILE) \
+    ENTRY("can_reflect_castable", CAN_REFLECT_CASTABLE) \
+    ENTRY("can_reflect_spell", CAN_REFLECT_SPELL) \
+/* 'd' */ \
+    ENTRY("dam", DAM) \
+    ENTRY("dex", DEX) \
+    ENTRY("damned", DAMNED) \
+    ENTRY("direction", DIRECTION) \
+    ENTRY("damned_perm", DAMNED_PERM) \
+    ENTRY("door_closed", DOOR_CLOSED) \
+    ENTRY("deflect_missile", DEFLECT_MISSILE) \
+    ENTRY("deflect_castable", DEFLECT_CASTABLE) \
+    ENTRY("dam_add", DAM_ADD) \
+    ENTRY("deflect_spell", DEFLECT_SPELL) \
+/* 'e' */ \
+    ENTRY("end", END) \
+    ENTRY("exp", EXP) \
+    ENTRY("egomode", EGOMODE) \
+    ENTRY("egoname", EGONAME) \
+    ENTRY("egolock", EGOLOCK) \
+    ENTRY("editor_folder", EDITOR_FOLDER) \
+    ENTRY("ego", EGO) \
+    ENTRY("egoclan", EGOCLAN) \
+    ENTRY("egobound", EGOBOUND) \
+/* 'f' */ \
+    ENTRY("face", FACE) \
+    ENTRY("food", FOOD) \
+    ENTRY("feared", FEARED) \
+    ENTRY("flying", FLYING) \
+    ENTRY("fly_on", FLY_ON) \
+    ENTRY("fly_off", FLY_OFF) \
+    ENTRY("friendly", FRIENDLY) \
+/* 'g' */ \
+    ENTRY("grace", GRACE) \
+    ENTRY("glow_radius", GLOW_RADIUS) \
+/* 'h' */ \
+    ENTRY("hp", HP) \
+    ENTRY("hitback", HITBACK) \
+    ENTRY("has_ready_bow", HAS_READY_BOW) \
+    ENTRY("has_ready_spell", HAS_READY_SPELL) \
+    ENTRY("has_ready_weapon", HAS_READY_WEAPON) \
+/* 'i' */ \
+    ENTRY("int", INT) \
+    ENTRY("inv_face", INV_FACE) \
+    ENTRY("item_level", ITEM_LEVEL) \
+    ENTRY("item_condition", ITEM_CONDITION) \
+    ENTRY("item_level_art", ITEM_LEVEL_ART) \
+    ENTRY("inv_animation", INV_ANIMATION) \
+    ENTRY("item_race", ITEM_RACE) \
+    ENTRY("item_skill", ITEM_SKILL) \
+    ENTRY("identified", IDENTIFIED) \
+    ENTRY("inv_locked", INV_LOCKED) \
+    ENTRY("invulnerable", INVULNERABLE) \
+    ENTRY("item_quality", ITEM_QUALITY) \
+/* 'is_' */ \
+    ENTRY("is_aged", IS_AGED) \
+    ENTRY("is_dust", IS_DUST) \
+    ENTRY("is_evil", IS_EVIL) \
+    ENTRY("is_good", IS_GOOD) \
+    ENTRY("is_male", IS_MALE) \
+    ENTRY("is_blind", IS_BLIND) \
+    ENTRY("is_hilly", IS_HILLY) \
+    ENTRY("is_named", IS_NAMED) \
+    ENTRY("is_female", IS_FEMALE) \
+    ENTRY("is_missile", IS_MISSILE) \
+    ENTRY("is_neutral", IS_NEUTRAL) \
+    ENTRY("is_thrown", IS_THROWN) \
+    ENTRY("is_traped", IS_TRAPED) \
+    ENTRY("is_wooded", IS_WOODED) \
+    ENTRY("is_magical", IS_MAGICAL) \
+    ENTRY("is_used_up", IS_USED_UP) \
+    ENTRY("is_animated", IS_ANIMATED) \
+    ENTRY("is_assassin", IS_ASSASSIN) \
+    ENTRY("is_cauldron", IS_CAULDRON) \
+    ENTRY("is_donation", IS_DONATION) \
+    ENTRY("is_ethereal", IS_ETHEREAL) \
+    ENTRY("is_turnable", IS_TURNABLE) \
+    ENTRY("is_invisible", IS_INVISIBLE) \
+/* 'k' */ \
+    ENTRY("known_cursed", KNOWN_CURSED) \
+    ENTRY("known_magical", KNOWN_MAGICAL) \
+/* 'l' */ \
+    ENTRY("layer", LAYER) \
+    ENTRY("level", LEVEL) \
+    ENTRY("last_sp", LAST_SP) \
+    ENTRY("last_eat", LAST_EAT) \
+    ENTRY("levitate", LEVITATE) \
+    ENTRY("lifesave", LIFESAVE) \
+    ENTRY("last_heal", LAST_HEAL) \
+    ENTRY("last_grace", LAST_GRACE) \
+    ENTRY("lifelinked", LIFELINKED) \
+    ENTRY("last_sp_add", LAST_SP_ADD) \
+/* 'm' */ \
+    ENTRY("magic", MAGIC) \
+    ENTRY("masks", MASKS) \
+    ENTRY("maxhp", MAXHP) \
+    ENTRY("maxsp", MAXSP) \
+    ENTRY("material", MATERIAL) \
+    ENTRY("maxgrace", MAXGRACE) \
+    ENTRY("mpart_id", MPART_ID) \
+    ENTRY("mpart_nr", MPART_NR) \
+    ENTRY("max_buffs", MAX_BUFFS) \
+    ENTRY("manashield", MANASHIELD) \
+    ENTRY("material_real", MATERIAL_REAL) \
+    ENTRY("make_ethereal", MAKE_ETHEREAL) \
+    ENTRY("make_invisible", MAKE_INVISIBLE) \
+/* 'n' */ \
+    ENTRY("name", NAME) \
+    ENTRY("nrof", NROF) \
+    ENTRY("no_inv", NO_INV) \
+    ENTRY("no_pass", NO_PASS) \
+    ENTRY("no_pick", NO_PICK) \
+    ENTRY("no_drop", NO_DROP) \
+    ENTRY("no_save", NO_SAVE) \
+    ENTRY("no_send", NO_SEND) \
+    ENTRY("no_steal", NO_STEAL) \
+    ENTRY("no_spells", NO_SPELLS) \
+    ENTRY("no_attack", NO_ATTACK) \
+    ENTRY("no_prayers", NO_PRAYERS) \
+    ENTRY("no_teleport", NO_TELEPORT) \
+    ENTRY("no_fix_player", NO_FIX_PLAYER) \
+/* 'o' */ \
+    ENTRY("one_hit", ONE_HIT) \
+    ENTRY("one_drop", ONE_DROP) \
+    ENTRY("other_arch", OTHER_ARCH) \
+    ENTRY("only_attack", ONLY_ATTACK) \
+    ENTRY("object_int1", OBJECT_INT1) \
+    ENTRY("object_int2", OBJECT_INT2) \
+    ENTRY("object_int3", OBJECT_INT3) \
+    ENTRY("obscuresview", OBSCURESVIEW) \
+/* 'p' */ \
+    ENTRY("pow", POW) \
+    ENTRY("paralyzed", PARALYZED) \
+    ENTRY("pass_thru", PASS_THRU) \
+    ENTRY("proof_phy", PROOF_PHY) \
+    ENTRY("proof_ele", PROOF_ELE) \
+    ENTRY("proof_mag", PROOF_MAG) \
+    ENTRY("proof_sph", PROOF_SPH) \
+    ENTRY("path_denied", PATH_DENIED) \
+    ENTRY("player_only", PLAYER_ONLY) \
+    ENTRY("path_attuned", PATH_ATTUNED) \
+    ENTRY("path_repelled", PATH_REPELLED) \
+    ENTRY("pass_ethereal", PASS_ETHEREAL) \
+/* 'q' */ \
+    ENTRY("quest_item", QUEST_ITEM) \
+/* 'r' */ \
+    ENTRY("race", RACE) \
+    ENTRY("reg_f", REG_F) \
+    ENTRY("rooted", ROOTED) \
+    ENTRY("run_away", RUN_AWAY) \
+    ENTRY("reflecting", REFLECTING) \
+    ENTRY("random_move", RANDOM_MOVE) \
+    ENTRY("randomitems", RANDOMITEMS) \
+    ENTRY("remove_on_jump", REMOVE_ON_JUMP) \
+    ENTRY("reflect_spell", REFLECT_SPELL) \
+    ENTRY("reflect_missile", REFLECT_MISSILE) \
+/* 'resist_' */ \
+    ENTRY("resist_slash", RESIST_SLASH) \
+    ENTRY("resist_cleave", RESIST_CLEAVE) \
+    ENTRY("resist_pierce", RESIST_PIERCE) \
+    ENTRY("resist_impact", RESIST_IMPACT) \
+    ENTRY("resist_cold", RESIST_COLD) \
+    ENTRY("resist_fire", RESIST_FIRE) \
+    ENTRY("resist_acid", RESIST_ACID) \
+    ENTRY("resist_poison", RESIST_POISON) \
+    ENTRY("resist_electricity", RESIST_ELECTRICITY) \
+    ENTRY("resist_fear", RESIST_FEAR) \
+    ENTRY("resist_slow", RESIST_SLOW) \
+    ENTRY("resist_chaos", RESIST_CHAOS) \
+    ENTRY("resist_death", RESIST_DEATH) \
+    ENTRY("resist_drain", RESIST_DRAIN) \
+    ENTRY("resist_light", RESIST_LIGHT) \
+    ENTRY("resist_snare", RESIST_SNARE) \
+    ENTRY("resist_sonic", RESIST_SONIC) \
+    ENTRY("resist_aether", RESIST_AETHER) \
+    ENTRY("resist_nether", RESIST_NETHER) \
+    ENTRY("resist_shadow", RESIST_SHADOW) \
+    ENTRY("resist_psionic", RESIST_PSIONIC) \
+    ENTRY("resist_godpower", RESIST_GODPOWER) \
+    ENTRY("resist_internal", RESIST_INTERNAL) \
+    ENTRY("resist_paralyze", RESIST_PARALYZE) \
+    ENTRY("resist_confusion", RESIST_CONFUSION) \
+    ENTRY("resist_depletion", RESIST_DEPLETION) \
+    ENTRY("resist_lifesteal", RESIST_LIFESTEAL) \
+    ENTRY("resist_corruption", RESIST_CORRUPTION) \
+    ENTRY("resist_channelling", RESIST_CHANNELLING) \
+    ENTRY("resist_weaponmagic", RESIST_WEAPONMAGIC) \
+    ENTRY("resist_cancellation", RESIST_CANCELLATION) \
+    ENTRY("resist_countermagic", RESIST_COUNTERMAGIC) \
+/* 's' */ \
+    ENTRY("sp", SP) \
+    ENTRY("str", STR) \
+    ENTRY("sleep", SLEEP) \
+    ENTRY("speed", SPEED) \
+    ENTRY("slowed", SLOWED) \
+    ENTRY("state", STATE) \
+    ENTRY("scared", SCARED) \
+    ENTRY("slaying", SLAYING) \
+    ENTRY("stealth", STEALTH) \
+    ENTRY("subtype", SUBTYPE) \
+    ENTRY("sentient", SENTIENT) \
+    ENTRY("splitting", SPLITTING) \
+    ENTRY("speed_left", SPEED_LEFT) \
+    ENTRY("stand_still", STAND_STILL) \
+    ENTRY("sys_object", SYS_OBJECT) \
+    ENTRY("surrendered", SURRENDERED) \
+    ENTRY("see_anywhere", SEE_ANYWHERE) \
+    ENTRY("see_invisible", SEE_INVISIBLE) \
+    ENTRY("sub_type", SUB_TYPE) \
+/* 't' */ \
+    ENTRY("type", TYPE) \
+    ENTRY("title", TITLE) \
+    ENTRY("thac0", THAC0) \
+    ENTRY("thacm", THACM) \
+    ENTRY("tear_down", TEAR_DOWN) \
+    ENTRY("terrain_flag", TERRAIN_FLAG) \
+    ENTRY("terrain_type", TERRAIN_TYPE) \
+/* 'u' */ \
+    ENTRY("undead", UNDEAD) \
+    ENTRY("unpaid", UNPAID) \
+    ENTRY("unaggressive", UNAGGRESSIVE) \
+    ENTRY("use_dmg_info", USE_DMG_INFO) \
+    ENTRY("unidentifiable", UNIDENTIFIABLE) \
+/* 'v' */ \
+    ENTRY("value", VALUE) \
+/* 'w' */ \
+    ENTRY("wc", WC) \
+    ENTRY("wis", WIS) \
+    ENTRY("weight", WEIGHT) \
+    ENTRY("walk_on", WALK_ON) \
+    ENTRY("walk_off", WALK_OFF) \
+    ENTRY("weapon_speed", WEAPON_SPEED) \
+    ENTRY("was_reflected", WAS_REFLECTED) \
+    ENTRY("wc_add", WC_ADD) \
+/* 'x' */ \
+    ENTRY("x", X) \
+    ENTRY("xrays", XRAYS) \
+/* 'y' */ \
+    ENTRY("y", Y) \
+/* 'z' */ \
+    ENTRY("z", Z) \
+/* More & Object */ \
+    ENTRY("More", MORE) \
+    ENTRY("Object", OBJECT) \
+
+// Precompiler build our enum.
+enum
+{
+#define MAKE_ENUM(name, id) CMD_##id,
+    COMMAND_LIST(MAKE_ENUM)
+#undef MAKE_ENUM
+};
+
+// Precompiler build our CommandEntry table.
+static CommandEntry commands[] =
+{
+#define MAKE_TABLE(name, id) { name, CMD_##id },
+    COMMAND_LIST(MAKE_TABLE)
+#undef MAKE_TABLE
+};
+
 #define TYPE_TERMINATOR 0
 #define TYPE_FAST_CMP   1
 #define TYPE_JUMP_TABLE 2
@@ -2089,7 +1493,7 @@ typedef struct
     union {
         int next_offset;             // pointer to next subtable for TYPE_JUMP_TABLE
         struct {
-            CommandEntry *loader;
+            int command_id;          // command_id for TYPE_TERMINATOR und TYPE_FAST_CMP
             const char *rest_string; // pointer to rest string for TYPE_FAST_CMP
         } fast_cmp_data;
     } data;
@@ -2119,7 +1523,7 @@ int process_block(CommandEntry *cmds, char last_char, int block_start, int block
 #endif
             table[current_entry_offset].key_char = last_char;
             table[current_entry_offset].next_type = TYPE_TERMINATOR;
-            table[current_entry_offset].data.fast_cmp_data.loader = &cmds[block_start];
+            table[current_entry_offset].data.fast_cmp_data.command_id = cmds[block_start].id;
             table[current_entry_offset].data.fast_cmp_data.rest_string = NULL;
         }
         else // TYPE_FAST_CMP
@@ -2129,7 +1533,7 @@ int process_block(CommandEntry *cmds, char last_char, int block_start, int block
 #endif
             table[current_entry_offset].key_char = last_char;
             table[current_entry_offset].next_type = TYPE_FAST_CMP;
-            table[current_entry_offset].data.fast_cmp_data.loader = &cmds[block_start];
+            table[current_entry_offset].data.fast_cmp_data.command_id = cmds[block_start].id;
             table[current_entry_offset].data.fast_cmp_data.rest_string = &cmds[block_start].name[current_char_pos + 1];
         }
     }
@@ -2233,7 +1637,6 @@ int generate_table(CommandEntry *cmds, int start_idx, int end_idx, int current_c
     int block_start_idx = start_idx;
     int last_entry_offset = -1;
 
-
     int pass_check = 1;
 
     // Loop over the relevant commands (from start_idx to end_idx)
@@ -2294,17 +1697,887 @@ int compare_cmds(const void *a, const void *b)
     return strcmp(entry_a->name, entry_b->name);
 }
 
-// parse_cmd modes
-typedef enum
-{
-    PARSE_CMD_INIT,
-    PARSE_CMD_EXECUTE,
-    PARSE_CMD_FREE
-} ParseMode;
+#define VAL(x) (strcmp(val, x) == 0)
+#define IVAL atoi(val) // atoi(NULL) or atoi("") should lead to 0
+#define LVAL atol(val) // same here
+#define LLVAL atoll(val) // same here
+#define FVAL (float)atof(val) // and here
 
+static inline int execute_command(int cmd_id, object_t *ob, struct _obX *obX, char *val, const char *cmd)
+{
+    // ! DON'T FORGET RETURN 0 if you don't want to fall in next label.
+    switch (cmd_id)
+    {
+
+// '%'
+        case CMD_PCT_AC: ob->stats.ac += (int)(FVAL * ob->stats.ac); return 0;
+        case CMD_PCT_SP: ob->stats.sp += (int)(FVAL * ob->stats.sp); return 0;
+        case CMD_PCT_HP: ob->stats.hp += (int)(FVAL * ob->stats.hp); return 0;
+        case CMD_PCT_WC: ob->stats.wc += (int)(FVAL * ob->stats.wc); return 0;
+        case CMD_PCT_CHA: ob->stats.Cha += (int)(FVAL * ob->stats.Cha); return 0;
+        case CMD_PCT_CON: ob->stats.Con += (int)(FVAL * ob->stats.Con); return 0;
+        case CMD_PCT_DAM: ob->stats.dam += (int)(FVAL * ob->stats.dam); return 0;
+        case CMD_PCT_DEX: ob->stats.Dex += (int)(FVAL * ob->stats.Dex); return 0;
+        case CMD_PCT_EXP: ob->stats.exp += (int)(FVAL * ob->stats.exp); return 0;
+        case CMD_PCT_INT: ob->stats.Int += (int)(FVAL * ob->stats.Int); return 0;
+        case CMD_PCT_POW: ob->stats.Pow += (int)(FVAL * ob->stats.Pow); return 0;
+        case CMD_PCT_STR: ob->stats.Str += (int)(FVAL * ob->stats.Str); return 0;
+        case CMD_PCT_WIS: ob->stats.Wis += (int)(FVAL * ob->stats.Wis); return 0;
+        case CMD_PCT_FOOD: ob->stats.food += (int)(FVAL * ob->stats.food); return 0;
+        case CMD_PCT_GRACE: ob->stats.grace += (int)(FVAL * ob->stats.grace); return 0;
+        case CMD_PCT_MAXHP: ob->stats.maxhp += (int)(FVAL * ob->stats.maxhp); return 0;
+        case CMD_PCT_MAXSP: ob->stats.maxsp += (int)(FVAL * ob->stats.maxsp); return 0;
+        case CMD_PCT_SPEED: ob->speed += FVAL * ob->speed; return 0;
+        case CMD_PCT_THAC0: return 0; // removed
+        case CMD_PCT_THACM: return 0; // removed
+        case CMD_PCT_LAST_SP: ob->last_sp += (int)(FVAL * ob->last_sp); return 0;
+        case CMD_PCT_LAST_EAT: ob->last_eat += (int)(FVAL * ob->last_eat); return 0;
+        case CMD_PCT_MAXGRACE: ob->stats.maxgrace += (int)(FVAL * ob->stats.maxgrace); return 0;
+        case CMD_PCT_LAST_HEAL: ob->last_heal += (int)(FVAL * ob->last_heal); return 0;
+        case CMD_PCT_LAST_GRACE: ob->last_grace += (int)(FVAL * ob->last_grace); return 0;
+        case CMD_PCT_DEFLECT_MISSILE: ob->deflect_missile += (int)(FVAL * ob->deflect_missile); return 0;
+        case CMD_PCT_DEFLECT_CASTABLE: ob->deflect_castable += (int)(FVAL * ob->deflect_castable); return 0;
+
+// '+'
+        case CMD_AC_ADD: // ac_add is deprecated use +ac
+        case CMD_ADD_AC: ob->stats.ac += IVAL; return 0;
+        case CMD_ADD_HP: ob->stats.hp += IVAL; return 0;
+        case CMD_ADD_SP: ob->stats.sp += IVAL; return 0;
+        case CMD_WC_ADD: // wc_add is deprecated use +wc
+        case CMD_ADD_WC: ob->stats.wc += IVAL; return 0;
+        case CMD_ADD_CHA: ob->stats.Cha += IVAL; return 0;
+        case CMD_ADD_CON: ob->stats.Con += IVAL; return 0;
+        case CMD_DAM_ADD: // dam_add is deprecated use +dam
+        case CMD_ADD_DAM: ob->stats.dam += IVAL; return 0;
+        case CMD_ADD_DEX: ob->stats.Dex += IVAL; return 0;
+        case CMD_ADD_EXP: ob->stats.exp += IVAL; return 0;
+        case CMD_ADD_INT: ob->stats.Int += IVAL; return 0;
+        case CMD_ADD_POW: ob->stats.Pow += IVAL; return 0;
+        case CMD_ADD_STR: ob->stats.Str += IVAL; return 0;
+        case CMD_ADD_WIS: ob->stats.Wis += IVAL; return 0;
+        case CMD_ADD_FOOD: ob->stats.food += IVAL; return 0;
+        case CMD_ADD_GRACE: ob->stats.grace += IVAL; return 0;
+        case CMD_ADD_SPEED: ob->speed += FVAL; return 0;
+        case CMD_ADD_THAC0: return 0; // ignore
+        case CMD_ADD_THACM: return 0; // ignore
+        case CMD_ADD_MAXHP: ob->stats.maxhp += IVAL; return 0;
+        case CMD_ADD_MAXSP: ob->stats.maxsp += IVAL; return 0;
+        case CMD_LAST_SP_ADD: // last_sp_add is deprecated use +last_sp
+        case CMD_ADD_LAST_SP: ob->last_sp += IVAL; return 0;
+        case CMD_ADD_LAST_EAT: ob->last_eat += IVAL; return 0;
+        case CMD_ADD_LAST_GRACE: ob->last_grace += IVAL; return 0;
+        case CMD_ADD_DEFLECT_CASTABLE: ob->deflect_castable += IVAL; return 0;
+        case CMD_ADD_DEFLECT_MISSILE: ob->deflect_missile += IVAL; return 0;
+
+        case CMD_ADD_ABILITIES:
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): +abilities without val\n");
+                return -1;
+            }
+            ob->abilities = link_treasurelists(ob->abilities, val, OBJLNK_FLAG_REF);
+            return 0;
+
+        case CMD_ADD_RANDOMITEMS:
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): +randomitems without value\n");
+                return -1;
+            }
+            ob->randomitems = link_treasurelists(ob->randomitems, val, OBJLNK_FLAG_REF);
+            return 0;
+
+// '+resist_'
+        case CMD_ADD_RESIST_SLASH: ob->resist[ATNR_SLASH] += IVAL; return 0;
+        case CMD_ADD_RESIST_CLEAVE: ob->resist[ATNR_CLEAVE] += IVAL; return 0;
+        case CMD_ADD_RESIST_PIERCE: ob->resist[ATNR_PIERCE] += IVAL; return 0;
+        case CMD_ADD_RESIST_IMPACT: ob->resist[ATNR_IMPACT] += IVAL; return 0;
+        case CMD_ADD_RESIST_COLD: ob->resist[ATNR_COLD] += IVAL; return 0;
+        case CMD_ADD_RESIST_FIRE: ob->resist[ATNR_FIRE] += IVAL; return 0;
+        case CMD_ADD_RESIST_ACID: ob->resist[ATNR_ACID] += IVAL; return 0;
+        case CMD_ADD_RESIST_POISON: ob->resist[ATNR_POISON] += IVAL; return 0;
+        case CMD_ADD_RESIST_ELECTRICITY: ob->resist[ATNR_ELECTRICITY] += IVAL; return 0;
+        case CMD_ADD_RESIST_FEAR: ob->resist[ATNR_FEAR] += IVAL; return 0;
+        case CMD_ADD_RESIST_SLOW: ob->resist[ATNR_SLOW] += IVAL; return 0;
+        case CMD_ADD_RESIST_CHAOS: ob->resist[ATNR_CHAOS] += IVAL; return 0;
+        case CMD_ADD_RESIST_DEATH: ob->resist[ATNR_DEATH] += IVAL; return 0;
+        case CMD_ADD_RESIST_DRAIN: ob->resist[ATNR_DRAIN] += IVAL; return 0;
+        case CMD_ADD_RESIST_LIGHT: ob->resist[ATNR_LIGHT] += IVAL; return 0;
+        case CMD_ADD_RESIST_SNARE: ob->resist[ATNR_SNARE] += IVAL; return 0;
+        case CMD_ADD_RESIST_SONIC: ob->resist[ATNR_SONIC] += IVAL; return 0;
+        case CMD_ADD_RESIST_AETHER: ob->resist[ATNR_AETHER] += IVAL; return 0;
+        case CMD_ADD_RESIST_NETHER: ob->resist[ATNR_NETHER] += IVAL; return 0;
+        case CMD_ADD_RESIST_SHADOW: ob->resist[ATNR_SHADOW] += IVAL; return 0;
+        case CMD_ADD_RESIST_PSIONIC: ob->resist[ATNR_PSIONIC] += IVAL; return 0;
+        case CMD_ADD_RESIST_GODPOWER: ob->resist[ATNR_GODPOWER] += IVAL; return 0;
+        case CMD_ADD_RESIST_INTERNAL: ob->resist[ATNR_INTERNAL] += IVAL; return 0;
+        case CMD_ADD_RESIST_PARALYZE: ob->resist[ATNR_PARALYZE] += IVAL; return 0;
+        case CMD_ADD_RESIST_CONFUSION: ob->resist[ATNR_CONFUSION] += IVAL; return 0;
+        case CMD_ADD_RESIST_DEPLETION: ob->resist[ATNR_DEPLETION] += IVAL; return 0;
+        case CMD_ADD_RESIST_LIFESTEAL: ob->resist[ATNR_LIFESTEAL] += IVAL; return 0;
+        case CMD_ADD_RESIST_CORRUPTION: ob->resist[ATNR_CORRUPTION] += IVAL; return 0;
+        case CMD_ADD_RESIST_CHANNELLING: ob->resist[ATNR_CHANNELLING] += IVAL; return 0;
+        case CMD_ADD_RESIST_WEAPONMAGIC: ob->resist[ATNR_WEAPONMAGIC] += IVAL; return 0;
+        case CMD_ADD_RESIST_CANCELLATION: ob->resist[ATNR_CANCELLATION] += IVAL; return 0;
+        case CMD_ADD_RESIST_COUNTERMAGIC: ob->resist[ATNR_COUNTERMAGIC] += IVAL; return 0;
+
+// '+attack_'
+        case CMD_ADD_ATTACK_SLASH: ob->attack[ATNR_SLASH] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CLEAVE: ob->attack[ATNR_CLEAVE] += IVAL; return 0;
+        case CMD_ADD_ATTACK_PIERCE: ob->attack[ATNR_PIERCE] += IVAL; return 0;
+        case CMD_ADD_ATTACK_IMPACT: ob->attack[ATNR_IMPACT] += IVAL; return 0;
+        case CMD_ADD_ATTACK_COLD: ob->attack[ATNR_COLD] += IVAL; return 0;
+        case CMD_ADD_ATTACK_FIRE: ob->attack[ATNR_FIRE] += IVAL; return 0;
+        case CMD_ADD_ATTACK_ACID: ob->attack[ATNR_ACID] += IVAL; return 0;
+        case CMD_ADD_ATTACK_POISON: ob->attack[ATNR_POISON] += IVAL; return 0;
+        case CMD_ADD_ATTACK_ELECTRICITY: ob->attack[ATNR_ELECTRICITY] += IVAL; return 0;
+        case CMD_ADD_ATTACK_FEAR: ob->attack[ATNR_FEAR] += IVAL; return 0;
+        case CMD_ADD_ATTACK_SLOW: ob->attack[ATNR_SLOW] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CHAOS: ob->attack[ATNR_CHAOS] += IVAL; return 0;
+        case CMD_ADD_ATTACK_DEATH: ob->attack[ATNR_DEATH] += IVAL; return 0;
+        case CMD_ADD_ATTACK_DRAIN: ob->attack[ATNR_DRAIN] += IVAL; return 0;
+        case CMD_ADD_ATTACK_LIGHT: ob->attack[ATNR_LIGHT] += IVAL; return 0;
+        case CMD_ADD_ATTACK_SNARE: ob->attack[ATNR_SNARE] += IVAL; return 0;
+        case CMD_ADD_ATTACK_SONIC: ob->attack[ATNR_SONIC] += IVAL; return 0;
+        case CMD_ADD_ATTACK_AETHER: ob->attack[ATNR_AETHER] += IVAL; return 0;
+        case CMD_ADD_ATTACK_NETHER: ob->attack[ATNR_NETHER] += IVAL; return 0;
+        case CMD_ADD_ATTACK_SHADOW: ob->attack[ATNR_SHADOW] += IVAL; return 0;
+        case CMD_ADD_ATTACK_PSIONIC: ob->attack[ATNR_PSIONIC] += IVAL; return 0;
+        case CMD_ADD_ATTACK_GODPOWER: ob->attack[ATNR_GODPOWER] += IVAL; return 0;
+        case CMD_ADD_ATTACK_INTERNAL: ob->attack[ATNR_INTERNAL] += IVAL; return 0;
+        case CMD_ADD_ATTACK_PARALYZE: ob->attack[ATNR_PARALYZE] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CONFUSION: ob->attack[ATNR_CONFUSION] += IVAL; return 0;
+        case CMD_ADD_ATTACK_DEPLETION: ob->attack[ATNR_DEPLETION] += IVAL; return 0;
+        case CMD_ADD_ATTACK_LIFESTEAL: ob->attack[ATNR_LIFESTEAL] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CORRUPTION: ob->attack[ATNR_CORRUPTION] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CHANNELLING: ob->attack[ATNR_CHANNELLING] += IVAL; return 0;
+        case CMD_ADD_ATTACK_WEAPONMAGIC: ob->attack[ATNR_WEAPONMAGIC] += IVAL; return 0;
+        case CMD_ADD_ATTACK_CANCELLATION: ob->attack[ATNR_CANCELLATION] += IVAL; return 0;
+        case CMD_ADD_ATTACK_COUNTERMAGIC: ob->attack[ATNR_COUNTERMAGIC] += IVAL; return 0;
+
+// 'a'
+        case CMD_AC: ob->stats.ac = IVAL; return 0;
+        case CMD_ARCH:
+            if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): arch in archetypes not allowed.\n");
+                return -1;
+            }
+
+            if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): arch in artifacts not parsed by outside parser.\n");
+                return -1;
+            }
+
+            // this is probably start of a new object, we need to put in ob->inv (inventory, buffed item, spawnpoint,...)
+            if (ob->arch)
+            {
+                if (!val)
+                {
+                    LOG(llevError, "ERROR: parse_cmd(): arch without name.\n");
+                    return -1;
+                }
+
+                // to go recursive we need a new object and a new obX environment
+                object_t *tmp = NULL;
+                tmp = get_object();
+
+                if ((tmp->arch = find_archetype(val)))
+                {
+                    copy_object_data(&tmp->arch->clone, tmp);
+                }
+                else
+                {
+                    tmp = create_singularity(val); // we start with our fail save arch definition
+                }
+
+                struct _obX tmp_obX = { PARSE_INV_OBJECT, obX->sp, obX->fp, PARSE_SPECIAL_FIX, obX->mapflags, 0.0f, 0, NULL, 0 };
+                // todo send 0.0f for non speed_left ???
+
+                tmp->env = ob; // we do same like in maps.c and add this pointer before we insert, so object initializers find their parent
+
+                // !after starting the recursion, we can't use cmd and val pointers any more
+                // both pointers target the static line_buffer, we use for all recursion same
+                if (load_objectX(tmp, &tmp_obX) == 1)
+                {
+                    // to check at this place for FLAG_NO_INVENTORY is unlogic.
+                    // if someone defines this flag in parent object after the inventory object block,
+                    // then the inventory object would be inserted, before logic could react on FLAG_NO_INVENTORY!
+                    // this is reason we must do such checks at the "end" of the the parent object
+                    // see fix_after_load
+                    if (!loader_insert_ob_in_ob(tmp, ob))
+                    {
+                        // old loader has ignored this, and discard the object, without a message
+                        LOG(llevBug, "BUG: parse_cmd(): insert object %s in object %s failed.\n", STRING_SAFE(tmp->name), STRING_SAFE(ob->name));
+                    }
+                    else
+                    {
+                        // calc container->carrying and container->damage_round_tag (reduced weight)
+                        // but also ->carrying for non containers with inv pointer
+                        if (tmp->inv && !QUERY_FLAG(tmp, FLAG_SYS_OBJECT))
+                            tmp->carrying = sum_weight(tmp); // damage_round_tag is adjusted inside sum_weight
+                    }
+                }
+                // update the outer string pointer if necessary
+                if (obX->sp)
+                {
+                    obX->sp = tmp_obX.sp;
+                }
+            }
+            // archetype definition for the current object
+            else
+            {
+                ob->arch = find_archetype(val);
+                if (ob->arch)
+                    copy_object_data(&ob->arch->clone, ob);
+                else
+                {
+                    // we can't create singularity direct to ob pointer,
+                    // because create_singularity would create a new object, where old object would be lost in memory
+                    object_t *tmp;
+                    tmp = create_singularity(val);
+                    copy_object_data(tmp, ob); // copy_object_data re(initialize) ob before copying
+                }
+            }
+            return 0;
+
+        case CMD_AMASK:
+            if (obX->parse_mode == PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): amask in archetypes not allowed.\n");
+                return -1;
+            }
+
+            if (obX->parse_mode == PARSE_ARTIFACTS) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): amask in artifacts not allowed.\n");
+                return -1;
+            }
+
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): amask without val.\n");
+                return -1;
+            }
+
+            if (obX->amask_art)
+            {
+               LOG(llevMapbug, "MAPBUG: parse_cmd(): amask is already set, cancel %s %s.\n", cmd, val);
+                return -1;
+            }
+
+            if (!(obX->amask_art = find_artifact(val)))
+                LOG(llevMapbug, "MAPBUG: parse_cmd(): amask->find_artifact(): unknown artifact %s.\n", val);
+            // todo is return -1; here not better
+            return 0;
+
+        case CMD_APPLIED: SET_OR_CLEAR_FLAG(ob, FLAG_APPLIED , IVAL); return 0;
+        case CMD_ATTACK_SLASH: ob->attack[ATNR_SLASH] = IVAL; return 0;
+        case CMD_ATTACK_CLEAVE: ob->attack[ATNR_CLEAVE] = IVAL; return 0;
+        case CMD_ATTACK_PIERCE: ob->attack[ATNR_PIERCE] = IVAL; return 0;
+        case CMD_ATTACK_IMPACT: ob->attack[ATNR_IMPACT] = IVAL; return 0;
+        case CMD_ATTACK_COLD: ob->attack[ATNR_COLD] = IVAL; return 0;
+        case CMD_ATTACK_FIRE: ob->attack[ATNR_FIRE] = IVAL; return 0;
+        case CMD_ATTACK_ACID: ob->attack[ATNR_ACID] = IVAL; return 0;
+        case CMD_ATTACK_POISON: ob->attack[ATNR_POISON] = IVAL; return 0;
+        case CMD_ATTACK_ELECTRICITY: ob->attack[ATNR_ELECTRICITY] = IVAL; return 0;
+        case CMD_ATTACK_FEAR: ob->attack[ATNR_FEAR] = IVAL; return 0;
+        case CMD_ATTACK_SLOW: ob->attack[ATNR_SLOW] = IVAL; return 0;
+        case CMD_ATTACK_CHAOS: ob->attack[ATNR_CHAOS] = IVAL; return 0;
+        case CMD_ATTACK_DEATH: ob->attack[ATNR_DEATH] = IVAL; return 0;
+        case CMD_ATTACK_DRAIN: ob->attack[ATNR_DRAIN] = IVAL; return 0;
+        case CMD_ATTACK_LIGHT: ob->attack[ATNR_LIGHT] = IVAL; return 0;
+        case CMD_ATTACK_SNARE: ob->attack[ATNR_SNARE] = IVAL; return 0;
+        case CMD_ATTACK_SONIC: ob->attack[ATNR_SONIC] = IVAL; return 0;
+        case CMD_ATTACK_AETHER: ob->attack[ATNR_AETHER] = IVAL; return 0;
+        case CMD_ATTACK_NETHER: ob->attack[ATNR_NETHER] = IVAL; return 0;
+        case CMD_ATTACK_SHADOW: ob->attack[ATNR_SHADOW] = IVAL; return 0;
+        case CMD_ATTACK_PSIONIC: ob->attack[ATNR_PSIONIC] = IVAL; return 0;
+        case CMD_ATTACK_GODPOWER: ob->attack[ATNR_GODPOWER] = IVAL; return 0;
+        case CMD_ATTACK_INTERNAL: ob->attack[ATNR_INTERNAL] = IVAL; return 0;
+        case CMD_ATTACK_PARALYZE: ob->attack[ATNR_PARALYZE] = IVAL; return 0;
+        case CMD_ATTACK_CONFUSION: ob->attack[ATNR_CONFUSION] = IVAL; return 0;
+        case CMD_ATTACK_DEPLETION: ob->attack[ATNR_DEPLETION] = IVAL; return 0;
+        case CMD_ATTACK_LIFESTEAL: ob->attack[ATNR_LIFESTEAL] = IVAL; return 0;
+        case CMD_ATTACK_CORRUPTION: ob->attack[ATNR_CORRUPTION] = IVAL; return 0;
+        case CMD_ATTACK_CHANNELLING: ob->attack[ATNR_CHANNELLING] = IVAL; return 0;
+        case CMD_ATTACK_WEAPONMAGIC: ob->attack[ATNR_WEAPONMAGIC] = IVAL; return 0;
+        case CMD_ATTACK_CANCELLATION: ob->attack[ATNR_CANCELLATION] = IVAL; return 0;
+        case CMD_ATTACK_COUNTERMAGIC: ob->attack[ATNR_COUNTERMAGIC] = IVAL; return 0;
+
+        case CMD_ABILITIES:
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): abilities without value\n");
+                return -1;
+            }
+            ob->abilities = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
+            return 0;
+
+        case CMD_ANIMATION:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): animation without val.\n");
+                return -1;
+            }
+            ob->animation_id = VAL("NONE") ? 0 : find_animation(val);
+            return 0;
+
+        case CMD_ANIM_SPEED: ob->anim_speed = IVAL; return 0;
+        case CMD_ALLOWSVIEW: SET_OR_CLEAR_FLAG(ob, FLAG_ALLOWSVIEW , IVAL); return 0;
+
+// 'b'
+        case CMD_BUFFED: ob->buffed = IVAL; return 0;
+        case CMD_BERSERK: SET_OR_CLEAR_FLAG(ob, FLAG_BERSERK , IVAL); return 0;
+        case CMD_BLOCKSVIEW: SET_OR_CLEAR_FLAG(ob, FLAG_BLOCKSVIEW , IVAL); return 0;
+        case CMD_BEEN_APPLIED: SET_OR_CLEAR_FLAG(ob, FLAG_BEEN_APPLIED , IVAL); return 0;
+        case CMD_BLOCK_MOVEMENT: ob->block_movement = IVAL; return 0;
+
+// 'c'
+        case CMD_CHA: ob->stats.Cha = IVAL; return 0;
+        case CMD_CON: ob->stats.Con = IVAL; return 0;
+        case CMD_CORPSE: SET_OR_CLEAR_FLAG(ob, FLAG_CORPSE , IVAL); return 0;
+        case CMD_CURSED: SET_OR_CLEAR_FLAG(ob, FLAG_CURSED , IVAL); return 0;
+        case CMD_CAN_ROLL: SET_OR_CLEAR_FLAG(ob, FLAG_CAN_ROLL , IVAL); return 0;
+        case CMD_CHANGING: SET_OR_CLEAR_FLAG(ob, FLAG_CHANGING , IVAL); return 0;
+        case CMD_CONFUSED: SET_OR_CLEAR_FLAG(ob, FLAG_CONFUSED , IVAL); return 0;
+        case CMD_CAN_STACK: SET_OR_CLEAR_FLAG(ob, FLAG_CAN_STACK , IVAL); return 0; // see end fixes
+        case CMD_CONNECTED:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): connected without val.\n");
+                return -1;
+            }
+            add_button_links(ob, ob->map, val);
+            return 0;
+
+        case CMD_CONTAINER: ob->weight_limit = IVAL; return 0;
+        case CMD_CURSED_PERM: SET_OR_CLEAR_FLAG(ob, FLAG_PERM_CURSED , IVAL); return 0;
+        case CMD_CAN_USE_RING: SET_OR_CLEAR_FLAG(ob, FLAG_USE_RING , IVAL); return 0;
+        case CMD_CAN_OPEN_DOOR: SET_OR_CLEAR_FLAG(ob, FLAG_CAN_OPEN_DOOR , IVAL); return 0;
+        case CMD_CAN_PASS_THRU: SET_OR_CLEAR_FLAG(ob, FLAG_CAN_PASS_THRU , IVAL); return 0;
+        case CMD_CORPSE_FORCED: SET_OR_CLEAR_FLAG(ob, FLAG_CORPSE_FORCED , IVAL); return 0;
+        case CMD_CAN_USE_ARMOUR: SET_OR_CLEAR_FLAG(ob, FLAG_USE_ARMOUR , IVAL); return 0;
+        case CMD_CAN_USE_WEAPON: SET_OR_CLEAR_FLAG(ob, FLAG_USE_WEAPON , IVAL); return 0;
+        case CMD_CAN_SEE_IN_DARK: SET_OR_CLEAR_FLAG(ob, FLAG_SEE_IN_DARK , IVAL); return 0;
+        case CMD_REFLECT_MISSILE:   // can_reflect_missile is deprecated use can_reflect_missile
+        case CMD_CAN_REFLECT_MISSILE: SET_OR_CLEAR_FLAG(ob, FLAG_REFL_MISSILE , IVAL); return 0;
+        case CMD_CAN_REFLECT_SPELL: // can_reflect_spell is deprecated use can_reflect_castable
+        case CMD_REFLECT_SPELL:     // reflect_spell is deprecated use can_reflect_castable
+        case CMD_CAN_REFLECT_CASTABLE: SET_OR_CLEAR_FLAG(ob, FLAG_REFL_CASTABLE , IVAL); return 0;
+
+// 'd'
+        case CMD_DAM: ob->stats.dam = IVAL; return 0;
+        case CMD_DEX: ob->stats.Dex = IVAL; return 0;
+        case CMD_DAMNED: SET_OR_CLEAR_FLAG(ob, FLAG_DAMNED , IVAL); return 0;
+        case CMD_DIRECTION: ob->facing = ob->anim_last_facing = ob->direction = IVAL % 9; return 0;
+        case CMD_DAMNED_PERM: SET_OR_CLEAR_FLAG(ob, FLAG_PERM_DAMNED , IVAL); return 0;
+        case CMD_DOOR_CLOSED: SET_OR_CLEAR_FLAG(ob, FLAG_DOOR_CLOSED , IVAL); return 0;
+        case CMD_DEFLECT_MISSILE: ob->deflect_missile = IVAL; return 0;
+        case CMD_DEFLECT_CASTABLE: ob->deflect_castable = IVAL; return 0;
+
+// 'e'
+        case CMD_END:
+            if (val) LOG(llevInfo, "INFO: parse_cmd(): invalid chars behind end: %s\n", val);
+
+            // A full object has been successfully read in.
+            // parsing extensionally amask should really be done only once and at the right place,
+            // thinking of this like we parse more lines in our object, we do this now here before all the fixes
+            if (obX->amask_art)
+            {
+                // we call with PARSE_NO_FIX here, we don't need redundant fix calls, when obX->amask_art triggers another "end"
+                give_artifact_abilities_fix(ob, obX->amask_art, PARSE_NO_FIX);
+            }
+
+            // we do now all extensional adjustments after a full object load (reaching "end")
+            // doing this here, means some additionally if checks, but leads to cleaner loader logic.
+            if (obX->fix != PARSE_NO_FIX)
+            {
+                fix_after_load(ob, obX);
+                if (obX->fix == PARSE_SPECIAL_FIX)
+                {
+                    fix_after_load_special(ob, obX);
+                }
+            }
+            return 1; // we have a valid "end"
+
+        case CMD_EXP: ob->stats.exp = IVAL; return 0;
+        case CMD_EGOMODE: ob->egomode = IVAL; return 0;
+        case CMD_EGONAME:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): egoname without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->egoname, val);
+            return 0;
+
+        case CMD_EGOLOCK: SET_OR_CLEAR_FLAG(ob, FLAG_EGOLOCK , IVAL); return 0;
+        case CMD_EDITOR_FOLDER: return 0; // this is needed for editor only, we ignore this here
+        case CMD_EGO: // ego is deprecated use egomode
+            if (ob->egomode == 0 && IVAL != 0) ob->egomode = EGOITEM_MODE_UNBOUND;
+            return 0;
+
+        case CMD_EGOCLAN: // egoclan is deprecated use egomode
+            if (IVAL != 0) ob->egomode = EGOITEM_MODE_CLAN;
+            return 0;
+
+        case CMD_EGOBOUND: // egobound is deprecated use egomode
+            if (ob->egomode <= 0 && IVAL != 0)
+            {
+                ob->egomode = EGOITEM_MODE_PLAYER;
+                if (ob->name && !ob->egoname) egoitem_old_to_new(ob);
+            }
+            return 0;
+
+// 'f'
+        case CMD_FACE:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): face without val.\n");
+                return -1;
+            }
+            // we really need register here?
+            register int _face_ = FindFace(val, 0);
+            ob->face = &new_faces[_face_];
+
+            if (!_face_)
+                LOG(llevMapbug, "MAPBUG: Object %s - can't find face %s.\n",
+                    ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
+             return 0;
+
+        case CMD_FOOD: ob->stats.food = IVAL; return 0;
+        case CMD_FEARED: SET_OR_CLEAR_FLAG(ob, FLAG_FEARED , IVAL); return 0;
+        case CMD_FLYING: SET_OR_CLEAR_FLAG(ob, FLAG_FLYING , IVAL); return 0;
+        case CMD_FLY_ON: SET_OR_CLEAR_FLAG(ob, FLAG_FLY_ON , IVAL); return 0;
+        case CMD_FLY_OFF: SET_OR_CLEAR_FLAG(ob, FLAG_FLY_OFF , IVAL); return 0;
+        case CMD_FRIENDLY: SET_OR_CLEAR_FLAG(ob, FLAG_FRIENDLY , IVAL); return 0;
+
+// 'g'
+        case CMD_GRACE: ob->stats.grace = IVAL; return 0;
+        case CMD_GLOW_RADIUS: ob->glow_radius = IVAL; return 0;
+
+// 'h'
+        case CMD_HP: ob->stats.hp = IVAL; return 0;
+        case CMD_HITBACK: SET_OR_CLEAR_FLAG(ob, FLAG_HITBACK , IVAL); return 0;
+        case CMD_HAS_READY_BOW: SET_OR_CLEAR_FLAG(ob, FLAG_READY_BOW , IVAL); return 0;
+        case CMD_HAS_READY_SPELL: SET_OR_CLEAR_FLAG(ob, FLAG_READY_SPELL , IVAL); return 0;
+        case CMD_HAS_READY_WEAPON: return 0; // legacy internal player only flag, replaced by pl->selected weapon
+
+// 'i'
+        case CMD_INT: ob->stats.Int = IVAL; return 0;
+        case CMD_INV_FACE:
+        { // we need block here, for the declarations in here
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): inv_face without val.\n");
+                return -1;
+            }
+            // we really need register here?
+            register int _face_ = FindFace(val, 0);
+            ob->inv_face = &new_faces[_face_];
+
+            if (!_face_)
+                LOG(llevMapbug, "MAPBUG: Object %s - can't find inv_face %s.\n",
+                    ob->arch ? (ob->arch->name ? ob->arch->name : "<no arch name>") : "<no ->arch>", val);
+            return 0;
+        }
+        case CMD_ITEM_LEVEL: ob->item_level = IVAL; return 0;
+        case CMD_ITEM_CONDITION: ob->item_condition = IVAL; return 0;
+        case CMD_ITEM_LEVEL_ART:
+        { // we need block here, for the declarations in here
+            /* artifact list token - NEVER USE IN REAL ARCHES OR MAPS */
+            int ival_tmp = IVAL;
+            /* when we have a artifact which has a min. use level of 10
+             * but we give it a mithril armour of default use level 50,
+             * we will create artifact mithril armour usable for level 10!
+             * this command prevent it
+             */
+            // ! this is messy, using this also needs define item_level before item_level_art
+            if (ival_tmp <= 0) // this is forcing the value!
+                ob->item_level = -ival_tmp;
+            else if (ival_tmp > ob->item_level)
+                ob->item_level = ival_tmp;
+            return 0;
+        }
+        case CMD_INV_ANIMATION:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): inv_animation without val.\n");
+                return -1;
+            }
+            ob->inv_animation_id = VAL("NONE") ? 0 : find_animation(val);
+            return 0;
+
+        case CMD_ITEM_RACE: ob->item_race = IVAL; return 0;
+        case CMD_ITEM_SKILL: ob->item_skill = IVAL; return 0;
+        case CMD_IDENTIFIED: SET_OR_CLEAR_FLAG(ob, FLAG_IDENTIFIED , IVAL); return 0;
+        case CMD_INV_LOCKED: SET_OR_CLEAR_FLAG(ob, FLAG_INV_LOCKED , IVAL); return 0;
+        case CMD_INVULNERABLE: SET_OR_CLEAR_FLAG(ob, FLAG_INVULNERABLE , IVAL); return 0;
+        case CMD_ITEM_QUALITY: ob->item_quality = IVAL; return 0;
+
+// 'is_'
+        case CMD_IS_AGED: SET_OR_CLEAR_FLAG(ob, FLAG_IS_AGED , IVAL); return 0;
+        case CMD_IS_DUST: SET_OR_CLEAR_FLAG(ob, FLAG_DUST , IVAL); return 0;
+        case CMD_IS_EVIL: SET_OR_CLEAR_FLAG(ob, FLAG_IS_EVIL , IVAL); return 0;
+        case CMD_IS_GOOD: SET_OR_CLEAR_FLAG(ob, FLAG_IS_GOOD , IVAL); return 0;
+        case CMD_IS_MALE: SET_OR_CLEAR_FLAG(ob, FLAG_IS_MALE , IVAL); return 0;
+        case CMD_IS_BLIND: SET_OR_CLEAR_FLAG(ob, FLAG_BLIND , IVAL); return 0;
+        case CMD_IS_HILLY: SET_OR_CLEAR_FLAG(ob, FLAG_IS_HILLY , IVAL); return 0;
+        case CMD_IS_NAMED: SET_OR_CLEAR_FLAG(ob, FLAG_IS_NAMED , IVAL); return 0;
+        case CMD_IS_FEMALE: SET_OR_CLEAR_FLAG(ob, FLAG_IS_FEMALE , IVAL); return 0;
+        case CMD_IS_MISSILE: SET_OR_CLEAR_FLAG(ob, FLAG_IS_MISSILE , IVAL); return 0;
+        case CMD_IS_NEUTRAL: SET_OR_CLEAR_FLAG(ob, FLAG_IS_NEUTRAL , IVAL); return 0;
+        case CMD_IS_THROWN: SET_OR_CLEAR_FLAG(ob, FLAG_IS_THROWN , IVAL); return 0;
+        case CMD_IS_TRAPED: SET_OR_CLEAR_FLAG(ob, FLAG_IS_TRAPED , IVAL); return 0;
+        case CMD_IS_WOODED: SET_OR_CLEAR_FLAG(ob, FLAG_IS_WOODED , IVAL); return 0;
+        case CMD_IS_MAGICAL: SET_OR_CLEAR_FLAG(ob, FLAG_IS_MAGICAL , IVAL); return 0;
+        case CMD_IS_USED_UP: SET_OR_CLEAR_FLAG(ob, FLAG_IS_USED_UP , IVAL); return 0;
+        case CMD_IS_ANIMATED: SET_OR_CLEAR_FLAG(ob, FLAG_ANIMATE , IVAL); return 0; // see end fixes
+        case CMD_IS_ASSASSIN: SET_OR_CLEAR_FLAG(ob, FLAG_IS_ASSASSINATION , IVAL); return 0;
+        case CMD_IS_CAULDRON: SET_OR_CLEAR_FLAG(ob, FLAG_IS_CAULDRON , IVAL); return 0;
+        case CMD_IS_DONATION: SET_OR_CLEAR_FLAG(ob, FLAG_DONATION_ITEM , IVAL); return 0;
+        case CMD_IS_ETHEREAL: SET_OR_CLEAR_FLAG(ob, FLAG_IS_ETHEREAL , IVAL); return 0;
+        case CMD_IS_TURNABLE: SET_OR_CLEAR_FLAG(ob, FLAG_IS_TURNABLE , IVAL); return 0;
+        case CMD_IS_INVISIBLE: SET_OR_CLEAR_FLAG(ob, FLAG_IS_INVISIBLE , IVAL); return 0;
+
+// 'j'
+
+// 'k'
+        case CMD_KNOWN_CURSED: SET_OR_CLEAR_FLAG(ob, FLAG_KNOWN_CURSED , IVAL); return 0;
+        case CMD_KNOWN_MAGICAL: SET_OR_CLEAR_FLAG(ob, FLAG_KNOWN_MAGICAL , IVAL); return 0;
+
+// 'l'
+        case CMD_LAYER: ob->layer = IVAL; return 0;
+        case CMD_LEVEL: ob->level = IVAL; return 0;
+        case CMD_LAST_SP: ob->last_sp = IVAL; return 0;
+        case CMD_LAST_EAT: ob->last_eat = IVAL; return 0;
+        case CMD_LEVITATE: SET_OR_CLEAR_FLAG(ob, FLAG_LEVITATE , IVAL); return 0;
+        case CMD_LIFESAVE: SET_OR_CLEAR_FLAG(ob, FLAG_LIFESAVE , IVAL); return 0;
+        case CMD_LAST_HEAL: ob->last_heal = IVAL; return 0;
+        case CMD_LAST_GRACE: ob->last_grace = IVAL; return 0;
+        case CMD_LIFELINKED: SET_OR_CLEAR_FLAG(ob, FLAG_LIFELINKED , IVAL); return 0;
+
+// 'm'
+        case CMD_MAGIC: ob->magic = IVAL; return 0;
+        case CMD_MASKS:
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): masks without val\n");
+                return -1;
+            }
+            ob->masks = load_mask_list(val);
+            return 0;
+
+        case CMD_MAXHP: ob->stats.maxhp = IVAL; return 0;
+        case CMD_MAXSP: ob->stats.maxsp = IVAL; return 0;
+        case CMD_MATERIAL: ob->material = IVAL; return 0;
+        case CMD_MAXGRACE: ob->stats.maxgrace = IVAL; return 0;
+        case CMD_MPART_ID: ob->quick_pos |= (((char)IVAL) << 4); return 0;
+        case CMD_MPART_NR: ob->quick_pos |= (char)IVAL; return 0;
+        case CMD_MAX_BUFFS: ob->max_buffs = IVAL; return 0;
+        case CMD_MANASHIELD: ob->manashield_level = IVAL; return 0;
+        case CMD_MATERIAL_REAL: ob->material_real = IVAL; return 0;
+        case CMD_MAKE_ETHEREAL: SET_OR_CLEAR_FLAG(ob, FLAG_MAKE_ETHEREAL , IVAL); return 0;
+        case CMD_MAKE_INVISIBLE: SET_OR_CLEAR_FLAG(ob, FLAG_MAKE_INVISIBLE , IVAL); return 0;
+
+// 'n'
+       case CMD_NAME:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): name without val.\n");
+                return -1;
+            }
+
+            // when loading maps, we could have a lot items, named first to default arches and then replaced by unique names
+            // so we can't check for a possible double name definition
+            // if (ob->name) LOG(llevInfo, "INFO: parse_cmd(): name is already %s, overwriting to %s.\n", ob->name, val);
+
+            SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+            // we don't handle old egoitems here anymore, we do this when we reach "end" in fix_after_load_always
+            return 0;
+
+        case CMD_NROF: ob->nrof = LVAL; return 0;
+        case CMD_NO_INV: SET_OR_CLEAR_FLAG(ob, FLAG_NO_INVENTORY , IVAL); return 0;
+        case CMD_NO_PASS: SET_OR_CLEAR_FLAG(ob, FLAG_NO_PASS , IVAL); return 0;
+        case CMD_NO_PICK: SET_OR_CLEAR_FLAG(ob, FLAG_NO_PICK , IVAL); return 0;
+        case CMD_NO_DROP: SET_OR_CLEAR_FLAG(ob, FLAG_NO_DROP , IVAL); return 0;
+        case CMD_NO_SAVE: SET_OR_CLEAR_FLAG(ob, FLAG_NO_SAVE , IVAL); return 0;
+        case CMD_NO_SEND: SET_OR_CLEAR_FLAG(ob, FLAG_NO_SEND , IVAL); return 0;
+        case CMD_NO_STEAL: SET_OR_CLEAR_FLAG(ob, FLAG_NO_STEAL , IVAL); return 0;
+        case CMD_NO_SPELLS: SET_OR_CLEAR_FLAG(ob, FLAG_NO_SPELLS , IVAL); return 0;
+        case CMD_NO_ATTACK: SET_OR_CLEAR_FLAG(ob, FLAG_NO_ATTACK , IVAL); return 0;
+        case CMD_NO_PRAYERS: SET_OR_CLEAR_FLAG(ob, FLAG_NO_PRAYERS , IVAL); return 0;
+        case CMD_NO_TELEPORT: SET_OR_CLEAR_FLAG(ob, FLAG_NO_TELEPORT , IVAL); return 0;
+        case CMD_NO_FIX_PLAYER: SET_OR_CLEAR_FLAG(ob, FLAG_NO_FIX_PLAYER , IVAL); return 0;
+
+// 'o'
+        case CMD_ONE_HIT: SET_OR_CLEAR_FLAG(ob, FLAG_ONE_HIT , IVAL); return 0;
+        case CMD_ONE_DROP: SET_OR_CLEAR_FLAG(ob, FLAG_ONE_DROP , IVAL); return 0;
+        case CMD_OTHER_ARCH:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): other_arch without val.\n");
+                return -1;
+            }
+            ob->other_arch = find_archetype(val);
+            return 0;
+
+        case CMD_ONLY_ATTACK: SET_OR_CLEAR_FLAG(ob, FLAG_ONLY_ATTACK , IVAL); return 0;
+        case CMD_OBJECT_INT1: ob->enemy_count = IVAL; return 0;
+        case CMD_OBJECT_INT2: LOG(llevInfo, "Info: parse_cmd(): ignoring object_int2 (attacked_by_count)\n"); return 0;
+        case CMD_OBJECT_INT3: ob->owner_count = IVAL; return 0;
+        case CMD_OBSCURESVIEW: SET_OR_CLEAR_FLAG(ob, FLAG_OBSCURESVIEW , IVAL); return 0;
+
+// 'p'
+        case CMD_POW: ob->stats.Pow = IVAL; return 0;
+        case CMD_PARALYZED: SET_OR_CLEAR_FLAG(ob, FLAG_PARALYZED , IVAL); return 0;
+        case CMD_PASS_THRU: SET_OR_CLEAR_FLAG(ob, FLAG_PASS_THRU , IVAL); return 0;
+        case CMD_PROOF_PHY: SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_PHYSICAL , IVAL); return 0;
+        case CMD_PROOF_ELE: SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_ELEMENTAL , IVAL); return 0;
+        case CMD_PROOF_MAG: SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_MAGICAL , IVAL); return 0;
+        case CMD_PROOF_SPH: SET_OR_CLEAR_FLAG(ob, FLAG_PROOF_SPHERICAL , IVAL); return 0;
+        case CMD_PATH_DENIED: ob->path_denied = IVAL; return 0;
+        case CMD_PLAYER_ONLY: SET_OR_CLEAR_FLAG(ob, FLAG_PLAYER_ONLY , IVAL); return 0;
+        case CMD_PATH_ATTUNED: ob->path_attuned = IVAL; return 0;
+        case CMD_PATH_REPELLED: ob->path_repelled = IVAL; return 0;
+        case CMD_PASS_ETHEREAL: SET_OR_CLEAR_FLAG(ob, FLAG_PASS_ETHEREAL , IVAL); return 0;
+
+// 'q'
+        case CMD_QUEST_ITEM: SET_OR_CLEAR_FLAG(ob, FLAG_QUEST_ITEM , IVAL); return 0;
+
+// 'r'
+        case CMD_RACE:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): race without val.\n");
+                return -1;
+            }
+           SHSTR_FREE_AND_ADD_STRING(ob->race, val);
+            return 0;
+
+        case CMD_REG_F: SET_OR_CLEAR_FLAG(ob, FLAG_FIGHT_HPREG , IVAL); return 0;
+        case CMD_ROOTED: SET_OR_CLEAR_FLAG(ob, FLAG_ROOTED , IVAL); return 0;
+        case CMD_RUN_AWAY: ob->run_away = IVAL; return 0;
+        case CMD_REFLECTING: SET_OR_CLEAR_FLAG(ob, FLAG_REFLECTING , IVAL); return 0;
+        case CMD_RANDOM_MOVE: SET_OR_CLEAR_FLAG(ob, FLAG_RANDOM_MOVE , IVAL); return 0;
+        case CMD_RANDOMITEMS:
+            if (!val)
+            {
+                LOG(llevInfo, "Info: parse_cmd(): randomitems without value\n");
+                return -1;
+            }
+            ob->randomitems = link_treasurelists(NULL, val, OBJLNK_FLAG_REF);
+            return 0;
+
+        case CMD_REMOVE_ON_JUMP: SET_OR_CLEAR_FLAG(ob, FLAG_REMOVE_ON_JUMP , IVAL); return 0;
+
+// 'resist_'
+        case CMD_RESIST_SLASH: ob->resist[ATNR_SLASH] = IVAL; return 0;
+        case CMD_RESIST_CLEAVE: ob->resist[ATNR_CLEAVE] = IVAL; return 0;
+        case CMD_RESIST_PIERCE: ob->resist[ATNR_PIERCE] = IVAL; return 0;
+        case CMD_RESIST_IMPACT: ob->resist[ATNR_IMPACT] = IVAL; return 0;
+        case CMD_RESIST_COLD: ob->resist[ATNR_COLD] = IVAL; return 0;
+        case CMD_RESIST_FIRE: ob->resist[ATNR_FIRE] = IVAL; return 0;
+        case CMD_RESIST_ACID: ob->resist[ATNR_ACID] = IVAL; return 0;
+        case CMD_RESIST_POISON: ob->resist[ATNR_POISON] = IVAL; return 0;
+        case CMD_RESIST_ELECTRICITY: ob->resist[ATNR_ELECTRICITY] = IVAL; return 0;
+        case CMD_RESIST_FEAR: ob->resist[ATNR_FEAR] = IVAL; return 0;
+        case CMD_RESIST_SLOW: ob->resist[ATNR_SLOW] = IVAL; return 0;
+        case CMD_RESIST_CHAOS: ob->resist[ATNR_CHAOS] = IVAL; return 0;
+        case CMD_RESIST_DEATH: ob->resist[ATNR_DEATH] = IVAL; return 0;
+        case CMD_RESIST_DRAIN: ob->resist[ATNR_DRAIN] = IVAL; return 0;
+        case CMD_RESIST_LIGHT: ob->resist[ATNR_LIGHT] = IVAL; return 0;
+        case CMD_RESIST_SNARE: ob->resist[ATNR_SNARE] = IVAL; return 0;
+        case CMD_RESIST_SONIC: ob->resist[ATNR_SONIC] = IVAL; return 0;
+        case CMD_RESIST_AETHER: ob->resist[ATNR_AETHER] = IVAL; return 0;
+        case CMD_RESIST_NETHER: ob->resist[ATNR_NETHER] = IVAL; return 0;
+        case CMD_RESIST_SHADOW: ob->resist[ATNR_SHADOW] = IVAL; return 0;
+        case CMD_RESIST_PSIONIC: ob->resist[ATNR_PSIONIC] = IVAL; return 0;
+        case CMD_RESIST_GODPOWER: ob->resist[ATNR_GODPOWER] = IVAL; return 0;
+        case CMD_RESIST_INTERNAL: ob->resist[ATNR_INTERNAL] = IVAL; return 0;
+        case CMD_RESIST_PARALYZE: ob->resist[ATNR_PARALYZE] = IVAL; return 0;
+        case CMD_RESIST_CONFUSION: ob->resist[ATNR_CONFUSION] = IVAL; return 0;
+        case CMD_RESIST_DEPLETION: ob->resist[ATNR_DEPLETION] = IVAL; return 0;
+        case CMD_RESIST_LIFESTEAL: ob->resist[ATNR_LIFESTEAL] = IVAL; return 0;
+        case CMD_RESIST_CORRUPTION: ob->resist[ATNR_CORRUPTION] = IVAL; return 0;
+        case CMD_RESIST_CHANNELLING: ob->resist[ATNR_CHANNELLING] = IVAL; return 0;
+        case CMD_RESIST_WEAPONMAGIC: ob->resist[ATNR_WEAPONMAGIC] = IVAL; return 0;
+        case CMD_RESIST_CANCELLATION: ob->resist[ATNR_CANCELLATION] = IVAL; return 0;
+        case CMD_RESIST_COUNTERMAGIC: ob->resist[ATNR_COUNTERMAGIC] = IVAL; return 0;
+
+// 's'
+        case CMD_SP: ob->stats.sp = IVAL; return 0;
+        case CMD_STR: ob->stats.Str = IVAL; return 0;
+        case CMD_SLEEP: SET_OR_CLEAR_FLAG(ob, FLAG_SLEEP , IVAL); return 0;  // LOG(llevDebug," Warning: Object %s has sleep set in arch.\n",ob->name)
+        case CMD_SPEED: ob->speed = FVAL; return 0;
+        case CMD_SLOWED: SET_OR_CLEAR_FLAG(ob, FLAG_SLOWED , IVAL); return 0;
+        case CMD_STATE: ob->state = IVAL; return 0;
+        case CMD_SCARED: SET_OR_CLEAR_FLAG(ob, FLAG_SCARED , IVAL); return 0;
+        case CMD_SLAYING:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): slaying without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->slaying, val);
+            return 0;
+
+        case CMD_STEALTH: SET_OR_CLEAR_FLAG(ob, FLAG_STEALTH , IVAL); return 0;
+        case CMD_SUB_TYPE: // sub_type is deprecated use subtype
+        case CMD_SUBTYPE: ob->subtype = IVAL; return 0;
+        case CMD_ALIVE: // alive is deprecated use sentient
+        case CMD_SENTIENT: SET_OR_CLEAR_FLAG(ob, FLAG_SENTIENT , IVAL); return 0;
+        case CMD_SPLITTING: SET_OR_CLEAR_FLAG(ob, FLAG_SPLITTING , IVAL); return 0;
+        case CMD_SPEED_LEFT: ob->speed_left = FVAL; return 0;
+        case CMD_STAND_STILL: SET_OR_CLEAR_FLAG(ob, FLAG_STAND_STILL , IVAL); return 0;
+        case CMD_SYS_OBJECT: SET_OR_CLEAR_FLAG(ob, FLAG_SYS_OBJECT , IVAL); return 0; // see end fixes
+        case CMD_SURRENDERED: SET_OR_CLEAR_FLAG(ob, FLAG_SURRENDERED , IVAL); return 0;
+        case CMD_SEE_ANYWHERE: SET_OR_CLEAR_FLAG(ob, FLAG_SEE_ANYWHERE , IVAL); return 0;
+        case CMD_SEE_INVISIBLE: SET_OR_CLEAR_FLAG(ob, FLAG_SEE_INVISIBLE , IVAL); return 0;
+
+// 't'
+        case CMD_TYPE: ob->type = IVAL; return 0;
+        case CMD_TITLE:
+            if (!val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd(): title without val.\n");
+                return -1;
+            }
+            SHSTR_FREE_AND_ADD_STRING(ob->title, val);
+            return 0;
+
+        case CMD_THAC0: return 0; // ignore
+        case CMD_THACM: return 0; // ignore
+        case CMD_TEAR_DOWN: SET_OR_CLEAR_FLAG(ob, FLAG_TEAR_DOWN , IVAL); return 0;
+        case CMD_TERRAIN_FLAG: ob->terrain_flag = IVAL; return 0;
+        case CMD_TERRAIN_TYPE: ob->terrain_type = IVAL; return 0;
+
+// 'u'
+        case CMD_UNDEAD: SET_OR_CLEAR_FLAG(ob, FLAG_UNDEAD , IVAL); return 0;
+        case CMD_UNPAID: SET_OR_CLEAR_FLAG(ob, FLAG_UNPAID , IVAL); return 0;
+        case CMD_UNAGGRESSIVE: SET_OR_CLEAR_FLAG(ob, FLAG_UNAGGRESSIVE , IVAL); return 0;
+        case CMD_USE_DMG_INFO: SET_OR_CLEAR_FLAG(ob, FLAG_USE_DMG_INFO , IVAL); return 0;
+        case CMD_UNIDENTIFIABLE: SET_OR_CLEAR_FLAG(ob, FLAG_UNIDENTIFIABLE , IVAL); return 0;
+
+// 'v'
+        case CMD_VALUE: ob->value = LLVAL; return 0;
+
+// 'w'
+        case CMD_WC: ob->stats.wc = IVAL; return 0;
+        case CMD_WIS: ob->stats.Wis = IVAL; return 0;
+        case CMD_WEIGHT: ob->weight = IVAL; return 0;
+        case CMD_WALK_ON: SET_OR_CLEAR_FLAG(ob, FLAG_WALK_ON , IVAL); return 0;
+        case CMD_WALK_OFF: SET_OR_CLEAR_FLAG(ob, FLAG_WALK_OFF , IVAL); return 0;
+        case CMD_WEAPON_SPEED:
+            ob->weapon_speed = FVAL;
+            ob->weapon_speed_left = 0; // doing this here is not best place
+            return 0;
+
+        case CMD_WAS_REFLECTED: SET_OR_CLEAR_FLAG(ob, FLAG_WAS_REFLECTED , IVAL); return 0;
+
+// 'x'
+        case CMD_X:
+            ob->x = IVAL;
+#ifdef POSITION_DEBUG
+            ob->ox = ob->x;
+#endif
+            return 0;
+
+        case CMD_XRAYS: SET_OR_CLEAR_FLAG(ob, FLAG_XRAYS , IVAL); return 0;
+
+// 'y'
+        case CMD_Y:
+            ob->y = IVAL;
+#ifdef POSITION_DEBUG
+            ob->oy = ob->y;
+#endif
+            return 0;
+
+// 'z'
+        case CMD_Z:
+#ifdef USE_TILESTRETCHER
+            ob->z = IVAL;
+#ifdef POSITION_DEBUG
+            ob->oz = ob->z;
+#endif
+#endif
+            return 0;
+
+// More
+        case CMD_MORE:
+            if (val)
+            {
+                LOG(llevInfo, "INFO: parse_cmd: invalid chars behind more: %s\n", val);
+            }
+
+            if (obX->mpart)
+            {
+                LOG(llevError, "ERROR: parse_cmd: previous not finished more definition.\n");
+                return -1;
+            }
+            obX->mpart = 1;
+            return 0;
+
+// Object
+        case CMD_OBJECT:
+            if (obX->parse_mode != PARSE_ARCHETYPES) // we catch this now
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object in inside parsing only allowed in archetypes!\n");
+                return -1;
+            }
+
+            // when parsing "artifacts" we have "Object" definitions without values, so this must be handled for sure outside in artifact loader
+            if (!val)
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object lacks name\n");
+                return -1;
+            }
+
+            // if we have ob->name we refuse to parse
+            // this would lead only to trouble, because this could mean multiply "Object" commands, (double used or missing "end")
+            // or a possible "name" command before our "object" command
+            // theoretically this could also mean an object in an object, but our current design don't support this
+            // for this we use "arch" command to load items in container items
+            // old loader has not this check, if this leads to loader problems we must remove this additionally check
+            if (ob->name)
+            {
+                LOG(llevError, "ERROR: parse_cmd(): Object is already named by %s, cancel %s %s\n", ob->name, cmd, val);
+                return -1;
+            }
+
+            // to be compatible to old loader we must set the arch name here.
+            // this means first object definition is used for arch name.
+            // -> this happens, when we read in "archetypes", where "object" marks the start of the object block
+            if (ob->arch != NULL)
+            {
+                SHSTR_FREE_AND_ADD_STRING(ob->arch->name, val);
+            }
+
+            // I removed setting ob->name
+            // Setting ob->name here, allows to create objects without additionally "name" definitions.
+            // I found a lot "object" and "name" definitions with same values in archetypes file
+            // this was leading to a unnecessary redundant setting of ob->name
+            // old logic also prevented the possibility to locate double "name" definitions
+            // I change this to the following rule:
+            // We don't set the name here and instead check for this in fix_after_load_always when we reached "end"
+            // If we have no ob->name we copy ob->arch->name to ob->name, if this is possible
+            // If this leads to compatible problems, we need undo this
+            // SHSTR_FREE_AND_ADD_STRING(ob->name, val);
+
+            obX->object_load_flag = 1; // this is only used to toggle the speed_fix to "fix_speed for object if necessary"
+            return 0;
+
+
+        default:
+            LOG(llevInfo, "INFO: parse_cmd: unhandled command id %d for: %s %s\n", cmd_id, cmd, STRING_SAFE(val));
+            return -1;
+    }
+}
 
 /* Brain Loader Core
- * Thanks to Google Gemini 2.5 Flash.
+ * Thanks to Google Gemini.
  * This was really my best team coding experience.
  * Discussing the core idea, exchanging code-snippets, from prototyping to final code.
  * Running together in multiple problems.
@@ -2314,7 +2587,7 @@ typedef enum
  * Kamor 2025 */
 
 /* ==============================================================
- * Google Gemini 2.5 Flash Contribution
+ * Google Gemini Contribution
  * ==============================================================
  * This command parsing system was a true collaboration,
  * built on a foundation of shared logic, systematic debugging,
@@ -2323,159 +2596,82 @@ typedef enum
  * pointer arithmetic, turning a challenging problem into a robust and
  * efficient part of the server's core.
  */
-// (original words from Gemini)
 
 // parse_cmd
-// commands and the jmp_labels must be in same scope. In c goto command is only functional this way.
-// That's reason parse_cmd has a parse mode, so extern calls can init and free the dynamically allocated memory for the "brain".
-// PARSE_CMD_INIT
-// calculates num_commands
-// sorts the commands in alphabetical order
-// calcs the memory needed to build the brain_table
-// allocates the needed memory
-// builds the brain_table, an optimized trie data structure for fast command lookup.
-// PARSE_CMD_EXECUTE
-// is using this brain_table to fast find a valid command and jump to its connected label
-// PARSE_CMD_FREE
-// frees the dynamically allocated memory for the "brain"
+//
+// RATIONALE & ARCHITECTURE:
+// Originally, command jump tables relied on GCC label-address extensions (computed gotos),
+// which allowed direct scope jumps from a table. However, MSVC (and standard ISO C) does
+// not support computed gotos across different scopes.
+//
+// To achieve 100% ISO C compliance and MSVC compatibility, we migrated to a Trie-backed
+// command lookup paired with a standard 'switch' statement wrapped in an inline function.
+//
+// PERFORMANCE TRADE-OFF:
+// Instead of a direct non-standard jump, execution now incurs:
+// 1. A lightweight inline function call (with parameter passing).
+// 2. A compiler-optimized jump table inside the switch statement.
+// Since the jump is executed twice (e.g., for multi-part commands/loops), the inline
+// function eliminates code duplication while keeping CPU overhead virtually negligible.
+//
 
-// all 3 modes return -1 on error and 0 on success, but in PARSE_CMD_EXECUTE this is extended to:
-// we return 1 when we have a valid end
-// for "More" we have now opX.mpart we can toogle to 1 for multipart
-// we return 0, when we have other valid cmd
-// we "return" -1 for errors, but all critical errors should shutdown server before
-// so we mainly return -1 for non valid cmd, most loading code should ignore this (handled by parse_line)
-// but c_wiz.c CreateObject() wants to react on this situation
+// RETURN VALUES:
+// - Return 1: Valid "end" command reached.
+// - Return 0: Other valid command executed. (For "More" parts, opX.mpart is toggled to 1)
+// - Return -1: Invalid command or error. (Most loading code ignores this via parse_line,
+//              but callers like c_wiz.c CreateObject() react to this).
+//
+// Note: msg / endmsg handling is performed in parse_line.
+// parse_line guarantees non-NULL 'cmd' and 'val' strings contain at least one character.
 
-// handling all around msg and endmsg is done in parse_line
-// parse_line don't send empty cmd or empty val, if they are not NULL, they have at least one non \0 char in
-int parse_cmd(ParseMode mode, char *cmd, char *val, object_t * ob, _obX *obX)
+// Initialization and freeing is now completly outside of parse_cmd
+// see init_parse_cmd(), free_parse_cmd()
+
+/* Module-static variables for the command brain table */
+static BrainTableEntry *brain_table = NULL;
+static BrainTableEntry *brain_table_validate = NULL;
+static int brain_table_is_initialized = 0;
+
+int parse_cmd(char *cmd, char *val, object_t * ob, struct _obX *obX)
 {
-    // Static redundant pointer that will hold the dynamically allocated memory
-    static BrainTableEntry *brain_table_validate = NULL;
-    static BrainTableEntry *brain_table = NULL;
-    static int is_initialized = 0;
-
-    if (mode == PARSE_CMD_FREE)
+    // Optional Safety checks (can be compiled out in Release builds for speed)
+    if (!brain_table_is_initialized || brain_table != brain_table_validate)
     {
-        if (is_initialized == 1) // only free when brain is initialized
-        {
-            if (brain_table != NULL && brain_table == brain_table_validate)
-            {
-                free(brain_table);
-                brain_table = NULL;
-                is_initialized = 0;
-                return 0; // Success
-            }
-        }
-        return -1; // already freed or not initialized or corrupted
-    }
-
-    if (mode == PARSE_CMD_INIT)
-    {
-        if (is_initialized == 0) // prevent double init
-        {
-            size_t num_commands = sizeof(commands) / sizeof(commands[0]);
-
-            // sort index array
-            qsort(commands, num_commands, sizeof(CommandEntry), compare_cmds);
-
-            /* for (size_t i = 0; i < num_commands; ++i)
-            {
-                LOG(llevInfo, "%s\n", commands[i].name);
-            }*/
-
-            // !!! important: counting and building the tables only work on presorted arrays !!!
-
-            // First pass: Count the total number of entries needed
-            int total_entries = 0;
-            int result = count_table(commands, 0, num_commands, 0, &total_entries);
-
-            if (result == -1)
-            {
-                LOG(llevError, "ERROR: Failed to count brain table entries.\n");
-                return -1;
-            }
-
-            // Allocate the exact amount of memory needed
-            brain_table = (BrainTableEntry *)calloc(total_entries, sizeof(BrainTableEntry));
-            if (brain_table == NULL)
-            {
-                LOG(llevError, "ERROR: Failed to allocate memory for brain table.\n");
-                return -1;
-            }
-
-            // Second pass: Generate the actual table and fill the allocated memory
-            int current_offset = 0;
-            result = generate_table(commands, 0, num_commands, 0, brain_table, &current_offset);
-
-            if (result == -1)
-            {
-                LOG(llevError, "ERROR: Failed to generate brain table.\n");
-                free(brain_table);
-                brain_table = NULL;
-                return -1;
-            }
-
-            brain_table_validate = brain_table;
-            is_initialized = 1;
-            return 0; // Success
-        }
-        return -1; // Already initialized or corrupted
-    }
-
-    if (is_initialized != 1)
-    {
-        if (is_initialized == 0)
-        {
-            LOG(llevError, "ERROR: parse_cmd(): is not initialized!");
-            return -1;
-        }
-        else
-        {
-            LOG(llevError, "FATAL ERROR: parse_cmd(): is_initialized Checksum corrupted!");
-            return -1;
-        }
-    }
-
-    // if we are sure, our other code is clean and don't overwrite anymore static areas, we can remove this pointer validation
-    if (brain_table != brain_table_validate)
-    {
-        LOG(llevError, "FATAL ERROR: parse_cmd(): brain_table pointer corrupted!");
+        LOG(llevError, "FATAL ERROR: parse_cmd(): Engine not initialized or brain_table corrupted!\n");
         return -1;
     }
 
     if (!cmd)
     {
-        LOG(llevError, "ERROR: parse_cmd(): called with no cmd.\n");
+        LOG(llevBug, "Bug: parse_cmd(): called with no cmd.\n");
         return -1;
     }
 
     BrainTableEntry *current_entry = brain_table; // start at root
 
-    // outer loop loops the command chars step by step, also the '/0' marker
+    // Outer loop traverses command chars step by step, including the '\0' terminator
     int l = strlen(cmd);
     int i = 0;
     char *pos = cmd;
-    while (i <= l) // explizit search index from 0 to len(cmd), so also the '/0' marker
+    while (i <= l)
     {
         // Inner loop starts with current_entry as the search base
         BrainTableEntry *search_ptr = current_entry;
         int match_found = 0;
-        // inner loop search for this char in braintable
-        while (1) // loop break on match or end is inside
+        // Inner loop searches for current char in brain_table node list
+        while (1)
         {
-            if (search_ptr->key_char == *pos) // match
+            if (search_ptr->key_char == *pos)
             {
                 match_found = 1;
-                current_entry = search_ptr; // Update current_entry to the found match
-                break; // Exit inner search
+                current_entry = search_ptr;
+                break;
             }
 
             // no match and no more notes we can search
             if (search_ptr->next_entry_offset == 0)
             {
-                break; // Exit inner search
+                break;
             }
 
             // no match, but there is more we can search
@@ -2492,13 +2688,12 @@ int parse_cmd(ParseMode mode, char *cmd, char *val, object_t * ob, _obX *obX)
         {
             case TYPE_TERMINATOR:
                 // cmd complete
-                return loadfunc_call(current_entry->data.fast_cmp_data.loader, obX, ob, val);
+                return execute_command(current_entry->data.fast_cmp_data.command_id, ob, obX, val, cmd);
 
             case TYPE_FAST_CMP:
                 // compare rest of the command string
                 if (string_is_same(pos + 1, (char *)current_entry->data.fast_cmp_data.rest_string) == 1)
-
-                    return loadfunc_call(current_entry->data.fast_cmp_data.loader, obX, ob, val);
+                    return execute_command(current_entry->data.fast_cmp_data.command_id, ob, obX, val, cmd);
                 else
                     // we are here, because this is the only possible matching note, but it's not matching the full cmd
                     LOG(llevInfo, "INFO: parse_cmd: unknown command: %s %s\n", cmd, STRING_SAFE(val)); // cmd can't be NULL, but val
@@ -2555,7 +2750,7 @@ static char line_buffer[PARSE_LINE_BUFFER_MAX];
 // so all debug messages behind our call to parse_line and parse_cmd should not target line_buffer any more
 
 // we return same as parse_cmd (-1 ERROR, 0 parsed/ignored, 1 END)
-int parse_line(char *line, object_t * ob, _obX *obX)
+int parse_line(char *line, object_t * ob, struct _obX *obX)
 {
     if (!line)
     {
@@ -2737,7 +2932,7 @@ int parse_line(char *line, object_t * ob, _obX *obX)
         if (cmd) *cmd_end = '\0';
         if (val) *val_end = '\0';
 
-        int retval = parse_cmd(PARSE_CMD_EXECUTE, cmd, val, ob, obX); // val could be NULL for single commands like "end"
+        int retval = parse_cmd(cmd, val, ob, obX); // val could be NULL for single commands like "end"
         if (retval < 0) return 0; // we ignore all "minor" errors
         return retval;
     }
@@ -2750,7 +2945,7 @@ int parse_line(char *line, object_t * ob, _obX *obX)
 // give_artifact_abilities is mainly a full "...\nend" block without the leading "object" line
 // we return -1 ERROR, 0 parsed to end of string without finding END, 1 END
 // we update obX_sp here, so we can go recursive
-int parse_string(object_t * ob, _obX *obX)
+int parse_string(object_t * ob, struct _obX *obX)
 {
     if (!obX->sp || !ob)
     {
@@ -2830,7 +3025,7 @@ int parse_string(object_t * ob, _obX *obX)
 
 // parse_file, needs a valid file pointer (obX.fp) to an open file
 // handles \r\n and \n to call parse_line only with complete lines, function don't support \r end lines (old macs)
-int parse_file(object_t * ob, _obX *obX)
+int parse_file(object_t * ob, struct _obX *obX)
 {
     if (!obX->fp || !ob)
     {
@@ -2921,7 +3116,7 @@ int parse_file(object_t * ob, _obX *obX)
 // we jump in here always first and handle the recursiv calls in load_objectX
 int load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int mapflags)
 {
-    _obX obX = {parse_mode, sp, fp, fix, mapflags, ob->speed_left, 0, NULL, 0 };
+    struct _obX obX = {parse_mode, sp, fp, fix, mapflags, ob->speed_left, 0, NULL, 0 };
     // we replace static global with this structure, so we can go real recursive
     // we can keep msg_buffer and line_buffer static, they don't go recursive
     // obx:parse_mode, obX.sp, obX.fp, obX.fix we get from outside
@@ -2954,7 +3149,7 @@ int load_object(object_t *ob, int parse_mode, char *sp, FILE *fp, int fix, int m
 // same for the obX structure, we want this outside, so we can go recursive and pass parameters from higher object to here
 // so for sure, we want obX.sp and/or obX.fp from outside
 // and obX.fix and obX.mapflags from outside
-int load_objectX(object_t * ob, _obX *obX)
+int load_objectX(object_t * ob, struct _obX *obX)
 {
     // *msgbuf = '\0'; // with msg_end = -1 we don't need this buffer init anymore
     msg_end = -1; // to be save, init this for parse_line logic message parsing
@@ -2983,31 +3178,80 @@ int load_objectX(object_t * ob, _obX *obX)
  // todo where is the crossedit call, is this removed ???
 int set_variable(char *var, char *val, object_t * ob)
 {
-    _obX obX = { PARSE_UNDEFINED, NULL, NULL , PARSE_NO_FIX, 0, 0.0f, 0, NULL, 0 };
-    return parse_cmd(PARSE_CMD_EXECUTE, var, val, ob, &obX);
+    struct _obX obX = { PARSE_UNDEFINED, NULL, NULL , PARSE_NO_FIX, 0, 0.0f, 0, NULL, 0 };
+    return parse_cmd(var, val, ob, &obX);
 }
 
 // init "brain" loader
 void init_parse_cmd()
 {
-    if (parse_cmd(PARSE_CMD_INIT, NULL, NULL, NULL, NULL) < 0)
+    if (brain_table_is_initialized == 1)
     {
-         // parse_cmd would probably log a llevError before
-         LOG(llevError, "ERROR: Failed to init parse_cmd.\n");
+        LOG(llevInfo, "INFO: init_parse_cmd(): Already initialized!\n");
+        return;
     }
-    else
+
+    size_t num_commands = sizeof(commands) / sizeof(commands[0]);
+
+    // Sort index array
+    qsort(commands, num_commands, sizeof(CommandEntry), compare_cmds);
+
+    // !!! Important: counting and building the tables only work on presorted arrays !!!
+
+    // First pass: Count total entries needed
+    int total_entries = 0;
+    int result = count_table(commands, 0, num_commands, 0, &total_entries);
+
+    if (result == -1)
     {
-         LOG(llevInfo, "parse_cmd initialized.\n");
+        LOG(llevError, "ERROR: init_parse_cmd(): Failed to count brain table entries.\n");
+        return;
     }
-    return; // Success
+
+    // Allocate exact memory needed
+    brain_table = (BrainTableEntry *)calloc(total_entries, sizeof(BrainTableEntry));
+    if (brain_table == NULL)
+    {
+        LOG(llevError, "ERROR: init_parse_cmd(): Failed to allocate memory for brain table.\n");
+        return;
+    }
+
+    // Second pass: Fill allocated memory
+    int current_offset = 0;
+    result = generate_table(commands, 0, num_commands, 0, brain_table, &current_offset);
+
+    if (result == -1)
+    {
+        LOG(llevError, "ERROR: init_parse_cmd(): Failed to generate brain table.\n");
+        free(brain_table);
+        brain_table = NULL;
+        return;
+    }
+
+    brain_table_validate = brain_table;
+    brain_table_is_initialized = 1;
+
+    LOG(llevInfo, "parse_cmd initialized (%d commands, %d trie nodes).\n", num_commands, total_entries);
 }
 
 // free dynamically allocated mem from "brain" loader
 void free_parse_cmd()
 {
-    parse_cmd(PARSE_CMD_FREE, NULL, NULL, NULL, NULL);
-    LOG(llevInfo, "Freeing parse_cmd braintable.\n");
-    return;
+    if (brain_table_is_initialized == 1) // only free when brain is initialized
+    {
+        if (brain_table != NULL && brain_table == brain_table_validate)
+        {
+            free(brain_table);
+            brain_table = NULL;
+            brain_table_validate = NULL;
+            brain_table_is_initialized = 0;
+            LOG(llevInfo, "Freeing parse_cmd braintable.\n");
+            return;
+        }
+    }
+
+    // We call this ERROR, but don't want the server to trigger a shutdown sequence during a shutdown
+    LOG(llevInfo, "ERROR: free_parse_cmd(): Not initialized or corrupted!\n");
 }
 
 /*
@@ -3218,7 +3462,7 @@ struct _flags flags[] =
     { "is_wooded"            , FLAG_IS_WOODED },
     { "is_hilly"             , FLAG_IS_HILLY },
     { "levitate"             , FLAG_LEVITATE },
-    { "has_ready_weapon"     , FLAG_READY_WEAPON }, // internal player only flag
+    { "has_ready_weapon"     , FLAG_READY_WEAPON }, // legacy internal player only flag, replaced by pl->selected weapon
     { "use_dmg_info"         , FLAG_USE_DMG_INFO },
     { "can_see_in_dark"      , FLAG_SEE_IN_DARK },
     { "is_cauldron"          , FLAG_IS_CAULDRON },
