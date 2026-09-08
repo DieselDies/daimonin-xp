@@ -415,7 +415,13 @@ static void ApplyContainer(object_t *op, object_t *sack)
     player_t *pl;
     object_t *cont;
 
-    /* TODO: add support for cursed containers that can't be unreadied? */
+    /*
+     * NOTE / REJECTED IDEA:
+     * Do NOT add cursed mechanics to containers (preventing unready/close).
+     * Since players can only have one container linked at a time, a locked/cursed
+     * container UI state would permanently break interaction with other containers,
+     * corpses, and floor objects.
+     */
 
     if (op->type != PLAYER || !(pl = CONTR(op)))
     {
@@ -423,26 +429,51 @@ static void ApplyContainer(object_t *op, object_t *sack)
         return;
     }
 
-    cont = pl->container; /* cont is NULL or the container player already has opened */
-
-    if (sack == NULL || sack->type != CONTAINER || (cont && cont->type != CONTAINER))
+    /* Target object MUST be a container */
+    if (sack == NULL || sack->type != CONTAINER)
     {
-        LOG(llevBug, "BUG: ApplyContainer: object_t *sack = %s is not container (cont:<%s>)!\n", STRING_OBJ_NAME(sack),
-            STRING_OBJ_NAME(cont));
+        LOG(llevBug, "BUG: ApplyContainer: object_t *sack = %s is not container !\n", STRING_OBJ_NAME(sack));
         return;
     }
 
-    /* close container? */
-    if (cont) /* if cont != sack || cont == sack - in both cases we close cont */
+    /*
+     * VALIDATION CHECK FIRST:
+     * Check container placement BEFORE closing currently open containers.
+     *
+     * A container can only be applied/opened if:
+     * 1) It is directly on the map floor (sack->env == NULL)
+     * 2) It is directly in the player's inventory (sack->env == op)
+     *
+     * Nested containers (containers inside corpses, chests, or other players)
+     * cannot be opened directly. They must be picked up first.
+     */
+    if (sack->env != NULL && sack->env != op)
+    {
+        ndi(NDI_UNIQUE, 0, op, "You must take %s before opening it.",
+            query_name(sack, op, ARTICLE_DEFINITE, 0));
+        return;
+    }
+
+    cont = pl->container; /* cont is NULL or the player is already linked to an open container */
+
+    /*
+     * Close currently opened container (if any).
+     * If the player applied the ALREADY opened container, this acts as a toggle to close it.
+     * If the player applied a NEW container, we close the old one first and proceed to open the new one.
+     */
+    if (cont)
     {
         if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_CLOSE, cont, op, NULL, NULL, 0, 0, 0))
             return;
 
-        ndi(NDI_UNIQUE, 0, op, "You %s %s.",
-            (container_unlink(pl, cont)) ? "close" : "leave",
-            query_name(cont, op, ARTICLE_DEFINITE, 0));
+        /* container_unlink_player returns 1 if container is now fully closed,
+         * or 0 if other players are still viewing it (or link was already cleared). */
+        const char *action_verb = container_unlink_player(pl) ? "close" : "leave";
 
-        if (cont == sack) /* we closing the one we applied */
+        ndi(NDI_UNIQUE, 0, op, "You %s %s.", action_verb, query_name(cont, op, ARTICLE_DEFINITE, 0));
+
+        /* If we just closed the container we clicked on, we are done (toggle off). */
+        if (cont == sack)
             return;
     }
 
@@ -485,24 +516,16 @@ static void ApplyContainer(object_t *op, object_t *sack)
     }
 
     /* By the time we get here, we have made sure any other container has been closed and
-     * if this is a locked container, the player they key to open it.
+     * if this is a locked container, the player has the key to open it.
      */
+    // todo test if this old idea of locked chests is working ...
 
-    /* There are really two cases - the sack is either on the ground, or the sack is
-     * part of the players inventory.  If on the ground, we assume that the player is
-     * opening it, since if it was being closed, that would have been taken care of above.
-     * If it in the players inventory, we can READY the container.
+    /*
+     * At this point, sack->env is guaranteed to be either NULL (on the floor)
+     * or op (in player inventory).
      */
-    if (sack->env != op) /* container is NOT in players inventory */
+    if (sack->env == NULL) /* Case A: Container is on the floor */
     {
-        /* this is not possible - opening a container inside another container or a another player */
-        if (sack->env)
-        {
-            ndi(NDI_UNIQUE, 0, op, "You can't open %s.",
-                query_name(sack, op, ARTICLE_DEFINITE, 0));
-            return;
-        }
-
         ndi(NDI_UNIQUE, 0, op, "You open %s.",
             query_name(sack, op, ARTICLE_DEFINITE, 0));
 
@@ -587,7 +610,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
 
         container_link(pl, sack);
     }
-    else/* sack is in players inventory */
+    else /* Case B: Container is in player's inventory */
     {
         if (QUERY_FLAG(sack, FLAG_APPLIED)) /* readied sack becoming open */
         {
@@ -2257,6 +2280,17 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     if (!what)
     {
         LOG(llevBug, "BUG:: %s:apply_equipment(): %s : what is NULL!\n", __FILE__, STRING_OBJ_NAME(who));
+        return 1;
+    }
+
+    /*
+     * Safety Guard: Containers must never be processed by apply_equipment().
+     * They have their own dedicated lifecycle via ApplyContainer() and container_link/unlink.
+     */
+    if (what->type == CONTAINER)
+    {
+        LOG(llevBug, "BUG: apply_equipment() called for CONTAINER <%s> by <%s>! (aflag=%d)\n",
+            STRING_OBJ_NAME(what), STRING_OBJ_NAME(who), aflags);
         return 1;
     }
 

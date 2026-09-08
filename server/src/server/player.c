@@ -136,7 +136,7 @@ void player_leave_game(player_t *pl)
         SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
     }
 
-    container_unlink(pl, NULL);
+    container_unlink_player(pl);
 
     /* remove the player from global gmaster lists */
     if (pl->gmaster_mode != GMASTER_MODE_NO)

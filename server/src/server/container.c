@@ -86,29 +86,39 @@ static void free_container_monster(object_t *monster, object_t *op)
 // see also apply.c ApplyContainer
 int container_link(player_t *const pl, object_t *const sack)
 {
-    int ret = 0;
+    if (!pl || !sack)
+        return 0;
 
-    /* for safety reasons, lets check this is valid */
-    if (sack->attacked_by)
+    /* 1. Safety Check: If player already has a container open, close it first */
+    if (pl->container)
     {
-        if (sack->attacked_by->type != PLAYER
-            || !CONTR(sack->attacked_by)
-            || CONTR(sack->attacked_by)->container != sack)
+        LOG(llevBug, "BUG: container_link() - called for player <%s> who already has open container <%s>!\n",
+            STRING_OBJ_NAME(pl->ob), STRING_OBJ_NAME(pl->container));
+
+        if (!container_unlink_player(pl))
         {
-            LOG(llevBug, "BUG: container_link() - invalid player linked: <%s>\n", STRING_OBJ_NAME(sack->attacked_by));
-            sack->attacked_by = NULL;
+            LOG(llevBug, "BUG: container_link() - unable to unlink old container!\n");
+            return 0;
         }
     }
 
-    /* the open/close logic should be handled elsewhere.
-     * for that reason, this function should only be called
-     * when valid - broken open/close logic elsewhere is bad.
-     * so, give a bug warning out! */
-    if (pl->container)
+    player_t *pl_head = NULL; // possible player linked to this container
+    object_t *ob_head = sack->attacked_by;
+
+    /* for safety reasons, lets check this is valid */
+    if (ob_head)
     {
-        LOG(llevBug, "BUG: container_link() - called from player with open container!: <%s> sack:<%s>\n",
-            STRING_OBJ_NAME(sack->attacked_by), STRING_OBJ_NAME(sack));
-        container_unlink(pl, sack);
+        if (ob_head->type == PLAYER)
+            pl_head = CONTR(ob_head);
+
+        /* Check if the head player is valid AND actually linked to THIS container */
+        if (!pl_head || pl_head->container != sack)
+        {
+            LOG(llevBug, "BUG: container_link() - invalid player linked: <%s>\n", STRING_OBJ_NAME(ob_head));
+            /* Clean up the broken chain properly instead of just zeroing the root pointer! */
+            container_unlink_all(sack);
+            sack->attacked_by = NULL;
+        }
     }
 
     /* ok, at this point we are SURE a player opens this container.
@@ -128,21 +138,16 @@ int container_link(player_t *const pl, object_t *const sack)
         }
     }
 
-    // if we get problems, moving this three lines behind the trap checking, we need to rethink this step
-    // we will see this on longer test runs
-
-    // pl->container = sack;
-    // pl->container_count = sack->count;
-    // pl->container_above = sack->attacked_by;
-
     // note:
     // sack->attacked_by is the first player linked to this container
     // pl->container_above is the pointer to a player in the link list BEHIND
     // pl->container_below is the pointer to a player in the link list BEFORE
     // todo : clean this twist
 
-    if (sack->attacked_by)
-        CONTR(sack->attacked_by)->container_below = pl->ob; // link us before this other player (we can do this here, we can't die here)
+    int ret = 0;
+
+    if (pl_head)
+        pl_head->container_below = pl->ob; // link us before this other player (we can do this here, we can't die here)
     else /* we are the first one opening this container */
     {
 
@@ -175,16 +180,23 @@ int container_link(player_t *const pl, object_t *const sack)
         // Handle face/animation changes for open containers
         if (sack->other_arch) /* faking open container face */
         {
+            uint16 flags = UPD_FLAGS | UPD_FACE;
+
             sack->face = sack->other_arch->clone.face;
             sack->animation_id = sack->other_arch->clone.animation_id;
 
             if (sack->animation_id)
+            {
                 SET_ANIMATION(sack, (NUM_ANIMATIONS(sack) / NUM_FACINGS(sack)) * sack->direction);
+                flags |= UPD_ANIM;
+            }
 
-            flags = UPD_FACE | UPD_ANIM;
+            OBJECT_UPDATE_UPD(sack, flags);
         }
-
-        OBJECT_UPDATE_UPD(sack, flags | UPD_FLAGS);
+        else
+        {
+            OBJECT_UPDATE_UPD(sack, UPD_FLAGS);
+        }
 
         ret = 1; /* First applier success */
     }
@@ -237,135 +249,193 @@ int container_link(player_t *const pl, object_t *const sack)
     // the client to open the container.
     // note: the link to the other player pl->container_below is done above in code
 
-    // todo : not sure if this need to be done before esrv_open_container, would be cleaner code to do it behind
     pl->container_above = sack->attacked_by;
-
-    esrv_open_container(pl, sack);
     pl->container_below = NULL; /* we are first element */
     sack->attacked_by = pl->ob;
     sack->attacked_by_count = pl->ob->count;
 
+    esrv_open_container(pl, sack);
+
+
     return ret;
 }
 
-/* remove a player from the container list.
-* unlink is a bit more tricky - pl OR sack can be NULL.
-* if pl == NULL, we unlink ALL players from sack.
-* if sack == NULL, we unlink the current container from pl.
-*/
-int container_unlink(player_t *const pl, object_t *sack)
+/**
+ * Unlinks a specific player from their currently opened container.
+ *
+ * @param pl The player closing their container (must not be NULL).
+ * @return 1 if container was fully closed (last player), 0 if left or error.
+ */
+int container_unlink_player(player_t *const pl)
 {
-    object_t *tmp, *tmp2;
+    object_t *sack;
 
-    if (pl == NULL && sack == NULL)
+    if (!pl)
     {
-        LOG(llevBug, "BUG: container_unlink() - *pl AND *sack == NULL!\n");
+        LOG(llevBug, "BUG: container_unlink_player() called with pl == NULL!\n");
         return 0;
     }
 
-    if (pl)
+    if (!pl->container)
+        return 0;
+
+    if (pl->container->count != pl->container_count)
     {
-        if (!pl->container)
-            return 0;
+        pl->container = NULL;
+        pl->container_count = 0;
+        return 0;
+    }
 
-        if (pl->container->count != pl->container_count)
+    sack = pl->container;
+
+    /* Close UI on client */
+    esrv_close_container(pl);
+
+    /* Case A: Player is the ONLY one applying this container */
+    if (!pl->container_below && !pl->container_above)
+    {
+        if (pl->container->attacked_by != pl->ob)
         {
-            pl->container = NULL;
-            pl->container_count = 0;
+            LOG(llevBug, "BUG: container_unlink_player() - link mismatch! pl:<%s> head:<%s> sack:<%s>\n",
+                STRING_OBJ_NAME(pl->ob),
+                STRING_OBJ_NAME(sack->attacked_by),
+                STRING_OBJ_NAME(sack));
             return 0;
         }
 
-        sack = pl->container;
-        OBJECT_UPDATE_UPD(sack, UPD_FACE);
-        esrv_close_container(pl);
+        pl->container = NULL;
+        pl->container_count = 0;
 
-        /* ok, there is a valid container - unlink the player now */
-        if (!pl->container_below && !pl->container_above) /* we are only applier */
+        sack->attacked_by = NULL;
+        sack->attacked_by_count = 0;
+
+        CLEAR_FLAG(sack, FLAG_APPLIED);
+
+        if (sack->other_arch)
         {
-            if (pl->container->attacked_by != pl->ob) /* we should be that object... */
+            uint16 flags = UPD_FLAGS | UPD_FACE;
+
+            sack->face = sack->arch->clone.face;
+            sack->animation_id = sack->arch->clone.animation_id;
+            if (sack->animation_id)
             {
-                LOG(llevBug, "BUG: container_unlink() - container link don't match player!: <%s> sack:<%s> (%s)\n",
-                    STRING_OBJ_NAME(pl->ob), STRING_OBJ_NAME(sack->attacked_by), STRING_OBJ_NAME(sack));
-                return 0;
+                SET_ANIMATION(sack, (NUM_ANIMATIONS(sack) / NUM_FACINGS(sack)) * sack->direction);
+                flags |= UPD_ANIM;
             }
 
-            pl->container = NULL;
-            pl->container_count = 0;
-
-            CLEAR_FLAG(sack, FLAG_APPLIED);
-            if (sack->other_arch)
-            {
-                sack->face = sack->arch->clone.face;
-                sack->animation_id = sack->arch->clone.animation_id;
-                if (sack->animation_id)
-                    SET_ANIMATION(sack, (NUM_ANIMATIONS(sack) / NUM_FACINGS(sack)) * sack->direction);
-            }
-            sack->attacked_by = NULL;
-            sack->attacked_by_count = 0;
-            OBJECT_UPDATE_UPD(sack, UPD_FLAGS | UPD_FACE);
-            return 1;
+            OBJECT_UPDATE_UPD(sack, flags);
         }
-
-        /* because there is another player applying that container, we don't close it */
-
-        if (!pl->container_below) /* we are first player in list */
+        else
         {
-            /* mark above as first player applying this container */
-            sack->attacked_by = pl->container_above;
-            sack->attacked_by_count = pl->container_above->count;
-            CONTR(pl->container_above)->container_below = NULL;
-
-            pl->container_above = NULL;
-            pl->container = NULL;
-            pl->container_count = 0;
-            return 0;
+            OBJECT_UPDATE_UPD(sack, UPD_FLAGS);
         }
 
-        /* we are somehwere in the middle or last one - it don't matter */
-        CONTR(pl->container_below)->container_above = pl->container_above;
-        if (pl->container_above)
-            CONTR(pl->container_above)->container_below = pl->container_below;
+        return 1;
+    }
 
-        pl->container_below = NULL;
+    /* Case B: Multiple players are viewing this container */
+
+    /* Player is first in list (head) */
+    if (!pl->container_below)
+    {
+        sack->attacked_by = pl->container_above;
+        sack->attacked_by_count = pl->container_above->count;
+        CONTR(pl->container_above)->container_below = NULL;
+
         pl->container_above = NULL;
         pl->container = NULL;
         pl->container_count = 0;
         return 0;
     }
 
+    /* Player is in middle or end of list */
+    CONTR(pl->container_below)->container_above = pl->container_above;
+    if (pl->container_above)
+        CONTR(pl->container_above)->container_below = pl->container_below;
+
+    pl->container_below = NULL;
+    pl->container_above = NULL;
+    pl->container = NULL;
+    pl->container_count = 0;
+    return 0;
+}
+
+/**
+ * Force-closes a container for ALL players currently looking inside.
+ * (e.g. when container is picked up, destroyed, or moved away).
+ *
+ * @param sack The container object to unlink for everyone (must not be NULL).
+ * @return 1 on success, 0 on error.
+ */
+int container_unlink_all(object_t *sack)
+{
+    object_t *tmp, *tmp2;
+
+    if (!sack)
+    {
+        LOG(llevBug, "BUG: container_unlink_all() called with sack == NULL!\n");
+        return 0;
+    }
+
     CLEAR_FLAG(sack, FLAG_APPLIED);
     if (sack->other_arch)
     {
+        uint16 flags = UPD_FLAGS | UPD_FACE;
+
         sack->face = sack->arch->clone.face;
         sack->animation_id = sack->arch->clone.animation_id;
+
         if (sack->animation_id)
+        {
             SET_ANIMATION(sack, (NUM_ANIMATIONS(sack) / NUM_FACINGS(sack)) * sack->direction);
+            flags |= UPD_ANIM;
+        }
+
+        OBJECT_UPDATE_UPD(sack, flags);
+    }
+    else
+    {
+        OBJECT_UPDATE_UPD(sack, UPD_FLAGS);
     }
 
-    OBJECT_UPDATE_UPD(sack, UPD_FLAGS | UPD_FACE);
     tmp = sack->attacked_by;
     sack->attacked_by = NULL;
     sack->attacked_by_count = 0;
 
-    /* if we are here, we are called with (NULL,sack) */
-    while (tmp)
+    /* Disconnect all connected players and close their client windows */    while (tmp)
     {
-        if (!CONTR(tmp) || CONTR(tmp)->container != sack) /* valid player in list? */
+        player_t *pl = CONTR(tmp);
+        if (!pl || pl->container != sack)
         {
-            LOG(llevBug, "BUG: container_unlink() - container link list mismatch!: player?:<%s> sack:<%s> (%s)\n",
-                STRING_OBJ_NAME(tmp), STRING_OBJ_NAME(sack), STRING_OBJ_NAME(sack->attacked_by));
+            LOG(llevBug, "BUG: container_unlink_all() - list mismatch! pl:<%s> sack:<%s>\n",
+                STRING_OBJ_NAME(tmp), STRING_OBJ_NAME(sack));
             return 1;
         }
 
-        tmp2 = CONTR(tmp)->container_above;
-        CONTR(tmp)->container = NULL;
-        CONTR(tmp)->container_count = 0;
-        CONTR(tmp)->container_below = NULL;
-        CONTR(tmp)->container_above = NULL;
+        tmp2 = pl->container_above;
+        pl->container = NULL;
+        pl->container_count = 0;
+        pl->container_below = NULL;
+        pl->container_above = NULL;
         esrv_close_container(CONTR(tmp));
         tmp = tmp2;
     }
+
     return 1;
+}
+
+/* Legacy Wrapper */
+// todo fix the callers, so we dont need this wrapper anymore
+int container_unlink(player_t *const pl, object_t *sack)
+{
+    if (pl != NULL)
+        return container_unlink_player(pl);
+
+    if (sack != NULL)
+        return container_unlink_all(sack);
+
+    LOG(llevBug, "BUG: container_unlink() - both pl AND sack are NULL!\n");
+    return 0;
 }
 
 /* examine the items in a container which gets readied or opened by player .

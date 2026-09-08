@@ -352,12 +352,37 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
                 return NULL;
             }
         }
-        /* If what is applied and can't be unapplied (eg, it's cursed) then it
-        * can't be picked up. */
-        if (QUERY_FLAG(what, FLAG_APPLIED) &&
-            apply_equipment(who, what, AP_UNAPPLY))
+
+        /*
+         * If the item is ALREADY in the actor's inventory and currently APPLIED/EQUIPPED,
+         * it means the actor is moving equipped gear into an open container.
+         * We MUST unapply/unequip it first to clear slot pointers / flags and trigger fix player/monster.
+         *
+         * Note: We ONLY do this for items inside 'who' (what->env == who).
+         * Items on the ground (what->env == NULL) or in ground containers are never 'equipped'.
+         */
+        if (what->env == who && QUERY_FLAG(what, FLAG_APPLIED))
         {
-            return NULL;
+            if (who->type == PLAYER)
+            {
+                /*
+                 * Try to unapply/unequip the item.
+                 * If apply_equipment returns non-zero, unapplying failed (e.g. CURSED/DAMNED item, or script canceled).
+                 * We MUST ABORT putting the item into the container!
+                 */
+                if (apply_equipment(who, what, AP_UNAPPLY) != 0)
+                {
+                    return NULL; /* Item stays equipped and in inventory */
+                }
+            }
+            else
+            {
+                /* Monster path (theoretically code)*/
+                if (apply_equipment_monster(who, what, AP_UNAPPLY) != 0)
+                {
+                    return NULL;
+                }
+            }
         }
     }
 
@@ -407,7 +432,19 @@ static object_t *ThingPickUp(object_t *who, object_t *what, object_t *where, uin
     {
         if (what->type == CONTAINER) // container need to be unlinked
         {
-            container_unlink(NULL, what);
+            /*
+             * NOTE: container_unlink_all() triggers a map update (face/anim) for the closed container.
+             * If a full pickup succeeds right after, this extra map update is technically redundant
+             * before the object gets removed from the map.
+             *
+             * However, we MUST NOT suppress it (e.g. via FLAG_NO_SEND): subsequent plugin events
+             * may cancel the pickup. If that happens, the container remains
+             * on the ground and clients need the visual update showing it was closed.
+             */
+
+            // TODO: find a better solution, because in 99.9% its a normal pickup we are redundant.
+            // But this need a rethinking and cleaning of the plugin implementation.
+            container_unlink_all(what);
         }
     }
     else // try put what in where
@@ -620,13 +657,18 @@ static object_t *ThingCanDiscard(object_t *who, object_t *what)
         return NULL;
     }
 
-    if (QUERY_FLAG(what, FLAG_APPLIED))
+    /* Equipment unapply check:
+     * If an equipped item is being discarded, try to unapply (unequip) it first.
+     * If it cannot be unapplied (e.g. cursed), the discard is blocked.
+     * Note: Open containers also carry FLAG_APPLIED, but they are handled by
+     * the container unlinking system and must NOT call apply_equipment(). */
+    if (QUERY_FLAG(what, FLAG_APPLIED) && what->type != CONTAINER)
     {
         // we can't supress FIX_PLAYER here
         // applying/unapplying items players want status messages of changes (resists, stats, special)
-        if (apply_equipment(who, what, AP_UNAPPLY) == 1) // could not unapply (cursed)
+        if (apply_equipment(who, what, AP_UNAPPLY) == 1)
         {
-            return NULL;
+            return NULL; // could not unapply (cursed)
         }
         // currently we produce a full fixplayer call for unapply what and later a fix_player_weight when removing what
         // todo this could be optimized more
@@ -1149,12 +1191,31 @@ object_t *thing_drop_to_floor(object_t *who, object_t *what, uint32 nrof)
         return NULL;
     }
 
-    /* Now we've determined the drop is possible, so lets do it! */
-    /* If what is a container be sure to unlink (close) it for all players
-     * viewing it. */
+    /*
+     * CONTAINER UNLINKING ON DROP:
+     * When a container is dropped onto the floor, active views must be closed.
+     *
+     * Primary Case: A player drops an open container from their inventory.
+     * Fallback Guard: If a non-player (monster, script, etc.) drops a container that
+     * somehow still has players attached (attacked_by != NULL), force-unlink everyone.
+     */
+
     if (what->type == CONTAINER)
     {
-        container_unlink(NULL, what);
+        /* Handle the primary case: Active player dropping their open container */
+        if (pl && pl->container == what)
+        {
+            container_unlink_player(pl);
+        }
+
+        /* Catch-All Safety Guard: Should never trigger for non-players or unlinked containers */
+        if (what->attacked_by)
+        {
+            LOG(llevInfo, "INFO: thing_drop_to_floor() triggered fallback unlinking for container <%s> dropped by <%s>!\n",
+                STRING_OBJ_NAME(what), STRING_OBJ_NAME(who));
+
+            container_unlink_all(what);
+        }
     }
 
     /* what can have a DROP script on it which, if it returns true, aborts the

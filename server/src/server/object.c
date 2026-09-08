@@ -1122,8 +1122,21 @@ void free_object_data(object_t *ob, int free_static_data)
 
     activelist_remove_inline(ob);
 
+    /*
+     * CRITICAL SAFETY GUARD:
+     * If a container is being destroyed/freed while still open, force-unlink all players.
+     * 
+     * Normally, high-level code or RemoveFromEnv() should have unlinked the container prior
+     * to destruction. This fallback prevents severe memory crashes (dangling pointers/use-after-free
+     * in pl->container) if a container is abruptly deleted by game mechanics or scripts.
+     */
     if (ob->type == CONTAINER && ob->attacked_by)
-        container_unlink(NULL, ob);
+    {
+        LOG(llevInfo, "INFO: free_object_data() triggered emergency unlinking for container <%s>!\n",
+            STRING_OBJ_NAME(ob));
+
+        container_unlink_all(ob);
+    }
 
     /* unlink old treasurelist if needed */
     if (ob->randomitems)
@@ -1415,11 +1428,23 @@ static void RemoveFromEnv(object_t *op)
 {
     object_t *env = op->env;
 
-    /* When the object being removed is an open container, close it. */
-    if (op->type == CONTAINER &&
-        op->attacked_by)
+    /*
+     * SAFETY GUARD & LOGGING:
+     * When an open container is removed from its environment (e.g. dropped, moved, or deleted),
+     * we must ensure all active player links are cleaned up.
+     *
+     * Higher-level actions (like explicit drop commands) should have already closed the container.
+     * This serves as a fail-safe fallback to prevent dangling player-container references.
+     *
+     * TODO: Monitor this log in production. If it triggers frequently, inspect which high-level
+     * code path missed calling the unlinker explicitly.
+     */
+    if (op->type == CONTAINER && op->attacked_by)
     {
-        container_unlink(NULL, op);
+        LOG(llevInfo, "INFO: RemoveFromEnv() triggered fallback unlinking for container <%s>!\n",
+            STRING_OBJ_NAME(op));
+
+        container_unlink_all(op);
     }
 
     /* Recalc the chain of weights. Remember that the above is client info
@@ -1536,7 +1561,7 @@ static void RemoveFromMap(object_t *op, msp_t *msp)
         if (pl->container &&
             pl->container->env != op)
         {
-            container_unlink(pl, NULL);
+            container_unlink_player(pl);
         }
     }
 

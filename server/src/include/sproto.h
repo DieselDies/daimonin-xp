@@ -29,7 +29,8 @@
 /* apply.c */
 void                        move_apply(object_t *const trap, object_t *const victim, object_t *const originator, const uint16 flags);
 int                         apply_object(object_t *op, object_t *tmp, int aflag);
-int                         apply_equipment(object_t *who, object_t *op, int aflags);
+int                         apply_equipment(object_t *who, object_t *what, int aflags);
+int                         apply_equipment_monster(object_t *who, object_t *what, int aflags);
 void                        apply_item(object_t *who, object_t *op);
 void                        turn_on_light(object_t *op);
 void                        turn_off_light(object_t *op);
@@ -222,6 +223,8 @@ void                        init_commands(void);
 /* container.c */
 int                         container_link(player_t *const pl, object_t *const sack);
 int                         container_unlink(player_t *const pl, object_t *sack);
+int                         container_unlink_player(player_t *const pl);
+int                         container_unlink_all(object_t *sack);
 int                         container_trap(object_t *const op, object_t *const container);
 /* disease.c */
 int                         move_disease(object_t *disease);
