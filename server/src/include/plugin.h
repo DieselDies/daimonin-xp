@@ -148,6 +148,7 @@
 #define PLUGIN_SCRIPT_PLAYER_DEATH   "/lua/player/death.lua"
 #define PLUGIN_SCRIPT_PLAYER_LOGOUT  "/lua/player/logout.lua"
 #define PLUGIN_SCRIPT_PLAYER_RANK    "/lua/player/rank.lua"
+#define PLUGIN_SCRIPT_PLAYER_NEWS    "/lua/player/news.lua"
 
 /* PLUGIN_SCRIPT_HELP is the base script run by the HELP special event. */
 #define PLUGIN_SCRIPT_HELP  "/lua/help/help.lua"

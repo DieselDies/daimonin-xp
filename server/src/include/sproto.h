@@ -125,6 +125,7 @@ int                         command_think(object_t *op, char *params);
 int                         command_me(object_t *op, char *params);
 /* c_misc.c */
 int                         command_motd(object_t *op, char *params);
+int                         command_news(object_t *op, char *params);
 void                        malloc_info(object_t *op);
 int                         command_who(object_t *op, char *params);
 int                         command_malloc(object_t *op, char *params);

@@ -163,6 +163,7 @@ static void init_strings()
     shstr_cons.plugin_script_player_death = shstr_add_string(PLUGIN_SCRIPT_PLAYER_DEATH);
     shstr_cons.plugin_script_player_logout = shstr_add_string(PLUGIN_SCRIPT_PLAYER_LOGOUT);
     shstr_cons.plugin_script_player_rank = shstr_add_string(PLUGIN_SCRIPT_PLAYER_RANK);
+    shstr_cons.plugin_script_player_news = shstr_add_string(PLUGIN_SCRIPT_PLAYER_NEWS);
     shstr_cons.plugin_script_help = shstr_add_string(PLUGIN_SCRIPT_HELP);
 
     shstr_cons.interface_waypoint = shstr_add_string("wayp");

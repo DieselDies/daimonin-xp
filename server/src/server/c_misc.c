@@ -1386,3 +1386,27 @@ int command_rank(object_t *op, char *params)
 
     return COMMANDS_RTN_VAL_OK;
 }
+
+/* '/news' displays active server news.
+ * SA admins can also modify the news system:
+ *   /news add <title> @ <text>
+ *   /news del <index/id>
+ *   /news clear */
+int command_news(object_t *op, char *params)
+{
+    if (op == NULL || op->type != PLAYER)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    player_t *pl = CONTR(op);
+    if (!pl)
+        return COMMANDS_RTN_VAL_ERROR;
+
+    char *params_send = (pl->gmaster_mode & GMASTER_MODE_SA) ? params : NULL;
+
+    /* = "maps/lua/player/news.lua" */
+    (void)plugin_trigger_player_event(shstr_cons.plugin_name,
+                                          shstr_cons.plugin_script_player_news,
+                                          NULL, op, op, NULL, params_send, 0, 0);
+
+    return COMMANDS_RTN_VAL_OK;
+}
