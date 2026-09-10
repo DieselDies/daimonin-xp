@@ -297,7 +297,7 @@ spell spells[NROFREALSPELLS]          =
 
     {"hallowed ground", SPELL_TYPE_PRIEST, 50,
     5, 35, 3, 6, 3, 1.0,
-    30,       0,     4,      0,
+    65,       0,     4,      0,
     0, 0, 0, 0, SOUND_MAGIC_STAT,
     0,
     SPELL_DESC_SELF | SPELL_DESC_WIS,
