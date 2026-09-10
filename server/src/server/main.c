@@ -1053,6 +1053,7 @@ void main_loop()
 
 int main(int argc, char **argv)
 {
+    clock_t start = clock();
 
 #ifdef WIN32 /* ---win32 this sets the win32 from 0d0a to 0a handling */
     _fmode = _O_BINARY ;
@@ -1075,8 +1076,12 @@ int main(int argc, char **argv)
     traverse_player_stats("./data/players");
 #endif
 
+    clock_t end = clock();
+    double elapsed_seconds = (double)(end - start) / CLOCKS_PER_SEC;
+
+    LOG(llevInfo, "Initialisation Time needed : %.6f seconds\n", elapsed_seconds);
+
     LOG(llevInfo, "Server ready.\nWaiting for connections...\n");
     main_loop();
     return 0;
 }
-
