@@ -298,7 +298,7 @@ typedef struct NewSocket_struct
     uint32              version_maj; // client major version
     uint32              version_min; // client minor version
 
-    uint32              inactive_flag       : 1;        /* idle warning was given and we count for disconnect */
+    uint32              inactive_flag   : 1;        /* idle warning was given and we count for disconnect */
     uint32              addme           : 1;        /* important: when set, a "connect" was initizialised as "player" */
     uint32              sound           : 1;        /* does the client want sound */
     uint32              ext_title_flag  : 1;        /* send ext title to client */
@@ -309,8 +309,8 @@ typedef struct NewSocket_struct
     uint32              rf_spells       : 1;
     uint32              rf_anims        : 1;
     uint32              rf_bmaps        : 1;
-
-    uint8               look_flag : 1;
+    uint32              silent_close    : 1;        /* Suppresses socket cleanup logs for blocked/dropped connections */
+    uint32              look_flag       : 1;
     sint16              look_position;  /* start of drawing of look window */
     sint16              look_position_container;  /* start of drawing of look window for a container */
 } NewSocket;

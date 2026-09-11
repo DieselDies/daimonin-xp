@@ -122,7 +122,10 @@ void InitConnection(NewSocket *ns, char *ip)
 
 void close_newsocket(NewSocket *ns)
 {
-    LOG(llevSystem, "Closing socket %d... ", ns->fd);
+    if (!ns->silent_close)
+    {
+        LOG(llevSystem, "Closing socket %d... ", ns->fd);
+    }
 #ifdef WIN32
     WSAAsyncSelect(ns->fd, NULL, 0, FD_CLOSE);
     shutdown(ns->fd, SD_SEND);
@@ -132,11 +135,23 @@ void close_newsocket(NewSocket *ns)
     if (close(ns->fd))
 #endif
     {
-        LOG(llevSystem, "FAILED!\n");
+        /* FAILED is an OS system error – always logged on llevSystem */
+        if (ns->silent_close)
+        {
+            LOG(llevSystem, "Closing silent socket %d... FAILED!\n", ns->fd);
+        }
+        else
+        {
+            LOG(llevSystem, "FAILED!\n");
+        }
     }
     else
     {
-        LOG(llevSystem, "OK!\n");
+        /* Successfully closed: Log only if NOT silent */
+        if (!ns->silent_close)
+        {
+            LOG(llevSystem, "OK!\n");
+        }
     }
 }
 
