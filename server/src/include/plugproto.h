@@ -26,21 +26,4 @@
 #ifndef __PLUGPROTO_H
 #define __PLUGPROTO_H
 
-f_plugin HookList[NR_OF_HOOKS] =
-{
-    CFWSendCustomCommand,
-    CFWCreateObject,
-    CFWCmdRSkill,
-    CFWBecomeFollower,
-    CFWCommunicate,
-    CFWFindPlayer,
-    CFWFindMarkedObject,
-    CFWDoLearnSpell,
-    CFWCheckSpellKnown,
-    CFWLoadObject,
-    CFWDumpObject,
-    CFWDetermineGod,
-    CFWFindGod
-};
-
 #endif /* ifndef __PLUGPROTO_H */

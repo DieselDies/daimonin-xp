@@ -729,7 +729,6 @@ int GameObject_init(lua_State *L)
     return 0;
 }
 
-
 /****************************************************************************/
 /*                          GameObject methods                              */
 /****************************************************************************/
@@ -1123,10 +1122,10 @@ static int GameObject_GetEquipment(lua_State *L)
 
     get_lua_args(L, "Oi", &self, &num);
 
-    if(WHO->type != PLAYER || CONTR(WHO) == NULL)
+    if (WHO->type != PLAYER || CONTR(WHO) == NULL)
         luaL_error(L, "GetEquipment(): Only works for players.");
 
-    if(num < 0 || num >= PLAYER_EQUIP_MAX)
+    if (num < 0 || num >= PLAYER_EQUIP_MAX)
         luaL_error(L, "GetEquipment(): illegal slot number: %d\n", num);
 
     return push_object(L, &GameObject, CONTR(WHO)->equipment[num]);
@@ -1185,7 +1184,6 @@ static int GameObject_Repair(lua_State *L)
 /*          If soundtype is game.SOUNDTYPE_SPELL, then the sound number      */
 /*          should be a spell number, to play the sound of that spell        */
 /*****************************************************************************/
-
 static int GameObject_Sound(lua_State *L)
 {
     int         x, y, soundnumber, soundtype = SOUND_NORMAL;
@@ -1193,7 +1191,11 @@ static int GameObject_Sound(lua_State *L)
 
     get_lua_args(L, "Oiii|i", &self, &x, &y, &soundnumber, &soundtype);
 
-    hooks->play_sound_player_only(CONTR(WHO),soundnumber,soundtype, x, y);
+    player_t *pl;
+    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
+        luaL_error(L, "GameObject_Sound(): Only works for players.");
+
+    hooks->play_sound_player_only(pl, soundnumber, soundtype, x, y);
 
     return 0;
 }
@@ -1205,7 +1207,6 @@ static int GameObject_Sound(lua_State *L)
 /* Info   : This function opens a NPC gui interface on the client            */
 /*          A mode of 0 means to close explicit a open interface at client   */
 /*****************************************************************************/
-
 static int GameObject_Interface(lua_State *L)
 {
     lua_object *self;
@@ -1408,7 +1409,6 @@ static int GameObject_GetSkill(lua_State *L)
 /*****************************************************************************/
 // TODO didn't test hybrid (sending level and exp to setskill)
 // TODO setskill skillgroup makes no sense any more, we have auto adjust in exp_adjust to highest skill
-
 static int GameObject_SetSkill(lua_State *L)
 {
     lua_object *self;
@@ -1543,7 +1543,6 @@ static int GameObject_SetSkill(lua_State *L)
 /*  Return: material_real when changed or when change would make sense       */
 /*          -1 when not changed or when change wouldn't make sense           */
 /*****************************************************************************/
-
 static int GameObject_MaterialAdjustReal(lua_State *L)
 {
   lua_object *self;
@@ -1568,7 +1567,6 @@ static int GameObject_MaterialAdjustReal(lua_State *L)
 /* Name   : GameObject_ActivateRune                                          */
 /* Lua    : object:ActivateRune(what)                                        */
 /*****************************************************************************/
-
 static int GameObject_ActivateRune(lua_State *L)
 {
     lua_object *whatptr;
@@ -1604,20 +1602,32 @@ static int GameObject_CheckTrigger(lua_State *L)
 /* Name   : GameObject_GetGod                                                */
 /* Lua    : object:GetGod()                                                  */
 /*****************************************************************************/
-
 static int GameObject_GetGod(lua_State *L)
 {
-    CFParm         *CFR, CFP;
-    static char    *value;
-    lua_object     *self;
+    const char *god_name;
+    object_t   *op;
+    lua_object *self;
+
     get_lua_args(L, "O", &self);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFR = (PlugHooks[HOOK_DETERMINEGOD]) (&CFP);
-    value = (char *) (CFR->Value[0]);
-    free(CFR);
+    op = WHO;
+    if (op == NULL)
+    {
+        lua_pushnil(L);
+        return 1;
+    }
 
-    lua_pushstring(L, value);
+    god_name = hooks->determine_god(op);
+
+    if (god_name != NULL)
+    {
+        lua_pushstring(L, god_name);
+    }
+    else
+    {
+        lua_pushnil(L);
+    }
+
     return 1;
 }
 
@@ -1625,39 +1635,32 @@ static int GameObject_GetGod(lua_State *L)
 /* Name   : GameObject_SetGod                                                */
 /* Lua    : object:SetGod(godname)                                           */
 /*****************************************************************************/
+// Todo: This ported code is untested.
+// Also it's ported to new wrapper, it's old code, atm we have no "praying" skill.
 static int GameObject_SetGod(lua_State *L)
 {
     char       *txt;
     const char *prayname = NULL;
-    object_t     *tmp;
-    CFParm     *CFR0;
-    CFParm     *CFR;
-    CFParm      CFP0, CFP1, CFP2;
-    int         value;
+    object_t   *god_obj;
+    object_t   *op;
     lua_object *self;
 
     get_lua_args(L, "Os", &self, &txt);
 
-    // SET_FLAG(WHO, FLAG_FIX_PLAYER);
-    // atm we have only one god and we get no stat changes
-    // looks also like the old wrapper here
+    op = WHO;
+    if (op == NULL)
+    {
+        return 0;
+    }
+
+    god_obj = hooks->find_god(txt);
+
     SHSTR_FREE_AND_ADD_STRING(prayname, "praying");
 
-    CFP1.Value[0] = (void *) (WHO);
-    CFP1.Value[1] = (void *) (prayname);
-
-    CFP2.Value[0] = (void *) (WHO);
-    CFP0.Value[0] = (char *) (txt);
-    CFR0 = (PlugHooks[HOOK_FINDGOD]) (&CFP0);
-    tmp = (object_t *) (CFR0->Value[0]);
-    free(CFR0);
-    CFP2.Value[1] = (void *) (tmp);
-
-    CFR = (PlugHooks[HOOK_CMDRSKILL]) (&CFP1);
-    value = *(int *) (CFR->Value[0]);
-    if (value)
-        (PlugHooks[HOOK_BECOMEFOLLOWER]) (&CFP2);
-    free(CFR);
+    if (hooks->command_rskill(op, (char *)prayname))
+    {
+        hooks->become_follower(op, god_obj);
+    }
 
     SHSTR_FREE(prayname);
 
@@ -2027,18 +2030,22 @@ static int GameObject_Withdraw(lua_State *L)
 /* Info   : object says message to everybody on its map                      */
 /*          but instead of CFSay it is parsed for other npc or magic mouth   */
 /*****************************************************************************/
+// NOTE: When called on a player, this is indistinguishable from standard player chat.
 static int GameObject_Communicate(lua_State *L)
 {
     char       *message;
+    object_t   *op;
     lua_object *self;
-    CFParm CFP;
 
     get_lua_args(L, "Os", &self, &message);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFP.Value[1] = (void *) (message);
+    op = WHO;
+    if (op == NULL || message == NULL)
+    {
+        return 0;
+    }
 
-    (PlugHooks[HOOK_COMMUNICATE]) (&CFP);
+    hooks->communicate(op, message);
 
     return 0;
 }
@@ -2697,17 +2704,20 @@ static int GameObject_CastSpell(lua_State *L)
 static int GameObject_DoKnowSpell(lua_State *L)
 {
     int         spell;
-    CFParm     *CFR, CFP;
     int         value;
+    object_t   *op;
     lua_object *self;
 
     get_lua_args(L, "Oi", &self, &spell);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFP.Value[1] = (void *) (&spell);
-    CFR = (PlugHooks[HOOK_CHECKFORSPELL]) (&CFP);
-    value = *(int *) (CFR->Value[0]);
-    free(CFR);
+    op = WHO;
+    if (op == NULL)
+    {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    value = hooks->check_spell_known(op, spell);
 
     lua_pushboolean(L, value);
     return 1;
@@ -2717,21 +2727,32 @@ static int GameObject_DoKnowSpell(lua_State *L)
 /* Name   : GameObject_AcquireSpell                                          */
 /* Lua    : object:AcquireSpell(spell, mode)                                 */
 /* Info   : object will learn or unlearn spell.                              */
-/*          mode should be  game.LEARN or game.UNLEARN                       */
+/*          mode should be game.LEARN (0) or game.UNLEARN (1)                */
 /*****************************************************************************/
 static int GameObject_AcquireSpell(lua_State *L)
 {
     int         spell;
     int         mode;
+    object_t   *op;
     lua_object *self;
-    CFParm      CFP;
 
     get_lua_args(L, "Oii", &self, &spell, &mode);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFP.Value[1] = (void *) (&spell);
-    CFP.Value[2] = (void *) (&mode);
-    (PlugHooks[HOOK_LEARNSPELL]) (&CFP);
+    op = WHO;
+    if (op == NULL)
+    {
+        return 0;
+    }
+
+    /* Mode: 1 = unlearn / forget, 0 = learn */
+    if (mode)
+    {
+        hooks->do_forget_spell(op, spell);
+    }
+    else
+    {
+        hooks->do_learn_spell(op, spell);
+    }
 
     return 0;
 }
@@ -2796,34 +2817,43 @@ static int GameObject_AcquireSkill(lua_State *L)
 /*****************************************************************************/
 /* Name   : GameObject_FindMarkedObject                                      */
 /* Lua    : object:FindMarkedObject()                                        */
-/* Info   : Returns the marked object in object's inventory, or None if no   */
+/* Info   : Returns the marked object in object's inventory, or nil if no    */
 /*          object is marked.                                                */
 /*****************************************************************************/
 static int GameObject_FindMarkedObject(lua_State *L)
 {
-    object_t     *value;
-    CFParm     *CFR, CFP;
+    object_t   *marked_ob;
+    object_t   *op;
     lua_object *self;
 
     get_lua_args(L, "O", &self);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFR = (PlugHooks[HOOK_FINDMARKEDOBJECT]) (&CFP);
+    op = WHO;
+    if (op == NULL)
+    {
+        lua_pushnil(L);
+        return 1;
+    }
 
-    value = (object_t *) (CFR->Value[0]);
-    /*free(CFR); findmarkedobject use static parameters */
-    return push_object(L, &GameObject, value);
+    marked_ob = hooks->find_marked_object(op);
+
+    if (marked_ob != NULL)
+    {
+        return push_object(L, &GameObject, marked_ob);
+    }
+
+    lua_pushnil(L);
+    return 1;
 }
 
 /*****************************************************************************/
 /* Name   : GameObject_CheckInvisibleInside                                  */
 /* Lua    : object:CheckInvisibleInside(id)                                  */
 /*****************************************************************************/
-
 static int GameObject_CheckInvisibleInside(lua_State *L)
 {
     char       *id;
-    object_t     *tmp2,
+    object_t   *tmp2,
                *next;
     lua_object *self;
 
@@ -2849,7 +2879,7 @@ static int GameObject_CheckInvisibleInside(lua_State *L)
 static int GameObject_CreatePlayerForce(lua_State *L)
 {
     char       *txt;
-    object_t     *myob;
+    object_t   *myob;
     int         time        = 0;
     lua_object *whatptr;
 
@@ -3977,18 +4007,20 @@ static int GameObject_IdentifyItem(lua_State *L)
 /*****************************************************************************/
 static int GameObject_Save(lua_State *L)
 {
-    lua_object     *self;
-    static char    *result;
-    CFParm         *CFR, CFP;
+    lua_object *self;
+    char        buf[8192];
 
     get_lua_args(L, "O", &self);
 
-    CFP.Value[0] = (void *) (WHO);
-    CFR = (PlugHooks[HOOK_DUMPOBJECT]) (&CFP);
-    result = (char *) (CFR->Value[0]);
-    free(CFR);
+    if (!WHO)
+    {
+        lua_pushnil(L);
+        return 1;
+    }
 
-    lua_pushstring(L, result);
+    hooks->dump_me(WHO, buf, sizeof(buf));
+
+    lua_pushstring(L, buf);
     return 1;
 }
 
@@ -4062,7 +4094,6 @@ static int GameObject_ShowCost(lua_State *L)
 /* Lua    : object:GetItemCost(object,type)                                  */
 /* Info   : type is one of game.COST_TRUE, game.COST_BUY or game.COST_SELL   */
 /*****************************************************************************/
-
 static int GameObject_GetItemCost(lua_State *L)
 {
     lua_object *self,
@@ -4103,7 +4134,6 @@ static int GameObject_AddMoney(lua_State *L)
 
     return 0;
 }
-
 
 /*****************************************************************************/
 /* Name   : GameObject_AddMoneyEx                                            */
@@ -4159,7 +4189,6 @@ static int GameObject_AddMoneyEx(lua_State *L)
 /* Lua    : object:GetMoney()                                                */
 /* Info   : returns the amount of money the object carries in copper         */
 /*****************************************************************************/
-
 static int GameObject_GetMoney(lua_State *L)
 {
     lua_object *self;
@@ -4178,7 +4207,6 @@ static int GameObject_GetMoney(lua_State *L)
 /* Name   : GameObject_PayForItem                                            */
 /* Lua    : object:PayForItem(object)                                        */
 /*****************************************************************************/
-
 static int GameObject_PayForItem(lua_State *L)
 {
     lua_object *self,
@@ -4221,18 +4249,16 @@ static int GameObject_SendCustomCommand(lua_State *L)
 {
     lua_object *self;
     char       *customcmd;
-    CFParm      CFP;
+    player_t   *pl;
 
     get_lua_args(L, "Os", &self, &customcmd);
 
-    if (WHO->type != PLAYER || !CONTR(WHO))
+    if (WHO->type != PLAYER || !(pl = CONTR(WHO)))
     {
         return luaL_error(L, "object:SendCustomCommand() can only be called on a player!");
     }
 
-    CFP.Value[0] = (void *) (WHO);
-    CFP.Value[1] = (void *) (customcmd);
-    (PlugHooks[HOOK_SENDCUSTOMCOMMAND]) (&CFP);
+    hooks->cs_cmd_generic(customcmd, strlen(customcmd), &pl->socket);
 
     return 0;
 }
@@ -4873,7 +4899,6 @@ static int GameObject_GetTarget(lua_State *L)
         return luaL_error(L, "GetTarget() can only be called on a player!");
     }
 }
-
 
 /*****************************************************************************/
 /* Name   : GameObject_SetTarget                                             */

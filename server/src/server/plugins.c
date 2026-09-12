@@ -44,6 +44,7 @@ struct plugin_hooklist  hooklist    =
     apply_object,
     arch_to_object,
     /* B */
+    become_follower,
     buff_add,
     buff_remove,
     /* C */
@@ -51,10 +52,13 @@ struct plugin_hooklist  hooklist    =
     cast_spell,
     change_egomode,
     check_path,
+    check_spell_known,
     clear_mob_knowns,
     clone_object,
     command_combat,
+    command_rskill,
     command_target,
+    communicate,
     cost_string_from_value,
     create_financial_loot,
     create_instance_path_sh,
@@ -62,8 +66,13 @@ struct plugin_hooklist  hooklist    =
     create_mempool,
     create_safe_path_sh,
     create_unique_path_sh,
+    cs_cmd_generic,
     /* D */
     decrease_ob_nr,
+    determine_god,
+    do_forget_spell,
+    do_learn_spell,
+    dump_me,
     /* E */
     enter_map,
     enumerate_coins,
@@ -75,10 +84,14 @@ struct plugin_hooklist  hooklist    =
     find_animation,
     find_archetype,
     find_artifact,
+    find_god,
+    find_marked_object,
     find_next_object,
+    find_player,
     find_quests_type_normal,
     FindFace,
     finish_quest,
+    fix_monster,
     fix_player,
     free_mempool,
     /* G */
@@ -477,21 +490,21 @@ void initPlugins(void)
 /* - Loading of the DLL itself;                                              */
 /* - Basical plugin information request;                                     */
 /* - CF-Plugin specific initialization tasks (call to initPlugin());         */
-/* - Hook bindings;                                                          */
+/* - Hooklist binding;                                                          */
 /*****************************************************************************/
 void initOnePlugin(const char *pluginfile)
 {
-    int     i   = 0;
     HMODULE DLLInstance;
-    CFParm *HookParm;
 
     if ((DLLInstance = LoadLibrary(pluginfile)) == NULL)
     {
         LOG(llevBug, "BUG: Error while trying to load %s\n", pluginfile);
         return;
     }
+
     PlugList[PlugNR].libptr = DLLInstance;
     PlugList[PlugNR].initfunc = (f_plugin_init) (void *) (GetProcAddress(DLLInstance, "initPlugin"));
+
     if (PlugList[PlugNR].initfunc == NULL)
     {
         LOG(llevBug, "BUG: Plugin init error\n");
@@ -502,6 +515,7 @@ void initOnePlugin(const char *pluginfile)
     {
         const char *name = "(unknown)", *version = "(unknown)";
 
+        /* Pass the clean struct hook list to the plugin */
         /* We must send the hooks first of all, so the plugin can use the LOG function */
         if ((registerHooksFunc = (void *) GetProcAddress(DLLInstance, "registerHooks")))
         {
@@ -514,7 +528,6 @@ void initOnePlugin(const char *pluginfile)
         PlugList[PlugNR].fullname = shstr_add_string(version);
     }
     PlugList[PlugNR].removefunc = (f_plugin)     (void *) (GetProcAddress(DLLInstance, "removePlugin"));
-    PlugList[PlugNR].hookfunc = (f_plugin)       (void *) (GetProcAddress(DLLInstance, "registerHook"));
     PlugList[PlugNR].eventfunc = (f_plugin_event)(void *) (GetProcAddress(DLLInstance, "triggerEvent"));
     PlugList[PlugNR].pinitfunc = (f_plugin)      (void *) (GetProcAddress(DLLInstance, "postinitPlugin"));
     PlugList[PlugNR].propfunc = (f_plugin_prop)  (void *) (GetProcAddress(DLLInstance, "getPluginProperty"));
@@ -525,35 +538,13 @@ void initOnePlugin(const char *pluginfile)
         return;
     }
 
-    if (PlugList[PlugNR].hookfunc == NULL)
-    {
-        LOG(llevBug, "BUG: Plugin hook error\n");
-        FreeLibrary(DLLInstance);
-        return;
-    }
-    else
-    {
-        int j;
-        i = 0;
-        HookParm = (CFParm *) (calloc(1, sizeof(CFParm)));
-        HookParm->Value[0] = (int *) (malloc(sizeof(int)));
-
-        for (j = 0; j < NR_OF_HOOKS; j++)
-        {
-            memcpy(HookParm->Value[0], &j, sizeof(int));
-            HookParm->Value[1] = HookList[j];
-
-            PlugList[PlugNR].hookfunc(HookParm);
-        }
-        free(HookParm->Value[0]);
-        free(HookParm);
-    }
     if (PlugList[PlugNR].eventfunc == NULL)
     {
         LOG(llevBug, "BUG: Event plugin error\n");
         FreeLibrary(DLLInstance);
         return;
     }
+
     PlugNR++;
     PlugList[PlugNR - 1].pinitfunc(NULL);
     LOG(llevInfo, "Done\n");
@@ -674,13 +665,11 @@ void removeOnePlugin(const char *id)
 /* - Loading of the DLL itself;                                              */
 /* - Basical plugin information request;                                     */
 /* - CF-Plugin specific initialization tasks (call to initPlugin());         */
-/* - Hook bindings;                                                          */
+/* - Hooklist binding;                                                          */
 /*****************************************************************************/
 void initOnePlugin(const char *pluginfile)
 {
-    int     i   = 0;
     void   *ptr = NULL;
-    CFParm *HookParm;
 
     if ((ptr = dlopen(pluginfile, RTLD_NOW | RTLD_GLOBAL)) == NULL)
     {
@@ -697,6 +686,7 @@ void initOnePlugin(const char *pluginfile)
     {
         const char *name = "(unknown)", *version = "(unknown)";
 
+        /* Pass the clean struct hook list to the plugin */
         /* We must send the hooks first of all, so the plugin can use the LOG function */
         if ((registerHooksFunc = dlsym(ptr, "registerHooks")))
         {
@@ -709,35 +699,13 @@ void initOnePlugin(const char *pluginfile)
         PlugList[PlugNR].fullname = shstr_add_string(version);
     }
     PlugList[PlugNR].removefunc = (f_plugin) (dlsym(ptr, "removePlugin"));
-    PlugList[PlugNR].hookfunc = (f_plugin) (dlsym(ptr, "registerHook"));
     PlugList[PlugNR].eventfunc = (f_plugin_event) (dlsym(ptr, "triggerEvent"));
     PlugList[PlugNR].pinitfunc = (f_plugin) (dlsym(ptr, "postinitPlugin"));
     PlugList[PlugNR].propfunc = (f_plugin_prop) (dlsym(ptr, "getPluginProperty"));
-    LOG(llevInfo, "Done\n");
+
     if (PlugList[PlugNR].pinitfunc == NULL)
     {
         LOG(llevInfo, "Plugin postinit error: %s\n", dlerror());
-    }
-
-    if (PlugList[PlugNR].hookfunc == NULL)
-    {
-        LOG(llevInfo, "Plugin hook error: %s\n", dlerror());
-    }
-    else
-    {
-        int j;
-        i = 0;
-        HookParm = (CFParm *) (malloc(sizeof(CFParm)));
-        HookParm->Value[0] = (int *) (malloc(sizeof(int)));
-
-        for (j = 0; j < NR_OF_HOOKS; j++)
-        {
-            memcpy(HookParm->Value[0], &j, sizeof(int));
-            HookParm->Value[1] = HookList[j];
-            PlugList[PlugNR].hookfunc(HookParm);
-        }
-        free(HookParm->Value[0]);
-        free(HookParm);
     }
 
     if (PlugList[PlugNR].eventfunc == NULL)
@@ -746,7 +714,7 @@ void initOnePlugin(const char *pluginfile)
     }
     PlugNR++;
     PlugList[PlugNR - 1].pinitfunc(NULL);
-    LOG(llevInfo, "[Done]\n");
+    LOG(llevInfo, "Done\n");
 }
 #endif /*WIN32*/
 
@@ -769,251 +737,3 @@ void removePlugins(void)
                 removeOnePlugin(ids[i]);
     }
 }
-/* TODO: remove all this old style plugin functions and move them to hooks->
- * This will also remove this ugly mallocs here . MT-11.2005
- */
-
-/*****************************************************************************/
-/* command_rskill wrapper.                                                   */
-/*****************************************************************************/
-/* 0 - player;                                                               */
-/* 1 - parameters.                                                           */
-/*****************************************************************************/
-CFParm * CFWCmdRSkill(CFParm *PParm)
-{
-    static int  val;
-    CFParm     *CFP;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = command_rskill((object_t *) (PParm->Value[0]), (char *) (PParm->Value[1]));
-    CFP->Value[0] = (void *) (&val);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* become_follower wrapper.                                                  */
-/*****************************************************************************/
-/* 0 - object to change;                                                     */
-/* 1 - new god object.                                                       */
-/*****************************************************************************/
-CFParm * CFWBecomeFollower(CFParm *PParm)
-{
-    become_follower((object_t *) (PParm->Value[0]), (object_t *) (PParm->Value[1]));
-    return NULL;
-}
-
-/*****************************************************************************/
-/* find_player wrapper.                                                      */
-/*****************************************************************************/
-/* 0 - name of the player to find.                                           */
-/*****************************************************************************/
-CFParm * CFWFindPlayer(CFParm *PParm)
-{
-    player_t *pl;
-    CFParm *CFP;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    pl = find_player((char *) (PParm->Value[0]));
-    CFP->Value[0] = (void *) (pl);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* check_spell_known wrapper.                                                */
-/*****************************************************************************/
-/* 0 - object to check;                                                      */
-/* 1 - spell index to search.                                                */
-/* return: 0: op has not this skill; 1: op has this skill                    */
-/*****************************************************************************/
-CFParm * CFWCheckSpellKnown(CFParm *PParm)
-{
-    CFParm     *CFP;
-    static int  val;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = check_spell_known((object_t *) (PParm->Value[0]), *(int *) (PParm->Value[1]));
-    CFP->Value[0] = &val;
-    return CFP;
-}
-
-/*****************************************************************************/
-/* do_learn_spell wrapper.                                                   */
-/*****************************************************************************/
-/* 0 - object to affect;                                                     */
-/* 1 - spell index to learn;                                                 */
-/* 2 - mode 0:learn , 1:unlearn                                              */
-/*****************************************************************************/
-CFParm * CFWDoLearnSpell(CFParm *PParm)
-{
-    /* if mode = 1, unlearn - if mode =0 learn */
-    if (*(int *) (PParm->Value[2]))
-    {
-        do_forget_spell((object_t *) (PParm->Value[0]), *(int *) (PParm->Value[1]));
-    }
-    else
-    {
-        do_learn_spell((object_t *) (PParm->Value[0]), *(int *) (PParm->Value[1]));
-    }
-    return NULL;
-}
-
-/*****************************************************************************/
-/* determine_god wrapper.                                                    */
-/*****************************************************************************/
-/* 0 - object to determine the god of.                                       */
-/*****************************************************************************/
-CFParm * CFWDetermineGod(CFParm *PParm)
-{
-    CFParm     *CFP;
-    const char *val;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = determine_god((object_t *) (PParm->Value[0]));
-    CFP->Value[0] = (void *) (val);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* find_god wrapper.                                                         */
-/*****************************************************************************/
-/* 0 - Name of the god to search for.                                        */
-/*****************************************************************************/
-CFParm * CFWFindGod(CFParm *PParm)
-{
-    CFParm *CFP;
-    object_t *val;
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = find_god((char *) (PParm->Value[0]));
-    CFP->Value[0] = (void *) (val);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* dump_me wrapper.                                                          */
-/*****************************************************************************/
-/* 0 - object to dump;                                                       */
-/* JRG 13-May-2009 added size parameter to dump_me                           */
-/*****************************************************************************/
-CFParm * CFWDumpObject(CFParm *PParm)
-{
-    CFParm *CFP;
-    char   *val;
-    /*    object* ob; not used */
-    val = (char *) (malloc(sizeof(char) * 10240));
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    dump_me((object_t *) (PParm->Value[0]), val, 10240);
-    CFP->Value[0] = (void *) (val);
-    return CFP;
-}
-
-/*****************************************************************************/
-/* load_object_str wrapper.                                                  */
-/*****************************************************************************/
-/* 0 - object dump string to load.                                           */
-/*****************************************************************************/
-CFParm * CFWLoadObject(CFParm *PParm)
-{
-    CFParm *CFP;
-    object_t *val;
-
-    CFP = (CFParm *) (malloc(sizeof(CFParm)));
-    val = load_object_str((char *) (PParm->Value[0]));
-    LOG(llevDebug, "CFWLoadObject: %s\n", STRING_OBJ_NAME(val));
-    CFP->Value[0] = (void *) (val);
-    return CFP;
-}
-
-CFParm * CFWSendCustomCommand(CFParm *PParm)
-{
-    send_plugin_custom_message((object_t *) (PParm->Value[0]), (char *) (PParm->Value[1]));
-    return NULL;
-}
-
-
-/*****************************************************************************/
-/* communicate wrapper.                                                      */
-/*****************************************************************************/
-/* 0 - object                                                                */
-/* 1 - string                                                                */
-/*****************************************************************************/
-CFParm * CFWCommunicate(CFParm *PParm)
-{
-    /*char buf[MEDIUM_BUF];*/
-    object_t *op      = (object_t *) PParm->Value[0];
-    char   *string  = (char *) PParm->Value[1];
-    if ((!op) || (!string))
-        return NULL;
-
-    communicate(op, string);
-    return NULL;
-}
-
-/*****************************************************************************/
-/* find_marked_object .                                                      */
-/*****************************************************************************/
-/* 0 - object                                                                */
-/*****************************************************************************/
-/* return: object or NULL                                                    */
-/*****************************************************************************/
-CFParm * CFWFindMarkedObject(CFParm *PParm)
-{
-    static CFParm   CFP;
-
-    object_t         *op  = (object_t *) PParm->Value[0];
-    if (op)
-        op = find_marked_object(op);
-
-    CFP.Value[0] = (void *) op;
-
-    return(&CFP);
-}
-
-/*****************************************************************************/
-/* create_object wrapper.                                                    */
-/*****************************************************************************/
-/* 0 - archetype                                                             */
-/* 1 - map;                                                                  */
-/* 2 - x;                                                                    */
-/* 3 - y;                                                                    */
-/*****************************************************************************/
-CFParm * CFWCreateObject(CFParm *PParm)
-{
-    CFParm         *CFP;
-    archetype_t      *arch;
-    object_t         *newobj;
-
-    CFP = (CFParm *)calloc(1, sizeof(CFParm));
-
-    CFP->Value[0] = NULL;
-
-    if (!(arch = find_archetype((char *) (PParm->Value[0]))))
-        return(CFP);
-
-    if (arch->clone.type == PLAYER)
-        return(CFP);
-
-    if (!(newobj = arch_to_object(arch)))
-        return(CFP);
-
-    newobj->x = *(int *) (PParm->Value[2]);
-    newobj->y = *(int *) (PParm->Value[3]);
-
-    if (newobj->type == MONSTER)
-        FIX_MONSTER(newobj, "CFWCreateObject");
-
-    newobj = insert_ob_in_map(newobj, (map_t *) (PParm->Value[1]), NULL, 0);
-
-    CFP->Value[0] = newobj;
-    return (CFP);
-}
-
-/*****************************************************************************/
-/* GROS: The following one is used to allow a plugin to send a generic cmd to*/
-/* a player. Of course, the client need to know the command to be able to    */
-/* manage it !                                                               */
-/*****************************************************************************/
-void send_plugin_custom_message(object_t *pl, char *buf)
-{
-    if (pl && CONTR(pl))
-    {
-        cs_cmd_generic(buf, strlen(buf), &(CONTR(pl)->socket));
-    }
-}
-
-

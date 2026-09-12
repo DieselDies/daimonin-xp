@@ -821,7 +821,6 @@ static int Game_UpgradeApartment(lua_State *L)
     return 0;
 }
 
-
 /*****************************************************************************/
 /* Name   : Game_LoadObject                                                  */
 /* Lua    : game:LoadObject(string)                                          */
@@ -952,23 +951,27 @@ static int Game_ReadyMap(lua_State *L)
 /*****************************************************************************/
 static int Game_FindPlayer(lua_State *L)
 {
-    player_t *foundpl;
-    object_t *foundob = NULL;
-    CFParm *CFR, CFP;
-    char   *txt;
+    player_t *pl;
+    char     *txt;
     lua_object *self;
 
     get_lua_args(L, "Gs", &self, &txt);
 
-    CFP.Value[0] = (void *) (txt);
-    CFR = (PlugHooks[HOOK_FINDPLAYER]) (&CFP);
-    foundpl = (player_t *) (CFR->Value[0]);
-    free(CFR);
+    if (txt == NULL || *txt == '\0')
+    {
+        lua_pushnil(L);
+        return 1;
+    }
 
-    if (foundpl != NULL)
-        foundob = foundpl->ob;
+    pl = hooks->find_player(txt);
 
-    return push_object(L, &GameObject, foundob);
+    if (pl != NULL && pl->ob != NULL)
+    {
+        return push_object(L, &GameObject, pl->ob);
+    }
+
+    lua_pushnil(L);
+    return 1;
 }
 
 /*****************************************************************************/

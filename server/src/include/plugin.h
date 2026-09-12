@@ -57,7 +57,6 @@
 #include <time.h>
 #endif
 
-
 /*****************************************************************************/
 /* This one does not exist under Win32.                                      */
 /*****************************************************************************/
@@ -154,36 +153,10 @@
 #define PLUGIN_SCRIPT_HELP  "/lua/help/help.lua"
 
 /*****************************************************************************/
-/* Hook codes. A hook is a function pointer passed from the server to the    */
-/* plugin, so the plugin can call a server/crosslib functionality. Some may  */
-/* call them "callbacks", although I don't like that term, which is too      */
-/* closely bound to C and pointers.                                          */
-/* I didn't add comments for all those hooks, but it should be quite easy to */
-/* find out to what function they are pointing at. Also consult the plugins.c*/
-/* source file in the server subdirectory to see the hook "wrappers".        */
+/* Direct C-core API hooks exported to the plugin interface.                 */
+/* All functions are strongly typed and accessible via the global `hooks`    */
+/* struct pointer (e.g. `hooks->add_pet(...)`).                              */
 /*****************************************************************************/
-
-/* Gecko 2005-05-14: This old hook system is being phased out, use the
- * plugin_hooklist struct below instead */
-enum
-{
-    HOOK_SENDCUSTOMCOMMAND,
-    HOOK_CREATEOBJECT,
-    HOOK_CMDRSKILL,
-    HOOK_BECOMEFOLLOWER,
-    HOOK_COMMUNICATE,
-    HOOK_FINDPLAYER,
-    HOOK_FINDMARKEDOBJECT,
-    HOOK_LEARNSPELL,
-    HOOK_CHECKFORSPELL,
-    HOOK_LOADOBJECT,
-    HOOK_DUMPOBJECT,
-    HOOK_DETERMINEGOD,
-    HOOK_FINDGOD,
-
-    NR_OF_HOOKS
-};
-
 
 /*****************************************************************************/
 /* CFParm is the data type used to pass informations between the server and  */
@@ -206,7 +179,6 @@ typedef CFParm*(*f_plugin)    (CFParm *PParm);
 typedef int (*f_plugin_event) (CFParm *PParm);
 typedef int (*f_plugin_prop)  (CFParm *PParm, CommArray_s *RTNCmd);
 typedef int (*f_plugin_init)  (CFParm *PParm, const char **name, const char **version);
-
 
 /*****************************************************************************/
 /* CFPlugin contains all pertinent informations about one plugin. The server */
@@ -250,17 +222,21 @@ struct plugin_hooklist
     int (*apply_object)(object_t *, object_t *, int);
     object_t *(*arch_to_object)(archetype_t *);
     /* B */
+    void (*become_follower)(object_t *, object_t *);
     int (*buff_add)(object_t *, object_t *, short);
-    int  (*buff_remove)(object_t *, char *, uint32);
+    int (*buff_remove)(object_t *, char *, uint32);
     /* C */
     void (*cancel_quest)(player_t *, object_t *);
     int (*cast_spell)(object_t *, object_t *, int, int, int, SpellTypeFrom, char *);
     int (*change_egomode)(object_t *, object_t *, int, player_t *);
     sint8 (*check_path)(const char *, uint8);
+    int (*check_spell_known)(object_t *, int);
     void (*clear_mob_knowns)(object_t *, struct mob_known_obj **, hashtable_t *);
     object_t *(*clone_object)(object_t *, uint8, uint8);
     int (*command_combat)(object_t *, char *);
+    int (*command_rskill)(object_t *, char *);
     int (*command_target)(object_t *, char *);
+    void (*communicate)(object_t *, char *);
     char *(*cost_string_from_value)(sint64, int);
     object_t *(*create_financial_loot)(moneyblock_t *, object_t *, uint8);
     shstr_t *(*create_instance_path_sh)(player_t *, shstr_t *, uint32, uint16);
@@ -270,8 +246,13 @@ struct plugin_hooklist
         chunk_constructor, chunk_destructor);
     shstr_t *(*create_safe_path_sh)(const char *);
     shstr_t *(*create_unique_path_sh)(shstr_t *, shstr_t *);
+    void (*cs_cmd_generic)(char *, int, NewSocket *);
     /* D */
     object_t *(*decrease_ob_nr)(object_t *, uint32);
+    const char *(*determine_god)(object_t *);
+    void (*do_forget_spell)(object_t *, int);
+    void (*do_learn_spell)(object_t *, int);
+    void (*dump_me)(object_t *, char *, size_t);
     /* E */
     sint8 (*enter_map)(object_t *, msp_t *, object_t *, uint8, uint32);
     int (*enumerate_coins)(sint64, struct moneyblock_t *);
@@ -283,13 +264,18 @@ struct plugin_hooklist
     int (*find_animation)(const char *);
     archetype_t *(*find_archetype)(const char *);
     artifact_t *(*find_artifact)(const char *);
+    object_t *(*find_god)(const char *);
+    object_t *(*find_marked_object)(object_t *);
     object_t *(*find_next_object)(object_t *, uint8, uint8, object_t *);
+    player_t *(*find_player)(char *);
     object_t *(*find_quests_type_normal)(object_t *, const char *);
     int (*FindFace)(const char *, int);
     int (*finish_quest)(player_t *, object_t *);
 #ifdef DEBUG_FIX_PLAYER
+    void (*fix_monster)(object_t *, char *);
     void (*fix_player)(object_t *, char *);
 #else
+    void (*fix_monster)(object_t *);
     void (*fix_player)(object_t *);
 #endif
     void (*free_mempool)(struct mempool *);
@@ -468,27 +454,5 @@ extern void      initPlugins(void);
 extern void      removeOnePlugin(const char *id);
 extern void      initOnePlugin(const char *pluginfile);
 extern void      removePlugins(void);
-extern CFParm * CFWCmdRSkill(CFParm * PParm);
-extern CFParm * CFWBecomeFollower(CFParm * PParm);
-extern CFParm * CFWFindPlayer(CFParm * PParm);
-extern CFParm * CFWManualApply(CFParm * PParm);
-extern CFParm * CFWCheckSpellKnown(CFParm * PParm);
-extern CFParm * CFWDoLearnSpell(CFParm * PParm);
-extern CFParm * CFWDoLearnSkill(CFParm * PParm);
-extern CFParm * CFWUpdateSpeed(CFParm * PParm);
-extern CFParm * CFWDetermineGod(CFParm * PParm);
-extern CFParm * CFWFindGod(CFParm * PParm);
-extern CFParm * CFWDumpObject(CFParm * PParm);
-extern CFParm * CFWLoadObject(CFParm * PParm);
-extern CFParm * CFWSendCustomCommand(CFParm * PParm);
-extern CFParm * CFWCommunicate(CFParm * PParm);
-extern CFParm * CFWFindMarkedObject(CFParm * PParm);
-extern CFParm * CFWIdentifyObject(CFParm * PParm);
-extern CFParm * CFWTeleportObject(CFParm * PParm);
-extern CFParm * CFWCreateObject(CFParm * PParm);
-extern CFParm * CFMapSave(CFParm * PParm);
-extern CFParm * CFMapDelete(CFParm * PParm);
-extern CFParm * CFInterface(CFParm * PParm);
-extern void      send_plugin_custom_message(object_t * pl, char *buf);
 
 #endif /* ifndef __PLUGIN_H */

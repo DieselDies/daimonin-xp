@@ -462,18 +462,32 @@ spell * find_spell(int spelltype)
 
 int check_spell_known(object_t *op, int spell_type)
 {
+    if (!op)
+        return 0;
+
+    player_t *pl;
+    if (op->type != PLAYER || !(pl = CONTR(op)))
+    {
+        LOG(llevBug, "BUG: check_spell_known(): not a player: %s\n", STRING_OBJ_NAME(op));
+        return 0;
+    }
+
     int i;
-    for (i = 0; i < (int) CONTR(op)->nrofknownspells; i++)
-        if (CONTR(op)->known_spells[i] == spell_type)
+    for (i = 0; i < (int) pl->nrofknownspells; i++)
+        if (pl->known_spells[i] == spell_type)
             return 1;
     return 0;
 }
 
 void do_learn_spell(object_t *op, int spell)
 {
-    if (op->type != PLAYER)
+    if (!op)
+        return;
+
+    player_t *pl;
+    if (op->type != PLAYER || !(pl = CONTR(op)))
     {
-        LOG(llevBug, "BUG: do_learn_spell(): not a player ->%s\n", op->name);
+        LOG(llevBug, "BUG: do_learn_spell(): not a player: %s\n", STRING_OBJ_NAME(op));
         return;
     }
 
@@ -483,9 +497,10 @@ void do_learn_spell(object_t *op, int spell)
         return;
     }
 
-    play_sound_player_only(CONTR(op), SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
-    CONTR(op)->known_spells[CONTR(op)->nrofknownspells++] = spell;
+    pl->known_spells[pl->nrofknownspells++] = spell;
     send_spelllist_cmd(op, spells[spell].name, SPLIST_MODE_ADD);
+
+    play_sound_player_only(pl, SOUND_LEARN_SPELL, SOUND_NORMAL, 0, 0);
     ndi(NDI_UNIQUE, 0, op, "You have learned the %s %s!",
                   (spells[spell].type == SPELL_TYPE_PRIEST) ? "prayer" :
                   "spell", spells[spell].name);
@@ -495,31 +510,27 @@ void do_forget_spell(object_t *op, int spell)
 {
     int i;
 
-    if (op->type != PLAYER)
+    player_t *pl;
+    if (op->type != PLAYER || !(pl = CONTR(op)))
     {
-        LOG(llevBug, "BUG: do_forget_spell(): not a player: %s (%d)\n", STRING_OBJ_NAME(op), spell);
-        return;
-    }
-    if (!check_spell_known(op, spell))
-    {
-        LOG(llevBug, "BUG: do_forget_spell(): spell %d not known\n", spell);
+        LOG(llevBug, "BUG: do_forget_spell(): not a player: %s\n", STRING_OBJ_NAME(op));
         return;
     }
 
-    play_sound_player_only(CONTR(op), SOUND_LOSE_SOME, SOUND_NORMAL, 0, 0);
-    ndi(NDI_UNIQUE, 0, op, "You lose knowledge of %s.", spells[spell].name);
-
-    send_spelllist_cmd(op, spells[spell].name, SPLIST_MODE_REMOVE);
-
-    for (i = 0; i < CONTR(op)->nrofknownspells; i++)
+    for (i = 0; i < pl->nrofknownspells; i++)
     {
-        if (CONTR(op)->known_spells[i] == spell)
+        if (pl->known_spells[i] == spell)
         {
-            CONTR(op)->known_spells[i] = CONTR(op)->known_spells[--CONTR(op)->nrofknownspells];
+            pl->known_spells[i] = pl->known_spells[--pl->nrofknownspells];
+            send_spelllist_cmd(op, spells[spell].name, SPLIST_MODE_REMOVE);
+
+            play_sound_player_only(pl, SOUND_LOSE_SOME, SOUND_NORMAL, 0, 0);
+            ndi(NDI_UNIQUE, 0, op, "You lose knowledge of %s.", spells[spell].name);
             return;
         }
     }
-    LOG(llevBug, "BUG: do_forget_spell(): couldn't find spell %d\n", spell);
+    // Cannot unlearn a spell that hasn't been learned yet
+    ndi(NDI_UNIQUE, 0, op, "You haven't learned the spell '%s'!", spells[spell].name);
 }
 
 /*

@@ -616,23 +616,40 @@ static int Map_Message(lua_State *L)
 /*****************************************************************************/
 static int Map_CreateObject(lua_State *L)
 {
-    lua_object *self;
-    char       *txt;
-    int         x,
-                y;
-    CFParm     *CFR,
-                CFP;
+    lua_object   *self;
+    char         *arch_name;
+    int           x, y;
+    archetype_t  *arch;
     object_t     *new_ob;
 
-    get_lua_args(L, "Msii", &self, &txt, &x, &y);
+    get_lua_args(L, "Msii", &self, &arch_name, &x, &y);
 
-    CFP.Value[0] = (void *) (txt);
-    CFP.Value[1] = (void *) (WHERE);
-    CFP.Value[2] = (void *) (&x);
-    CFP.Value[3] = (void *) (&y);
-    CFR = (PlugHooks[HOOK_CREATEOBJECT]) (&CFP);
-    new_ob =  (object_t *) (CFR->Value[0]);
-    free(CFR);
+    if (!WHERE)
+    {
+        return push_object(L, &GameObject, NULL);
+    }
+
+    arch = hooks->find_archetype(arch_name);
+    if (!arch || arch->clone.type == PLAYER)
+    {
+        return push_object(L, &GameObject, NULL);
+    }
+
+    new_ob = hooks->arch_to_object(arch);
+    if (!new_ob)
+    {
+        return push_object(L, &GameObject, NULL);
+    }
+
+    new_ob->x = x;
+    new_ob->y = y;
+
+    if (new_ob->type == MONSTER)
+    {
+        hooks->FIX_MONSTER(new_ob, "Map_CreateObject");
+    }
+
+    new_ob = hooks->insert_ob_in_map(new_ob, WHERE, NULL, 0);
 
     return push_object(L, &GameObject, new_ob);
 }
