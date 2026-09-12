@@ -711,17 +711,15 @@ char *examine(object_t *op, object_t *tmp, int flag)
     {
         ndi(NDI_UNIQUE, 0, op, "%s", buf_out);
 
-        /* Examining signs also applies them (so the player can see what is on
-         * them). This is because for signs their whole raison d'etre is to be
-         * read and it is logical to equate players examining a sign with them
-         * actually reading it. So it is not a useful UI feature to expect
-         * players to differentiate between apply and examine in this case.
-         * However, internally they are still separate actions. A player
-         * examining a sign will generate an EXAMINE event followed by an APPLY
-         * event, but a player applying a sign will only generate an APPLY
-         * event. -- Smacky 20080426 */
-        if (tmp->type == SIGN)
-            apply_object(op, tmp, 0);
+        /* Disabled redirect to apply_object():
+         * Triggering an APPLY during an EXAMINE caused double event firing
+         * (EXAMINE followed by APPLY) and bypassed the clean separation between
+         * inspecting an item and interacting with it.
+         *
+         * Signs are now consistent with Books and Scrolls:
+         * - EXAMINE: Displays physical/technical information without skill checks.
+         * - APPLY: Reads the text and enforces Literacy skill checks where applicable.
+         */
 
 #ifdef DAI_DEVELOPMENT_CONTENT
         if ((GET_GMASTER_MODE(op) & (GMASTER_MODE_MW | GMASTER_MODE_MM | GMASTER_MODE_SA)))
