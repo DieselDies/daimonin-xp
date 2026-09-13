@@ -162,32 +162,36 @@ void cleanup_bogus_tracker(void)
 
     last_cleanup = now;
 
-    int new_max_used = -1;
-    int i;
+    int i = 0;
 
-    /* 3. Scan ONLY up to the active threshold */
-    for (i = 0; i < bogus_max_used; i++)
+    /* 3. Scan ONLY up to the active threshold using O(1) swap cleanup */
+    while (i < bogus_max_used)
     {
-        if (bogus_list[i].ip != 0)
+        /* EXPIRED or INVALID (ip == 0) -> Purge immediately! */
+        if (bogus_list[i].ip == 0 || (now - bogus_list[i].last_seen) > BOGUS_TIMEOUT)
         {
-            if ((now - bogus_list[i].last_seen) > BOGUS_TIMEOUT)
+            if (bogus_list[i].ip != 0)
             {
                 LOG(llevInfo, "BOGUS SUMMARY: IP %s expired. Total hits during block: %d\n",
                     bogus_ip_to_str(bogus_list[i].ip), bogus_list[i].count);
+            }
+            
+            /* Swap with last active item */            
+            bogus_max_used--;
+            bogus_list[i] = bogus_list[bogus_max_used];    
 
-                bogus_list[i].ip = 0;
-                bogus_list[i].count = 0;
-                bogus_list[i].last_seen = 0;
-            }
-            else
-            {
-                /* Slot remains active -> store highest active index directly */
-                new_max_used = i;
-            }
+            /* Wipe the old tail */
+            bogus_list[bogus_max_used].ip = 0;
+            bogus_list[bogus_max_used].count = 0;
+            bogus_list[bogus_max_used].last_seen = 0;
+                
+            /* Do NOT increment 'i' -> evaluate swapped element at index 'i' in next iteration */
+        }
+        else
+        {
+            i++; /* Element remains active */
         }
     }
-    /* 4. Dynamically adjust/lower upper limit (-1 turns into 0) */
-    bogus_max_used = new_max_used + 1;
 }
 
 /* =========================================================================
@@ -200,6 +204,10 @@ int is_ip_blocked(struct sockaddr_in *sai)
         return 0;
 
     uint32 current_ip = sai->sin_addr.s_addr;
+    
+    /* Extra-Guard: A valid client IP is never 0 (0.0.0.0) */
+    if (current_ip == 0)
+        return 0;
 
     int i;
     /* Search only the currently used slots */
@@ -225,21 +233,19 @@ void track_bogus_ip(char* ip_str)
         return;
 
     uint32 ip = inet_addr(ip_str);
-    /* Catch invalid or non-convertible IP */
-    if (ip == INADDR_NONE)
+    /* INADDR_NONE (255.255.255.255/invalid) AND 0 (0.0.0.0/INADDR_ANY) must be ignored */
+    if (ip == INADDR_NONE || ip == 0)
         return;
 
     time_t now = time(NULL);
-    int free_slot = -1;
-
     int i;
-    /* 1. Search for known IP in used slots */
+
+    /* 1. Search for known IP in active slots */
     for (i = 0; i < bogus_max_used; i++)
     {
-        /* IP already exists in the tracker */
         if (bogus_list[i].ip == ip)
         {
-            /* At the exact boundary of allowed errors, log the block event once */
+            /* Log exact blocking boundary once */
             if (bogus_list[i].count == BOGUS_MAX_ALLOWED_ERRORS)
             {
                 LOG(llevInfo, "track_bogus_ip: IP (%s) temporarily blocked\n", ip_str);
@@ -249,27 +255,15 @@ void track_bogus_ip(char* ip_str)
             bogus_list[i].last_seen = now;
             return;
         }
-
-        /* Note the first available gap within the active range */
-        if (free_slot == -1 && bogus_list[i].ip == 0)
-        {
-            free_slot = i;
-        }
     }
 
-    /* 2. If no gap was found within active range, expand limit by 1 (if space allows) */
-    if (free_slot == -1 && bogus_max_used < BOGUS_MAX_IPS)
+    /* 2. New IP: Append to array if capacity allows */
+    if (bogus_max_used < BOGUS_MAX_IPS)
     {
-        free_slot = bogus_max_used;
+        bogus_list[bogus_max_used].ip = ip;
+        bogus_list[bogus_max_used].count = 1; /* 1st attempt */
+        bogus_list[bogus_max_used].last_seen = now;
         bogus_max_used++;
-    }
-
-    /* 3. Populate entry */
-    if (free_slot != -1)
-    {
-        bogus_list[free_slot].ip = ip;
-        bogus_list[free_slot].count = 1; /* 1st attempt (tolerated) */
-        bogus_list[free_slot].last_seen = now;
     }
     else
     {
