@@ -405,6 +405,36 @@ int move_player(object_t * const op, int dir, const int flag)
     return blocked ? -1 : dir;
 }
 
+// split of move_player for a forced move ignoring speed, confusion, paralyzed, rooted
+// called by player mover
+void move_player_forced(object_t * const op, int dir)
+{
+    player_t *pl = CONTR(op);
+
+    if (op->map == NULL || op->map->in_memory != MAP_MEMORY_ACTIVE)
+        return;
+
+
+    if ((dir = absdir(dir)))
+        op->facing = dir;
+
+    op->anim_moving_dir = -1;
+    op->anim_enemy_dir = -1;
+    op->anim_last_facing = -1;
+
+    move_ob(op, dir, NULL);
+    op->anim_enemy_dir = dir;
+
+    if (op->anim_enemy_dir == -1 &&
+        op->anim_moving_dir == -1)
+    {
+        op->anim_last_facing = dir;
+    }
+
+    animate_object(op, 0);
+    op->speed_left = -ABS(op->speed); // so players can't counter this forced move
+}
+
 /* regeneration helper functions - cleaner as a macro */
 static inline void do_reg_hp(player_t *pl, object_t *op)
 {

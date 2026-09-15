@@ -854,17 +854,19 @@ void move_firewall(object_t *op)
  * If attacktype is nonzero it will paralyze the player.  If lifesave is set,
  * it'll dissapear after hp+1 moves.  If hp is set and attacktype is set,
  * it'll paralyze the victim for hp*his speed/op->speed
-
 */
+
+// FLAG_LIFESAVE : flags "used up", when op->stats.hp reaches < 0 the mover is removed
+// op->stats.hp : "used up" timer
+// op->stats.maxhp mechanic is broken
+// I deactivated the initial op->stats.maxhp == 0 check, so mover can work again.
 void move_player_mover(object_t *op)
 {
     map_t *m;
-    sint16     x,
-               y;
-    msp_t  *msp;
-    object_t    *this,
-              *next;
-    int        dir;
+    sint16 x, y;
+    msp_t *msp;
+    object_t *this, *next;
+    int dir;
 
     /* e.g. mover is inside a creator */
     if (!op->map)
@@ -892,13 +894,13 @@ void move_player_mover(object_t *op)
     FOREACH_OBJECT_IN_MSP(this, msp, next)
     {
         map_t *mt;
-        sint16     xt,
-                   yt;
-        msp_t  *mspt;
-        object_t    *that,
-                  *next2;
+        sint16 xt, yt;
+        msp_t *mspt;
+        object_t *that, *next2;
 
-        if (op->stats.maxhp &&
+        // When op->stats.maxhp is 0 we endless stalemate here without doing anything? That's for sure wrong.
+
+        if (/*op->stats.maxhp &&*/
             (this->type == PLAYER ||
              this->type == MONSTER) &&
             !IS_AIRBORNE(this))
@@ -941,16 +943,11 @@ void move_player_mover(object_t *op)
                     return;
                 }
 
-                /* Following is a bit of hack.  We need to make sure it
-                 * is cleared, otherwise the player will get stuck in
-                 * place.  This can happen if the player used a spell to
-                 * get to this space. */
-                this->speed_left = -ABS(this->speed);
-                move_player(this, dir, 1);
+                move_player_forced(this, dir);
             }
             else
             {
-                (void)move_ob(this, dir, op);
+                (void)move_ob(this, dir, op); // todo not sure if this is also broken
             }
 
             /* flag to paralyze the player */
@@ -1383,8 +1380,7 @@ void move_conn_sensor(object_t *op)
 void move_marker(object_t *op)
 {
     msp_t  *msp = MSP_KNOWN(op);
-    object_t    *this,
-              *next;
+    object_t *this, *next;
 
     if (!msp)
     {
@@ -1396,10 +1392,7 @@ void move_marker(object_t *op)
         /* we've got someone to MARK */
         if (this->type == PLAYER)
         {
-            object_t *that,
-                   *next2,
-                   *old = NULL,
-                   *current = NULL;
+            object_t *that, *next2, *old = NULL, *current = NULL;
 
             /* remove an old force with a slaying field == op->name */
             FOREACH_OBJECT_IN_OBJECT(that, this, next2)
@@ -1416,8 +1409,7 @@ void move_marker(object_t *op)
                     }
                 }
 
-                if (old &&
-                    current)
+                if (old && current)
                 {
                     break;
                 }
@@ -1452,12 +1444,12 @@ void move_marker(object_t *op)
 
                 if (op->msg)
                 {
-                    ndi(NDI_UNIQUE | NDI_NAVY, 0, this, "%s",
-                        op->msg);
+                    ndi(NDI_UNIQUE | NDI_NAVY, 0, this, "%s", op->msg);
                 }
 
                 /* marker expires--granted mark number limit */
-                if (--op->stats.hp <= 0)
+                // Fix: like said in above comments a default op->stats.hp == 0 don't expire
+                if (op->stats.hp && (--op->stats.hp <= 0))
                 {
                     remove_ob(op);
                     return;

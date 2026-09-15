@@ -447,6 +447,7 @@ extern int       path_to_player(object_t *mon, object_t *pl, int mindiff);
 extern void      give_initial_items(object_t *pl, struct objectlink_t *items);
 extern void      flee_player(object_t *op);
 extern int       move_player(object_t *const op, int dir, const int flag);
+extern void      move_player_forced(object_t *const op, int dir);
 extern void      do_some_living(object_t *op);
 extern void      cast_dust(object_t *op, object_t *throw_ob, int dir);
 extern int       stand_near_hostile(object_t *who);
