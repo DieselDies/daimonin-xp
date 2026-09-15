@@ -395,12 +395,21 @@ function QuestAPI._handleStart(self, player, state)
             remaining_repeats = 0
         end
         trigger.food = remaining_repeats
-        self.ib:SetMsg("Quest has been restarted!")
-    else
-        self.ib:SetMsg("Quest has been started!")
     end
 
     _registerQuestTargets(trigger, state.def) -- ? todo catch errors ...
+
+    if type(state.def.on_start) == "function" then
+        if state.def.on_start(self, player, state.def, state.obj) == false then
+            return
+        end
+    else
+        if state.stat == game.QSTAT_NO then
+            self.ib:SetMsg("Quest has been restarted!")
+        else
+            self.ib:SetMsg("Quest has been started!")
+        end
+    end
 
     self.ib:AddLink("View active status", "quest " .. state.index)
     player:Sound(0, 0, game.SOUND_LEARN_SPELL)
