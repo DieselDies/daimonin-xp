@@ -638,15 +638,11 @@ static void RegrowBurdenTree(object_t *op, sint32 nrof, sint8 mode)
             if (where->env) // this is one extra check, but saves unnessary math in last loop iteration
             {
                 // recalc the damage_round_tag and recalc the weight for next iteration
-                weight = where->damage_round_tag; // remember the old reduced weight
+                sint32 old_reduced = where->damage_round_tag; // remember the old reduced weight
                 where->damage_round_tag = (uint32)(where->weapon_speed * where->carrying); // calc the new reduced weight
 
-                // calc the reduced weight change for next loop iteration
-                if (mode >= 0)
-                    weight = weight - where->damage_round_tag;
-                else
-                    weight = where->damage_round_tag - weight;
-
+                // calc the reduced weight change for next loop iteration (new - old)
+                weight = (sint32)where->damage_round_tag - old_reduced;
             }
             else // no need to do all the math above, there is no env above us we need to inform about weight changes
             {
@@ -1125,7 +1121,7 @@ void free_object_data(object_t *ob, int free_static_data)
     /*
      * CRITICAL SAFETY GUARD:
      * If a container is being destroyed/freed while still open, force-unlink all players.
-     * 
+     *
      * Normally, high-level code or RemoveFromEnv() should have unlinked the container prior
      * to destruction. This fallback prevents severe memory crashes (dangling pointers/use-after-free
      * in pl->container) if a container is abruptly deleted by game mechanics or scripts.
