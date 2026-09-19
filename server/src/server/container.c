@@ -221,10 +221,6 @@ int container_link(player_t *const pl, object_t *const sack)
         {
             object_t *this, *next;
             int success = 0;
-
-            // 1. Determine target container factor for weight reduction (default is 1.0)
-            float container_weight_factor = mark->weapon_speed;
-
             SET_FLAG(pl->ob, FLAG_NO_FIX_PLAYER);
             FOREACH_OBJECT_IN_OBJECT(this, sack, next)
             {
@@ -237,9 +233,6 @@ int container_link(player_t *const pl, object_t *const sack)
                     if (thing_pick_up(pl->ob, this, mark, this->nrof))
                     {
                         success++;
-
-                        // 2. Manually include weight, scaled by the container factor
-                        pl->ob->carrying += (sint32)(container_weight_factor * WEIGHT_OVERALL_NROF(this, this->nrof));
                     }
                 }
             }
@@ -262,7 +255,6 @@ int container_link(player_t *const pl, object_t *const sack)
     sack->attacked_by_count = pl->ob->count;
 
     esrv_open_container(pl, sack);
-
 
     return ret;
 }

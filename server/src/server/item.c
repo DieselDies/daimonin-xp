@@ -1068,9 +1068,6 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
                         if (ThingPickUp(who, this, where, nr, from, to))
                         {
                             success++;
-
-                            // Manually include weight (this is always autoloot to player root inv)
-                            who->carrying += WEIGHT_OVERALL_NROF(this, this->nrof);
                         }
                     }
                     CLEAR_FLAG(who, FLAG_NO_FIX_PLAYER);
