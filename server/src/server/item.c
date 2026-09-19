@@ -299,8 +299,6 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
     if (!(GET_GMASTER_MODE(who) & (GMASTER_MODE_MM | GMASTER_MODE_SA)))
 #endif
     {
-        object_t *from;
-
         /* If what is somebody else's ego item then who can't pick it up. */
         if (egoitem_check(who, what, 1) != 0)
         {
@@ -322,13 +320,15 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
             return NULL;
         }
 
+        object_t *env = what->env; // first env, could be container or player
+        object_t *from; // last env, is player if we picked up from a player container inside a player
         for (from = what; from->env; from = from->env)
         {
             ;
         }
 
         /* When what is not already in (a container in) who's inv, check who can lift it. */
-        if (from != who)
+        if (from != who) // extern pickup to who
         {
             sint32 who_limit = (who->type == PLAYER) ?
                 (sint32)CONTR(who)->weight_limit :
@@ -350,6 +350,39 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
                 }
 
                 return NULL;
+            }
+        }
+        else // intern "pickup"(transfer) "to"(in) who
+        {
+            // transfer from a player container to player root
+            // we need to check the container weight reduction
+
+            if (env && env->weapon_speed != 1.0f) // only do the math when a container is non normal
+            {
+                sint32 weight = WEIGHT_OVERALL_NROF(what, nrof);
+
+                sint32 who_limit = (who->type == PLAYER) ?
+                    (sint32)CONTR(who)->weight_limit :
+                    ((who->weight_limit > 0) ? who->weight_limit : 20000);
+
+                // Magic container: Item loses its weight reduction when moved to root inventory.
+                // We only add the *difference* (the lost discount) to the player's carrying weight.
+                sint32 effective_weight_delta = weight - (sint32)((float)weight * env->weapon_speed);
+
+                if (who_limit < who->carrying + effective_weight_delta)
+                {
+                    if (who->type == PLAYER)
+                    {
+                        uint32 tmp_nrof = what->nrof;
+                        what->nrof = nrof;
+                        ndi(NDI_UNIQUE, 0, who, "%s %s too heavy to take out of the container!",
+                            query_name(what, who, ARTICLE_DEFINITE, 0),
+                            (what->nrof > 1) ? "are" : "is");
+                        what->nrof = tmp_nrof;
+                    }
+
+                    return NULL;
+                }
             }
         }
 
@@ -1014,7 +1047,7 @@ object_t *thing_pick_up(object_t *who, object_t *what, object_t *where, uint32 n
         if (pl && !(pl->gmaster_mode & GMASTER_MODE_SA))
         {
             // "get all" logic - only triggers on non pickable applied CONTAINER_CORPSE
-            if (what->type==CONTAINER &&
+            if (what->type == CONTAINER &&
                (what->subtype & SUBTYPE_CONTAINER_CORPSE) &&
                 QUERY_FLAG(what, FLAG_NO_PICK))
             {
