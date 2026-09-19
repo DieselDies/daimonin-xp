@@ -275,6 +275,15 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
         return NULL;
     }
 
+    /*
+     * Containers cannot be "picked up" or transferred via the standard pickup logic
+     * if they are already in who's inventory.
+     */
+    if (what->type == CONTAINER && what->env == who && (where == NULL || where == who))
+    {
+        return NULL;
+    }
+
     /* Multiparts are absolute no-nos because the server cannot cope with such
      * objects having an environment. Also it would be logically ridiculous to
      * have such physically large objects being pocketed. */
@@ -398,11 +407,6 @@ static object_t *ThingCanPickUp(object_t *who, object_t *what, object_t *where, 
         {
             if (who->type == PLAYER)
             {
-                /*
-                 * Try to unapply/unequip the item.
-                 * If apply_equipment returns non-zero, unapplying failed (e.g. CURSED/DAMNED item, or script canceled).
-                 * We MUST ABORT putting the item into the container!
-                 */
                 if (apply_equipment(who, what, AP_UNAPPLY) != 0)
                 {
                     return NULL; /* Item stays equipped and in inventory */
