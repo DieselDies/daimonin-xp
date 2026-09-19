@@ -44,48 +44,74 @@ float do_throw(object_t *op, int dir)
         return 0;
     }
 
+    /* Check bow slot for throwing ammo */
+
     throw_arrow = pl->equipment[PLAYER_EQUIP_BOW];
     if (!throw_arrow || throw_arrow->type != ARROW)
     {
-        LOG(llevBug, "BUG: Range: bow without applied throw item (%s - %d).\n", op->name, dir);
+        LOG(llevBug, "BUG: Range: no or no valid throw item (%s - %d).\n", op->name, dir);
         return 0;
     }
 
-    // this is unclean now, with the pl->equipment changes
-    // last nrof is not a clean unapply and clean NULL this pointer
-    // atm I also catch this on RemoveFromEnv to be save
-    // using these pl->equipment without the old "everywhere" calling fix_player,
-    // brings us now to a situation, where we need to watch the unapply equipment situations
-    // I add a nrof == 1 check here
-    int is_last_arrow = throw_arrow->nrof == 1;
-
-    if (!(throw_arrow = get_split_ob(throw_arrow, 1)))
+    // Sanity check for nrof == 0 (should not happen)
+    if (throw_arrow->nrof == 0)
     {
-        ndi(NDI_UNIQUE, 0, op, "You have nothing to throw.");
+        LOG(llevBug, "BUG: Range: throw item has nrof == 0 (%s).\n", op->name);
         return 0;
     }
 
-    // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
-    ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
-    // LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(throw_arrow), ticks);
+    object_t *arrow_to_throw = NULL;
+    int is_last = (throw_arrow->nrof == 1);
 
-    if (ticks < 0.5f) //sanity check
+    if (is_last)
+    {
+        /*
+         * The nrof-hack: Temporarily increase the stack count to 2 so get_split_ob
+         * treats it like a normal stack. This prevents decrease_ob_nr from triggering
+         * an automatic remove_ob from the environment while still linked in equipment.
+         */
+        throw_arrow->nrof++;
+        arrow_to_throw = get_split_ob(throw_arrow, 1);
+        throw_arrow->nrof--; /* Restore original count; the base item stays in the slot */
+    }
+    else
+    {
+        arrow_to_throw = get_split_ob(throw_arrow, 1);
+    }
+
+    if (!arrow_to_throw)
+    {
+        LOG(llevBug, "BUG: Range: ammunition split error (%s).\n", op->name);
+        return 0;
+    }
+
+    /* We have calculated everything in fixplayer; just shift back the client (*1000) integer format */
+    ticks = 0.001f * pl->dist_action_time;
+    // LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(bow), ticks);
+
+    if (ticks < 0.5f) /* Sanity check */
     {
         LOG(llevDebug, "ACBUG: ticks < 0.5.\n");
         ticks = 0.5f;
     }
 
-    create_missile(op, NULL, throw_arrow, dir);
+    /* Create missile */
+    create_missile(op, NULL, arrow_to_throw, dir);
 
-    if (is_last_arrow)
+    /* If this was the last piece of ammunition, clean up manually */
+    if (is_last)
     {
-        // pl->equipment[PLAYER_EQUIP_BOW] == NULL; // would be normaly enough
-        // but we also miss the client player doll update for range stats
-        // and fixplayer misses the reset of the range stats it want to compare
-        // but to call a full fixplayer is much unnessary processing
-        // a small function like fix_reset_range could help here
-        // for the moment I call a fixplayer to update the unapplied range gear
-        FIX_PLAYER(op, "do_throw"); // but this is for sure high costly call also with carry fixing, ...
+        /*
+         * Standard apply_equipment(..., AP_UNAPPLY) triggers NDI chat messages
+         * ("You unready your...") and can fail on edge cases.
+         * We manually clear flags, reset the slot pointer, and remove the object quietly.
+         */
+
+        CLEAR_FLAG(throw_arrow, FLAG_APPLIED);
+        pl->equipment[PLAYER_EQUIP_BOW] = NULL;
+        remove_ob(throw_arrow); /* Safe to remove now since equipment slot is cleared */
+
+        FIX_PLAYER(op, "do_throw_last_ammo");
     }
 
     return ticks;
@@ -113,7 +139,7 @@ float fire_bow(object_t *op, int dir)
         return 0;
     }
 
-    /* check bow */
+    /* Check bow */
     bow = pl->equipment[PLAYER_EQUIP_BOW];
     if (!bow || bow->type != BOW)
     {
@@ -127,25 +153,72 @@ float fire_bow(object_t *op, int dir)
         return 0;
     }
 
-    /* get an arrow from stack */
-    arrow = get_split_ob(pl->equipment[PLAYER_EQUIP_AMUN], 1);
-    if (!arrow || arrow->subtype != bow->subtype)
+    object_t *amun = pl->equipment[PLAYER_EQUIP_AMUN];
+    if (!amun)
     {
-        ndi(NDI_UNIQUE, 0, op, "You have no %s left.", bow->race);
+        ndi(NDI_UNIQUE, 0, op, "NO AMUN\n");
         return 0;
     }
 
-    // we have calced everything in fixplayer, we need only to shift back the client (*1000) integer format
-    ticks = 0.001f * pl->dist_action_time;  // pl->dist_action_time is stored factor 1000 for client to shift float in integer
+    if (amun->nrof == 0)
+    {
+        LOG(llevBug, "BUG: Range: ammunition has nrof == 0 (%s).\n", op->name);
+        return 0;
+    }
+
+    arrow = NULL;
+    int is_last = (amun->nrof == 1);
+
+    if (is_last)
+    {
+        /*
+         * The nrof-hack: Temporarily increase the stack count to 2 so get_split_ob
+         * treats it like a normal stack. This prevents decrease_ob_nr from triggering
+         * an automatic remove_ob from the environment while still linked in equipment.
+         */
+        amun->nrof++;
+        arrow = get_split_ob(amun, 1);
+        amun->nrof--; /* Restore original count; the base item stays in the slot */
+    }
+    else
+    {
+        arrow = get_split_ob(amun, 1);
+    }
+
+    if (!arrow) /* || arrow->subtype != bow->subtype */
+    {
+        LOG(llevBug, "BUG: Range: ammunition split error (%s).\n", op->name);
+        return 0;
+    }
+
+    /* We have calculated everything in fixplayer; just shift back the client (*1000) integer format */
+    ticks = 0.001f * pl->dist_action_time;
     // LOG(llevDebug, "AC-TICKS: item %s ->%f.\n", STRING_OBJ_NAME(bow), ticks);
 
-    if (ticks < 0.5f) //sanity check
+    if (ticks < 0.5f) /* Sanity check */
     {
         LOG(llevDebug, "ACBUG: ticks < 0.5.\n");
         ticks = 0.5f;
     }
 
+    /* Create missile */
     create_missile(op, bow, arrow, dir);
+
+    /* If this was the last piece of ammunition, clean up manually */
+    if (is_last)
+    {
+        /*
+         * Standard apply_equipment(..., AP_UNAPPLY) triggers NDI chat messages
+         * ("You unready your...") and can fail on edge cases.
+         * We manually clear flags, reset the slot pointer, and remove the object quietly.
+         */
+
+        CLEAR_FLAG(amun, FLAG_APPLIED);
+        pl->equipment[PLAYER_EQUIP_AMUN] = NULL;
+        remove_ob(amun); /* Safe to remove now since equipment slot is cleared */
+
+        FIX_PLAYER(op, "fire_bow_last_ammo");
+    }
 
     return ticks;
 }
@@ -514,12 +587,12 @@ void move_missile(object_t *op)
 static inline object_t * fix_stopped_missile(object_t *op)
 {
     object_t *tmp;
-    
+
     // every non arrow type would be merged to environment of op, old code had this excluded from plugin trigger and no drop checks
     // I keep it this way
     if (op->type != ARROW)
         return op;
-    
+
     plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, NULL, NULL, NULL, 0, 0, 0);
     // todo we miss return handling and object validation after calling the event
 
@@ -533,7 +606,7 @@ static inline object_t * fix_stopped_missile(object_t *op)
         }
         return NULL;
     }
-    
+
     // this is old code from the days where ranged ammo was falling to the ground when stopped
     // ...
 
@@ -592,7 +665,7 @@ void stop_missile(object_t *op)
 {
     play_sound_map(MSP_KNOWN(op), SOUND_DROP_THROW, SOUND_NORMAL);
     CLEAR_FLAG(op, FLAG_IS_MISSILE);
-    
+
     if (!op->inv)
     {
         op = fix_stopped_missile(op);
