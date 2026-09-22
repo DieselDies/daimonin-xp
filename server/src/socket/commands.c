@@ -78,7 +78,7 @@ CommArray_s Commands[] =
     {"who",           command_who,            0.0f, 1, NULL}, /* lists all players online*/
     {"mapinfo",       command_mapinfo,        0.0f, 1, NULL}, /* gives map information for map player is one*/
     {"motd",          command_motd,           0.0f, 0, NULL}, /* displays message of the day*/
-    {"news",          command_news,           0.0f, 0, NULL}, /* Displays realm news / SA news management
+    {"news",          command_news,           0.0f, 0, NULL}, /* Displays realm news / SA news management*/
     {"time",          command_time,           1.0f, 0, NULL}, /* displays in game time*/
     {"help",          command_help,           0.0f, 0, NULL}, /* displays help topics*/
     {"use_skill",     command_uskill,         0.1f, 1, NULL}, /* uses a specified skill*/
