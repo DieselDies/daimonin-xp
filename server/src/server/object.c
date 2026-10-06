@@ -2252,16 +2252,22 @@ static int KillPlayer(player_t *pl, object_t *killer, object_t *killer_owner, co
 
     if ((msp->flags & MSP_FLAG_PVP))
     {
-        if (killer_origin && killer_origin->type == PLAYER ||
-            (MSP_KNOWN(killer_origin)->flags & MSP_FLAG_PVP))
+        if (killer_origin && killer_origin->type == PLAYER)
         {
-            increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
-            increment_pvp_counter(killer_origin, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
-            waspvp = 1;
-        }
-        else
-        {
-            increment_pvp_counter(victim, PVP_STATFLAG_DEATH_ROUND);
+            /* Note: PvP legality is normally already validated upstream in damage_ob.
+             * We retain this check as a robust safeguard and log any unexpected anomalies.
+             */
+            if (MSP_KNOWN(killer_origin)->flags & MSP_FLAG_PVP)
+            {
+                increment_pvp_counter(victim, (PVP_STATFLAG_DEATH_TOTAL | PVP_STATFLAG_DEATH_ROUND));
+                increment_pvp_counter(killer_origin, (PVP_STATFLAG_KILLS_TOTAL | PVP_STATFLAG_KILLS_ROUND));
+                waspvp = 1;
+            }
+            else
+            {
+                 LOG(llevInfo, "PVP_EDGECASE: Player killer %s not on PvP map, but triggered victim %s death.\n",
+                    STRING_OBJ_NAME(killer_origin), STRING_OBJ_NAME(victim));
+            }
         }
     }
 
