@@ -316,7 +316,7 @@ static inline int set_player_equipment(player_t *pl, object_t *optr, int num)
     /* Auto-fix 0 Quality on equipped items (Fallback to 40 = default quality) */
     if (optr->item_quality == 0)
     {
-        LOG(llevInfo, "FIX_PLAYER: Auto-correcting 0 quality on %s for player %s\n", 
+        LOG(llevInfo, "FIX_PLAYER: Auto-correcting 0 quality on %s for player %s\n",
             STRING_OBJ_NAME(optr), STRING_OBJ_NAME(pl->ob));
         optr->item_quality = 40;
         OBJECT_UPDATE_UPD(optr, UPD_QUALITY);
@@ -1148,6 +1148,9 @@ void fix_player(object_t *op)
 
             // guild bonus uses twisted logic, positive weapon speed there (guilds.lua) means we need to sub this here
             if (tmp->weapon_speed) weapon_speed_mod -= tmp->weapon_speed; // this is weapon speed for melee and range
+
+            if (tmp->path_attuned)
+                op->path_attuned |= tmp->path_attuned;
 
             if (tmp->stats.hp) sum_gen_hp += tmp->stats.hp;
             if (tmp->stats.sp) sum_gen_sp += tmp->stats.sp;
