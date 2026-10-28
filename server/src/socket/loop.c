@@ -170,7 +170,8 @@ void cleanup_bogus_tracker(void)
         /* EXPIRED or INVALID (ip == 0) -> Purge immediately! */
         if (bogus_list[i].ip == 0 || (now - bogus_list[i].last_seen) > BOGUS_TIMEOUT)
         {
-            if (bogus_list[i].ip != 0)
+            /* Log summary ONLY if the IP was actually blocked (more than 1 hit) */
+            if (bogus_list[i].ip != 0 && bogus_list[i].count > 1)
             {
                 LOG(llevInfo, "BOGUS SUMMARY: IP %s expired. Total hits during block: %d\n",
                     bogus_ip_to_str(bogus_list[i].ip), bogus_list[i].count);
