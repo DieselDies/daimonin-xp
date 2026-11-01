@@ -1,5 +1,5 @@
 local bresenham = require("tools.bresenham")
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
 
 -- Sends a Bresenham line from ox, oy to dx, dy. Returns the point at which
 -- grid[status] is something other than 0, false, or nil.
@@ -30,7 +30,7 @@ function getPointsBetweenPoints(o, d)
     local points = {}
 
     local function traverse(x, y)
-        table.insert(points, delaunay.Point(x, y))
+        table.insert(points, Point(x, y))
         return true
     end
 

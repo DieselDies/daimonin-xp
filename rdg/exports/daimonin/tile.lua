@@ -1,5 +1,5 @@
 require("conf")
-require("arch_parser")
+require("gamedata")
 
 local function coords(x, y)
     local output = ""
@@ -85,6 +85,10 @@ function Tile:Export(x, y, seed, neighbors)
         return dump
     end
 
+    if not Game:LoadAutojoin() then
+        return dump
+    end
+
     if self.prefab then
         local has_floor = false
 
@@ -114,8 +118,8 @@ function Tile:Export(x, y, seed, neighbors)
     if self.wall then
         local wall = table.getweighted(self.biome.walls)
 
-        if AutojoinArches[wall] and neighbors then
-            wall = Autojoin[AutojoinArches[wall]][neighbors + 1]
+        if Game.autojoin_objects[wall] and neighbors then
+            wall = Game.autojoin[Game.autojoin_objects[wall]][neighbors + 1]
         end
         dump = dump .. export_arch(wall, x, y)
     end

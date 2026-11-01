@@ -41,7 +41,7 @@ function Feature:CheckPlacement(other, other_x, other_y, x, y)
     for i = 1, width do
         for j = 1, height do
             local tile = self.grid:GetTile(i, j)
-            local target_tile = other.grid:GetTile(other_x + x + i, other_y + y + j)
+            local target_tile = other.grid:GetTile(other_x + x + i - 1, other_y + y + j - 1)
 
             if not target_tile:MatchFeature(tile) then
                 return false

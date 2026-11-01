@@ -1,8 +1,8 @@
 require("tile")
 require("grid")
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
 local bresenham = require("tools.bresenham")
-local raycast = require("tools.raycast")
+require("tools.normal")
 require("tools.table_ext")
 
 --------------------------------------------------
@@ -101,21 +101,12 @@ local function place_doors_on_axis(axis, perp_axis, sum, walls_removed, grid, ce
     end
 end
 
-local function get_connection_bias(max, bias)
-    local mix = math.random()
-
-    bias = bias * max
-    return math.min(math.random() * max * (1 - mix) + bias * mix, 1)
-end
-
 -- Calculates a line segment starting at the center of the source room and running at a 90° angle to the line
 -- segment between the source room's center and the destination room's center. Then use the biasing function
 -- to pick a point on that line, and calculate the corresponding point for the other room.
 -- TODO: This does not support connections which cross over the centerline of the two rooms. That should
 -- be simple enough to implement - just repeat the src calcs on the dest room rather than reusing the results
 -- of the src calcs. But that should be configurable with generation parameters.
--- TODO: This also does not add in a buffer for corridor width, meaning a corridor generated at the edge of
--- a room may extend past the room boundaries. This might be fine? I haven't decided.
 local function get_connection_points(src, dest, style)
     local src_center = src:GetCenter()
     local dest_center = dest:GetCenter()
@@ -137,106 +128,384 @@ local function get_connection_points(src, dest, style)
 
     angle = src_center:angleTo(max)
     dist = src_center:dist(max)
-    dist = dist * get_connection_bias(style.max_offset, style.offset_bias)
+    dist = dist * Normal(style.placement_offset)
 
-    return {src_center:pointAtAngle(angle, dist), dest_center:pointAtAngle(angle, dist)}
+    return {{src_center:pointAtAngle(angle, dist), dest_center:pointAtAngle(angle, dist)}}
 end
 
-local function get_axis_overlap(src, dest, axis, width)
-    local src_start = src.pos[axis]
-    local src_end = src.pos[axis] + (axis == "x" and src.width or src.height)
-    local dest_start = dest.pos[axis]
-    local dest_end = dest.pos[axis] + (axis == "x" and dest.width or dest.height)
-    local min_overlap = math.max(src_start, dest_start)
-    local max_overlap = math.min(src_end, dest_end)
+-- Create 9 rectangles which could contain a valid connection point based on the boundaries of two rooms
+local function get_boundary_intersections(room1, room2, buffer)
 
-    if min_overlap + math.ceil(width / 2) > max_overlap then
-        return nil, nil
+    local function get_axis_ranges(start1, end1, start2, end2)
+        local inside1 = {start1 + buffer, end1 - buffer}
+        local inside2 = {start2 + buffer, end2 - buffer}
+
+        if end1 <= start2 then
+            return {
+                inside1,
+                {math.min(end1 + buffer, start2 - buffer), math.max(end1 + buffer, start2 - buffer)},
+                inside2,
+            }
+        elseif end2 <= start1 then
+            return {
+                inside2,
+                {math.min(end2 + buffer, start1 - buffer), math.max(end2 + buffer, start1 - buffer)},
+                inside1,
+            }
+        end
+
+        local early_start, early_end, late_start, late_end
+        local early_inside
+
+        if start1 <= start2 then
+            early_start, early_end = start1, end1
+            late_start, late_end = start2, end2
+            early_inside = inside1
+        else
+            early_start, early_end = start2, end2
+            late_start, late_end = start1, end1
+            early_inside = inside2
+        end
+
+        local function make_range(first, last)
+            if first > last then
+                return {last, last}
+            end
+
+            return {first, last}
+        end
+
+        local shared = make_range(
+            math.max(inside1[1], inside2[1]),
+            math.min(inside1[2], inside2[2]))
+        local trailing_start, trailing_end, leading_end
+
+        if early_end > late_end then
+            trailing_start, trailing_end = early_start, early_end
+            leading_end = late_end
+        else
+            trailing_start, trailing_end = late_start, late_end
+            leading_end = early_end
+        end
+
+        return {
+            make_range(early_inside[1],
+                math.min(early_inside[2], late_start - buffer)),
+            shared,
+            make_range(
+                math.max(trailing_start + buffer, leading_end),
+                trailing_end - buffer),
+        }
     end
 
-    return min_overlap, max_overlap
+    local x_ranges = get_axis_ranges(
+        room1.pos.x, room1.pos.x + room1.width,
+        room2.pos.x, room2.pos.x + room2.width)
+    local y_ranges = get_axis_ranges(
+        room1.pos.y, room1.pos.y + room1.height,
+        room2.pos.y, room2.pos.y + room2.height)
+
+    local rects = {}
+
+    for x = 1, #x_ranges do
+        for y = 1, #y_ranges do
+            local x1, x2 = x_ranges[x][1], x_ranges[x][2]
+            local y1, y2 = y_ranges[y][1], y_ranges[y][2]
+
+            table.insert(rects,
+            {
+                Point(x1, y1),
+                Point(x2, y1),
+                Point(x2, y2),
+                Point(x1, y2),
+            })
+        end
+    end
+
+    return rects
+end
+
+-- Remove regions which do not have axis overlap with both rooms
+local function filter_valid_regions(regions, room1, room2)
+    local valid_regions = {}
+
+    for _, reg in ipairs(regions) do
+        local valid_pts = 0
+
+        for _, pt in ipairs(reg) do
+            if ((pt.x >= room1.pos.x and pt.x <= room1.pos.x + room1.width) or
+                (pt.y >= room1.pos.y and pt.y <= room1.pos.y + room1.height)) and
+                ((pt.x >= room2.pos.x and pt.x <= room2.pos.x + room2.width) or
+                (pt.y >= room2.pos.y and pt.y <= room2.pos.y + room2.height)) then
+
+                    valid_pts = valid_pts + 1
+            end
+        end
+
+        if valid_pts == 4 then
+            table.insert(valid_regions, reg)
+        end
+    end
+
+    return valid_regions
+end
+
+-- Remove room overlaps except for the cardinal region connecting both rooms.
+local function filter_room_collisions(regions, room1, room2, allow_connection_region)
+    local valid_regions = {}
+
+    for _, reg in ipairs(regions) do
+        local reg_left = math.min(reg[1].x, reg[3].x)
+        local reg_right = math.max(reg[1].x, reg[3].x)
+        local reg_top = math.min(reg[1].y, reg[3].y)
+        local reg_bottom = math.max(reg[1].y, reg[3].y)
+
+        local overlaps_room1 = reg_left < room1.pos.x + room1.width and
+            reg_right > room1.pos.x and reg_top < room1.pos.y + room1.height and
+            reg_bottom > room1.pos.y
+        local overlaps_room2 = reg_left < room2.pos.x + room2.width and
+            reg_right > room2.pos.x and reg_top < room2.pos.y + room2.height and
+            reg_bottom > room2.pos.y
+
+        if (not overlaps_room1 and not overlaps_room2) or
+            (allow_connection_region and overlaps_room1 and overlaps_room2) then
+            table.insert(valid_regions, reg)
+        end
+    end
+
+    return valid_regions
+end
+
+-- Return a list of rectangles which share points on at least 1 axis with each room, including
+-- buffer space to prevent corridors extending past room boundaries
+local function get_overlap_regions(room1, room2, buffer)
+    local rects = get_boundary_intersections(room1, room2, buffer)
+    local regions = filter_valid_regions(rects, room1, room2)
+    local center_delta_x = math.abs(room1:GetCenter().x - room2:GetCenter().x)
+    local center_delta_y = math.abs(room1:GetCenter().y - room2:GetCenter().y)
+    local overlap_x = math.min(room1.pos.x + room1.width, room2.pos.x + room2.width) -
+        math.max(room1.pos.x, room2.pos.x)
+    local overlap_y = math.min(room1.pos.y + room1.height, room2.pos.y + room2.height) -
+        math.max(room1.pos.y, room2.pos.y)
+    local axis
+
+    if overlap_x >= 2 * buffer and overlap_y <= buffer then
+        axis = "x"
+    elseif overlap_y >= 2 * buffer and overlap_x <= buffer then
+        axis = "y"
+    elseif center_delta_x > buffer and center_delta_y <= buffer then
+        axis = "y"
+    elseif center_delta_y > buffer and center_delta_x <= buffer then
+        axis = "x"
+    end
+
+    if axis then
+        local room2_start = room2.pos[axis]
+        local room2_end = room2_start + room2[axis == "x" and "width" or "height"]
+
+        for _, region in ipairs(regions) do
+            local min_value = math.min(region[1][axis], region[3][axis])
+            local max_value = math.max(region[1][axis], region[3][axis])
+
+            if min_value < room2_start and max_value > room2_start then
+                max_value = room2_start - buffer
+            end
+
+            if min_value < room2_end and max_value > room2_end then
+                min_value = room2_end + buffer
+            end
+
+            local x1, x2 = math.min(region[1].x, region[3].x), math.max(region[1].x, region[3].x)
+            local y1, y2 = math.min(region[1].y, region[3].y), math.max(region[1].y, region[3].y)
+
+            if axis == "x" then
+                x1, x2 = min_value, max_value
+            else
+                y1, y2 = min_value, max_value
+            end
+
+            region =
+            {
+                Point(x1, y1),
+                Point(x2, y1),
+                Point(x2, y2),
+                Point(x1, y2)
+            }
+        end
+    end
+
+    return filter_room_collisions(regions, room1, room2, axis ~= nil)
 end
 
 local function get_connection_points_monoaxial(src, dest, style, width)
-    local axis = "x"
-    local overlap_min, overlap_max = get_axis_overlap(src, dest, axis, width)
-    local room_angle = src.pos[axis] > dest.pos[axis] and 0 or math.pi
-    local dir = math.random() < 0.5 and math.pi / 2 or -math.pi / 2
-    local dist
-    local overlap_center
+    local regions = get_overlap_regions(src, dest, width / 2)
     local conn_pts = {}
 
-    if not overlap_min then
-        axis = "y"
-        overlap_min, overlap_max = get_axis_overlap(src, dest, axis, width)
-        room_angle = src.pos[axis] > dest.pos[axis] and 0 or math.pi
+    for _, region in ipairs(regions) do
+        local reg_width = region[2].x - region[1].x
+        local reg_height = region[3].y - region[2].y
+        local h_mid = Edge(region[1], region[2]):getMidPoint().x
+        local v_mid = Edge(region[2], region[3]):getMidPoint().y
+        local h_bias = reg_width / 2 * Normal(style.placement_offset)
+        local v_bias = reg_height / 2 * Normal(style.placement_offset)
+
+        -- TODO: Consider adding all 4 outcomes of these rolls as connection points
+        if math.random() >= 0.5 then
+            h_bias = h_bias * -1
+        end
+
+        if math.random() >= 0.5 then
+            v_bias = v_bias * -1
+        end
+
+        local pt = Point(h_mid + h_bias, v_mid + v_bias):round()
+        local src_c = src:GetCenter()
+        local dest_c = dest:GetCenter()
+
+        -- pt is to the right of src
+        if pt.x >= src.pos.x + src.width then
+            -- pt is above dest
+            if pt.y <= dest.pos.y then
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    pt,
+                    Point(pt.x, dest_c.y)
+                })
+            -- pt is in between src and dest
+            elseif pt.y >= dest.pos.y and pt.y <= dest.pos.y + dest.height then
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    Point(dest_c.x, pt.y)
+                })
+            -- pt is below dest
+            else
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    pt,
+                    Point(pt.x, dest_c.y)
+                })
+            end
+        -- pt is to the left of src
+        elseif pt.x <= src.pos.x then
+            -- pt is above dest
+            if pt.y <= dest.pos.y then
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    pt,
+                    Point(pt.x, dest_c.y)
+                })
+            -- pt is in between src and dest
+            elseif pt.y >= dest.pos.y and pt.y <= dest.pos.y + dest.height then
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    Point(dest_c.x, pt.y)
+                })
+            -- pt is below dest
+            else
+                table.insert(conn_pts,
+                {
+                    Point(src_c.x, pt.y),
+                    pt,
+                    Point(pt.x, dest_c.y)
+                })
+            end
+        -- pt is above src
+        elseif pt.y <= src.pos.y then
+            -- pt is to the left of dest
+            if pt.x <= dest.pos.x then
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    pt,
+                    Point(dest_c.x, pt.y)
+                })
+            -- pt is in between src and dest horizontally
+            elseif pt.x >= dest.pos.x and pt.x <= dest.pos.x + dest.width then
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    Point(pt.x, dest_c.y)
+                })
+            -- pt is to the right of dest
+            else
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    pt,
+                    Point(dest_c.x, pt.y)
+                })
+            end
+        -- pt is below src
+        elseif pt.y >= src.pos.y + src.height then
+            -- pt is to the left of dest
+            if pt.x <= dest.pos.x then
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    pt,
+                    Point(dest_c.x, pt.y)
+                })
+            -- pt is in between src and dest horizontally
+            elseif pt.x >= dest.pos.x and pt.x <= dest.pos.x + dest.width then
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    Point(pt.x, dest_c.y)
+                })
+            -- pt is to the right of dest
+            else
+                table.insert(conn_pts,
+                {
+                    Point(pt.x, src_c.y),
+                    pt,
+                    Point(dest_c.x, pt.y)
+                })
+            end
+        else
+            local vertical_connection = math.abs(src_c.y - dest_c.y) > math.abs(src_c.x - dest_c.x)
+            local pt_in_dest_x = pt.x >= dest.pos.x and pt.x <= dest.pos.x + dest.width
+            local pt_in_dest_y = pt.y >= dest.pos.y and pt.y <= dest.pos.y + dest.height
+
+            if vertical_connection and pt_in_dest_x then
+                table.insert(conn_pts, {
+                    Point(pt.x, src_c.y),
+                    Point(pt.x, dest_c.y)
+                })
+            elseif pt_in_dest_y then
+                table.insert(conn_pts, {
+                    Point(src_c.x, pt.y),
+                    Point(dest_c.x, pt.y)
+                })
+            elseif pt_in_dest_x then
+                table.insert(conn_pts, {
+                    Point(pt.x, src_c.y),
+                    Point(pt.x, dest_c.y)
+                })
+            end
+        end
     end
 
-    -- Insufficient overlap on both axes to connect rooms
-    if not overlap_min then
-        return nil
+    local inset = width / 2
+
+    local function fits_room(room, point)
+        return point.x >= room.pos.x + inset and
+            point.x <= room.pos.x + room.width - inset and
+            point.y >= room.pos.y + inset and
+            point.y <= room.pos.y + room.height - inset
     end
 
-    dist = (overlap_max - overlap_min) / 2
-    overlap_center = overlap_min + dist
+    for i = #conn_pts, 1, -1 do
+        local path = conn_pts[i]
 
-    if axis == "x" then
-        room_angle = room_angle + math.pi / 2
-        overlap_center = delaunay.Point(overlap_min + dist, src:GetCenter().y)
-    else
-        overlap_center = delaunay.Point(src:GetCenter().x, overlap_min + dist)
+        if not fits_room(src, path[1]) or not fits_room(dest, path[#path]) then
+            table.remove(conn_pts, i)
+        end
     end
-
-    dist = dist * get_connection_bias(style.max_offset, style.offset_bias)
-    table.insert(conn_pts, overlap_center:pointAtAngle(room_angle + dir, dist):round())
-
-    if axis == "x" then
-        table.insert(conn_pts, delaunay.Point(conn_pts[1].x, dest:GetCenter().y))
-    else
-        table.insert(conn_pts, delaunay.Point(dest:GetCenter().x, conn_pts[1].y))
-    end
-
-    return conn_pts
-end
-
-local function get_region(room1, room2, f1, f2, buffer)
-    local ret = {}
-    local fx = math.max
-    local fy = math.min
-    local angle = room1:GetCenter():angleTo(room2:GetCenter())
-
-    if angle >= math.pi / 2 and angle < 3 * math.pi / 2 then
-        fx = math.min
-    end
-
-    if angle >= math.pi then
-        fy = math.max
-    end
-
-    ret.top = fy(room1.pos.y + buffer, room2.pos.y + buffer)
-    ret.bottom = fy(room1.pos.y + buffer + room1.height, room2.pos.y + room2.height - buffer)
-    ret.height = ret.bottom - ret.top
-    ret.left = fx(room1.pos.x + buffer, room2.pos.x + buffer)
-    ret.right = fx(room1.pos.x + buffer + room1.width, room2.pos.x + room2.width - buffer)
-    ret.width = ret.right - ret.left
-
-    return ret
-end
-
-local function get_connection_points_monoaxial_angled(src, dest, style, width)
-    local buffer = math.ceil(width / 2)
-    local regions = {get_region(src, dest, math.max, math.min, buffer), get_region(src, dest, math.min, math.max, buffer)}
-    local region = regions[math.random(1, 2)]
-    local conn = {x = region.left + region.width / 2, y = region.top + region.height / 2}
-    local v_bias = get_connection_bias(style.max_offset, style.offset_bias)
-    local h_bias = get_connection_bias(style.max_offset, style.offset_bias)
-    local dir = math.random() < 0.5 and 1 or -1
-    local pt = delaunay.Point(conn.x + h_bias * dir * region.height / 2, conn.y + v_bias * dir * region.width / 2):round()
-    local conn_pts = {}
-
-    table.insert(conn_pts, delaunay.Point(pt.x, src:GetCenter().y))
-    table.insert(conn_pts, pt)
-    table.insert(conn_pts, delaunay.Point(dest:GetCenter().x, pt.y))
 
     return conn_pts
 end
@@ -245,31 +514,40 @@ end
 -- Public functions
 --------------------------------------------------
 
-function Room:Create(grid, x, y, width, height)
+function Room:Create(width, height, biome, layout)
     local room = {}
     room.width = width
     room.height = height
-    room.grid = grid
+    room.grid = Grid:Create(width, height)
     room.border = {}
     room.start_node = false
     room.end_node = false
     room.connector = nil
     room.connections = {}
     room.corridors = {}
-    room.biome = nil
-    room.pos = delaunay.Point(x, y)
+    room.biome = biome
+    room.layout = layout
+    room.pos = Point(1, 1)
 
     setmetatable(room, self)
     return room
 end
 
-function Room:CreatePrefab(filename)
-    local room = {}
+function Room:CreatePrefab(filename, biome)
+    local room = {grid = Room.LoadRoomData(filename, biome)}
+
+    if not room.grid then
+        print("Unable to load prefab room from file: " .. filename)
+        return nil
+    end
+
     room.file = filename
     room.prefab = true
-    room.grid, room.boundaries = Room.LoadRoomData(filename)
-    room.width = room.grid.width
-    room.height = room.grid.height
+    room.width = room.grid.width - 1
+    room.height = room.grid.height - 1
+    room.biome = biome
+    room.corridors = {}
+    room.pos = Point(1, 1)
 
     setmetatable(room, self)
     return room
@@ -282,20 +560,12 @@ function Room:Outline()
 
     require("roomshapes." .. self.biome.shape.shape)(self.border, self.biome.shape, self.width, self.height)
 
-    local edge_end = self.border[#self.border]
-    local edge_xoff = edge_end.x - self.border[1].x
-    local edge_yoff = edge_end.y - self.border[1].y
-
-    if edge_xoff ~= 0 and edge_yoff ~= 0 then
-        table.insert(self.border, delaunay.Point(edge_end.x - edge_xoff, edge_end.y))
-        table.insert(self.border, delaunay.Point(edge_end.x, edge_end.y - edge_yoff))
-    end
-
     for _, point in ipairs(self.border) do
-        local tile = self.grid:GetTile(point.x + self.pos.x, point.y + self.pos.y)
+        local tile = self.grid:GetTile(point.x, point.y)
 
         if not tile.prefab then
             tile.wall = true
+            tile:AssignRoom(self.roomid)
         end
     end
 end
@@ -306,8 +576,8 @@ function Room:ContainsPoint(x, y)
         x = x.x
     end
 
-    if x > self.pos.x and x <= self.pos.x + self.width and
-        y > self.pos.y and y <= self.pos.y + self.height then
+    if x >= self.pos.x and x <= self.pos.x + self.width and
+        y >= self.pos.y and y <= self.pos.y + self.height then
 
         return true
     end
@@ -319,58 +589,14 @@ function Room:Intersects(room, x_buffer, y_buffer)
     x_buffer = x_buffer or 0
     y_buffer = y_buffer or 0
 
-    if self.pos.x < room.pos.x + room.width + x_buffer and
-        self.pos.x + self.width > room.pos.x - x_buffer and
-        self.pos.y < room.pos.y + room.height + y_buffer and
-        self.pos.y + self.height > room.pos.y - y_buffer then
+    if self.pos.x + self.width >= room.pos.x - x_buffer and
+        self.pos.y + self.height >= room.pos.y - y_buffer and
+        self.pos.x <= room.pos.x + room.width + x_buffer and
+        self.pos.y <= room.pos.y + room.height + y_buffer then
             return true
     end
 
     return false
-end
-
-function Room:Separate(other, angle, monoaxial)
-    local dir = other:GetCenter():angleTo(self:GetCenter())
-    local offset_x = math.cos(angle)
-    local offset_y = math.sin(angle)
-
-    if monoaxial then
-        if math.abs(offset_x) > math.abs(offset_y) then
-            offset_y = 0
-        elseif math.abs(offset_y) > math.abs(offset_x) then
-            offset_x = 0
-        else
-            -- If equidistant, move in a random direction. Next pass won't be equidistant.
-            if math.random() < 0.5 then
-                offset_x = 0
-            else
-                offset_y = 0
-            end
-        end
-    end
-
-    local rx = math.floor(offset_x + 0.5)
-    local ry = math.floor(offset_y + 0.5)
-
-    -- If both would round to zero, set the larger to 1 to force movement
-    if rx == 0 and ry == 0 then
-        local abs_x = math.abs(offset_x)
-        local abs_y = math.abs(offset_y)
-
-        if abs_x > abs_y then
-            rx = (offset_x >= 0) and 1 or -1
-        elseif abs_y > abs_x then
-            ry = (offset_y >= 0) and 1 or -1
-        else
-            if math.random() < 0.5 then
-                rx = (offset_x >= 0) and 1 or -1
-            else
-                ry = (offset_y >= 0) and 1 or -1
-            end
-        end
-    end
-
-    self:Shift(rx, ry)
 end
 
 function Room:AddDoors(walls_removed, other)
@@ -415,18 +641,16 @@ function Room:ConnectTo(other)
     local conn_pts = nil
     local walls_removed = {self = {}, other = {}}
 
+    -- TODO: Break these out into modules
     if self.biome.corridor_style.corridor_style == "monoaxial" then
         conn_pts = get_connection_points_monoaxial(self, other, self.biome.corridor_style, width)
-
-        if not conn_pts then
-            conn_pts = get_connection_points_monoaxial_angled(self, other, self.biome.corridor_style, width)
-        end
     else
         conn_pts = get_connection_points(self, other, self.biome.corridor_style)
     end
 
-    if not conn_pts or #conn_pts < 2 then
-        return 0
+    if not conn_pts or #conn_pts < 1 then
+        print("Insufficient connection points between rooms:", self.roomid, other.roomid)
+        return nil
     end
 
     local function fill_tile(src, dest, x, y, clear_wall)
@@ -435,53 +659,60 @@ function Room:ConnectTo(other)
             return 0
         end
 
-        if fail then
-            return 0
-        end
-
         local tile = self.grid:GetTile(x, y)
 
+        if tiles[x] == nil then
+            tiles[x] = {}
+        end
+
+        if tiles[x][y] == nil then
+            tiles[x][y] = {wall = tile.wall, floor = tile.floor, corridor = tile.corridor, prefab = tile.prefab}
+        end
+
         if tile.prefab then
+            -- TODO: Currently noconnect tiles cannot fill the role of wall tiles, so a room
+            -- with a blocked wall cannot have a corridor running against that wall
             if tile.connector == "noconnect" then
                 print("Attempted to connect to prefab room at incompatible location.")
                 fail = true
                 return 0
             else
-                if tiles[x] == nil then
-                    tiles[x] = {}
-                    tiles[x][y] = true
-                else
-                    tiles[x][y] = true
-                end
-
-                if tile.connector == "connectable_wall" then
+                -- this wall will be re-added if necessary
+                if clear_wall and tile.connector == "connectable_wall" then
                     tile.prefab = nil
                 end
 
-                if other:ContainsPoint(tile) then
-                    return 1
-                end
+                -- if other:ContainsPoint(tile) then
+                --     return 1
+                -- end
             end
         end
 
         if tile.floor then
             if tile.corridor then
                 if not tile.corridor[self.roomid] and not self.biome.allow_corridor_intersection then
-                    print("Attempted to generate corridor which intersected another corridor, which isn't allowed in this biome.")
+                    print("Attempted to generate corridor between rooms " .. tostring(self.roomid) .. " and " ..
+                            tostring(other.roomid) .. " which intersected another corridor, which isn't allowed in this biome.")
                     fail = true
                     return 0
                 end
-            elseif not self:ContainsPoint(tile) and not other:ContainsPoint(tile) then
-                print("Attempted to generate corridor which intersected a room.")
-                fail = true
-                return 0
+            elseif not (tile.wall and not clear_wall and tiles[tile.x][tile.y].wall) then
+                local collisions = tile:CheckRooms({self.roomid, other.roomid})
+
+                if #collisions > 0 then
+                    print("Attempted to generate corridor between rooms " .. tostring(self.roomid) .. " and " ..
+                        tostring(other.roomid) .. " which intersected another room: " .. table.unpack(collisions))
+
+                    fail = true
+                    return 0
+                end
             end
         end
 
         tile.floor = true
         tile.corridor = {[self.roomid] = true, [other.roomid] = true}
 
-        if clear_wall and tile.wall then
+        if tile.wall and clear_wall then
             tile.wall = false
 
             if self:ContainsPoint(tile) then
@@ -492,23 +723,35 @@ function Room:ConnectTo(other)
         end
 
         -- TODO: Come up with a better way of transitioning biomes
-        if tile:dist2(src) < tile:dist2(dest) then
-            tile.biome = self.biome
-        else
-            tile.biome = other.biome
-        end
-
-        if tiles[x] == nil then
-            tiles[x] = {}
-            tiles[x][y] = true
-        else
-            tiles[x][y] = true
+        if not tile.biome then
+            if tile:dist2(src) < tile:dist2(dest) then
+                tile.biome = self.biome
+            else
+                tile.biome = other.biome
+            end
         end
 
         return 0
     end
 
-    local function fill_corridor(x, y, _, src, dest, dir)
+    local function undo_changes()
+        for x, tx in pairs(tiles) do
+            for y, o_tile in pairs(tx) do
+                local tile = self.grid:GetTile(x, y)
+
+                tile.wall = o_tile.wall
+                tile.floor = o_tile.floor
+                tile.corridor = o_tile.corridor
+                tile.prefab = o_tile.prefab
+            end
+        end
+
+        walls_removed = {self = {}, other = {}}
+        tiles = {}
+        fail = false
+    end
+
+    local function fill_corridor(x, y, _, src, dest, double_dir)
         local radius = math.floor((width - 0.5) / 2)
         local clear_wall = true
         local prefab_hits = 0
@@ -517,20 +760,30 @@ function Room:ConnectTo(other)
 
         if even then
             if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
+                y2 = y + double_dir
                 x2 = x
-                y2 = y + dir
+
                 double = true
             elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
-                x2 = x + dir
+                x2 = x + double_dir
                 y2 = y
+
                 double = true
             end
         end
 
         prefab_hits = prefab_hits + fill_tile(src, dest, x, y, clear_wall)
 
+        if fail then
+            return false
+        end
+
         if double then
             prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2, clear_wall)
+
+            if fail then
+                return false
+            end
         end
 
         for i = 1, radius do
@@ -538,66 +791,81 @@ function Room:ConnectTo(other)
                 clear_wall = false
             end
 
-            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x, y + i, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x, y - i, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y - i, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y + i, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x - i, y - i, clear_wall)
-            prefab_hits = prefab_hits + fill_tile(src, dest, x + i, y + i, clear_wall)
+            for ix = -1, 1 do
+                for iy = -1, 1 do
+                    if ix ~= 0 or iy ~= 0 then
+                        prefab_hits = prefab_hits + fill_tile(src, dest, x + i * ix, y + i * iy, clear_wall)
 
-            if double then
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2 + i, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2, y2 - i, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2 - i, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2 + i, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 - i, y2 - i, clear_wall)
-                prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i, y2 + i, clear_wall)
-            end
-        end
+                        if double then
+                            prefab_hits = prefab_hits + fill_tile(src, dest, x2 + i * ix, y2 + i * iy, clear_wall)
+                        end
 
-        -- EVERY tile we've tried placing has been on top of a prefab tile. At this point we can be
-        -- confident that the corridor is fully connected to the prefab room.
-        -- This might give issues when connecting really wide corridors if the edge of the circle
-        -- extends so far into the prefab room that it passes the filled-in area of the prefab.
-        if double then
-            if prefab_hits == 2 + 16 * radius then
-                return false
-            end
-        else
-            if prefab_hits == 1 + 8 * radius then
-                return false
+                        if fail then
+                            return false
+                        end
+                    end
+                end
             end
         end
 
         return true
     end
 
-    for i = 1, #conn_pts - 1 do
-        local src = conn_pts[i]
-        local dest = conn_pts[i + 1]
-        local dir = (math.random() < 0.5) and -1 or 1
+    local successes = 0
+    local success = false
+    local src, dest
 
-        table.insert(self.corridors, delaunay.Edge(src, dest))
-        bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor, src, dest, dir)
+    table.sort(conn_pts, function(a, b) return #a < #b end)
 
-        -- if even then
-            
+    -- Multiple connection points can come from functions like right-angle corridors or
+    -- prefab room variants. Iterate through them all until success
+    for i = 1, #conn_pts do
+        for j = 1, #conn_pts[i] - 1 do
+            local dir = (math.random() < 0.5) and -1 or 1
+            src = conn_pts[i][j]
+            dest = conn_pts[i][j + 1]
 
-        --     if math.abs(src.x - dest.x) > math.abs(src.y - dest.y) then
-        --         bresenham.line(src.x, src.y + dir, dest.x, dest.y + dir, fill_corridor, src, dest, dir)
-        --     elseif math.abs(src.x - dest.x) < math.abs(src.y - dest.y) then
-        --         bresenham.line(src.x + dir, src.y, dest.x + dir, dest.y, fill_corridor, src, dest, )
-        --     end
-        -- end
+            -- If a doubled corridor is generated at the edge of a room, ensure the double
+            -- is generated on the inside edge of the original to ensure it doesn't spill
+            -- past the room boundaries
+            if j == #conn_pts[i] - 1 then
+                dir = -1
+            elseif j == 1 then
+                dir = 1
+                local delta_x = math.abs(src.x - dest.x)
+                local delta_y = math.abs(src.y - dest.y)
+
+                if (delta_x > delta_y and dest.x < src.x) or
+                    delta_y > delta_x then
+                    dir = -1
+                end
+            end
+
+            -- TODO: Consider only adding this on success
+            table.insert(self.corridors, Edge(src, dest))
+
+            if bresenham.line(src.x, src.y, dest.x, dest.y, fill_corridor, src, dest, dir) then
+                successes = successes + 1
+            end
+        end
+
+        if successes == #conn_pts[i] - 1 then
+            success = true
+            break
+        else
+            undo_changes()
+            successes = 0
+        end
+    end
+
+    if fail or not success then
+        print("Unable to connect rooms " .. self.roomid .. " and " .. other.roomid ..".")
+        return nil
     end
 
     for x, v in pairs(tiles) do
         for y in pairs(v) do
-            local neighbors = self.grid:CheckNeighbors(x, y, "floor")
+            local neighbors = self.grid:CheckNeighbors(x, y, {"floor", "prefab"})
 
             -- Note that we use 8 here rather than the 2nd return of CheckNeighbors because
             -- there should always be a wall at the edge of the grid if tiles are present.
@@ -607,18 +875,18 @@ function Room:ConnectTo(other)
         end
     end
 
-    if fail then
-        return nil
-    end
-
     return walls_removed
 end
 
 function Room:Compact()
-    local min_x = self.width
+    local min_x = self.width + 1
     local max_x = 0
-    local min_y = self.height
+    local min_y = self.height + 1
     local max_y = 0
+
+    if self.prefab then
+        return
+    end
 
     for _, point in ipairs(self.border) do
         if point.x > max_x then
@@ -644,20 +912,20 @@ function Room:Compact()
     self.pos.y = self.pos.y + min_y
     self.width = max_x - min_x
     self.height = max_y - min_y
+    self.grid:Compress(min_x, min_y, max_x, max_y, true)
 
 end
 
 function Room:Clear()
     for x = 1, self.width do
         for y = 1, self.height do
-            self.grid:GetTile(x + self.pos.x, y + self.pos.y):Clear()
+            self.grid:GetTile(x, y):Clear()
         end
     end
 end
 
 function Room:ReplaceWith(other)
     if other.width > self.width or other.height > self.height then
-        print(self.width, other.width, self.height, other.height)
         return false
     end
 
@@ -677,13 +945,13 @@ end
 function Room:FillBiome()
     for x = 1, self.width do
         for y = 1, self.height do
-            self.grid:GetTile(x + self.pos.x, y + self.pos.y):SetBiome(self.biome)
+            self.grid:GetTile(x, y):SetBiome(self.biome)
         end
     end
 end
 
 function Room:GetCenter()
-    return delaunay.Point(self.pos.x + self.width / 2, self.pos.y + self.height / 2):round()
+    return Point(self.pos.x + self.width / 2, self.pos.y + self.height / 2):round()
 end
 
 function Room:Shift(x, y)
@@ -696,4 +964,15 @@ function Room:Shift(x, y)
 
     self.pos.x = self.pos.x + c.x
     self.pos.y = self.pos.y + c.y
+    self.pos = self.pos:round()
+end
+
+function Room:PlaceOnGrid(grid)
+    if not self.grid:CopyTo(grid, self.pos.x, self.pos.y) then
+        return false
+    end
+
+    self.grid = grid
+
+    return true
 end

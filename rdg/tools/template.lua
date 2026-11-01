@@ -1,3 +1,6 @@
+
+local ffi = require("ffi")
+
 Template = {}
 Template.__index = Template
 Template.handlers = {}
@@ -17,26 +20,39 @@ function Template.new(definition)
 
     local self = setmetatable({}, Template)
     self.__index = self
-    self._definition = require(definition)
-    require("serializer.basetypes")(Template)
-    require("defs.daimonin.gameobject")(Template)
+
+    if type(definition) == "table" then
+        self._definition = definition
+    else
+        self._definition = require(definition)
+    end
+
+    require("serializer.basetypes")(self)
+    require("defs.daimonin.gameobject")(self)
 
     return self
+end
+
+function Template:GetName()
+    local name = ffi.string(self.name)
+
+    if not name or name == "" then
+        name = "<unnamed template>"
+    end
+
+    return name
 end
 
 function Template:Draw()
     self.handlers["object"](self, self._definition)
 end
 
-function Template:Save(descriptor)
-    local savestring = ""
-    savestring = self.savers["object"](savestring, self, self._definition)
-    
-    return savestring
+function Template:Save()
+    return self.savers["object"]("", self, self._definition)
 end
 
 function Template:Load(data)
-    assert(data and type(data) == "table", 
+    assert(data and type(data) == "table",
         "Invalid format for template data: " .. tostring(data))
 
     self.loaders["object"](self, data, self._definition)
@@ -48,4 +64,14 @@ function Template:Clear()
             self[k] = nil
         end
     end
+end
+
+function Template:ToDungeon()
+    local text = self:Save()
+
+    if text == "" then
+        return nil
+    end
+
+    return loadstring("return {" .. text .. "}")()
 end

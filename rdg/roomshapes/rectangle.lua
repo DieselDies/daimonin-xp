@@ -1,20 +1,18 @@
 local bresenham = require("tools.bresenham")
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
 
 local function bresenham_plot(x, y, _, tbl)
-    local pt = delaunay.Point(x, y)
+    local pt = Point(x, y)
 
     -- covers 1 of the corner cases. The other is covered by removing the last index in the whole array
     if tbl[#tbl] ~= pt then
-        table.insert(tbl, delaunay.Point(x, y))
+        table.insert(tbl, Point(x, y))
     end
     return true
 end
 
 function GenerateEdges(out, data, width, height)
     out = out or {}
-    local width = math.floor(width)
-    local height = math.floor(height)
 
     local verts =
     {
@@ -31,7 +29,7 @@ function GenerateEdges(out, data, width, height)
         local y1 = verts[i].y
         local x2 = verts[i + 1].x
         local y2 = verts[i + 1].y
-        
+
         bresenham.line(x1, y1, x2, y2, bresenham_plot, out)
     end
 

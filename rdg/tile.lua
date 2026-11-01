@@ -1,17 +1,18 @@
 require("conf")
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
 
 --------------------------------------------------
 -- Class declaration
 --------------------------------------------------
 Tile = {}
+
 setmetatable(Tile,
 {
     __call = function(t, ...)
         return t:new(...)
     end,
 
-    __index = delaunay.Point,
+    __index = Point,
 })
 
 --------------------------------------------------
@@ -20,24 +21,17 @@ setmetatable(Tile,
 
 function Tile:new(x, y)
     local tile = {}
-    
+
     setmetatable(tile, self)
     self.__index = self
 
-    for k, v in pairs(delaunay.Point) do
+    for k, v in pairs(Point) do
         if not rawget(self, k) and k:match("^__") then
             self[k] = v
         end
     end
 
-    tile.wall = false
-    tile.floor = false
-    tile.door = nil
-    tile.decor = nil
-    tile.mob = false
-    tile.boss = false
-    tile.prefab = nil
-    tile.biome = nil
+    tile.rooms = {}
     tile.x = x
     tile.y = y
 
@@ -45,12 +39,7 @@ function Tile:new(x, y)
 end
 
 function Tile:Clear()
-    self.wall = false
-    self.door = nil
-    self.decor = false
-    self.mob = false
-    self.floor = false
-    self.prefab = false
+    self = Tile(self.x, self.y)
 end
 
 function Tile:SetBiome(biome)
@@ -71,10 +60,21 @@ function Tile:AddPrefab(prefab)
     table.insert(self.prefab, prefab)
 end
 
--- Check that a feature tile is compatible with this tile
 function Tile:MatchFeature(other)
-    if self.prefab then
-        return false
+    if other.prefab then
+        for _, obj in ipairs(other.prefab) do
+            if obj.wall ~= self.wall then
+                return false
+            end
+
+            if obj.door ~= self.door then
+                return false
+            end
+        end
+    else
+        if self.wall or self.door or self.prefab then
+            return false
+        end
     end
 
     if self.wall ~= other.wall then
@@ -92,4 +92,43 @@ function Tile:MatchFeature(other)
     end
 
     return true
+end
+
+function Tile:AssignRoom(roomid)
+    for i = 1, #self.rooms do
+        if self.rooms[i] == roomid then
+            return
+        end
+    end
+
+    table.insert(self.rooms, roomid)
+end
+
+function Tile:CheckRooms(exclude)
+    local rooms = {}
+
+    for _, roomid in ipairs(self.rooms) do
+        local excluded = false
+
+        for _, ex in ipairs(exclude) do
+            if ex == roomid then
+                excluded = true
+                break
+            end
+        end
+
+        if not excluded then
+            table.insert(rooms, roomid)
+        end
+    end
+
+    return rooms
+end
+
+function Tile:CopyTo(other)
+    for k, v in pairs(self) do
+        if type(k) ~= "function" and k ~= "x" and k ~= "y" then
+            other[k] = v
+        end
+    end
 end

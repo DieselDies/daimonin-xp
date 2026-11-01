@@ -1,89 +1,278 @@
-local delaunay = require("tools.delaunay")
+local vary = require("tools.vary")
+require("tools.delaunay")
 
 local Layout = {}
-Layout.__index = Layout
-setmetatable(Layout, 
+
+setmetatable(Layout,
 {
     __call = function(l, ...)
-        return l.new(...)
+        return l:new(...)
     end,
 })
 
-local function create_room(grid, parent, biome, angle)
-    local x = 0
-    local y = 0
-    local width = table.getrange(biome.room_width)
-    local height = table.getrange(biome.room_height)
-    -- arbitrary value, higher means more directional granularity (dist^2)
-    -- but too high means rooms may be generated further apart than their max separation magnitude
-    local dist = 5
+local function create_room(grid, parent, biome, angle, layout, prefabs)
+    local x = math.ceil(grid.width / 2)
+    local y = math.ceil(grid.height / 2)
+    local rand = math.random()
+    local possible_prefabs = {}
 
-    if parent then
-        local parent_center = parent:GetCenter()
-        x = math.floor(parent_center.x + dist * math.cos(angle) - width / 2)
-        y = math.floor(parent_center.y + dist * math.sin(angle) - height / 2)
+    for prefab, odds in pairs(prefabs) do
+        if rand < odds then
+            table.insert(possible_prefabs, prefab)
+        end
     end
 
-    local room = Room:Create(grid, x, y, width, height)
-    room.biome = biome
+    local prefab = table.getrandom(possible_prefabs)
+    local room
+
+    if prefab then
+        prefab.layout = layout
+        room = prefab
+    else
+        local width = table.getrange(layout.template[layout.path].room_width)
+        local height = table.getrange(layout.template[layout.path].room_height)
+        room = Room:Create(width, height, biome, layout)
+        room:Outline()
+        room:Compact()
+    end
+
+    if parent then
+        local tw = parent.width + room.width
+        local th = parent.height + room.height
+        local pc = parent:GetCenter()
+        local cx, cy
+
+        if angle > math.pi then
+            angle = -(2 * math.pi - angle)
+        end
+
+        if math.abs(angle) < math.atan2(th, tw) then
+            cx = pc.x + tw / 2
+            cy = pc.y + tw / 2 * math.tan(angle)
+        elseif angle >= math.atan2(th, tw) and angle < math.atan2(th, -tw) then
+            cx = pc.x + th / 2 / math.tan(angle)
+            cy = pc.y + th / 2
+        elseif math.abs(angle) >= math.atan2(th, -tw) then
+            cx = pc.x - tw / 2
+            cy = pc.y - tw / 2 * math.tan(angle)
+        else
+            cx = pc.x - th / 2 / math.tan(angle)
+            cy = pc.y - th / 2
+        end
+
+        x = math.floor(cx - room.width / 2)
+        y = math.floor(cy - room.height / 2)
+    end
+
+    room.pos.x = x
+    room.pos.y = y
 
     return room
 end
 
-function Layout.new(data)
-    local self = setmetatable(data, Layout)
+local function separate_room(room, parent, rooms)
+    assert(room, "separate_room(): room must not be nil!")
+    assert(parent, "separate_room(): parent must not be nil!")
+    assert(rooms and type(rooms) == "table" and #rooms > 0,
+        "separate_room() cannot be performed without existing rooms!")
 
-    self.__index = self
-    return self
-end
+    local origin_x = room.pos.x
+    local origin_y = room.pos.y
+    local best_position
+    local best_distance
+    local separation_x = math.max(0, room.layout.data.separation_x)
+    local separation_y = math.max(0, room.layout.data.separation_y)
 
-function Layout:NextRoom(grid, rooms, parent, biome)
-    local angle = vary(self.travel_direction, math.pi / 4)
-    local new_room = create_room(grid, rooms[parent], biome, angle)
-    new_room.roomid = #rooms + 1
+    local function nearest_available_position(axis, fixed_pos, range_start, range_end, origin)
+        local fixed_axis = axis == "x" and "y" or "x"
+        local axis_size = axis == "x" and "width" or "height"
+        local fixed_size = fixed_axis == "x" and "width" or "height"
+        local blocked = {}
 
-    if rooms[parent] then
-        local collision = true
-        local attempts = 0
-        local sep_x = table.getrange(biome.separation_magnitude_x)
-        local sep_y = table.getrange(biome.separation_magnitude_y)
+        for _, r in ipairs(rooms) do
+            if r ~= parent then
+                local fixed_separation = math.max(
+                    room.layout.data["separation_" .. fixed_axis],
+                    r.layout.data["separation_" .. fixed_axis],
+                    0)
 
-        while collision and attempts <= 200 do
-            collision = false
-            attempts = attempts + 1
+                if fixed_pos + room[fixed_size] > r.pos[fixed_axis] - fixed_separation and
+                    fixed_pos < r.pos[fixed_axis] + r[fixed_size] + fixed_separation then
+                    local separation = math.max(
+                        room.layout.data["separation_" .. axis],
+                        r.layout.data["separation_" .. axis],
+                        0)
 
-            if attempts == 200 then
-                return nil
-            end
-
-            if biome.corridor_style.corridor_style == "monoaxial" then
-                new_room:Separate(rooms[parent], angle, true)
-            else
-                new_room:Separate(rooms[parent], angle, false)
-            end
-
-            for i = 1, #rooms do
-                if new_room:Intersects(rooms[i], sep_x, sep_y) then
-                    collision = true
-                    break
-                end
-
-                -- Check if this generation would cause corridors to intersect.
-                -- This will give occasional false negatives, but those will be rejected when
-                -- corridors are filled in and this corridor already has tiles filled in.
-                if not biome.allow_corridor_intersection and not collision and i < #rooms then
-                    local e1 = delaunay.Edge(rooms[parent]:GetCenter(), new_room:GetCenter())
-                    local e2 = delaunay.Edge(rooms[i]:GetCenter(), rooms[i + 1]:GetCenter())
-
-                    if e1:intersects(e2) then
-                        return nil
-                    end
+                    table.insert(blocked, {
+                        first = r.pos[axis] - separation - room[axis_size] + 1,
+                        last = r.pos[axis] + r[axis_size] + separation - 1,
+                    })
                 end
             end
         end
+
+        table.sort(blocked, function(a, b)
+            return a.first < b.first
+        end)
+
+        local nearest
+        local nearest_distance
+        local next_position = range_start
+
+        local function check_range(first, last)
+            if first <= last then
+                local position = math.max(first, math.min(origin, last))
+                local distance = math.abs(position - origin)
+
+                if not nearest_distance or distance < nearest_distance then
+                    nearest = position
+                    nearest_distance = distance
+                end
+            end
+        end
+
+        for _, interval in ipairs(blocked) do
+            if interval.last >= next_position and interval.first <= range_end then
+                check_range(next_position, math.min(range_end, interval.first - 1))
+                next_position = math.max(next_position, interval.last + 1)
+
+                if next_position > range_end then
+                    break
+                end
+            end
+        end
+
+        check_range(next_position, range_end)
+        return nearest
+    end
+
+    local function check_edge(axis, fixed_pos, range_start, range_end)
+        local origin = axis == "x" and origin_x or origin_y
+        local fixed_axis_separation = axis == "x" and separation_y or separation_x
+        local variable_separation = axis == "x" and separation_x or separation_y
+
+        local function consider_range(first, last)
+            local position = nearest_available_position(
+                axis, fixed_pos, first, last, origin)
+
+            if not position then
+                return
+            end
+
+            local x = axis == "x" and position or fixed_pos
+            local y = axis == "y" and position or fixed_pos
+            local distance = math.abs(x - origin_x) + math.abs(y - origin_y)
+
+            if not best_distance or distance < best_distance then
+                best_position = {x = x, y = y}
+                best_distance = distance
+            end
+        end
+
+        if fixed_axis_separation > 0 or variable_separation == 0 then
+            consider_range(range_start, range_end)
+        else
+            consider_range(range_start, range_start)
+            consider_range(range_end, range_end)
+        end
+    end
+
+    -- Place the child nearest its original position while honoring parent separation.
+    check_edge("y", parent.pos.x - room.width - separation_x,
+        parent.pos.y - room.height - separation_y,
+        parent.pos.y + parent.height + separation_y)
+    check_edge("y", parent.pos.x + parent.width + separation_x,
+        parent.pos.y - room.height - separation_y,
+        parent.pos.y + parent.height + separation_y)
+    check_edge("x", parent.pos.y - room.height - separation_y,
+        parent.pos.x - room.width - separation_x,
+        parent.pos.x + parent.width + separation_x)
+    check_edge("x", parent.pos.y + parent.height + separation_y,
+        parent.pos.x - room.width - separation_x,
+        parent.pos.x + parent.width + separation_x)
+
+    if not best_position then
+        return nil
+    end
+
+    room.pos.x = best_position.x
+    room.pos.y = best_position.y
+end
+
+function Layout:new(p_template, p_data, path)
+    local layout = {}
+
+    setmetatable(layout, self)
+    self.__index = self
+    layout.path = path
+    layout.template = p_template
+    layout.data = {}
+
+    if not layout.path then
+        layout.path = "main_path"
+    end
+
+    if p_data then
+        for k, v in pairs(p_data) do
+            layout.data[k] = v
+        end
+    end
+
+    layout:Initialize()
+
+    return layout
+end
+
+function Layout:CopyData()
+    local data = {}
+
+    for k, v in pairs(self) do
+        if type(v) ~= "function" then
+            data[k] = v
+        end
+    end
+
+    return data
+end
+
+function Layout:Initialize()
+    if not self.data.travel_direction then
+        self.data.travel_direction = math.random() * 2 * math.pi
+    end
+
+    self.data.monoaxial_separation = self.template[self.path].monoaxial_separation
+    self.data.separation_x = table.getrange(self.template[self.path].separation_magnitude_x)
+    self.data.separation_y = table.getrange(self.template[self.path].separation_magnitude_y)
+end
+
+function Layout:CalcBranches()
+    return math.floor(self.template[self.path].max_branches * Normal(self.template[self.path].branch_probability) + 0.5)
+end
+
+function Layout:Branch(path)
+    local child = Layout(self.template, self.data, path)
+    child:Initialize()
+
+    return child
+end
+
+function Layout:Inherit()
+    return Layout(self.template, self.data, self.path)
+end
+
+function Layout:NextRoom(grid, rooms, parent, biome, prefabs)
+    local angle = vary(self.data.travel_direction, math.pi / 4)
+    local new_room = create_room(grid, parent, biome, angle, self:Inherit(), prefabs[self.path])
+    new_room.roomid = #rooms + 1
+
+    if parent then
+        separate_room(new_room, parent, rooms)
     end
 
     return new_room
+end
+
+function Layout:Update()
 end
 
 return Layout

@@ -1,6 +1,6 @@
 require("exports.daimonin.dungeon")
 require("exports.daimonin.tile")
-require("arch_parser")
+require("gamedata")
 require("54compat")
 
 MapRenderer = {}
@@ -23,6 +23,21 @@ function MapRenderer.new()
     self.offset_x = 0
     self.offset_y = 0
 
+    if not Game:LoadObjects() then
+        print("Cannot create MapRenderer without object data.")
+        return nil
+    end
+
+    if not Game:LoadImages() then
+        print("Cannot create MapRenderer without images.")
+        return nil
+    end
+
+    if not Game:LoadAutojoin() then
+        print("Cannot create MapRenderer without autojoin data.")
+        return nil
+    end
+
     return self
 end
 
@@ -36,8 +51,8 @@ function MapRenderer:UpdateMap(width, height)
     self.min_y = 99999999
 end
 
-function MapRenderer:AddArch(x, y, arch)
-    if not arch then
+function MapRenderer:AddObject(x, y, obj)
+    if not obj then
         return
     end
 
@@ -65,10 +80,10 @@ function MapRenderer:AddArch(x, y, arch)
         self.min_y = y
     end
 
-    if Archetypes[arch] ~= nil then
-        table.insert(self.tiles[x][y], arch)
+    if Game.objects[obj] ~= nil then
+        table.insert(self.tiles[x][y], obj)
     else
-        print("Archetype " .. arch .. " not found!")
+        print("Archetype " .. obj .. " not found!")
     end
 end
 
@@ -82,9 +97,9 @@ local function check_neighbors(renderer, x, y)
 
     if renderer.tiles[x] then
         if y < renderer.height and renderer.tiles[x][y + 1] then
-            for _, arch in ipairs(renderer.tiles[x][y + 1]) do
-                if Archetypes[arch] then
-                    if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+            for _, obj in ipairs(renderer.tiles[x][y + 1]) do
+                if Game.objects[obj] then
+                    if Game.objects[obj].type == 77 or Game.objects[obj] == 20 or Game.objects[obj].type == 23 then
                         neighbors = neighbors + SOUTH
                         break
                     end
@@ -93,9 +108,9 @@ local function check_neighbors(renderer, x, y)
         end
 
         if y > 1 and renderer.tiles[x][y - 1] then
-            for _, arch in ipairs(renderer.tiles[x][y - 1]) do
-                if Archetypes[arch] then
-                    if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+            for _, obj in ipairs(renderer.tiles[x][y - 1]) do
+                if Game.objects[obj] then
+                    if Game.objects[obj].type == 77 or Game.objects[obj] == 20 or Game.objects[obj].type == 23 then
                         neighbors = neighbors + NORTH
                         break
                     end
@@ -105,9 +120,9 @@ local function check_neighbors(renderer, x, y)
     end
 
     if x < renderer.width and renderer.tiles[x + 1] and renderer.tiles[x + 1][y] then
-        for _, arch in ipairs(renderer.tiles[x + 1][y]) do
-            if Archetypes[arch] then
-                if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+        for _, obj in ipairs(renderer.tiles[x + 1][y]) do
+            if Game.objects[obj] then
+                if Game.objects[obj].type == 77 or Game.objects[obj] == 20 or Game.objects[obj].type == 23 then
                     neighbors = neighbors + EAST
                     break
                 end
@@ -116,9 +131,9 @@ local function check_neighbors(renderer, x, y)
     end
 
     if x > 1 and renderer.tiles[x - 1] and renderer.tiles[x - 1][y] then
-        for _, arch in ipairs(renderer.tiles[x - 1][y]) do
-            if Archetypes[arch] then
-                if Archetypes[arch].type == 77 or Archetypes[arch] == 20 or Archetypes[arch].type == 23 then
+        for _, obj in ipairs(renderer.tiles[x - 1][y]) do
+            if Game.objects[obj] then
+                if Game.objects[obj].type == 77 or Game.objects[obj] == 20 or Game.objects[obj].type == 23 then
                     neighbors = neighbors + WEST
                     break
                 end
@@ -132,9 +147,9 @@ end
 function MapRenderer:Autojoin()
     for x, v in pairs(self.tiles) do
         for y, tiles in pairs(v) do
-            for index, arch in pairs(tiles) do
-                if AutojoinArches[arch] then
-                    self.tiles[x][y][index] = Autojoin[AutojoinArches[arch]][check_neighbors(self, x, y) + 1]
+            for index, obj in pairs(tiles) do
+                if Game.autojoin_objects[obj] then
+                    self.tiles[x][y][index] = Game.autojoin[Game.autojoin_objects[obj]][check_neighbors(self, x, y) + 1]
                 end
             end
         end
@@ -150,13 +165,13 @@ function MapRenderer:Draw(canvas_width)
         for x, v in pairs(self.tiles) do
             for y, tiles in pairs(v) do
                 for _, tile in pairs(tiles) do
-                    if Archetypes[tile] ~= nil and
-                        Images[Archetypes[tile].face] ~= nil then
+                    if Game.objects[tile] ~= nil and
+                        self.images[Game.objects[tile].face] ~= nil then
 
-                        if tonumber(Archetypes[tile].layer) == layer then
-                            local yoff = Images[Archetypes[tile].face]:getHeight()
+                        if tonumber(Game.objects[tile].layer) == layer then
+                            local yoff = self.images[Game.objects[tile].face]:getHeight()
 
-                            love.graphics.draw(Images[Archetypes[tile].face],
+                            love.graphics.draw(self.images[Game.objects[tile].face],
                                 math.floor(x * 24 - y * 24 + canvas_width / 2),
                                 math.floor(x * 12 + y * 12) - yoff)
                         end
@@ -181,7 +196,7 @@ function Tile:RenderGameView(renderer, x, y)
             local tmp_arch = string.match(arch.def, "arch (%S+)\n")
             renderer:AddArch(x, y, tmp_arch)
 
-            if Archetypes[tmp_arch] and Archetypes[tmp_arch].type == 81 and 
+            if Game.objects[tmp_arch] and Game.objects[tmp_arch].type == 81 and 
                 arch.inv and arch.inv[1] then
 
                 tmp_arch = string.match(arch.inv[1].def, "arch (%S+)\n")

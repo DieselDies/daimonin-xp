@@ -34,7 +34,7 @@ MainMenu =
 
 MainMenu.__index = MainMenu
 
-setmetatable(MainMenu, 
+setmetatable(MainMenu,
 {
     __call = function(w, ...)
         return w.new(...)
@@ -45,6 +45,7 @@ function MainMenu.new()
     local self = setmetatable({}, MainMenu)
     self.__index = self
     self.filepicker = nil
+    self.open = ffi.new("bool[1]", true)
 
     return self
 end
@@ -55,11 +56,13 @@ function MainMenu:Draw()
         if imgui.MenuItem_Bool("New") then
             OpenProject:New()
         end
-        
+
         if imgui.BeginMenu("Open") then
             for _, filename in pairs(love.filesystem.getDirectoryItems("saves")) do
                 if filename ~= "_list.lua" and imgui.MenuItem_Bool(filename) then
-                    OpenProject:Load("saves/" .. filename)
+                    DebugView("saves/" .. filename, nil, nil, "defs/dungeon")
+                    --table.insert(Widgets, DebugView("saves/" .. filename, nil, nil, "defs/dungeon"))
+                    --OpenProject:Load("saves/" .. filename)
                 end
             end
             imgui.EndMenu()
@@ -104,6 +107,15 @@ function MainMenu:Draw()
             end
         end
 
+        imgui.EndMenu()
+    end
+
+    if imgui.BeginMenu("Tests") then
+        for _, filename in pairs(love.filesystem.getDirectoryItems("tests")) do
+            if imgui.MenuItem_Bool(filename) then
+                DebugView(nil, nil, "tests/" .. filename)
+            end
+        end
         imgui.EndMenu()
     end
 

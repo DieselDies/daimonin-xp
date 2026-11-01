@@ -1,4 +1,5 @@
 local imgui = require "cimgui"
+local ffi = require("ffi")
 
 Console = {}
 Console.__index = Console
@@ -13,7 +14,7 @@ setmetatable(Console,
 function Console.new(title, x, y, width, height)
     local self = setmetatable({}, Console)
     self.__index = self
-
+    self.open = ffi.new("bool[1]", true)
     self.title = title or "New Console"
     self.width = width or love.graphics.getWidth()
     self.height = height or love.graphics.getHeight()

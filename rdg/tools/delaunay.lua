@@ -1,5 +1,29 @@
 #!/usr/bin/env lua
 ---------------
+-- MIT License
+
+-- Copyright (c) 2013-2016 Roland Yonaba
+
+-- Permission is hereby granted, free of charge, to any person obtaining a copy
+-- of this software and associated documentation files (the "Software"), to deal
+-- in the Software without restriction, including without limitation the rights
+-- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-- copies of the Software, and to permit persons to whom the Software is
+-- furnished to do so, subject to the following conditions:
+
+-- The above copyright notice and this permission notice shall be included in all
+-- copies or substantial portions of the Software.
+
+-- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+-- SOFTWARE.
+
+
+
 -- ## Delaunay, Lua module for convex polygon triangulation
 -- @author Roland Yonaba
 -- @copyright 2013-2016
@@ -56,7 +80,7 @@ end
 
 --- Point class
 -- @type Point
-local Point = class()
+Point = class()
 Point.__eq = function(a,b) return (a.x == b.x and a.y == b.y) end
 Point.__tostring = function(p)
   return ('Point (%s) x: %.2f y: %.2f'):format(p.id, p.x, p.y)
@@ -68,7 +92,7 @@ end
 -- @param y the y-coordinate
 -- @return a new `Point`
 -- @usage
--- local Delaunay = require 'Delaunay'
+-- require 'Delaunay'
 -- local Point    = Delaunay.Point
 -- local p = Point:new(1,1)
 -- local p = Point(1,1) -- Alias to Point.new
@@ -132,16 +156,13 @@ function Point:isWithinPolygon(vertices)
   return c
 end
 
-function Point:round()
-  return Point(math.floor(self.x + 0.5), math.floor(self.y + 0.5))
-end
-
-function Point:floor()
-  return Point(math.floor(self.x), math.floor(self.y))
-end
-
-function Point:ceil()
-  return Point(math.ceil(self.x), math.ceil(self.y))
+function Point:round(towards_zero)
+  if towards_zero then
+    return Point(self.x >= 0.0 and self.x - self.x % 1 or self.x - self.x % -1,
+                  self.y >= 0.0 and self.y - self.y % 1 or self.y - self.y % -1)
+  else
+    return Point(math.floor(self.x + 0.5), math.floor(self.y + 0.5))
+  end
 end
 
 function Point:offset(off_x, off_y)
@@ -155,11 +176,15 @@ function Point:offset(off_x, off_y)
   return Point(self.x + off.x, self.y + off.y)
 end
 
-function Point:angleTo(other)
+function Point:angleTo(other, snap90)
   local theta = math.atan2(self.y - other.y, self.x - other.x)
+  local quarter = math.pi / 2
+  local two_pi = 2 * math.pi
 
-  while theta < 0 do
-    theta = theta + 2 * math.pi
+  theta = theta % two_pi
+
+  if snap90 then
+    return quarter * math.floor((theta + quarter / 2) / quarter) % 4
   end
 
   return theta
@@ -173,7 +198,7 @@ end
 
 --- `Edge` class
 -- @type Edge
-local Edge = class()
+Edge = class()
 Edge.__eq = function(a, b) return (a.p1 == b.p1 and a.p2 == b.p2) end
 Edge.__tostring = function(e)
   return (('Edge :\n  %s\n  %s'):format(tostring(e.p1), tostring(e.p2)))
@@ -185,7 +210,7 @@ end
 -- @param p2 a `Point`
 -- @return a new `Edge`
 -- @usage
--- local Delaunay = require 'Delaunay'
+-- require 'Delaunay'
 -- local Edge     = Delaunay.Edge
 -- local Point    = Delaunay.Point
 -- local e = Edge:new(Point(1,1), Point(2,5))
@@ -283,22 +308,14 @@ function Edge:extend(val)
   return Edge(p1n, p2n)
 end
 
-function Edge:round()
-  return Edge(self.p1:round(), self.p2:round())
-end
-
-function Edge:floor()
-  return Edge(self.p1:floor(), self.p2:floor())
-end
-
-function Edge:ceil()
-  return Edge(self.p1:ceil(), self.p2:ceil())
+function Edge:round(towards_zero)
+  return Edge(self.p1:round(towards_zero), self.p2:round(towards_zero))
 end
 
 --- `Triangle` class
 -- @type Triangle
 
-local Triangle = class()
+Triangle = class()
 Triangle.__tostring = function(t)
   return (('Triangle: \n  %s\n  %s\n  %s')
     :format(tostring(t.p1), tostring(t.p2), tostring(t.p3)))
@@ -311,7 +328,7 @@ end
 -- @param p3 a `Point`
 -- @return a new `Triangle`
 -- @usage
--- local Delaunay = require 'Delaunay'
+-- require 'Delaunay'
 -- local Triangle = Delaunay.Triangle
 -- local p1, p2, p3 = Point(), Point(2,0), Point(1,1)
 -- local t = Triangle:new(p1, p2, p3)
@@ -457,7 +474,8 @@ end
 -- @field Triangle reference to the `Triangle` class
 -- @field convexMultiplier multiplier heuristic for bounding triangle calculation. When small (~1) produces convex-hull, when large, produces concave hulls. Defaults to 1000.
 -- @field _VERSION the version of the current module
-local Delaunay = {
+local Delaunay =
+{
   Point            = Point,
   Edge             = Edge,
   Triangle         = Triangle,
@@ -469,7 +487,7 @@ local Delaunay = {
 -- @param ... a `vargarg` list of objects of type `Point`
 -- @return a set of objects of type `Triangle`
 -- @usage
--- local Delaunay = require 'Delaunay'
+-- require 'Delaunay'
 -- local Point    = Delaunay.Point 
 -- local p1, p2, p3, p4 = Point(), Point(2,0), Point(1,1), Point(1,-1)
 -- local triangles = Delaunay.triangulate(p1, p2, p3, p4)

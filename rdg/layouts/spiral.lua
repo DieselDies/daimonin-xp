@@ -1,4 +1,5 @@
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
+local vary = require("tools.vary")
 
 local Layout = {}
 Layout.__index = Layout
@@ -72,8 +73,8 @@ function Layout:NextRoom(grid, rooms, parent, biome)
                 -- This will give occasional false negatives, but those will be rejected when
                 -- corridors are filled in and this corridor already has tiles filled in.
                 if not collision and i < #rooms then
-                    local e1 = delaunay.Edge(rooms[parent]:GetCenter(), new_room:GetCenter())
-                    local e2 = delaunay.Edge(rooms[i]:GetCenter(), rooms[i + 1]:GetCenter())
+                    local e1 = Edge(rooms[parent]:GetCenter(), new_room:GetCenter())
+                    local e2 = Edge(rooms[i]:GetCenter(), rooms[i + 1]:GetCenter())
 
                     if e1:intersects(e2) then
                         return nil

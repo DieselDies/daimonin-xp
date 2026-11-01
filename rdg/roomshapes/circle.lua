@@ -1,6 +1,6 @@
 local perlin = require("tools.perlin")
 local bresenham = require("tools.bresenham")
-local delaunay = require("tools.delaunay")
+require("tools.delaunay")
 
 local prev_point = nil
 local function bresenham_plot(x, y, _, tbl)
@@ -12,12 +12,12 @@ local function bresenham_plot(x, y, _, tbl)
         local yoff = y - prev_point.y
 
         if xoff ~= 0 and yoff ~= 0 then
-            table.insert(tbl, delaunay.Point(x - xoff, y))
-            table.insert(tbl, delaunay.Point(x, y - yoff))
+            table.insert(tbl, Point(x - xoff, y))
+            table.insert(tbl, Point(x, y - yoff))
         end
     end
 
-    table.insert(tbl, delaunay.Point(x, y))
+    table.insert(tbl, Point(x, y))
     prev_point = tbl[#tbl]
     return true
 end
@@ -48,7 +48,7 @@ function GenerateEdges(out, data, width, height)
         x = math.min(width, math.max(1, x))
         y = math.min(height, math.max(1, y))
 
-        table.insert(verts, delaunay.Point(x, y))
+        table.insert(verts, Point(x, y))
     end
 
     -- ensure edge always returns to start point to prevent gaps

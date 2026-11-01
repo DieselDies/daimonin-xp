@@ -5,7 +5,7 @@ require("tools.template")
 Quickbar = {}
 Quickbar.__index = Quickbar
 
-setmetatable(Quickbar, 
+setmetatable(Quickbar,
 {
     __call = function(w, ...)
         return w.new(...)
@@ -57,15 +57,14 @@ local function attempt_generation(seed)
     return OpenProject.dungeon
 end
 
-function Quickbar.new(width, height)
+function Quickbar.new(width, height, seed)
     local self = setmetatable({}, Quickbar)
     self.__index = self
-
     self.width = width or love.graphics.getWidth()
     self.height = height or love.graphics.getHeight()
     self.coroutines = {}
     self.template = OpenProject.generation
-    self.seed = ffi.new("char[16]")
+    self.seed = ffi.new("char[16]", tostring(seed or ""))
 
     return self
 end
@@ -78,10 +77,12 @@ function Quickbar:Draw()
     imgui.PushTextWrapPos(0)
 
     if imgui.Button("Generate") then
+        math.randomseed() -- Prevent the previous seed value from influencing future seeds
+
         if MainMenu.Settings.SingleThreaded.data[0] then
             attempt_generation(tonumber(ffi.string(self.seed)))
         else
-            if AsyncTasks["Quickbar_Generate"] == nil or 
+            if AsyncTasks["Quickbar_Generate"] == nil or
                 coroutine.status(AsyncTasks["Quickbar_Generate"]) == "dead" then
 
                 AsyncTasks["Quickbar_Generate"] = coroutine.create(

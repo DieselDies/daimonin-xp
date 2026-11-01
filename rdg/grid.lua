@@ -3,12 +3,7 @@ require "tile"
 --------------------------------------------------
 -- Class declaration
 --------------------------------------------------
-Grid =
-{
-    width = 24,
-    height = 24,
-    num_tiles = 0,
-}
+Grid = {}
 Grid.__index = Grid
 
 --------------------------------------------------
@@ -16,7 +11,7 @@ Grid.__index = Grid
 --------------------------------------------------
 
 function Grid:Create(width, height)
-    grid = {}
+    local grid = {}
     grid.width = width + 1
     grid.height = height + 1
     grid.tiles = {}
@@ -26,7 +21,7 @@ function Grid:Create(width, height)
         for y = 1, grid.height do
             table.insert(grid.tiles[x], Tile(x, y))
         end
-    end   
+    end
 
     setmetatable(grid, self)
     return grid
@@ -40,21 +35,49 @@ function Grid:GetTile(x, y)
         c.y = x.y
     end
 
+    if not self.tiles[c.x] then
+        return nil
+    end
+
     return self.tiles[c.x][c.y]
 end
 
-function Grid:CopyTo(other, off_x, off_y)
-    for x = 1, self.width do
-        for y = 1, self.height do
-            local biome = other.tiles[off_x + x][off_y + y].biome
-            other.tiles[off_x + x][off_y + y] = self.tiles[x][y]
-            other.tiles[off_x + x][off_y + y].x = off_x + x
-            other.tiles[off_x + x][off_y + y].y = off_y + y
+function Grid:Compress(min_x, min_y, max_x, max_y, move_tiles)
+    local new_width = max_x - min_x + 1
+    local new_height = max_y - min_y + 1
 
-            -- maintain the underlying tileset, which is used in the connection phase
-            other.tiles[off_x + x][off_y + y]:SetBiome(biome)
+    if move_tiles then
+        for x = 1, new_width do
+            for y = 1, new_height do
+                self.tiles[x][y] = self.tiles[x + min_x - 1][y + min_y - 1]
+            end
         end
     end
+
+    for x = new_width + 1, self.width do
+        for y = new_height + 1, self.height do
+            self.tiles[x][y] = nil
+        end
+
+        self.tiles[x] = nil
+    end
+
+    self.width = new_width
+    self.height = new_height
+end
+
+function Grid:CopyTo(other, off_x, off_y)
+    if not other.tiles[off_x + self.width - 1] or not other.tiles[off_x + self.width - 1][off_y + self.height - 1] then
+        return false
+    end
+
+    for x = 1, self.width do
+        for y = 1, self.height do
+            self.tiles[x][y]:CopyTo(other.tiles[off_x + x - 1][off_y + y - 1])
+        end
+    end
+
+    return true
 end
 
 -- Checks a tile's 8 neighbors for a specific status (wall, floor, etc.) and returns a table of all
@@ -64,54 +87,48 @@ function Grid:CheckNeighbors(x, y, check)
     local neighbors = {}
     local possible_neighbors = 0
 
-    if self.tiles[x] and self.tiles[x][y + 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x][y + 1][check] then
-            table.insert(neighbors, self.tiles[x][y + 1])
-        end
-    end
-    if self.tiles[x + 1] and self.tiles[x + 1][y + 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x + 1][y + 1][check] then
-            table.insert(neighbors, self.tiles[x + 1][y + 1])
-        end
-    end
-    if self.tiles[x + 1] and self.tiles[x + 1][y] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x + 1][y][check] then
-            table.insert(neighbors, self.tiles[x + 1][y])
-        end
-    end
-    if self.tiles[x + 1] and self.tiles[x + 1][y - 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x + 1][y - 1][check] then
-            table.insert(neighbors, self.tiles[x + 1][y - 1])
-        end
-    end
-    if self.tiles[x] and self.tiles[x][y - 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x][y - 1][check] then
-            table.insert(neighbors, self.tiles[x][y - 1])
-        end
-    end
-    if self.tiles[x - 1] and self.tiles[x - 1][y - 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x - 1][y - 1][check] then
-            table.insert(neighbors, self.tiles[x - 1][y - 1])
-        end
-    end
-    if self.tiles[x - 1] and self.tiles[x - 1][y] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x - 1][y][check] then
-            table.insert(neighbors, self.tiles[x - 1][y])
-        end
-    end
-    if self.tiles[x - 1] and self.tiles[x - 1][y + 1] then
-        possible_neighbors = possible_neighbors + 1
-        if self.tiles[x - 1][y + 1][check] then
-            table.insert(neighbors, self.tiles[x - 1][y + 1])
+    for ix = -1, 1 do
+        for iy = -1, 1 do
+            if ix ~= 0 or iy ~= 0 then
+                if self.tiles[x + ix] and self.tiles[x + ix][y + iy] then
+                    possible_neighbors = possible_neighbors + 1
+
+                    if type(check) == "table" then
+                        for _, c in ipairs(check) do
+                            if self.tiles[x + ix] and self.tiles[x + ix][y + iy][c] then
+                                table.insert(neighbors, self.tiles[x + ix][y + iy])
+                            end
+                        end
+                    else
+                        if self.tiles[x + ix] and self.tiles[x + ix][y + iy][check] then
+                            table.insert(neighbors, self.tiles[x + ix][y + iy])
+                        end
+                    end
+                end
+            end
         end
     end
 
     return neighbors, possible_neighbors
+end
+
+function Grid:UpdateNeighbors(x, y, changes)
+    local changed_tiles = {}
+
+    for k, v in pairs(changes) do
+        for ix = -1, 1 do
+            for iy = -1, 1 do
+                if ix ~= 0 or iy ~= 0 then
+                    if self.tiles[x + ix] and self.tiles[x + ix][y + iy] then
+                        if self.tiles[x + ix][y + iy][k] ~= v then
+                            table.insert(changed_tiles, self.tiles[x + ix][y + iy])
+                            self.tiles[x + ix][y + iy][k] = v
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return changed_tiles
 end

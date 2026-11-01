@@ -10,18 +10,24 @@
 print(_VERSION)
 
 local test_seed
+local unit_test
 local dungeon_template
+--local format -- TODO: Make an importer file/class to handle requiring format-specific files
 local nrof_dungeons
 local difficulty
 local mappath
 local dspath
 local archpath
+local imagedatapath
 local autojoinpath
 local daemon
 
 for n = 1, #arg do
     if not test_seed then
         _, _, test_seed = string.find(arg[n], "--seed=(%d+)")
+    end
+    if not unit_test then
+        _, _, unit_test = string.find(arg[n], "--test=(%g+)")
     end
     if not dungeon_template then
         _, _, dungeon_template = string.find(arg[n], "--template=(%g+)")
@@ -50,6 +56,9 @@ for n = 1, #arg do
     if not archpath then
         _, _, archpath = string.find(arg[n], "--archpath=(%S+)")
     end
+    if not imagedatapath then
+        _, _, imagedatapath = string.find(arg[n], "--imagepath=(%S+)")
+    end
     if not autojoinpath then
         _, _, autojoinpath = string.find(arg[n], "--autojoinpath=(%S+)")
     end
@@ -66,23 +75,27 @@ nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
 dspath = dspath or "."
 archpath = archpath or "../arch/archetypes"
+imagedatapath = imagedatapath or "../arch/facetree"
 autojoinpath = autojoinpath or "../arch/dev/editor/conf/autojoin.txt"
 format = format or "daimonin"
 
 require("tools.mkdir")(dspath)
 require("tools.prng")
-math.randomseed(os.time())
 
 if not love and not daemon and not dungeon_template then
     assert(dungeon_template, "Dungeon template must be defined!")
 end
 
+require("gamedata")
+require("tools.table_ext")
+require("54compat")
+require("dungeon")
+
+Game = GameData(archpath, imagedatapath, autojoinpath)
+
 if love ~= nil then
     print("Initializing GUI...")
 
-    require("tools.table_ext")
-    require("54compat")
-    require("dungeon")
     require("visual.dungeon")
     require("loveengine")
     require("visual.ui.console")
@@ -96,35 +109,58 @@ if love ~= nil then
 
     AsyncTasks = {}
     OpenProject = Project()
-    OpenProject:Load("saves/2biome.lua")
 
-    local console = Console("Console", 0, -1, nil, 200)
-    Widgets["main console"] = console
-    Widgets["quickbar"] = Quickbar(600, 20)
+    Widgets["main console"] = Console("Console", 0, -1, nil, 200)
     Widgets["main menu"] = MainMenu()
     Widgets["save"] = SaveDialog()
-    Widgets["debug view"] = DebugView()
-    Widgets["map view"] = MapView(MapRenderer())
-end
 
-require("arch_parser")
-require("tools.table_ext")
-require("54compat")
-require("dungeon")
+    if dungeon_template then
+        table.insert(AsyncTasks, coroutine.create(function()
+            table.insert(Widgets, DebugView(dungeon_template, test_seed))
+        end))
+    end
 
-print("Loading archetypes...")
-Archetypes = parse_archetypes(archpath)
-print("Loading AutoJoin definitions...")
-LoadAutojoin(autojoinpath)
-
-print("Loading image data...")
-if love then
-    Images = LoadImageData()
+    if unit_test then
+        table.insert(AsyncTasks, coroutine.create(function()
+            table.insert(Widgets, DebugView(nil, test_seed, "tests/" .. unit_test))
+        end))
+    end
 end
 
 function YieldIfVisual()
     if love ~= nil then
         coroutine.yield()
+    end
+end
+
+DebugPoints = {}
+DebugLines = {}
+
+function AddDebugPoint(pt)
+    if love then
+        table.insert(DebugPoints, pt)
+    end
+end
+
+function AddDebugLine(pt1, pt2)
+    if love then
+        table.insert(DebugLines, {pt1, pt2})
+    end
+end
+
+function AddDebugRect(pt1, pt2, pt3, pt4)
+    if love then
+        if pt2 == nil then
+            table.insert(DebugLines, {pt1[1], pt1[2]})
+            table.insert(DebugLines, {pt1[2], pt1[3]})
+            table.insert(DebugLines, {pt1[3], pt1[4]})
+            table.insert(DebugLines, {pt1[4], pt1[1]})
+        else
+            table.insert(DebugLines, {pt1, pt2})
+            table.insert(DebugLines, {pt2, pt3})
+            table.insert(DebugLines, {pt3, pt4})
+            table.insert(DebugLines, {pt4, pt1})
+        end
     end
 end
 

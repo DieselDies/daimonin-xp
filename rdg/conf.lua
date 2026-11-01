@@ -1,3 +1,8 @@
+
+
+-- Toggle this block to allow LOVE to print to console.
+-- It's pretty buggy and should not normally be used.
+-- It's also required to exist in a file called "conf.lua"
 -- if love ~= nil then
 --     function love.conf(t)
 --         t.console = true
@@ -31,7 +36,11 @@ RDG =
         GRAPH = {0, 1, 0},
         START = {1, 1, 0},
         PREFAB = {0.3, 0.3, 0.6},
+        PREFAB_CONNECTABLE = {0.4, 0.4, 0.6},
+        PREFAB_CONNECTABLE_WALL = {0.9, 0.4, 0.6},
+        PREFAB_NOCONNECT = {0.9, 0.9, 0.2},
         CORRIDOR = {1, 1, 0},
         PATH = {0.3, 0.9, 0.2},
+        DEBUG = {1, 1, 1},
     }
 }

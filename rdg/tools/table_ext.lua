@@ -2,6 +2,11 @@ table.getrandom =
 function(tab)
     local keys = {}
     for k in pairs(tab) do table.insert(keys, k) end
+
+    if #keys == 0 then
+        return nil
+    end
+
     return tab[keys[math.random(#keys)]]
 end
 

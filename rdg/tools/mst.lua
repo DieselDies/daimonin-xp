@@ -1,6 +1,6 @@
 -- https://github.com/asundheim/lua_minimum_spanning_tree
 
-local Delaunay = require("tools.delaunay")
+require("tools.delaunay")
 
 local mst = {}
 function mst.tree(points, edges, loop_weight)

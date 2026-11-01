@@ -31,7 +31,7 @@ local function process_monster_distribution(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
         local objects = {}
 
-        for arch, object in pairs(Archetypes) do
+        for arch, object in pairs(Game.objects) do
             if tonumber(object.type) == tonumber(data.objtype) then
                 objects[arch] = object
             end
@@ -42,7 +42,7 @@ local function process_monster_distribution(ref, name, data)
                 for arch, obj in pairsByKeys(objects) do
                     local selected = false
                     
-                    if ffi.string(ref._temp) == v then
+                    if ffi.string(ref._temp) == obj then
                         selected = true
                     end
         
@@ -60,7 +60,7 @@ local function process_monster_distribution(ref, name, data)
         if imgui.Button("Add") and ref._temp[0] ~= 0 then
             local key = {arch = ffi.string(ref._temp)}
 
-            for k, v in pairs(Archetypes[ffi.string(ref._temp)]) do
+            for k, v in pairs(Game.objects[ffi.string(ref._temp)]) do
                 if data.attributes[k] ~= nil then
                     local attr = data.attributes[k]
                     attr.default = v

@@ -57,6 +57,7 @@ function love.load()
     imgui.love.Init()
     love.window.setMode(1920, 1080)
     love.window.setTitle("Dungeon Generator")
+    love.graphics.setDefaultFilter("nearest", "nearest", 1)
 end
 
 function love.draw()
@@ -66,7 +67,9 @@ function love.draw()
     --imgui.ShowDemoWindow()
 
     for _, widget in pairs(Widgets) do
-        widget:Draw()
+        if widget.open then
+            widget:Draw()
+        end
     end
 
     imgui.Render()

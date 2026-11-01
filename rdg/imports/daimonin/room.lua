@@ -1,6 +1,4 @@
 require("grid")
-require("prefab_connector")
-local delaunay = require("tools.delaunay")
 
 local function parse_connection(file)
     local x = 1
@@ -42,11 +40,11 @@ local function parse_map_data(file)
         _, _, tmp_height = string.find(map_line, "^height (%d+)$")
 
         if tmp_width ~= nil then
-            width = tonumber(tmp_width)
+            width = tonumber(tmp_width) - 1
         end
 
         if tmp_height ~= nil then
-            height = tonumber(tmp_height)
+            height = tonumber(tmp_height) - 1
         end
     end
 
@@ -57,8 +55,8 @@ local function parse_object(file, arch)
     local arch_tmp = string.sub(arch, 6)
     local object = {def = arch .. "\n", children = {}}
 
-    if Archetypes[arch_tmp] then
-        object.type = Archetypes[arch_tmp].type
+    if Game.objects[arch_tmp] then
+        object.type = Game.objects[arch_tmp].type
     end
 
     for line in file:lines() do
@@ -75,8 +73,8 @@ local function parse_object(file, arch)
         elseif string.sub(line, 1, 5) == "arch " then
             table.insert(object.children, parse_object(file, line))
         elseif line == "end" then
-            if not object.type and Archetypes[arch_tmp] then
-                object.type = Archetypes[arch_tmp].type
+            if not object.type and Game.objects[arch_tmp] then
+                object.type = Game.objects[arch_tmp].type
             end
 
             if object.type == 81 then
@@ -85,7 +83,7 @@ local function parse_object(file, arch)
                 object.floor = true
 
                 if object.terrain_type == nil then
-                    if Archetypes[arch_tmp].terrain_type ~= 1 then
+                    if Game.objects[arch_tmp].terrain_type ~= 1 then
                         object.blocked = true
                     end
                 elseif object.terrain_type ~= 1 then
@@ -120,31 +118,40 @@ local function parse_object(file, arch)
     return nil
 end
 
-function Room.LoadRoomData(filename)
+function Room.LoadRoomData(filename, biome)
     local file = io.open(filename, "r")
     local grid
-    local boundaries = {connectable = {}, connectable_wall = {}, noconnect = {}}
 
     if not file then
         print("Error opening file: " .. filename)
         return nil
     end
 
+    if not Game:LoadObjects() then
+        print("Cannot import room without object data.")
+        return nil
+    end
+
     for line in file:lines() do
+        local tile = nil
+
         if line == "arch map" then
             local width, height = parse_map_data(file)
             grid = Grid:Create(width, height)
         -- Connectable objects represent a tile which can have a corridor connected to it.
         -- Corridor generation will end once all points on a corridor intersect a connectable tile.
         elseif line == "arch procedural_connectable" then
-            grid:GetTile(parse_connection(file)).connector = "connectable"
+            tile = grid:GetTile(parse_connection(file))
+            tile.connector = "connectable"
         -- A connectable wall is the same as above, except all of this tile's prefab data will be overwritten
         -- by the corridor's tile data.
         elseif line == "arch procedural_connectable_wall" then
-            grid:GetTile(parse_connection(file)).connector = "connectable_wall"
+            tile = grid:GetTile(parse_connection(file))
+            tile.connector = "connectable_wall"
         -- If any point on the corridor collides with a noconnect tile, the connection will fail.
         elseif line == "arch procedural_noconnect" then
-            grid:GetTile(parse_connection(file)).connector = "noconnect"
+            tile = grid:GetTile(parse_connection(file))
+            tile.connector = "noconnect"
         elseif string.sub(line, 1, 5) == "arch " then
             local object = parse_object(file, line)
 
@@ -161,10 +168,15 @@ function Room.LoadRoomData(filename)
                 object.y = 1
             end
 
-            grid:GetTile(object.x, object.y):AddPrefab(object)
+            tile = grid:GetTile(object.x, object.y)
+            tile:AddPrefab(object)
+        end
+
+        if tile then
+            tile:SetBiome(biome)
         end
     end
 
     file:close()
-    return grid, connector
+    return grid
 end

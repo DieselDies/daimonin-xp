@@ -1,5 +1,6 @@
 local imgui = require("cimgui")
 local ffi = require("ffi")
+require("gamedata")
 
 MapView = {}
 MapView.__index = MapView
@@ -42,7 +43,7 @@ function MapView:Update(dungeon)
 
     self.dungeon:RenderGameView(self.renderer)
     local side_len = math.max(self.renderer.max_x - self.renderer.min_x, self.renderer.max_y - self.renderer.min_y)
-    self.dimensions = imgui.ImVec2_Float(48 * side_len, 24 * side_len)
+    self.dimensions = imgui.ImVec2_Float(96 * side_len, 48 * side_len)
     self.framebuffer = love.graphics.newCanvas(self.dimensions.x, self.dimensions.y)
 
     love.graphics.setCanvas(self.framebuffer)

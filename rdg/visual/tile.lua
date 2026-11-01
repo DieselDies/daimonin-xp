@@ -1,6 +1,14 @@
 function Tile:Draw(x, y)
     if self.prefab then
-        love.graphics.setColor(table.unpack(RDG.Colors.PREFAB))
+        if self.connector == "connectable" then
+            love.graphics.setColor(table.unpack(RDG.Colors.PREFAB_CONNECTABLE))
+        elseif self.connector == "connectable_wall" then
+            love.graphics.setColor(table.unpack(RDG.Colors.PREFAB_CONNECTABLE_WALL))
+        elseif self.connector == "noconnect" then
+            love.graphics.setColor(table.unpack(RDG.Colors.PREFAB_NOCONNECT))
+        else
+            love.graphics.setColor(table.unpack(RDG.Colors.PREFAB))
+        end
     elseif self.wall == true then
         love.graphics.setColor(table.unpack(RDG.Colors.WALL))
     elseif self.door == true then
@@ -11,5 +19,5 @@ function Tile:Draw(x, y)
         return
     end
 
-    love.graphics.points(x - 0.5, y - 0.5)
+    love.graphics.points(x, y)
 end

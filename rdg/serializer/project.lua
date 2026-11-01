@@ -14,7 +14,7 @@ function Project.new()
     local self = setmetatable({}, Project)
     self.__index = self
 
-    self.generation = Template("defs.default")
+    self.generation = Template("defs.dungeon")
     self.filename = nil
 
     return self
@@ -27,6 +27,7 @@ function Project:Load(filename)
     end
 
     local data = assert(loadfile(filename))()
+    self.generation = Template("defs.dungeon")
     self.generation:Load(data)
     self.filename = filename
 end
