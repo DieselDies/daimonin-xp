@@ -3,6 +3,9 @@ require("exports.daimonin.tile")
 require("gamedata")
 require("54compat")
 
+local TILE_WIDTH = 24
+local TILE_HEIGHT = TILE_WIDTH / 2
+
 MapRenderer = {}
 MapRenderer.__index = MapRenderer
 
@@ -156,7 +159,51 @@ function MapRenderer:Autojoin()
     end
 end
 
-function MapRenderer:Draw(canvas_width)
+function MapRenderer:GetBounds()
+    if not self.tiles then
+        return nil
+    end
+
+    local min_x, min_y = math.huge, math.huge
+    local max_x, max_y = -math.huge, -math.huge
+
+    for x, rows in pairs(self.tiles) do
+        for y, tiles in pairs(rows) do
+            for _, tile in pairs(tiles) do
+                local object = Game.objects[tile]
+                local layer = object and tonumber(object.layer)
+                local image = object and object.face and Game.images[object.face]
+
+                if image and layer and layer >= 1 and layer <= 7 and layer == math.floor(layer) then
+                    local draw_x = math.floor(x * TILE_WIDTH - y * TILE_WIDTH)
+                    local draw_y = math.floor(x * TILE_HEIGHT + y * TILE_HEIGHT) - image:getHeight()
+
+                    min_x = math.min(min_x, draw_x)
+                    min_y = math.min(min_y, draw_y)
+                    max_x = math.max(max_x, draw_x + image:getWidth())
+                    max_y = math.max(max_y, draw_y + image:getHeight())
+                end
+            end
+        end
+    end
+
+    if min_x == math.huge then
+        return nil
+    end
+
+    return min_x, min_y, max_x, max_y
+end
+
+function MapRenderer.PixelToMap(pixel_x, pixel_y, origin_x, origin_y, scale)
+    local render_x = origin_x + pixel_x / scale
+    local render_y = origin_y + pixel_y / scale
+    local map_x = (render_x / TILE_WIDTH + render_y / TILE_HEIGHT) / 2
+    local map_y = (render_y / TILE_HEIGHT - render_x / TILE_WIDTH) / 2
+
+    return map_x, map_y
+end
+
+function MapRenderer:Draw(offset_x, offset_y)
     if not self.tiles then
         return
     end
@@ -166,14 +213,14 @@ function MapRenderer:Draw(canvas_width)
             for y, tiles in pairs(v) do
                 for _, tile in pairs(tiles) do
                     if Game.objects[tile] ~= nil and
-                        self.images[Game.objects[tile].face] ~= nil then
+                        Game.images[Game.objects[tile].face] ~= nil then
 
                         if tonumber(Game.objects[tile].layer) == layer then
-                            local yoff = self.images[Game.objects[tile].face]:getHeight()
+                            local yoff = Game.images[Game.objects[tile].face]:getHeight()
 
-                            love.graphics.draw(self.images[Game.objects[tile].face],
-                                math.floor(x * 24 - y * 24 + canvas_width / 2),
-                                math.floor(x * 12 + y * 12) - yoff)
+                            love.graphics.draw(Game.images[Game.objects[tile].face],
+                                math.floor(x * TILE_WIDTH - y * TILE_WIDTH) - offset_x,
+                                math.floor(x * TILE_HEIGHT + y * TILE_HEIGHT) - yoff - offset_y)
                         end
                     end
                 end
@@ -188,19 +235,19 @@ function Tile:RenderGameView(renderer, x, y)
     end
 
     if self.floor and self.biome.floors then
-        renderer:AddArch(x, y, table.getweighted(self.biome.floors))
+        renderer:AddObject(x, y, table.getweighted(self.biome.floors))
     end
 
     if self.prefab then
         for _, arch in ipairs(self.prefab) do
             local tmp_arch = string.match(arch.def, "arch (%S+)\n")
-            renderer:AddArch(x, y, tmp_arch)
+            renderer:AddObject(x, y, tmp_arch)
 
             if Game.objects[tmp_arch] and Game.objects[tmp_arch].type == 81 and 
                 arch.inv and arch.inv[1] then
 
                 tmp_arch = string.match(arch.inv[1].def, "arch (%S+)\n")
-                renderer:AddArch(x, y, tmp_arch)
+                renderer:AddObject(x, y, tmp_arch)
             end
         end
 
@@ -208,22 +255,22 @@ function Tile:RenderGameView(renderer, x, y)
     end
 
     if self.wall and self.biome.walls then
-        renderer:AddArch(x, y, table.getweighted(self.biome.walls))
+        renderer:AddObject(x, y, table.getweighted(self.biome.walls))
     end
 
     if self.door ~= nil then
-        renderer:AddArch(x, y, "door1_locked")
+        renderer:AddObject(x, y, "door1_locked")
     end
 
     if self.decor and self.biome.floordecor then
-        renderer:AddArch(x, y, table.getweighted(self.biome.floordecor))
+        renderer:AddObject(x, y, table.getweighted(self.biome.floordecor))
     end
 
     if self.mob and self.biome.monsters then
         local mob = table.getweighted(self.biome.monsters)
 
         if mob and mob.arch then
-            renderer:AddArch(x, y, mob.arch)
+            renderer:AddObject(x, y, mob.arch)
         end
     end
 end

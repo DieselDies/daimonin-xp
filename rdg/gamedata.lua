@@ -22,12 +22,13 @@ local function read_archetypes(filepath)
     return s
 end
 
-function GameData.new(object_path, image_path, autojoin_path)
+function GameData.new(object_path, image_path, image_data_path, autojoin_path)
     local self = setmetatable({}, GameData)
     self.__index = self
 
     self.object_path = tostring(object_path)
     self.image_path = tostring(image_path)
+    self.image_data_path = tostring(image_data_path)
     self.autojoin_path = tostring(autojoin_path)
 
     return self

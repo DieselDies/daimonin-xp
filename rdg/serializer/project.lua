@@ -10,12 +10,14 @@ setmetatable(Project,
     end,
 })
 
-function Project.new()
+function Project.new(filename)
     local self = setmetatable({}, Project)
     self.__index = self
+    self.template = Template("defs.dungeon")
 
-    self.generation = Template("defs.dungeon")
-    self.filename = nil
+    if filename then
+        self:Load(filename)
+    end
 
     return self
 end
@@ -27,13 +29,13 @@ function Project:Load(filename)
     end
 
     local data = assert(loadfile(filename))()
-    self.generation = Template("defs.dungeon")
-    self.generation:Load(data)
+    self.template = Template("defs.dungeon")
+    self.template:Load(data)
     self.filename = filename
 end
 
 function Project:New()
-    self.generation:Clear()
+    self.template:Clear()
     self.filename = nil
 end
 
@@ -50,7 +52,7 @@ function Project:Save(filename)
     local file = io.open(filename, "wb")
     io.output(file)
     io.write("return\n{\n    ")
-    io.write(self.generation:Save())
+    io.write(self.template:Save())
     io.write("}\n")
     io.close(file)
 
@@ -58,7 +60,7 @@ function Project:Save(filename)
 end
 
 function Project:Convert()
-    local generation = self.generation:Save()
+    local generation = self.template:Save()
 
     if generation == "" then
         return nil

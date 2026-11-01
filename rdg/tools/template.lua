@@ -34,7 +34,7 @@ function Template.new(definition)
 end
 
 function Template:GetName()
-    local name = ffi.string(self.name)
+    local name = self.name and ffi.string(self.name) or ""
 
     if not name or name == "" then
         name = "<unnamed template>"

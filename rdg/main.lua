@@ -18,6 +18,7 @@ local difficulty
 local mappath
 local dspath
 local archpath
+local imagepath
 local imagedatapath
 local autojoinpath
 local daemon
@@ -56,8 +57,11 @@ for n = 1, #arg do
     if not archpath then
         _, _, archpath = string.find(arg[n], "--archpath=(%S+)")
     end
+    if not imagepath then
+        _, _, imagepath = string.find(arg[n], "--imagepath=(%S+)")
+    end
     if not imagedatapath then
-        _, _, imagedatapath = string.find(arg[n], "--imagepath=(%S+)")
+        _, _, imagedatapath = string.find(arg[n], "--imagedatapath=(%S+)")
     end
     if not autojoinpath then
         _, _, autojoinpath = string.find(arg[n], "--autojoinpath=(%S+)")
@@ -75,6 +79,7 @@ nrof_dungeons = nrof_dungeons or 1
 mappath = mappath or "output"
 dspath = dspath or "."
 archpath = archpath or "../arch/archetypes"
+imagepath = imagepath or "arch"
 imagedatapath = imagedatapath or "../arch/facetree"
 autojoinpath = autojoinpath or "../arch/dev/editor/conf/autojoin.txt"
 format = format or "daimonin"
@@ -91,7 +96,7 @@ require("tools.table_ext")
 require("54compat")
 require("dungeon")
 
-Game = GameData(archpath, imagedatapath, autojoinpath)
+Game = GameData(archpath, imagepath, imagedatapath, autojoinpath)
 
 if love ~= nil then
     print("Initializing GUI...")
@@ -102,7 +107,7 @@ if love ~= nil then
     require("visual.ui.quickbar")
     require("visual.ui.menu")
     require("visual.ui.save")
-    require("visual.ui.debugview")
+    require("visual.ui.projectview")
     require("visual.ui.mapview")
     require("serializer.project")
     require("exports." .. format .. ".renderer")
@@ -112,17 +117,16 @@ if love ~= nil then
 
     Widgets["main console"] = Console("Console", 0, -1, nil, 200)
     Widgets["main menu"] = MainMenu()
-    Widgets["save"] = SaveDialog()
 
     if dungeon_template then
         table.insert(AsyncTasks, coroutine.create(function()
-            table.insert(Widgets, DebugView(dungeon_template, test_seed))
+            ProjectView(Project(dungeon_template), nil, test_seed)
         end))
     end
 
     if unit_test then
         table.insert(AsyncTasks, coroutine.create(function()
-            table.insert(Widgets, DebugView(nil, test_seed, "tests/" .. unit_test))
+            ProjectView(nil, "tests/" .. unit_test, test_seed)
         end))
     end
 end

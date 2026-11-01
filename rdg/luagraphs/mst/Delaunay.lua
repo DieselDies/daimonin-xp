@@ -1,6 +1,6 @@
 
 
-{}
+local Delaunay = {}
 Delaunay.__index = Delaunay
 
 function Delaunay:run(G)

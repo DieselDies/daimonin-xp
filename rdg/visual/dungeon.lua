@@ -6,7 +6,7 @@ function Dungeon:Draw(what)
     love.graphics.setColor(1,1,1,1)
     love.graphics.line(0, 0, self.width, 0)
     love.graphics.line(0,0,0,self.height)
-    love.graphics.line(0,self.height,self.height, self.width)
+    love.graphics.line(0, self.height, self.width, self.height)
     love.graphics.line(self.width,0,self.width,self.height)
 
     for i = 1, #what do

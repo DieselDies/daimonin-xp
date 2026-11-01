@@ -54,26 +54,16 @@ function MainMenu:Draw()
     imgui.BeginMainMenuBar()
     if imgui.BeginMenu("File") then
         if imgui.MenuItem_Bool("New") then
-            OpenProject:New()
+            ProjectView(Project())
         end
 
         if imgui.BeginMenu("Open") then
             for _, filename in pairs(love.filesystem.getDirectoryItems("saves")) do
                 if filename ~= "_list.lua" and imgui.MenuItem_Bool(filename) then
-                    DebugView("saves/" .. filename, nil, nil, "defs/dungeon")
-                    --table.insert(Widgets, DebugView("saves/" .. filename, nil, nil, "defs/dungeon"))
-                    --OpenProject:Load("saves/" .. filename)
+                    ProjectView(Project("saves/" .. filename))
                 end
             end
             imgui.EndMenu()
-        end
-
-        if imgui.MenuItem_Bool("Save") then
-            if not OpenProject.filename then
-                Widgets["save"]:Show()
-            else
-                OpenProject:Save()
-            end
         end
 
         if imgui.MenuItem_Bool("Export") then
@@ -89,7 +79,7 @@ function MainMenu:Draw()
     end
 
     if imgui.BeginMenu("Settings") then
-        for k, v in pairs(MainMenu.Settings) do
+        for _, v in pairs(MainMenu.Settings) do
             tooltip(v, true)
             imgui.SameLine()
 
@@ -113,7 +103,7 @@ function MainMenu:Draw()
     if imgui.BeginMenu("Tests") then
         for _, filename in pairs(love.filesystem.getDirectoryItems("tests")) do
             if imgui.MenuItem_Bool(filename) then
-                DebugView(nil, nil, "tests/" .. filename)
+                ProjectView(nil, "tests/" .. filename)
             end
         end
         imgui.EndMenu()
