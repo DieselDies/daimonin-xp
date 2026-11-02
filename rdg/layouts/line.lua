@@ -192,11 +192,12 @@ local function separate_room(room, parent, rooms)
         parent.pos.x + parent.width + separation_x)
 
     if not best_position then
-        return nil
+        return false
     end
 
     room.pos.x = best_position.x
     room.pos.y = best_position.y
+    return true
 end
 
 function Layout:new(p_template, p_data, path)
@@ -266,7 +267,9 @@ function Layout:NextRoom(grid, rooms, parent, biome, prefabs)
     new_room.roomid = #rooms + 1
 
     if parent then
-        separate_room(new_room, parent, rooms)
+        if not separate_room(new_room, parent, rooms) then
+            return nil
+        end
     end
 
     return new_room
