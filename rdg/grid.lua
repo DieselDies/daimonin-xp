@@ -47,23 +47,53 @@ function Grid:Compress(min_x, min_y, max_x, max_y, move_tiles)
     local new_height = max_y - min_y + 1
 
     if move_tiles then
+        local tiles = {}
+
         for x = 1, new_width do
+            tiles[x] = {}
             for y = 1, new_height do
-                self.tiles[x][y] = self.tiles[x + min_x - 1][y + min_y - 1]
+                local tile = self.tiles[x + min_x - 1][y + min_y - 1]
+                tiles[x][y] = tile
+                tile.x = x
+                tile.y = y
+            end
+        end
+
+        self.tiles = tiles
+    else
+        for x = 1, self.width do
+            if x > new_width then
+                self.tiles[x] = nil
+            else
+                for y = new_height + 1, self.height do
+                    self.tiles[x][y] = nil
+                end
             end
         end
     end
 
-    for x = new_width + 1, self.width do
-        for y = new_height + 1, self.height do
-            self.tiles[x][y] = nil
-        end
-
-        self.tiles[x] = nil
-    end
-
     self.width = new_width
     self.height = new_height
+end
+
+function Grid:Expand(width, height)
+    width = math.max(width, self.width)
+    height = math.max(height, self.height)
+
+    for x = 1, width do
+        if not self.tiles[x] then
+            self.tiles[x] = {}
+        end
+
+        for y = 1, height do
+            if not self.tiles[x][y] then
+                self.tiles[x][y] = Tile(x, y)
+            end
+        end
+    end
+
+    self.width = width
+    self.height = height
 end
 
 function Grid:CopyTo(other, off_x, off_y)

@@ -104,7 +104,6 @@ if love ~= nil then
     require("visual.dungeon")
     require("loveengine")
     require("visual.ui.console")
-    require("visual.ui.quickbar")
     require("visual.ui.menu")
     require("visual.ui.save")
     require("visual.ui.projectview")

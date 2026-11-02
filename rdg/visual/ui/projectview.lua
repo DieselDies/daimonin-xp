@@ -14,10 +14,9 @@ setmetatable(ProjectView,
     end,
 })
 
-local function attempt_generation(template, seed)
+local function attempt_generation(self, seed)
     local max_attempts = MainMenu.Settings.GenerationAttempts.data[0]
     local attempts = 0
-    local dungeon = nil
     local success = false
 
     if tonumber(seed) then
@@ -29,15 +28,17 @@ local function attempt_generation(template, seed)
 
     for i = 1, max_attempts do
         attempts = attempts + 1
-        dungeon = Dungeon.Create(seed, template:ToDungeon())
+        self.dungeon = Dungeon.Create(seed, self.template:ToDungeon())
 
-        if dungeon and dungeon.completed then
+        if self.dungeon and (
+            self.dungeon.completed or MainMenu.Settings.RenderFailures.data[0]
+        ) then
+            self:RedrawDungeon(self.dungeon)
+        end
+
+        if self.dungeon and self.dungeon.completed then
             success = true
             break
-        else
-            if not MainMenu.Settings.RenderFailures.data[0] then
-                dungeon = nil
-            end
         end
 
         YieldIfVisual()
@@ -49,7 +50,7 @@ local function attempt_generation(template, seed)
         print(tostring(attempts) .. " attempts failed to generate a dungeon.")
     end
 
-    return dungeon
+    return self.dungeon
 end
 
 function ProjectView.new(project, test_path, seed)
@@ -110,11 +111,11 @@ function ProjectView:UpdateDungeon()
         end
     else
         if MainMenu.Settings.SingleThreaded.data[0] then
-            self:RedrawDungeon(attempt_generation(self.template, tonumber(ffi.string(self.seed))))
+            attempt_generation(self, tonumber(ffi.string(self.seed)))
         else
             table.insert(AsyncTasks, coroutine.create(
                 function()
-                    self:RedrawDungeon(attempt_generation(self.template, tonumber(ffi.string(self.seed))))
+                    attempt_generation(self, tonumber(ffi.string(self.seed)))
                 end
             ))
         end
@@ -147,10 +148,18 @@ function ProjectView:Draw()
                         self.project:Save()
                     end
                 end
+
+                if imgui.MenuItem_Bool("Export") then
+                    if not self.dungeon then
+                        print("Cannot export a dungeon until a generation has been made!")
+                    else
+                        self.dungeon:Export("generated", 1)
+                        print("Exported dungeon to: generated/")
+                    end
+                end
             end
 
             if imgui.MenuItem_Bool("Close") then
-                -- TODO: Add unsaved changes prompt here
                 self.open[0] = false;
             end
 
@@ -198,6 +207,8 @@ function ProjectView:Draw()
 end
 
 function ProjectView:Close()
+    -- TODO: Add unsaved changes prompt here
+
     for index, widget in ipairs(Widgets) do
         if widget == self then
             table.remove(Widgets, index)
