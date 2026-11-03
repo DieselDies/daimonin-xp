@@ -28,7 +28,6 @@ function Template.new(definition)
     end
 
     require("serializer.basetypes")(self)
-    require("defs.daimonin.gameobject")(self)
 
     return self
 end

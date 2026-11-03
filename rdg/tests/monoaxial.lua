@@ -47,6 +47,7 @@ local function execute_test(template, seed)
 
     print("Test seed: " .. tostring(self.seed))
     math.randomseed(self.seed)
+    biome.corridor_style.minimize_corridor_length = template.minimize_corridor_length[0]
 
     local offset = {}
 
@@ -109,6 +110,7 @@ return
             "cardinal",
             "packed",
             "shared_wall",
+            "minimize_corridor_length",
             "offset",
             "test",
         },
@@ -132,6 +134,11 @@ return
             type = "bool",
             tooltip = "Packs rooms closer together by 1px. This is only useful if 'packed' is also true, as rooms will share walls if both are true.",
         },
+        minimize_corridor_length =
+        {
+            type = "bool",
+            tooltip = "Minimize the length of corridors connecting two rooms. This only affects angled corridors, as direct-connected corridors are already at their shortest.",
+        },
         offset =
         {
             type = "gaussian",
@@ -148,6 +155,7 @@ return
         cardinal = true,
         packed = true,
         shared_wall = true,
+        minimize_corridor_length = false,
         offset =
         {
             skew = 1,

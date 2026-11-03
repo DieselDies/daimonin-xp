@@ -2,7 +2,7 @@ require("tools.delaunay")
 local vary = require("tools.vary")
 
 local Layout = {}
-Layout.__index = Layout
+
 setmetatable(Layout, 
 {
     __call = function(l, ...)

@@ -553,6 +553,10 @@ function Dungeon:VerifyPaths()
     local dest_node = self.grid:GetTile(self.end_room:GetCenter())
 
     local as_heuristic = function(n)
+        -- TODO: When a settings file is added to specify generation settings, allow these heuristics
+        -- to be specified. Commented-out is Chebyshev, in-use is Manhattan. 
+        -- Manhattan heuristics prefer not using diagonal movement.
+        -- return math.max(math.abs(dest_node.x - n.x), math.abs(dest_node.y - n.y))
         return math.abs(dest_node.x - n.x) + math.abs(dest_node.y - n.y)
     end
 

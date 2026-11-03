@@ -1,21 +1,17 @@
 local bresenham = require("tools.bresenham")
 require("tools.delaunay")
 
-local function bresenham_plot(x, y, _, tbl)
-    local pt = Point(x, y)
-
-    -- covers 1 of the corner cases. The other is covered by removing the last index in the whole array
-    if tbl[#tbl] ~= pt then
-        table.insert(tbl, Point(x, y))
+local function bresenham_plot(x, y, _, points)
+    local point = Point(x, y)
+    if points[#points] ~= point then
+        table.insert(points, point)
     end
     return true
 end
 
-function GenerateEdges(out, data, width, height)
+return function(out, data, width, height)
     out = out or {}
-
-    local verts =
-    {
+    local vertices = {
         {x = 1, y = 1},
         {x = 1, y = height},
         {x = width, y = height},
@@ -23,18 +19,11 @@ function GenerateEdges(out, data, width, height)
         {x = 1, y = 1},
     }
 
-    -- plot a line connecting each sample point 
-    for i = 1, #verts - 1 do
-        local x1 = verts[i].x
-        local y1 = verts[i].y
-        local x2 = verts[i + 1].x
-        local y2 = verts[i + 1].y
-
-        bresenham.line(x1, y1, x2, y2, bresenham_plot, out)
+    for i = 1, #vertices - 1 do
+        local first = vertices[i]
+        local last = vertices[i + 1]
+        bresenham.line(first.x, first.y, last.x, last.y, bresenham_plot, out)
     end
 
-    -- Don't duplicate the first corner
     table.remove(out, #out)
 end
-
-return GenerateEdges

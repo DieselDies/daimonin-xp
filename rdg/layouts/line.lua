@@ -1,5 +1,6 @@
 local vary = require("tools.vary")
 require("tools.delaunay")
+require("tools.normal")
 
 local Layout = {}
 
