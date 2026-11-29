@@ -64,12 +64,15 @@ function love.draw()
     love.graphics.setCanvas()
     love.graphics.setColor(255, 255, 255)
 
-    --imgui.ShowDemoWindow()
-
     for _, widget in pairs(Widgets) do
         if widget.open then
             widget:Draw()
         end
+    end
+
+    local demo_menu_open = Widgets["main menu"].demo_menu_open
+    if demo_menu_open[0] then
+        imgui.ShowDemoWindow(demo_menu_open)
     end
 
     imgui.Render()

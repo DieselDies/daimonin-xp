@@ -153,7 +153,17 @@ end
 
 function AddDebugRect(pt1, pt2, pt3, pt4)
     if love then
-        if pt2 == nil then
+        if type(pt2) == "number" and type(pt3) == "number" then
+            local top_left = Point(pt1.x, pt1.y)
+            local top_right = Point(pt1.x + pt2, pt1.y)
+            local bottom_right = Point(pt1.x + pt2, pt1.y + pt3)
+            local bottom_left = Point(pt1.x, pt1.y + pt3)
+
+            table.insert(DebugLines, {top_left, top_right})
+            table.insert(DebugLines, {top_right, bottom_right})
+            table.insert(DebugLines, {bottom_right, bottom_left})
+            table.insert(DebugLines, {bottom_left, top_left})
+        elseif pt2 == nil then
             table.insert(DebugLines, {pt1[1], pt1[2]})
             table.insert(DebugLines, {pt1[2], pt1[3]})
             table.insert(DebugLines, {pt1[3], pt1[4]})

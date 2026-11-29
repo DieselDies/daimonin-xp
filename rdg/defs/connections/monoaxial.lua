@@ -1,9 +1,16 @@
-return 
+return
 {
     order =
     {
         "placement_offset",
         "minimize_corridor_length",
+        "include_doors",
+    },
+    include_doors =
+    {
+        type = "bool",
+        default = true,
+        tooltip = "Place doors in room walls removed to connect rooms.",
     },
     minimize_corridor_length =
     {

@@ -97,7 +97,9 @@ function Grid:Expand(width, height)
 end
 
 function Grid:CopyTo(other, off_x, off_y)
-    if not other.tiles[off_x + self.width - 1] or not other.tiles[off_x + self.width - 1][off_y + self.height - 1] then
+    if off_x < 1 or off_y < 1 or
+        not other.tiles[off_x + self.width - 1] or
+        not other.tiles[off_x + self.width - 1][off_y + self.height - 1] then
         return false
     end
 

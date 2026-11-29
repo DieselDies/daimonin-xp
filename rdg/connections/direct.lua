@@ -1,7 +1,17 @@
 require("tile")
 require("tools.normal")
+local connect = require("connections.connect")
 
 local Direct = {}
+
+function Direct:Connect(src, dest)
+    local style = src.biome.corridor_style
+    local width = table.getrange(src.biome.corridor_width)
+    local conn_pts = self:GetConnectionPoints(src, dest, style)
+
+    return connect(src, dest, conn_pts, width)
+end
+
 function Direct:GetConnectionPoints(src, dest, style)
     local src_center = src:GetCenter()
     local dest_center = dest:GetCenter()

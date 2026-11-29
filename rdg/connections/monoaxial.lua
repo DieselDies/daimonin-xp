@@ -1,8 +1,23 @@
 require("tile")
 require("tools.normal")
+local connect = require("connections.connect")
+local add_doors = require("connections.doors")
 
 local Monoaxial = {}
 Monoaxial.__index = Monoaxial
+
+function Monoaxial:Connect(src, dest)
+    local style = src.biome.corridor_style
+    local width = table.getrange(src.biome.corridor_width)
+    local conn_pts = self:GetConnectionPoints(src, dest, style, width)
+    local walls_removed = connect(src, dest, conn_pts, width)
+
+    if walls_removed and style.include_doors then
+        add_doors(walls_removed)
+    end
+
+    return walls_removed
+end
 
 local function get_connection_path(src, dest, pt)
     local src_c = src:GetCenter()

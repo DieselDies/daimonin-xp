@@ -5,8 +5,10 @@ local Float = require("serializer.float")
 local Class = require("serializer.class")
 local Distribution = Class({})
 
+local UNIFORM_KEY = "_uniform_distribution"
+
 function Distribution.new()
-    return {_temp = ffi.new("char[128]")}
+    return {_temp = ffi.new("char[128]"), [UNIFORM_KEY] = ffi.new("bool[1]")}
 end
 
 function Distribution:Setup(base, name)
@@ -27,24 +29,45 @@ function Distribution:Process(ref, name, data)
         end
 
         tooltip(data)
+
+        if ref[UNIFORM_KEY] == nil then
+            ref[UNIFORM_KEY] = ffi.new("bool[1]")
+        end
+        imgui.Checkbox("uniform_distribution##" .. name, ref[UNIFORM_KEY])
+
+        local uniform = ref[UNIFORM_KEY][0]
+        local remove = nil
         local total = 0
         local num_elements = 0
         for k, v in pairs(ref) do
-            if k ~= "_temp" then
-                Float:Process(ref[k], k, {min = data.min, max = data.max})
-                if ref[k][0] < 0 then
-                    ref[k][0] = 0
+            if string.sub(k, 1, 1) ~= "_" then
+                if uniform then
+                    imgui.Text(k)
                 else
-                    num_elements = num_elements + 1
+                    Float:Process(ref[k], k, {min = data.min, max = data.max})
+                    if ref[k][0] < 0 then
+                        ref[k][0] = 0
+                    else
+                        num_elements = num_elements + 1
+                    end
+                    total = total + ref[k][0]
                 end
-                total = total + ref[k][0]
+
+                imgui.SameLine()
+                if imgui.Button("Remove##" .. k) then
+                    remove = k
+                end
             end
+        end
+
+        if remove ~= nil then
+            ref[remove] = nil
         end
 
         if total > 1 then
             local excess = (total - 1) / num_elements
             for k, v in pairs(ref) do
-                if ref[k][0] > 0 then
+                if string.sub(k, 1, 1) ~= "_" and ref[k][0] > 0 then
                     ref[k][0] = ref[k][0] - excess
                 end
             end
@@ -55,7 +78,11 @@ end
 
 function Distribution:Load(base, obj)
     for k, v in pairs(obj) do
-        base[k] = ffi.new("float[1]", v)
+        if k == UNIFORM_KEY then
+            base[k] = ffi.new("bool[1]", v)
+        else
+            base[k] = ffi.new("float[1]", v)
+        end
     end
 end
 
@@ -63,6 +90,10 @@ function Distribution:Save(str, obj, key)
     str = tab(str) .. "[\"" .. key .. "\"] =\n"
     str = tab(str) .. "{\n"
     tabcount = tabcount + 1
+
+    if obj[UNIFORM_KEY] and obj[UNIFORM_KEY][0] then
+        str = tab(str) .. "[\"" .. UNIFORM_KEY .. "\"] = true,\n"
+    end
 
     for k, v in pairs(obj) do
         if type(k) == "string" and string.sub(k, 1, 1) ~= "_" then

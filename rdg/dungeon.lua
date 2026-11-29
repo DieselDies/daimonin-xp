@@ -90,13 +90,15 @@ local function try_create_room(grid, graph, rooms, parent, biome, layout, prefab
     while not room and attempts < 50 do
         room = layout:NextRoom(grid, rooms, parent, biome, prefabs)
         attempts = attempts + 1
+        if room == false then
+            return false
+        end
 
         -- Check if this would cause an intersection between graph node connections.
-        -- TODO: Factor in biome.allow_corridor_intersection
-        -- Might also need to add a biome.allow_wall_intersection for outdoor maps with buildings
+        -- TODO: Might also need to add a biome.allow_wall_intersection for outdoor maps with buildings
         -- since corridors (paths) can safely intersect, but if they intersect with a building
         -- during actual corridor connection they would ruin the building
-        if parent and room then
+        if parent and room and not biome.allow_corridor_intersection then
             local conn = Edge(room:GetCenter(), parent:GetCenter())
 
             for _, branch in pairs(graph:edges():enumerate()) do
@@ -111,6 +113,13 @@ local function try_create_room(grid, graph, rooms, parent, biome, layout, prefab
     return room
 end
 
+local function assign_room_to_area(room)
+    local area = room.layout and room.layout.data and room.layout.data.area
+    if area then
+        table.insert(area.roomids, room.roomid)
+    end
+end
+
 --------------------------------------------------
 -- Public functions
 --------------------------------------------------
@@ -118,54 +127,35 @@ end
 function Dungeon.Create(input_seed, template, template_name)
     local seed = input_seed or math.random(1, 1000000000)
     local dungeon = Dungeon(template, seed)
-
     dungeon.template_name = template_name
-    dungeon:LoadFeatures()
 
-    if not dungeon:LoadPrefabRooms() then
-        print("Dungeon generation failed: Required prefab room selection failed.")
-        return dungeon
+    local step_definitions = require("generation_steps")
+    local definitions_by_name = {}
+    for _, step in ipairs(step_definitions) do
+        definitions_by_name[step.name] = step
     end
 
-    if not dungeon:GenerateMainPath() then
-        print("Dungeon generation failed: Room generation failed.")
-        return dungeon
+    local steps = dungeon.generation_steps
+    if steps == nil then
+        steps = {}
+        for _, step in ipairs(step_definitions) do
+            table.insert(steps, {name = step.name, enabled = true})
+        end
     end
 
-    dungeon:GenerateBranches()
+    for _, step in ipairs(steps) do
+        local definition = definitions_by_name[step.name]
+        if not definition then
+            print("Dungeon generation failed: Unknown generation step '" .. tostring(step.name) .. "'.")
+            return dungeon
+        end
 
-    if not dungeon:AlignToOrigin() then
-        print("Dungeon generation failed: Attempted to generate a dungeon larger than maximum dimensions.")
-        return dungeon
-    end
-
-    if not dungeon:PlaceRooms() then
-        print("Dungeon generation failed: Room placement failed.")
-        return dungeon
-    end
-
-    --if 1==1 then return dungeon end
-
-    --dungeon:CompactRooms()
-    dungeon:FillFloors()
-
-    if not dungeon:ConnectRooms() then
-        print("Dungeon generation failed: Room connection failed.")
-        return dungeon
-    end
-
-    dungeon:Decorate()
-
-    if not dungeon:AddFeatures() then
-        print("Dungeon generation failed: Feature addition failed.")
-        return dungeon
-    end
-
-    dungeon:PopulateMobs()
-
-    if not dungeon:VerifyPaths() then
-        print("Dungeon generation failed: A* validation failed.")
-        return dungeon
+        if step.enabled then
+            if definition.run(dungeon, step) == false then
+                print("Dungeon generation failed: " .. definition.failure)
+                return dungeon
+            end
+        end
     end
 
     dungeon.completed = true
@@ -182,7 +172,9 @@ function Dungeon.new(template, seed)
     self.grid = Grid:Create(self.width, self.height)
     self.seed = seed
     self.prefab_rooms = {}
-    self.boss_rooms = {}
+    self.boss_prefabs = {}
+    self.required_prefabs = {}
+    self.areas = {}
     self.graph = require("luagraphs.data.graph").create(1)
     self.start_room = nil
     self.end_room = nil
@@ -190,6 +182,7 @@ function Dungeon.new(template, seed)
     self.prefabs = {}
     self.path = {}
     self.completed = false
+    self.rooms_placed = false
     self.debug_points = {}
     self.debug_lines = {}
 
@@ -234,36 +227,31 @@ function Dungeon:LoadFeatures()
 end
 
 function Dungeon:LoadPrefabRooms()
-    for bid, biome in ipairs(self.biomes) do
+    for _, biome in ipairs(self.biomes) do
         self.prefabs[biome] = {}
+        self.boss_prefabs[biome] = {}
 
         for path, layout in pairs(biome.layout.path_groups) do
             self.prefabs[biome][path] = {}
+            self.boss_prefabs[biome][path] = {}
 
             for _, prefab in pairs(layout.prefabs) do
                 local room = Room:CreatePrefab("prefab/" .. prefab.filename, biome)
 
                 if room then
-                    self.prefabs[biome][path][room] = prefab.generation_chance
-                end
-            end
-        end
+                    if prefab.boss_room then
+                        self.boss_prefabs[biome][path][room] = 1
+                    else
+                        self.prefabs[biome][path][room] = prefab.generation_chance
+                    end
 
-        if bid == #self.biomes then
-            if biome.boss_room_templates == nil then
-                print("Biome without boss room: " .. tostring(bid))
-                return false
-            end
-
-            for roomfile, odds in pairs(biome.boss_room_templates) do
-                local room = Room:CreatePrefab("prefab/" .. roomfile, biome)
-
-                if not room then
-                    print("Could not load boss room: " .. roomfile)
+                    if prefab.required then
+                        self.required_prefabs[room] = true
+                    end
+                elseif prefab.required then
+                    print("Could not load required prefab: " .. prefab.filename)
                     return false
                 end
-
-                self.boss_rooms[room] = odds
             end
         end
     end
@@ -271,32 +259,106 @@ function Dungeon:LoadPrefabRooms()
     return true
 end
 
+function Dungeon:BiomeSplit()
+    local biome_split = require("biome_splits." .. self.biome_split.biome_split)(self)
+    return biome_split:Process()
+end
+
+function Dungeon:GenerateAreas(params)
+    local areas = {}
+
+    for _, settings in ipairs(params and params.areas or {}) do
+        local name = settings.name
+
+        if not name or name == "" then
+            print("Area generation failed: Every area needs a name.")
+            return false
+        end
+
+        if areas[name] then
+            print("Area generation failed: Duplicate area name '" .. name .. "'.")
+            return false
+        end
+
+        local width = table.getrange(settings.width)
+        local height = table.getrange(settings.height)
+        local max_x = self.width - width - 1
+        local max_y = self.height - height - 1
+
+        if max_x < 1 or max_y < 1 then
+            print("Area generation failed: Area '" .. name .. "' does not fit in the dungeon.")
+            return false
+        end
+
+        local pos = Point(math.random(1, max_x), math.random(1, max_y))
+        areas[name] =
+        {
+            name = name,
+            pos = pos,
+            center = Point(pos.x + width / 2, pos.y + height / 2),
+            width = width,
+            height = height,
+            roomids = {},
+        }
+    end
+
+    self.areas = areas
+    return true
+end
+
+function Dungeon:ApplyShaders(step)
+    if not step.shader or step.shader == "" then
+        return true
+    end
+
+    local shader = require("shaders." .. step.shader)(self, step)
+    return shader:Process() ~= false
+end
+
 function Dungeon:GenerateMainPath()
-    local length = table.getrange(self.length)
+    local length = self.length
+    local biome_boundaries = self.biome_boundaries
     local bid = 1
     local biome = self.biomes[bid]
-    local biome_length = length / #self.biomes
-    local biome_boundaries = {}
-    local layout = require("layouts." .. biome.layout.layout)(biome.layout.path_groups)
+    local layout = require("layouts." .. biome.layout.layout)(
+        biome.layout.path_groups, nil, nil, self.areas)
     local parent = nil
     local room = nil
-
-    for i = 1, #self.biomes - 1 do
-        -- TODO: make this configurable
-        table.insert(biome_boundaries, math.floor(i * biome_length + math.random(0.5, 1)))
-    end
 
     for depth = 1, length do
         if bid <= #biome_boundaries and depth == biome_boundaries[bid] + 1 then
             bid = bid + 1
             biome = self.biomes[bid]
-            layout = require("layouts." .. biome.layout.layout)(biome.layout.path_groups)
+            layout = require("layouts." .. biome.layout.layout)(
+                biome.layout.path_groups, nil, nil, self.areas)
         end
 
-        if depth == length then
-            room = try_create_room(self.grid, self.graph, self.rooms, parent, biome, layout:Inherit(), { main_path = self.boss_rooms })
+        local boss_pool = self.boss_prefabs[biome] and self.boss_prefabs[biome].main_path
+        if depth == length and boss_pool and next(boss_pool) then
+            room = try_create_room(self.grid, self.graph, self.rooms, parent, biome, layout:Inherit(), { main_path = boss_pool })
+
+            if room == false then
+                return false
+            end
+
+            if not room then
+                local required = false
+                for boss in pairs(boss_pool) do
+                    if self.required_prefabs[boss] then
+                        required = true
+                    end
+                end
+
+                if not required then
+                    room = try_create_room(self.grid, self.graph, self.rooms, parent, biome, layout:Inherit(), { main_path = {} })
+                end
+            end
         else
             room = try_create_room(self.grid, self.graph, self.rooms, parent, biome, layout:Inherit(), self.prefabs[biome])
+        end
+
+        if room == false then
+            return false
         end
 
         if not room then
@@ -305,13 +367,19 @@ function Dungeon:GenerateMainPath()
         end
 
         table.insert(self.rooms, room)
-        parent = room
+
+        if room.prefab and self.prefabs[biome] then
+            self.prefabs[biome][room.layout.path][room] = nil
+        end
+
+        assign_room_to_area(room)
 
         if depth > 1 then
             self.graph:addEdge(depth - 1, room.roomid)
         end
 
         layout:Update()
+        parent = room
 
         if depth == 1 then
             room.start_node = true
@@ -331,9 +399,13 @@ function Dungeon:GenerateBranches()
 
     local function follow_branch(parent, layout, depth)
         local room = try_create_room(self.grid, self.graph, self.rooms, parent, parent.biome, layout, self.prefabs[parent.biome])
+        if room == false then
+            return false
+        end
 
         if room and depth <= max_depth then
             table.insert(self.rooms, room)
+            assign_room_to_area(room)
             self.graph:addEdge(parent.roomid, room.roomid)
             stack:push({room, depth})
 
@@ -341,6 +413,8 @@ function Dungeon:GenerateBranches()
                 self.prefabs[parent.biome][layout.path][room] = nil
             end
         end
+
+        return true
     end
 
     for i = 2, max_depth do
@@ -359,9 +433,36 @@ function Dungeon:GenerateBranches()
                 layout = layout:Branch("sub_branches")
             end
 
-            follow_branch(base[1], layout, depth + 1)
+            if not follow_branch(base[1], layout, depth + 1) then
+                return false
+            end
         end
     end
+
+    local placed = {}
+    for _, room in ipairs(self.rooms) do
+        placed[room] = true
+    end
+
+    -- Boss rooms are only placed by GenerateMainPath, and only one per dungeon,
+    -- so they are validated there rather than here.
+    local boss_rooms = {}
+    for _, paths in pairs(self.boss_prefabs) do
+        for _, pool in pairs(paths) do
+            for boss in pairs(pool) do
+                boss_rooms[boss] = true
+            end
+        end
+    end
+
+    for prefab in pairs(self.required_prefabs) do
+        if not placed[prefab] and not boss_rooms[prefab] then
+            print("Failed to place required prefab: " .. tostring(prefab.file))
+            return false
+        end
+    end
+
+    return true
 end
 
 function Dungeon:AlignToOrigin()
@@ -385,8 +486,26 @@ function Dungeon:AlignToOrigin()
         end
     end
 
+    for _, area in pairs(self.areas) do
+        if area.pos.x < lowest_x then
+            lowest_x = area.pos.x
+        end
+        if area.pos.y < lowest_y then
+            lowest_y = area.pos.y
+        end
+        if area.pos.x + area.width > highest_x then
+            highest_x = area.pos.x + area.width
+        end
+        if area.pos.y + area.height > highest_y then
+            highest_y = area.pos.y + area.height
+        end
+    end
+
+    local shift_x = -lowest_x + 1
+    local shift_y = -lowest_y + 1
+
     for _, room in ipairs(self.rooms) do
-        room:Shift(-lowest_x + 1, -lowest_y + 1)
+        room:Shift(shift_x, shift_y)
     end
 
     for _, room in ipairs(self.rooms) do
@@ -399,7 +518,19 @@ function Dungeon:AlignToOrigin()
 
     self.width = highest_x - lowest_x + 1
     self.height = highest_y - lowest_y + 1
-    self.grid:Compress(lowest_x, lowest_y, highest_x, highest_y)
+
+    for _, area in pairs(self.areas) do
+        area.pos.x = area.pos.x + shift_x
+        area.pos.y = area.pos.y + shift_y
+        area.center.x = area.center.x + shift_x
+        area.center.y = area.center.y + shift_y
+    end
+
+    if self.rooms_placed then
+        self.grid:Compress(lowest_x, lowest_y, highest_x, highest_y, true)
+    else
+        self.grid = Grid:Create(self.width, self.height)
+    end
 
     return true
 end
@@ -449,25 +580,53 @@ function Dungeon:SelectEndpoints()
     self.end_room = self.rooms[furthest_node]
 end
 
+local function get_biome_index(biomes, biome)
+    for i, b in ipairs(biomes) do
+        if b == biome then
+            return i
+        end
+    end
+end
+
+-- Determines which room controls the connection
+function Dungeon:SelectConnectionSettings(room1, room2)
+    local idx1 = get_biome_index(self.biomes, room1.biome)
+    local idx2 = get_biome_index(self.biomes, room2.biome)
+
+    if not idx1 or not idx2 or idx1 == idx2 then
+        return false
+    end
+
+    local boundaries = self.biome_split.boundaries
+    local boundary = boundaries and boundaries[math.min(idx1, idx2)]
+    local source = boundary and boundary.connection_source
+    source = source and source.connection_source
+
+    local use_later_biome = source == "next_biome"
+    return use_later_biome == (idx1 < idx2)
+end
+
 function Dungeon:ConnectRooms()
     for _, branch in pairs(self.graph:edges():enumerate()) do
         local room1 = self.rooms[branch:from()]
         local room2 = self.rooms[branch:to()]
-        local walls_removed = room1:ConnectTo(room2)
+        local walls_removed = room1:ConnectTo(room2, self:SelectConnectionSettings(room1, room2))
 
         if not walls_removed then
             return false
         end
 
-        if #walls_removed.self > 0 and #walls_removed.self < 3 then
-            for _, tile in ipairs(walls_removed.self) do
-                tile.door = true
+        if walls_removed ~= true then
+            if #walls_removed.self > 0 and #walls_removed.self < 3 then
+                for _, tile in ipairs(walls_removed.self) do
+                    tile.door = true
+                end
             end
-        end
 
-        if #walls_removed.other > 0 and #walls_removed.other < 3 then
-            for _, tile in ipairs(walls_removed.other) do
-                tile.door = true
+            if #walls_removed.other > 0 and #walls_removed.other < 3 then
+                for _, tile in ipairs(walls_removed.other) do
+                    tile.door = true
+                end
             end
         end
     end
@@ -475,16 +634,25 @@ function Dungeon:ConnectRooms()
     return true
 end
 
--- Checks each tile in the dungeon, and if it is an empty floor,
--- or places a decorative item on it.
+-- Checks each tile in the dungeon, and if it is an empty floor, rolls each of
+-- its biome's floordecor groups and places a decoration from the first one that succeeds.
 function Dungeon:Decorate()
     for x = 1, self.grid.width do
         for y = 1, self.grid.height do
             local tile = self.grid:GetTile(x, y)
 
-            if tile.floor and not tile.wall then
-                if math.random() <= self.decor_density then
-                    tile.decor = true
+            if tile.floor and not tile.wall and tile.biome and tile.biome.floordecor then
+                for _, group in ipairs(tile.biome.floordecor) do
+                    local chance = group.probability and table.getrange(group.probability) or 0
+
+                    if group.decorations and math.random() * 100 < chance then
+                        local decor = table.getweighted(group.decorations)
+
+                        if decor then
+                            tile.decor = decor
+                            break
+                        end
+                    end
                 end
             end
         end
@@ -610,12 +778,13 @@ function Dungeon:FillFloors()
     end
 
     for _, r in ipairs(self.rooms) do
-        if not r.prefab then
+        if not r.prefab and r.ready_for_fill then
             local center = r:GetCenter()
 
             room = r
             require("tools.floodfill")(self.width, self.height, center.x, center.y,
                                         boundary, callback, true, true, node_visited)
+            r.ready_for_fill = false
         end
     end
 end
@@ -666,6 +835,7 @@ function Dungeon:CompactRooms()
 end
 
 function Dungeon:PlaceRooms()
+
     for _, room in ipairs(self.rooms) do
         if not room:PlaceOnGrid(self.grid) then
             print("Unable to place room " .. tostring(room.roomid) .. " at position: " .. tostring(room.pos))
@@ -673,5 +843,6 @@ function Dungeon:PlaceRooms()
         end
     end
 
+    self.rooms_placed = true
     return true
 end

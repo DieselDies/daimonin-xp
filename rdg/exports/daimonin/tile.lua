@@ -128,12 +128,8 @@ function Tile:Export(x, y, seed, neighbors)
         dump = dump .. export_arch("door1_locked", x, y, {"direction " .. tostring(self.door)})
     end
 
-    if self.decor then
-        local decor = table.getweighted(self.biome.floordecor)
-
-        if decor ~= nil then
-            dump = dump .. export_arch(decor, x, y)
-        end
+    if type(self.decor) == "string" then
+        dump = dump .. export_arch(self.decor, x, y)
     end
 
     if self.mob then

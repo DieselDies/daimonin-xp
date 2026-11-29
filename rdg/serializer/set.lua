@@ -16,24 +16,62 @@ end
 
 function Set:Process(ref, name, data)
     if imgui.TreeNodeEx_Str(name) then
-        imgui.InputText(name, ref._temp, 128)
-        imgui.SameLine()
+        local key_definition = data.template and data.template[data.key]
+        local key_is_string = key_definition == nil or key_definition.type == "string"
 
-        if imgui.Button("Add") and ref._temp and ref._temp[0] ~= 0 then
+        if key_is_string then
+            imgui.InputText(name, ref._temp, 128)
+            imgui.SameLine()
+        end
+
+        local key_value = key_is_string and ffi.string(ref._temp) or nil
+        local key_is_valid = not key_is_string or (key_value and key_value:match("%S") ~= nil)
+        if imgui.Button("Add") and key_is_valid then
             table.insert(ref, {})
-            ref[#ref][data.key] = ffi.new("char[128]")
-            ffi.copy(ref[#ref][data.key], ref._temp, 128)
+            local item = ref[#ref]
+
+            for _, field_name in ipairs(data.template.order or {}) do
+                local field = data.template[field_name]
+                if field.type and Template.setups[field.type] then
+                    Template.setups[field.type](item, field_name, field)
+                end
+            end
+
+            if key_is_string then
+                item[data.key] = ffi.new("char[128]")
+                ffi.copy(item[data.key], key_value)
+            end
         end
 
         tooltip(data)
         local remove = nil
+        local move_from = nil
+        local move_to = nil
 
         for i = 1, #ref do
             local set_name = tostring(i)
             if ref[i] ~= nil then
-                if ref[i][data.key] ~= nil and ref[i][data.key][0] ~= nil then
+                if key_is_string and ref[i][data.key] ~= nil and ref[i][data.key][0] ~= nil then
                     set_name = "<" .. set_name .. "> " .. ffi.string(ref[i][data.key]) .. "##" .. set_name
+                else
+                    set_name = "<" .. set_name .. "> Item##" .. set_name
                 end
+
+                imgui.BeginDisabled(i == 1)
+                if imgui.ArrowButton("##SetUp" .. tostring(i), imgui.ImGuiDir_Up) then
+                    move_from = i
+                    move_to = i - 1
+                end
+                imgui.EndDisabled()
+                imgui.SameLine()
+
+                imgui.BeginDisabled(i == #ref)
+                if imgui.ArrowButton("##SetDown" .. tostring(i), imgui.ImGuiDir_Down) then
+                    move_from = i
+                    move_to = i + 1
+                end
+                imgui.EndDisabled()
+                imgui.SameLine()
 
                 if imgui.Button("Remove##" .. tostring(i)) then
                     remove = i
@@ -49,6 +87,10 @@ function Set:Process(ref, name, data)
 
         if remove ~= nil then
             table.remove(ref, remove)
+        elseif move_from ~= nil then
+            if move_to >= 1 and move_to <= #ref then
+                ref[move_from], ref[move_to] = ref[move_to], ref[move_from]
+            end
         end
 
         imgui.TreePop()

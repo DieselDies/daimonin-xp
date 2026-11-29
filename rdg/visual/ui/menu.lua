@@ -27,7 +27,7 @@ MainMenu =
             text = "Generation attempts",
             tooltip = "How many attempts will be made to generate the dungeon before giving up.",
             type = "int",
-            data = ffi.new("int[1]", 10),
+            data = ffi.new("int[1]", 1),
         }
     }
 }
@@ -46,6 +46,7 @@ function MainMenu.new()
     self.__index = self
     self.filepicker = nil
     self.open = ffi.new("bool[1]", true)
+    self.demo_menu_open = ffi.new("bool[1]", false)
 
     return self
 end
@@ -96,6 +97,13 @@ function MainMenu:Draw()
             if imgui.MenuItem_Bool(filename) then
                 ProjectView(nil, "tests/" .. filename)
             end
+        end
+        imgui.EndMenu()
+    end
+
+    if imgui.BeginMenu("Tools") then
+        if imgui.MenuItem_Bool("IMGUI Demo Menu", nil, self.demo_menu_open[0], true) then
+            self.demo_menu_open[0] = not self.demo_menu_open[0]
         end
         imgui.EndMenu()
     end

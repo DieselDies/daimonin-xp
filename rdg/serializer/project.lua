@@ -29,6 +29,16 @@ function Project:Load(filename)
     end
 
     local data = assert(loadfile(filename))()
+    if data.biome_split then
+        if data.biome_split.length == nil and data.length ~= nil then
+            data.biome_split.length = data.length
+        end
+        if type(data.biome_split.length) == "number" then
+            data.biome_split.length = {data.biome_split.length, data.biome_split.length}
+        end
+        data.length = nil
+    end
+
     self.template = Template("defs.dungeon")
     self.template:Load(data)
     self.filename = filename

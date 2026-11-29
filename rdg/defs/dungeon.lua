@@ -1,3 +1,6 @@
+local generation_steps = require("generation_steps")
+local shaders = require("defs.shaders")
+
 return
 {
     order =
@@ -6,10 +9,10 @@ return
         "width",
         "height",
         "darkness",
-        "length",
-        "decor_density",
+        "biome_split",
         "mob_density",
         "biomes",
+        "generation_steps",
     },
     name =
     {
@@ -43,22 +46,14 @@ return
         max = 7,
         increment = 1,
     },
-    length =
+    biome_split =
     {
-        type = "int range",
-        tooltip = "A roll between the minimum and maximum values will be the shortest number of rooms from start to end.",
-        default = 7,
-        min = 1,
-        max = 30,
-        increment = 1,
-    },
-    decor_density = 
-    {
-        type = "float",
-        tooltip = "Probability that any given tile will have a decorative object on it.",
-        default = 0.05,
-        min = 0,
-        max = 1,
+        type = "selection",
+        name = "biome_split",
+        default = "simple_biome_split",
+        tooltip = "How the main path length is divided between biomes.",
+        options = "defs.biome_splits",
+        definition = "defs.biome_splits",
     },
     mob_density = 
     {
@@ -67,6 +62,14 @@ return
         default = 0.02,
         min = 0,
         max = 1,
+    },
+    generation_steps =
+    {
+        type = "generation steps",
+        label = "Generation steps",
+        tooltip = "Add, remove, enable, and reorder generation steps. Steps not in the list are not executed.",
+        steps = generation_steps,
+        shaders = shaders,
     },
     biomes =
     {
@@ -89,14 +92,13 @@ return
                 "floors",
                 "floordecor",
                 "walls",
-                "boss_room_templates",
                 "monsters",
                 "features",
             },
             name =
             {
                 type = "string",
-                tooltip = "Name of this tileset (only used for organization purposes)",
+                tooltip = "Required name used to identify this biome in generation settings.",
             },
             corridor_width =
             {
@@ -150,27 +152,41 @@ return
             },
             floordecor =
             {
-                type = "distribution",
-                tooltip = "Type the arch of the desired floor decoration in the box, then click \"Add\".\n" ..
-                    "Adjust the sliders to set the desired density of each floor decoration.",
-                default = 0.0,
-                min = 0,
-                max = 1
+                type = "set",
+                key = "probability",
+                tooltip = "Each item is a group of floor decorations with the probability that a floor tile gets a decoration from that group.",
+                template =
+                {
+                    order =
+                    {
+                        "probability",
+                        "decorations",
+                    },
+                    probability =
+                    {
+                        type = "int range",
+                        tooltip = "Percent chance, per floor tile, that a decoration from this group generates. " ..
+                            "The value is picked from this range for each tile.",
+                        default = 5,
+                        min = 0,
+                        max = 100,
+                    },
+                    decorations =
+                    {
+                        type = "distribution",
+                        tooltip = "Type the object name of the desired floor decoration in the box, then click \"Add\".\n" ..
+                            "Adjust the sliders to set the relative density of each floor decoration within this group.",
+                        default = 0.0,
+                        min = 0,
+                        max = 1
+                    },
+                },
             },
             walls =
             {
                 type = "distribution",
                 tooltip = "Type the arch of the desired wall in the box, then click \"Add\".\n" ..
                     "Adjust the sliders to set the desired density of each wall.",
-                default = 0.0,
-                min = 0,
-                max = 1
-            },
-            boss_room_templates =
-            {
-                type = "distribution",
-                tooltip = "Type the file name of the desired boss room in the box, then click \"Add\".\n" ..
-                    "Adjust the sliders to set the desired probability of each room being generated.",
                 default = 0.0,
                 min = 0,
                 max = 1

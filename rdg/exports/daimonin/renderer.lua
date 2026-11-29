@@ -262,8 +262,8 @@ function Tile:RenderGameView(renderer, x, y)
         renderer:AddObject(x, y, "door1_locked")
     end
 
-    if self.decor and self.biome.floordecor then
-        renderer:AddObject(x, y, table.getweighted(self.biome.floordecor))
+    if type(self.decor) == "string" then
+        renderer:AddObject(x, y, self.decor)
     end
 
     if self.mob and self.biome.monsters then

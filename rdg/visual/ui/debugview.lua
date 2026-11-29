@@ -44,6 +44,11 @@ function DebugView.new()
             value = ffi.new("bool[1]"),
         },
         {
+            mode = "areas",
+            text = "Areas",
+            value = ffi.new("bool[1]"),
+        },
+        {
             mode = "debug_point",
             text = "Debug point",
             value = ffi.new("bool[1]"),

@@ -98,11 +98,11 @@ local function parse_object(file, arch)
             end
 
             return object
-        elseif string.find(line, "x %d+") ~= nil then
+        elseif string.find(line, "^x %d+$") ~= nil then
             local tmp_x
             _, _, tmp_x = string.find(line, "^x (%d+)$")
             object.x = tonumber(tmp_x) + 1
-        elseif string.find(line, "y %d+") ~= nil then
+        elseif string.find(line, "^y %d+$") ~= nil then
             local tmp_y
             _, _, tmp_y = string.find(line, "^y (%d+)$")
             object.y = tonumber(tmp_y) + 1

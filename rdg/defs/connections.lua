@@ -1,6 +1,7 @@
 local connections = {
     ["direct"] = require("defs.connections.direct"),
     ["monoaxial"] = require("defs.connections.monoaxial"),
+    ["none"] = require("defs.connections.none"),
 }
 
 connections.options = {}

@@ -45,6 +45,14 @@ function Dungeon:Draw(what)
             for _, node in pairs(self.path) do
                 love.graphics.points(node.x - 0.5, node.y - 0.5)
             end
+        elseif what[i] == "areas" then
+            for name, area in pairs(self.areas) do
+                if area.pos then
+                    love.graphics.setColor({math.random(), math.random(), math.random()})
+                    love.graphics.rectangle("line", area.pos.x - 0.5, area.pos.y - 0.5, area.width, area.height)
+                    love.graphics.print(name, area.pos.x, area.pos.y)
+                end
+            end
         elseif what[i] == "debug_point" then
             love.graphics.setColor(table.unpack(RDG.Colors.DEBUG))
             for _, pt in pairs(DebugPoints) do
@@ -52,14 +60,11 @@ function Dungeon:Draw(what)
             end
         elseif what[i] == "debug_line" then
             love.graphics.setColor(table.unpack(RDG.Colors.DEBUG))
-            local color = RDG.Colors.DEBUG
 
             for l, line in pairs(DebugLines) do
                 if l % 4 == 1 then
                     love.graphics.setColor({math.random(), math.random(), math.random()})
                 end
-                
-                --love.graphics.setColor(table.unpack(color))
 
                 love.graphics.line(line[1].x - 0.5, line[1].y - 0.5, line[2].x - 0.5, line[2].y - 0.5)
             end

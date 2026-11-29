@@ -38,8 +38,11 @@ function Group:Process(ref, name, data)
 end
 
 function Group:Load(base, obj, def)
-    for k, v in pairs(base) do
-        Template.loaders["object"](v, obj[k], def.extras)
+    for _, member in ipairs(def.members) do
+        local name = member.name
+        if obj[name] ~= nil then
+            Template.loaders["object"](base[name], obj[name], def.extras)
+        end
     end
 end
 

@@ -7,6 +7,7 @@ return function(template)
         ["string"] = require("serializer.string"),
         ["bool"] = require("serializer.bool"),
         ["set"] = require("serializer.set"),
+        ["generation steps"] = require("serializer.generation_steps"),
         ["selection"] = require("serializer.selection"),
         ["distribution"] = require("serializer.distribution"),
         ["feature distribution"] = require("serializer.feature_distribution"),
