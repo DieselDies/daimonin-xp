@@ -18,3 +18,9 @@ layer 3
 name prohibited connection
 face connect_block.101
 end
+
+Object procedural_center
+type 79
+layer 3
+name room center override
+face 
