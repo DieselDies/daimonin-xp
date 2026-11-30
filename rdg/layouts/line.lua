@@ -22,6 +22,10 @@ local function create_room(grid, parent, biome, angle, layout, prefabs)
         end
     end
 
+    table.sort(possible_prefabs, function(a, b)
+        return a.file < b.file
+    end)
+
     local prefab = table.getrandom(possible_prefabs)
     local room
 

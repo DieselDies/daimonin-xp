@@ -113,6 +113,10 @@ function Layout:NextRoom(grid, rooms, parent, biome, prefabs)
         end
     end
 
+    table.sort(possible_prefabs, function(a, b)
+        return a.file < b.file
+    end)
+
     new_room = table.getrandom(possible_prefabs)
 
     if new_room then
