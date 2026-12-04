@@ -1893,7 +1893,7 @@ object_t *kill_object(object_t *victim, object_t *killer, const char *headline, 
     /* --- 3. SCRIPT / PLUGIN DEATH TRIGGER FOR NON-PLAYERS --- */
     if (victim->type != PLAYER && (victim->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_DEATH)))
     {
-        int handled = plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0);
+        int handled = plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DEATH, victim, killer, killer_owner, NULL, 0, 0, 0, NULL);
 
         /* Catch any invalid objects, also for broken plugins that deleted the object (regardless of return code) */
         if (!OBJECT_VALID(victim, tag))

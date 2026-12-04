@@ -1619,7 +1619,7 @@ void ai_move_towards_waypoint(object_t *op, struct mob_behaviour_param *params, 
                     /* Trigger plugin event as soon as we reach the waypoint */
                     if (MOB_PATHDATA(op)->goal_delay_counter == 0)
                     {
-                        (void)plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, wp, op, NULL, NULL, 0, 0, 0);
+                        (void)plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, wp, op, NULL, NULL, 0, 0, 0, NULL);
                     }
 
                     /* Should we wait a little while? */

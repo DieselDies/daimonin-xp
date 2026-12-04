@@ -1303,7 +1303,7 @@ void cs_cmd_talk(char *data, int len, NewSocket *ns)
                                 if (obj->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_APPLY))
                                 {
                                     // send rest of talk data to event
-                                    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, obj, pl->ob, NULL, msg, 0, 0, 0);
+                                    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, obj, pl->ob, NULL, msg, 0, 0, 0, NULL);
                                     return;
                                 }
                                 LOG(llevInfo, "INFO:: cs_cmd_talk : client sends talk to object without an apply event!\n");

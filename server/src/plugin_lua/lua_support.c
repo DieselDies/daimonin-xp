@@ -291,6 +291,12 @@ static int get_attribute(lua_State *L, lua_object *obj, struct attribute_decl *a
         case FIELDTYPE_SINT32:
             lua_pushnumber(L, *(sint32 *) field_ptr);
             return 1;
+        case FIELDTYPE_SINT32_PTR:
+            if (*(sint32 **) field_ptr)
+                lua_pushnumber(L, **(sint32 **) field_ptr);
+            else
+                lua_pushnil(L);
+            return 1;
         case FIELDTYPE_SINT64:
             /* warning: we can have data loss by casting sint64 to double by high sint64!
              * This issue will become urgent when we want compile a real 64bit version
@@ -361,6 +367,7 @@ static void set_attribute(lua_State *L, lua_object *obj, struct attribute_decl *
         case FIELDTYPE_SINT16:
         case FIELDTYPE_UINT32:
         case FIELDTYPE_SINT32:
+        case FIELDTYPE_SINT32_PTR:
         case FIELDTYPE_SINT64:
         case FIELDTYPE_FLOAT:
           if (!lua_isnumber(L, -1))
@@ -399,6 +406,10 @@ static void set_attribute(lua_State *L, lua_object *obj, struct attribute_decl *
           *(uint32 *) field_ptr = (uint32) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT32:
           *(sint32 *) field_ptr = (sint32) lua_tonumber(L, -1); break;
+        case FIELDTYPE_SINT32_PTR:
+          if (!*(sint32 **) field_ptr)
+              luaL_error(L, "Numeric field %s.%s is unavailable", obj->class->name, attrib->name);
+          **(sint32 **) field_ptr = (sint32) lua_tonumber(L, -1); break;
         case FIELDTYPE_SINT64:
           *(sint64 *) field_ptr = (sint64) lua_tonumber(L, -1); break;
         case FIELDTYPE_FLOAT:

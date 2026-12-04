@@ -1355,6 +1355,20 @@ int damage_ob(object_t *target, int damage, object_t *hitter)
         }
     }
 
+    // maxdam can be overridden here. returnvalue 0 means continue damage, but maxdam may be overridden.
+    // Note that because this occurs in between displaying damage messages and displaying the floating
+    // numbers, the script should explain the difference to the player (similar to Mana Shield above)
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_DAMAGE, target, hitter, hitter->owner, NULL, 0, 0, 0, &maxdam))
+    {
+        // keep multi-hit protection in place
+        if (QUERY_FLAG(hitter, FLAG_USE_DMG_INFO))
+        {
+            aggro_set_damage(target, hitter, dmg_obj);
+        }
+
+        return 0;
+    }
+
     /* --- CLIENT DAMAGE DISPLAY HANDLING ---
      * Update target->last_damage accumulator for visual floating damage numbers.
      * We skip this entirely if HIT_FLAG_NO_DISPLAY is set. */
@@ -1761,7 +1775,7 @@ int attack_ob(object_t *target, object_t *hitter, object_t *hit_obj)
     }
 
     /* Plugin Event Trigger */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hit_obj, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, target, hitter, hit_obj, NULL, 0, 0, 0, NULL))
         return 0;
 
     /* ========================================================
@@ -2028,7 +2042,7 @@ sint32 hit_map(object_t *hitter, msp_t *msp)
 
         tag_t this_tag = this->count;
 
-        if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, this, hitter, hitter, NULL, 0, 0, 0))
+        if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, this, hitter, hitter, NULL, 0, 0, 0, NULL))
         {
             /* If the hitter was deleted by the plugin  */
             if (!OBJECT_VALID(hitter, hitter_tag))
@@ -2100,7 +2114,7 @@ int hit_with_arrow(object_t *victim, object_t *hitter, object_t *missile)
      * ========================================================================= */
     int single_tile = (!victim->more);
     int attack_result = 0;
-    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, hitter, missile, NULL, 0, 0, 0))
+    if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_ATTACK, victim, hitter, missile, NULL, 0, 0, 0, NULL))
     {
         /* attack_ob returns: >0 damage/hit, 0 miss, <0 fumble */
         attack_result = attack_ob(victim, hitter, missile);
@@ -2128,7 +2142,7 @@ int hit_with_arrow(object_t *victim, object_t *hitter, object_t *missile)
 
     /* Arrow missed OR hit without remaining pierce: Stop and destroy/drop missile */
     int victim_alive = OBJECT_VALID(victim, victim_tag);
-    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, missile, victim_alive ? victim : NULL, NULL, NULL, 0, 0, 0);
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, missile, victim_alive ? victim : NULL, NULL, NULL, 0, 0, 0, NULL);
     stop_missile(missile);
 
     /* Return 1 for successful hit/consumed, 0 for miss */

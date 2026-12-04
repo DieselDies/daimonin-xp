@@ -529,7 +529,7 @@ void spawn_point(object_t *op)
     }
 
     /* Trigger pre-spawn hooks (e.g., used by procedural dungeon generators) */
-    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_PRESPAWN, op, mob, NULL, NULL, 0, 0, 0);
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_PRESPAWN, op, mob, NULL, NULL, 0, 0, 0, NULL);
 
     /* Process masks to give mobs multiply abilities. */
     // Mainly used by dungeons to build up dynamically mask scaling in relation to dungeon tier levels.
@@ -555,7 +555,7 @@ void spawn_point(object_t *op)
     /* Allow environmental scripts to intercept or override spawning behaviors */
     // todo rethink this implementation
     // we can't trust a 0 return, because script could simply has forgotten to set the return value to 1
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, mob, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, mob, NULL, NULL, 0, 0, 0, NULL))
     {
         // plugin return 1 is handled like we spam a homeless mob?
         if (OBJECT_VALID(mob, tag))

@@ -190,13 +190,14 @@ struct lua_context
     int                 threadidx; /* ref to thread object in the registry */
 
     /* Script event data, accessible in lua through the event variable */
-    object_t             *self, *activator, *other; /* Involved objects */
+    object_t           *self, *activator, *other; /* Involved objects */
     tag_t               self_tag, activator_tag, other_tag;
-    shstr_t              *text;             /* Text for SAY events */
+    shstr_t            *text;             /* Text for SAY events */
 
-    shstr_t              *options;          /* Options from event object_t */
-    shstr_t              *file;             /* Script file (normalized) */
+    shstr_t            *options;          /* Options from event object_t */
+    shstr_t            *file;             /* Script file (normalized) */
     int                 parm1, parm2, parm3;  /* Parameters from event */
+    sint32             *parm4;            // Callback parameter from event.
     int                 returnvalue;              /* Return value from script */
     move_response      *move_response;    /* For AI move behaviours */
 };
@@ -283,6 +284,7 @@ typedef enum
     FIELDTYPE_OBJECT,
     FIELDTYPE_MAP,
     FIELDTYPE_OBJECTREF,  /* object pointer + tag */
+    FIELDTYPE_SINT32_PTR,
 }    field_type;
 
 /* Type used for numeric constants */

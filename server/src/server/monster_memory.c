@@ -204,7 +204,7 @@ struct mob_known_obj *register_npc_known_obj(object_t *npc, object_t *other, rv_
     /* TODO: This  is (currently) the *only* place where multiple triggers per
      * tick are allowed. I can imagine future similar knowledge updating
      * scripts working in a similar way and*/
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_KNOWLEDGE, npc, other, NULL, NULL, friendship, attraction, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_KNOWLEDGE, npc, other, NULL, NULL, friendship, attraction, 0, NULL))
     {
         return NULL;
     }

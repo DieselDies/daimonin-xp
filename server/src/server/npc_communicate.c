@@ -49,7 +49,7 @@ void communicate(object_t *op, char *txt)
     {
         /* Players can chat with a marked object in their inventory */
         if ((mark = find_marked_object(op)))
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, mark, op, NULL, txt, 0, 0, 0))
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, mark, op, NULL, txt, 0, 0, 0, NULL))
                 return;
     }
     else if (*txt == '/') // op->type != PLAYER
@@ -109,7 +109,7 @@ void communicate(object_t *op, char *txt)
                      QUERY_FLAG(target, FLAG_SENTIENT)) &&
                      op != target)
                 {
-                    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, target, op, NULL, txt, 0, 0, 0))
+                    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_SAY, target, op, NULL, txt, 0, 0, 0, NULL))
                         return;
                 }
             }
@@ -159,7 +159,7 @@ void talk_to_npc(player_t *pl, char *topic)
     if ((mark = find_marked_object(pl->ob)) &&
         (mark->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
     {
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, mark, pl->ob, NULL, topic, 0, 0, 0);
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, mark, pl->ob, NULL, topic, 0, 0, 0, NULL);
         return;
     }
 
@@ -217,7 +217,7 @@ void talk_to_npc(player_t *pl, char *topic)
                 {
                     if ((target->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TALK)))
                     {
-                        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, target, pl->ob, NULL, topic, 0, 0, 0);
+                        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TALK, target, pl->ob, NULL, topic, 0, 0, 0, NULL);
                     }
                     else
                     {

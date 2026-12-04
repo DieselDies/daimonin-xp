@@ -787,7 +787,7 @@ void move_teleporter(object_t *op)
         /* teleport to different map */
         if (EXIT_PATH(op))
         {
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0))
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0, NULL))
             {
                 continue;
             }
@@ -811,7 +811,7 @@ void move_teleporter(object_t *op)
                 return;
             }
 
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0))
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0, NULL))
             {
                 continue;
             }
@@ -821,7 +821,7 @@ void move_teleporter(object_t *op)
         else
         {
             /* Random teleporter */
-            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0))
+            if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, this, NULL, NULL, 0, 0, 0, NULL))
             {
                 continue;
             }
@@ -1492,7 +1492,7 @@ int process_object(object_t *op)
     /* I don't like this script object here ..  this is *the* core loop.  */
     /* The redundant flag test avoids a function call in the common case */
     if ((op->event_flags & PLUGIN_EVENT_FLAG(PLUGIN_EVENT_OBJECT_TIME)) &&
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TIME, op, NULL, NULL, NULL, 0, 0, 0))
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TIME, op, NULL, NULL, NULL, 0, 0, 0, NULL))
     {
         return 0;
     }

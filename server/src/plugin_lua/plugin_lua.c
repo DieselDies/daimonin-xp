@@ -72,7 +72,9 @@ struct mempool *pool_luacontext;
 
 /*
  * - Event contains the script-related attributes such as activator,
- *   message and return value.
+ *   message and return value. parameter4 is a writable number when supplied
+ *   by the caller, and nil otherwise or after the script detaches. Changes
+ *   made before detaching are visible to the caller.
  *   It also carries (invisible to scripts) the move_response data for
  *   movement responses.
  */
@@ -91,6 +93,7 @@ static struct attribute_decl    Event_attributes[]  =
     {"parameter2", FIELDTYPE_SINT32, offsetof(struct lua_context, parm2), 0, 0},
     {"parameter3", FIELDTYPE_SINT32, offsetof(struct lua_context, parm3), 0, 0},
     {"returnvalue", FIELDTYPE_SINT32, offsetof(struct lua_context, returnvalue), 0, 0},
+    {"parameter4", FIELDTYPE_SINT32_PTR, offsetof(struct lua_context, parm4), 0, 0},
     {NULL, 0, 0, 0, 0}
 };
 
@@ -509,6 +512,11 @@ MODULEAPI int triggerEvent(CFParm *PParm)
         context->move_response = (move_response *)(PParm->Value[11]);
     }
 
+    if (PParm->Value[12])
+    {
+        context->parm4 = (sint32 *)PParm->Value[12];
+    }
+
     /* TODO: I think this is in the wrong place. It should be done ion
      * plugin_trigger_object_event(), not in a specific PlugList[].eventfunc().
      *
@@ -538,6 +546,9 @@ MODULEAPI int triggerEvent(CFParm *PParm)
     }
 
     ret = RunLuaScript(context);
+
+    // The caller owns parm4 and may release it as soon as this event returns.
+    context->parm4 = NULL;
 
     if (ret)
     {

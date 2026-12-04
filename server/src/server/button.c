@@ -82,7 +82,7 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
         olp = NULL;
 
     if (m->in_memory != MAP_MEMORY_LOADING &&
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, activator, originator, NULL, 0, 0, 0))
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, op, activator, originator, NULL, 0, 0, 0, NULL))
     {
         return;
     }
@@ -114,7 +114,7 @@ void signal_connection(object_t *op, object_t *activator, object_t *originator, 
 
         if (m->in_memory != MAP_MEMORY_LOADING &&
             tmp != op &&
-            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, tmp, activator, originator, NULL, 0, 0, 0))
+            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, tmp, activator, originator, NULL, 0, 0, 0, NULL))
         {
             continue;
         }

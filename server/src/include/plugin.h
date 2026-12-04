@@ -118,7 +118,7 @@
 #define PLUGIN_EVENT_OBJECT_TALK       13 // talk event for npc interface system
 #define PLUGIN_EVENT_OBJECT_KNOWLEDGE  14 // monster gains knowledge of object
 #define PLUGIN_EVENT_OBJECT_PRESPAWN   15 // used to adjust mob stats before spawning
-/* 16 is free. */
+#define PLUGIN_EVENT_OBJECT_DAMAGE     16 // triggered immediately before an object takes damage
 /* 17 is free. */
 /* 18 is free. */
 /* 19 is free. */
@@ -443,7 +443,7 @@ extern MODULEAPI CFParm    *triggerEvent(CFParm *PParm);
 extern CFPlugin             PlugList[PLUGIN_MAX];
 extern int                  PlugNR;
 
-extern int       plugin_trigger_object_event(int eventnr, object_t * me, object_t * activator, object_t * other, shstr_t * msg, int parm1, int parm2, int parm3);
+extern int       plugin_trigger_object_event(int eventnr, object_t * me, object_t * activator, object_t * other, shstr_t * msg, int parm1, int parm2, int parm3, int *parm4);
 extern int       plugin_trigger_behaviour_event(shstr_t * pluginname, shstr_t * filename, shstr_t * options, object_t * me, move_response * response);
 extern int       plugin_trigger_player_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2);
 extern int       plugin_trigger_help_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, shstr_t *msg);

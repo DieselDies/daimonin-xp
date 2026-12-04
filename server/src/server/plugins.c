@@ -30,7 +30,7 @@
 #include <global.h>
 #include <plugproto.h>
 
-static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response);
+static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response, int *parm4);
 void (*registerHooksFunc)(struct plugin_hooklist *hooks);
 
 struct plugin_hooklist  hooklist    =
@@ -234,9 +234,9 @@ struct plugin_hooklist  hooklist    =
 CFPlugin                PlugList[PLUGIN_MAX];
 int                     PlugNR      = 0;
 
-int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3)
+int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, int *parm4)
 {
-    if (eventnr < PLUGIN_EVENT_OBJECT_APPLY || eventnr > PLUGIN_EVENT_OBJECT_PRESPAWN)
+    if (eventnr < PLUGIN_EVENT_OBJECT_APPLY || eventnr > PLUGIN_EVENT_OBJECT_DAMAGE)
     {
         return 0;
     }
@@ -290,26 +290,26 @@ int plugin_trigger_object_event(int eventnr, object_t *me, object_t *activator, 
         event->damage_round_tag = ROUND_TAG;
     }
 
-    return TriggerPlugin(event->name, event->race, event->slaying, eventnr, me, activator, other, msg, parm1, parm2, parm3, NULL);
+    return TriggerPlugin(event->name, event->race, event->slaying, eventnr, me, activator, other, msg, parm1, parm2, parm3, NULL, parm4);
 }
 
 int plugin_trigger_behaviour_event(shstr_t * pluginname, shstr_t * filename, shstr_t * options, object_t * me, move_response * response)
 {
-    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_BEHAVIOUR, me, NULL, NULL, NULL, 0, 0, 0, response);
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_BEHAVIOUR, me, NULL, NULL, NULL, 0, 0, 0, response, NULL);
 }
 
 int plugin_trigger_player_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2)
 {
-    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_PLAYER, me, activator, other, msg, parm1, parm2, 0, NULL);
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_PLAYER, me, activator, other, msg, parm1, parm2, 0, NULL, NULL);
 }
 
 int plugin_trigger_help_event(shstr_t *pluginname, shstr_t *filename, shstr_t *options, object_t *me, shstr_t *msg)
 {
-    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_HELP, me, me, NULL, msg, 0, 0, 0, NULL);
+    return TriggerPlugin(pluginname, filename, options, PLUGIN_EVENT_SPECIAL_HELP, me, me, NULL, msg, 0, 0, 0, NULL, NULL);
 }
 
 // script event can send a silent command via options to prevent log spamming, must be "@S" only or start with "@S:"
-static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response)
+static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *options, int eventnr, object_t *me, object_t *activator, object_t *other, shstr_t *msg, int parm1, int parm2, int parm3, move_response *response, int *parm4)
 {
     int       pluginnr;
     CFParm    CFP;
@@ -353,8 +353,7 @@ static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *option
 
     /* TODO: This CFParm stuff is passe. I think it was being phased out (ie,
      * hooks-> structure as opposed to the clumsy wrappers interface) and this
-     * should be continued. For now note that we have 4 more void * Values
-     * availsble and/or 15 int Types.
+     * should be continued. For now note that we have 4 more values available.
      *
      * Smacky 20160614 */
     CFP.Value[0] = &eventnr;
@@ -368,6 +367,7 @@ static int TriggerPlugin(shstr_t *pluginname, shstr_t *filename, shstr_t *option
     CFP.Value[9] = (char *)filename;
     CFP.Value[10] = (char *)options;
     CFP.Value[11] = (move_response *)response;
+    CFP.Value[12] = parm4;
 
 #ifdef TIME_SCRIPTS
     TPR_START();

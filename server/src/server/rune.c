@@ -153,7 +153,7 @@ void spring_trap(object_t *trap, object_t *victim)
         return;
 
     /* Event trigger and quick exit */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0, NULL))
     {
         return;
     }

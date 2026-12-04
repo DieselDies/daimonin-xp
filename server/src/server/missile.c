@@ -593,7 +593,7 @@ static inline object_t * fix_stopped_missile(object_t *op)
     if (op->type != ARROW)
         return op;
 
-    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, NULL, NULL, NULL, 0, 0, 0);
+    plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, op, NULL, NULL, NULL, 0, 0, 0, NULL);
     // todo we miss return handling and object validation after calling the event
 
     // this is atm the 100% case, ranged ammo vanish when shot
@@ -679,7 +679,7 @@ void stop_missile(object_t *op)
         remove_ob(payload);
         move_check_off(payload, NULL, MOVE_FLAG_VANISHED);
 
-        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, payload, NULL, NULL, NULL, 0, 0, 0);
+        plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, payload, NULL, NULL, NULL, 0, 0, 0, NULL);
 
         /* please note that the throw system >=B4 has no support for throw potions because
          * we apply now the throw items (which will invoke the potions...)

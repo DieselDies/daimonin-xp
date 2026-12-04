@@ -142,7 +142,7 @@ static void ApplyPotion(object_t *who, object_t *what)
         return;
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     if (who->type == PLAYER)
@@ -463,7 +463,7 @@ static void ApplyContainer(object_t *op, object_t *sack)
      */
     if (cont)
     {
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_CLOSE, cont, op, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_CLOSE, cont, op, NULL, NULL, 0, 0, 0, NULL))
             return;
 
         /* container_unlink_player returns 1 if container is now fully closed,
@@ -709,7 +709,7 @@ static void ApplyShopMat(object_t *shop_mat, object_t *op)
     msp_t *msp;
 
     /* Event trigger and quick exit */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, shop_mat, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, shop_mat, op, NULL, NULL, 0, 0, 0, NULL))
     {
         return;
     }
@@ -815,9 +815,9 @@ static void ApplySign(object_t *op, object_t *sign)
 
     /* Signs should trigger APPLY events, and magic mouths should trigger TRIGGER events,
      * so we trigger both to be sure... */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, sign, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, sign, op, NULL, NULL, 0, 0, 0, NULL))
         return;
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, sign, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, sign, op, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     /* sign */
@@ -983,7 +983,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
             /* should be walk_on/fly_on only */
             if (victim->direction)
             {
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0, NULL))
                     break;
 
               OBJECT_TURN(victim, RANDOM_ROLL(1, 8));
@@ -993,7 +993,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
         case DIRECTOR:
             if (victim->direction)
             {
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0))
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, originator, NULL, 0, 0, 0, NULL))
                     break;
 
                 OBJECT_TURN(victim, trap->direction);
@@ -1035,7 +1035,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
                     {
                         if (OBJECT_VALID(trap, trap->count) && !QUERY_FLAG(trap, FLAG_REMOVED))
                         {
-                            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, trap, victim, NULL, NULL, 0, 0, 0);
+                            plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_STOP, trap, victim, NULL, NULL, 0, 0, 0, NULL);
                             stop_missile(trap);
                         }
                     }
@@ -1193,7 +1193,7 @@ void move_apply(object_t *const trap_obj, object_t *const victim, object_t *cons
         case CONTAINER:
             if (pl)
             {
-                if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0))
+                if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_TRIGGER, trap, victim, NULL, NULL, 0, 0, 0, NULL))
                     ApplyContainer(victim, trap);
             }
             break;
@@ -1245,7 +1245,7 @@ static void ApplyBook(object_t *op, object_t *tmp)
         query_name(tmp, op, ARTICLE_DEFINITE, 0));
 
     /* Non-zero return value from script means stop here */
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     if (tmp->msg == NULL)
@@ -1310,7 +1310,7 @@ static void ApplySpellbook(object_t *op, object_t *tmp)
         return;
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     ndi(NDI_UNIQUE, 0, op, "The spellbook contains the spell %s (lvl %d).",
@@ -1396,7 +1396,7 @@ static void ApplyScroll(object_t *op, object_t *tmp)
         }
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     if (cast_spell(op, tmp, op->facing ? op->facing : 4, scroll_spell, 0, spellScroll, NULL))
@@ -1427,7 +1427,7 @@ static void ApplyTreasure(object_t *op, object_t *tmp)
     tag_t       tmp_tag = tmp->count,
                 op_tag = op->count;
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, tmp, op, NULL, NULL, 0, 0, 0, NULL))
         return;
     /*  Nice side effect of new treasure creation method is that the treasure
         for the chest is done when the chest is created, and put into the chest
@@ -1496,7 +1496,7 @@ static void ApplyFood(object_t *who, object_t *what)
 {
     object_t *force;
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
     {
         return;
     }
@@ -1561,7 +1561,7 @@ static void ApplyFood(object_t *who, object_t *what)
 // who is player/npc, what is poisoned food(booze)
 static void ApplyPoison(object_t *who, object_t *what)
 {
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     if (who->type == PLAYER)
@@ -1595,7 +1595,7 @@ static void ApplyPoison(object_t *who, object_t *what)
 
 static void ApplySavebed(player_t *pl, object_t *bed)
 {
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, bed, pl->ob, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, bed, pl->ob, NULL, NULL, 0, 0, 0, NULL))
     {
         return;
     }
@@ -1786,7 +1786,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             // so plugins can build other altars
             // also this devine prayer check, should be done deeper in pray_at_altar logic
             // there we can react to different altar types (gods)
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 if (change_skill(who, SK_DIVINE_PRAYERS))
                 {
@@ -1802,7 +1802,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         case CF_HANDLE:
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 ndi(NDI_UNIQUE, 0, who, "You turn the handle.");
                 play_sound_map(MSP_KNOWN(who), SOUND_TURN_HANDLE, SOUND_NORMAL);
@@ -1814,7 +1814,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         case TRIGGER:
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 if (check_trigger(what, who, who))
                 {
@@ -1839,7 +1839,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             if (pl->rest_sitting)
                 pl->rest_sitting = pl->rest_mode = 0;
 
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 enter_map_by_exit(who, what);
             }
@@ -1867,7 +1867,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         case POTION:
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 ApplyPotion(who, what);
             }
@@ -1879,7 +1879,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         case CONTAINER:
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
                 ApplyContainer(who, what);
             break;
 
@@ -1991,7 +1991,7 @@ int apply_object(object_t *who, object_t *what, int aflag)
             break;
 
         default: /* Now we can put scripts even on NON-applyable items */
-            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+            if (!plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             {
                 ndi(NDI_UNIQUE, 0, who, "You don't know how to apply %s.", QUERY_SHORT_NAME(what, who));
                 return 0;
@@ -2027,7 +2027,7 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
             return 1; // can't unapply because cursed/damned
 
         /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
             return 1; // if event wants us to stop here, we do
 
         switch (what->type)
@@ -2180,7 +2180,7 @@ int apply_equipment_monster(object_t *who, object_t *what, int aflags)
         }
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         return 1; // if event wants us to stop here, we do
 
     // allow to apply only nrof 1 as equipment, except ammo, split the rest to tmp, we reinsert this rest later
@@ -2355,7 +2355,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
         }
 
         /* This is actually an (UN)APPLY event. Scripters should check the applied flag */
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         {
              // if event wants us to stop here, we do
              // but we better check, ...
@@ -2589,7 +2589,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
             // when "not" burned out and not glowing and (not permanent light or fuel exits) then we turn on instead of apply
             if (what->last_sp && !what->glow_radius && (!what->last_eat || what->stats.food))
             {
-                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+                if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
                 {
                     // if event wants us to stop here, we do
                     // but we better check, ...
@@ -2725,7 +2725,7 @@ int apply_equipment(object_t *who, object_t *what, int aflags)
     // perhaps a two phase event call could help here, one for a precheck if allowed and second for the action when applying it
     // so a kind of mode order, we can send to plugin_event_system, like init, execute, finalize
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
     {
         // if event wants us to stop here, we do
         // but we better check, ...
@@ -2845,7 +2845,7 @@ static void ApplyLightRefill(object_t *who, object_t *op)
         return;
     }
 
-    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+    if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0, NULL))
         return;
 
     /* ok, all is legal - now we refill the light source = settings item->food
@@ -3066,7 +3066,7 @@ void apply_light_monster(object_t *who, object_t *what)
             }
         }
 
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         {
             OBJECT_UPDATE_UPD(who, UPD_FLAGS); // todo define a clean rule who is responsible for client updating
             // some places we do, other not ...
@@ -3078,7 +3078,7 @@ void apply_light_monster(object_t *who, object_t *what)
     }
     else  // toogle off logic
     {
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, what, who, NULL, NULL, 0, 0, 0, NULL))
         {
             OBJECT_UPDATE_UPD(who, UPD_FLAGS);
             return;
@@ -3146,7 +3146,7 @@ void apply_light_on_map(object_t *who, object_t *op)
             }
         }
 
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0, NULL))
         {
             OBJECT_UPDATE_UPD(who, UPD_FLAGS);
             return;
@@ -3162,7 +3162,7 @@ void apply_light_on_map(object_t *who, object_t *op)
     }
     else
     {
-        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0))
+        if (plugin_trigger_object_event(PLUGIN_EVENT_OBJECT_APPLY, op, who, NULL, NULL, 0, 0, 0, NULL))
         {
             OBJECT_UPDATE_UPD(who, UPD_FLAGS);
             return;
